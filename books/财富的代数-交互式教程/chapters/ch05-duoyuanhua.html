@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 课 · 多元化：别把人生押在一个篮子里 — 《财富的代数》财富工坊</title>
+<meta name="description" content="《财富的代数》第五课：六类资产滑杆拼出你的配置图，按教学假设看收益、波动、粗略回撤与睡眠指数，理解分散在防什么、代价是什么。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 05 课私有样式 c05- ===== */
+.c05-sliders { display: grid; gap: 9px; margin: 0 0 12px; }
+.c05-row { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 54px; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 30%, var(--card)); }
+.c05-row label { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+.c05-name { display: inline-flex; align-items: center; gap: 7px; font-family: var(--serif); font-weight: 700; font-size: 13px; color: var(--ink); }
+.c05-name::before { content: ""; width: 9px; height: 9px; background: var(--c05-c, var(--ph4)); flex: none; }
+.c05-name small { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.04em; color: var(--muted); font-weight: 400; }
+.c05-row input[type="range"] { width: 100%; margin: 3px 0; accent-color: var(--c05-c, var(--ph4)); }
+.c05-row b { text-align: right; font-family: var(--serif); font-size: 15px; color: var(--qing-2); white-space: nowrap; }
+.c05-a-cash { --c05-c: var(--qing); }
+.c05-a-bond { --c05-c: var(--ph1); }
+.c05-a-stock { --c05-c: var(--dian); }
+.c05-a-house { --c05-c: var(--jin); }
+.c05-a-skill { --c05-c: var(--ph2); }
+.c05-a-side { --c05-c: var(--ph4); }
+.c05-totalrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 16px; padding: 11px 14px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 52%, var(--card)); }
+.c05-totalrow > span:first-child { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.c05-totalrow b { font-family: var(--serif); font-size: 24px; line-height: 1; color: var(--qing-2); }
+.c05-totalrow.ok b { color: var(--dian-2); }
+.c05-totalrow.warn b { color: var(--zhu); }
+.c05-totalnote { font-family: var(--kai); font-size: 12px; color: var(--ink-3); }
+.c05-out { margin: 0; padding: 14px 15px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--ph4-soft) 26%, var(--card)); }
+.c05-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 12px; }
+.c05-metric { border: 1px solid var(--line); background: var(--card); padding: 8px 10px 7px; }
+.c05-metric span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--muted); }
+.c05-metric b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.2; color: var(--qing-2); margin-top: 2px; }
+.c05-score { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; margin: 0 0 10px; }
+.c05-score p { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c05-score p b { color: var(--ink); }
+.c05-warn { margin: 0 0 10px; padding: 9px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 42%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c05-warn.bad { border-left-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 46%, var(--card)); }
+.c05-warn b { color: var(--ink); }
+.c05-assume { margin: 0; font-size: 11.5px; line-height: 1.78; color: var(--ink-3); }
+.c05-advice { margin: 10px 0 0; padding: 11px 13px 9px; border: 1px solid var(--line); border-top: 3px solid var(--ph4); background: var(--card); }
+.c05-advice h4 { margin: 0 0 7px; font-size: 14px; }
+.c05-advice p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c05-advice p:last-child { margin-bottom: 1px; }
+.c05-advice b { color: var(--ink); }
+.c05-conclusion { display: block; margin: 20px 0 0; padding: 15px 17px 12px; border: 1px solid var(--line-strong); border-top: 3px solid var(--ph4); background: color-mix(in srgb, var(--ph4-soft) 32%, var(--card)); }
+.c05-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c05-conclusion p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c05-conclusion p:last-child { margin-bottom: 0; }
+.c05-off { display: none !important; }
+@media (max-width: 760px) {
+  .c05-row { grid-template-columns: minmax(0, 1fr) 48px; gap: 2px 8px; }
+  .c05-row label { grid-column: 1; grid-row: 1; }
+  .c05-row b { grid-column: 2; grid-row: 1; }
+  .c05-row input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+  .c05-metrics { grid-template-columns: 1fr 1fr; }
+  .c05-score { grid-template-columns: 1fr; }
+  .c05-score .gauge { margin: 2px auto; }
+}
+</style>
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">财富的代数</span> <span class="bs">财富工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 05 / 08 · PART II</span>
+<span class="tb-title">配置拼图</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 05 · DIVERSIFICATION</p>
+<p class="chapno">第 <b>05</b> / 08 课 · PART II · 四个变量 · <span class="coords">约 30 分钟</span></p>
+<h1>多元化：<br>别把人生押在一个篮子里</h1>
+<p class="lede">老陈四十五岁，在一家制造业公司做中层，收入已经见顶（教学示例，下同）。他常说自己「已经挺分散了」：有一点存款、一套自住房、几只股票。可仔细一看，他的工资、奖金、公司年金和一半积蓄，全都绑在同一家公司所处的行业上；行业周期往下走的时候，这几样东西会一起缩水。这一课要训练你一种很朴素的能力：看清自己到底把身家押在了哪里，并承认分散有代价——它会让你在别人最风光的那一年显得平庸，但可能让你活得更久。分散不是一句求稳的口号，而是一套可以摊开来检查的结构。</p>
+<p class="bookmap">原书对应：<b>讲多元化的部分（大意）</b> · 相关性 · 资产配置 · 人类资本 · 再平衡</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 05</span>
+<h2>配置拼图</h2>
+<span class="station-sub">THE ALLOCATION PUZZLE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>六块拼图，拼出你的风险形状</h3>
+<p class="mini">这件工具把六类资产放到同一张配置图里：拖动每一类的占比，它按一组教学假设算出组合的假设收益、假设波动与粗略回撤，再给一个「睡不睡得着」的分数。六类里既有金融资产，也有自身技能与副业收入这类人类资本——放进同一张图是本教程的教学简化，不是原书做法；所有参数都是假设与教学演示，不构成投资建议。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 05 · 教学示例</span></div>
+<p class="quote">老陈的「分散」是这样的：工资来自制造业，公司年金跟着公司走，一半积蓄买了本行业的股票，自住房也在公司所在的城市。他还有 8 万元活期存款。行业好的那几年，他觉得自己很稳；行业开始收缩后，股票先跌，奖金缩水，公司传出裁员消息，房子挂出去半年没卖掉。他突然发现：自己以为的四个篮子，其实是一个篮子。</p>
+<p>这份材料要逼你回答一个问题：你说的「分散」，是按资产名字分的，还是按风险来源分的？下面的配置拼图会把这个区别变成可以拨动的数字。</p>
+</div>
+
+<div class="workbench" id="c05-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">配置拼图 · 六类资产，一张风险形状</span>
+<span class="wb-status" id="c05-status" aria-live="polite">先把六类资产拖到合计 100%</span>
+</div>
+<div class="wb-body">
+<p class="chip-row-label">第一步 · 拖动六类资产，让合计回到 100%</p>
+<div class="c05-sliders">
+<div class="c05-row c05-a-cash">
+<label for="c05-a-cash"><span class="c05-name">现金 <small>应急与流动性</small></span></label>
+<input class="c05-slider" type="range" id="c05-a-cash" data-a="cash" min="0" max="100" step="5" value="15" aria-label="现金配置占比，0 到 100 百分比">
+<b id="c05-v-cash">15%</b>
+</div>
+<div class="c05-row c05-a-bond">
+<label for="c05-a-bond"><span class="c05-name">债券 <small>防守与稳定</small></span></label>
+<input class="c05-slider" type="range" id="c05-a-bond" data-a="bond" min="0" max="100" step="5" value="20" aria-label="债券配置占比，0 到 100 百分比">
+<b id="c05-v-bond">20%</b>
+</div>
+<div class="c05-row c05-a-stock">
+<label for="c05-a-stock"><span class="c05-name">股票 <small>增长的主力</small></span></label>
+<input class="c05-slider" type="range" id="c05-a-stock" data-a="stock" min="0" max="100" step="5" value="30" aria-label="股票配置占比，0 到 100 百分比">
+<b id="c05-v-stock">30%</b>
+</div>
+<div class="c05-row c05-a-house">
+<label for="c05-a-house"><span class="c05-name">房产 <small>大额且不流动</small></span></label>
+<input class="c05-slider" type="range" id="c05-a-house" data-a="house" min="0" max="100" step="5" value="20" aria-label="房产配置占比，0 到 100 百分比">
+<b id="c05-v-house">20%</b>
+</div>
+<div class="c05-row c05-a-skill">
+<label for="c05-a-skill"><span class="c05-name">自身技能 <small>人类资本</small></span></label>
+<input class="c05-slider" type="range" id="c05-a-skill" data-a="skill" min="0" max="100" step="5" value="10" aria-label="自身技能配置占比，0 到 100 百分比">
+<b id="c05-v-skill">10%</b>
+</div>
+<div class="c05-row c05-a-side">
+<label for="c05-a-side"><span class="c05-name">副业收入 <small>第二收入线</small></span></label>
+<input class="c05-slider" type="range" id="c05-a-side" data-a="side" min="0" max="100" step="5" value="5" aria-label="副业收入配置占比，0 到 100 百分比">
+<b id="c05-v-side">5%</b>
+</div>
+</div>
+
+<div class="c05-totalrow ok" id="c05-totalrow">
+<span>配置合计</span>
+<b id="c05-total" aria-live="polite">100%</b>
+<span class="c05-totalnote" id="c05-totalnote">正好 100%，可以提交</span>
+</div>
+
+<div class="c05-out" id="c05-out">
+<div class="c05-metrics" id="c05-metrics"></div>
+<div class="c05-score">
+<div class="gauge g2" id="c05-gauge" style="--v:88"><span class="gauge-num" id="c05-gauge-num">88</span><span class="gauge-cap">睡眠指数</span></div>
+<p id="c05-sleepnote"></p>
+</div>
+<div class="c05-warn" id="c05-warn"></div>
+<div class="c05-advice c05-off" id="c05-advice"></div>
+<p class="c05-assume"><b>假设参数（教学设定，非历史数据、非未来预测）：</b>现金 1.5% / 1% / 0%；债券 3.5% / 5% / 8%；股票 7% / 18% / 45%；房产 4.5% / 10% / 25%；自身技能 6% / 8% / 15%；副业收入 5% / 15% / 30%（依次为假设年化收益 / 假设波动率 / 假设最大回撤）。组合收益与回撤按占比加权，波动按「各类互不相关」的简化公式估算；现实中相关性会变化，真实波动通常高于此数。</p>
+<p class="c05-assume"><b>睡眠指数口径（教学权重，不是原书公式）：</b>100 减去三笔扣分——集中度扣分＝最大单一占比超过 30% 的部分 × 1.2（上限 42）；波动扣分＝假设波动率超过 6% 的部分 × 2.2（上限 30）；回撤扣分＝粗略回撤超过 10% 的部分 × 0.9（上限 28）。结果取 0–100，只反映这份假设配置带来的心理压力，不代表收益高低。</p>
+</div>
+</div>
+<div class="wb-feedback" id="c05-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c05-submit" type="button">提交 / 检查</button>
+<button class="btn ghost small" id="c05-reset" type="button">重置</button>
+<span class="hint" id="c05-hint">先调六条滑杆把合计凑成 100%，再提交看建议。</span>
+</div>
+</div>
+
+<div class="c05-conclusion c05-off" id="c05-conclusion">
+<h4>收束 · 睡得着 &gt; 赚最多</h4>
+<p>配置的目标不是把收益调到最高，而是让任何一个坏年份都不会把你逼到被迫卖出的位置。你不需要预测哪一类资产会涨——你需要确保自己不会因为一次判断错误、一次失业、一次行业下行就出局。分散牺牲了一点「全押对了」的高光，换来的是继续留在场上的概率。</p>
+<p>这个判断的边界是：分散不是无脑平均，也不是保证不亏；系统性风险来临时，大多数资产会一起下跌。资金少、年纪轻时，把精力集中投资自己也是合理选择——前提是先有应急金、不借钱、单一风险不致命。分散是防守，不是让你放弃进攻。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>分散不等于平均。平均是把钱均分成六份，是一种数字游戏；分散是确保你的几项主要资产不会因为同一个原因同时出问题，是一种风险结构。把一半钱放在两只会一起涨跌的股票上，不是分散，是同一个押注的两种写法。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">5.1</span>风险不是「跌」，而是「回不来」</h2>
+<p>多数人把风险理解成「账户今天又跌了多少」。但波动（volatility）和真正的风险不是一回事：波动是价格在短期内的上下摆动，只要你不卖，它通常只是纸面数字；真正的风险，是你在最糟的时候被迫卖出、是本金永久损失、是收入突然中断而你没有缓冲。前者让你难受，后者改变你的人生轨迹。</p>
+<p>集中投资的危险，正来自第二种风险。如果你把全部积蓄押在一只股票、一个行业、一套房子上，你的结果就取决于那一个判断。判断对了，收益很漂亮；判断错了，可能十年白干。更糟的是，这种错误常常和你的职业风险同时发生：行业下行时，你的工资、奖金、公司股票和本地房产一起缩水——你以为自己有四个篮子，其实只有一个篮子的四种包装。</p>
+<p>所以多元化（diversification）要解决的，不是「怎么赚得更多」，而是「怎么避免一次错误就出局」。它买的是生存概率。想清楚这一点，你才不会在牛市里嫌它太慢，也不会在熊市里嫌它没用。</p>
+<p>还有一个常见的混淆：把「运气好」当成「风险小」。连续几年上涨会让人忘记回撤的存在，于是仓位越加越重；等下跌真的来临时，才发现自己承受不了。风险不是等你看见它时才存在的，它是在你最放松的时候悄悄积累的。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.2</span>集中为什么诱人：幸存者偏差与同一个篮子</h2>
+<p>集中之所以诱人，是因为它的故事特别好看：某人早年全押一家公司，后来财务自由；某人买中一套房，十年翻了几倍。这些故事会被反复讲述，而同样全押、后来亏光的人，不会出来讲故事。你看到的样本，是活下来的那一小部分——这就是幸存者偏差（survivorship bias）。它不是统计学细节，而是我们每天判断风险时最容易掉进去的坑。</p>
+<p>另一个被忽略的事实是相关性（correlation）：资产不是各自独立涨跌的。同一个行业、同一个城市、同一种货币、同一个宏观环境里的资产，经常一起涨也一起跌。你把钱分成三份，买三只同一行业的股票，感觉上「分散了」，实际上还是同一个风险；你住在工作的城市、工资来自本地行业、积蓄又买了本地房产，那就更明显了——三个篮子，其实是同一个篮子。</p>
+<p>所以分散的第一步不是「买更多」，而是问一句：这些东西会不会因为同一个原因一起出问题？如果答案是「会」，那你增加的只是数量，不是安全。判断相关性有个笨办法：问「它们会不会因为同一件事下跌」——同一份工作、同一个城市、同一个大客户、同一种货币政策，都算。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.3</span>分散的代价：资产配置与再平衡</h2>
+<p>分散不是免费的。它的代价是：你放弃了「全押对了」时的高光。涨得最猛的那一年，分散的组合通常不是冠军；你会听到别人说「我早说了那只票会涨」，然后怀疑自己是不是太保守。这很正常——分散买的是生存概率，不是最高收益。</p>
+<p>具体做法叫资产配置（asset allocation）：把资金按你能承受的波动分到几类相关性较低的资产上，而不是按「哪种今年最热」来分。现金和债券的长期收益不高，但它们的作用不是赚钱，而是在你需要用钱、或者风险资产大跌时，给你一个不用被迫卖出的缓冲。配置的比例没有标准答案，它取决于你的年龄、收入稳定性、家庭责任，以及你的风险承受力（risk tolerance）——也就是你晚上能不能睡着。</p>
+<p>配置也不是设完就忘。随着市场涨跌，你原本的比例会偏离目标——股票涨多了，占比会变高，风险悄悄变大；这时候再平衡（rebalancing）就是把涨多的卖掉一点、把跌多的补一点，让风险回到你当初设定的水平。它不是预测市场，而是把「低买高卖」变成一个不需要判断的机械动作。常见做法是每年检查一次，或者偏离目标五个百分点左右就调整（通用做法，不是原书公式）。</p>
+<p>再平衡还有一层作用：它强制你在情绪之外做决定。涨得好的资产往往也是大家最想追的，跌得多的往往是最想割的；规则让你反着做一点，避免把「追涨杀跌」变成习惯。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.4</span>你最大的资产，可能不是账户里的钱</h2>
+<p>对大多数人来说，最大的一项资产不是基金账户，而是未来的收入能力。经济学里管它叫人类资本（human capital）：你的技能、经验、人脉、健康，以及它们能持续带来的现金流。它不像股票那样每天报价，但它的价值往往远超你现在的存款——一个三十岁的人，未来二十年的收入总和，可能比账户里的数字大得多。</p>
+<p>既然收入也是资产，它就有集中风险。工资只来自一家公司、一个行业、一项技能，就像把全部积蓄押在一只股票上：平稳时期看不出问题，一旦行业变化、公司裁员、技能过时，现金流会突然中断。收入多元化的意思不是「每个人都必须搞副业」，而是让自己的收入结构和能力结构不要只有一根支柱：保持技能可迁移、积累一点第二收入来源、维护能在关键时刻帮你介绍机会的人脉。</p>
+<p>还有两件很普通的工具：应急金（emergency fund）和保险（insurance）。应急金是放在现金类账户里、专门应对失业与意外的三到十二个月支出（常见经验法则）；保险则是用一笔确定的保费，换掉「一场大病或意外把家庭积蓄清零」的小概率大损失。它们不刺激，也上不了热搜，但它们是分散的底座——没有它们，你的配置再漂亮，也可能因为一次意外被迫清盘。</p>
+<p>这里有一个很实用的检查：如果明天你失去主要收入，你能在不卖长期资产的情况下撑几个月？这个数字，比任何收益率都更能说明你的抗风险能力。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.5</span>三种误读，一条边界</h2>
+<p>关于分散，有三种很常见的误读。</p>
+<p><b>误读一：分散就是平均。</b>不是。把资金机械地均分成六份，只是数字上的平均；真正的分散看的是风险来源——两类资产会不会因为同一个原因一起跌。相关性高的时候，你分得再均匀也没用。</p>
+<p><b>误读二：分散能保证不亏。</b>不是。系统性下跌来临时，大多数资产会一起跌；分散只能降低「单一资产归零」这种毁灭性风险，不能消除市场风险。它让你活下来，不保证你不受伤。</p>
+<p><b>误读三：越分散越好。</b>也不是。过度分散会摊薄收益、增加管理成本，最后你连自己买了什么都说不清。对普通人来说，几类相关性较低的核心资产，加上应急金和保险，通常就够用了；数量不是目的，结构才是。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「分散」听起来像胆小鬼的选择，但它有一个前提常被忽略：分散必须发生在不同的风险来源之间。很多人的「多元化」只是在同一个行业里买了好几只股票，或者把存款从一个平台挪到另一个平台——数量变了，风险没变。反过来，年轻时资金少、把精力集中投资自己也完全合理，但那属于「集中投资人类资本」，前提是先有应急金、不借钱、并且这项集中不会让你一次归零。</p></div>
+<div class="callout tip"><span class="tag">做法</span><p>今天写一张「单一风险清单」：如果只能写一条最大的风险，它是什么？然后做一个最小的动作——如果最大风险是「失业后没有缓冲」，就先算清三到十二个月支出、开一个专门的现金账户；如果最大风险是「家庭经济支柱倒下」，就先了解保险能覆盖什么。先处理会出局的事，再优化收益。</p></div>
+<p>把这三条误读放在一起，你会发现它们都在问同一个问题：你分散的到底是资产的名字，还是风险来源？名字可以随便换，风险来源不会陪你演戏。</p>
+<blockquote class="quote-block">不要把身家押在单一资产或单一收入上。你无法预测哪一次打击会来，只能确保任何一次打击都不至于让你出局。<span class="src">——加洛韦论多元化（大意，见原书讲多元化的部分）</span></blockquote>
+<p>把这一课收束成一句话：分散不是为了让你赢过谁，而是为了让你一直有资格留在牌桌上。下一课，我们转向另一个更日常、也更容易被低估的变量——支出。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">5.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">本课认为，分散最主要的目的在于？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把收益做到所有配置里最高</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>保证在任何市场环境下都不亏钱</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>降低单一资产或单一收入出问题时的毁灭性风险，提高活下来的概率</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>让账户每天都保持上涨</span></button>
+<p class="explain">C 正确：分散买的是生存概率，不是最高收益，也不是保本；它主要降低「一次判断错误就出局」的风险，也不承诺任何具体结果。A 与分散「牺牲一点收益」的取舍相反；B 系统性下跌时大多数资产会一起跌；D 任何配置都无法保证每天上涨。</p>
+</div>
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">本课说的「人类资本」最接近下面哪一项？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>你的技能、经验与未来持续赚钱的能力</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>你名下那套自住房的市值</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>信用卡的可用额度</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>父母将来可能留给你的钱</span></button>
+<p class="explain">A 正确：人类资本是技能、经验、人脉与健康带来的未来现金流，对多数人来说是最值钱的一项资产。B 是金融或实物资产，不是人类资本；C 是负债工具，用错会放大风险；D 是尚未发生的预期，不能当成已经拥有的资产来配置，也不该替它提前加杠杆。</p>
+</div>
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于风险承受力，下面哪种说法更准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>风险承受力只由性格决定，和收入无关</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>收入越高，风险承受力就一定越强</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要心理上能扛住下跌，配置多集中都可以</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>要同时看客观承受能力（收入、负债、家庭责任）和主观意愿（心理感受），两者都得满足</span></button>
+<p class="explain">D 正确：风险承受力分两层，客观能力看收入稳定性、负债与家庭责任，主观意愿看你能不能承受回撤、拿不拿得住；两层都满足，配置才可持续。A 忽略了客观条件；B 忽略负债与责任；C 把意愿当成唯一标准，容易高估自己。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">财富手记</span>
+<span class="wb-title">你的财富手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下两件事：①你目前的资产大致分布（不用精确，按百分比估）；②你最大的一项「单一风险」是什么——如果只能写一条，是收入、是房产、是某一笔投资，还是家人健康？再补一句：你准备先做哪个最小动作？</p>
+<textarea class="memo" data-note="ch05-note" rows="6" aria-label="财富手记：资产分布、最大单一风险与准备先做的最小动作" placeholder="例如：现金 20%、存款 40%、基金 25%、房子自己住 15%；最大单一风险是全家的收入都靠我这一份工作；先做的动作是算出 6 个月支出的应急金……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch04-shijian.html"><span class="dir">← 上一课</span><span class="t">04 时间：复利只奖励早开始的人</span></a>
+<a class="next" href="ch06-zhichu.html"><span class="dir">下一课 →</span><span class="t">06 支出：生活方式通胀是最大的敌人</span></a>
+</nav>
+<p class="small" style="margin:16px 0 0;font-size:11.5px;color:var(--muted);">本页所有收益率、波动率、回撤与睡眠指数均为教学假设与演示，不代表未来收益；人物与情境为教学示例，与真实人物无关。本教程不构成投资、税务或法律建议，投资有风险，决策请结合自身情况。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var ASSETS = [
+  { k: "cash", name: "现金", ret: 0.015, vol: 0.01, dd: 0.00 },
+  { k: "bond", name: "债券", ret: 0.035, vol: 0.05, dd: 0.08 },
+  { k: "stock", name: "股票", ret: 0.07, vol: 0.18, dd: 0.45 },
+  { k: "house", name: "房产", ret: 0.045, vol: 0.10, dd: 0.25 },
+  { k: "skill", name: "自身技能", ret: 0.06, vol: 0.08, dd: 0.15 },
+  { k: "side", name: "副业收入", ret: 0.05, vol: 0.15, dd: 0.30 }
+];
+var DEFAULTS = { cash: 15, bond: 20, stock: 30, house: 20, skill: 10, side: 5 };
+var submitted = false;
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function pct(v, d) { return (v * 100).toFixed(d === undefined ? 1 : d).replace(/\.0$/, "") + "%"; }
+function readW() {
+  var w = {};
+  document.querySelectorAll(".c05-slider").forEach(function (el) { w[el.dataset.a] = Number(el.value); });
+  return w;
+}
+function calc(w) {
+  var total = 0, ret = 0, varSum = 0, dd = 0, maxW = 0, top = ASSETS[0];
+  ASSETS.forEach(function (a) {
+    total += w[a.k];
+    var x = w[a.k] / 100;
+    ret += x * a.ret;
+    varSum += Math.pow(x * a.vol, 2);
+    dd += x * a.dd;
+    if (w[a.k] > maxW) { maxW = w[a.k]; top = a; }
+  });
+  var vol = Math.sqrt(varSum);
+  var concPen = clamp((maxW - 30) * 1.2, 0, 42);
+  var volPen = clamp((vol * 100 - 6) * 2.2, 0, 30);
+  var ddPen = clamp((dd * 100 - 10) * 0.9, 0, 28);
+  var sleep = Math.round(clamp(100 - concPen - volPen - ddPen, 0, 100));
+  return {
+    total: total, ret: ret, vol: vol, dd: dd, maxW: maxW, top: top,
+    sleep: sleep, cashBond: w.cash + w.bond
+  };
+}
+function setStatus(t) { $("c05-status").textContent = t; }
+function feedback(t, ok) {
+  var el = $("c05-feedback");
+  el.textContent = t;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c05-feedback"); el.textContent = ""; el.className = "wb-feedback"; }
+
+function warnText(c, w) {
+  var parts = [];
+  var defensive = c.top.k === "cash" || c.top.k === "bond";
+  if (c.maxW > 60) {
+    if (defensive) {
+      parts.push("<b>高度集中（防守型）：</b>「" + c.top.name + "」占 " + c.maxW + "%，价格波动是小了，但增长来源几乎为零，长期购买力可能被通胀慢慢侵蚀。");
+    } else {
+      parts.push("<b>高度集中：</b>最大一类「" + c.top.name + "」占 " + c.maxW + "%，一次判断错误就足以击穿多年积累。");
+    }
+  } else if (c.maxW > 40) {
+    parts.push("<b>偏集中：</b>最大一类「" + c.top.name + "」占 " + c.maxW + "%，超过了 40% 的参考线，值得先问一句「如果它出问题，我还剩什么」。");
+  } else {
+    parts.push("<b>集中度可控：</b>最大一类「" + c.top.name + "」占 " + c.maxW + "%，没有单一类别超过 40%；但相关性仍可能让你的几类资产一起跌。");
+  }
+  if (c.cashBond < 20) {
+    parts.push("防守垫偏薄：现金加债券合计 " + c.cashBond + "%，遇到失业或大跌时容易被迫卖出。");
+  }
+  if (w.side === 0) {
+    parts.push("收入端：副业收入为 0，工资是唯一现金流——这是人类资本的集中，滑杆调不动它。");
+  }
+  return parts.join(" ");
+}
+function sleepText(score) {
+  if (score >= 70) return "<b>（较稳）</b>按这组教学权重，这份配置的日常波动与集中度都还在可承受范围。但分数高不代表收益高，也不代表适合你——它只衡量这份假设下的心理压力。";
+  if (score >= 45) return "<b>（勉强）</b>这份配置在坏年份可能让你频繁想调整。先把最集中的一类降下来，或者把防守垫加厚，再谈收益。";
+  return "<b>（睡不着）</b>集中度、波动或回撤有一项明显超标。先别追收益，先处理会让你被迫卖出的风险。";
+}
+function renderOut(c) {
+  var metrics = [
+    ["假设年化收益", pct(c.ret)],
+    ["假设波动率", pct(c.vol)],
+    ["粗略最大回撤", pct(c.dd)],
+    ["最大单一配置", c.maxW + "%"]
+  ];
+  $("c05-metrics").innerHTML = metrics.map(function (m) {
+    return "<div class='c05-metric'><span>" + m[0] + "</span><b>" + m[1] + "</b></div>";
+  }).join("");
+  var g = $("c05-gauge");
+  g.style.setProperty("--v", c.sleep);
+  g.className = "gauge " + (c.sleep >= 70 ? "g2" : c.sleep >= 45 ? "g1" : "g3");
+  $("c05-gauge-num").textContent = c.sleep;
+  $("c05-sleepnote").innerHTML = sleepText(c.sleep);
+  var warn = $("c05-warn");
+  warn.className = "c05-warn" + (c.maxW > 60 ? " bad" : "");
+  warn.innerHTML = warnText(c, readW()) + (c.total !== 100
+    ? " 注意：当前配置合计 " + c.total + "%，以上读数按现有占比直接加权，先调回 100% 再解读。"
+    : "");
+}
+function renderAdvice(c, w) {
+  var out = [];
+  if (c.maxW > 40) {
+    out.push("<b>再平衡建议：</b>最大的一类「" + c.top.name + "」占 " + c.maxW + "%。先把超过 40% 的部分分几次降到参考区间附近，多出来的部分优先补到占比低于 10% 的类别，或者放进现金和债券做防守垫；一次调 5 个百分点左右，别一把梭。");
+  } else {
+    out.push("<b>再平衡建议：</b>最大单一类别「" + c.top.name + "」占 " + c.maxW + "%，结构没有明显集中。接下来给自己设一条规则：每年检查一次，或某类偏离目标 5 个百分点时调回来，把纪律交给规则而不是情绪。");
+  }
+  if (c.cashBond < 20) {
+    out.push("<b>防守垫：</b>现金加债券合计 " + c.cashBond + "%，偏薄。常见经验是先把 3–12 个月支出放进现金类账户，再谈长期配置（经验法则，不是保证）。");
+  }
+  if (w.side === 0) {
+    out.push("<b>收入端：</b>副业收入为 0，工资是唯一现金流。不一定要马上搞副业，但可以先把「技能可迁移性」和「应急金」补上。");
+  }
+  out.push("<b>风险提示：</b>分散只降低单一风险，不消除系统性风险；假设参数不代表未来，实际回撤可能更深、更久。本页不构成投资建议。");
+  var el = $("c05-advice");
+  el.innerHTML = "<h4>提交后的建议 · 只针对这张假设图</h4>" + out.map(function (t) { return "<p>" + t + "</p>"; }).join("");
+  el.classList.remove("c05-off");
+}
+function paint() {
+  var w = readW();
+  ASSETS.forEach(function (a) { $("c05-v-" + a.k).textContent = w[a.k] + "%"; });
+  var c = calc(w);
+  $("c05-total").textContent = c.total + "%";
+  var row = $("c05-totalrow");
+  row.classList.toggle("ok", c.total === 100);
+  row.classList.toggle("warn", c.total !== 100);
+  $("c05-totalnote").textContent = c.total === 100
+    ? "正好 100%，可以提交"
+    : (c.total > 100 ? "超出 " + (c.total - 100) + " 个百分点，先调平再提交" : "还差 " + (100 - c.total) + " 个百分点，先调平再提交");
+  setStatus(c.total === 100 ? "合计 100% · 可以提交" : "合计 " + c.total + "% · 继续调整");
+  renderOut(c);
+  if (submitted) renderAdvice(c, w);
+  return c;
+}
+
+document.querySelectorAll(".c05-slider").forEach(function (el) {
+  el.addEventListener("input", function () {
+    var total = calc(readW()).total;
+    if (submitted && total !== 100) {
+      submitted = false;
+      $("c05-advice").classList.add("c05-off");
+    }
+    paint();
+  });
+});
+
+$("c05-submit").addEventListener("click", function () {
+  var w = readW();
+  var c = calc(w);
+  if (c.total !== 100) {
+    feedback("配置合计 " + c.total + "%，不是 100%。比例怎么分都可以商量，但合计不等于 100 会让加权计算失真：先把六类调到合计 100% 再提交。", false);
+    return;
+  }
+  submitted = true;
+  paint();
+  $("c05-advice").classList.remove("c05-off");
+  $("c05-conclusion").classList.remove("c05-off");
+  setStatus("已提交 · 看一眼再平衡建议");
+  feedback("合计 100%，结构已生成。先看最大单一类别有没有超过 40%，再看现金加债券能不能给你留出缓冲；分散的目标不是最高收益，而是睡得着、不被迫卖出。", true);
+  $("c05-conclusion").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+$("c05-reset").addEventListener("click", function () {
+  submitted = false;
+  document.querySelectorAll(".c05-slider").forEach(function (el) { el.value = DEFAULTS[el.dataset.a]; });
+  $("c05-advice").classList.add("c05-off");
+  $("c05-advice").innerHTML = "";
+  $("c05-conclusion").classList.add("c05-off");
+  clearFeedback();
+  paint();
+  setStatus("先把六类资产拖到合计 100%");
+  $("c05-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+paint();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 站 · 可驯化的，与不可驯化的 — 《枪炮、病菌与钢铁》终极因勘测局</title>
+<meta name="description" content="一台驯化筛选台：判断 12 种候选作物与动物的可驯化命运，揭示六条标准与安娜·卡列尼娜原则，再看各地区的可驯化动物池有多大差别。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.c03-off{display:none !important;}
+.c03-guide{margin-bottom:16px;}
+.c03-bank{gap:8px;}
+.c03-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;}
+.c03-sn{font-weight:700;font-size:14px;line-height:1.3;}
+.c03-sx{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--muted);line-height:1.4;}
+.c03-mark{margin-top:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;}
+.c03-item.right .c03-mark{color:var(--dian);}
+.c03-item.wrong .c03-mark{color:var(--zhu);}
+.c03-buckets{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 4px;}
+.c03-bucket{min-height:150px;}
+.c03-bucket h4 .c03-cnt{font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--muted);}
+.c03-bucket-hint{margin:0 0 8px;font-size:12px;line-height:1.6;color:var(--ink-3);}
+.c03-drop{margin:0 0 8px;}
+.c03-bucket .bucket-list{display:flex;flex-direction:column;gap:6px;min-height:40px;}
+.c03-bucket .bucket-list .sort-item{width:100%;}
+.c03-step-t{margin:14px 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--zhu);}
+.c03-criteria,.c03-pools{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line-strong);}
+.c03-criteria h4,.c03-pools h4{margin:0 0 10px;font-size:16px;}
+.c03-cards .mini-card .fail{display:block;margin-top:5px;font-family:var(--kai);font-size:11.5px;color:var(--zhu);line-height:1.6;}
+.c03-plants{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--jin);background:var(--jin-soft);font-size:12.5px;line-height:1.75;color:var(--ink-2);}
+.c03-pool-row{display:grid;grid-template-columns:138px minmax(0,1fr) 170px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px;}
+.c03-pool-name{font-family:var(--kai);color:var(--ink-2);line-height:1.4;}
+.c03-pool-bar{height:11px;border:1px solid var(--line);background:var(--paper-3);overflow:hidden;}
+.c03-pool-bar > i{display:block;height:100%;}
+.c03-fill{background:linear-gradient(90deg,var(--dian-2),var(--dian));}
+.c03-fill.jin{background:linear-gradient(90deg,var(--jin-2),var(--jin));}
+.c03-fill.zhu{background:linear-gradient(90deg,var(--zhu-2),var(--zhu));}
+.c03-pool-val{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);line-height:1.5;}
+.c03-ratio{margin:14px 0 0;padding:10px 12px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--paper-2) 55%,transparent);}
+.c03-ratio .ratio{margin:6px 0;}
+.c03-ratio p{font-size:12px;line-height:1.7;color:var(--ink-3);margin:0;}
+.c03-sum{margin:0 0 6px;font-size:14.5px;line-height:1.8;}
+.c03-fb{margin:6px 0 8px;padding-left:1.15em;list-style:none;}
+.c03-fb li{margin:6px 0;font-size:13px;line-height:1.7;color:var(--ink-2);}
+.c03-ok{color:var(--dian);font-weight:700;}
+.c03-miss{color:var(--zhu);font-weight:700;}
+.c03-why{display:block;margin-top:2px;font-size:12.5px;line-height:1.7;color:var(--ink-3);}
+.c03-conclusion{margin:18px 0 0;padding:15px 16px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--jin-soft) 30%,var(--card));}
+.c03-conclusion h4{margin:0 0 9px;font-size:16px;}
+.c03-conclusion p{font-size:13.5px;line-height:1.85;color:var(--ink-2);margin:0 0 8px;}
+.c03-conclusion p:last-child{margin-bottom:0;}
+@media (max-width:620px){
+  .c03-buckets{grid-template-columns:1fr;}
+  .c03-pool-row{grid-template-columns:1fr 1fr;gap:4px 10px;}
+  .c03-pool-name{grid-column:1 / -1;}
+  .c03-pool-val{text-align:right;}
+}
+</style>
+</head>
+<body data-chapter="ch03">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">因</span><span><span class="bt">枪炮、病菌与钢铁</span> <span class="bs">终极因勘测局</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SITE 03 / 08 · PART II</span>
+<span class="tb-title">可驯化的，与不可驯化的</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">SITE 03 · THE ANNA KARENINA PRINCIPLE</p>
+<p class="chapno">第 <b>03</b> / 08 站 · PART II · <span class="coords">约 20–35 分钟</span></p>
+<h1>可驯化的，与不可驯化的</h1>
+<p class="lede">约公元前 8500 年起，新月沃地的人开始种植二粒小麦、大麦与兵豆，身边还有绵羊、山羊、猪和牛；同一时期的美洲农民，手里只有穗小粒硬的类蜀黍，要花几千年才把它变成玉米；而在非洲与澳洲，人们面对的野生动物里，几乎没有一种能被圈养成家畜。为什么有些地方「牌」多，有些地方「牌」少？这一站给你一台筛选台：先判断，再揭示六条标准，最后看各地区手里到底有几张牌。牌少的族群未必更笨，牌多的族群也未必更聪明；这里没有「文明排行榜」，只有一台可以逐格检查的筛子。</p>
+<p class="bookmap">原书对应：<b>第 4–9 章</b>（重点第 4、5、9 章）· 农业起源 / 驯化综合征 / 安娜·卡列尼娜原则 / 大型动物池</p>
+</header>
+
+<!-- ============ 工作台 ============ -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">勘测台 03</span>
+<h2>驯化筛选台</h2>
+<span class="station-sub">DOMESTICATION SCREEN · SIX GATES</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>安娜·卡列尼娜筛选：成功者彼此相似，失败者各有各的失败</h3>
+<p class="mini">托尔斯泰说，幸福的家庭彼此相似，不幸的家庭各有各的不幸。戴蒙德借它概括驯化：被驯化的物种大体都通过了同一组窄门——好养活、长得够快、能在圈里繁殖、脾气不坏、不易惊慌、有可被人类接管的社会结构；而失败的物种，往往只卡在其中一条上。注意：「可驯化」是<b>史前条件下能否被驯化成作物或家畜</b>的筛选判断，不是物种优劣；本站的六条标准是<b>教学归纳</b>，不是自然定律。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 03 · 教学转述</span></div>
+<p class="quote">约公元前 8500 年，新月沃地的人开始收获并种植二粒小麦、大麦、兵豆；而在大西洋另一侧，美洲农民手里的玉米祖先类蜀黍，穗小、粒硬，还要再过几千年才变得可食。同样是种地，为什么一边开手就是一整套作物与牲畜，另一边却要跟一种野草较劲几千年？</p>
+<p>答案可能不在人，而在他们脚下的物种清单。把 12 个候选物种放进筛选台，看看「可驯化」这道窄门到底卡在哪些地方。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">驯化筛选台 · 12 个候选物种</span>
+<span class="wb-status" id="c03-status" aria-live="polite">已判断 0 / 12</span>
+</div>
+<div class="wb-body">
+<p class="note-strip c03-guide">操作顺序：先点一张卡，再点一个筐；点击筐里的卡可以取回或移动。全部 12 张分完后提交，系统会逐张揭示判断理由，并展开<b>动物六条标准</b>与<b>各地区的可驯化动物池</b>。判断依据是史前人类能不能把它变成作物或家畜——不是「今天能不能养」。</p>
+
+<div class="sort-bank c03-bank" id="c03-bank">
+<button type="button" class="sort-item c03-item" data-id="wheat"><span class="c03-sn">小麦</span><span class="c03-sx">作物 · 新月沃地</span></button>
+<button type="button" class="sort-item c03-item" data-id="lentil"><span class="c03-sn">兵豆</span><span class="c03-sx">作物 · 新月沃地</span></button>
+<button type="button" class="sort-item c03-item" data-id="olive"><span class="c03-sn">橄榄</span><span class="c03-sx">作物 · 地中海</span></button>
+<button type="button" class="sort-item c03-item" data-id="oak"><span class="c03-sn">橡树</span><span class="c03-sx">野生乔木 · 北半球</span></button>
+<button type="button" class="sort-item c03-item" data-id="maize"><span class="c03-sn">玉米</span><span class="c03-sx">作物 · 中美洲</span></button>
+<button type="button" class="sort-item c03-item" data-id="potato"><span class="c03-sn">马铃薯</span><span class="c03-sx">作物 · 安第斯</span></button>
+<button type="button" class="sort-item c03-item" data-id="horse"><span class="c03-sn">马</span><span class="c03-sx">家畜 · 欧亚草原</span></button>
+<button type="button" class="sort-item c03-item" data-id="llama"><span class="c03-sn">羊驼</span><span class="c03-sx">家畜 · 安第斯</span></button>
+<button type="button" class="sort-item c03-item" data-id="reindeer"><span class="c03-sn">驯鹿</span><span class="c03-sx">半家畜 · 环北极</span></button>
+<button type="button" class="sort-item c03-item" data-id="zebra"><span class="c03-sn">斑马</span><span class="c03-sx">野生动物 · 非洲</span></button>
+<button type="button" class="sort-item c03-item" data-id="bison"><span class="c03-sn">野牛</span><span class="c03-sx">野生动物 · 北美</span></button>
+<button type="button" class="sort-item c03-item" data-id="elephant"><span class="c03-sn">大象</span><span class="c03-sx">野生动物 · 非洲/亚洲</span></button>
+</div>
+
+<div class="buckets c03-buckets">
+<div class="bucket c03-bucket" data-bucket="yes" aria-label="可驯化栏">
+<h4>可驯化 <span class="c03-cnt" data-cnt="yes">0</span></h4>
+<p class="c03-bucket-hint">在史前条件下，它有可能被驯化成作物或家畜（哪怕过程很慢、程度不完全）。</p>
+<button class="btn small c03-drop" type="button" data-drop="yes">放入此栏</button>
+<div class="bucket-list" data-list="yes"></div>
+</div>
+<div class="bucket c03-bucket" data-bucket="no" aria-label="不可驯化栏">
+<h4>不可驯化 <span class="c03-cnt" data-cnt="no">0</span></h4>
+<p class="c03-bucket-hint">史前人类没能把它变成家畜或主粮作物；原因通常可以逐条诊断。</p>
+<button class="btn small c03-drop" type="button" data-drop="no">放入此栏</button>
+<div class="bucket-list" data-list="no"></div>
+</div>
+</div>
+
+<div class="c03-criteria c03-off" id="c03-criteria">
+<h4>戴蒙德的六条标准（动物）</h4>
+<p class="small">逐条看，你刚才放进「不可驯化」的动物，究竟卡在哪一条上。六条不必全部独立——一个物种可能同时卡住两三条。</p>
+<div class="grid-cards c03-cards">
+<div class="mini-card"><span class="k">GATE 01</span><h4>食性</h4><p>要能靠便宜、充足的食物养活自己。挑食的肉食者、专食者，难以大规模圈养。<span class="fail">本页候选：大象的食量让它难以被圈养。</span></p></div>
+<div class="mini-card"><span class="k">GATE 02</span><h4>生长速度</h4><p>长得慢的物种，等不起。家畜需要在一代人的时间里长大、繁殖。<span class="fail">本页候选：大象成熟很慢。</span></p></div>
+<div class="mini-card"><span class="k">GATE 03</span><h4>圈养繁殖</h4><p>不愿在圈养环境中交配繁殖，就形成不了家畜种群。<span class="fail">本页候选：大象在圈养中繁殖率低。</span></p></div>
+<div class="mini-card"><span class="k">GATE 04</span><h4>性情凶险</h4><p>会攻击、咬死人的物种，无法规模化饲养。<span class="fail">本页候选：斑马、野牛、大象都会伤人。</span></p></div>
+<div class="mini-card"><span class="k">GATE 05</span><h4>易惊慌</h4><p>受惊就奔逃、撞栏，难以驱赶和圈管。<span class="fail">本页候选：斑马、野牛受惊时难以控制。</span></p></div>
+<div class="mini-card"><span class="k">GATE 06</span><h4>社会结构</h4><p>有可以被人类接管的等级与群体结构，才能成群放牧。<span class="fail">马、羊驼、驯鹿通过；独居或领地性强的动物很难。</span></p></div>
+</div>
+<div class="c03-plants"><b>植物的门槛（教学归纳，见原书第 7–8 章）：</b>果实或种子要够大够多；味道要能接受、没有毒；成熟后便于收获（种子不轻易散落）；发芽与休眠能被人控制；生长周期与产量值得投入。橡树卡在味道、生长周期与种子被动物搬走这几条上。苹果不在这 12 张卡里，但它说明另一件事：可驯化不等于容易——苹果的驯化长期依赖嫁接，出现得比谷物晚得多。</div>
+</div>
+
+<div class="c03-pools c03-off" id="c03-pools">
+<h4>各地区手里的「大型可驯化食草动物池」</h4>
+<div class="c03-pool-row"><span class="c03-pool-name">新月沃地及邻近草原</span><div class="c03-pool-bar"><i class="c03-fill" style="width:100%"></i></div><span class="c03-pool-val">4 种核心 + 马（邻近草原）</span></div>
+<div class="c03-pool-row"><span class="c03-pool-name">美洲</span><div class="c03-pool-bar"><i class="c03-fill jin" style="width:40%"></i></div><span class="c03-pool-val">2 种（羊驼、驼马），无大型役畜</span></div>
+<div class="c03-pool-row"><span class="c03-pool-name">撒哈拉以南非洲</span><div class="c03-pool-bar"><i class="c03-fill zhu" style="width:3%"></i></div><span class="c03-pool-val">几乎没有</span></div>
+<div class="c03-pool-row"><span class="c03-pool-name">澳洲</span><div class="c03-pool-bar"><i class="c03-fill zhu" style="width:2%"></i></div><span class="c03-pool-val">0（本土无大型可驯化哺乳动物）</span></div>
+<div class="c03-pool-row"><span class="c03-pool-name">新几内亚</span><div class="c03-pool-bar"><i class="c03-fill zhu" style="width:2%"></i></div><span class="c03-pool-val">0（猪为后来传入）</span></div>
+<p class="chart-cap">以新月沃地及邻近草原的 5 种（绵羊、山羊、牛、猪、马）为满格；条形是等级示意，不是精确统计。</p>
+<div class="c03-ratio">
+<p>把镜头拉到全球：大型食草动物约 <b>148 种</b>，被驯化的只有约 <b>14 种</b>——大约十分之一。其中「五大」是绵羊、山羊、牛、猪、马。</p>
+<div class="ratio" aria-hidden="true"><i class="c03-fill" style="width:9.5%"></i></div>
+<p>所以，问题不是「为什么大多数动物没被驯化」，而是「为什么这少数几种恰好分布在少数几个地方」。</p>
+</div>
+</div>
+</div>
+
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c03-submit" type="button" disabled>提交判断</button>
+<button class="btn ghost small" id="c03-return" type="button" disabled>退回卡池</button>
+<button class="btn ghost small" id="c03-reset" type="button">重新分拣</button>
+<span class="hint" id="c03-hint">先点一张卡，再点一个筐。</span>
+</div>
+
+<div class="c03-conclusion c03-off" id="c03-conclusion">
+<h4>收束 · 这台筛选台交给了你什么</h4>
+<p>一句可以带走的判断：<b>早期农业与家畜的差异，首先要看各地区手上有哪些可驯化的物种。</b>新月沃地不是人更聪明，而是它的气候、地形与物种清单恰好凑出了「一整副牌」；美洲、非洲与澳洲缺的也不是智力，而是大型家畜那几张牌。</p>
+<p>但边界同样要画清楚。六条标准是戴蒙德的归纳，不是自然定律；「可驯化 / 不可驯化」不是绝对二值，而是连续的难度谱——驯鹿是半驯化，大象可以被个体驯养却从未家养化。这份清单解释的是机会的分布，不是族群的排名，也不能替具体的暴力与制度免责。下一站，我们让这「一整副牌」上路，看大陆的形状如何决定它传播的快慢。</p>
+</div>
+</div>
+<p class="station-note"><b>关键区分：</b>「驯化」是种群层面的遗传改变——作物不再散落种子，动物不再怕人；「驯养」或「驯服」是个体层面的温顺——一头被养熟的大象仍然属于野生种。斑马可以被个体驯服，却没有成为家畜；这就是「能驯养」与「被驯化」的差别。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>农业不是一次发明，而是一场漫长的共同演化</h2>
+<p>大约一万多年前，最后一个冰期结束，气候变得稳定。在几个彼此不相连的地区，人们开始用另一种方式对待植物：不是走到哪里采到哪里，而是收割、留种、再播种。新月沃地、中国、中美洲、安第斯、新几内亚等地都出现了独立的农业起源。</p>
+<p>考古学家把这一过程叫「驯化」（domestication）。驯化不是人单方面改造植物，而是人与物种一起改变：人选择穗大、粒多、不散落的植株，植物也把种子交给人的田垄；人定居、储存、烹饪，牙齿与肠道随之改变。</p>
+<p>我们熟悉的作物与家畜，都带着「驯化综合征」：谷物的穗轴变脆，成熟后不散落；豆类的荚不易炸开；块茎变大；动物体型缩小、变得更温顺、繁殖周期改变。这些特征不是某位天才设计出来的，而是在收割、播种、圈养、挑选的重复动作里，被一代代积累下来。</p>
+<p>所以，农业不是「更聪明的人发明的」。采集狩猎者并非不会种地；有些群体尝试过农业又放弃；早期农业的代价也不小：营养变窄、劳动强度上升、定居带来疾病，社会不平等开始积累。农业之所以扩散，是因为它一旦与人口增长、国家竞争绑在一起，就很难退出。</p>
+
+<h2><span class="h2no">3.2</span>安娜·卡列尼娜原则：成功的驯化彼此相似</h2>
+<p>托尔斯泰在《安娜·卡列尼娜》开篇写：幸福的家庭都是相似的，不幸的家庭各有各的不幸。戴蒙德把这句借来，概括驯化的概率结构：能被驯化的物种，大体都通过了同一组窄门；而没有被驯化的物种，往往只卡在其中一条上。</p>
+<blockquote class="quote-block">幸福的家庭都是相似的，不幸的家庭各有各的不幸。<span class="src">—— 列夫·托尔斯泰《安娜·卡列尼娜》开篇大意；戴蒙德借以概括驯化</span></blockquote>
+<p>戴蒙德列出的动物六条标准，值得逐条读：<b>食性</b>——要好养活，不能是挑食的肉食者或专食者；<b>生长速度</b>——长得慢的物种，等不起；<b>圈养繁殖</b>——不愿在圈里交配，就形成不了家畜种群；<b>性情凶险</b>——会攻击人的物种，无法规模化；<b>易惊慌</b>——受惊就奔逃、撞栏，难以管理；<b>社会结构</b>——有可以被人类接管的等级与群体结构的动物，才能成群放牧。</p>
+<p>世界上的大型食草动物约 148 种，被驯化的只有约 14 种；其中「五大」是绵羊、山羊、牛、猪、马。斑马、野牛、大象都不是「没人试过」：19 世纪以来，欧洲人多次尝试驯养斑马，能骑的个体确实有，但没有形成可繁殖、可役使的家畜种群。个体被驯服（taming）与物种被驯化（domestication）是两件事。</p>
+<p>植物也有自己的窄门：果实或种子要够大、味道要能接受、成熟后便于收获、发芽与休眠要能控制、生长周期值得投入。橡树没有被驯化：橡子含单宁，生长与结果周期长，种子还会被动物搬走。苹果的驯化则很晚，长期依赖嫁接——可驯化不等于容易驯化。戴蒙德还提醒：同一物种的不同亚种，驯化难度也不一样，这不是「物种本质」，而是可观察的性状组合。</p>
+<p>这就是安娜·卡列尼娜原则的用法：面对一个「为什么这种动物或作物没有被驯化」的问题，不要先假设人不行，而是逐条检查它卡在哪一道窄门上。</p>
+
+<div class="callout tip"><span class="tag">读法</span><p>读这一章时，把「可驯化」当成一张可以逐条核查的清单，而不是一句结论。看到一种没被驯化的物种，先问：它卡在食性、生长速度、圈养繁殖、性情、惊慌还是社会结构上？再看一种被驯化的作物：它为什么值得种、收、储？这两问能帮你把「地理决定论」的标签换成可检验的机制。</p></div>
+
+<h2><span class="h2no">3.3</span>新月沃地为什么先跑</h2>
+<p>新月沃地的优势，可以拆成三层。</p>
+<p>第一层是<b>气候</b>。地中海气候冬雨夏旱，雨季集中在冬季，夏天漫长干燥。在这种环境里，许多植物是一年生的：它们在雨季生长、结籽，靠种子度过旱季。种子大、成熟集中、便于储存——正好适合人收割与播种。</p>
+<p>第二层是<b>物种组合</b>。新月沃地在约公元前 8500 年前后出现一组「奠基作物」：二粒小麦、一粒小麦、大麦、兵豆、豌豆、鹰嘴豆、苦野豌豆、亚麻。与此同时，绵羊、山羊、猪、牛的野生祖先都在附近；马在邻近的欧亚草原被驯化后传入。这不是零散的一两种，而是一整套可搭配的作物与家畜。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>类别</th><th>新月沃地的奠基组合</th></tr></thead>
+<tbody>
+<tr><td>谷物</td><td>二粒小麦、一粒小麦、大麦</td></tr>
+<tr><td>豆类</td><td>兵豆、豌豆、鹰嘴豆、苦野豌豆</td></tr>
+<tr><td>纤维与油料</td><td>亚麻</td></tr>
+<tr><td>大型家畜</td><td>绵羊、山羊、牛、猪（马在邻近草原驯化后传入）</td></tr>
+</tbody>
+</table>
+</div>
+<p>第三层是<b>地理多样性</b>。新月沃地有从海岸到高原的多种海拔与降雨带，作物与牲畜可以在不同小环境里试错；某一带歉收，另一带可能补上。戴蒙德还指出，地中海气候带中，新月沃地是面积最大、野生大籽粒植物多样性最高的地区之一。但地中海气候并不只属于这里：加州、智利中部、南非西南、澳洲西南也有类似的冬雨夏旱，却没有在新月沃地这样的时间点上凑出同样的一套作物与家畜。同样的气候，不等于同样的农业。</p>
+<p>但别把这里读成「应许之地」。新月沃地也有盐碱化、森林砍伐与气候波动，农业中心后来发生转移。它的优势是起跑线靠前：一旦有了粮食剩余与家畜，人口、专职者、军队与国家就沿着链条放大。这个优势是相对的、动态的，不是永久的。</p>
+
+<h2><span class="h2no">3.4</span>缺牌的地方：美洲、非洲、澳洲</h2>
+<p>如果把驯化看成一局牌，那么各地区手里的牌并不一样。</p>
+<p>美洲的作物牌并不差：玉米、豆类、南瓜、马铃薯都在这里独立驯化。但大型家畜的牌很少：只有羊驼与驼马（以及火鸡、豚鼠、狗等小型动物），没有可拉犁、可乘骑的大型役畜。运输靠人背，犁地靠人力，畜力与随之而来的病菌池都受限——这两点会分别在第 5 站与第 7 站展开。</p>
+<p>撒哈拉以南非洲的本土大型可驯化动物也很少：斑马、非洲水牛等都没有成为家畜；牛、驴等驯化与传入的历史复杂，热带疾病又构成另一重限制。澳洲的情况更极端：本土没有大型可驯化哺乳动物。澳洲原住民在这片大陆上持续生活了四万年以上，用火耕管理景观——「没有农业」不等于「没有复杂社会」，这一点留到第 7 站再算账。</p>
+<p>新几内亚高地有早期农业，却没有本土大型家畜；猪是后来从亚洲传入的。这些差异不是「人种能力」的差异，而是「可驯化物种在不在你附近」的差异。戴蒙德的关键变量是生物地理，不是智力或文化优劣。作物与家畜的缺失也不是全有全无，而是结构性的：缺了哪一种牌，哪一条链条就跟着受限。</p>
+<p>但也要给这个清单加一道注脚：可驯化与不可驯化不是绝对二值，而是连续的难度谱。驯鹿是半驯化，大象可以被个体驯养却从未家养化；有些「失败」物种，也许只是没有被长期、认真地尝试过。清单是启发式的筛子，不是自然定律。</p>
+
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「没有被驯化」不等于「低等」。一个物种没被驯化，只说明它与人类那套圈养或种植方式不匹配；在它自己的生态位里，它可能非常成功。反过来也不要把「可驯化」读成「活该被驯化」——驯化史同时也是一部动物被改造、被役使、被带离故土的历史。</p></div>
+
+<h2><span class="h2no">3.5</span>从粮食剩余到枪炮、病菌与钢铁</h2>
+<p>驯化是整条因果链的第一环：粮食剩余—人口增长—专职者—国家、文字、技术、军队；家畜则同时带来犁、运输、骑兵与病菌。有了剩余，才养得起不种地的人：工匠、祭司、士兵、书吏；有了家畜，才有犁、车、骑兵，也才有从动物跳到人身上的病菌。这些链条在后面的站点会一一检验，但它们的起点都在这里：谁先获得可驯化的物种，谁就先拿到放大规模的工具。</p>
+<p>这一章最容易犯的错，是把「可驯化物种的分布」直接当成「文明胜负」的判决。戴蒙德自己的论证更谨慎：环境给了不同的机会集合，人在这集合里选择、竞争、失败或成功。机会不平等是真实的，但它不替任何具体的暴力与制度免责。</p>
+<p>下一站，我们跟着作物走：为什么新月沃地的作物包能沿着欧亚大陆的东西向快速扩散，而美洲与非洲的作物要跨越南北向的气候带？大陆的形状，会成为新的变量。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把事实钉牢</h2></section>
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「安娜·卡列尼娜原则」在戴蒙德的驯化论证里，最准确的意思是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>所有被驯化的动物都来自同一个祖先</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>被成功驯化的物种往往通过相似的一组条件，而没被驯化的物种各有各的失败原因</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>驯化成功全靠运气，没有规律可循</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有大型食草动物才可能被驯化</span></button>
+<p class="explain">戴蒙德借托尔斯泰的话说：成功的驯化彼此相似——都要过食性、生长速度、圈养繁殖、性情、惊慌与社会结构这几道窄门；失败的驯化各有各的原因，常常只卡在其中一条上。「卡住一条」不等于没有规律可循，恰恰是规律让失败可以被逐条诊断。A、C、D 都把比喻或局部事实扩大成了绝对结论。</p>
+</div>
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">按戴蒙德的六条标准，斑马没有被驯化成家畜，最接近下面哪一种解释？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>斑马是肉食动物，无法用草料喂养</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>非洲人从未尝试过驯养斑马</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>斑马性情凶险、容易惊慌，圈养繁殖与驾驭都很难，虽有个体驯养却未形成家畜种群</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>斑马只吃特定植物，非洲没有这种植物</span></button>
+<p class="explain">斑马是食草动物，A 错了；19–20 世纪都有人尝试驯养斑马，甚至有个体能被骑乘，B 与事实不符；卡点主要在性情与惊慌这两道窄门上，再加上圈养与驾驭的困难，使它们从未形成可繁殖、可役使的家畜种群。D 把食性限制夸大成地区性短缺，也不是戴蒙德的解释。</p>
+</div>
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">下面哪一项<b>不是</b>新月沃地成为早期农业中心的直接条件？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>地中海气候冬雨夏旱，聚集了许多一年生、大籽粒的可食植物</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>绵羊、山羊、牛、猪的野生祖先分布在附近</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>多种海拔与降雨带提供了作物和牲畜试错的空间</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它位于一条东西向的大陆轴线上，作物传播几乎不需要适应新气候</span></button>
+<p class="explain">A、B、C 是戴蒙德在第 4–9 章讨论的新月沃地条件：气候、物种组合与地理多样性。D 属于下一站「大陆轴线」的论证——轴线解释的是作物与技术传播的快慢，不是农业最初在这里出现的原因。把传播条件当成起源条件，是本站最常出现的偷换。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">档案笔记</span>
+<span class="wb-title">你的勘测记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个「看起来该被驯化却没有」的物种，写出它卡在哪条标准上。要求：不要只写「因为它不适合」，要写出具体机制，并说明这条机制为什么在史前条件下无法被绕开。</p>
+<textarea class="memo" data-note="ch03-note" rows="6" placeholder="我挑的物种：……&#10;它看起来该被驯化的理由：……&#10;它卡在的标准与机制：……&#10;为什么史前人类绕不开：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本站完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-polynesia.html"><span class="dir">← 上一站</span><span class="t">太平洋上的自然实验</span></a>
+<a class="next" href="ch04-axes.html"><span class="dir">下一站 →</span><span class="t">大陆轴线：东西与南北</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var SPECIES = [
+  { id: "wheat", name: "小麦", ok: true, why: "新月沃地奠基作物：种子大、成熟期集中、脱粒方便，容易在收割—播种的循环里被选择。" },
+  { id: "lentil", name: "兵豆", ok: true, why: "豆类；种子大、可干燥储存，一年生、生长周期短，是新月沃地最早的作物之一。" },
+  { id: "olive", name: "橄榄", ok: true, why: "可驯化，但很慢：树生、结果周期长，靠扦插与嫁接扩大，是地中海气候的油料作物。" },
+  { id: "oak", name: "橡树", ok: false, why: "没有成为作物：橡子含单宁、生长与结果周期长、种子易被动物搬走，投入产出比太低。" },
+  { id: "maize", name: "玉米", ok: true, why: "可驯化，但很慢：从类蜀黍到现代玉米经历了长期选择，穗轴与籽粒都发生了改变。" },
+  { id: "potato", name: "马铃薯", ok: true, why: "可驯化：块茎无性繁殖、产量高、耐储存；安第斯的农民把它变成了主粮。" },
+  { id: "horse", name: "马", ok: true, why: "可驯化：有可接管的群体等级、食草、可乘骑与拉车；在欧亚草原被驯化后扩散。" },
+  { id: "llama", name: "羊驼", ok: true, why: "可驯化：南美骆驼科，羊驼与驼马在安第斯被驯化；但无法乘骑或拉重犁。" },
+  { id: "reindeer", name: "驯鹿", ok: true, why: "半驯化：环北极人群跟着鹿群迁徙，部分驯化；家畜化程度远不如牛羊。" },
+  { id: "zebra", name: "斑马", ok: false, why: "不是没人试过。性情凶险、易惊慌，圈养繁殖与驾驭都难；19–20 世纪有驯养个体的尝试，却没有形成家畜种群。" },
+  { id: "bison", name: "野牛", ok: false, why: "体型大、性情凶险、易惊慌；北美原住民利用野牛，却没有把它变成家畜。" },
+  { id: "elephant", name: "大象", ok: false, why: "作为家畜不可驯化：生长慢、食量大、圈养繁殖难；亚洲象可以被驯养个体，但没有家养的繁殖种群。" }
+];
+var LABEL = { yes: "可驯化", no: "不可驯化" };
+
+var bank = document.getElementById("c03-bank");
+var buckets = Array.prototype.slice.call(document.querySelectorAll(".c03-bucket"));
+var statusEl = document.getElementById("c03-status");
+var hintEl = document.getElementById("c03-hint");
+var feedbackEl = document.getElementById("c03-feedback");
+var criteriaEl = document.getElementById("c03-criteria");
+var poolsEl = document.getElementById("c03-pools");
+var conclusionEl = document.getElementById("c03-conclusion");
+var submitEl = document.getElementById("c03-submit");
+var returnEl = document.getElementById("c03-return");
+var resetEl = document.getElementById("c03-reset");
+var selected = null;
+var attempts = 0;
+
+function items() {
+  return Array.prototype.slice.call(document.querySelectorAll(".c03-item"));
+}
+function bucketOf(item) {
+  var list = item.parentElement;
+  if (!list || !list.classList.contains("bucket-list")) return null;
+  return list.parentElement.getAttribute("data-bucket");
+}
+function countPlaced() {
+  return items().filter(function (it) { return bucketOf(it) !== null; }).length;
+}
+function setCounts() {
+  ["yes", "no"].forEach(function (k) {
+    var n = items().filter(function (it) { return bucketOf(it) === k; }).length;
+    var el = document.querySelector('[data-cnt="' + k + '"]');
+    if (el) el.textContent = n;
+  });
+}
+function setStatus() {
+  var n = countPlaced();
+  statusEl.textContent = attempts > 0
+    ? "已判断 " + n + " / 12 · 第 " + attempts + " 次提交"
+    : "已判断 " + n + " / 12";
+}
+function clearMark(item) {
+  item.classList.remove("right", "wrong");
+  var m = item.querySelector(".c03-mark");
+  if (m) m.parentNode.removeChild(m);
+}
+function refreshButtons() {
+  submitEl.disabled = countPlaced() < 12;
+  returnEl.disabled = !(selected && bucketOf(selected));
+}
+function clearSelection() {
+  items().forEach(function (it) { it.classList.remove("picked"); });
+  selected = null;
+  refreshButtons();
+}
+function selectItem(item) {
+  if (selected === item) { clearSelection(); hintEl.textContent = "已取消选择。"; return; }
+  items().forEach(function (it) { it.classList.remove("picked"); });
+  selected = item;
+  item.classList.add("picked");
+  hintEl.textContent = "已选中「" + item.querySelector(".c03-sn").textContent + "」，点一个筐放入。";
+  refreshButtons();
+}
+function place(key) {
+  if (!selected) { hintEl.textContent = "先点一张卡，再点一个筐。"; return; }
+  var list = document.querySelector('[data-list="' + key + '"]');
+  if (!list) return;
+  clearMark(selected);
+  list.appendChild(selected);
+  clearSelection();
+  setCounts();
+  setStatus();
+  hintEl.textContent = "已放入「" + LABEL[key] + "」。";
+}
+items().forEach(function (item) {
+  item.addEventListener("click", function (e) {
+    e.stopPropagation();
+    selectItem(item);
+  });
+});
+buckets.forEach(function (bucket) {
+  bucket.addEventListener("click", function () {
+    if (selected) place(bucket.getAttribute("data-bucket"));
+  });
+});
+Array.prototype.slice.call(document.querySelectorAll("[data-drop]")).forEach(function (btn) {
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    place(btn.getAttribute("data-drop"));
+  });
+});
+returnEl.addEventListener("click", function () {
+  if (!selected || !bucketOf(selected)) return;
+  clearMark(selected);
+  bank.appendChild(selected);
+  clearSelection();
+  setCounts();
+  setStatus();
+  hintEl.textContent = "已退回卡池。";
+});
+function rowFor(sp, user) {
+  var ok = user === (sp.ok ? "yes" : "no");
+  return "<li><b>" + sp.name + "</b> " +
+    (ok ? '<span class="c03-ok">✓ 一致</span>' : '<span class="c03-miss">△ 可再想想</span>') +
+    " ｜ 你的判断：" + LABEL[user] + " ｜ 本站对照：" + LABEL[sp.ok ? "yes" : "no"] +
+    '<span class="c03-why">' + sp.why + "</span></li>";
+}
+submitEl.addEventListener("click", function () {
+  if (countPlaced() < 12) return;
+  attempts += 1;
+  var correct = 0;
+  var rows = [];
+  SPECIES.forEach(function (sp) {
+    var item = document.querySelector('.c03-item[data-id="' + sp.id + '"]');
+    if (!item) return;
+    var user = bucketOf(item);
+    if (!user) return;
+    var ok = user === (sp.ok ? "yes" : "no");
+    if (ok) correct += 1;
+    item.classList.toggle("right", ok);
+    item.classList.toggle("wrong", !ok);
+    var mark = item.querySelector(".c03-mark");
+    if (!mark) {
+      mark = document.createElement("span");
+      mark.className = "c03-mark";
+      mark.setAttribute("aria-hidden", "true");
+      item.appendChild(mark);
+    }
+    mark.textContent = ok ? "✓ 与对照一致" : "△ 与对照不同";
+    rows.push(rowFor(sp, user));
+  });
+  var allRight = correct === 12;
+  feedbackEl.className = "wb-feedback show " + (allRight ? "ok" : "no");
+  feedbackEl.innerHTML =
+    '<p class="c03-sum"><b>第 ' + attempts + " 次提交：与本站对照一致 " + correct + " / 12。</b></p>" +
+    '<p class="mini">不一致不等于你错了：把分歧当作检查点——它究竟卡在哪一条标准上？可以移动卡片后再提交。</p>' +
+    '<ul class="c03-fb">' + rows.join("") + "</ul>" +
+    (allRight ? '<p class="mini">12 张全中。试着不看清单，向别人解释为什么「可驯化」不是「必然被驯化」。</p>' : "");
+  criteriaEl.classList.remove("c03-off");
+  poolsEl.classList.remove("c03-off");
+  conclusionEl.classList.remove("c03-off");
+  setStatus();
+  hintEl.textContent = "已展开六条标准与地区动物池；改完判断可以再提交。";
+});
+resetEl.addEventListener("click", function () {
+  attempts = 0;
+  items().forEach(function (item) {
+    clearMark(item);
+    item.classList.remove("picked");
+    bank.appendChild(item);
+  });
+  selected = null;
+  feedbackEl.className = "wb-feedback";
+  feedbackEl.innerHTML = "";
+  criteriaEl.classList.add("c03-off");
+  poolsEl.classList.add("c03-off");
+  conclusionEl.classList.add("c03-off");
+  setCounts();
+  setStatus();
+  setCounts();
+  refreshButtons();
+  hintEl.textContent = "先点一张卡，再点一个筐。";
+});
+setCounts();
+refreshButtons();
+})();</script>
+</body>
+</html>

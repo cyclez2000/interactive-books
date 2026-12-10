@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 章 · 层层堆叠的视野：新认知机与卷积神经网络 — 《心智的10大模型》</title>
+<meta name="description" content="《心智的10大模型》第 05 章交互式实验台：动手在 8×8 模拟视网膜上绘制图形并切换 3×3 卷积核，观察简单细胞 ReLU 激活图与复杂细胞 2×2 最大池化的位置不变性。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 05 章私有样式 c05- ===== */
+.c05-ctrl-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 18px; }
+.c05-ctrl-box { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 52%, var(--card)); padding: 13px 15px; }
+.c05-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; align-items: center; }
+.c05-kernel-wrap { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--line-strong); }
+.c05-kernel-grid {
+  display: grid; grid-template-columns: repeat(3, 30px); gap: 3px; flex: none;
+  padding: 5px; border: 1px solid var(--line-strong); background: var(--card);
+}
+.c05-kcell {
+  width: 30px; height: 28px; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; border: 1px solid var(--line);
+}
+.c05-kcell.pos { background: var(--dian-soft); color: var(--dian-2); border-color: color-mix(in srgb, var(--dian) 45%, transparent); }
+.c05-kcell.neg { background: var(--zhu-soft); color: var(--zhu-2); border-color: color-mix(in srgb, var(--zhu) 45%, transparent); }
+.c05-kcell.zero { background: var(--paper-2); color: var(--muted); }
+.c05-kernel-desc { font-size: 12px; line-height: 1.7; color: var(--ink-3); margin: 0; }
+
+.c05-stage {
+  display: grid; grid-template-columns: 1.15fr 1fr 0.78fr; gap: 14px; align-items: start;
+  margin-bottom: 14px;
+}
+.c05-mat-card {
+  border: 1px solid var(--line-strong); background: var(--card); padding: 13px 14px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.c05-mat-head { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+.c05-mat-head h4 { font-size: 14.5px; margin: 0; }
+.c05-mat-tag { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--jin-2); }
+.c05-mat-sub { width: 100%; font-size: 11.5px; line-height: 1.6; color: var(--muted); margin: 0 0 11px; }
+
+.c05-grid { display: grid; gap: 3px; padding: 6px; border: 1px solid var(--line-strong); background: var(--paper-2); }
+.c05-grid-8 { grid-template-columns: repeat(8, 28px); }
+.c05-grid-6 { grid-template-columns: repeat(6, 32px); }
+.c05-grid-3 { grid-template-columns: repeat(3, 48px); gap: 5px; padding: 8px; }
+
+.c05-cell-in {
+  width: 28px; height: 28px; padding: 0; border: 1px solid var(--line-strong);
+  background: var(--card); color: var(--muted);
+  font-family: var(--mono); font-size: 10.5px; display: grid; place-items: center;
+  border-radius: 1px; transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+}
+.c05-cell-in:hover { border-color: var(--jin); color: var(--ink); }
+.c05-cell-in.on { background: var(--jin); border-color: var(--jin-2); color: var(--on-accent); font-weight: 700; }
+
+.c05-cell-out, .c05-cell-pool {
+  display: grid; place-items: center; border: 1px solid var(--line);
+  font-family: var(--mono); font-weight: 700; border-radius: 1px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.c05-cell-out { width: 32px; height: 32px; font-size: 11px; }
+.c05-cell-pool { width: 48px; height: 48px; font-size: 14px; border-width: 1px; }
+
+.c05-legend-bar {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  margin-top: 9px; font-family: var(--mono); font-size: 9.5px; color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .c05-ctrl-grid { grid-template-columns: 1fr; }
+  .c05-stage { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .c05-grid-8 { grid-template-columns: repeat(8, 26px); }
+  .c05-cell-in { width: 26px; height: 26px; font-size: 9.5px; }
+  .c05-grid-6 { grid-template-columns: repeat(6, 29px); }
+  .c05-cell-out { width: 29px; height: 29px; font-size: 10px; }
+}
+</style>
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">MODEL 05 · PART II · NEOCOGNITRON &amp; CNN</span>
+<span class="tb-title">第 05 章 · 层层堆叠的视野</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">PART II · 记忆、平衡与层级视觉 · MODEL 05</p>
+<p class="chapno">第 <b>05</b> 章 · NEOCOGNITRON &amp; CNN · <span class="coords">SCALE 02 · 回路与层级计算</span></p>
+<h1>层层堆叠的视野：<br>新认知机与卷积神经网络</h1>
+<p class="lede">光落在视网膜上时，最初只是几百万个互相独立的亮暗像素点。哪怕同一只茶杯向右侧移开一寸，视网膜上被照亮的感光细胞也会全盘换掉一批。大脑究竟如何用局部小视窗一层层拼出稳定不移的物体？答案藏在猫视觉皮层的两类细胞、一套滑动小矩阵，以及一次意料之外的人工智能与脑科学会师之中。</p>
+<p class="bookmap">对应原书：<b>第 5 章《层层堆叠的视野》（新认知机、休伯尔-威塞尔实验与卷积神经网络）</b></p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 05</span>
+<h2>视觉卷积滤波台</h2>
+<span class="station-sub">CONVOLUTION &amp; MAX-POOLING BENCH</span>
+</div>
+<div class="station-body">
+  <div class="toolcard" data-label="工具卡">
+    <h3>把「简单细胞」和「复杂细胞」拆成两块透明玻璃板</h3>
+    <p class="mini">下方是一台<b>教学示意模型</b>：左侧 8×8 像素画布模拟视网膜输入，你可以直接点击方格绘图，或选用预设图案；再挑一个 3×3 卷积核充当 V1 区<b>简单细胞</b>的局部感受野。中间 6×6 热力图展示卷积与 ReLU 阈值截断后的响应，右侧 3×3 图则用 2×2 区域取最大值（最大池化）模拟<b>复杂细胞</b>。按下「输入向右平移 1 格」，观察谁在跟着像素跑、谁依然纹丝不动。</p>
+  </div>
+
+  <div class="case">
+    <div class="case-meta">
+      <span>CASE 05 · 1958 巴尔的摩暗室记录</span>
+      <span>HUBEL &amp; WIESEL · V1 CORTEX</span>
+    </div>
+    <p class="quote">“我们朝猫的屏幕投射亮暗圆点，整整几个小时神经元都保持沉默；直到换幻灯片时，玻璃片边缘在视野里斜着划过，扬声器突然爆发出一阵急促的噼啪声。”</p>
+    <p>初级视觉皮层关心的不是孤立的像素点亮度，而是局部的<b>明暗对比边与朝向</b>；更高一级的神经元则把相邻位置的同类边缘合并起来，换取对微小位移的容忍度。</p>
+  </div>
+
+  <div class="workbench" id="c05-wb">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">8×8 视网膜 → 6×6 简单细胞卷积 → 3×3 复杂细胞池化</span>
+      <span class="wb-status" id="c05-status" aria-live="polite">当前图案：双竖条 · 滤波器：垂直边缘</span>
+    </div>
+    <div class="wb-body">
+      <div class="c05-ctrl-grid">
+        <div class="c05-ctrl-box">
+          <p class="chip-row-label">STEP 1 · 选择视网膜图案（或点击左侧画布自由绘制）</p>
+          <div class="chips" id="c05-presets">
+            <button class="chip active" type="button" data-preset="bars">双竖条</button>
+            <button class="chip" type="button" data-preset="cross">十字准星</button>
+            <button class="chip" type="button" data-preset="diag">左斜边缘</button>
+            <button class="chip" type="button" data-preset="box">空心方框</button>
+          </div>
+          <div class="c05-actions">
+            <button class="btn primary small" id="c05-shift" type="button">输入向右平移 1 格 →</button>
+            <button class="btn ghost small" id="c05-clear" type="button">清空画布</button>
+          </div>
+        </div>
+
+        <div class="c05-ctrl-box">
+          <p class="chip-row-label">STEP 2 · 选择 3×3 生物启发型卷积核</p>
+          <div class="chips" id="c05-kernels">
+            <button class="chip active" type="button" data-kernel="vert">垂直边缘滤波器</button>
+            <button class="chip" type="button" data-kernel="horiz">水平边缘滤波器</button>
+            <button class="chip" type="button" data-kernel="diag">对角线滤波器</button>
+            <button class="chip" type="button" data-kernel="cs">中心-周边拮抗 (Center-Surround)</button>
+          </div>
+          <div class="c05-kernel-wrap">
+            <div class="c05-kernel-grid" id="c05-kernel-view" aria-label="当前 3×3 卷积核权重"></div>
+            <p class="c05-kernel-desc" id="c05-kernel-desc">青色为兴奋性正权重，朱红为抑制性负权重，所有权重之和为 0，因此对纯白均匀亮面不发放。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="c05-stage">
+        <div class="c05-mat-card">
+          <div class="c05-mat-head">
+            <h4>① 8×8 视网膜输入</h4>
+            <span class="c05-mat-tag">RETINA · 0/1</span>
+          </div>
+          <p class="c05-mat-sub">点击任意格子翻转明暗（0 暗 / 1 亮）</p>
+          <div class="c05-grid c05-grid-8" id="c05-in-grid" role="group" aria-label="8×8 可点击二值视网膜画布"></div>
+          <div class="c05-legend-bar"><span>暗 (0)</span><span>亮刺激 (1)</span></div>
+        </div>
+
+        <div class="c05-mat-card">
+          <div class="c05-mat-head">
+            <h4>② 6×6 卷积 + ReLU</h4>
+            <span class="c05-mat-tag">V1 简单细胞</span>
+          </div>
+          <p class="c05-mat-sub">有效卷积 (8−3+1 = 6)，负值截断归零</p>
+          <div class="c05-grid c05-grid-6" id="c05-conv-grid" aria-label="6×6 卷积 ReLU 激活热力图"></div>
+          <div class="c05-legend-bar"><span>静默 (0)</span><span>高发放 (ReLU)</span></div>
+        </div>
+
+        <div class="c05-mat-card">
+          <div class="c05-mat-head">
+            <h4>③ 3×3 最大池化</h4>
+            <span class="c05-mat-tag">V1 复杂细胞</span>
+          </div>
+          <p class="c05-mat-sub">每 2×2 邻域取最大值（步长 2）</p>
+          <div class="c05-grid c05-grid-3" id="c05-pool-grid" aria-label="3×3 最大池化响应图"></div>
+          <div class="c05-legend-bar"><span>静默 (0)</span><span>位置稳健激活</span></div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="c05-s-conv">0 / 36</span><span class="stat-label">激活简单细胞数 (6×6)</span></div>
+        <div class="stat"><span class="stat-num" id="c05-s-pool">0 / 9</span><span class="stat-label">激活复杂细胞数 (3×3)</span></div>
+        <div class="stat"><span class="stat-num" id="c05-s-peak">0</span><span class="stat-label">当前最高响应值</span></div>
+        <div class="stat"><span class="stat-num" id="c05-s-inv">—</span><span class="stat-label">平移后池化 vs 卷积保留率</span></div>
+      </div>
+    </div>
+
+    <div class="wb-feedback show" id="c05-feedback" aria-live="polite"></div>
+    <div class="wb-foot">
+      <button class="btn ghost small" id="c05-reset" type="button">重置</button>
+      <span class="hint" id="c05-hint">提示：保持「双竖条 + 垂直边缘滤波器」，连点一次「输入向右平移 1 格 →」，对照 6×6 与 3×3 的保留率。</span>
+    </div>
+  </div>
+
+  <div class="c-conclusion">
+    <h4>收束 · 两步动作造就的视觉稳健性</h4>
+    <p>在上方工作台里，<b>卷积层</b>只回答一个局部问题：「这个 3×3 小窗口里有没有符合我偏好的线条？」因此输入图案哪怕右移一格，6×6 简单细胞热力图里的亮斑就必须跟着整体右挪一格。而<b>最大池化层</b>做的事情极其朴素——在每个 2×2 邻域里只问「有没有」，不再死磕「精确在第几格」。正是这种逐级抽象，让视野在空间上既敏锐又宽容。</p>
+  </div>
+  <p class="station-note"><b>关键区分：</b>「卷积」与「池化」在神经网络里常常打包出现，但分工截然不同——卷积负责<b>选择性</b>（挑出特定朝向或对比度特征），池化负责<b>不变性</b>（容忍微小平移与位置抖动）；没有前者，细胞什么都会响应；没有后者，物体稍微歪一点就认不出来。</p>
+</div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.1</span>休伯尔与威塞尔：暗室里那声意外的「咔嗒」</h2>
+<p>如果你把一台照相机的传感器直接连上大脑皮层，会发生一件很尴尬的事：同一只苹果只是往左滚动了两厘米，视网膜上被点亮的感光细胞名单就几乎全部换血。神经系统如果死记硬背每一张原始像素矩阵，它很快就会在无穷无尽的位置变化里淹没。</p>
+<p>1958 年，大卫·休伯尔（David Hubel）与托尔斯滕·威塞尔（Torsten Wiesel）在巴尔的摩的实验室里，用微电极监听麻醉猫初级视觉皮层（V1 区）单个神经元的脉冲发放。在此之前，前人已经知道视网膜神经节细胞和外侧膝状体（LGN）偏爱微小圆点：中心受光兴奋、周围受光抑制，像一枚枚微小的「中心-周边拮抗」探针。可当休伯尔和威塞尔把圆点光斑投射到猫眼前的屏幕上时，V1 神经元却几乎毫无反应。</p>
+<p>转折发生在一次插片操作中。当玻璃幻灯片的直边划过投影仪光束、在屏幕上留下一道倾斜的明暗边界时，监听扬声器突然炸出连珠炮般的「咔嗒」声。经过数百次反复测试，他们发现 V1 皮层里的神经元至少分成两级。第一类被称为<strong>简单细胞（Simple Cell）</strong>：它对特定朝向（例如垂直、水平或斜 45°）的明暗边缘极其挑剔，视野里哪怕转偏十几度、或者横向平移出一两个视锥细胞的宽度，脉冲就会骤然熄火。另一类被称为<strong>复杂细胞（Complex Cell）</strong>：它同样挑剔线条的朝向，但只要朝向正确，线条在它稍大的感受野里左挪一点或右移一格，它依然稳健发放。</p>
+
+<div class="callout tip">
+  <span class="tag">LAB CHECK · 回到工作台亲手验证</span>
+  <p>在上方实验台选用默认预设<b>「双竖条」</b>与<b>「垂直边缘滤波器」</b>，再点击一次<b>「输入向右平移 1 格 →」</b>。你会看到：6×6 简单细胞图里的亮柱全部向右跳了一格（位置重合度跌至 0%），而 3×3 复杂细胞池化图依然保持 100% 相同激活。把局部位置敏感的多个简单细胞汇总给一个复杂细胞，就是大脑解决位置抖动的第一步。</p>
+</div>
+
+<h2><span class="h2no">5.2</span>从 V1 到 IT：逐层扩大的腹侧视觉通路</h2>
+<p>单靠 V1 区的一堆边缘探测器，显然还认不出咖啡杯或老朋友的脸。在灵长类动物大脑中，视觉信号离开 V1 后会分道扬镳，其中通往物体识别的主干道叫做<strong>腹侧视觉通路（Ventral Stream）</strong>，也被称作「是什么（What）」通路：信息依次穿过 <b>V1 → V2 → V4 → 下颞叶皮层（IT）</b>。</p>
+<p>沿着这条层级阶梯向上攀登，神经元的<strong>感受野（Receptive Field）</strong>面积逐级成倍扩张，偏爱的几何结构也越来越复杂。在 V1，一个神经元只盯着视野里不到 1 度的狭窄缝隙，看清一段短直边缘；到了 V2 与 V4，神经元开始把多段相邻边缘拼接起来，对拐角、圆弧曲率、条纹质感甚至局部表面轮廓产生稳定响应；等信号抵达链条顶端的 IT 皮层时，单个神经元的感受野常常能横跨几十度视角，其中有些细胞甚至只对特定物体（如手掌、果蔬或某张正面与侧面的人脸）亮起信号，而且几乎不管它出现在视野左上角还是右下角。</p>
+<p>把这种生物层级翻译成计算机可执行的算术，恰好只需要两个交替动作：用小权重矩阵滑动做局部匹配（卷积 + 非线性激活），再用局部取最大值抹去微小位移（池化）。</p>
+
+<div class="formula-box">
+  <span class="f-label">MATH · 离散二维卷积与最大池化（简化教学形式）</span>
+  S[i, j] = ReLU( ∑<sub>u=0..2</sub> ∑<sub>v=0..2</sub> K[u, v] · X[i+u, j+v] ) &nbsp;&nbsp;&nbsp;（其中 ReLU(z) = max(0, z)）<br>
+  C[p, q] = max<sub>a,b ∈ {0,1}</sub> S[2p+a, 2q+b] &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（2×2 邻域最大池化，步长 = 2）
+</div>
+
+<h2><span class="h2no">5.3</span>1980 年新认知机：从猫脑里长出的神经网络雏形</h2>
+<p>把休伯尔和威塞尔的解剖学发现真正写成数学网络架构的，是日本工程师福岛邦彦（Kunihiko Fukushima）。1980 年，他发表了后来名垂青史的<strong>新认知机（Neocognitron）</strong>，专门用来解决手写阿拉伯数字在平移、缩放或轻微歪斜时的识别难题。</p>
+<p>新认知机的骨架与你今天在深度学习框架里见到的卷积神经网络（CNN）惊人相似。它把交替堆叠的细胞直接命名为 <b>S-细胞（模拟简单细胞）</b>和 <b>C-细胞（模拟复杂细胞）</b>：每一层 S-细胞群内部共享同一套局部连接权重，像拿着同一把小放大镜扫遍整张画布——这正是现代 CNN 中至关重要的<strong>权重共享（Weight Sharing）</strong>思想，它意味着网络不必在左上角学一遍「竖线」、再在右下角重学一遍「竖线」；紧随其后的 C-细胞群则把相邻几个 S-细胞的输出汇总起来，让局部微小位移在传递到下一层之前就被悄悄吸收。</p>
+
+<blockquote class="quote-block">
+  “如果把提取局部特征的 S-层与容忍位置偏移的 C-层交替串联，越往深处，单元的感受野就越大，对刺激精确位置的敏感度也越低；最终最高层的单元就能在字符发生平移或形变时依然正确认出它。”
+  <span class="src">—— 据福岛邦彦 1980 年《Neocognitron》论文核心设计动机转述（大意）</span>
+</blockquote>
+
+<p>不过，新认知机在当时有一个致命短板：福岛邦彦采用的是类似赫布学习的无监督自组织规则，依靠人工设计或局部竞争来更新突触权重，一旦层数变深，前面各层该如何配合最后一层认出猫狗，就变得极难微调。直到 1989 年至 1998 年，杨立昆（Yann LeCun）等人在 LeNet 架构中把<strong>反向传播（Backpropagation）</strong>算法接入这套「卷积 + 池化」骨架，让全局分类误差一路倒推回最浅层的滤波器，现代卷积神经网络才真正具备了从百万张原始像素中自动雕刻特征的能力。</p>
+
+<h2><span class="h2no">5.4</span>意外的会师：当工程算法撞上猕猴脑电图</h2>
+<p>二十一世纪一零年代，随着 GPU 算力与 ImageNet 大规模图像数据集的成熟，深层 CNN 在图像识别准确率上突飞猛进。值得注意的是，工程团队在调参时几乎只关心一件事：把交叉熵分类损失降到最低，压根没有把猴子的大脑电生理数据放进训练目标里。</p>
+<p>然而，麻省理工学院的詹姆斯·迪卡洛（James DiCarlo）与丹尼尔·亚敏斯（Daniel Yamins）在 2014 年前后进行了一项引人注目的对照研究。他们把成千上万张自然物体的照片同时喂给训练好的深度 CNN 与清醒的猕猴，一边记录人工网络每一层的虚拟节点激活值，一边用微电极阵列采集猕猴 V4 区与 IT 区真实神经元的脉冲发放率，然后检验能否用 CNN 中间层的活动线性组合去预测猴子脑区对新照片的反应。</p>
+<p>结果令两个学科都为之侧目：未经任何脑数据监督的 CNN，第一层自发长出了类似 V1 的朝向边缘滤波器；中间层特征与猕猴 V4 神经元的反应高度匹配；最接近分类输出的那几层，甚至能够比当时任何手工设计的神经科学模型都更准确地解释 IT 皮层神经元的大部分方差。不仅如此，在图像分类任务上准确率越高的 CNN，它与灵长类 IT 区神经表征的拟合度也越高。这暗示着一种深刻的趋同演化：只要任务都是在复杂光照与视角变化下认清三维世界里的物体，硅基梯度下降与碳基自然选择竟摸索出了相近的层级几何表征。</p>
+
+<h2><span class="h2no">5.5</span>相似不等于相同：CNN 与真实视觉的本质分歧</h2>
+<p>如果因为相关性得分很高就宣布「大脑就是一台深度卷积网络」，那便违背了计算建模最基本的审慎原则。在最近十年的深入检验中，神经科学家与机器学习研究者陆续发现了 CNN 与生物视觉系统之间几道绕不开的裂缝。</p>
+
+<div class="callout crit">
+  <span class="tag">CRITIQUE · 模型局限与三重本质分歧</span>
+  <p><b>1. 对抗样本的极端脆弱性：</b>把一张清晰的大熊猫照片叠加上一层人眼完全看不出区别的精密高频噪点，人类依然一眼认出那是熊猫，可高准确率 CNN 却会以超过 99% 的置信度把它判成「长臂猿」。这暴露出纯前馈 CNN 往往走捷径——过度依赖脆弱的高频局部纹理统计，而非真正建构物体的整体三维结构。</p>
+  <p><b>2. 缺少无处不在的自上而下反馈：</b>经典 CNN 是一条单向「前馈高速公路」，信息从像素一路单程直奔标签，永不回头。可在真实哺乳动物的视觉系统里，从高层（IT、V4）投射回低层（V1 甚至 LGN）的<b>反馈连接（Top-down Feedback）</b>以及层内横向侧向连接，在解剖数量上甚至压过前馈通路。当物体被树叶半遮半掩、或在昏暗雾气里模糊不清时，大脑靠自上而下的预期反复迭代补全，而单向 CNN 往往束手无策。</p>
+  <p><b>3. 反向传播的生物合理性争议：</b>现代 CNN 的灵魂在于反向传播，但该算法要求把误差信号乘以精确对称的「前向权重矩阵转置」沿原路传回深处（即<b>权重传输问题</b>），并假定整张网络在反传时暂停接收新刺激。迄今为止，神经科学仍未在真实的皮层突触与轴突上找到能够如此精确全局回传梯度的生物机制。</p>
+</div>
+
+<p>回头再用全书的「球形奶牛」标尺衡量一遍：新认知机与 CNN 刻意扔掉了反馈回路、脉冲时间序列以及真实的生物突触学习规则，只保留了「局部感受野、权重共享与逐级空间汇聚」这三根支柱。恰恰因为这份果断的删减，我们才第一次看清，光是单向层层堆叠的几何滤波，就已经能把原始像素推演到多靠近高级物体识别的边界；而剩下的那段距离，正好为下一代带循环反馈与预测编码的视觉模型留出了精确的坐标。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+<h2><span class="h2no">5.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">QUIZ 01 · 简单细胞与复杂细胞</span>
+  <p class="q-text">在休伯尔与威塞尔的猫 V1 视觉皮层记录及「卷积 + 池化」对应模型中，下面哪一项最准确地刻画了复杂细胞（以及最大池化层）的核心贡献？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span class="t">把图像的 RGB 颜色通道拆开，专门负责分辨红绿波长对比</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span class="t">在保留特征朝向选择性的同时，容忍刺激在局部感受野内的微小平移（位置不变性）</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span class="t">只对纯白均匀亮面发放最高频脉冲，而对明暗交界边缘保持静默</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span class="t">把所有输入像素直接全局相加，彻底抹掉图像的空间结构信息</span></button>
+  <div class="explain"><b>解析：</b>简单细胞（对应卷积核 + ReLU）对特定朝向和精确位置的边缘敏感；复杂细胞（对应空间池化）则汇总邻域内多个同朝向简单细胞的输出，在保持「这是什么方向」的同时，对局部微小平移具有稳健性。</div>
+</div>
+
+<div class="quiz" data-answer="c">
+  <span class="qno">QUIZ 02 · 新认知机与深度 CNN</span>
+  <p class="q-text">对比福岛邦彦 1980 年的新认知机与现代在 ImageNet 上训练的深度 CNN，两者之间最核心的联系与差异是什么？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span class="t">新认知机已经用上了 GPU 端到端反向传播，而现代 CNN 退回到了纯手工调权重</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span class="t">现代 CNN 彻底抛弃了局部感受野与权重共享，改用单层感知机直接分类</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span class="t">现代 CNN 继承了「局部卷积 + 空间池化」层级骨架，并用端到端反向传播替代了早期的局部无监督自组织规则</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span class="t">现代 CNN 必须把猕猴 IT 区脑电图作为训练标签，否则中间层不会出现类似生物视觉的特征</span></button>
+  <div class="explain"><b>解析：</b>新认知机奠定了 S-细胞（卷积+权重共享）与 C-细胞（池化）的交替层级架构；现代 CNN 保留了这套生物启发骨架，同时用反向传播解决深层权重联合优化难题，并在纯图像分类任务下自发长出了与灵长类 V4/IT 高度相关的表征。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">QUIZ 03 · 模型边界与分歧</span>
+  <p class="q-text">研究者发现，加入极其微小的对抗噪点就能让高准确率 CNN 把熊猫误判成完全不相干的物种。结合生物视觉皮层结构，以下哪项诊断指出了经典前馈 CNN 的关键缺陷？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span class="t">经典 CNN 缺乏灵长类皮层中大量自上而下的反馈与侧向循环连接，容易被局部高频表面纹理误导</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span class="t">因为生物视网膜像素比数码相机少得多，所以人类天生看不见高频噪点</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span class="t">因为 CNN 的池化层把图像尺寸放大了，导致感受野逐层缩小</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span class="t">因为生物神经元之间只靠反向传播的精确权重转置来消除噪声</span></button>
+  <div class="explain"><b>解析：</b>经典 CNN 依赖单向逐层前馈提取统计特征，对高频微扰高度敏感；而真实视觉皮层拥有丰富的前馈-反馈双向回路，能结合先验知识与整体结构约束去抑制局部异常扰动。此外，反向传播所需的「权重传输」在生物学上也尚未证实。</div>
+</div>
+
+<div class="workbench" style="margin-top:26px;">
+  <div class="wb-head">
+    <span class="wb-label">LAB LOG</span>
+    <span class="wb-title">第 05 章实验批注（自动保存在本机）</span>
+    <span class="wb-status" data-note-status>输入后自动存入日志</span>
+  </div>
+  <div class="wb-body">
+    <label for="ch05-note-area" class="small" style="display:block;margin-bottom:8px;">试着在 8×8 画布上自己画一个「T」字或斜角，再用 4 个滤波器分别扫一遍。记下你观察到的位置不变性边界（例如连续右移两格会发生什么？），它会同步归档到词典页。</label>
+    <textarea class="memo" id="ch05-note-area" data-note="ch05-note" rows="5" placeholder="写下你的实验观察：例如哪些线条对垂直滤波器完全隐身？池化图在连续平移几格之后才开始改变？"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+      <button class="btn ghost small" type="button" data-note-clear="ch05-note">清空本页批注</button>
+    </div>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="翻页">
+    <a href="ch04-balance.html"><span class="dir">← 上一章</span><span class="t">第 04 章 · 神经元制衡战：E/I 平衡与神经振荡</span></a>
+    <a class="next" href="ch06-coding.html"><span class="dir">下一章 →</span><span class="t">第 06 章 · 降本增效的信号：神经编码与信息论</span></a>
+  </nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var PRESETS = {
+    bars: {
+      name: "双竖条",
+      grid: [
+        [0,0,0,0,0,0,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,0,0,0,0,0,0,0]
+      ]
+    },
+    cross: {
+      name: "十字准星",
+      grid: [
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,1,0,0,0,0],
+        [0,0,0,1,0,0,0,0],
+        [0,1,1,1,1,1,0,0],
+        [0,0,0,1,0,0,0,0],
+        [0,0,0,1,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ]
+    },
+    diag: {
+      name: "左斜边缘",
+      grid: [
+        [0,0,0,0,0,0,0,0],
+        [0,1,0,0,0,0,0,0],
+        [0,0,1,0,0,0,0,0],
+        [0,0,0,1,0,0,0,0],
+        [0,0,0,0,1,0,0,0],
+        [0,0,0,0,0,1,0,0],
+        [0,0,0,0,0,0,1,0],
+        [0,0,0,0,0,0,0,0]
+      ]
+    },
+    box: {
+      name: "空心方框",
+      grid: [
+        [0,0,0,0,0,0,0,0],
+        [0,1,1,1,1,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,0,0,0,1,0,0],
+        [0,1,1,1,1,1,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ]
+    }
+  };
+
+  var KERNELS = {
+    vert: {
+      name: "垂直边缘滤波器",
+      w: [
+        [-1, 2, -1],
+        [-1, 2, -1],
+        [-1, 2, -1]
+      ],
+      maxVal: 6,
+      desc: "中央垂直兴奋带 (+2) 被左右抑制侧翼 (-1) 包夹：竖线落入中央时最强发放 (+6)，横线与纯白背景几乎静默。"
+    },
+    horiz: {
+      name: "水平边缘滤波器",
+      w: [
+        [-1, -1, -1],
+        [ 2,  2,  2],
+        [-1, -1, -1]
+      ],
+      maxVal: 6,
+      desc: "中央水平兴奋带 (+2) 被上下抑制带 (-1) 钳制：专门捕获水平边线，对竖向线条自动抑制归零。"
+    },
+    diag: {
+      name: "对角线滤波器",
+      w: [
+        [ 2, -1, -1],
+        [-1,  2, -1],
+        [-1, -1,  2]
+      ],
+      maxVal: 6,
+      desc: "主对角线朝向 (+2) 的细长感受野：专对左斜 45° 线条猛烈响应，正交线条和纯水平/垂直边线几乎不触发。"
+    },
+    cs: {
+      name: "中心-周边拮抗 (Center-Surround)",
+      w: [
+        [-1, -1, -1],
+        [-1,  8, -1],
+        [-1, -1, -1]
+      ],
+      maxVal: 8,
+      desc: "模拟视网膜神经节/LGN 的 ON-中心细胞：孤立亮点与细窄轮廓边缘猛烈亮起，成片均匀亮区互相抵消为 0。"
+    }
+  };
+
+  var state = {
+    presetKey: "bars",
+    kernelKey: "vert",
+    custom: false,
+    shiftSteps: 0,
+    input: cloneGrid(PRESETS.bars.grid),
+    lastShiftStats: null
+  };
+
+  var elInGrid = document.getElementById("c05-in-grid");
+  var elConvGrid = document.getElementById("c05-conv-grid");
+  var elPoolGrid = document.getElementById("c05-pool-grid");
+  var elKernelView = document.getElementById("c05-kernel-view");
+  var elKernelDesc = document.getElementById("c05-kernel-desc");
+  var elStatus = document.getElementById("c05-status");
+  var elFeedback = document.getElementById("c05-feedback");
+  var elSConv = document.getElementById("c05-s-conv");
+  var elSPool = document.getElementById("c05-s-pool");
+  var elSPeak = document.getElementById("c05-s-peak");
+  var elSInv = document.getElementById("c05-s-inv");
+
+  function cloneGrid(g) {
+    return g.map(function (row) { return row.slice(); });
+  }
+
+  function computeConv(input, kernelW) {
+    var out = [];
+    for (var i = 0; i < 6; i++) {
+      var row = [];
+      for (var j = 0; j < 6; j++) {
+        var sum = 0;
+        for (var u = 0; u < 3; u++) {
+          for (var v = 0; v < 3; v++) {
+            sum += kernelW[u][v] * input[i + u][j + v];
+          }
+        }
+        row.push(sum > 0 ? sum : 0);
+      }
+      out.push(row);
+    }
+    return out;
+  }
+
+  function computePool(conv) {
+    var pool = [];
+    for (var p = 0; p < 3; p++) {
+      var row = [];
+      for (var q = 0; q < 3; q++) {
+        var m = Math.max(
+          conv[2 * p][2 * q],
+          conv[2 * p][2 * q + 1],
+          conv[2 * p + 1][2 * q],
+          conv[2 * p + 1][2 * q + 1]
+        );
+        row.push(m);
+      }
+      pool.push(row);
+    }
+    return pool;
+  }
+
+  function diceSimilarity(a, b) {
+    var sumA = 0, sumB = 0, diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      for (var j = 0; j < a[i].length; j++) {
+        sumA += a[i][j];
+        sumB += b[i][j];
+        diff += Math.abs(a[i][j] - b[i][j]);
+      }
+    }
+    var denom = sumA + sumB;
+    if (denom === 0) return 100;
+    return Math.round((1 - diff / denom) * 100);
+  }
+
+  function countActive(mat) {
+    var cnt = 0, peak = 0;
+    for (var i = 0; i < mat.length; i++) {
+      for (var j = 0; j < mat[i].length; j++) {
+        if (mat[i][j] > 0) cnt++;
+        if (mat[i][j] > peak) peak = mat[i][j];
+      }
+    }
+    return { cnt: cnt, peak: peak };
+  }
+
+  function renderKernel() {
+    var k = KERNELS[state.kernelKey];
+    elKernelView.innerHTML = "";
+    for (var u = 0; u < 3; u++) {
+      for (var v = 0; v < 3; v++) {
+        var w = k.w[u][v];
+        var cell = document.createElement("div");
+        cell.className = "c05-kcell " + (w > 0 ? "pos" : (w < 0 ? "neg" : "zero"));
+        cell.textContent = w > 0 ? "+" + w : String(w);
+        elKernelView.appendChild(cell);
+      }
+    }
+    elKernelDesc.textContent = k.desc;
+  }
+
+  function renderMatrices() {
+    var k = KERNELS[state.kernelKey];
+    var conv = computeConv(state.input, k.w);
+    var pool = computePool(conv);
+
+    elInGrid.innerHTML = "";
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        (function (rowIdx, colIdx) {
+          var val = state.input[rowIdx][colIdx];
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "c05-cell-in" + (val ? " on" : "");
+          btn.textContent = String(val);
+          btn.setAttribute("aria-pressed", val ? "true" : "false");
+          btn.setAttribute("aria-label", "第 " + (rowIdx + 1) + " 行第 " + (colIdx + 1) + " 列，值 " + val);
+          btn.addEventListener("click", function () {
+            state.input[rowIdx][colIdx] = state.input[rowIdx][colIdx] ? 0 : 1;
+            state.custom = true;
+            state.lastShiftStats = null;
+            updateChipHighlight();
+            renderAll();
+          });
+          elInGrid.appendChild(btn);
+        })(r, c);
+      }
+    }
+
+    elConvGrid.innerHTML = "";
+    for (var i = 0; i < 6; i++) {
+      for (var j = 0; j < 6; j++) {
+        var cv = conv[i][j];
+        var divC = document.createElement("div");
+        divC.className = "c05-cell-out";
+        var ratioC = Math.min(1, cv / k.maxVal);
+        var pctC = Math.round(ratioC * 92);
+        divC.style.background = cv > 0
+          ? "color-mix(in srgb, var(--dian) " + pctC + "%, var(--paper-2))"
+          : "var(--card)";
+        divC.style.color = ratioC >= 0.45 ? "var(--on-accent)" : (cv > 0 ? "var(--ink)" : "var(--muted)");
+        if (cv > 0) divC.style.borderColor = "color-mix(in srgb, var(--dian) 55%, var(--line))";
+        divC.textContent = String(cv);
+        elConvGrid.appendChild(divC);
+      }
+    }
+
+    elPoolGrid.innerHTML = "";
+    for (var p = 0; p < 3; p++) {
+      for (var q = 0; q < 3; q++) {
+        var pv = pool[p][q];
+        var divP = document.createElement("div");
+        divP.className = "c05-cell-pool";
+        var ratioP = Math.min(1, pv / k.maxVal);
+        var pctP = Math.round(ratioP * 92);
+        divP.style.background = pv > 0
+          ? "color-mix(in srgb, var(--zhu) " + pctP + "%, var(--paper-2))"
+          : "var(--card)";
+        divP.style.color = ratioP >= 0.45 ? "var(--on-accent)" : (pv > 0 ? "var(--ink)" : "var(--muted)");
+        if (pv > 0) divP.style.borderColor = "color-mix(in srgb, var(--zhu) 60%, var(--line))";
+        divP.textContent = String(pv);
+        elPoolGrid.appendChild(divP);
+      }
+    }
+
+    var statC = countActive(conv);
+    var statP = countActive(pool);
+    elSConv.textContent = statC.cnt + " / 36";
+    elSPool.textContent = statP.cnt + " / 9";
+    elSPeak.textContent = String(statC.peak);
+
+    var patternLabel = state.custom ? "自定义绘图" : PRESETS[state.presetKey].name;
+    if (state.shiftSteps > 0) patternLabel += "（已右移 " + state.shiftSteps + " 格）";
+    elStatus.textContent = "当前图案：" + patternLabel + " · 滤波器：" + k.name;
+
+    if (state.lastShiftStats) {
+      elSInv.textContent = state.lastShiftStats.poolSim + "% vs " + state.lastShiftStats.convSim + "%";
+      elFeedback.className = "wb-feedback show " + (state.lastShiftStats.poolSim >= state.lastShiftStats.convSim ? "ok" : "");
+      elFeedback.innerHTML =
+        "<b>平移验证结果（输入整体右移 1 格）：</b>" +
+        "6×6 简单细胞卷积图跟随像素发生了位移，原地网格响应保留率仅 <b>" + state.lastShiftStats.convSim + "%</b>；" +
+        "而经过 2×2 最大池化的 3×3 复杂细胞图，原地响应保留率高达 <b>" + state.lastShiftStats.poolSim + "%</b>。" +
+        (state.lastShiftStats.clipped ? "（提示：部分高亮像素已滑出画布最右列。）" : "");
+    } else {
+      elSInv.textContent = "待平移测试";
+      elFeedback.className = "wb-feedback show";
+      if (statC.cnt === 0) {
+        elFeedback.innerHTML = "<b>当前零响应：</b>在「" + patternLabel + "」下，「" + k.name + "」没有捕获到任何正向匹配边缘（或纯色区域被正负权重完全抵消）。试着切换卷积核，或在 8×8 画布上点亮新的线条。";
+      } else {
+        elFeedback.innerHTML = "<b>当前解读：</b>在「" + patternLabel + "」上，「" + k.name + "」点亮了 <b>" + statC.cnt + "</b> 个 6×6 简单细胞（最高激活 <b>" + statC.peak + "</b>），并汇聚到 <b>" + statP.cnt + "</b> 个 3×3 复杂细胞。点击上方「<b>输入向右平移 1 格 →</b>」，对比两张热力图的稳定程度。";
+      }
+    }
+  }
+
+  function updateChipHighlight() {
+    document.querySelectorAll("#c05-presets .chip").forEach(function (btn) {
+      btn.classList.toggle("active", !state.custom && btn.dataset.preset === state.presetKey);
+    });
+    document.querySelectorAll("#c05-kernels .chip").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.kernel === state.kernelKey);
+    });
+  }
+
+  function renderAll() {
+    updateChipHighlight();
+    renderKernel();
+    renderMatrices();
+  }
+
+  document.querySelectorAll("#c05-presets .chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.presetKey = btn.dataset.preset;
+      state.custom = false;
+      state.shiftSteps = 0;
+      state.lastShiftStats = null;
+      state.input = cloneGrid(PRESETS[state.presetKey].grid);
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll("#c05-kernels .chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.kernelKey = btn.dataset.kernel;
+      state.lastShiftStats = null;
+      renderAll();
+    });
+  });
+
+  document.getElementById("c05-shift").addEventListener("click", function () {
+    var k = KERNELS[state.kernelKey];
+    var prevConv = computeConv(state.input, k.w);
+    var prevPool = computePool(prevConv);
+
+    var clipped = false;
+    var nextGrid = [];
+    for (var r = 0; r < 8; r++) {
+      if (state.input[r][7] === 1) clipped = true;
+      var newRow = [0];
+      for (var c = 1; c < 8; c++) newRow.push(state.input[r][c - 1]);
+      nextGrid.push(newRow);
+    }
+
+    state.input = nextGrid;
+    state.shiftSteps += 1;
+
+    var currConv = computeConv(state.input, k.w);
+    var currPool = computePool(currConv);
+
+    state.lastShiftStats = {
+      convSim: diceSimilarity(prevConv, currConv),
+      poolSim: diceSimilarity(prevPool, currPool),
+      clipped: clipped
+    };
+    renderAll();
+  });
+
+  document.getElementById("c05-clear").addEventListener("click", function () {
+    state.custom = true;
+    state.shiftSteps = 0;
+    state.lastShiftStats = null;
+    state.input = [
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0]
+    ];
+    renderAll();
+  });
+
+  document.getElementById("c05-reset").addEventListener("click", function () {
+    state.presetKey = "bars";
+    state.kernelKey = "vert";
+    state.custom = false;
+    state.shiftSteps = 0;
+    state.lastShiftStats = null;
+    state.input = cloneGrid(PRESETS.bars.grid);
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

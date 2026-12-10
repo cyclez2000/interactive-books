@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 站 · 一个动人的故事，能证明什么？ — 《对「伪心理学」说不》证据实验室</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">Ψ</span><span><span class="bt">对「伪心理学」说不</span> <span class="bs">证据实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">STATION 04 / 12 · PART II</span>
+  <span class="tb-title">一个动人的故事，能证明什么？</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">STATION 04 · TESTIMONIALS AND CASE STUDIES</p>
+    <p class="chapno">第 <b>04</b> / 12 站 · PART II · 取证：什么样的证据算数</p>
+    <h1>一个动人的故事，能证明什么？</h1>
+    <p class="lede">个案和见证很有说服力，因为它们生动、具体、带着人的脸。但「治疗后好转」可能来自安慰剂、自然波动、回归均值、自选择，或者只是你恰好听到了成功的那一个。要评价一个说法，我们需要知道：如果没有它，会发生什么？</p>
+    <p class="bookmap">原书对应：<b>第 4 章「见证和个案证据」</b> · 安慰剂效应 / 生动性 / 神奇的兰迪 / 个案的价值与局限</p>
+  </header>
+
+  <section class="station">
+    <div class="station-head">
+      <span class="station-no">WORKBENCH 04</span>
+      <h2>见证模拟器</h2>
+      <span class="station-sub">REGRESSION TO THE MEAN</span>
+    </div>
+    <div class="station-body">
+
+      <div class="toolcard" data-label="工具卡">
+        <h3>为什么「在最糟的时候开始」会看起来有效？</h3>
+        <p class="mini">成绩、情绪、疼痛、睡眠，都会围绕一个人的长期水平上下波动。当我们因为「最近特别差」而开始一项训练时，接下来的回升可能只是波动回到了正常水平，而不是训练起效。统计上，这叫<b>回归均值</b>（regression to the mean）。它不需要任何治疗效果，就能制造一个漂亮的见证。</p>
+      </div>
+
+      <div class="case">
+        <div class="case-meta"><span>本案卷宗</span><span>EXHIBIT D · 家长见证</span></div>
+        <p class="quote">「孩子测出「逻辑型」后，我们按报告训练了三个月。数学从 60 分提高到 95 分。真的有用！」</p>
+        <p>这位妈妈的经历可能是真的。但我们要问：孩子不训练，成绩会不会也变化？这三个月里，除了训练，还发生了什么？为什么是这位妈妈的故事被选中展示，而不是另外几十位没有提高的家庭？</p>
+      </div>
+
+      <div class="workbench">
+        <div class="wb-head">
+          <span class="wb-label">SIMULATION</span>
+          <span class="wb-title">80 名学生，一次「训练」</span>
+          <span class="wb-status" id="rtmStatus">准备模拟</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px">
+          <div class="field" style="margin:0;min-width:240px">
+            <label for="rtmEffect">训练的真实效果（分）</label>
+            <select id="rtmEffect">
+              <option value="0" selected>0 分 · 完全无效</option>
+              <option value="5">+5 分 · 有一点效果</option>
+              <option value="10">+10 分 · 效果明显</option>
+            </select>
+          </div>
+          <button class="btn solid small" id="rtmRun" type="button">再抽一批学生</button>
+          <span class="stat-note" style="flex:1;min-width:160px">最低谷组 = 前测最差的 20%（16 人）；对照组 = 其余 64 名学生。</span>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="rtmCanvas" width="720" height="330" aria-label="前测与后测散点图"></canvas>
+          <p class="chart-cap">横轴：前测成绩；纵轴：后测成绩。虚线是「后测 = 前测」。最低谷组用橙色标出，对照组用青色标出。对照组的变化是自然波动，单次模拟不会刚好为 0。</p>
+        </div>
+
+        <div class="readouts">
+          <div class="readout"><span class="rk">最低谷组 · 平均变化</span><span class="rv" id="rtmLowChange">—</span></div>
+          <div class="readout"><span class="rk">对照组 · 平均变化</span><span class="rv assay" id="rtmRandChange">—</span></div>
+          <div class="readout"><span class="rk">表观效果（差值）</span><span class="rv ink" id="rtmDiff">—</span></div>
+        </div>
+
+        <div class="bars">
+          <div class="bar-row"><span class="bl">最低谷组 · 前测</span><span class="bt"><i class="signal" id="barLowPre"></i></span><span class="bv" id="valLowPre">—</span></div>
+          <div class="bar-row"><span class="bl">最低谷组 · 后测</span><span class="bt"><i class="signal" id="barLowPost"></i></span><span class="bv" id="valLowPost">—</span></div>
+          <div class="bar-row"><span class="bl">对照组 · 前测</span><span class="bt"><i id="barRandPre"></i></span><span class="bv" id="valRandPre">—</span></div>
+          <div class="bar-row"><span class="bl">对照组 · 后测</span><span class="bt"><i id="barRandPost"></i></span><span class="bv" id="valRandPost">—</span></div>
+        </div>
+
+        <div class="wb-feedback" id="rtmFeedback"></div>
+        <div class="wb-foot">
+          <span class="hint">注意：即使把「真实效果」设为 0，最低谷组也常常会提高。这就是回归均值。</span>
+        </div>
+      </div>
+
+      <p class="station-note"><b>这不是说所有见证都是假的。</b>个案可以描述一种可能性、提出一个假设、让人看见研究问题。它只是不能单独承担「这个训练导致了改善」的因果结论。要回答那个问题，我们需要对照组、随机分配，以及足够大的样本——第 6 站会继续。</p>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>个案的价值，与它的边界</h2>
+    <p>个案研究在心理学中有正当位置。它可以描述罕见现象、记录治疗过程、提出新假设、帮助临床医生理解一个具体的人。弗洛伊德的精神分析、皮亚杰的儿童观察、神经心理学中的著名病例，都从个案中获得了灵感。</p>
+    <p>但个案的价值主要是<strong>发现</strong>，不是<strong>验证</strong>。一个个案可以告诉你「这件事可能发生」，不能告诉你「这件事有多常见」「它是不是由治疗引起的」「没有治疗会不会也这样」。当我们把一个动人的个案当成效果证据时，就跨越了这条边界。</p>
+
+    <h2><span class="h2no">4.2</span>安慰剂效应：期待本身也能改变感受</h2>
+    <p>安慰剂效应是指：即使接受的是没有有效成分的处理，只要人相信自己得到了治疗，症状也可能改善。它不是「病人在装」，而是期待、注意、仪式感、医患互动和自然波动共同作用的结果。疼痛、焦虑、睡眠等主观体验尤其容易受期待影响。</p>
+    <p>这就是为什么药物试验需要安慰剂对照组：如果新药组比安慰剂组好，我们才能说药本身有额外效果。对于心理治疗、教练、教育产品，安慰剂和期待同样存在——「我花了钱」「老师很热情」「报告很专业」都可能让人感觉更好。</p>
+
+    <h2><span class="h2no">4.3</span>生动性：一个故事打败一千个数据</h2>
+    <p>人类对具体、生动、有情绪的信息记得更牢，也更愿意据此行动。一个孩子从 60 分到 95 分的故事，比「在 500 人的随机试验中平均提高 2 分」更有冲击力。媒体、广告和口碑都偏爱前者。</p>
+    <p>问题在于，生动性不是代表性。一个极端个案可能恰好是分布尾部的那一个，而大量普通结果没有被讲述。你看到的「成功案例」，往往是经过筛选的、最上镜的那一小部分。</p>
+
+    <h2><span class="h2no">4.4</span>回归均值：极端之后，往往会回落</h2>
+    <p>假设一个学生的数学水平稳定在 75 分左右，但每次考试有 ±10 分的波动。某次考了 55 分，家长很着急，报了训练班。下一次考试，哪怕训练完全无效，成绩也很可能回到 70–80 分之间。家长会把这个回升归功于训练，但真正起作用的是<strong>测量误差和自然波动</strong>。</p>
+    <p>同样的逻辑适用于疼痛、抑郁、失眠、体重、股票和运动表现。人们通常在状况最糟的时候寻求帮助，而「最糟」本身就包含了很多偶然因素。下一次测量向平均水平回归，是统计上的必然，不是治疗的功劳。</p>
+
+    <h2><span class="h2no">4.5</span>自选择：愿意来的人，本来就不一样</h2>
+    <p>参加训练班的家庭，往往更重视教育、更有资源、更愿意投入时间，也更可能同时做出其他改变（调整作息、请家教、减少批评）。这些因素本身就能改善成绩。没有随机分配，我们就无法把「训练的效果」从「参与者的特征」中分离出来。</p>
+    <p>更隐蔽的是<strong>幸存者偏差</strong>：中途退出的、没有效果的家庭，往往不会出现在见证里。你看到的成功故事，是从一个已经经过多重筛选的样本中再挑出来的。</p>
+
+    <h2><span class="h2no">4.6</span>神奇的兰迪：用魔术揭穿「超能力」</h2>
+    <p>詹姆斯·兰迪（James Randi）是一位魔术师，也是著名的科学怀疑论者。他多次演示：一些「通灵」「读心」「意念弯勺」的表演，用魔术手法就能完成；当条件被严格控制——比如让表演者不知道答案、让观众不能传递线索——所谓的超能力就消失了。</p>
+    <p>兰迪的意义不只是「揭穿骗子」。他展示了一个更普遍的道理：<strong>人类的感知和期待很容易被引导</strong>。一个看起来不可思议的现象，可能来自一个非常普通的机制——只是我们没看见那个机制。控制、盲法、独立验证，就是用来把那个机制找出来的。</p>
+
+    <div class="callout warn">
+      <span class="tag">三个问题，拆开一个见证</span>
+      <p>看到「我用了有效」时，先问：<b>① 如果没有它，这个人会怎样？</b>（对照）<b>② 这个人是怎么被选中的？</b>（自选择 / 极端值）<b>③ 还有谁没有出现在故事里？</b>（幸存者偏差）。这三个问题不需要统计软件，就能帮你挡掉大部分「见证式证据」。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.7</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">一个训练班说：「80% 的学员表示自己变好了。」下面哪项信息最能让这个说法变得可评价？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>学员的平均年龄</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>没有参加训练的人，同期变好的比例是多少</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>训练班的装修风格</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>老师有没有教师资格证</span></button>
+    <p class="explain">「80% 变好」本身没有意义，除非你知道没有训练的人有多少也会变好。自然波动、安慰剂、其他生活变化都可能造成改善。对照组提供了这个反事实。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">回归均值最容易在什么情况下制造「治疗有效」的错觉？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>随机抽取参与者，并在他们平均水平时开始治疗</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>治疗完全没有效果，且测量没有误差</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>人们在自己状况最糟的时候开始治疗，而测量本身有波动</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有人都接受同一种治疗，且样本很大</span></button>
+    <p class="explain">在「最糟」的时候开始，意味着前测分数包含了向下波动的成分。下一次测量向均值回归，就会产生改善的假象。测量误差越大、极端选择越明显，这个效应越强。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么一个生动的见证，比一组统计数据更容易让人相信？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它具体、有情绪、容易记忆，但它不一定代表总体</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为个案总是比统计更准确</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为统计数据总是假的</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为人天生不会受情绪影响</span></button>
+    <p class="explain">生动性提高了记忆和情感冲击，却降低了代表性。一个故事可以说明「可能发生」，但不能说明「有多常见」「是否由治疗导致」。统计数据的价值恰恰在于它描述了分布，而不是一个点。</p>
+  </div>
+
+  <div class="workbench">
+    <div class="wb-head">
+      <span class="wb-label">LAB NOTE</span>
+      <span class="wb-title">实验笔记 · 拆开一个见证</span>
+      <span class="wb-status" data-note-status>自动保存在本机</span>
+    </div>
+    <p class="small" style="margin-top:0">找一个你相信或怀疑的「见证」（产品评价、治疗故事、成功学案例都行）。写下它，然后回答三个问题：没有它会怎样？这个人是怎么被选中的？还有谁没有出现在故事里？</p>
+    <textarea class="memo" data-note="ch04-note" rows="6" placeholder="我看到的见证：……&#10;如果没有它，这个人可能会怎样：……&#10;这个人是怎么被选中的：……&#10;还有谁没有出现在故事里：……&#10;我现在的判断："></textarea>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本检验站完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch03-operationism.html"><span class="dir">← 上一站</span><span class="t">「天赋」到底怎么量？</span></a>
+      <a class="next" href="ch05-correlation.html"><span class="dir">下一站 →</span><span class="t">两件事一起发生，谁推了谁？</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   工作台 04：见证模拟器（回归均值）
+   ============================================================ */
+(function () {
+  "use strict";
+  const N = 80;
+  const GROUP = 16;
+  const effectSel = document.getElementById("rtmEffect");
+  const runBtn = document.getElementById("rtmRun");
+  const status = document.getElementById("rtmStatus");
+  const feedback = document.getElementById("rtmFeedback");
+  const canvas = document.getElementById("rtmCanvas");
+  const ctx = canvas.getContext("2d");
+  let students = [];
+  let lowIdx = [];
+  let randIdx = [];
+
+  function simulate() {
+    const effect = Number(effectSel.value);
+    const rng = PSI.mulberry32(Math.floor(Math.random() * 1e9));
+    students = [];
+    for (let i = 0; i < N; i++) {
+      const ability = PSI.gaussian(rng, 72, 9);
+      const pre = PSI.clamp(ability + PSI.gaussian(rng, 0, 6), 35, 100);
+      const post = PSI.clamp(ability + PSI.gaussian(rng, 0, 6), 35, 100);
+      students.push({ pre: pre, post: post, id: i });
+    }
+    const sorted = students.slice().sort(function (a, b) { return a.pre - b.pre; });
+    lowIdx = sorted.slice(0, GROUP).map(function (s) { return s.id; });
+    // 只有「最低谷组」接受训练；其余学生作为对照，不接受训练效果
+    lowIdx.forEach(function (i) {
+      students[i].post = PSI.clamp(students[i].post + effect, 35, 100);
+    });
+    randIdx = students.filter(function (s) { return lowIdx.indexOf(s.id) < 0; }).map(function (s) { return s.id; });
+    render();
+  }
+
+  function groupStats(idx) {
+    const pre = idx.map(function (i) { return students[i].pre; });
+    const post = idx.map(function (i) { return students[i].post; });
+    return { pre: PSI.mean(pre), post: PSI.mean(post), change: PSI.mean(post) - PSI.mean(pre) };
+  }
+
+  function setBar(id, valId, value) {
+    const bar = document.getElementById(id);
+    const val = document.getElementById(valId);
+    bar.style.width = PSI.clamp(value, 0, 100) + "%";
+    val.textContent = value.toFixed(1);
+  }
+
+  function render() {
+    const low = groupStats(lowIdx);
+    const rand = groupStats(randIdx);
+    const effect = Number(effectSel.value);
+    status.textContent = "模拟完成 · 真实效果 " + effect + " 分";
+    setBar("barLowPre", "valLowPre", low.pre);
+    setBar("barLowPost", "valLowPost", low.post);
+    setBar("barRandPre", "valRandPre", rand.pre);
+    setBar("barRandPost", "valRandPost", rand.post);
+    document.getElementById("rtmLowChange").textContent = (low.change >= 0 ? "+" : "") + low.change.toFixed(1);
+    document.getElementById("rtmRandChange").textContent = (rand.change >= 0 ? "+" : "") + rand.change.toFixed(1);
+    document.getElementById("rtmDiff").textContent = ((low.change - rand.change) >= 0 ? "+" : "") + (low.change - rand.change).toFixed(1);
+    feedback.className = "wb-feedback show";
+    if (effect === 0) {
+      feedback.innerHTML = "<b>看：训练完全无效，最低谷组却平均提高了 " + low.change.toFixed(1) + " 分。</b>同时，对照组的平均变化是 " + rand.change.toFixed(1) + " 分。最低谷组的「进步」主要来自回归均值：他们之所以被选中，是因为前测恰好偏低；下一次测量自然会向平均水平靠近。";
+    } else if (effect === 5) {
+      feedback.innerHTML = "<b>这次训练有 +5 分的真实效果。</b>最低谷组平均提高 " + low.change.toFixed(1) + " 分，但其中一部分来自回归均值。对照组的 " + rand.change.toFixed(1) + " 分更接近自然变化。如果只展示最低谷组的前后对比，你会高估训练的效果。";
+    } else {
+      feedback.innerHTML = "<b>这次训练有 +10 分的真实效果，效果是真实的。</b>最低谷组平均提高 " + low.change.toFixed(1) + " 分。即便如此，单看「前后对比」仍然把回归均值算进了效果里。要准确估计，还是需要对照组。";
+    }
+    draw();
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.clientWidth || 720;
+    const H = 330;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue("--ink-3").trim() || "#5a655d";
+    const line = cs.getPropertyValue("--line").trim() || "#d2cbbb";
+    const signal = cs.getPropertyValue("--signal").trim() || "#c34a2b";
+    const assay = cs.getPropertyValue("--assay").trim() || "#1d6a5f";
+    const muted = cs.getPropertyValue("--muted").trim() || "#879087";
+    ctx.clearRect(0, 0, W, H);
+    const pad = 42;
+    const x0 = pad, y0 = H - 30, x1 = W - 16, y1 = 16;
+    const min = 30, max = 100;
+    function X(v) { return x0 + (v - min) / (max - min) * (x1 - x0); }
+    function Y(v) { return y0 - (v - min) / (max - min) * (y0 - y1); }
+    // grid
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    for (let v = 40; v <= 100; v += 20) {
+      ctx.beginPath(); ctx.moveTo(X(v), y0); ctx.lineTo(X(v), y1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    }
+    // diagonal
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = muted;
+    ctx.beginPath(); ctx.moveTo(X(min), Y(min)); ctx.lineTo(X(max), Y(max)); ctx.stroke();
+    ctx.setLineDash([]);
+    // points
+    students.forEach(function (s) {
+      const isLow = lowIdx.indexOf(s.id) >= 0;
+      const isRand = randIdx.indexOf(s.id) >= 0;
+      ctx.beginPath();
+      ctx.arc(X(s.pre), Y(s.post), isLow || isRand ? 4.2 : 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = isLow ? signal : (isRand ? assay : muted);
+      ctx.globalAlpha = isLow || isRand ? 0.95 : 0.35;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    // axis labels
+    ctx.fillStyle = ink;
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    for (let v = 40; v <= 100; v += 20) ctx.fillText(String(v), X(v), y0 + 15);
+    ctx.textAlign = "right";
+    for (let v = 40; v <= 100; v += 20) ctx.fillText(String(v), x0 - 7, Y(v) + 3);
+    ctx.textAlign = "left";
+    ctx.fillText("后测", x0 - 28, y1 - 4);
+    ctx.textAlign = "right";
+    ctx.fillText("前测", x1, y0 + 27);
+  }
+
+  runBtn.addEventListener("click", simulate);
+  effectSel.addEventListener("change", simulate);
+
+  window.addEventListener("resize", draw);
+
+  let lastTheme = document.documentElement.dataset.theme;
+  const obs = new MutationObserver(function () {
+    if (document.documentElement.dataset.theme !== lastTheme) {
+      lastTheme = document.documentElement.dataset.theme;
+      draw();
+    }
+  });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  simulate();
+})();
+</script>
+
+</body>
+</html>

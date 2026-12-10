@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第十一章 · 概率盲与笼中鸽子 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch11">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 11 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">概率盲与笼中鸽子</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第十一章 · WE ARE PROBABILITY BLIND</p>
+    <span class="opener-num" aria-hidden="true">11</span>
+    <h1>概率盲与笼中鸽子</h1>
+    <p class="lede">人类的大脑不是为概率设计的。它擅长故事、面孔和因果，却不擅长基准率、独立性和条件概率。于是我们会在三扇门前面坚持“五五开”，在连续五次正面之后坚信“下一次该反面了”。<strong>鸽子在随机奖励下会发明仪式，人也好不到哪里去。</strong></p>
+    <p class="bookmap">原书对应：<b>第二部</b>第 11 章「随机性与我们的大脑：我们是概率盲」与<b>第三部</b>第 12 章「赌徒的迷信与笼中鸽子」——出租车英语、因果幻觉、随机强化</p>
+  </header>
+
+  <!-- ============ 实验 11A：三扇门 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 11A · 三扇门 — 换，还是不换？</h2>
+      <span class="panel-sub">一扇门后有车，另外两扇是山羊 · 主持人知道答案，总会打开一扇有羊的门</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="montyHall" aria-label="三扇门：玩家先选一扇，主持人打开一扇有山羊的门，然后玩家选择坚持或换门。右侧柱状图显示坚持约33%胜率、换门约67%胜率"></canvas>
+      <p class="figcap">规则很简单：你选一扇门；主持人知道车在哪，会打开另一扇有羊的门；然后问你——<b>坚持，还是换？</b>直觉说“剩下两扇，五五开”；但信息不是对称的。你最初选中的概率是 1/3，另外两扇合计 2/3；主持人打开一扇羊门，并没有把你那扇的概率提高到 1/2，而是把“另外两扇的 2/3”集中到了唯一没开的门上。<b>换门赢 2/3，坚持赢 1/3。</b>右边的柱状图是 3000 局模拟的结果。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <button class="chip" type="button" id="mhStay">坚持原选择</button>
+        <button class="chip" type="button" id="mhSwitch">换到另一扇</button>
+        <button class="chip" type="button" id="mhAgain">再来一局</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">本轮结果<b class="amber" id="mhResult">等待选择</b></span>
+      <span class="stat">你玩了几局<b class="plain" id="mhGames">0 局</b></span>
+      <span class="stat">你 · 换门胜率<b class="cyan" id="mhSwitchRate">—</b></span>
+      <span class="stat">你 · 坚持胜率<b id="mhStayRate">—</b></span>
+      <span class="stat">模拟 3000 局（换门）<b id="mhSim">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先随便选一扇，再选「坚持」或「换门」。玩十几局，看自己的胜率；然后看右边的 3000 局模拟——它会稳定在 <b>1/3 与 2/3</b> 附近。关键不是“换门一定赢”，而是<b>换门在长期里赢的次数是坚持的两倍</b>。如果你还是觉得“两扇门应该五五开”，回到实验里连玩二十局换门，让身体先于直觉接受这个结果。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">11.1</span>我们不是为概率生的</h2>
+    <p>塔勒布说，人类的大脑是一台“因果机器”，不是“概率机器”。在草原上，把风吹草动当成狮子，比计算“狮子出现的先验概率”更有生存优势。于是我们天生擅长<strong>快速因果判断</strong>，却不擅长<strong>基准率、独立事件、条件概率</strong>。</p>
+    <p>这解释了为什么很多概率题，聪明人也会答错：不是不努力，而是直觉的方向错了。赌徒谬误、合取谬误、忽视基准率、把随机波动当成趋势——它们共享同一个底层：<em>大脑在用一个“故事模板”处理随机世界</em>。</p>
+
+    <h2><span class="h2no">11.2</span>三扇门：信息不对称的错觉</h2>
+    <p>三扇门问题是概率盲的经典照妖镜。大多数人第一反应是“换不换都一样，反正剩下两扇”。这个直觉忽略了一件事：<strong>主持人的动作不是随机的，他带着信息。</strong>他知道车在哪，并且总会打开一扇羊门。这个“总会”改变了条件概率。</p>
+    <p>更一般的教训是：<em>当一个人拥有你不知道的信息，并按照这个信息行动时，他的动作本身就是信息</em>。市场里的做市商、公司内部人、政策制定者，都在以某种方式“打开一扇门”；你看到的是动作，没看到的是他为什么在这个时点、以这个方式行动。</p>
+
+    <h2><span class="h2no">11.3</span>鸽子的迷信</h2>
+    <p>书里讲到斯金纳的鸽子实验：鸽子被放在笼子里，食物以随机间隔掉落。鸽子会把自己当时的某个动作（转圈、点头、啄地）和食物联系起来，然后不断重复那个动作——仿佛它能控制随机奖励。塔勒布说，人也是这样：我们把偶然的盈利归因于某个指标、某句话、某个仪式，然后把它固化成“方法”。</p>
+    <p>金融里的“指标迷信”、创业里的“成功习惯”、体育里的“幸运袜”，都是鸽子仪式的高级版本。<strong>随机强化最容易制造迷信，因为它偶尔真的会奖励你。</strong>如果奖励是确定的，你反而不会发明仪式；正因为时有时无，大脑才更倾向于寻找模式。</p>
+
+    <h2><span class="h2no">11.4</span>承认不知道，是一种概率素养</h2>
+    <p>塔勒布给出的解药不是“学会所有概率公式”，而是<strong>承认自己的直觉会错</strong>，并建立外部约束：用基准率校准判断、用模拟代替故事、用“如果错了会怎样”检验信念。概率在他那里不是计算术，而是一种<em>怀疑的纪律</em>。</p>
+    <p>所以，当你面对一个“看起来五五开”的选择时，先别急着相信直觉。问三个问题：<em>谁知道更多信息？谁在按信息行动？如果重复一千次，结果会怎样？</em>这三个问题，比任何公式都更接近概率思维。</p>
+    <div class="quote">
+      “我们不是概率盲，我们只是被故事养大的。”
+      <cite>对第 11–12 章的概括 · 原书</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验严格遵循蒙提霍尔规则：主持人知道车的位置，且总会打开一扇不是玩家所选、也没有车的门。右侧的 3000 局模拟使用同一规则。<b>如果主持人不知道车在哪、随机开门</b>，换门的优势就会消失——这正说明“信息与规则”才是关键。</p>
+    </div>
+    <p>最后一章，我们把“概率盲”与“怀疑主义”收在一起：既然我们无法确定，那该怎么下注、什么时候离场？</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">11.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">在标准蒙提霍尔规则下，换门的胜率是多少？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>1/2</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>2/3</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>1/3</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>取决于门的大小</span></button>
+    <p class="explain">你最初选中的概率是 1/3；另外两扇合计 2/3。主持人打开一扇羊门后，这 2/3 集中到了唯一没开的门上，所以换门赢 2/3。B 正确。1/2 是忽略了主持人“带信息行动”的直觉答案。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">连续五次抛硬币都是正面，下一次反面的概率更大吗？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>是，因为“该平衡了”</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>是，因为正面 streak 很少见</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>不是，独立事件的概率不变；但人会把“连续正面”当成一种需要被纠正的模式</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>不是，因为硬币没有记忆，但下一次正面的概率会变成 1/6</span></button>
+    <p class="explain">独立事件的概率不会因为历史而改变，下一次仍是 1/2。C 正确。A、B 是赌徒谬误；D 前半句对，后半句荒谬。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">斯金纳的鸽子实验说明了什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>随机强化会诱发迷信行为：个体会把偶然的结果归因于自己当时的动作，并重复该动作</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>鸽子比人更聪明</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>食物掉落一定有规律</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要奖励足够多，行为一定会被强化</span></button>
+    <p class="explain">关键在于<b>随机</b>强化：不是每次都奖励，反而更容易让个体寻找“我做了什么才得到奖励”的模式。A 正确。B 是拟人化；C 与实验设定相反；D 忽略了“随机”这个条件。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>概率盲不是智商问题，而是<b>默认设置</b>问题。最后一章不再讲“怎么算”，而是讲“怎么活”：在无法确定的世界里，如何下注、如何怀疑、如何离场。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch10-loser.html"><span class="dir">← 上一章</span><span class="t">输家通吃</span></a>
+      <a class="next" href="ch12-bacchus.html"><span class="dir">下一章 →</span><span class="t">卡涅阿德斯与巴克斯</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 11A：三扇门
+   主持人知道车的位置，总会打开一扇非玩家所选、且无车的门。
+   玩家选择坚持或换门；右侧为 3000 局模拟胜率。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("montyHall");
+  if (!cv) return;
+  const LW = 960, LH = 500;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", GOLD = "#e8c56a", AMBER = "#d9a441";
+  const RED = "#e06a55", CYAN = "#6fc3b0", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  let car = 0, pick = -1, opened = -1, phase = "pick", win = null;
+  let uGames = 0, uSwitchN = 0, uSwitchW = 0, uStayN = 0, uStayW = 0;
+  let simSwitch = 0, simStay = 0;
+
+  function simulate() {
+    let sw = 0, st = 0;
+    for (let i = 0; i < 3000; i++) {
+      const c = Math.floor(Math.random() * 3);
+      const p = Math.floor(Math.random() * 3);
+      const candidates = [0, 1, 2].filter(function (d) { return d !== c && d !== p; });
+      const o = candidates[Math.floor(Math.random() * candidates.length)];
+      const alt = [0, 1, 2].filter(function (d) { return d !== p && d !== o; })[0];
+      if (p === c) st++;
+      if (alt === c) sw++;
+    }
+    simSwitch = sw / 3000;
+    simStay = st / 3000;
+    paintStats();
+  }
+
+  function newGame() {
+    car = Math.floor(Math.random() * 3);
+    pick = -1; opened = -1; phase = "pick"; win = null;
+    paintStats();
+  }
+
+  function choose(i) {
+    if (phase !== "pick") return;
+    pick = i;
+    const candidates = [0, 1, 2].filter(function (d) { return d !== car && d !== pick; });
+    opened = candidates[Math.floor(Math.random() * candidates.length)];
+    phase = "offer";
+    paintStats();
+  }
+
+  function resolve(switchDoor) {
+    if (phase !== "offer") return;
+    if (switchDoor) {
+      pick = [0, 1, 2].filter(function (d) { return d !== pick && d !== opened; })[0];
+      uSwitchN++; if (pick === car) uSwitchW++;
+    } else {
+      uStayN++; if (pick === car) uStayW++;
+    }
+    phase = "result";
+    win = pick === car;
+    uGames++;
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("mhResult")) return;
+    if (phase === "pick") $("mhResult").textContent = "请选一扇门";
+    else if (phase === "offer") $("mhResult").textContent = "主持人打开了 " + (opened + 1) + " 号门（羊）";
+    else $("mhResult").textContent = win ? "你赢了：是车" : "你输了：是羊";
+    $("mhGames").textContent = uGames + " 局";
+    $("mhSwitchRate").textContent = uSwitchN ? (uSwitchW / uSwitchN * 100).toFixed(0) + "%（" + uSwitchN + " 局）" : "—";
+    $("mhStayRate").textContent = uStayN ? (uStayW / uStayN * 100).toFixed(0) + "%（" + uStayN + " 局）" : "—";
+    $("mhSim").textContent = (simSwitch * 100).toFixed(1) + "%";
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("三扇门：换，还是不换？", 28, 32, TXT, "600 13px " + MONO);
+    let hint = "点击一扇门，开始这一局";
+    if (phase === "offer") hint = "主持人知道车在哪，打开了一扇羊门。现在：坚持，还是换？";
+    if (phase === "result") hint = win ? "换/坚持的结果已揭晓——是车。" : "换/坚持的结果已揭晓——是羊。";
+    label(hint, 28, 50, DIM, "10px " + MONO);
+
+    /* 门 */
+    const DW = 150, DH = 210, GAP = 24, X0 = 62, Y0 = 112;
+    for (let i = 0; i < 3; i++) {
+      const x = X0 + i * (DW + GAP), y = Y0;
+      let fill = "#16231d", border = "#3a5548";
+      if (phase === "pick" && i === pick) { border = GOLD; }
+      if (phase !== "pick" && i === pick) { border = GOLD; fill = "#1d2b22"; }
+      if (phase !== "pick" && i === opened) { border = RED; fill = "#241a18"; }
+      if (phase === "result") {
+        if (i === car) { border = MINT; fill = "#173026"; }
+        else if (i === pick) { border = RED; fill = "#241a18"; }
+        else { border = "#2a3d34"; fill = "#131d19"; }
+      }
+      ctx.fillStyle = fill;
+      roundRect(x, y, DW, DH, 10); ctx.fill();
+      ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = border;
+      ctx.font = "600 34px " + MONO;
+      ctx.fillText(String(i + 1), x + DW / 2, y + 58);
+
+      if (phase === "result" && i === car) {
+        ctx.fillStyle = MINT; ctx.font = "600 30px " + MONO;
+        ctx.fillText("车", x + DW / 2, y + 132);
+      } else if ((phase !== "pick" && i === opened) || (phase === "result" && i !== car)) {
+        ctx.fillStyle = phase === "result" ? RED : AMBER;
+        ctx.font = "600 30px " + MONO;
+        ctx.fillText("羊", x + DW / 2, y + 132);
+      } else {
+        ctx.fillStyle = DIM; ctx.font = "10px " + MONO;
+        ctx.fillText(phase === "pick" ? "点我" : "未开", x + DW / 2, y + 132);
+      }
+
+      if (i === pick) {
+        ctx.fillStyle = GOLD; ctx.font = "10px " + MONO;
+        ctx.fillText("你的选择", x + DW / 2, y + DH - 22);
+      } else if (i === opened && phase !== "result") {
+        ctx.fillStyle = RED; ctx.font = "10px " + MONO;
+        ctx.fillText("主持人打开", x + DW / 2, y + DH - 22);
+      } else if (phase === "offer" && i !== pick && i !== opened) {
+        ctx.fillStyle = MINT; ctx.font = "10px " + MONO;
+        ctx.fillText("换到这扇？", x + DW / 2, y + DH - 22);
+      }
+    }
+
+    /* 右侧：模拟胜率 */
+    const HX = 660, HY = 130, HW = 250, HH = 240;
+    label("3000 局模拟的胜率", HX, HY - 16, TXT, "10.5px " + MONO);
+    const bars = [
+      { name: "坚持", v: simStay, color: AMBER },
+      { name: "换门", v: simSwitch, color: MINT }
+    ];
+    for (let b = 0; b < 2; b++) {
+      const x = HX + b * 120;
+      const h = bars[b].v * HH;
+      ctx.fillStyle = bars[b].color;
+      ctx.fillRect(x, HY + HH - h, 82, h);
+      ctx.strokeStyle = LINE; ctx.strokeRect(x + 0.5, HY + 0.5 + HH - h, 82, h);
+      ctx.fillStyle = TXT; ctx.font = "10px " + MONO;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(bars[b].name, x + 41, HY + HH + 8);
+      ctx.fillStyle = bars[b].color;
+      ctx.font = "600 14px " + MONO;
+      ctx.fillText((bars[b].v * 100).toFixed(1) + "%", x + 41, HY + HH - h - 22);
+    }
+    label("理论上：坚持 33.3% · 换门 66.7%", HX, HY + HH + 34, DIM, "9.5px " + MONO);
+    label("换门不是“必赢”，只是长期胜率是坚持的两倍", HX, HY + HH + 50, DIM, "9.5px " + MONO);
+
+    label("规则：主持人知道车在哪，且总会打开一扇不是你所选、也没有车的门", 28, LH - 20, DIM, "10px " + MONO);
+  }
+
+  cv.addEventListener("click", function (e) {
+    if (phase !== "pick") return;
+    const p = s.toLocal(e);
+    const DW = 150, DH = 210, GAP = 24, X0 = 62, Y0 = 112;
+    for (let i = 0; i < 3; i++) {
+      const x = X0 + i * (DW + GAP);
+      if (p.x >= x && p.x <= x + DW && p.y >= Y0 && p.y <= Y0 + DH) { choose(i); draw(); return; }
+    }
+  });
+
+  document.getElementById("mhStay").addEventListener("click", function () { resolve(false); draw(); });
+  document.getElementById("mhSwitch").addEventListener("click", function () { resolve(true); draw(); });
+  document.getElementById("mhAgain").addEventListener("click", function () { newGame(); draw(); });
+
+  simulate();
+  newGame();
+  draw();
+  window.addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>
+

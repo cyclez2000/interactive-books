@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 章 降本增效的信号：神经编码与信息论 — 《心智的10大模型》模型实验室</title>
+<meta name="description" content="第 06 章交互教程：用香农信息论与高效编码假说理解大脑如何分配有限的神经元调谐曲线，在脉冲噪声中榨出最大互信息。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 06 章私有样式 c06- ===== */
+.c06-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.c06-ctrl {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 48%, var(--card));
+  padding: 14px 15px 10px;
+}
+.c06-ctrl-block {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.c06-ctrl-block:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.c06-svgbox {
+  margin: 0;
+  padding: 12px 14px 10px;
+}
+.c06-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--mono);
+}
+.c06-ax-line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.c06-grid-line {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.c06-ax-text {
+  fill: var(--muted);
+  font-size: 10px;
+  font-family: var(--mono);
+}
+.c06-sec-title {
+  fill: var(--ink-2);
+  font-size: 11px;
+  font-family: var(--sans);
+  font-weight: 700;
+}
+.c06-ps-bar {
+  fill: var(--jin);
+  opacity: 0.22;
+}
+.c06-ps-area {
+  fill: var(--jin);
+  opacity: 0.14;
+}
+.c06-ps-line {
+  fill: none;
+  stroke: var(--jin-2);
+  stroke-width: 2.2;
+}
+.c06-tune-curve {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.c06-mu-dot {
+  stroke: var(--card);
+  stroke-width: 1.2;
+}
+.c06-bar-bg {
+  fill: var(--paper-3);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.c06-bar-mi {
+  fill: var(--dian);
+}
+.c06-bar-noise {
+  fill: var(--zhu);
+  opacity: 0.85;
+}
+.c06-bar-hs {
+  fill: var(--jin);
+  opacity: 0.72;
+}
+.c06-bar-label {
+  fill: var(--ink-2);
+  font-size: 10.5px;
+  font-family: var(--sans);
+}
+.c06-bar-val {
+  fill: var(--ink);
+  font-size: 10.5px;
+  font-family: var(--mono);
+}
+.c06-stat-mi .stat-num {
+  color: var(--dian);
+}
+.c06-stat-noise .stat-num {
+  color: var(--zhu);
+}
+.c06-stat-util .stat-num {
+  color: var(--jin-2);
+}
+.c06-model-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--jin-2);
+  border: 1px solid color-mix(in srgb, var(--jin) 45%, transparent);
+  vertical-align: 1px;
+}
+.c06-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.c06-legend-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.c06-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+}
+.c06-sw-ps { background: var(--jin-2); }
+.c06-sw-fi { background: var(--dian); }
+.c06-sw-mi { background: var(--dian); height: 9px; }
+.c06-sw-noise { background: var(--zhu); height: 9px; }
+.c06-sw-hs { background: var(--jin); height: 9px; }
+@media (max-width: 920px) {
+  .c06-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">MODEL 06 · 神经编码与信息论</span>
+<span class="tb-title">降本增效的信号</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">PART III · 编码、流形与连接组 · MODEL 06</p>
+<p class="chapno">第 <b>06</b> 章 · 神经编码与香农信息论 · <span class="coords">NEURAL CODING &amp; INFORMATION THEORY</span></p>
+<h1>降本增效的信号：<br>大脑如何用有限脉冲装下更多世界</h1>
+<p class="lede">大脑耗掉了人体约两成的静息能量，而发射每一个动作电位都在燃烧宝贵的 ATP。视神经只有约一百万根纤维，却要实时压缩一亿多个光感受器传来的视觉洪流。本章把<b>克劳德·香农（Claude Shannon）</b>的信息论与<b>霍勒斯·巴洛（Horace Barlow）</b>的高效编码假说请上实验台：看看神经元群体如何把有限的调谐曲线倾斜给最常出现的自然刺激，在噪声的夹缝中榨出最大互信息。</p>
+<p class="bookmap">对应《心智的10大模型》第 6 章 · 上接 <b>层级视觉（CNN）</b>，下启 <b>动力学与低维流形</b> · 模拟面板为<b>教学示意模型</b></p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 06</span>
+<h2>神经信道与高效编码台</h2>
+<span class="station-sub">EFFICIENT CODING BENCH</span>
+</div>
+<div class="station-body">
+
+  <div class="toolcard" data-label="工具卡">
+    <h3>调谐曲线遇上自然统计：把好钢用在高频出现的刺激上</h3>
+    <p class="mini">下方模拟一组 <b>N = 7</b> 个感觉神经元对一维连续刺激 <b>S ∈ [0, 1]</b>（如视觉对比度或朝向偏移）进行群体编码。环境刺激按概率分布 <b>P(S)</b> 出现；每个神经元有自己的高斯型调谐曲线 <b>f<sub>i</sub>(S)</b>，输出叠加独立噪声 <b>σ<sub>noise</sub></b>。切换编码策略并拖动滑杆，观察响应熵 <b>H(R)</b>、噪声熵 <b>H(R|S)</b> 与有效互信息 <b>I(S;R)</b> 如何随之消长。<span class="c06-model-tag">教学示意模型</span></p>
+  </div>
+
+  <div class="case">
+    <div class="case-meta"><span>EXPERIMENT CASE · 06</span><span>LAUGHLIN (1981) · 绿头蝇视网膜与自然对比度</span></div>
+    <p class="quote">“如果一只复眼神经元的输出档位是有限的，而自然界里中等与低对比度的场景占据了绝大多数时刻，那么最聪明的编码曲线就不该是一条均匀直线——它应当恰好匹配自然界对比度的累积概率分布，让每个脉冲区间被等概率地充分使用。”</p>
+    <p>西蒙·劳夫林测出了绿头蝇大单极细胞的输入—输出响应曲线，发现它几乎与树林、草地照片的真实对比度累积分布曲线严丝合缝地重合。人眼对中低对比度差异更敏感，背后正是同一条信息论法则。</p>
+  </div>
+
+  <div class="workbench" id="c06-wb">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">神经信道与高效编码台（教学示意模型）</span>
+      <span class="wb-status" id="c06-status" aria-live="polite">高效编码 · 互信息 3.92 bit</span>
+    </div>
+
+    <div class="wb-body">
+      <div class="c06-grid">
+        <div class="c06-ctrl">
+          <div class="c06-ctrl-block">
+            <p class="chip-row-label">STEP 1 · 选择调谐曲线分配策略</p>
+            <div class="chips" id="c06-strategy">
+              <button class="chip" type="button" data-mode="uniform">均匀分配调谐曲线</button>
+              <button class="chip active" type="button" data-mode="efficient">高效编码（按刺激密度自适应加密）</button>
+            </div>
+          </div>
+
+          <div class="c06-ctrl-block">
+            <div class="slider-row">
+              <label for="c06-skew"><span>环境刺激偏斜度（某类自然刺激高频出现）</span><span class="readout" id="c06-skew-val">0.85</span></label>
+              <input class="range" id="c06-skew" type="range" min="0" max="1" step="0.05" value="0.85">
+              <div class="scale-ends"><span>0.00 · 完全均匀世界</span><span>1.00 · 高度集中在低中区</span></div>
+            </div>
+
+            <div class="slider-row">
+              <label for="c06-noise"><span>神经元脉冲噪声 σ<sub>noise</sub></span><span class="readout" id="c06-noise-val">0.12</span></label>
+              <input class="range" id="c06-noise" type="range" min="0.02" max="0.45" step="0.01" value="0.12">
+              <div class="scale-ends"><span>0.02 · 极安静</span><span>0.45 · 强噪声</span></div>
+            </div>
+
+            <div class="slider-row" style="margin-bottom:0;">
+              <label for="c06-width"><span>基础调谐带宽 w</span><span class="readout" id="c06-width-val">0.09</span></label>
+              <input class="range" id="c06-width" type="range" min="0.02" max="0.30" step="0.01" value="0.09">
+              <div class="scale-ends"><span>0.02 · 极窄针尖</span><span>0.30 · 极宽扁平</span></div>
+            </div>
+          </div>
+
+          <p class="mini" style="margin:0;">提示：先保持偏斜度 <b>0.85</b>，在「均匀分配」与「高效编码」之间来回点击，再把带宽 <b>w</b> 拉到极左或极右体验信息流失。</p>
+        </div>
+
+        <div>
+          <div class="curvebox c06-svgbox">
+            <svg class="c06-svg" id="c06-svg" viewBox="0 0 720 385" role="img" aria-label="环境刺激概率分布、神经元调谐曲线簇与信息熵拆解图">
+              <g id="c06-layer-grid"></g>
+              <g id="c06-layer-ps"></g>
+              <g id="c06-layer-tuning"></g>
+              <g id="c06-layer-bars"></g>
+            </svg>
+            <div class="c06-legend-bar">
+              <span><i class="c06-swatch c06-sw-ps"></i>环境概率分布 P(S)</span>
+              <span><i class="c06-swatch c06-sw-fi"></i>7 个神经元调谐曲线 f<sub>i</sub>(S)</span>
+              <span><i class="c06-swatch c06-sw-mi"></i>有效互信息 I(S;R)</span>
+              <span><i class="c06-swatch c06-sw-noise"></i>噪声损耗 H(R|S)</span>
+              <span><i class="c06-swatch c06-sw-hs"></i>刺激源熵 H(S)</span>
+            </div>
+          </div>
+
+          <div class="stats" aria-label="信息论实时指标（教学示意模型）">
+            <div class="stat">
+              <span class="stat-num" id="c06-m-hr">4.86</span>
+              <span class="stat-label">响应熵 H(R) · bit<br>（教学示意模型）</span>
+            </div>
+            <div class="stat c06-stat-noise">
+              <span class="stat-num" id="c06-m-hn">0.93</span>
+              <span class="stat-label">噪声熵 H(R|S) · bit<br>（随机抖动损耗）</span>
+            </div>
+            <div class="stat c06-stat-mi">
+              <span class="stat-num" id="c06-m-mi">3.92</span>
+              <span class="stat-label">互信息 I(S;R) · bit<br>（实际传递信号）</span>
+            </div>
+            <div class="stat c06-stat-util">
+              <span class="stat-num" id="c06-m-util">80.8%</span>
+              <span class="stat-label">信道利用率 I / H(R)<br>（脉冲有效占比）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wb-feedback show" id="c06-feedback" aria-live="polite"></div>
+    <div class="wb-foot">
+      <button class="btn ghost small" id="c06-reset" type="button">重置默认</button>
+      <span class="hint" id="c06-hint">对比「均匀分配」与「高效编码」的互信息差值，看看资源倾斜如何抵御噪声。</span>
+    </div>
+  </div>
+
+  <div class="c-conclusion">
+    <h4>收束 · 神经编码的经济学原则</h4>
+    <p>1. <b>同样数量的神经元，布局不同，容量天差地别：</b>当自然刺激偏斜集中时，均匀摆开调谐曲线会把大量神经元浪费在罕见尾部；按刺激密度自适应加密，则把陡峭的分辨斜率集中到最高频区间，使互信息在不增加细胞数的前提下显著抬升。</p>
+    <p>2. <b>带宽与噪声的双面夹击：</b>调谐过窄会在曲线之间留下「响应盲区」，刺激落入缝隙时所有神经元集体沉默；调谐过宽则让曲线扁平串台；噪声放大更会直接抬高噪声熵 <b>H(R|S)</b>，吞噬掉辛辛苦苦编码来的信息。</p>
+  </div>
+  <p class="station-note"><b>关键区分：</b>「响应总熵 H(R) 很大」不等于「传回的信息很多」。如果大脑在盲目随机发放脉冲，H(R) 会虚高，但噪声熵 H(R|S) 几乎同样大，两者相减后的真正互信息 I(S;R) 反而趋近于零。</p>
+
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+<h2><span class="h2no">6.1</span>大脑怎么把世界翻译成脉冲：频率编码与时间编码</h2>
+<p>光线、声压、温度和触碰本身都是连续变化的物理量，但沿着神经纤维向大脑深处奔驰的语言，却是离散、全或无的电脉冲。第 1 章里我们用霍奇金—赫胥黎方程拆解了单颗脉冲如何从钠钾离子通道中诞生；来到信息传播的尺度，计算神经科学必须回答下一个核心问题：<b>一串脉冲究竟用什么规则来指代外部世界？</b></p>
+<p>最古老也最稳健的答案叫做<b>频率编码（Rate Coding）</b>。1926 年，埃德加·阿德里安（Edgar Adrian）在青蛙肌肉牵张感受器上记录到：悬挂的砝码越重，感觉神经每秒发放的动作电位就越密集。在实验台上方看到的调谐曲线 <b>f<sub>i</sub>(S)</b>，本质上就是频率编码的肖像画——某个视皮层神经元偏爱 45 度倾斜的线条，只要视野里出现这个角度，它的平均发放率就飙升；偏离得越远，发放率越低。频率编码的好处是抗干扰能力强，偶有一两颗脉冲早到或迟到几毫秒，只要在几十毫秒的时间窗里数一数总数，下游依然读得懂。</p>
+<p>然而，仅靠「数总数」会扔掉大量精细结构。在许多生存攸关的场景里，神经系统还会启用<b>时间编码（Temporal Coding）</b>：利用脉冲到达的精确毫秒时刻、不同神经元之间的同步节拍，甚至相对背景脑电节律的相位提前，来额外塞入信息。比如仓鸮只需几十微秒的双耳时间差就能定位黑夜里的田鼠；海马体里的位置细胞在动物穿越房间时，脉冲相对于 θ 波的相位会系统性地逐周期前移（相位进动）。无论大脑选用频率、时间还是两者的混合体，它都受制于同一道铁律：<b>脉冲既昂贵，又嘈杂。</b>每发放一次脉冲都要泵回钠离子、消耗大量 ATP，而在微小的突触间隙里，囊泡释放又是随机碰运气的。要在有限的能量预算里尽可能不失真地看清世界，神经科学需要一把衡量「信号传输效率」的数学尺子。</p>
+
+<h2><span class="h2no">6.2</span>克劳德·香农与「比特」：把不确定性变成可算的账</h2>
+<p>1948 年，贝尔实验室的数学家兼工程师<b>克劳德·香农（Claude Shannon）</b>发表了划时代的论文《通信的数学理论》。他当时想解决的是电话线和电报如何对抗线路杂音、压缩冗余信号，却顺手给全人类递了一把度量万物信息的通用标尺。香农做了一个极其大胆的剥离：在他的理论里，信息无关乎句子感不感人、消息重不重要，<b>信息纯粹是对「不确定性」的消除</b>。</p>
+<p>衡量这种不确定性的物理量叫做<b>香农熵（Shannon Entropy）</b>，单位是<b>比特（bit）</b>。你可以把 1 比特想象成「排除一半可能性所需的最小是非题数量」。抛一枚均匀硬币，正反概率各一半，你完全猜不准结果，它的熵恰好是 1 比特；但如果这是一枚两面都灌了铅、99% 概率朝上的假硬币，你几乎闭着眼都能猜中，开奖时几乎没有任何「惊喜」，它的熵就暴跌到区区 0.08 比特。换句话说，越不可预测、越常带来意外的信源，熵就越高；越呆板重复、早就在意料之中的信号，熵就越低。</p>
+
+<blockquote class="quote-block">
+“通信的基本问题，是在此端精确或近似地重现彼端所选定的信息。信息在语义上的含义与工程传播毫无关系；真正关键的是，实际传出的信号是从一群可能集合中挑选出来的。”
+<span class="src">—— 改写自 克劳德·香农《通信的数学理论》（1948 年，大意）</span>
+</blockquote>
+
+<div class="callout tip">
+<span class="tag">TIP · 为什么日常背景几乎不值几个比特</span>
+<p>假定你站在森林里盯着一片绿叶看。下一毫秒里，旁边的像素有九成九的概率还是绿色、亮度也几乎不变。如果视网膜像傻瓜相机一样每秒把每个像素的绝对亮度都报给大脑，它就是在用昂贵的神经脉冲重复发送早已猜中的废话。相反，一只猛禽掠过树梢引起的亮度突变虽然罕见，却承载着极高的信息量。</p>
+</div>
+
+<h2><span class="h2no">6.3</span>响应熵减去噪声熵：互信息到底在算什么</h2>
+<p>把香农的尺子架到神经元上，立刻会出现一个直觉陷阱。有人可能会想：既然熵代表变化丰富度，那我们只要让神经元发出尽可能多样、花哨的脉冲序列，它的响应熵 <b>H(R)</b> 很高，岂不是传递了海量信息？</p>
+<p>完全不是。如果一位实验员把完全相同的竖直线条反复放给猫咪看一百次，而视皮层神经元每次给出的脉冲数却忽高忽低、毫无规律，这种波动其实源自离子通道的热涨落与突触随机失误。这种「刺激明明固定不变，神经响应却自己乱抖」的不确定性，叫做<b>噪声熵（Noise Entropy）</b>，记作条件熵 <b>H(R | S)</b>。它代表脉冲带宽里纯粹用来胡言乱语、不携带任何外部真相的废料。</p>
+
+<div class="formula-box">
+<span class="f-label">SHANNON MUTUAL INFORMATION · 神经信道核心等式</span>
+I(S; R) = H(R) − H(R | S)<br>
+其中：H(X) = − ∑ P(x) log<sub>2</sub> P(x) &nbsp;|&nbsp; 信道利用率 = I(S; R) / H(R)
+</div>
+
+<p>把响应总熵减去噪声熵，剩下的 <b>I(S; R)</b> 才是真正的<b>互信息（Mutual Information）</b>。在上方工作台的信息拆解条里，你可以把 <b>H(R)</b> 看作神经元群体的总表达预算：其中突触朱色的一段被噪声熵 <b>H(R|S)</b> 无情吞没，只有示波青色的一段真正把外部刺激 <b>S</b> 编码进了大脑。当脉冲噪声 <b>σ<sub>noise</sub></b> 变大时，总响应甚至可能看起来更热闹，但噪声熵急剧膨胀，两者相减后的互信息 <b>I(S;R)</b> 却一落千丈。只有既让输出足够丰富、又把同一刺激下的重复波动压到最低，信道利用率才会逼近上限。</p>
+
+<h2><span class="h2no">6.4</span>巴洛的高效编码假说：从视网膜压缩到红绿拮抗</h2>
+<p>既然大脑的脉冲预算如此紧张，它演化出了什么绝招来降本增效？1961 年，神经生理学家<b>霍勒斯·巴洛（Horace Barlow）</b>提出了影响深远的<b>高效编码假说（Efficient Coding Hypothesis）</b>：感官系统的核心使命，是利用自然环境的统计规律消除冗余，把尽可能多的互信息塞进尽可能少的脉冲里。</p>
+<p>这个假说在眼睛里留下了至少三处精妙绝伦的设计证据：</p>
+<ul>
+<li><b>第一招：把调谐资源倾斜给常见刺激。</b>正如此次实验台模拟的那样，自然世界并非均匀分布——微弱与中等对比度铺天盖地，极端强光或极端对比度寥寥无几。在「高效编码」模式下，神经元群体主动把中心密集排布、把陡峭斜率押注在高频区，使得原本极度偏斜的刺激经过神经映射后，输出状态分布变得更均匀，响应熵被充分利用而噪声熵大幅下降。</li>
+<li><b>第二招：视网膜的空间差分压缩。</b>自然照片中相邻像素的亮度高度相关。视网膜神经节细胞通过「中心兴奋、周边抑制」的侧抑制感受野，并不忠实汇报每一点的绝对亮度，而是专挑亮暗交界处和轮廓边缘放电。可预测的平坦天空被直接静音，一百万根视神经纤维借此轻松扛下上亿光感受器的视觉重担。</li>
+<li><b>第三招：红绿视锥细胞的去相关变换。</b>人类视网膜负责中波（绿，M）和长波（红，L）的两种视锥细胞，吸收光谱大片重叠，导致它们对同一束光几乎给出九成相似的读数——直接把两条高度雷同的通道传回大脑，等于花两倍带宽讲同一句话。于是视网膜双极细胞与神经节细胞聪明地把它们重新组合：一条通道算总和（<b>L + M</b>，编码明暗亮度），另一条通道算差值（<b>L − M</b>，专门编码红绿色彩对比）。在数学上，这相当于把高度相关的坐标轴旋转成彼此正交独立的主成分，瞬间消除了双通道之间的统计冗余。</li>
+</ul>
+
+<h2><span class="h2no">6.5</span>信息论的盲区：传了多少比特，却不问它值几个钱</h2>
+<p>尽管信息论把神经编码变成了可精确计算的工程问题，但把大脑单纯当成「忠实传输比特的高效电缆」，很快就会撞上一堵绕不开的墙。</p>
+
+<div class="callout crit">
+<span class="tag">CRITIQUE · 香农刻意拿掉了「意义」与「行为价值」</span>
+<p>香农当年为了写出放之四海皆准的数学定理，特意规定公式只关心「出现概率」而绝口不提「语义内容」。但在生物世界里，并非所有比特生而平等。林间树叶随风晃动产生的千变万化，在信息论账本上可能占据数百比特的高熵；而树梢上方突然逼近的老鹰黑影，哪怕在统计上只占寥寥几比特，却直接决定一只松鼠今天能不能活下来。</p>
+<p>因此，大脑并不是一台追求「无损高保真录像」的摄像机。在注意力筛选、情绪唤醒和运动决策的参与下，皮层常常<b>主动抛弃</b>大量与当前任务无关的互信息——哪怕它在香农意义下损失了编码效率，只要能让下游回路更快看清猎物、躲开危险，这种「有偏见的丢包」反而是更高明的生存策略。这也正是我们后面要借助低维流形（第 7 章）和贝叶斯价值决策（第 9–10 章）继续追问的方向。</p>
+</div>
+
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+<h2><span class="h2no">6.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="c">
+  <span class="qno">QUIZ 06-1 · 互信息辨析</span>
+  <p class="q-text">某位研究生记录了一颗皮层神经元对不同亮度的反应，兴奋地发现它在整个实验期间发放率变化极其剧烈，计算出的响应总熵 <b>H(R)</b> 高达 5.2 bit。但导师看了数据后却说这颗细胞几乎没传递任何亮度信息。最可能的原因是什么？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>5.2 bit 超过了香农允许的单神经元理论上限，说明数据采集仪溢出</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>亮度刺激本身的分布太均匀，导致刺激源熵 H(S) 变成了负数</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>这颗细胞的剧烈波动大多是与亮度无关的随机噪声，使噪声熵 H(R|S) 也接近 5.2 bit，互信息 I(S;R) 趋近于零</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>频率编码无法携带任何关于亮度的信息，只有精确到微秒的时间编码才可以</span></button>
+  <div class="explain"><b>解析：</b>互信息等于 <b>I(S;R) = H(R) − H(R|S)</b>。如果细胞完全在盲目随机发放，它的总输出变化度 <b>H(R)</b> 可以很大，但在给定同一个亮度 <b>S</b> 下它依然同样乱抖，于是条件噪声熵 <b>H(R|S) ≈ H(R)</b>，相减后真正反映外部刺激的互信息几乎为零。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">QUIZ 06-2 · 高效编码策略</span>
+  <p class="q-text">在自然环境中，低对比度图像出现得极为频繁，高对比度图像非常罕见。根据巴洛（Barlow）和劳夫林（Laughlin）的高效编码原则，有限数量的神经元应当如何配置它们的调谐曲线？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>把更多调谐曲线与更陡峭的分辨斜率集中到高频出现的低对比度区间，减少常见刺激的编码混淆</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>把全部神经元都分配给极罕见的高对比度刺激，因为罕见事件单次惊喜度最大</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>把每条调谐曲线的带宽 w 缩到接近 0，彻底消除相邻神经元之间的任何重叠</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>关闭视网膜上的侧抑制与拮抗通道，确保每个像素的绝对亮度都独立上传</span></button>
+  <div class="explain"><b>解析：</b>互信息衡量的是<b>平均</b>每次刺激传递的信息。虽然罕见刺激单次熵大，但它极少发生；把有限的调谐密度与窄带宽倾斜给最常出现的刺激区间（对应刺激累积概率分布），能让各个神经输出状态被更均匀、更抗噪地反复利用，从而显著拉高总互信息。C 会在曲线间留下「响应盲区」，D 则保留了大量空间冗余。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">QUIZ 06-3 · 模型的适用边界</span>
+  <p class="q-text">关于香农信息论在计算神经科学中的核心局限，以下哪项表述最为准确？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>香农熵只能用于人工合成信号，无法对生物动作电位序列做任何近似估算</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>信息论假定了兴奋性神经元必须远多于抑制性神经元，与皮层 E/I 平衡矛盾</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>高效编码预测 L 和 M 视锥细胞应当直接输出完全相同的原始光谱信号</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>信息论只量化「统计上传递了多少比特」，却不区分这些比特对动物的生存、任务与奖赏是否具有行为价值</span></button>
+  <div class="explain"><b>解析：</b>香农信息论刻意剥离了「语义与价值」。大脑并非无差别录像机，它会按注意力和奖赏目标对信息做有偏舍弃；至于 L 与 M 视锥细胞，视网膜实际上是通过 <b>L + M</b> 与 <b>L − M</b> 的拮抗重组来消除高度相关冗余的。</div>
+</div>
+
+<div class="workbench" style="margin-top:28px;">
+  <div class="wb-head">
+    <span class="wb-label">LOGBOOK</span>
+    <span class="wb-title">第 06 章实验批注（自动保存在本机）</span>
+    <span class="wb-status" data-note-status>等待记录</span>
+  </div>
+  <div class="wb-body">
+    <label for="ch06-memo" class="sr-only">第 06 章实验批注</label>
+    <textarea class="memo" id="ch06-memo" data-note="ch06-note" rows="5" placeholder="记下你在实验台上的发现：例如当刺激偏斜度拉高时，「高效编码」比「均匀分配」多传了多少比特？调谐带宽 w 过窄与过宽分别在图上造成了什么后果？"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+      <button class="btn ghost small" type="button" data-note-clear="ch06-note">清空本章记录</button>
+    </div>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="章节翻页">
+    <a href="ch05-vision.html"><span class="dir">← 上一章</span><span class="t">05 · 层层堆叠的视野（新认知机与 CNN）</span></a>
+    <a class="next" href="ch07-dynamics.html"><span class="dir">下一章 →</span><span class="t">07 · 在乱糟糟中合并同类项（动力学与低维流形）</span></a>
+  </nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var M = window.MIND || {
+    clamp: function (v, a, b) { return Math.max(a, Math.min(b, v)); },
+    fmt: function (v, d) { return Number(v).toFixed(d === undefined ? 2 : d); }
+  };
+
+  var K = 48;
+  var N = 7;
+  var NS = "http://www.w3.org/2000/svg";
+  var CURVE_COLORS = [
+    "var(--dian)",
+    "var(--qing)",
+    "var(--dian-2)",
+    "var(--qing-2)",
+    "var(--dian)",
+    "var(--qing)",
+    "var(--zhu)"
+  ];
+
+  var state = {
+    mode: "efficient",
+    skew: 0.85,
+    noise: 0.12,
+    width: 0.09
+  };
+
+  var strategyWrap = document.getElementById("c06-strategy");
+  var skewEl = document.getElementById("c06-skew");
+  var noiseEl = document.getElementById("c06-noise");
+  var widthEl = document.getElementById("c06-width");
+
+  var skewValEl = document.getElementById("c06-skew-val");
+  var noiseValEl = document.getElementById("c06-noise-val");
+  var widthValEl = document.getElementById("c06-width-val");
+
+  var statusEl = document.getElementById("c06-status");
+  var fbEl = document.getElementById("c06-feedback");
+  var resetBtn = document.getElementById("c06-reset");
+
+  var mHrEl = document.getElementById("c06-m-hr");
+  var mHnEl = document.getElementById("c06-m-hn");
+  var mMiEl = document.getElementById("c06-m-mi");
+  var mUtilEl = document.getElementById("c06-m-util");
+
+  var gGrid = document.getElementById("c06-layer-grid");
+  var gPs = document.getElementById("c06-layer-ps");
+  var gTuning = document.getElementById("c06-layer-tuning");
+  var gBars = document.getElementById("c06-layer-bars");
+
+  function svgEl(tag, attrs, text) {
+    var el = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          el.setAttribute(k, attrs[k]);
+        }
+      }
+    }
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function computeStimulus(skew) {
+    var s = [];
+    var q = [];
+    var qSum = 0;
+    var k;
+    for (k = 0; k < K; k++) {
+      var sk = (k + 0.5) / K;
+      s.push(sk);
+      var peak = Math.exp(-0.5 * Math.pow((sk - 0.20) / 0.095, 2));
+      var tail = 0.08 * Math.exp(-1.5 * sk);
+      var qk = peak + tail;
+      q.push(qk);
+      qSum += qk;
+    }
+    var qMean = qSum / K;
+    var P = [];
+    var pSum = 0;
+    for (k = 0; k < K; k++) {
+      var pk = (1 - skew) * 1.0 + skew * (q[k] / qMean);
+      P.push(pk);
+      pSum += pk;
+    }
+    var cdf = [];
+    var acc = 0;
+    for (k = 0; k < K; k++) {
+      P[k] = P[k] / pSum;
+      acc += P[k];
+      cdf.push(acc);
+    }
+    return { s: s, P: P, cdf: cdf };
+  }
+
+  function simulateCoding(mode, skew, noise, width) {
+    var stim = computeStimulus(skew);
+    var s = stim.s;
+    var P = stim.P;
+    var cdf = stim.cdf;
+    var mus = [];
+    var ws = [];
+    var i, k, m;
+
+    if (mode === "uniform") {
+      for (i = 0; i < N; i++) {
+        mus.push(0.07 + (0.86 * i) / (N - 1));
+        ws.push(width);
+      }
+    } else {
+      for (i = 0; i < N; i++) {
+        var target = (i + 0.5) / N;
+        var idx = 0;
+        while (idx < K - 1 && cdf[idx] < target) idx++;
+        mus.push(s[idx]);
+        var localP = P[idx];
+        var scale = Math.pow((1.0 / K) / Math.max(localP, 1e-6), 0.50);
+        ws.push(M.clamp(width * scale, 0.015, 0.32));
+      }
+    }
+
+    var f = [];
+    for (k = 0; k < K; k++) {
+      var fk = [];
+      for (i = 0; i < N; i++) {
+        var z = (s[k] - mus[i]) / ws[i];
+        fk.push(Math.exp(-0.5 * z * z));
+      }
+      f.push(fk);
+    }
+
+    var sig2 = noise * noise + 0.001;
+    var PrGivenS = [];
+    for (k = 0; k < K; k++) {
+      var row = [];
+      var rSum = 0;
+      for (m = 0; m < K; m++) {
+        var d2 = 0;
+        for (i = 0; i < N; i++) {
+          var diff = f[k][i] - f[m][i];
+          d2 += diff * diff;
+        }
+        var val = Math.exp(-d2 / (2.0 * sig2));
+        row.push(val);
+        rSum += val;
+      }
+      for (m = 0; m < K; m++) row[m] /= rSum;
+      PrGivenS.push(row);
+    }
+
+    var Pr = [];
+    for (m = 0; m < K; m++) {
+      var pm = 0;
+      for (k = 0; k < K; k++) pm += P[k] * PrGivenS[k][m];
+      Pr.push(pm);
+    }
+
+    var LOG2 = Math.LN2;
+    var H_R = 0;
+    for (m = 0; m < K; m++) {
+      if (Pr[m] > 1e-12) H_R -= Pr[m] * (Math.log(Pr[m]) / LOG2);
+    }
+
+    var H_R_S = 0;
+    for (k = 0; k < K; k++) {
+      var hCond = 0;
+      for (m = 0; m < K; m++) {
+        var prk = PrGivenS[k][m];
+        if (prk > 1e-12) hCond -= prk * (Math.log(prk) / LOG2);
+      }
+      H_R_S += P[k] * hCond;
+    }
+
+    var H_S = 0;
+    for (k = 0; k < K; k++) {
+      if (P[k] > 1e-12) H_S -= P[k] * (Math.log(P[k]) / LOG2);
+    }
+
+    var I = Math.max(0, H_R - H_R_S);
+    var util = H_R > 1e-9 ? (I / H_R) * 100 : 0;
+
+    return {
+      s: s,
+      P: P,
+      mus: mus,
+      ws: ws,
+      H_S: H_S,
+      H_R: H_R,
+      H_R_S: H_R_S,
+      I: I,
+      util: util
+    };
+  }
+
+  function renderChart(res) {
+    var x0 = 54, x1 = 666;
+    var wPlot = x1 - x0;
+    var yTop = 34, yBot = 222;
+    var hPlot = yBot - yTop;
+
+    clearNode(gGrid);
+    clearNode(gPs);
+    clearNode(gTuning);
+    clearNode(gBars);
+
+    gGrid.appendChild(svgEl("text", { x: x0, y: 18, "class": "c06-sec-title" }, "上区：环境刺激概率分布 P(S) 与神经元群体的调谐曲线簇 f\u1d62(S)"));
+
+    var gy, gx;
+    for (gy = 0; gy <= 4; gy++) {
+      var yPos = yBot - (hPlot * gy) / 4;
+      gGrid.appendChild(svgEl("line", {
+        x1: x0, y1: yPos, x2: x1, y2: yPos,
+        "class": gy === 0 ? "c06-ax-line" : "c06-grid-line"
+      }));
+      gGrid.appendChild(svgEl("text", {
+        x: x0 - 7, y: yPos + 3, "text-anchor": "end", "class": "c06-ax-text"
+      }, (gy * 0.25).toFixed(2)));
+    }
+
+    for (gx = 0; gx <= 5; gx++) {
+      var sTick = gx * 0.2;
+      var xPos = x0 + wPlot * sTick;
+      gGrid.appendChild(svgEl("line", {
+        x1: xPos, y1: yTop, x2: xPos, y2: yBot, "class": "c06-grid-line"
+      }));
+      gGrid.appendChild(svgEl("text", {
+        x: xPos, y: yBot + 14, "text-anchor": "middle", "class": "c06-ax-text"
+      }, sTick.toFixed(1)));
+    }
+
+    gGrid.appendChild(svgEl("line", { x1: x0, y1: yTop, x2: x0, y2: yBot, "class": "c06-ax-line" }));
+    gGrid.appendChild(svgEl("line", { x1: x1, y1: yTop, x2: x1, y2: yBot, "class": "c06-ax-line" }));
+    gGrid.appendChild(svgEl("text", { x: x0 - 40, y: yTop - 9, "class": "c06-ax-text" }, "发放率 f\u1d62(S)"));
+    gGrid.appendChild(svgEl("text", { x: x1 + 6, y: yTop - 9, "class": "c06-ax-text" }, "概率密度 P(S)"));
+    gGrid.appendChild(svgEl("text", { x: (x0 + x1) / 2, y: yBot + 28, "text-anchor": "middle", "class": "c06-ax-text" }, "刺激特征 S ∈ [0, 1]（如自然图像对比度）"));
+
+    var maxP = 0;
+    var k;
+    for (k = 0; k < K; k++) {
+      if (res.P[k] > maxP) maxP = res.P[k];
+    }
+    var pScale = Math.max(maxP * 1.12, 0.04);
+
+    var barW = wPlot / K;
+    var psLinePts = [];
+    var psAreaPts = [];
+    psAreaPts.push(x0 + "," + yBot);
+
+    for (k = 0; k < K; k++) {
+      var hBar = (res.P[k] / pScale) * hPlot;
+      var bx = x0 + k * barW;
+      var by = yBot - hBar;
+      gPs.appendChild(svgEl("rect", {
+        x: (bx + 0.8).toFixed(1),
+        y: by.toFixed(1),
+        width: Math.max(1, barW - 1.6).toFixed(1),
+        height: hBar.toFixed(1),
+        "class": "c06-ps-bar"
+      }));
+      var cx = bx + barW * 0.5;
+      psLinePts.push(cx.toFixed(1) + "," + by.toFixed(1));
+      psAreaPts.push(cx.toFixed(1) + "," + by.toFixed(1));
+    }
+    psAreaPts.push(x1 + "," + yBot);
+
+    gPs.appendChild(svgEl("polygon", { points: psAreaPts.join(" "), "class": "c06-ps-area" }));
+    gPs.appendChild(svgEl("polyline", { points: psLinePts.join(" "), "class": "c06-ps-line" }));
+
+    for (var t = 0; t <= 2; t++) {
+      var pTick = (pScale * t) / 2;
+      var pyTick = yBot - (hPlot * t) / 2;
+      gPs.appendChild(svgEl("text", {
+        x: x1 + 6, y: pyTick + 3, "class": "c06-ax-text"
+      }, (pTick * 100).toFixed(1) + "%"));
+    }
+
+    var steps = 140;
+    var i, step;
+    for (i = 0; i < N; i++) {
+      var pts = [];
+      for (step = 0; step <= steps; step++) {
+        var sv = step / steps;
+        var z = (sv - res.mus[i]) / res.ws[i];
+        var fv = Math.exp(-0.5 * z * z);
+        var px = x0 + sv * wPlot;
+        var py = yBot - fv * (hPlot * 0.88);
+        pts.push(px.toFixed(1) + "," + py.toFixed(1));
+      }
+      gTuning.appendChild(svgEl("polyline", {
+        points: pts.join(" "),
+        "class": "c06-tune-curve",
+        stroke: CURVE_COLORS[i % CURVE_COLORS.length]
+      }));
+      var mx = x0 + res.mus[i] * wPlot;
+      var my = yBot - hPlot * 0.88;
+      gTuning.appendChild(svgEl("circle", {
+        cx: mx.toFixed(1),
+        cy: my.toFixed(1),
+        r: "3.4",
+        fill: CURVE_COLORS[i % CURVE_COLORS.length],
+        "class": "c06-mu-dot"
+      }));
+    }
+
+    /* 下区：信息拆解柱状条 */
+    var barTop = 276;
+    var barX = 165;
+    var barMaxW = 430;
+    var maxBits = 6.0;
+
+    gBars.appendChild(svgEl("text", { x: x0, y: 266, "class": "c06-sec-title" }, "下区：香农信息拆解柱状条（单位：bit · 教学示意模型）"));
+
+    var wHr = M.clamp((res.H_R / maxBits) * barMaxW, 0, barMaxW);
+    var wMi = M.clamp((res.I / maxBits) * barMaxW, 0, barMaxW);
+    var wHn = M.clamp(wHr - wMi, 0, barMaxW);
+    var wHs = M.clamp((res.H_S / maxBits) * barMaxW, 0, barMaxW);
+
+    /* 第一条：H(R) = I(S;R) + H(R|S) */
+    gBars.appendChild(svgEl("text", { x: x0, y: barTop + 19, "class": "c06-bar-label" }, "响应总熵 H(R) 拆解"));
+    gBars.appendChild(svgEl("rect", { x: barX, y: barTop + 4, width: barMaxW, height: 22, "class": "c06-bar-bg" }));
+    gBars.appendChild(svgEl("rect", { x: barX, y: barTop + 4, width: wMi.toFixed(1), height: 22, "class": "c06-bar-mi" }));
+    gBars.appendChild(svgEl("rect", { x: (barX + wMi).toFixed(1), y: barTop + 4, width: wHn.toFixed(1), height: 22, "class": "c06-bar-noise" }));
+    gBars.appendChild(svgEl("text", {
+      x: barX + barMaxW + 10, y: barTop + 19, "class": "c06-bar-val"
+    }, M.fmt(res.I, 2) + " + " + M.fmt(res.H_R_S, 2) + " = " + M.fmt(res.H_R, 2)));
+
+    if (wMi > 64) {
+      gBars.appendChild(svgEl("text", {
+        x: (barX + wMi / 2).toFixed(1), y: barTop + 18,
+        "text-anchor": "middle", fill: "var(--on-accent)", "font-size": "9.5"
+      }, "I(S;R) " + M.fmt(res.I, 2)));
+    }
+    if (wHn > 54) {
+      gBars.appendChild(svgEl("text", {
+        x: (barX + wMi + wHn / 2).toFixed(1), y: barTop + 18,
+        "text-anchor": "middle", fill: "var(--on-accent)", "font-size": "9.5"
+      }, "H(R|S) " + M.fmt(res.H_R_S, 2)));
+    }
+
+    /* 第二条：环境刺激源熵 H(S) 上限 */
+    var row2Y = barTop + 36;
+    gBars.appendChild(svgEl("text", { x: x0, y: row2Y + 18, "class": "c06-bar-label" }, "刺激源熵 H(S) 上限"));
+    gBars.appendChild(svgEl("rect", { x: barX, y: row2Y + 4, width: barMaxW, height: 18, "class": "c06-bar-bg" }));
+    gBars.appendChild(svgEl("rect", { x: barX, y: row2Y + 4, width: wHs.toFixed(1), height: 18, "class": "c06-bar-hs" }));
+    gBars.appendChild(svgEl("text", {
+      x: barX + barMaxW + 10, y: row2Y + 17, "class": "c06-bar-val"
+    }, M.fmt(res.H_S, 2) + " bit（环境上限）"));
+
+    /* 刻度尺 */
+    var scaleY = row2Y + 34;
+    for (var b = 0; b <= 6; b++) {
+      var bxTick = barX + (b / maxBits) * barMaxW;
+      gBars.appendChild(svgEl("line", { x1: bxTick, y1: scaleY - 6, x2: bxTick, y2: scaleY - 1, "class": "c06-ax-line" }));
+      gBars.appendChild(svgEl("text", { x: bxTick, y: scaleY + 9, "text-anchor": "middle", "class": "c06-ax-text" }, b + " bit"));
+    }
+  }
+
+  function renderFeedback(res, altRes) {
+    var deltaMi = res.I - altRes.I;
+    var deltaUtil = res.util - altRes.util;
+    var notes = [];
+    var tone = "ok";
+
+    if (state.skew < 0.2) {
+      notes.push("<b>均匀世界无需偏心：</b>当前环境偏斜度只有 <b>" + M.fmt(state.skew, 2) + "</b>，各刺激几乎等概率出现。此时「高效编码」与「均匀分配」得到的调谐布局几乎重合（互信息差仅 <b>" + M.fmt(Math.abs(deltaMi), 2) + " bit</b>）。");
+    } else if (state.mode === "efficient") {
+      notes.push("<b>资源向高频倾斜奏效：</b>在自然刺激高度集中在左侧偏斜峰（偏斜度 <b>" + M.fmt(state.skew, 2) + "</b>）时，高效编码把更多神经元的中心与陡峭斜率塞进了高概率区（类似人眼对中低对比度差异更敏锐）。在完全相同的 7 个神经元与相同噪声下，互信息比均匀分配高出 <b>+" + M.fmt(deltaMi, 2) + " bit</b>，信道利用率提升 <b>+" + M.fmt(deltaUtil, 1) + "%</b>。");
+    } else {
+      tone = "no";
+      notes.push("<b>大量调谐资源闲置在荒漠区：</b>当前环境高度偏斜，但均匀分配把一半以上的神经元摆在很少出现的右侧长尾（S &gt; 0.5），高频峰区只剩 1–2 个神经元勉强应付，导致常见刺激彼此混在一起。若切到「高效编码」，互信息可立刻多出 <b>+" + M.fmt(Math.max(0, -deltaMi), 2) + " bit</b>。");
+    }
+
+    if (state.width <= 0.045) {
+      tone = "no";
+      notes.push("<b>警告 · 调谐带宽过窄（w = " + M.fmt(state.width, 2) + "）：</b>曲线变成孤立针尖，相邻神经元之间出现「响应盲区」。当刺激落进缝隙时所有神经元同时沉默，系统无法分辨它在哪个缝里，噪声熵 <b>H(R|S)</b> 随之飙升。");
+    } else if (state.width >= 0.20) {
+      tone = "no";
+      notes.push("<b>警告 · 调谐带宽过宽（w = " + M.fmt(state.width, 2) + "）：</b>每颗神经元都对大片刺激广谱放电，曲线变得过于扁平。邻近刺激引发的群体发放模式几乎没有差别，分辨力被糊平，互信息明显流失。");
+    } else {
+      notes.push("<b>带宽处于有效区间（w = " + M.fmt(state.width, 2) + "）：</b>相邻调谐曲线既彼此搭桥不留盲区，又保有足够陡峭的侧翼斜率来对抗抖动。");
+    }
+
+    if (state.noise >= 0.26) {
+      tone = "no";
+      notes.push("<b>高噪声吞噬信号（σ<sub>noise</sub> = " + M.fmt(state.noise, 2) + "）：</b>脉冲随机抖动已经压倒刺激差异，噪声熵 <b>H(R|S) = " + M.fmt(res.H_R_S, 2) + " bit</b> 占用了总响应的大半，信道利用率跌到 <b>" + M.fmt(res.util, 1) + "%</b>。");
+    }
+
+    fbEl.className = "wb-feedback show " + tone;
+    fbEl.innerHTML = "<p>" + notes.join("</p><p>") + "</p>";
+  }
+
+  function update() {
+    skewValEl.textContent = M.fmt(state.skew, 2);
+    noiseValEl.textContent = M.fmt(state.noise, 2);
+    widthValEl.textContent = M.fmt(state.width, 2);
+
+    var res = simulateCoding(state.mode, state.skew, state.noise, state.width);
+    var altMode = state.mode === "efficient" ? "uniform" : "efficient";
+    var altRes = simulateCoding(altMode, state.skew, state.noise, state.width);
+
+    renderChart(res);
+
+    mHrEl.textContent = M.fmt(res.H_R, 2);
+    mHnEl.textContent = M.fmt(res.H_R_S, 2);
+    mMiEl.textContent = M.fmt(res.I, 2);
+    mUtilEl.textContent = M.fmt(res.util, 1) + "%";
+
+    var modeLabel = state.mode === "efficient" ? "高效编码" : "均匀分配";
+    statusEl.textContent = modeLabel + " · I(S;R) = " + M.fmt(res.I, 2) + " bit · 利用率 " + M.fmt(res.util, 1) + "%";
+
+    renderFeedback(res, altRes);
+  }
+
+  strategyWrap.querySelectorAll(".chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.mode = btn.dataset.mode;
+      strategyWrap.querySelectorAll(".chip").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      update();
+    });
+  });
+
+  skewEl.addEventListener("input", function () {
+    state.skew = parseFloat(skewEl.value);
+    update();
+  });
+  noiseEl.addEventListener("input", function () {
+    state.noise = parseFloat(noiseEl.value);
+    update();
+  });
+  widthEl.addEventListener("input", function () {
+    state.width = parseFloat(widthEl.value);
+    update();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    state.mode = "efficient";
+    state.skew = 0.85;
+    state.noise = 0.12;
+    state.width = 0.09;
+    skewEl.value = "0.85";
+    noiseEl.value = "0.12";
+    widthEl.value = "0.09";
+    strategyWrap.querySelectorAll(".chip").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.mode === "efficient");
+    });
+    update();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 课 · 触发：从生活到书 — 《文心》国文教室</title>
+<meta name="description" content="《文心》第一课：在十条学生札记里分辨真触发与三种假触发，再用「书中一句 + 生活一事 + 我的新得」拼一张自己的触发卡，学会读书时把书和生活接起来。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 课私有样式 c01- ===== */
+.c01-guide { margin: 0 0 14px; }
+.c01-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.c01-item { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left; cursor: pointer; }
+.c01-item-title { font-weight: 700; font-size: 12.5px; line-height: 1.5; }
+.c01-item-text { font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+.c01-item.picked { outline: 2px solid var(--zhu); outline-offset: 1px; }
+.c01-mark { margin-top: 3px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em; }
+.c01-ok .c01-mark { color: var(--dian); }
+.c01-no .c01-mark { color: var(--zhu); }
+.c01-buckets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
+.c01-bucket { display: flex; flex-direction: column; min-height: 130px; }
+.c01-bucket h4 { margin: 0 0 4px; display: flex; gap: 6px; align-items: baseline; justify-content: space-between; }
+.c01-bucket h4 small { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--muted); font-weight: 400; }
+.c01-bucket-hint { margin: 0 0 8px; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); }
+.c01-bucket .bucket-list { display: flex; flex-direction: column; gap: 6px; flex: 1; margin-top: 8px; }
+.c01-bucket .bucket-list:empty::after { content: "空栏位"; font-size: 10.5px; color: var(--muted); border: 1px dashed var(--line); padding: 12px 8px; text-align: center; }
+.c01-drop { align-self: flex-start; }
+.c01-fb { margin: 8px 0 0; padding-left: 18px; }
+.c01-fb li { margin: 6px 0; font-size: 12px; line-height: 1.7; }
+.c01-why { color: var(--ink-3); display: block; margin-top: 2px; }
+.c01-hit { color: var(--dian); font-weight: 700; }
+.c01-miss { color: var(--zhu); font-weight: 700; }
+.c01-off { display: none; }
+.c01-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 32%, var(--card)); }
+.c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c01-conclusion p:last-child { margin-bottom: 0; }
+.c01-tri { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 12px 0; }
+.c01-tri span { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); background: var(--card); padding: 5px 9px; font-size: 11.5px; line-height: 1.5; }
+.c01-tri span.arrow { border: 0; background: transparent; color: var(--muted); padding: 0 2px; }
+.c01-tri span.b { border-color: color-mix(in srgb, var(--dian) 55%, var(--line)); background: var(--dian-soft); }
+.c01-tri span.l { border-color: color-mix(in srgb, var(--jin) 55%, var(--line)); background: var(--jin-soft); }
+.c01-tri span.n { border-color: color-mix(in srgb, var(--zhu) 55%, var(--line)); background: var(--zhu-soft); }
+.c01-compose { margin-top: 18px; border-top: 1px dashed var(--line-strong); padding-top: 16px; }
+.c01-compose h4 { margin: 0 0 6px; font-size: 15.5px; }
+.c01-compose-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.c01-compose-col { border: 1px solid var(--line); background: var(--paper-2); padding: 10px 12px; }
+.c01-compose-col .k { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--zhu); margin-bottom: 7px; }
+.c01-compose-col .chips { gap: 6px; }
+.c01-compose-col .chip { font-size: 12px; padding: 5px 9px; }
+.c01-compose-out { border: 1px solid var(--line-strong); background: var(--card); padding: 14px 16px; min-height: 92px; font-family: var(--kai); font-size: 15px; line-height: 1.95; color: var(--ink-2); }
+.c01-compose-out .ph { color: var(--muted); font-family: var(--sans); font-size: 12.5px; }
+.c01-compose-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+@media (max-width: 760px) {
+  .c01-bank { grid-template-columns: 1fr; }
+  .c01-buckets { grid-template-columns: 1fr; }
+  .c01-compose-cols { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">文</span><span><span class="bt">文心</span> <span class="bs">国文教室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 01 / 08 · PART I</span>
+<span class="tb-title">触发</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 01 · THE ART OF TRIGGERING</p>
+<p class="chapno">第 <b>01</b> / 08 课 · PART I · 读与感 · <span class="coords">约 25 分钟</span></p>
+<h1>触发：从生活到书</h1>
+<p class="lede">读完一段好文章，你点头说「写得真好」，然后合上书，什么也没留下。过几天，同样的事落在你身上，你忽然想起那一段——这一次，书里的话和你自己的生活接上了。夏丏尊、叶圣陶把这一刻叫作「触发」。触发不是灵感，也不是联想比赛，而是一种可以练的读书功夫：在书里找到与自己有关的那个点，再让这个点长出新的意思。这一课先在一叠札记里分辨真假触发，再亲手拼一张自己的触发卡。</p>
+<p class="bookmap">原书对应：<b>〈触发〉〈读书笔记〉〈小小的书柜〉</b> · 触发 · 新得 · 新味</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">课桌 01</span>
+<h2>触发分拣台</h2>
+<span class="station-sub">TRIGGER, OR JUST NOISE?</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>触发不是联想比赛</h3>
+<p class="mini">一条札记要算「触发」，得同时满足三件事：<b>书里有一句具体的话</b>（不是「这本书真好」）、<b>生活里有一件具体的事</b>、<b>两者接上之后冒出了一点原来没有的意思</b>。三条缺一条，就成了复述、空泛或掉书袋。下面的分类是本教程的教学概括，不是原书原话。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 01 · 教学示例</span></div>
+<p class="quote">乐华在札记里写：今天读〈背影〉，想起父亲送我去车站时也是这样，话很少，只把行李一件件摆好，摆完就站在站台边上抽烟。原来「不说」也是一种说法。</p>
+<p>这条札记里，书、事、新得三样都在。下面十条学生札记，有的像它，有的只是把书换了个说法。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">触发分拣台 · 10 条札记</span>
+<span class="wb-status" id="c01-status" aria-live="polite">已分类 0 / 10</span>
+</div>
+<div class="wb-body">
+<p class="note-strip c01-guide">规则：先点一张札记卡，再点它该去的栏位的「放入」按钮。点栏位里的卡可以取回重放。全部放好后提交；标红的卡会说明理由，你可以取回重判。</p>
+<h4 style="margin:0 0 8px;font-size:13.5px">待分拣的札记卡</h4>
+<div class="c01-bank" id="c01-bank">
+<button class="sort-item c01-item" type="button" data-id="r1"><span class="c01-item-title">读〈背影〉，想起父亲</span><span class="c01-item-text">父亲送我去车站，话很少，只把行李一件件摆好。原来「不说」也是一种说法。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r2"><span class="c01-item-title">〈春〉写得真好</span><span class="c01-item-text">朱自清把春天写得很美，用了很多比喻和拟人，真是一篇好文章。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r3"><span class="c01-item-title">孙悟空为什么越来越听话</span><span class="c01-item-text">读到「读书贵有新得」，想起自己读《西游记》只追情节，从没想过孙悟空为什么越来越听话——这算不算一种新得？</span></button>
+<button class="sort-item c01-item" type="button" data-id="r4"><span class="c01-item-title">我深受感动</span><span class="c01-item-text">读了这篇文章，我深受感动，明白了人生的道理，以后一定要努力学习，做一个对社会有用的人。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r5"><span class="c01-item-title">名人名言三连</span><span class="c01-item-text">正如苏轼所说「腹有诗书气自华」，高尔基也说书籍是人类进步的阶梯，所以读书非常重要。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r6"><span class="c01-item-title">背课文要哼调子</span><span class="c01-item-text">读到书里讲把文章读出声，想起自己背课文时总要哼着调子才记得住，原来声音也是理解的一部分。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r7"><span class="c01-item-title">这篇文章的结构</span><span class="c01-item-text">文章讲了作者小时候读书的故事，先写借书，再写抄书，最后写还书，结构很完整。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r8"><span class="c01-item-title">灵魂的洗礼</span><span class="c01-item-text">文字太美了，读完之后我的心情久久不能平静，仿佛接受了一次灵魂的洗礼。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r9"><span class="c01-item-title">杜甫说得对</span><span class="c01-item-text">古人云「读书破万卷，下笔如有神」，杜甫的话告诉我们多读书就能写好文章。</span></button>
+<button class="sort-item c01-item" type="button" data-id="r10"><span class="c01-item-title">帮奶奶记账</span><span class="c01-item-text">读到「作文是生活，不是生活的点缀」，想起上周帮奶奶记账，写完那几行字，忽然觉得作文原来可以这样有用。</span></button>
+</div>
+
+<div class="c01-buckets">
+<div class="bucket c01-bucket" data-bucket="true">
+<h4>真触发 <small>TRIGGER</small></h4>
+<p class="c01-bucket-hint">书里的话 + 生活里的事 + 新冒出来的意思。</p>
+<button class="btn small c01-drop" type="button" data-drop="true">放入「真触发」</button>
+<div class="bucket-list" data-list="true"></div>
+</div>
+<div class="bucket c01-bucket" data-bucket="retell">
+<h4>复述书本 <small>RETELL</small></h4>
+<p class="c01-bucket-hint">把书里的话换个顺序再说一遍，没有自己的生活。</p>
+<button class="btn small c01-drop" type="button" data-drop="retell">放入「复述」</button>
+<div class="bucket-list" data-list="retell"></div>
+</div>
+<div class="bucket c01-bucket" data-bucket="vague">
+<h4>空泛感慨 <small>VAGUE</small></h4>
+<p class="c01-bucket-hint">大词、口号、抒情，什么也没说具体。</p>
+<button class="btn small c01-drop" type="button" data-drop="vague">放入「空泛」</button>
+<div class="bucket-list" data-list="vague"></div>
+</div>
+<div class="bucket c01-bucket" data-bucket="quote">
+<h4>掉书袋 <small>NAME-DROPPING</small></h4>
+<p class="c01-bucket-hint">堆名人名言，用别人的话代替自己的话。</p>
+<button class="btn small c01-drop" type="button" data-drop="quote">放入「掉书袋」</button>
+<div class="bucket-list" data-list="quote"></div>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c01-submit" type="button" disabled>提交分拣</button>
+<button class="btn ghost small" id="c01-reset" type="button">重新分拣</button>
+<span class="hint" id="c01-hint">先点一张卡，再点栏位的「放入」。</span>
+</div>
+</div>
+
+<div class="c01-conclusion c01-off" id="c01-conclusion">
+<h4>收束 · 触发的三件事</h4>
+<p>十条札记里，真正算触发的只有四条。它们的共同点不是文采，而是三件事同时在场：<b>书里的一句具体内容</b>、<b>生活里的一件具体经历</b>、<b>接上之后新冒出来的一点意思</b>。复述只做了第一件；空泛感慨只有情绪，没有书也没有事；掉书袋用别人的话占满了三格，自己的话反而缺席。</p>
+<div class="c01-tri">
+<span class="b">书里的一句</span><span class="arrow">+</span><span class="l">生活里的一件事</span><span class="arrow">→</span><span class="n">新得 / 新味</span>
+</div>
+<p>边界也要说清楚：触发是私人的，不能拿它代替考证与理解；也不是每读一段都必须「触发」——有些书先读懂再说；更不能为了写札记硬把两件事往一起凑。真触发往往是你读到某一句时心里「咯噔」一下，然后才想起自己的生活。</p>
+</div>
+
+<div class="c01-compose" id="c01-compose">
+<h4>加练 · 拼一张触发卡</h4>
+<p class="small" style="margin:0 0 4px">下面三列分别是「书里的一句」「生活里的一件事」「我想说的新意思」。各选一个，看看它们拼起来像不像一条真正的札记。这是教学模板，不是标准答案。</p>
+<div class="c01-compose-cols">
+<div class="c01-compose-col">
+<span class="k">BOOK · 书里的一句</span>
+<div class="chips" data-group="book">
+<button class="chip" type="button" data-v="〈触发〉里说：「读书贵有新得，作文贵有新味，最重要的是触发的功夫。」">读书贵有新得，作文贵有新味</button>
+<button class="chip" type="button" data-v="〈题目与内容〉里说：「作文是生活，而不是生活的点缀。」">作文是生活，不是点缀</button>
+<button class="chip" type="button" data-v="书里讲到，文章要读出声来才听得出语调（本教程的教学概括）。">文章要读出声来</button>
+</div>
+</div>
+<div class="c01-compose-col">
+<span class="k">LIFE · 生活里的一件事</span>
+<div class="chips" data-group="life">
+<button class="chip" type="button" data-v="上周末给奶奶念一封信，念到一半她让我慢一点。">给奶奶念信</button>
+<button class="chip" type="button" data-v="前天在公交车上，看见一个年轻人把座位让给抱孩子的母亲，自己站到门口。">公交车上让座</button>
+<button class="chip" type="button" data-v="月考失利那天，我一个人在操场走了很多圈，最后想通的不是分数，是我怕让谁失望。">操场上走圈</button>
+</div>
+</div>
+<div class="c01-compose-col">
+<span class="k">NEW · 我想说的新意思</span>
+<div class="chips" data-group="new">
+<button class="chip" type="button" data-v="我原来以为这只是小事，现在觉得，认真对待一件小事，本身就是一种本事。">原来以为的小事</button>
+<button class="chip" type="button" data-v="我过去只注意话的内容，现在才留意说话的快慢和轻重。">快慢与轻重</button>
+<button class="chip" type="button" data-v="这件事让我重新理解了「生活」，它不是作文的素材库，它就在作文里面。">生活就在作文里</button>
+</div>
+</div>
+</div>
+<div class="c01-compose-out" id="c01-card"><span class="ph">选满三列，这里会拼出一条触发卡。你当然可以写得比它更好。</span></div>
+<div class="c01-compose-foot">
+<button class="btn ghost small" id="c01-compose-reset" type="button">重新选</button>
+<button class="btn ghost small" id="c01-compose-copy" type="button">复制这段</button>
+<span class="hint" id="c01-compose-hint">三列各选一项；复制后可粘到札记里改成自己的话。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「复述」与「触发」都会写到书，区别在于有没有「我」：「这篇文章写了什么」只是复述；「这句话让我想起我自己的哪件事、我因此多懂了什么」才是触发。触发不怕小，就怕假。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>《文心》专门用一篇讲「触发」</h2>
+<p>《文心》是一本用故事讲国文的书。三十二篇里，有一篇就叫〈触发〉。它讲的核心意思，后来被无数人引用：读书贵有新得，作文贵有新味，最重要的是触发的功夫。所谓「触」，是书里的某一点碰到了你；所谓「发」，是碰了之后，你心里真的生出了点什么。</p>
+<p>为什么要把「触发」单独拿出来讲？因为多数人的阅读停在两个地方：一是读懂了字面，合上书就结束；二是被感动了一下，却说不清感动从哪里来。触发要求的比这两者多一点：你要能从书里退回来，回到自己的生活，再带着一点新的意思回去。这一步很小，却把「读过」和「读进去」分开了。</p>
+<p>这本书本身也值得一说。1934 年，夏丏尊与叶圣陶都在开明书店做编辑，也都教过多年国文。他们没有写一本「作文法讲义」，而是把课堂搬进故事：王先生的国文课、学生们的讨论、乐华因家贫辍学又坚持自学——读写的道理都藏在这些日常里。八十年过去，书里的学校已经消失，但读不出新意、写不出自己的话这两件难事，一点没变。这也是今天还值得读它的原因：它不提供捷径，只提供动作。</p>
+<p>这种写法也提醒我们：读写不是孤立的知识点，而是嵌在生活里的事。同一篇〈触发〉，既可以当写作方法来读，也可以当「怎样把书读活」的态度来读。你若只把它当成一个术语，背下定义，就仍旧停在「接受者」的位置。这一课的工作台，就是逼你先做一次判断，再回来看这段定义——顺序反过来，理解会稳得多。</p>
+
+<h2><span class="h2no">1.2</span>新得与新味</h2>
+<p>「新得」是理解上的收获：原来没想通的地方想通了，原来以为理所当然的事看出了问题。比如读〈背影〉，以前只看见父亲的背影，现在看见的是「不说的关心」——这就是新得。「新味」是感受上的收获：同样一句话，这次读出了以前没尝到的味道。比如小时候背「举头望明月」，只觉得顺口；离家之后某天夜里再念，忽然知道那五个字里有多少话没说。这是新味。</p>
+<p>新得偏向「想明白」，新味偏向「感觉到」。两者都不等于「知道了新的知识」：你可以在书上划满了线，记住了一堆术语，却一条新得也没有；也可以只读一篇很短的文章，因为某句话正好撞上你现在的处境，得到很扎实的一点新味。</p>
+<p>举个更细的例子。读「春风又绿江南岸」，你知道「绿」字好，这是知识；你某年春天回到老家，看见河岸一夜间变了颜色，忽然明白那个「绿」字为什么非它不可，这才是新得；再过几年，你在别的城市想起这句诗，心里泛起的是另一层味道，那又是新味。三者可以同时发生，也可能先后到来。要紧的是：它们都得由你自己「过」一遍，别人替不了。</p>
+
+<h2><span class="h2no">1.3</span>触发从哪里来</h2>
+<p>触发不是等来的。它有两个来源，都得慢慢攒。第一个是<b>生活里的具体经验</b>：你亲手做过的事、亲眼见过的人、心里过不去的结。第二个是<b>读书时的细读</b>：不是一路滑过去，而是在某一句上停下来，问一句「它到底在说什么」。这两样东西平时都散着，只有被一句话同时点亮，才成了触发。</p>
+<p>所以《文心》把读书笔记看得很重。笔记不是抄书，也不是交作业，它是给触发留的落脚处：读到一句有感觉的话，随手记下它、记下你想到的那件事、记下你此刻的判断。哪怕只写三行，也比整页摘抄有用。日子久了，札记本会变成你自己的「触发出处」——写作文卡住的时候，翻一翻，往往比硬憋强。</p>
+<p>具体怎么做？可以给自己定一个「三行规矩」：读到有感觉的地方，先抄一句原文，再写一件它让你想起的事，最后写一句你现在的判断。不必工整，不必成篇，甚至不必给谁看。难的是坚持——触发像火种，落在纸上才不会灭；过几个月翻回去，有些判断会显得幼稚，那正说明你在长。另一种办法是带着问题读：读之前先写下一个你最近想不通的问题，读的时候专门找能回应它的段落，触发往往就藏在回应里。</p>
+<div class="callout tip"><span class="tag">读法</span><p>下次读书，手边放一张纸，只记三样：<b>原句</b>（短一点）、<b>它让你想起的具体一件事</b>、<b>你现在多懂了什么</b>。三样缺一样，就先别急着把它当成「心得」。这条练习比读十篇「如何写读后感」有用。</p></div>
+
+<h2><span class="h2no">1.4</span>三种假触发</h2>
+<p>第一种是<b>复述</b>：把书里的话换一个顺序说一遍，或者概括内容、分析结构。这当然是读书的一部分，但它还停在书里，没有「我」。第二种是<b>空泛感慨</b>：深受感动、灵魂洗礼、久久不能平静，情绪很大，信息很少，换一本书也能原样搬过去。第三种是<b>掉书袋</b>：堆一串名人名言，用苏轼、杜甫、高尔基替自己说话。三者表面上都在谈书，实际上都在回避一件最难的事——说出你自己看见了什么。</p>
+<p>这三种写法也不该一棍子打死。考试要概括内容，作文要引经据典，都是真需求；问题只在于把它们当成「触发」的替代品。判断的办法很朴素：把这段札记里的书名、人名去掉，还剩不剩一句只属于你的话？如果什么都不剩，那它多半不是触发。</p>
+<p>把这三种毛病改掉，方法也不复杂。复述改成触发：在概括之后加一句「这让我想起……」。空泛改成具体：删掉所有可以套在任何文章上的词，换成一个具体的人、时间与动作。掉书袋改成自己的话：把引文合上，用自己的嘴把那句意思说一遍，说得出来才算懂。你会发现，改的过程其实就是逼自己把「我」放回文章里。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不要把「触发」读成「任何联想都有理」。触发有根据：书里那句要读准，生活那件事要真实，新得要说得通。为了显得深刻，硬把两件不相干的事凑在一起，或者过度解读一句话，那不是触发，是自我感动。真正的触发往往朴素得不像金句。</p></div>
+<blockquote class="quote-block">「读书贵有新得，作文贵有新味，最重要的是触发的功夫。」<span class="src">——《文心》〈触发〉（通行引文；不同版本标点或有差异）</span></blockquote>
+
+<h2><span class="h2no">1.5</span>把书放回生活里</h2>
+<p>触发最终要落回写作。你读过的书、经过的事，都是材料；触发是那个把材料接起来的动作。接得多了，你写东西时就不会只会说「我觉得很好」「让我很感动」，而能说出：是哪一句、哪件事、哪一点让我改变了一个看法。这就是「新味」在写作里的样子——不是词藻新奇，而是你真的尝出了味道。</p>
+<p>这一课只练第一小步：分清哪些札记是真的，哪些只是热闹。下一课练「语感」——同样一个意思，为什么换一个词就变了味。触发的功夫在「接」，语感的功夫在「辨」，两者合起来，才是《文心》所说的读写基本功。</p>
+<p>再往前一步，触发会改变你读东西的方式。以前读文章只看「写了什么」，现在会留意「作者为什么这样写」；以前写作文先想「老师要什么」，现在会先想「我到底想说什么」。这不是技巧，是位置变了：你从「接受者」变成了「对话者」。当然，触发不能代替材料与逻辑——一篇只靠触发、没有事实与组织的文章，仍然站不住。触发负责让你有话想说，组织与修改负责让你说得清楚。</p>
+<p>另外，别把触发当成阅读的唯一目的。有些书先要读懂、记住、会用，触发是后来的事；有些篇章读三遍也没有一条触发，也不必焦虑。真正要防的是：明明没有感觉，却为了交作业硬写一段「我深受感动」。那种文字骗得过老师，骗不过你自己。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">下面哪一条最接近《文心》所说的「触发」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把〈背影〉里的好句子分类摘抄，标出比喻和拟人</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>由〈背影〉里父亲不说的话，想到自己父亲送站时的沉默，说出「不说也是一种说法」</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>引用「腹有诗书气自华」，说明多读书可以提升气质</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>概括〈背影〉的段落大意，说明文章按时间顺序组织</span></button>
+<p class="explain">B 正确：书里的一句 + 自己生活里的一件具体事 + 由此生出的新意思，三样齐全。A、D 是篇章分析与摘抄，还停在书里，属于读书功夫但不等于触发；C 用别人的名言代替自己的观察，是典型的掉书袋。触发的标志是「有书、有事、有我」。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">「这篇文章写了作者小时候借书、抄书、还书的故事，结构完整，语言流畅。」这条札记的主要问题是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>引文太多，堆砌名人名言</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>情绪太满，空喊口号</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>事实写错了，书里并没有这个故事</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只是复述内容与结构，没有自己的生活与新得</span></button>
+<p class="explain">D 正确：这条札记说得都对，但它只是在概括「书里写了什么」，没有「我」的经验与判断，属于复述。A 描述的是掉书袋，B 描述的是空泛感慨，都不是这条的问题；C 无中生有。判断真假触发，先看有没有一件只属于读者的具体的事。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「触发」，下面哪一句最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>触发要连接具体书句与具体生活，生出自己的意思，不能靠硬凑与过度解读</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>每读完一段都必须触发，否则说明读得不认真</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>触发就是自由联想，越离奇、越显得深刻越好</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>触发就是多背名言，写作文时随时能引</span></button>
+<p class="explain">A 正确：触发重根据、重具体，也允许「这次没有触发」。B 把触发变成负担，读书首先要把书读懂，不是每段都要产出心得；C 把触发误当胡乱联想，容易变成过度解读；D 正是掉书袋，用别人的话代替自己的观察。真正的触发常是朴素的一点点。</p>
+</div>
+
+<!-- ================= 札记 ================= -->
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">札记</span>
+<span class="wb-title">你的读写札记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写一条属于自己的触发：读到哪一句（直接抄一句短的）、想起生活里的哪件事、你现在多懂了什么。三样都写，哪怕每样只有一句话。写完再读一遍，把「深受感动」「灵魂洗礼」这类词删掉，看看还剩下什么。</p>
+<textarea class="memo" data-note="ch01-note" rows="6" placeholder="我读到的一句话：……&#10;它让我想起：……&#10;我因此多懂了：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 返回</span><span class="t">课程目录</span></a>
+<a class="next" href="ch02-yugan.html"><span class="dir">下一课 →</span><span class="t">语感：词句的分寸</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var LABELS = { "true": "真触发", retell: "复述书本", vague: "空泛感慨", quote: "掉书袋" };
+  var CARDS = {
+    r1: { best: "true", why: "书里的话（父亲的沉默）、自己家的事、新得出的「不说也是一种说法」三样齐全，是一条扎实的触发。" },
+    r2: { best: "retell", why: "只有对文章的评价（比喻、拟人、好文章），没有读者的生活与自己的新意思，是复述加评语。" },
+    r3: { best: "true", why: "从「读书贵有新得」想到自己读《西游记》的方式，并提出真实的疑问——有书、有己、有追问，算触发。" },
+    r4: { best: "vague", why: "「深受感动」「人生道理」「对社会有用」都是可以套在任何文章上的大词，没有具体内容，是空泛感慨。" },
+    r5: { best: "quote", why: "两句名人名言都与读书有关，但没有一句是「我」的观察与经历，是用别人的话代替自己的话，典型掉书袋。" },
+    r6: { best: "true", why: "书里「读出声」的说法撞上了自己背课文的真实经验，并得出「声音也是理解」这层新意，是触发。" },
+    r7: { best: "retell", why: "只概括了情节顺序与结构，没有个人经验与新得；说得再准，也还停在复述。" },
+    r8: { best: "vague", why: "「文字太美」「灵魂的洗礼」是情绪词，没有指出哪一句、美在哪、与读者何干，属空泛感慨。" },
+    r9: { best: "quote", why: "引用杜甫诗句来解释「多读书就能写好文章」，但没有自己的阅读经验作证，也是掉书袋。" },
+    r10: { best: "true", why: "书中「作文是生活」的判断落到了帮奶奶记账这件具体小事上，生出了「作文原来可以这样有用」的新体会，是触发。" }
+  };
+
+  var bank = document.getElementById("c01-bank");
+  var status = document.getElementById("c01-status");
+  var hint = document.getElementById("c01-hint");
+  var feedback = document.getElementById("c01-feedback");
+  var conclusion = document.getElementById("c01-conclusion");
+  var submit = document.getElementById("c01-submit");
+  var reset = document.getElementById("c01-reset");
+  var selected = null;
+  var attempts = 0;
+
+  function items() { return Array.prototype.slice.call(document.querySelectorAll(".c01-item")); }
+  function bucketOf(item) {
+    var list = item.parentElement;
+    if (!list || !list.classList.contains("bucket-list")) return null;
+    return list.parentElement.getAttribute("data-bucket");
+  }
+  function countPlaced() { return items().filter(function (it) { return bucketOf(it) !== null; }).length; }
+  function setStatus() { status.textContent = "已分类 " + countPlaced() + " / " + items().length; }
+  function clearMarks(item) {
+    item.classList.remove("c01-ok", "c01-no");
+    var m = item.querySelector(".c01-mark");
+    if (m) m.parentNode.removeChild(m);
+  }
+  function clearAllMarks() {
+    items().forEach(clearMarks);
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+    conclusion.classList.add("c01-off");
+  }
+  function refreshButtons() { submit.disabled = countPlaced() < items().length; }
+  function clearSelection() {
+    items().forEach(function (it) { it.classList.remove("picked"); });
+    selected = null;
+    refreshButtons();
+  }
+  function selectItem(item) {
+    if (selected === item) { clearSelection(); hint.textContent = "已取消选择。"; return; }
+    items().forEach(function (it) { it.classList.remove("picked"); });
+    selected = item;
+    item.classList.add("picked");
+    hint.textContent = "已选中「" + item.querySelector(".c01-item-title").textContent + "」，选择一个栏位。";
+    refreshButtons();
+  }
+  function place(binKey) {
+    if (!selected) { hint.textContent = "先点一张卡，再点栏位。"; return; }
+    var list = document.querySelector('[data-list="' + binKey + '"]');
+    if (!list) return;
+    if (bucketOf(selected) === binKey) { hint.textContent = "它已经在这一栏了。"; return; }
+    clearMarks(selected);
+    list.appendChild(selected);
+    selected.classList.remove("picked");
+    selected = null;
+    hint.textContent = "已放入「" + LABELS[binKey] + "」。可以继续，或点击栏位里的卡取回。";
+    setStatus();
+    refreshButtons();
+  }
+
+  items().forEach(function (item) {
+    item.addEventListener("click", function () {
+      if (bucketOf(item) !== null) {
+        clearMarks(item);
+        bank.appendChild(item);
+        item.classList.remove("picked");
+        selected = null;
+        hint.textContent = "已取回卡池。";
+        setStatus();
+        refreshButtons();
+        return;
+      }
+      selectItem(item);
+    });
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".c01-drop")).forEach(function (btn) {
+    btn.addEventListener("click", function () { place(btn.getAttribute("data-drop")); });
+  });
+
+  submit.addEventListener("click", function () {
+    attempts += 1;
+    clearAllMarks();
+    var wrong = [];
+    var correct = 0;
+    var listHtml = '<ul class="c01-fb">';
+    items().forEach(function (item) {
+      var id = item.getAttribute("data-id");
+      var best = CARDS[id].best;
+      var placed = bucketOf(item);
+      var ok = placed === best;
+      if (ok) correct += 1;
+      item.classList.add(ok ? "c01-ok" : "c01-no");
+      var mark = document.createElement("span");
+      mark.className = "c01-mark";
+      mark.textContent = ok ? "✓ 正确" : "✗ 应放入「" + LABELS[best] + "」";
+      item.appendChild(mark);
+      if (!ok) {
+        var title = item.querySelector(".c01-item-title").textContent;
+        wrong.push(title);
+        listHtml += '<li><span class="c01-miss">✗ ' + title + "</span><span class=\"c01-why\">" + CARDS[id].why + "</span></li>";
+      }
+    });
+    listHtml += "</ul>";
+    var head = "<p><b>" + correct + " / " + items().length + " 张分对了。</b>" + (wrong.length ? "先看标红的 " + wrong.length + " 张，取回重判后再提交。" : "全部分对。往下读收束，再做加练。") + "</p>";
+    var detail = '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--ink-3)">展开全部十条解析</summary><ul class="c01-fb">';
+    items().forEach(function (item) {
+      var id = item.getAttribute("data-id");
+      var title = item.querySelector(".c01-item-title").textContent;
+      detail += '<li><span class="c01-hit">' + title + "</span> → " + LABELS[CARDS[id].best] + '<span class="c01-why">' + CARDS[id].why + "</span></li>";
+    });
+    detail += "</ul></details>";
+    feedback.innerHTML = head + (wrong.length ? listHtml : "") + detail;
+    feedback.className = "wb-feedback show " + (wrong.length ? "no" : "ok");
+    if (!wrong.length) {
+      conclusion.classList.remove("c01-off");
+      hint.textContent = "全部分对。往下看收束，再试加练。";
+    } else {
+      conclusion.classList.add("c01-off");
+      hint.textContent = "可以先取回标红的卡，重新判断。";
+    }
+  });
+
+  reset.addEventListener("click", function () {
+    items().forEach(function (item) {
+      clearMarks(item);
+      item.classList.remove("picked");
+      bank.appendChild(item);
+    });
+    selected = null;
+    attempts = 0;
+    setStatus();
+    refreshButtons();
+    clearAllMarks();
+    hint.textContent = "已清空。先点一张卡，再点栏位的「放入」。";
+  });
+
+  setStatus();
+  refreshButtons();
+
+  /* ---------- 加练：触发卡拼装 ---------- */
+  var picks = { book: "", life: "", "new": "" };
+  var cardEl = document.getElementById("c01-card");
+  var composeHint = document.getElementById("c01-compose-hint");
+  var composeReset = document.getElementById("c01-compose-reset");
+  var composeCopy = document.getElementById("c01-compose-copy");
+
+  function groupBtns(g) { return Array.prototype.slice.call(document.querySelectorAll('[data-group="' + g + '"] .chip')); }
+  function renderCard() {
+    if (picks.book && picks.life && picks["new"]) {
+      cardEl.innerHTML = "读到" + picks.book + "，我想起：" + picks.life + "。这件事让我想到：" + picks["new"];
+      composeHint.textContent = "三列已选满。可以复制后改成自己的话。";
+    } else {
+      cardEl.innerHTML = '<span class="ph">选满三列，这里会拼出一条触发卡。你当然可以写得比它更好。</span>';
+    }
+  }
+  ["book", "life", "new"].forEach(function (g) {
+    groupBtns(g).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        groupBtns(g).forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        picks[g] = btn.getAttribute("data-v");
+        renderCard();
+      });
+    });
+  });
+  composeReset.addEventListener("click", function () {
+    picks = { book: "", life: "", "new": "" };
+    document.querySelectorAll(".c01-compose .chip.active").forEach(function (b) { b.classList.remove("active"); });
+    renderCard();
+    composeHint.textContent = "三列各选一项；复制后可粘到札记里改成自己的话。";
+  });
+  composeCopy.addEventListener("click", function () {
+    if (!(picks.book && picks.life && picks["new"])) { composeHint.textContent = "先三列各选一项。"; return; }
+    var text = cardEl.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { composeHint.textContent = "✓ 已复制。记得改成自己的话。"; }, function () { selectFallback(text); });
+    } else { selectFallback(text); }
+    function selectFallback(t) {
+      var ta = document.createElement("textarea");
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); composeHint.textContent = "✓ 已复制。记得改成自己的话。"; }
+      catch (e) { composeHint.textContent = "复制失败，请手动选中文本。"; }
+      document.body.removeChild(ta);
+    }
+  });
+  renderCard();
+})();</script>
+</body>
+</html>

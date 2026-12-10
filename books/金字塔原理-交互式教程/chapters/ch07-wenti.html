@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 课 · 界定问题：从困扰到可回答的问题 — 《金字塔原理》表达工坊</title>
+<meta name="description" content="《金字塔原理》第七课：把「留存不行」这类困扰写成 R1 与 R2 的差距，选出合格的问题陈述，再用三个 MECE 的第一层子问题搭出一棵能直接开工的逻辑树。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 课私有样式 c07- ===== */
+.c07-step { margin: 0 0 20px; }
+.c07-step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 12px; padding-bottom: 7px; border-bottom: 1px dashed var(--line-strong); }
+.c07-step-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: var(--jin-2); border: 1px solid var(--line-strong); padding: 2px 7px; }
+.c07-step-head h4 { margin: 0; font-size: 15.5px; }
+.c07-step-hint { margin-left: auto; font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.c07-cands { display: grid; gap: 8px; }
+.c07-cands .choice { padding: 10px 13px; font-size: 13.5px; line-height: 1.72; }
+.c07-sub { display: grid; grid-template-columns: 20px 1fr; gap: 9px; align-items: start; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); padding: 9px 11px; font-family: var(--sans); font-size: 12.5px; line-height: 1.68; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.c07-sub:hover { border-color: var(--ink-3); background: var(--paper-2); }
+.c07-sub.is-sel { border-color: var(--jin); background: var(--jin-soft); color: var(--ink); }
+.c07-sub.right { border-color: var(--dian); background: var(--dian-soft); color: var(--ink); }
+.c07-sub.wrong { border-color: var(--zhu); background: var(--zhu-soft); color: var(--ink); }
+.c07-sub.is-missed { border-style: dashed; border-color: var(--jin); background: color-mix(in srgb, var(--jin-soft) 55%, var(--card)); color: var(--ink-2); }
+.c07-sub[aria-disabled="true"], .c07-cands .choice[aria-disabled="true"] { cursor: default; }
+.c07-box { font-family: var(--mono); font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+.c07-sub.is-sel .c07-box, .c07-sub.right .c07-box { color: var(--dian); }
+.c07-sub.wrong .c07-box { color: var(--zhu); }
+.c07-subs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.c07-fb { margin: 8px 0 0; padding-left: 18px; }
+.c07-fb li { margin: 6px 0; font-size: 12px; line-height: 1.7; }
+.c07-fb .c07-why { display: block; margin-top: 2px; color: var(--ink-3); }
+.c07-hit { color: var(--dian); font-weight: 700; }
+.c07-miss { color: var(--zhu); font-weight: 700; }
+.c07-neutral { color: var(--muted); font-weight: 700; }
+.c07-off { display: none; }
+.c07-tree { margin-top: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 62%, var(--card)); padding: 16px 16px 18px; }
+.c07-tree-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 12px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--jin-2); }
+.c07-tree-head span:last-child { margin-left: auto; font-family: var(--kai); letter-spacing: 0.02em; font-size: 12px; color: var(--muted); }
+.c07-tree-root { position: relative; max-width: 580px; margin: 0 auto 30px; border: 1px solid var(--panel-2); background: var(--panel); color: var(--panel-ink); padding: 10px 14px; font-family: var(--serif); font-weight: 700; font-size: 13.5px; line-height: 1.65; text-align: center; }
+.c07-tree-root::after { content: ""; position: absolute; left: 50%; bottom: -31px; width: 1px; height: 30px; background: var(--line-strong); }
+.c07-tree-root small { display: block; margin-top: 3px; font-family: var(--sans); font-weight: 400; font-size: 11px; color: var(--jin); letter-spacing: 0.04em; }
+.c07-tree-branches { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 18px; }
+.c07-tree-branches::before { content: ""; position: absolute; top: 0; left: 16%; right: 16%; height: 1px; background: var(--line-strong); }
+.c07-tree-branch { position: relative; border: 1px solid var(--line-strong); background: var(--card); padding: 10px 12px; }
+.c07-tree-branch::before { content: ""; position: absolute; top: -18px; left: 50%; width: 1px; height: 18px; background: var(--line-strong); }
+.c07-tb-k { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--jin-2); margin-bottom: 3px; }
+.c07-tb-t { display: block; font-family: var(--serif); font-size: 13.5px; line-height: 1.55; color: var(--ink); margin-bottom: 5px; }
+.c07-tb-p { margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }
+.c07-tb-p b { color: var(--dian); font-weight: 700; }
+.c07-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c07-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c07-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+.c07-conclusion ol { margin: 8px 0 10px; padding-left: 1.3em; }
+.c07-conclusion li { margin: 5px 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+.c07-reduced .c07-sub, .c07-reduced .c07-cands .choice { transition: none; }
+@media (max-width: 860px) {
+  .c07-subs { grid-template-columns: 1fr; }
+  .c07-step-hint { margin-left: 0; }
+}
+@media (max-width: 720px) {
+  .c07-tree-branches { grid-template-columns: 1fr; padding-top: 0; gap: 8px; }
+  .c07-tree-branches::before, .c07-tree-branch::before { display: none; }
+  .c07-tree-root { margin-bottom: 14px; }
+  .c07-tree-root::after { display: none; }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">△</span><span><span class="bt">金字塔</span> <span class="bs">表达工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 07 / 08 · PART III</span>
+<span class="tb-title">界定问题</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 07 · DEFINE THE PROBLEM</p>
+<p class="chapno">第 <b>07</b> / 08 课 · PART III · 问题与假设 · <span class="coords">约 30 分钟</span></p>
+<h1>界定问题：<br>先把题目解对</h1>
+<p class="lede">老板在群里丢下一句「留存不行，你想办法」，你连夜列了十二个动作：改引导、发优惠券、加客服、做召回。评审会开到第三分钟，有人问：「你说的留存，是哪一个留存？从多少掉到多少？你打算证明哪件事？」你发现自己答不上来——不是没做事，而是还没把题目写出来。解不出来顶多算慢，解错题却会让你花两周做完一份漂亮的方案，再在会上发现没人认同问题在你假设的地方。本课只练一件事：把模糊的困扰，写成一道可以回答的题，再拆成一棵能直接开工的逻辑树。</p>
+<p class="bookmap">原书对应：<b>第三篇 解决问题的逻辑</b> · 界定问题 · R1/R2 · 逻辑树</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 07</span>
+<h2>问题界定台</h2>
+<span class="station-sub">FROM CONCERN TO A RESEARCHABLE QUESTION</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>动手之前，先把题目写对</h3>
+<p class="mini">这件工具训练两个动作：<b>写题</b>——把困扰写成现状 R1 与目标 R2 的差距；<b>拆题</b>——把差距拆成第一层互不重叠、合起来覆盖的子问题。下面的写法与判据是本教程的教学概括，不是原书原文；真实问题的第一层常有交叉，要显式注明。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 留存下滑</span><span>EXHIBIT 07 · 教学示例</span></div>
+<p class="quote">近三个月，新增用户的 30 日留存从 19% 降到 14%，次日留存从 38% 降到 29%。同期公司做了三件事：6 月上线新版引导流程，7 月把订阅价格上调 10%，同月把投放渠道从 2 个扩到 5 个。老板在群里说『留存不行，你想办法』，团队已经排了 12 个动作：重做引导、发优惠券、加客服人力、做召回短信、上线会员积分……</p>
+<p>12 个动作里有 10 个是方案，却没有一句写清：问题是什么、差距在哪、第一层先查什么。这份材料需要的不是更多点子，而是一次界定。</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">问题界定台 · 从困扰到逻辑树</span>
+<span class="wb-status" id="c07-status" aria-live="polite">第 1 步 · 选出合格的问题陈述</span>
+</div>
+<div class="wb-body">
+
+<div class="c07-step" id="c07-step1">
+<div class="c07-step-head">
+<span class="c07-step-no">STEP 1</span>
+<h4>四个候选陈述，哪个写对了题？</h4>
+<span class="c07-step-hint">看 R1、R2、差距、范围</span>
+</div>
+<div class="choice-list c07-cands" id="c07-cands">
+<button class="choice" type="button" data-k="a" aria-pressed="false"><span class="k">A</span><span>留存不太行，需要尽快想办法提升。</span></button>
+<button class="choice" type="button" data-k="b" aria-pressed="false"><span class="k">B</span><span>近三个月新增用户的 30 日留存从 19% 降到 14%（R1），团队目标是在 Q4 恢复到 19%（R2），差距 5 个百分点；且下滑主要集中在 7 月后新增、来自新渠道的用户。</span></button>
+<button class="choice" type="button" data-k="c" aria-pressed="false"><span class="k">C</span><span>新版引导流程破坏了用户体验，导致 30 日留存下降，应该尽快回滚或重做。</span></button>
+<button class="choice" type="button" data-k="d" aria-pressed="false"><span class="k">D</span><span>全公司所有产品线的用户活跃度都需要提升，这是个系统性问题。</span></button>
+</div>
+</div>
+
+<div class="c07-step c07-off" id="c07-step2">
+<div class="c07-step-head">
+<span class="c07-step-no">STEP 2</span>
+<h4>七个候选：选出 3 个第一层子问题</h4>
+<span class="c07-step-hint">不重叠、不遗漏，能落到证据</span>
+</div>
+<p class="small" style="margin:0 0 10px">第一层只需要 3 个。选错了会挨个说明：哪些是方案、哪些跑了题、哪些不能回答，以及你漏掉了哪一条。</p>
+<div class="c07-subs" id="c07-subs" role="group" aria-label="选择 3 个第一层子问题">
+<button class="c07-sub" type="button" data-v="a" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>新增用户的渠道与人群结构，和三个月前相比是否发生了变化？</span></button>
+<button class="c07-sub" type="button" data-v="b" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>新用户在激活与首周关键行为上的完成率，是否随新版引导流程上线而下降？</span></button>
+<button class="c07-sub" type="button" data-v="c" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>用户不再续用，是否与提价后的价格感知及竞品替代有关？</span></button>
+<button class="c07-sub" type="button" data-v="d" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>是不是应该马上重做新手引导流程？</span></button>
+<button class="c07-sub" type="button" data-v="e" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>客服的平均响应时长能否压缩到 2 小时以内？</span></button>
+<button class="c07-sub" type="button" data-v="f" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>这次留存下滑应该由哪个团队负责？</span></button>
+<button class="c07-sub" type="button" data-v="g" aria-pressed="false"><span class="c07-box" aria-hidden="true">☐</span><span>竞品的 30 日留存是多少？</span></button>
+</div>
+<div class="c07-tree c07-off" id="c07-tree">
+<div class="c07-tree-head"><span>LOGIC TREE · 第一层</span><span>教学示例</span></div>
+<div class="c07-tree-root">主问题：新增用户 30 日留存 19% → 14%，目标 Q4 前恢复到 19%<small>差距 5 个百分点，集中在 7 月后新增的新渠道用户</small></div>
+<div class="c07-tree-branches">
+<div class="c07-tree-branch"><span class="c07-tb-k">子问题 1</span><span class="c07-tb-t">谁来了？</span><p class="c07-tb-p">新增用户的渠道与人群结构是否变化。<br><b>去看：</b>分渠道 30 日留存、新渠道用户画像。</p></div>
+<div class="c07-tree-branch"><span class="c07-tb-k">子问题 2</span><span class="c07-tb-t">来了能不能用起来？</span><p class="c07-tb-p">激活与首周关键行为的完成率是否下降。<br><b>去看：</b>引导各步骤完成率、首周核心功能触达。</p></div>
+<div class="c07-tree-branch"><span class="c07-tb-k">子问题 3</span><span class="c07-tb-t">为什么不再来？</span><p class="c07-tb-p">价格感知与竞品替代是否增强。<br><b>去看：</b>流失访谈、提价后付费转化、竞品提及率。</p></div>
+</div>
+</div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c07-submit" type="button" disabled>提交问题陈述</button>
+<button class="btn ghost small" id="c07-reset" type="button">重置</button>
+<span class="hint" id="c07-hint">先读四个候选，选出写得合格的那一个，再提交。</span>
+</div>
+</div>
+
+<div class="c07-conclusion c07-off" id="c07-conclusion">
+<h4>收束 · 界定问题，本身就是分析的一半</h4>
+<p>合格的界定，把「一个感受」变成「一个可以查证的差距」：R1 与 R2 写清楚，范围写清楚，第一层子问题按同一个标准切开。做到这一步，你的方案清单才不是凭直觉排的，而是从「哪个子问题成立」推出来的。</p>
+<p>带走三条检查：</p>
+<ol>
+<li>我的问题陈述里，有没有两个可以比较的量——现状与目标？</li>
+<li>我的第一层子问题，是不是同一个标准的拆分，而不是几个方案的别名？</li>
+<li>如果三个子问题全都回答「否」，原问题还有没有别的解释？有，就说明不 MECE。</li>
+</ol>
+<p>边界：界定问题不是拖延行动。当证据已经足够指向某个原因时，就该往下走；界定到「能决定下一步查什么」就够了。反过来，如果新证据推翻了你对 R1/R2 的理解，回到这里重写——问题陈述是随时可修订的工作文件，不是一次性的仪式。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「问题」既不是现象的复述，也不是方案的别名。现象是「留存从 19% 降到 14%」；问题是「在 7 月后新增的新渠道用户中，30 日留存差距 5 个百分点，目标 Q4 前弥合」。而「重做引导流程」是答案，不是问题。判断标准很硬：这句话能不能被一次数据查询或访谈回答？不能，就还不是问题。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>「留存不行，你想办法」不是一道题</h2>
+<p>想象一个普通的周三下午。老板在群里丢下一句话：「留存不行，你想办法。」你回了一个「好」，然后开始列动作：改引导流程、发优惠券、加客服人力、做召回短信、上线会员积分、找几个用户聊聊。列到第十二条时，你甚至有点安心——至少你没有干等着。</p>
+<p>第二天评审会，你讲了二十分钟方案，有人打断：「你说的留存，是哪一个留存？从多少掉到多少？你打算证明哪件事？」你发现自己答不上来。不是你没做事，而是你从「困扰」直接跳到了「动作」，中间的题目从来没有被写出来过。困扰是感受与方向，问题是可回答的疑问；两者之间隔着一次界定。</p>
+<p>更贵的是，解错题不会报错。方案本身可以很漂亮，数据可以很充分，执行也可以很努力，但如果问题并不在你假设的地方，这些努力只是在给一个错误的方向镀金。你花两周做完的分析，最后在会上被一句「我们是不是先搞清楚到底发生了什么」推翻——这不是返工，是根本没开工。</p>
+<p>明托的提醒，大意是：在开始分析之前，先把问题界定清楚——说清现状与目标之间的差距。这句话的价值不在术语，而在它强迫你在动手前写下两行字：现在是什么样，想要什么样。写不出来，说明你手里只有情绪，还没有题目。</p>
+
+<h2><span class="h2no">7.2</span>问题 = R1 与 R2 的差距</h2>
+<p>界定问题的核心只有一组对照：R1（undesired result，不想要的结果，也就是现状）与 R2（desired result，想要的结果，也就是目标）。问题不是「不好」，而是「从 R1 到 R2 的那段距离」。把这段距离写出来，你才知道该往哪儿走、走多远算到。</p>
+<div class="figure">
+<div class="exhibit"><span class="ex-no">EXHIBIT 07-A</span><b>一道题的三个部分：R1、R2、差距</b><span class="ex-note">教学示例</span></div>
+<div class="fig-body">
+<div class="qchain">
+<div class="qchain-row"><span class="qchain-k">R1 现状</span><span class="qchain-v">近三个月新增用户 30 日留存 19% → 14%，下滑集中在 7 月后新增、来自新渠道的用户。</span></div>
+<div class="qchain-row"><span class="qchain-k">R2 目标</span><span class="qchain-v">Q4 结束前，新增用户 30 日留存恢复到 19%。</span></div>
+<div class="qchain-row is-q"><span class="qchain-k">差距</span><span class="qchain-v">5 个百分点，且集中在特定人群——这才是可以拿去做分析的「问题」。</span></div>
+</div>
+</div>
+<p class="figure-cap">R1 与 R2 都要能被观测，差距要写出量与范围。公司、渠道与数字均为教学示例。</p>
+</div>
+<p>写法可以借用一句话模版（教学概括，不是原书原文）：「在［范围／人群］内，［指标］现在处于［R1］，目标是［R2］，差距［量级］，需要在［时点］前弥合。」四个成分里，最容易漏掉的是范围和时点。没有范围，你不知道该统计谁；没有时点，你不知道什么时候算解决，也就无法判断方案是否有效。</p>
+<p>三种坏写法要认得出来。第一种，把原因当现状：「新版引导流程破坏了用户体验。」这是假设，不是现状；现状应该写「这件事之后，哪个人群的哪个指标变成了多少」。第二种，把方案当目标：「上线新版引导，把留存拉回来。」方案是答案，目标要写成可观测的结果。第三种，范围失控：「全公司所有产品的活跃度都要提升。」范围太大，问题既无法回答，也无法判断是否已经解决。</p>
+<div class="callout tip"><span class="tag">做法</span><p><b>三句话写清一道题：</b>① 写 R1——指标、现状值、范围、时间窗口；② 写 R2——目标值与时点（或一个可判定的描述）；③ 写一句以「是否 / 何处 / 何时 / 为什么」开头的疑问，检查它能不能用一次数据查询或一次访谈回答。三句连起来读一遍：读得通，题目就立住了；读不通，缺的多半是范围或时点。</p></div>
+
+<h2><span class="h2no">7.3</span>把困扰改写成一个可回答的疑问</h2>
+<p>有了 R1 与 R2，下一步不是立刻想方案，而是把差距装进一个「可以回答」的形状。这一步可以用五类疑问来校准：是否、何处、何时、为什么、如何（本教程的教学概括，不是原书的分类）。它们不是并列的五个角度，而是一条从「确认」走到「行动」的路。</p>
+<p>「是否」确认差距是否真实：统计口径变了吗？分母换了吗？「何处」定位差距落在哪些人群、哪些渠道、哪一步流程上。「何时」看它从什么时候开始，和哪次变化同步。「为什么」提出机制上的解释，并去找能证伪它的证据。「如何」才是方案——排在这四问之后。多数人一上来就问「如何提升留存」，因为「如何」最像行动；但「如何」没有前置回答撑着，产出的只能是拍脑袋的方案清单。</p>
+<p>拿本课材料试一次。坏问题是「如何提升留存」。改写后可以是一串有序的疑问：差距是否集中在 7 月后新增、来自新渠道的用户？如果他们确实在下滑，主要卡在激活的哪一步，还是卡在首次付费？如果是后者，提价与竞品替代各占多少？——这几个问题每一个都能用一次数据查询或十次访谈回答，连起来就是一份分析路线图。</p>
+<p>注意，问题不是只能有一个。界定阶段可以保留几个候选疑问，但要明确哪一个是主线：主线决定你排轻重缓急的依据。如果几个疑问指向完全不同的方向，说明你对 R1 的理解还不够具体，回到上一节重写现状。</p>
+
+<h2><span class="h2no">7.4</span>逻辑树：第一层子问题要 MECE</h2>
+<p>把主问题拆成子问题，就是逻辑树（logic tree，也叫议题树、issue tree）。它的规则很朴素：把主问题按一个标准拆成互不重叠、合起来能覆盖的子问题（MECE，相互独立、完全穷尽）。树做对了，后面的分析和分工就有依据；第一层做错了，第二层再精细也是白费。</p>
+<p>拆的时候先选标准，而且一次只用一个：按对象拆（哪些用户、哪些渠道、哪些产线），按流程拆（哪个环节、哪一步），按构成拆（收入等于单价乘数量），或按因果拆（哪些可能的原因）。标准混用是逻辑树最常见的塌方点——同一个层级里既有「人群」又有「环节」，子问题之间就会互相咬合，分析时你会反复撞见同一个证据。</p>
+<p>用本课材料拆一次：留存差距可以按「用户结构 / 激活体验 / 价值匹配」三条切开——谁来了（渠道与人群结构是否变化）、来了能不能用起来（激活与首周关键行为的完成率）、为什么不再来（价格感知与竞品替代）。三条各自对应不同的数据和验证方式，合起来覆盖「留存为什么下降」的主要解释。第一层只要这三个，不必再细。</p>
+<p>写完第一层，做两问。重叠问：有没有一个证据可以同时回答两个子问题？有，就把它们合并或换标准。遗漏问：如果所有子问题都回答「否」，原问题还有没有别的解释？有，就说明这一层没有穷尽。这两问是 MECE 的实操版本，比背定义有用。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p><b>逻辑树不是方案清单。</b>把「重做新手引导」「发优惠券」放上树的左侧，是最常见的错误：那些是答案，不是问题。用答案倒推问题，会让你只验证自己想做的事，还会把真正的原因挡在视野外。另一个误读是「树越细越好」——第一层先做到 MECE，第二层按需展开；一开始就铺三十个分支，分析会失焦，团队也会在分工时打架。现实里第一层有交叉是常态，允许「暂未归类」，但要显式写出来，别假装它不存在。</p></div>
+
+<h2><span class="h2no">7.5</span>假设驱动：先猜一个答案，再去证伪</h2>
+<p>题界定好、树搭好后，还有一个提效的动作：先给一个可检验的假设（hypothesis），再去找能推翻它的证据。假设驱动不是为了证明自己对，而是为了最快找到「哪里不对」——它让你带着问题去收数据，而不是把所有数据收完再发呆。</p>
+<p>用本课材料写一个假设（教学示例）：「如果 7 月新渠道带来的用户与产品目标人群不匹配，那么这批用户的 30 日留存会显著低于旧渠道；因为新渠道的获客话术强调的功能，不是首周激活路径上的功能。」写完立刻补一句证伪条件：分渠道留存差异不明显，或者新渠道用户的首周行为完成率与旧渠道持平，这个假设就不成立。接下来只查三类证据：分渠道留存、首周行为完成率、十位流失用户的访谈。</p>
+<p>假设句有一个好用的骨架：「如果……那么……因为……」，外加一句「什么证据会让我放弃它」。前三个空逼你把因果讲清楚，最后一个空逼你诚实。没有证伪条件的假设，本质上是一个愿望。</p>
+<p>边界也要说清：假设驱动不是拍脑袋下结论，更不是先定答案再找证据。它也不适合所有情况——全新领域、连 R1 都测不准的时候，应该先做开放式调研，等有了初步事实再立假设。顺序是：先界定，再拆题，再假设，最后才是方案与验证。下一课把这些装进一份一页纸、一场汇报。</p>
+<blockquote class="quote-block">明托的提醒，大意是：在动手分析之前，先用一句话说清现状与目标之间的差距；否则分析会漫无目的地铺开，方案也会偏离真正的问题。<span class="src">——明托论界定问题（大意，见中译本第三篇「解决问题的逻辑」）</span></blockquote>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">下面哪一句最接近合格的「问题陈述」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>我们的留存不太行，需要尽快想办法提升。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>近三个月新增用户的 30 日留存从 19% 降到 14%，团队目标是在 Q4 恢复到 19%，差距 5 个百分点。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>新版引导流程破坏了体验，导致留存下降，应该尽快回滚。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>全公司所有产品线的用户活跃度都需要提升。</span></button>
+<p class="explain">B 正确：R1、R2、差距量级和范围都在，可以直接转成「差距是否集中在某类用户」这样的可查疑问。A 是困扰，没有指标与目标；C 把原因假设和方案写成了问题，因果还没验证；D 范围太宽、指标不具体，既无法回答，也无法判断何时算解决。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">逻辑树的第一层子问题，最需要满足什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>每个子问题都要配一个现成的解决方案</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>子问题越多越细越好，方便团队分工</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>按部门划分，方便把责任落实到人</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>互不重叠、合起来能覆盖主问题，而且每个都能用证据回答</span></button>
+<p class="explain">D 正确：这是 MECE 在第一层的用法——不重叠、不遗漏，且每个子问题都能落到可查的数据或访谈上。A 把答案放进了问题层，容易用方案倒推问题；B 会让分析失焦，第一层先 MECE、第二层再按需展开；C 是组织划分，不是对问题本身的拆分。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">「假设驱动」的正确做法是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>先给出可检验的猜测，并事先写下哪些证据会推翻它</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>先定结论，再去找支持这个结论的证据</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>假设写得越乐观越好，方便争取资源</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>不做假设，等所有数据收集完再决定</span></button>
+<p class="explain">A 正确：假设驱动是为了最快找到「哪里不对」，所以关键动作是事先写下证伪条件。B 是确认偏误，只找支持证据，越找越自信；C 把假设当成承诺，忽略了检验；D 在时间和预算有限时几乎不可行——没有假设，你连该收哪些数据都不知道。</p>
+</div>
+
+<!-- ================= 札记 ================= -->
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">札记</span>
+<span class="wb-title">你的表达札记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">把最近一个「烦心事」写成三行：① R1 现状（含数字或可判定的描述、范围、时间）；② R2 目标（含时点）；③ 一个以「是否 / 何处 / 为什么」开头、能被一次数据查询或访谈回答的疑问。再加一句你的初始假设，以及什么证据会让你放弃它。</p>
+<textarea class="memo" data-note="ch07-note" rows="6" placeholder="R1 现状：……&#10;R2 目标：……&#10;可回答的疑问：……&#10;初始假设：如果……那么……因为……&#10;证伪条件：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-tuili.html"><span class="dir">← 上一课</span><span class="t">演绎与归纳：两种推理，别混着用</span></a>
+<a class="next" href="ch08-jiaofu.html"><span class="dir">下一课 →</span><span class="t">交付：一页纸与一场汇报</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+
+  var CAND = {
+    a: {
+      ok: false,
+      why: "这是困扰，不是问题。它没有写清哪个指标、从多少到多少、差距多大、在什么范围内——拿到它的人只能凭感觉行动，也无法判断什么时候算解决。"
+    },
+    b: {
+      ok: true,
+      why: "合格。R1（19% → 14%）、R2（Q4 恢复到 19%）、差距（5 个百分点）与范围（7 月后新增、新渠道）都在，可以直接转成「差距是否集中在这批用户」这样的可查疑问。"
+    },
+    c: {
+      ok: false,
+      why: "它把「为什么」的假设（引导流程破坏体验）和「怎么做」（回滚、重做）一起写成了问题陈述；因果还没验证，R1/R2 也缺失。这正是「用方案倒推问题」。"
+    },
+    d: {
+      ok: false,
+      why: "范围太宽，而且「活跃度」不是一个具体指标。没有 R1/R2 与时间窗口，这道题无法回答，也无法判断何时算解决。"
+    }
+  };
+
+  var SUB = {
+    a: {
+      ok: true,
+      why: "定位「谁」。留存是平均数，先确认下滑集中在哪些渠道、哪些人群；不确认这一点，后面的分析都没有对象。"
+    },
+    b: {
+      ok: true,
+      why: "定位「哪个环节」。6 月上线的新版引导恰好是嫌疑最大的变化；用激活与首周行为的分步完成率去验证，证据是可查的。"
+    },
+    c: {
+      ok: true,
+      why: "定位「为什么不再来」。7 月提价与渠道扩张同期发生，价格感知与竞品替代需要单独查。三条合起来覆盖「谁 / 哪个环节 / 为什么」，是 MECE 的第一层。"
+    },
+    d: {
+      ok: false,
+      why: "这是方案，不是子问题。第一层要问「哪里出了问题」，不是直接决定「做什么」；用它当子问题，会跳过验证直接动手重做。"
+    },
+    e: {
+      ok: false,
+      why: "跑题。客服响应时长是服务体验的局部指标，既不能覆盖留存差距，也和其余两条不同层；它应该放在更深的层级里，作为「体验障碍」的一条证据。"
+    },
+    f: {
+      ok: false,
+      why: "不可回答。责任归属是管理问题，不能帮你找到留存下滑的原因；问题界定要能落到可查的数据或访谈上，否则分析会变成追责。"
+    },
+    g: {
+      ok: false,
+      why: "外部基准回答不了「我们的差距在哪」；而且「竞品替代」已经包含在第三条子问题里，把它放上第一层会造成重叠。"
+    }
+  };
+
+  var ORDER = ["a", "b", "c", "d", "e", "f", "g"];
+  var candWrap = document.getElementById("c07-cands");
+  var subWrap = document.getElementById("c07-subs");
+  var step2 = document.getElementById("c07-step2");
+  var tree = document.getElementById("c07-tree");
+  var status = document.getElementById("c07-status");
+  var hint = document.getElementById("c07-hint");
+  var feedback = document.getElementById("c07-feedback");
+  var conclusion = document.getElementById("c07-conclusion");
+  var submit = document.getElementById("c07-submit");
+  var reset = document.getElementById("c07-reset");
+  var step1Done = false;
+  var step2Done = false;
+  var picked = null;
+  var chosen = {};
+
+  var reduced = !!(window.PYRAMID && window.PYRAMID.reduced);
+  if (reduced) document.body.classList.add("c07-reduced");
+
+  function candBtns() { return Array.prototype.slice.call(candWrap.querySelectorAll(".choice")); }
+  function subBtns() { return Array.prototype.slice.call(subWrap.querySelectorAll(".c07-sub")); }
+  function chosenCount() { return subBtns().filter(function (b) { return b.getAttribute("aria-pressed") === "true"; }).length; }
+
+  function refresh() {
+    if (step2Done) {
+      status.textContent = "完成 · 问题陈述 + 逻辑树";
+      submit.textContent = "已完成";
+      submit.disabled = true;
+      return;
+    }
+    if (step1Done) {
+      var n = chosenCount();
+      status.textContent = "第 2 步 · 已选 " + n + " / 3 个子问题";
+      submit.textContent = "提交子问题";
+      submit.disabled = n !== 3;
+      return;
+    }
+    status.textContent = "第 1 步 · 选出合格的问题陈述";
+    submit.textContent = "提交问题陈述";
+    submit.disabled = !picked;
+  }
+
+  /* ---------- 第 1 步：选问题陈述 ---------- */
+  candBtns().forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (step1Done) return;
+      candBtns().forEach(function (b) {
+        b.classList.remove("active", "wrong", "right");
+        b.setAttribute("aria-pressed", "false");
+      });
+      picked = btn.getAttribute("data-k");
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      feedback.className = "wb-feedback";
+      feedback.innerHTML = "";
+      hint.textContent = "已选中 " + picked.toUpperCase() + "，点提交看判断。";
+      refresh();
+    });
+  });
+
+  /* ---------- 第 2 步：多选子问题 ---------- */
+  subBtns().forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!step1Done || step2Done) return;
+      var v = btn.getAttribute("data-v");
+      var on = btn.getAttribute("aria-pressed") === "true";
+      if (!on && chosenCount() >= 3) {
+        hint.textContent = "第一层只要 3 个——先取消一个，再选新的。";
+        return;
+      }
+      btn.setAttribute("aria-pressed", on ? "false" : "true");
+      btn.classList.toggle("is-sel", !on);
+      btn.classList.remove("right", "wrong", "is-missed");
+      var box = btn.querySelector(".c07-box");
+      if (box) box.textContent = on ? "☐" : "☑";
+      if (on) delete chosen[v]; else chosen[v] = true;
+      feedback.className = "wb-feedback";
+      feedback.innerHTML = "";
+      hint.textContent = (chosenCount() === 3) ? "3 个都选好了，点提交看逐项判断。" : "再选 " + (3 - chosenCount()) + " 个。";
+      refresh();
+    });
+  });
+
+  /* ---------- 提交 ---------- */
+  function checkStep1() {
+    if (!picked) return;
+    candBtns().forEach(function (b) {
+      b.classList.remove("active", "wrong", "right");
+      b.setAttribute("aria-pressed", "false");
+    });
+    var btn = candWrap.querySelector('.choice[data-k="' + picked + '"]');
+    var data = CAND[picked];
+    var html = "";
+    if (data.ok) {
+      step1Done = true;
+      btn.classList.add("right");
+      step2.classList.remove("c07-off");
+      candBtns().forEach(function (b) { b.setAttribute("aria-disabled", "true"); });
+      feedback.className = "wb-feedback show ok";
+      html = "<p><b>选对了。</b>这句陈述里有 R1、R2、差距与范围——它能直接变成一个可查的疑问。对照完整四句看看：</p><ul class='c07-fb'>";
+      ["a", "b", "c", "d"].forEach(function (k) {
+        var c = CAND[k];
+        html += "<li><span class='" + (c.ok ? "c07-hit" : "c07-miss") + "'>" + (c.ok ? "✓ " : "✗ ") + k.toUpperCase() + "</span><span class='c07-why'>" + c.why + "</span></li>";
+      });
+      html += "</ul><p>进入第 2 步：从 7 个候选里，选出 3 个互不重叠、合起来覆盖主问题的第一层子问题。</p>";
+      hint.textContent = "第 2 步：从 7 个候选里选出 3 个第一层子问题。";
+    } else {
+      btn.classList.add("wrong");
+      feedback.className = "wb-feedback show no";
+      html = "<p><b>这一句还不行。</b>" + data.why + "</p><p>再读四个候选：哪一个同时写清了 R1、R2、差距和范围？</p>";
+      hint.textContent = "换一个候选，再点提交。";
+    }
+    feedback.innerHTML = html;
+    refresh();
+  }
+
+  function checkStep2() {
+    var html = "";
+    subBtns().forEach(function (b) {
+      b.classList.remove("right", "wrong", "is-missed");
+    });
+    if (chosenCount() !== 3) return;
+    var okAll = true;
+    var wrongList = [];
+    var missedList = [];
+    ORDER.forEach(function (v) {
+      var b = subWrap.querySelector('.c07-sub[data-v="' + v + '"]');
+      var isChosen = !!chosen[v];
+      var c = SUB[v];
+      if (isChosen && c.ok) {
+        b.classList.add("right");
+      } else if (isChosen && !c.ok) {
+        b.classList.add("wrong");
+        okAll = false;
+        wrongList.push(v);
+      } else if (!isChosen && c.ok) {
+        b.classList.add("is-missed");
+        okAll = false;
+        missedList.push(v);
+      }
+    });
+    if (okAll) {
+      step2Done = true;
+      tree.classList.remove("c07-off");
+      conclusion.classList.remove("c07-off");
+      subBtns().forEach(function (b) { b.setAttribute("aria-disabled", "true"); });
+      feedback.className = "wb-feedback show ok";
+      html = "<p><b>三个都对。</b>「谁来了 / 来了能不能用起来 / 为什么不再来」，这是同一个标准（用户旅程）上的三层拆分：彼此不重叠，合起来覆盖了留存下降的主要解释。逻辑树已经显示在下方，每个分支都标了要去查什么。</p><p>注意：这不是唯一正确的拆法。换成按渠道拆、按产品线拆，也可能成立——关键是同一个标准、不重叠、不遗漏，并且每个分支都能被证据回答。</p>";
+      hint.textContent = "完成。往下看逻辑树与收束。";
+    } else {
+      feedback.className = "wb-feedback show no";
+      html = "<p><b>还不 MECE。</b>标红的选项不能当第一层；虚线框是你漏掉的。逐条看：</p><ul class='c07-fb'>";
+      wrongList.concat(missedList).forEach(function (v) {
+        var c = SUB[v];
+        var tag = chosen[v] ? "✗ " : "○ 漏选 ";
+        html += "<li><span class='" + (chosen[v] ? "c07-miss" : "c07-neutral") + "'>" + tag + v.toUpperCase() + "</span><span class='c07-why'>" + c.why + "</span></li>";
+      });
+      html += "</ul><p>改完再提交一次：第一层只需要 3 个，多一个或少一个都会让后面的分析走偏。</p>";
+      hint.textContent = "取消跑题与方案项，补上漏掉的那一条，再提交。";
+    }
+    feedback.innerHTML = html;
+    refresh();
+  }
+
+  submit.addEventListener("click", function () {
+    if (step2Done) return;
+    if (step1Done) checkStep2();
+    else checkStep1();
+  });
+
+  /* ---------- 重置 ---------- */
+  reset.addEventListener("click", function () {
+    step1Done = false;
+    step2Done = false;
+    picked = null;
+    chosen = {};
+    candBtns().forEach(function (b) {
+      b.classList.remove("active", "wrong", "right");
+      b.setAttribute("aria-pressed", "false");
+      b.removeAttribute("aria-disabled");
+    });
+    subBtns().forEach(function (b) {
+      b.classList.remove("is-sel", "right", "wrong", "is-missed");
+      b.setAttribute("aria-pressed", "false");
+      b.removeAttribute("aria-disabled");
+      var box = b.querySelector(".c07-box");
+      if (box) box.textContent = "☐";
+    });
+    step2.classList.add("c07-off");
+    tree.classList.add("c07-off");
+    conclusion.classList.add("c07-off");
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+    hint.textContent = "先读四个候选，选出写得合格的那一个，再提交。";
+    refresh();
+  });
+
+  refresh();
+})();</script>
+</body>
+</html>

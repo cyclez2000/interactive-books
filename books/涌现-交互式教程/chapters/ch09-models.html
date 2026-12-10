@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第九章 · 什么样的模型才算好 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 09 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">什么样的模型才算好</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第九章 · THE ART OF MODELING</p>
+    <span class="opener-num" aria-hidden="true">09</span>
+    <h1>什么样的模型才算好</h1>
+    <p class="lede">地图不是领土：一比一的地图永远「正确」，却再也帮不上忙。这台评分台把同一批带噪声的数据交给九个复杂度的模型——训练误差一路下降，测试误差却先降后升，好模型只住在中间那条窄窄的带子里。</p>
+    <p class="bookmap">原书对应：<b>第 9 章（倒数第二章）· 建模的艺术</b></p>
+  </header>
+
+  <!-- ============ 实验 09A：模型评分台 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 09A · 模型评分台 — 好模型住在两个坏极端之间</h2>
+      <span class="panel-sub">同一批数据，九个复杂度的模型，当场打分</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="bench" aria-label="上半部分：训练点、测验点与当前多项式模型的拟合曲线；下半部分：训练误差与测试误差随模型复杂度变化的 U 形曲线，标出当前位置与能活下来的那一带"></canvas>
+      <p class="figcap">上半部分是数据与模型：<b>琥珀色圆点</b>参与拟合（训练点），<b>珊瑚色小方块</b>不参与（测验点），<b>天蓝曲线</b>是当前复杂度的模型——从训练点到曲线的细竖线就是它这一点的残差。下半部分把同一件事翻过来看：横轴是复杂度 d，纵轴是误差 <b>RMSE</b>——琥珀色<b>训练误差</b>只会单调下降，珊瑚色<b>测试误差</b>先降后升，薄荷色的<b>「能活下来的一带」</b>就是两者的妥协点。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="deg">模型复杂度（多项式次数 d）</label><input id="deg" type="range" min="1" max="9" step="1" value="3"><output>d = 3</output></div>
+        <div class="chips" role="group" aria-label="数据集">
+          <button class="chip" type="button" data-set="0" aria-pressed="true">① 缓坡</button>
+          <button class="chip" type="button" data-set="1" aria-pressed="false">② S 形弯</button>
+          <button class="chip" type="button" data-set="2" aria-pressed="false">③ 两次起伏</button>
+        </div>
+        <button class="chip" type="button" id="resample">重新采样（换一批噪声）</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">当前复杂度<b class="cyan" id="stDeg">—</b></span>
+      <span class="stat">训练误差 RMSE<b class="amber" id="stTrain">—</b></span>
+      <span class="stat">测试误差 RMSE<b class="red" id="stTest">—</b></span>
+      <span class="stat">判定<b class="plain" id="stVerdict">—</b></span>
+    </div>
+    <p class="panel-note">玩法：拖动<b>复杂度滑杆</b>（1 → 9），看上方蓝线从一把「直尺」变成一条「穿点的蛇」；下方<b>珊瑚色测试误差</b>先降后升，薄荷色的带子标出「<b>能活下来的一带</b>」——测试误差不超过最低值 ×1.06 的复杂度区间（教学阈值）。带子随数据集与样本移动，最优点从来不能先验说出，只能测出来。琥珀点为训练点（13 个，参与拟合），珊瑚小方块为测验点（40 个，没参与拟合）；数据由「一条底层曲线＋随机噪声」合成，误差量级仅供教学演示。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">9.1</span>霍兰的清单：好模型长什么样</h2>
+    <p>走到倒数第二章，霍兰把前面所有实验室里攒下的经验收成一张清单。他问的不是「模型够不够精确」——一比一的地图恰恰是最没用的地图——而是：什么样的模型<strong>值得造、值得修、值得用</strong>。他的回答大致可以拆成五条，每一条在本书前面都出现过：</p>
+    <ul>
+      <li><strong>能生成现象。</strong>不是把观测数据复述一遍，而是规则一运转，你要解释的现象自己冒出来。第 3 章的「约束生成世界」在这里升级成第一条标准。</li>
+      <li><strong>可检验。</strong>模型的部件能对上可观察量，它说得出「如果这样，那么就会那样」，因而可以被数据反驳。说不出「如果」的模型，其实没有作出任何断言。</li>
+      <li><strong>够简洁。</strong>用尽可能短的描述抓住尽可能大的规律——第 8 章拿来讨论「约简」的描述长度，在这里变成了挑选模型的尺子。</li>
+      <li><strong>能迁移。</strong>同一套机制换个领域仍然说得通：跳棋的评价函数、神经网络的吸引子，后来都在别的领域里工作。</li>
+      <li><strong>能带来新问题。</strong>好模型最像样的标志，是它逼你问出原来想不到的问题——这是它区别于「数据总结」的地方。</li>
+    </ul>
+    <p>这张清单里藏着一个拉扯：<strong>够简洁</strong>劝你别加零件，<strong>能生成</strong>和<strong>可检验</strong>又要求你抓住现象。下面的仪器就是这个拉扯的肉身版——它只调一个旋钮：模型的复杂度。</p>
+
+    <h2><span class="h2no">9.2</span>太简单与太复杂：一条 U 形曲线</h2>
+    <p>实验里每个数据集都由「一条固定的底层曲线 + 一点随机噪声」合成。琥珀色圆点参与拟合，珊瑚色小方块不参与——它们扮演<strong>没见过的数据</strong>。</p>
+    <ul>
+      <li>把 d 调到 <strong>1</strong>：模型是一条直尺。它太死板，连底层曲线的弯都追不上——<strong>欠拟合</strong>，训练误差和测试误差一起偏高。</li>
+      <li>把 d 拖到 <strong>9</strong>：模型变成一条蛇，从每个训练点身上穿过，训练误差压到极低；但它会在测验点之间疯狂摆动，测试误差反而成倍上升——<strong>过拟合</strong>：把「这批噪声的具体图案」也当成规律记住了。</li>
+      <li>中间某几档：测试误差降到最低。<em>这一带，才是能活下来的模型。</em></li>
+    </ul>
+    <p>有一个数学事实值得单独记住：高次多项式<strong>包含</strong>低次多项式——把高次项的系数全设成零，它就退化成低次模型。所以只看训练数据，复杂度越高，最优拟合只会更好、不会更差：<strong>训练误差随复杂度单调下降，它永远不会告诉你「过头了」。</strong></p>
+    <div class="note warn">
+      <span class="note-t">训练误差不是诚实的裁判</span>
+      <p>它的下降是「候选集合变大」的必然结果，和数据无关；过拟合的蛇甚至能让每个训练点上的误差都接近零。所以选择复杂度必须去看那份没参与拟合的数据。仪器下方那条<b>珊瑚色测试误差</b>才是裁判：它先降后升，那个转折点就是在说「从这里开始，模型记住的是噪声」。</p>
+    </div>
+
+    <h2><span class="h2no">9.3</span>地图不是领土：一比一的地图没有用</h2>
+    <p class="quote">「地图不是领土。」<cite>— ALFRED KORZYBSKI</cite></p>
+    <p>一张一比一的地图「正确」得无可挑剔——也正因如此，它帮不上任何忙：你需要的是标出「哪条路通城里」的那张简图。模型的价值不在忠实，而在<strong>省略</strong>：先把无关细节扔掉，剩下的结构才可读、可算、可迁移。</p>
+    <p>过拟合，就是模型正在滑向「一比一」：零件多到开始专门记录这一批数据的坑洼——噪声——而不是地形。训练分数漂亮，一换数据就迷路。反方向的失败同样要命：欠拟合是一张只画了经纬网、忘了山脉的地图。所以真正的问题是「省略到哪一档」——而这个答案没有先验解：仪器里三个数据集各自的最优复杂度都落在 3–4 附近，换一份样本还会平移。它只能<strong>测</strong>出来，不能<strong>推</strong>出来。</p>
+    <p>顺带一说，霍兰对「能生成」的权重给得很高：好模型不只是让你找到路的地图，它还得让你注意到本来没打算去的地方——这就是清单里最后一条「带来新问题」的意思。</p>
+
+    <h2><span class="h2no">9.4</span>隐喻的「光环」，与敢于先跑起来的模型</h2>
+    <p>霍兰注意到：好模型常常诞生在两个学科的交界处。当一个领域的机制被借到另一个领域，它周围会带起一圈联想的<b>「光环」</b>（aura）——「适应」这个词在免疫系统、市场与进化里同时工作；把神经元叫「网」、把格子自动机叫「生命」，都是同一件事。</p>
+    <p>隐喻把别的领域的<strong>结构</strong>搬过来，让模型可以跑得比手头的证据快。但它的边界必须清楚：隐喻负责提出假设，不负责充当证据。「看起来像」是一回事，「算出来一样」是另一回事——前者在地图室里画草图，后者要去评分台上挨打分。</p>
+    <p>还有一条提醒是关于直觉：霍兰说，好的建模者往往是「对自己领域的零件熟悉到不必再想怎么组合」的人。直觉不是天赋，是零件仓库——你前面玩过的格子世界、跳棋、神经元、滑翔机，都是在往仓库里存零件。</p>
+    <div class="note tip">
+      <span class="note-t">建模者要敢于在早期放下经验的包袱</span>
+      <p>霍兰提醒：别让模型在起飞前就等齐全部经验验证。一个粗糙但能跑、能生成现象的模型，通常比一叠「等验证齐了再动手」的设想更值钱——因为只有跑起来，你才知道该往哪里看。先让规则生成现象，再让测验误差打分：这正是这台评分台上下两半的分工。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">9.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">「一比一的地图没有用」这个比喻用到模型上，最准确的意思是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>模型只要算得动，细节越全越好，无用只是因为太贵</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>地图和模型本来就没关系，这个比喻已经过时</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>模型的价值来自省略：先扔掉无关细节，规律才能被看见、被迁移；过拟合就是一张正在滑向一比一的模型</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>精确性对模型毫无价值，越模糊的模型越好</span></button>
+    <p class="explain">省略不是目的，而是手段：它腾出空间去抓住「可迁移的结构」。A 和 D 各执一个极端——霍兰的清单里，<b>够简洁</b>必须与<b>能生成、可检验</b>一起满足，而不是单独成立。实验里那条越拖越弯的蛇，就是「细节越全越好」走到头的样子。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">把实验里的 d 从 3 拖到 9：训练误差继续下降，测试误差反而上升。最准确的说法是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>说明数据里的噪声在这时变大了</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>高次模型包含低次模型，训练误差的下降是必然的；测试误差上升说明模型开始记住噪声——选复杂度要看测试误差最低附近的那一带</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>说明 9 次模型还没训练好，再多迭代几轮就会好转</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>说明测验点采样有问题，应该以训练误差为准</span></button>
+    <p class="explain">噪声幅度是固定的（同一批数据）；这里的差分也不是迭代下降，而是一次闭式求解——C 误解了拟合过程。D 恰好踩中本章的要点：训练误差只会变好，不能单独用来选模型。正确的裁判是那份没参与拟合的数据：测试误差最低附近「能活下来的一带」，才是复杂度该待的地方。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">霍兰为什么既强调跨学科与隐喻，又坚持模型要可检验？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>隐喻把别的领域的结构借过来、负责提出新假设；可检验负责让假设接受数据裁判——前者发明，后者筛选</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为隐喻本身就是一种证据：流传久的隐喻比数据更可靠</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为可检验只对物理模型有意义，隐喻类模型可以免检</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为跨学科容易出新论文，方法上更划算</span></button>
+    <p class="explain">B 把「提出假设」与「检验假设」混为一谈——隐喻的光环带来联想与新问题（这正是清单第五条），但不能充当证据；C 无视了任何领域都要面对数据裁判；D 把方法论问题降格成了功利算计。隐喻负责让新模型「跑得比证据快」，测试误差那一带负责删掉跑不通的模型——两者缺一不可。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在有了一把可操作的尺子——<b>能生成、可检验、够简洁、能迁移、能带来新问题</b>——和一条纪律：打分要用没见过的数据，好模型住在欠拟合与过拟合之间的那一带。最后一章把全书的零件摆成一张清单，回答最初那个问题：一个系统要满足哪几条，才会「多出东西来」。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch08-levels.html"><span class="dir">← 上一章</span><span class="t">层次：为什么更多是不同的</span></a>
+      <a class="next" href="ch10-conclusion.html"><span class="dir">下一章 →</span><span class="t">结语：几乎必要、几乎充分</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 09A：模型评分台
+   同一批带噪声的合成数据 + 1–9 次多项式。
+   上半屏画数据与当前模型；下半屏画训练误差 / 测试误差随复杂度的 U 形曲线，
+   并高亮「能活下来的一带」。数据用固定种子生成（教学样本经过挑选），
+   保证每个数据集、每份样本都呈现清晰的 U 形。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("bench");
+  if (!cv) return;
+  const LW = 960, LH = 620;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const CALM = CT.reduced;                    // prefers-reduced-motion：降帧、跳过装饰动画
+
+  /* —— 深色仪器屏配色（与整站一致：画布是亮着的示波屏，页面纸面才是浅色） —— */
+  const SCREEN = "#0a0e13";
+  const C = {
+    bg: SCREEN, label: "#cfd6e0", tick: "#74889b",
+    line: "#1c2632", grid: "#1c2632",
+    sky: "#5fc8e8", amb: "#f0a94c", cor: "#ee6a5a", mint: "#5cb6a4",
+    vio: "#a48bff", resid: "#2c3b47",
+  };
+  const FONT = "'JetBrains Mono', Consolas, monospace";
+  const CIRC = ["①", "②", "③"];
+
+  /* —— 数据集：底层曲线 + 挑选过的噪声种子（每套 4 份样本，循环） —— */
+  const NTRAIN = 13, NTEST = 40, SIGMA = 0.07;   // 教学用合成数据的规模
+  const SETS = [
+    { name: "缓坡", seeds: [385, 315, 518, 560],
+      f: function (t) { return 0.25 + 0.50 * t + 0.12 * Math.sin(Math.PI * t); } },
+    { name: "S 形弯", seeds: [253, 344, 113, 379],
+      f: function (t) { return 0.22 + 0.56 * (3 * t * t - 2 * t * t * t); } },
+    { name: "两次起伏", seeds: [37, 86, 16, 44],
+      f: function (t) { return 0.47 + 0.22 * Math.sin(2 * Math.PI * t) + 0.05 * Math.sin(4 * Math.PI * t); } },
+  ];
+
+  let setIdx = 0, sampleIdx = 0, degree = 3;
+  let data = null;                            // { trX, trY, teX, teY }
+  let fits = null;                            // fits[d-1] = { c, tr, te }
+  let band = { lo: 2, hi: 4, best: 3 };
+  const display = new Float64Array(10);       // 平滑显示的系数（z = 2x-1 坐标）
+  const target = new Float64Array(10);
+
+  /* —— 固定种子随机数：保证每次打开、每次切换看到的样本一致 —— */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeRng(seed) {
+    const r = mulberry32(seed >>> 0);
+    let spare = null;
+    return {
+      u: r,
+      n: function () {                        // 标准正态（Box-Muller）
+        if (spare !== null) { const q = spare; spare = null; return q; }
+        let u = 0, v = 0;
+        while (u === 0) u = r();
+        while (v === 0) v = r();
+        const mag = Math.sqrt(-2 * Math.log(u));
+        spare = mag * Math.sin(2 * Math.PI * v);
+        return mag * Math.cos(2 * Math.PI * v);
+      },
+    };
+  }
+
+  /* —— 数据生成（分层采样，训练点 13 个、测验点 40 个） —— */
+  function buildData() {
+    const spec = SETS[setIdx];
+    const rng = makeRng(spec.seeds[sampleIdx]);
+    const trX = [], trY = [], teX = [], teY = [];
+    for (let i = 0; i < NTRAIN; i++) {
+      const x = (i + 0.12 + 0.76 * rng.u()) / NTRAIN;
+      trX.push(x); trY.push(spec.f(x) + SIGMA * rng.n());
+    }
+    for (let i = 0; i < NTEST; i++) {
+      const x = (i + 0.12 + 0.76 * rng.u()) / NTEST;
+      teX.push(x); teY.push(spec.f(x) + SIGMA * rng.n());
+    }
+    data = { trX: trX, trY: trY, teX: teX, teY: teY };
+  }
+
+  /* —— 最小二乘多项式拟合（在 z = 2x-1 坐标上解正规方程，含微小岭项） —— */
+  function fitDegree(xs, ys, d) {
+    const m = d + 1;
+    const A = [], b = new Float64Array(m);
+    for (let r = 0; r < m; r++) A.push(new Float64Array(m));
+    const pw = new Float64Array(m);
+    for (let i = 0; i < xs.length; i++) {
+      const z = 2 * xs[i] - 1;
+      pw[0] = 1;
+      for (let j = 1; j < m; j++) pw[j] = pw[j - 1] * z;
+      for (let r = 0; r < m; r++) {
+        b[r] += pw[r] * ys[i];
+        for (let c = r; c < m; c++) A[r][c] += pw[r] * pw[c];
+      }
+    }
+    for (let r = 0; r < m; r++) for (let c = 0; c < r; c++) A[r][c] = A[c][r];
+    for (let r = 0; r < m; r++) A[r][r] += 1e-8;
+    /* 高斯消元（列主元） */
+    for (let col = 0; col < m; col++) {
+      let piv = col;
+      for (let r = col + 1; r < m; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+      if (piv !== col) {
+        const tA = A[piv]; A[piv] = A[col]; A[col] = tA;
+        const tb = b[piv]; b[piv] = b[col]; b[col] = tb;
+      }
+      const dg = A[col][col];
+      for (let r = col + 1; r < m; r++) {
+        const fac = A[r][col] / dg;
+        if (!fac) continue;
+        for (let c = col; c < m; c++) A[r][c] -= fac * A[col][c];
+        b[r] -= fac * b[col];
+      }
+    }
+    const c = new Float64Array(m);
+    for (let r = m - 1; r >= 0; r--) {
+      let sum = b[r];
+      for (let k = r + 1; k < m; k++) sum -= A[r][k] * c[k];
+      c[r] = sum / A[r][r];
+    }
+    return c;
+  }
+  function evalZ(c, x) {
+    const z = 2 * x - 1;
+    let v = 0;
+    for (let i = c.length - 1; i >= 0; i--) v = v * z + c[i];
+    return v;
+  }
+  function rmseZ(c, xs, ys) {
+    let sum = 0;
+    for (let i = 0; i < xs.length; i++) {
+      const e = evalZ(c, xs[i]) - ys[i];
+      sum += e * e;
+    }
+    return Math.sqrt(sum / xs.length);
+  }
+
+  /* —— 重算 9 个复杂度：拟合 + 两套误差 + 生存带 —— */
+  function rebuild() {
+    fits = [];
+    for (let d = 1; d <= 9; d++) {
+      const c = fitDegree(data.trX, data.trY, d);
+      fits.push({ c: c, tr: rmseZ(c, data.trX, data.trY), te: rmseZ(c, data.teX, data.teY) });
+    }
+    /* 生存带：测试误差 ≤ 最低值 × 1.06，围绕最优点连续展开（教学阈值） */
+    let best = 1e9, bi = 1;
+    for (let d = 1; d <= 9; d++) if (fits[d - 1].te < best) { best = fits[d - 1].te; bi = d; }
+    const thr = best * 1.06;
+    let lo = bi, hi = bi;
+    while (lo > 1 && fits[lo - 2].te <= thr) lo--;
+    while (hi < 9 && fits[hi].te <= thr) hi++;
+    band = { lo: lo, hi: hi, best: bi };
+  }
+  function targetFromDegree() {
+    const c = fits[degree - 1].c;
+    for (let i = 0; i < 10; i++) target[i] = i < c.length ? c[i] : 0;
+  }
+  function snapDisplay() {
+    for (let i = 0; i < 10; i++) display[i] = target[i];
+  }
+
+  /* —— 读数 —— */
+  const $ = function (id) { return document.getElementById(id); };
+  function verdictText() {
+    if (degree >= band.lo && degree <= band.hi) return "大致合适（在生存带 " + band.lo + "–" + band.hi + " 内）";
+    if (degree < band.lo) return "欠拟合（生存带从 " + band.lo + " 起）";
+    return "过拟合（生存带止于 " + band.hi + "）";
+  }
+  function updateStats() {
+    const f = fits[degree - 1];
+    $("stDeg").textContent = degree + " 次多项式";
+    $("stTrain").textContent = f.tr.toFixed(3);
+    $("stTest").textContent = f.te.toFixed(3);
+    $("stVerdict").textContent = verdictText();
+  }
+
+  /* —— 状态切换 —— */
+  function loadSample() {
+    buildData(); rebuild(); targetFromDegree(); snapDisplay(); updateStats();
+  }
+  function setDataset(i) {
+    setIdx = i; sampleIdx = 0;
+    loadSample();
+  }
+  function resample() {
+    sampleIdx = (sampleIdx + 1) % SETS[setIdx].seeds.length;
+    loadSample();
+  }
+  function setDegree(d) {
+    degree = d;
+    targetFromDegree();
+    if (CALM) snapDisplay();
+    updateStats();
+  }
+
+  /* ============================================================
+     渲染
+     ============================================================ */
+  /* 主图（数据 + 模型）：x、y 都是 0–1，外加一圈内边距 */
+  const TX = 70, TY = 40, TW = 860, TH = 258;
+  function px(x) { return TX + 12 + x * (TW - 24); }
+  function pv(v) { return TY + TH - 12 - v * (TH - 24); }
+  /* 误差图：横轴复杂度 1–9，纵轴 RMSE（每帧按数据自动定刻度） */
+  const BX = 70, BY = 366, BW = 860, BH = 194;
+  let yScale = 0.3;
+  function xd(d) { return BX + (d - 0.5) / 9 * BW; }
+  function yv(e) { return BY + BH - 14 - (e / yScale) * (BH - 24); }
+
+  function text(str, x, y, o) {
+    o = o || {};
+    ctx.font = (o.bold ? "700 " : "500 ") + (o.size || 11) + "px " + FONT;
+    ctx.fillStyle = o.color || C.label;
+    ctx.textAlign = o.align || "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(str, x, y);
+  }
+  function seg(x1, y1, x2, y2, color, w, dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function dot(x, y, r, fill) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill();
+  }
+  function ring(x, y, r, stroke, w, fill) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke();
+  }
+  function square(x, y, h, stroke, w) {
+    ctx.strokeStyle = stroke; ctx.lineWidth = w;
+    ctx.strokeRect(x - h, y - h, h * 2, h * 2);
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  /* —— 上半屏 —— */
+  function drawTop(T) {
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.strokeRect(TX + 0.5, TY + 0.5, TW - 1, TH - 1);
+    /* 细网格 */
+    for (let k = 1; k <= 9; k++) {
+      seg(px(k / 10), TY + 1, px(k / 10), TY + TH - 1, C.grid, 1, null);
+      seg(TX + 1, pv(k / 10), TX + TW - 1, pv(k / 10), C.grid, 1, null);
+    }
+    /* 坐标刻度 */
+    [0, 0.5, 1].forEach(function (v) {
+      text(v.toFixed(1), px(v), TY + TH + 12, { color: C.tick, size: 10, align: "center" });
+      text(v.toFixed(1), TX - 6, pv(v), { color: C.tick, size: 10, align: "right" });
+    });
+
+    /* 残差细竖线（训练点到当前模型） */
+    for (let i = 0; i < NTRAIN; i++) {
+      const x = data.trX[i], ym = evalZ(display, x);
+      if (Math.abs(ym - data.trY[i]) < 0.004) continue;
+      seg(px(x), pv(data.trY[i]), px(x), pv(ym), C.resid, 1, null);
+    }
+    /* 拟合曲线（先画，点压在线上；多项式可能冲出图框，用裁剪限制） */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(TX + 1, TY + 1, TW - 2, TH - 2); ctx.clip();
+    ctx.beginPath();
+    for (let k = 0; k <= 360; k++) {
+      const x = k / 360;
+      const y = pv(evalZ(display, x));
+      if (k === 0) ctx.moveTo(px(x), y); else ctx.lineTo(px(x), y);
+    }
+    ctx.strokeStyle = C.sky; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.restore();
+
+    /* 测验点（空心方块）与训练点（实心圆点），都带轻微呼吸 */
+    for (let i = 0; i < NTEST; i++) {
+      const br = CALM ? 3.1 : 3.1 + 0.5 * Math.sin(1.6 * T + i * 0.9);
+      square(px(data.teX[i]), pv(data.teY[i]), br, C.cor, 1.5);
+    }
+    for (let i = 0; i < NTRAIN; i++) {
+      const br = CALM ? 4.2 : 4.2 + 0.6 * Math.sin(1.8 * T + i * 1.1);
+      dot(px(data.trX[i]), pv(data.trY[i]), br, C.amb);
+    }
+
+    /* 图例（深色底框，压住网格） */
+    ctx.fillStyle = "rgba(16,21,28,0.92)";
+    roundRect(TX + 12, TY + 10, 252, 92, 8); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    roundRect(TX + 12, TY + 10, 252, 92, 8); ctx.stroke();
+    text("数据集 " + CIRC[setIdx] + " " + SETS[setIdx].name + " · 样本 " + (sampleIdx + 1) + "/" + SETS[setIdx].seeds.length,
+      TX + 26, TY + 28, { color: C.label, size: 11, bold: true });
+    dot(TX + 30, TY + 50, 4, C.amb);
+    text("训练点 " + NTRAIN + " 个（参与拟合）", TX + 42, TY + 50, { color: C.label, size: 10.5 });
+    square(TX + 30, TY + 68, 3.4, C.cor, 1.5);
+    text("测验点 " + NTEST + " 个（没参与拟合）", TX + 42, TY + 68, { color: C.label, size: 10.5 });
+    seg(TX + 20, TY + 86, TX + 40, TY + 86, C.sky, 2.4, null);
+    text("当前模型：d = " + degree, TX + 42, TY + 86, { color: C.sky, size: 10.5, bold: true });
+
+    text("y", TX + 6, TY - 12, { color: C.tick, size: 10 });
+  }
+
+  /* —— 下半屏：误差 vs 复杂度 —— */
+  function drawBottom(T) {
+    let maxE = 0.02;
+    for (let d = 0; d < 9; d++) maxE = Math.max(maxE, fits[d].tr, fits[d].te);
+    yScale = maxE * 1.08;
+
+    text("误差 vs 模型复杂度（RMSE，越低越好）", BX, BY - 16, { color: C.label, size: 12, bold: true });
+    text("教学用合成数据", BX + BW, BY - 16, { color: C.tick, size: 10.5, align: "right" });
+
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.strokeRect(BX + 0.5, BY + 0.5, BW - 1, BH - 1);
+    /* 横网格 + 左边刻度 */
+    for (let f = 0; f <= 4; f++) {
+      const val = yScale * f / 4;
+      seg(BX + 1, yv(val), BX + BW - 1, yv(val), f === 0 ? C.line : C.grid, 1, null);
+      text(val.toFixed(2), BX - 6, yv(val), { color: C.tick, size: 10, align: "right" });
+    }
+    text("RMSE ↑", BX + 8, BY + 13, { color: C.tick, size: 10 });
+    for (let d = 1; d <= 9; d++) seg(xd(d), BY + 1, xd(d), BY + BH - 15, C.grid, 1, null);
+
+    /* 「能活下来的一带」 */
+    const pulse = CALM ? 0.12 : 0.10 + 0.035 * Math.sin(2.4 * T);
+    const bx0 = xd(band.lo) - 36, bx1 = xd(band.hi) + 36;
+    ctx.fillStyle = "rgba(92,182,164," + pulse.toFixed(3) + ")";
+    ctx.fillRect(bx0, BY + 2, bx1 - bx0, BH - 18);
+    seg(bx0, BY + 2.5, bx1, BY + 2.5, "rgba(92,182,164,0.55)", 1.5, null);
+    text("能活下来的一带", (bx0 + bx1) / 2, BY + 16, { color: C.mint, size: 11, bold: true, align: "center" });
+
+    /* 训练误差（琥珀）与测试误差（珊瑚；测试为主体，画得略粗） */
+    const drawErr = function (key, color, w) {
+      ctx.beginPath();
+      for (let d = 1; d <= 9; d++) {
+        const X = xd(d), Y = yv(fits[d - 1][key]);
+        if (d === 1) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+      }
+      ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke();
+      for (let d = 1; d <= 9; d++) dot(xd(d), yv(fits[d - 1][key]), 3.1, color);
+    };
+    drawErr("tr", C.amb, 2.2);
+    drawErr("te", C.cor, 2.8);
+
+    /* 曲线末端标注 */
+    text("训练", xd(9) + 10, yv(fits[8].tr), { color: C.amb, size: 11, bold: true });
+    text("测试", xd(9) + 10, yv(fits[8].te), { color: C.cor, size: 11, bold: true });
+
+    /* 最优点加薄荷色圈 */
+    ring(xd(band.best), yv(fits[band.best - 1].te), 6.5, C.mint, 1.6, null);
+
+    /* 当前位置：竖直虚线 + 两个环标 + 测试误差小标签 */
+    seg(xd(degree), BY + 2, xd(degree), BY + BH - 15, "rgba(164,139,255,0.75)", 1.5, [5, 5]);
+    ring(xd(degree), yv(fits[degree - 1].tr), 5.2, C.amb, 2.4, C.bg);
+    ring(xd(degree), yv(fits[degree - 1].te), 5.2, C.cor, 2.4, C.bg);
+    const teY = yv(fits[degree - 1].te);
+    let lx = xd(degree) + 10, align = "left";
+    if (degree >= 8) { lx = xd(degree) - 10; align = "right"; }
+    const ly = teY - 26 < BY + 24 ? teY + 16 : teY - 12;
+    text("测试 " + fits[degree - 1].te.toFixed(3), lx, ly, { color: C.cor, size: 10.5, bold: true, align: align });
+
+    /* 自动巡检的小光点：沿测试误差曲线来回走，强调 U 形 */
+    if (!CALM) {
+      let ph = (T / 9) % 2;
+      if (ph > 1) ph = 2 - ph;
+      const g = 1 + 8 * ph;
+      const i0 = Math.floor(g), i1 = Math.min(9, i0 + 1);
+      const ft = g - i0;
+      const e = fits[i0 - 1].te * (1 - ft) + fits[i1 - 1].te * ft;
+      ring(xd(g), yv(e), 5.5, "rgba(238,106,90,0.22)", 3, null);
+      dot(xd(g), yv(e), 2.6, "rgba(238,106,90,0.72)");
+    }
+
+    /* 横轴：复杂度刻度 */
+    for (let d = 1; d <= 9; d++) {
+      const cur = d === degree;
+      text(String(d), xd(d), BY + BH + 14,
+        { color: cur ? C.vio : C.tick, size: cur ? 12 : 10.5, bold: cur, align: "center" });
+    }
+    text("模型复杂度：多项式次数 d（左＝更简单，右＝更复杂）", BX + BW / 2, BY + BH + 36,
+      { color: C.tick, size: 11, align: "center" });
+  }
+
+  function render(T) {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, LW, LH);
+    drawTop(T);
+    drawBottom(T);
+  }
+
+  /* ============================================================
+     主循环与交互
+     ============================================================ */
+  let T = 0;
+  CT.ticker(function (dt) {
+    T += dt;
+    const k = CALM ? 1 : 1 - Math.exp(-8 * dt);   // 系数平滑过渡（复杂度切换时曲线缓变）
+    for (let i = 0; i < 10; i++) display[i] += (target[i] - display[i]) * k;
+    render(T);
+  }, CT.reduced ? 12 : 30);
+
+  loadSample();
+  CT.range("deg", function (v) { setDegree(v); return "d = " + v; });
+  document.querySelectorAll("[data-set]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      setDataset(parseInt(b.dataset.set, 10));
+      document.querySelectorAll("[data-set]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+    });
+  });
+  $("resample").addEventListener("click", resample);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 课 · 演绎与归纳：两种推理 — 《金字塔原理》表达工坊</title>
+<meta name="description" content="《金字塔原理》第六课：在四段短论证里分清演绎与归纳、指出缺失的前提或样本，再把一条五步演绎链改写成「一句结论 + 三条同层理由」的可读版本。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 06 课私有样式 c06- ===== */
+.c06-step { margin: 0 0 20px; }
+.c06-step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 12px; padding-bottom: 7px; border-bottom: 1px dashed var(--line-strong); }
+.c06-step-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: var(--jin-2); border: 1px solid var(--line-strong); padding: 2px 7px; }
+.c06-step-head h4 { margin: 0; font-size: 15.5px; }
+.c06-step-hint { margin-left: auto; font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.c06-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.c06-card { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); background: var(--card); padding: 13px 14px; }
+.c06-card h4 { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13.5px; color: var(--ink); }
+.c06-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c06-arg { margin: 0; font-family: var(--kai); font-size: 13px; line-height: 1.72; color: var(--ink-2); }
+.c06-field { display: grid; gap: 5px; }
+.c06-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); }
+.c06-type { justify-self: start; align-self: start; }
+.c06-type .seg-btn { padding: 4px 14px; font-size: 12px; }
+.c06-type .seg-btn.right { background: var(--dian-soft); color: var(--dian); }
+.c06-type .seg-btn.wrong { background: var(--zhu-soft); color: var(--zhu); }
+.c06-opts { display: grid; gap: 5px; }
+.c06-opt { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--paper); padding: 6px 9px; font-family: var(--sans); font-size: 11.5px; line-height: 1.65; color: var(--ink-3); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.c06-opt:hover { border-color: var(--ink-3); color: var(--ink); }
+.c06-opt.is-sel { border-color: var(--jin); background: var(--jin-soft); color: var(--ink); }
+.c06-opt.right { border-color: var(--dian); background: var(--dian-soft); color: var(--ink); }
+.c06-opt.wrong { border-color: var(--zhu); background: var(--zhu-soft); color: var(--ink); }
+.c06-opt[aria-disabled="true"], .c06-type .seg-btn[aria-disabled="true"] { cursor: default; }
+.c06-mark { margin: 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.c06-mark.is-ok { color: var(--dian); }
+.c06-mark.is-no { color: var(--zhu); }
+.c06-chain { display: grid; gap: 6px; margin: 10px 0 14px; }
+.c06-chain-row { display: grid; grid-template-columns: 64px 1fr; border: 1px solid var(--line); background: var(--paper-2); }
+.c06-chain-k { display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--line); padding: 6px 4px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--jin-2); text-align: center; }
+.c06-chain-v { padding: 8px 12px; font-family: var(--kai); font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.c06-chain-row.is-last { border-color: var(--line-strong); background: var(--card); }
+.c06-chain-row.is-last .c06-chain-k { color: var(--zhu); }
+.c06-chain-row.is-last .c06-chain-v { color: var(--ink); font-weight: 700; }
+.c06-pick { display: grid; gap: 8px; }
+.c06-pick .choice .c06-rw-t { font-size: 13.5px; line-height: 1.78; }
+.c06-fb { margin: 8px 0 0; padding-left: 18px; }
+.c06-fb li { margin: 6px 0; font-size: 12px; line-height: 1.7; }
+.c06-fb .c06-why { display: block; margin-top: 2px; color: var(--ink-3); }
+.c06-miss { color: var(--zhu); font-weight: 700; }
+.c06-off { display: none; }
+.c06-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c06-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c06-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c06-conclusion p:last-child { margin-bottom: 0; }
+.c06-formula { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 10px 0 12px; }
+.c06-formula span { border: 1px solid var(--line-strong); background: var(--card); padding: 5px 10px; font-size: 11.5px; line-height: 1.5; }
+.c06-formula .c06-fm-ded { border-color: color-mix(in srgb, var(--qing) 45%, var(--line)); background: var(--qing-soft); font-family: var(--serif); font-weight: 700; }
+.c06-formula .c06-fm-ind { border-color: color-mix(in srgb, var(--dian) 45%, var(--line)); background: var(--dian-soft); font-family: var(--serif); font-weight: 700; }
+.c06-formula .c06-fm-ar { border: 0; background: transparent; color: var(--muted); padding: 5px 1px; }
+.c06-reduced .c06-opt, .c06-reduced .choice, .c06-reduced .seg-btn { transition: none; }
+@media (max-width: 860px) {
+  .c06-cards { grid-template-columns: 1fr; }
+  .c06-step-hint { margin-left: 0; }
+}
+</style>
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">△</span><span><span class="bt">金字塔</span> <span class="bs">表达工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 06 / 08 · PART II</span>
+<span class="tb-title">演绎与归纳</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 06 · DEDUCTION &amp; INDUCTION</p>
+<p class="chapno">第 <b>06</b> / 08 课 · PART II · 顺序与推理 · <span class="coords">约 30 分钟</span></p>
+<h1>演绎与归纳：<br>两种推理，别混着用</h1>
+<p class="lede">评审会上，你从「因为竞品在做」讲到「所以本季度不能上线」，四层推导一口气说完，产品经理抬手打断：「等一下，第一环我就不同意。」隔天换了个场合，你摆出三家同类公司的数据，概括出一条规律，对方又问：「三家的样本，够吗？」这两次卡壳，都不是你不努力，而是你没分清自己正在用哪种推理。演绎靠前提，归纳靠样本；一个错在链条太长，一个错在边界没写。两种毛病的改法完全不同，本课只练一件事：先认出形状，再决定怎么改——链条太长就拍平，边界没写就补上样本与适用范围。</p>
+<p class="bookmap">原书对应：<b>第一篇 写作的逻辑</b> · 演绎推理 · 归纳推理 · 隐含前提</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 06</span>
+<h2>推理辨认台</h2>
+<span class="station-sub">NAME THE SHAPE, THEN RESHAPE IT</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先认形状，再谈改法</h3>
+<p class="mini">这件工具只做两个动作：<b>认</b>——一段论证靠的是前提（演绎）还是样本（归纳）；<b>改</b>——把过长的推理链拍平成结论加并列理由。辨认的三条规则是本教程的教学概括，不是原书原话；书里对推理形式的讨论更细，这里只取对写作最有用的部分。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 评审会发言</span><span>EXHIBIT 06 · 教学示例</span></div>
+<p class="quote">竞品都在上 AI 助手，所以我们也得做；年轻用户在意 AI 体验，所以要先做助手；助手的核心是数据，所以得先建数据中台；中台要六个月，所以本季度不能承诺上线。另外我们看了三家同行，两家上线后月活涨了 8% 到 12%，所以 AI 助手这条路径整体是有效的。</p>
+<p>这段话里混着两种推理：前半段是一根演绎链，后半段是一组归纳事实，中间用「另外」草草接上。听的人会在哪里断线？先辨认，再改写。</p>
+</div>
+
+<div class="workbench" id="c06-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">推理辨认台 · 从辨认到改写</span>
+<span class="wb-status" id="c06-status" aria-live="polite">第 1 步 · 已判断 0 / 4 张</span>
+</div>
+<div class="wb-body">
+
+<div class="c06-step" id="c06-step1">
+<div class="c06-step-head">
+<span class="c06-step-no">STEP 1</span>
+<h4>四段论证：先认类型，再找缺口</h4>
+<span class="c06-step-hint">每张卡 2 个判断</span>
+</div>
+<div class="c06-cards" id="c06-cards">
+
+<div class="c06-card" data-id="a1">
+<h4><span class="c06-tag">ARG 01</span>功能上线与安全评审</h4>
+<p class="c06-arg">「一键对账」下季度要上线，所以它必须先通过安全评审。</p>
+<div class="c06-field">
+<span class="c06-label">① 这段推理是</span>
+<div class="seg c06-type" role="group" aria-label="论证 01 的推理类型">
+<button class="seg-btn" type="button" data-v="ded" aria-pressed="false">演绎</button>
+<button class="seg-btn" type="button" data-v="ind" aria-pressed="false">归纳</button>
+</div>
+</div>
+<div class="c06-field">
+<span class="c06-label">② 它缺的那一环是</span>
+<div class="c06-opts" role="group" aria-label="论证 01 缺少的一环">
+<button class="c06-opt" type="button" data-v="a">缺一个小前提：说清「一键对账」为什么属于必须评审的那类功能</button>
+<button class="c06-opt" type="button" data-v="b">缺一个大前提：所有功能都必须通过安全评审</button>
+<button class="c06-opt" type="button" data-v="c">缺样本：应该再多找几个类似功能来验证</button>
+</div>
+</div>
+<p class="c06-mark" data-mark>未判断</p>
+</div>
+
+<div class="c06-card" data-id="a2">
+<h4><span class="c06-tag">ARG 02</span>方案与架构评审</h4>
+<p class="c06-arg">小李的方案涉及跨部门排期，所以必须先过架构评审。</p>
+<div class="c06-field">
+<span class="c06-label">① 这段推理是</span>
+<div class="seg c06-type" role="group" aria-label="论证 02 的推理类型">
+<button class="seg-btn" type="button" data-v="ded" aria-pressed="false">演绎</button>
+<button class="seg-btn" type="button" data-v="ind" aria-pressed="false">归纳</button>
+</div>
+</div>
+<div class="c06-field">
+<span class="c06-label">② 它缺的那一环是</span>
+<div class="c06-opts" role="group" aria-label="论证 02 缺少的一环">
+<button class="c06-opt" type="button" data-v="a">缺样本：多找几个方案，看看是不是都要评审</button>
+<button class="c06-opt" type="button" data-v="b">缺一个小前提：说清小李的方案是否真的要跨部门排期</button>
+<button class="c06-opt" type="button" data-v="c">缺一个大前提：涉及跨部门排期的方案都要过架构评审</button>
+</div>
+</div>
+<p class="c06-mark" data-mark>未判断</p>
+</div>
+
+<div class="c06-card" data-id="a3">
+<h4><span class="c06-tag">ARG 03</span>访谈与流失原因</h4>
+<p class="c06-arg">我们访谈了 12 位流失用户，其中 9 位说首周没找到关键功能，所以新用户流失的主要原因是引导设计。</p>
+<div class="c06-field">
+<span class="c06-label">① 这段推理是</span>
+<div class="seg c06-type" role="group" aria-label="论证 03 的推理类型">
+<button class="seg-btn" type="button" data-v="ded" aria-pressed="false">演绎</button>
+<button class="seg-btn" type="button" data-v="ind" aria-pressed="false">归纳</button>
+</div>
+</div>
+<div class="c06-field">
+<span class="c06-label">② 它缺的那一环是</span>
+<div class="c06-opts" role="group" aria-label="论证 03 缺少的一环">
+<button class="c06-opt" type="button" data-v="a">缺一个大前提：所有流失用户都找不到关键功能</button>
+<button class="c06-opt" type="button" data-v="b">样本只有 12 位、来源单一，而且从「9 位提到」跳到「主要原因」跨了一层：还要对照整体流失用户的占比</button>
+<button class="c06-opt" type="button" data-v="c">结论放错了位置，应该先讲 12 位用户的故事</button>
+</div>
+</div>
+<p class="c06-mark" data-mark>未判断</p>
+</div>
+
+<div class="c06-card" data-id="a4">
+<h4><span class="c06-tag">ARG 04</span>门店陈列的外推</h4>
+<p class="c06-arg">A 城市两家门店换了陈列，销量涨了 30%，所以 B 城市门店换陈列也能涨 30%。</p>
+<div class="c06-field">
+<span class="c06-label">① 这段推理是</span>
+<div class="seg c06-type" role="group" aria-label="论证 04 的推理类型">
+<button class="seg-btn" type="button" data-v="ded" aria-pressed="false">演绎</button>
+<button class="seg-btn" type="button" data-v="ind" aria-pressed="false">归纳</button>
+</div>
+</div>
+<div class="c06-field">
+<span class="c06-label">② 它缺的那一环是</span>
+<div class="c06-opts" role="group" aria-label="论证 04 缺少的一环">
+<button class="c06-opt" type="button" data-v="a">缺大前提：所有门店换陈列都能涨 30%</button>
+<button class="c06-opt" type="button" data-v="b">缺小前提：B 城市门店是否愿意换陈列</button>
+<button class="c06-opt" type="button" data-v="c">样本只有两店、一个城市，却外推到另一个城市；先说明两地门店在客群与商圈上是否同类</button>
+</div>
+</div>
+<p class="c06-mark" data-mark>未判断</p>
+</div>
+
+</div>
+</div>
+
+<div class="c06-step c06-off" id="c06-step2">
+<div class="c06-step-head">
+<span class="c06-step-no">STEP 2</span>
+<h4>五步演绎链：哪个改写版本最清楚？</h4>
+<span class="c06-step-hint">先分清事实与推导</span>
+</div>
+<div class="c06-chain">
+<div class="c06-chain-row"><span class="c06-chain-k">前提 1</span><span class="c06-chain-v">我们本季度要签下的目标客户，是年营收 5 亿元以上的连锁零售企业。</span></div>
+<div class="c06-chain-row"><span class="c06-chain-k">前提 2</span><span class="c06-chain-v">这类企业的采购决策，从立项到签约通常要走 6 个月以上。</span></div>
+<div class="c06-chain-row"><span class="c06-chain-k">前提 3</span><span class="c06-chain-v">本季度只剩 9 周。</span></div>
+<div class="c06-chain-row"><span class="c06-chain-k">推导</span><span class="c06-chain-v">9 周之内，走不完 6 个月的决策流程。</span></div>
+<div class="c06-chain-row is-last"><span class="c06-chain-k">结论</span><span class="c06-chain-v">所以，本季度签不下任何新的目标客户。</span></div>
+</div>
+<p class="small" style="margin:0 0 10px">三个候选版本都在回答同一个问题。选出「一句结论 + 三条同层理由」的那一个。</p>
+<div class="choice-list c06-pick" id="c06-pick">
+<button class="choice" type="button" data-k="a" aria-pressed="false"><span class="k">A</span><span class="c06-rw-t">我们的目标客户是年营收 5 亿元以上的连锁零售企业，这类企业决策通常要 6 个月以上，本季度只剩 9 周，所以本季度签不下新的目标客户。</span></button>
+<button class="choice" type="button" data-k="b" aria-pressed="false"><span class="k">B</span><span class="c06-rw-t">结论：本季度签不下新的目标客户。理由：①目标客户从立项到签约通常要走 6 个月以上；②本季度只剩 9 周；③目前没有一家新目标客户进入采购流程。</span></button>
+<button class="choice" type="button" data-k="c" aria-pressed="false"><span class="k">C</span><span class="c06-rw-t">结论：本季度应把签单重点转向决策更快的中小客户。理由：①目标客户决策周期 6 个月以上；②本季度只剩 9 周；③中小客户决策更快，能补上缺口。</span></button>
+</div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c06-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c06-submit" type="button" disabled>提交判断</button>
+<button class="btn ghost small" id="c06-reset" type="button">重置</button>
+<span class="hint" id="c06-hint">每张卡先选类型，再选缺口；4 张都做完再提交。</span>
+</div>
+</div>
+
+<div class="c06-conclusion c06-off" id="c06-conclusion">
+<h4>收束 · 先认出形状，再决定怎么摆</h4>
+<p>演绎回答「从这些前提能不能推出这个结论」，归纳回答「这些事实合起来说明了什么」。一段论证该用哪种形状，不取决于你觉得哪种更「严密」，取决于读者此刻愿意接受什么：他接受前提，演绎是一条最短的路；他怀疑前提、需要比较，归纳的并列结构才让他能自己检查。</p>
+<p>动作可以浓缩成一句话：<b>把超过两层的「因为……所以……」拍平成「一句结论 + 三条同层理由」</b>。这不是把推理删掉——前提还在，只是从「排队入场」变成「并列受检」。读者能在任意一条理由上停下来挑刺，你的论证才算真的交到他手里。</p>
+<div class="c06-formula">
+<span class="c06-fm-ded">演绎 = 前提 × 2 → 结论</span>
+<span class="c06-fm-ar">／</span>
+<span class="c06-fm-ind">归纳 = 结论 + 同类事实 × 3</span>
+</div>
+<p>边界：如果三条理由凑不齐，或者明显不在同一层，问题不在句式，而在你还没归纳出这一组思想的共性——那要回去重做分组（第 04、05 课）。而需要对方跟着你一步步推导才能接受时（审计、法务、数学），保留演绎链，但把它压在一段话之内，并且先给结论。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「演绎」与「归纳」不是「高级」与「低级」、也不是「严谨」与「不严谨」的等级关系。判断标准只有一条：<b>读者现在信什么</b>。他已经接受前提、你要让他看见必然，用演绎；他还在比较事实、需要自己检验，用归纳。写作默认归纳，演绎留给确实需要展示推导的段落。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">6.1</span>一句「因为」，牵出四层「所以」</h2>
+<p>看上面的评审会发言。它其实只讲了一件事：在竞争压力下，我们该不该把资源压到 AI 助手上。但从「竞品都在上」到「本季度不能承诺上线」，中间隔了四个「所以」，每一环都押着上一环。讲的人觉得层层递进，听的人却在排队：他必须记住前面每一步，才跟得到后面；他中途冒出的疑问没有地方安放，只能一直攒着，攒到忍不住就打断。</p>
+<p>这就是演绎推理在口头表达里最常见的死法。它往往不是错在某一环，而是错在形状：你把判断串成了一根首尾相接的链条。听的人只要在任意一环不买账，后面全部作废——而他又很难在你讲完之前，把「我不买账」准确地插进某一环。于是会议室里出现两种结果：要么他忍到最后一句话才说「我不同意」，要么他半路打断，你被迫从头解释。更麻烦的是，这种错误很难自查：每一步你都讲出来了，逻辑在纸面上是通的；断掉的不是逻辑，是听众的注意力。</p>
+<p>明托对这件事的判断，大意是：人一次只能处理有限的信息，所以表达者要先把结构建好再递出去。演绎链是思考时检验有效性的工具，不一定适合原样搬进表达。你在脑子里推可以，讲给别人听，最好换一个形状——先给一个可被安放、可被追问的结论，再把支撑它的事实并排摆开。</p>
+
+<h2><span class="h2no">6.2</span>演绎：前提成立，结论才成立</h2>
+<p>演绎（deduction）是从一般前提推出具体结论。最经典的形式是三段论：大前提（所有 M 都是 P）、小前提（S 是 M）、结论（S 是 P）。换成本课的场景：</p>
+<div class="figure">
+<div class="exhibit"><span class="ex-no">EXHIBIT 06-A</span><b>三段论：一条三行的演绎链</b><span class="ex-note">教学示例</span></div>
+<div class="fig-body">
+<div class="qchain">
+<div class="qchain-row"><span class="qchain-k">大前提</span><span class="qchain-v">所有对外发出的报价单，发布前都必须经过法务审核。</span></div>
+<div class="qchain-row"><span class="qchain-k">小前提</span><span class="qchain-v">这份框架协议附带的报价单要对外发出。</span></div>
+<div class="qchain-row is-q"><span class="qchain-k">结论</span><span class="qchain-v">所以，这份报价单发布前必须先经过法务审核。</span></div>
+</div>
+</div>
+<p class="figure-cap">三段论的力气在最后一行：两个前提都成立，结论就没有再商量的余地。图里的单据与规则都是教学示例。</p>
+</div>
+<p>演绎的力气在「逼」：只要两个前提成立，结论就不得不成立，读者没有中间地带。代价也正好在这里——两个前提都必须被他接受。现实里的演绎常常被省成一句「这个功能要上线，所以得先过安全评审」，省掉的那句「它涉及资金操作」就是隐含前提。对方如果认为它不涉及资金，你的结论当场悬空。</p>
+<p>链条越长，需要读者接受的前提越多，任何一环出问题都会传到结论。五步的推理链写在纸面上很漂亮，讲出来却等于让听众用有限的工作记忆去背五条前提。所以演示时链条一长，听众要么走神，要么在某一环攒出一个问题然后打断——不是他们没耐心，是形状不对。</p>
+<p>演绎也不是没有用武之地。当对方已经接受前提、并且需要看到「必然性」时，它是最短的路径：审计要追到每一笔的规则依据，法务要证明某个条款适用，都离不开完整链条。问题在于，展示完整推理过程是少数场合，日常汇报大多不是。</p>
+
+<h2><span class="h2no">6.3</span>归纳：把同类的事实摞成一句</h2>
+<p>归纳（induction）是从一组同类事实里概括出一个结论。举个例子（教学示例）：华东区三家门店做了同一种改造，改造后坪效分别提升 18%、22%、15%，商圈类型也相近——所以这种改造在华东区同类门店里有效。事实在前，概括在后，这是归纳。它不要求每一步都必然，只要求这一组事实站得住、概括不越界。</p>
+<p>归纳的读者要做两个判断：这些事实是不是同类？数量够不够撑起这个概括？所以写归纳时，这两个判断的答案要明明白白放进句子里：把「同类」写出来（同一批门店、同一时期、同一种改法），把边界写出来（只适用于华东区客群相近的门店）。读者看得见边界，才敢把结论拿去用。</p>
+<p>金字塔的横向关系优先用归纳，原因很实际：并列的事实可以同时被检验，读者能在任意一条上停下来问「这条成立吗」，不必先把整条链背完。结论先行加三条并列理由，正好落在这个阅读顺序上。第 01 课练的「一句话结论加三条理由」、第 02 课练的「上一层概括下一层」，到这里合流：纵向走疑问与回答，横向走归纳。</p>
+<p>归纳的风险也很实在：以偏概全。三家店代表不了所有门店，12 位访谈对象代表不了全部流失用户，一个城市的经验不能直接搬到另一个城市。但这不是说归纳「不严谨」——归纳的严谨性放在「明示样本与边界」上。写清「基于哪三家、哪三个月、哪类商圈」，你的概括就是一个可用的工作假设；含糊其辞地外推，才是真正的不严谨。</p>
+<div class="callout tip"><span class="tag">做法</span><p><b>三问拍平：</b>拿到自己写成的一段论证，先把「因为」「所以」全部圈出来。① 数一数：推导超过两层，就值得改写。② 把最后那个结论拎到最前面，先写成一句话。③ 把中间每一步的「为什么」改写成一条并列理由，凑成三条同层的事实或证据；跨层的步骤删掉，或并进某一条里。改完读一遍：如果三条理由能被对方分别挑刺，形状就对了；如果读起来还是「A 推出 B、B 推出 C」，说明你只换了标点，没换结构。</p></div>
+
+<h2><span class="h2no">6.4</span>三个误读，一条边界</h2>
+<p>第一个误读是「演绎更严密，所以写作也该用演绎」。严密不严密，取决于读者在哪里怀疑你。他接受前提时，演绎只是把显然的事又讲了一遍；他不接受前提时，再长的链条也只是把一处争议扩写成五处。表达的目标不是「证明我推得对」，而是「让对方在他关心的地方停下并相信」——形状要服从这个目标。</p>
+<p>第二个误读是「归纳就是拍脑袋、以偏概全」。把样本和边界写清楚的归纳，比一条省掉两个前提的演绎可靠得多。反过来，很多看上去严密的「因为……所以……」，隐含前提根本没被说出来；读者一旦追问，它垮得比归纳更快。归纳不是低配版演绎，它是另一种担保方式。</p>
+<p>第三个误读最隐蔽：混着用没关系。同一组横向关系里，前面用演绎推，后面又换成三条并列的归纳，读者的阅读节奏会被反复打断：他刚被要求「跟着所以走」，又被要求「比较这三件事」。金字塔里，一组思想要么整体是演绎，要么整体是归纳，不要在一组里换形状。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p><b>「演绎比归纳更高级」是个错觉。</b>两者不是等级关系，是两种不同的担保方式：演绎担保「前提成立则结论必成立」，归纳担保「在这样一批事实和这个边界内，概括可用」。选哪个，只看读者现在信什么、你需要他在哪一步停下。把演绎当高级货硬塞进汇报，最常见的后果是听众在第三层走神；把归纳当万金油，则容易写出「三个例子证明一条行业规律」这种经不起追问的概括。</p></div>
+<p>边界也要说清：一对一深度说服、需要展示推导过程的场合，保留演绎链，但要把它压在一段话之内，并先给结论，让听众知道你要证明的是什么。竞标陈述、愿景演讲、开放式讨论本来就不靠这两种横向关系组织，别硬套。工具的价值在于你知道自己在用哪一种，而不是让所有话都长成同一个形状。</p>
+
+<h2><span class="h2no">6.5</span>选推理：看读者信什么</h2>
+<p>把两种推理用对，可以先问三个问题。第一，读者现在接受我的前提吗？接受，演绎可以用；不接受，先用归纳把事实摆出来，或者干脆先解决前提本身。第二，我需要他相信的是一个「必然结论」，还是一个「可用的判断」？前者用演绎，后者用归纳。第三，我是在写给人看，还是在跟人对话？书面材料默认归纳——读者可以跳读、回看、自己检验；口头对话可以留一小段演绎，因为你能立刻接住对方的疑问。</p>
+<p>一个可以当天就用的动作：打开你最近写的一段汇报，把「因为」「所以」「因此」全部标红。如果红字连成一条线，就做一次改写：结论提前，理由并列，链条拍平。改完只留一个检验标准——把这段文字发给没听过你讲的人，看他能不能在三十秒内说出你的结论，并指出他不同意哪一条理由。</p>
+<p>到这一步，「推理」这一格就完成了：你知道自己说的是哪种推理，也知道怎么把它换成读者接得住的样子。但还有一个更靠前的问题没解决——你推理的那个「问题」，本身界定对了吗？老板说「留存不行，你想办法」时，你连要证明什么都还没确定。下一课进入界定问题：把困扰写成 R1 与 R2 之间的距离。</p>
+<blockquote class="quote-block">明托的比较，大意是：演绎把读者放在一条必须逐句跟随的链条上，而归纳把一组同类事实并排交给读者判断；因此在书面表达里，横向关系通常更适合用归纳，演绎留给确实需要展示推导的场合。<span class="src">——明托论演绎与归纳（大意，见中译本第一篇「写作的逻辑」）</span></blockquote>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">6.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于演绎推理，下面哪一种说法最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>演绎比归纳更高级，所以写汇报应该优先使用演绎</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>演绎的结论一定成立，所以不必检查前提是否被对方接受</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>演绎从一般前提推出具体结论；前提不被接受时，结论就站不住</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>演绎的好处是读者可以随时插话，提出自己的疑问</span></button>
+<p class="explain">C 正确：演绎的力量来自前提，两个前提都成立，结论才成立；只要有一个前提不被接受，链条就断了。A 把形式当等级——两种推理只是担保方式不同；B 恰好说反了，前提正是演绎最脆弱的地方；D 正好是演绎的缺点，线性链条让读者很难在中途插话。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">「三家同类门店改造后坪效提升 15% 到 22%，因此改造在华东区有效。」要让这个归纳站得住，最该补上的是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>再多找一些门店的数据，数量越多越好，不必说明来源</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>说明这三家门店改造内容相同、商圈类型相近，并写明结论只适用于华东区同类门店</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把结论改成「所有门店改造都能提升坪效」，让结论更有力</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>在结论前面加一句「我们认为」，表明这只是个人看法</span></button>
+<p class="explain">B 正确：归纳的严谨性放在「同类」和「边界」上——说清样本为什么可比、结论能推到哪，读者才敢用。A 只增加了数量，没说样本是否同类，样本再大也可能偏；C 把概括扩大到样本之外，正是以偏概全；D 用「我们认为」回避了举证责任，反而更弱。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">一段汇报里连续出现「因为……所以……所以……所以……」，最合适的改写方向是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>保留每一个「所以」，只是把它拆成更多段落，让页面更清爽</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>给每一步都补上更多证据，让整条推理链更严密</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>删掉所有前提，只在最后保留那句结论，节省时间</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>把最终结论提到最前面，把链条拍平成三条同层的并列理由</span></button>
+<p class="explain">D 正确：结论先行加三条同层理由，读者能在任意一条上停下来检验，不必背着前提出场。A 只改了排版，链条还在；B 会让链条更长、隐含前提更多，听众更容易断线；C 变成没有支撑的口号。记住：拍平不是删掉推理，而是把前提从「排队入场」改成「并列受检」。</p>
+</div>
+
+<!-- ================= 札记 ================= -->
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">札记</span>
+<span class="wb-title">你的表达札记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">找一个你常用的论证，比如「我们应该做 X」。写下它的结论，判断它靠的是前提还是样本，再把它改成「一句结论 + 三条同层理由」；最后注明：改写时你删掉或合并了哪一步，为什么。</p>
+<textarea class="memo" data-note="ch06-note" rows="6" placeholder="结论：……&#10;它靠的是：演绎（大前提 / 小前提是什么）还是归纳（哪一组事实）？&#10;改写后：结论 + ①…… ②…… ③……&#10;删掉的那一步是：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch05-shunxu.html"><span class="dir">← 上一课</span><span class="t">逻辑递进：顺序与概括句</span></a>
+<a class="next" href="ch07-wenti.html"><span class="dir">下一课 →</span><span class="t">界定问题：从困扰到可回答的问题</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+
+  var KEY = {
+    a1: {
+      title: "功能上线与安全评审",
+      type: "ded",
+      miss: "a",
+      why: "这是演绎：从一条规则推出具体功能也要评审，只有两个前提，没有样本。它省掉的是小前提——「一键对账」为什么算资金操作。补上这一句，链条才闭合；给演绎补样本没有意义。"
+    },
+    a2: {
+      title: "方案与架构评审",
+      type: "ded",
+      miss: "c",
+      why: "这是演绎。它把「涉及跨部门排期」当已知事实，却没有给出规则从哪来——缺的是大前提「涉及跨部门排期的方案都要过架构评审」。小前提已经写在句子里；样本是归纳才需要的东西。"
+    },
+    a3: {
+      title: "访谈与流失原因",
+      type: "ind",
+      miss: "b",
+      why: "这是归纳：从一批访谈事实概括出「主要原因」。缺的不是前提，而是样本与边界：12 位、来源单一，且「9 位提到」只是提及比例，不能直接等于「主要原因」，还要对照整体流失用户的数据。"
+    },
+    a4: {
+      title: "门店陈列的外推",
+      type: "ind",
+      miss: "c",
+      why: "这是归纳：从两家门店的事实概括出一个可以推广的结论。问题在样本小且跨了城市——A 城的商圈、客群、陈列执行都可能不同，外推之前要先证明「同类」；这里不需要补演绎前提。"
+    }
+  };
+
+  var RW = {
+    a: {
+      ok: false,
+      why: "它只是把五步链拆成三句、中间加逗号，形状没变：第一句是定义（我们的目标客户是谁），不是理由；三条之间仍靠「所以」串着，读者还是要跟着推。定义不能当理由，这是递推型写法最常见的伪装。"
+    },
+    b: {
+      ok: true,
+      why: "这是结论加三条同层理由：三条事实彼此独立、都能被查证，读者可以在任意一条上停下来质疑，不必排队跟着链条走。原来那句「9 周走不完 6 个月流程」的推导，被拍平成了「只剩 9 周」这条证据，读者不需要自己在脑子里做减法。"
+    },
+    c: {
+      ok: false,
+      why: "它换了结论：原问题是「本季度能不能签下新目标客户」，这里答成了「要不要换客户」，回避了原判断。第三条理由「中小客户决策更快」也没有证据，是新的假设——用方案替换判断，是另一种混用推理。"
+    }
+  };
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll("#c06-cards .c06-card"));
+  var pickWrap = document.getElementById("c06-pick");
+  var step2 = document.getElementById("c06-step2");
+  var status = document.getElementById("c06-status");
+  var hint = document.getElementById("c06-hint");
+  var feedback = document.getElementById("c06-feedback");
+  var conclusion = document.getElementById("c06-conclusion");
+  var submit = document.getElementById("c06-submit");
+  var reset = document.getElementById("c06-reset");
+  var stage2Unlocked = false;
+  var stage2Done = false;
+  var rewrite = null;
+
+  var reduced = !!(window.PYRAMID && window.PYRAMID.reduced);
+  if (reduced) document.body.classList.add("c06-reduced");
+
+  function cardOf(el) {
+    var node = el;
+    while (node && node !== document) {
+      if (node.classList && node.classList.contains("c06-card")) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function selectionsDone() {
+    return cards.filter(function (card) {
+      return !!card.querySelector('.seg-btn[aria-pressed="true"]') && !!card.querySelector(".c06-opt.is-sel");
+    }).length;
+  }
+
+  function clearCardMarks(card) {
+    Array.prototype.slice.call(card.querySelectorAll(".seg-btn")).forEach(function (b) {
+      b.classList.remove("right", "wrong");
+    });
+    Array.prototype.slice.call(card.querySelectorAll(".c06-opt")).forEach(function (b) {
+      b.classList.remove("right", "wrong");
+    });
+    var mark = card.querySelector("[data-mark]");
+    if (mark) {
+      mark.textContent = "已修改，等待重新提交";
+      mark.className = "c06-mark";
+    }
+  }
+
+  function refresh() {
+    if (stage2Done) {
+      status.textContent = "完成 · 8 / 8 + 改写";
+      submit.textContent = "已完成";
+      submit.disabled = true;
+      return;
+    }
+    if (stage2Unlocked) {
+      status.textContent = rewrite ? "第 2 步 · 已选 " + rewrite.toUpperCase() + "，点提交" : "第 2 步 · 选一个改写方案";
+      submit.textContent = "提交改写选择";
+      submit.disabled = !rewrite;
+      return;
+    }
+    var done = selectionsDone();
+    status.textContent = "第 1 步 · 已判断 " + done + " / 4 张";
+    submit.textContent = "提交判断";
+    submit.disabled = done < 4;
+  }
+
+  /* ---------- 第 1 步：选择 ---------- */
+  Array.prototype.slice.call(document.querySelectorAll("#c06-cards .seg-btn")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (stage2Unlocked) return;
+      var card = cardOf(btn);
+      Array.prototype.slice.call(card.querySelectorAll(".seg-btn")).forEach(function (b) {
+        b.classList.remove("active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      clearCardMarks(card);
+      refresh();
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll("#c06-cards .c06-opt")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (stage2Unlocked) return;
+      var card = cardOf(btn);
+      Array.prototype.slice.call(card.querySelectorAll(".c06-opt")).forEach(function (b) {
+        b.classList.remove("is-sel");
+      });
+      btn.classList.add("is-sel");
+      clearCardMarks(card);
+      refresh();
+    });
+  });
+
+  /* ---------- 第 2 步：改写选择 ---------- */
+  Array.prototype.slice.call(pickWrap.querySelectorAll(".choice")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (stage2Done) return;
+      Array.prototype.slice.call(pickWrap.querySelectorAll(".choice")).forEach(function (b) {
+        b.classList.remove("active", "right", "wrong");
+        b.setAttribute("aria-pressed", "false");
+      });
+      rewrite = btn.getAttribute("data-k");
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      feedback.className = "wb-feedback";
+      feedback.innerHTML = "";
+      hint.textContent = "已选中 " + rewrite.toUpperCase() + "，点提交看判断。";
+      refresh();
+    });
+  });
+
+  /* ---------- 提交 ---------- */
+  function checkStage1() {
+    var allOk = true;
+    var wrong = [];
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      var key = KEY[id];
+      var tBtn = card.querySelector('.seg-btn[aria-pressed="true"]');
+      var mBtn = card.querySelector(".c06-opt.is-sel");
+      var tOk = !!tBtn && tBtn.getAttribute("data-v") === key.type;
+      var mOk = !!mBtn && mBtn.getAttribute("data-v") === key.miss;
+      if (tBtn) tBtn.classList.add(tOk ? "right" : "wrong");
+      if (mBtn) mBtn.classList.add(mOk ? "right" : "wrong");
+      var mark = card.querySelector("[data-mark]");
+      if (tOk && mOk) {
+        mark.textContent = "✓ 类型与缺口都对";
+        mark.className = "c06-mark is-ok";
+      } else {
+        allOk = false;
+        mark.textContent = "✗ " + (tOk ? "类型对，" : "类型不对，") + (mOk ? "缺口对上了" : "缺口的判断也不对") + "，看下方反馈";
+        mark.className = "c06-mark is-no";
+        wrong.push(key);
+      }
+    });
+
+    var html = "";
+    if (allOk) {
+      stage2Unlocked = true;
+      step2.classList.remove("c06-off");
+      cards.forEach(function (card) {
+        Array.prototype.slice.call(card.querySelectorAll(".seg-btn, .c06-opt")).forEach(function (b) {
+          b.setAttribute("aria-disabled", "true");
+        });
+      });
+      feedback.className = "wb-feedback show ok";
+      html = "<p><b>8 项全对。</b>四段论证的形状认出来了：前两段靠前提（演绎），后两段靠样本与概括（归纳）。现在进入第 2 步：把一条五步演绎链，改成读者接得住的样子。</p>";
+      hint.textContent = "第 2 步：读五步链，再比较三个改写版本。";
+    } else {
+      feedback.className = "wb-feedback show no";
+      html = "<p><b>" + (4 - wrong.length) + " / 4 张判断正确。</b>先看标红的那几张，改完再提交一次。</p><ul class='c06-fb'>";
+      wrong.forEach(function (key) {
+        html += "<li><span class='c06-miss'>✗ " + key.title + "</span><span class='c06-why'>" + key.why + "</span></li>";
+      });
+      html += "</ul>";
+      hint.textContent = "改那几张标红的卡，再点提交。";
+    }
+    feedback.innerHTML = html;
+    refresh();
+  }
+
+  function checkStage2() {
+    Array.prototype.slice.call(pickWrap.querySelectorAll(".choice")).forEach(function (b) {
+      b.classList.remove("right", "wrong");
+    });
+    if (!rewrite) return;
+    var btn = pickWrap.querySelector('.choice[data-k="' + rewrite + '"]');
+    var data = RW[rewrite];
+    btn.classList.remove("active");
+    btn.classList.add(data.ok ? "right" : "wrong");
+    if (data.ok) {
+      stage2Done = true;
+      feedback.className = "wb-feedback show ok";
+      feedback.innerHTML = "<p><b>选对了。</b>" + data.why + "</p><p>收束面板里的两行公式，可以当作以后改写时的检查表。</p>";
+      conclusion.classList.remove("c06-off");
+      Array.prototype.slice.call(pickWrap.querySelectorAll(".choice")).forEach(function (b) {
+        b.setAttribute("aria-disabled", "true");
+      });
+      hint.textContent = "完成。往下看收束。";
+      refresh();
+    } else {
+      feedback.className = "wb-feedback show no";
+      feedback.innerHTML = "<p><b>还差一点。</b>" + data.why + "</p><p>再读一遍五步链：哪几句是事实，哪一句是从事实推出来的？</p>";
+      hint.textContent = "换一个版本，再点提交。";
+      refresh();
+    }
+  }
+
+  submit.addEventListener("click", function () {
+    if (stage2Done) return;
+    if (stage2Unlocked) checkStage2();
+    else checkStage1();
+  });
+
+  /* ---------- 重置 ---------- */
+  reset.addEventListener("click", function () {
+    stage2Unlocked = false;
+    stage2Done = false;
+    rewrite = null;
+    cards.forEach(function (card) {
+      Array.prototype.slice.call(card.querySelectorAll(".seg-btn")).forEach(function (b) {
+        b.classList.remove("active", "right", "wrong");
+        b.setAttribute("aria-pressed", "false");
+        b.removeAttribute("aria-disabled");
+      });
+      Array.prototype.slice.call(card.querySelectorAll(".c06-opt")).forEach(function (b) {
+        b.classList.remove("is-sel", "right", "wrong");
+        b.removeAttribute("aria-disabled");
+      });
+      var mark = card.querySelector("[data-mark]");
+      mark.textContent = "未判断";
+      mark.className = "c06-mark";
+    });
+    Array.prototype.slice.call(pickWrap.querySelectorAll(".choice")).forEach(function (b) {
+      b.classList.remove("active", "right", "wrong");
+      b.setAttribute("aria-pressed", "false");
+      b.removeAttribute("aria-disabled");
+    });
+    step2.classList.add("c06-off");
+    conclusion.classList.add("c06-off");
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+    status.textContent = "第 1 步 · 已判断 0 / 4 张";
+    submit.textContent = "提交判断";
+    submit.disabled = true;
+    hint.textContent = "每张卡先选类型，再选缺口；4 张都做完再提交。";
+  });
+
+  refresh();
+})();</script>
+</body>
+</html>

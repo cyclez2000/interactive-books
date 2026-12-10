@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 课 · 伪生产力：越忙，越没产出 — 《慢生产力》慢工房</title>
+<meta name="description" content="《慢生产力》第一课：为什么你从早忙到晚，却说不清做成了什么？用活动审计台把一周的活动分成真产出、伪活动与视情况，看清「忙碌」是怎么偷走产出的。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 课私有样式 c01- ===== */
+.c01-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 12px; color: var(--ink-3); }
+.c01-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.c01-legend span::before { content: ""; width: 9px; height: 9px; background: var(--line-strong); }
+.c01-legend .lg-real::before { background: var(--dian); }
+.c01-legend .lg-pseudo::before { background: var(--zhu); }
+.c01-legend .lg-mixed::before { background: var(--jin); }
+.c01-bank { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 48%, transparent); }
+.c01-bank .sort-item { font-size: 12.5px; max-width: 100%; text-align: left; }
+.c01-card.picked { border-color: var(--zhu); background: var(--zhu-soft); color: var(--ink); }
+.c01-buckets { margin-top: 14px; }
+.c01-bucket { cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.c01-bucket:hover, .c01-bucket:focus-visible { border-color: var(--jin); }
+.c01-bucket .bucket-list { min-height: 56px; }
+.c01-bucket .bucket-list .sort-item { width: 100%; text-align: left; }
+.c01-drop { margin-top: 8px; width: 100%; }
+.c01-bucket .c01-empty { font-family: var(--kai); font-size: 11.5px; color: var(--muted); padding: 6px 2px; }
+.c01-count { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font-size: 12px; color: var(--ink-3); }
+.c01-count b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.c01-result { margin: 14px 0 0; padding: 13px 15px; border: 1px solid var(--line-strong); background: var(--card); }
+.c01-result h4 { margin: 0 0 7px; font-size: 14.5px; }
+.c01-result p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c01-result p:last-child { margin-bottom: 0; }
+.c01-result ul { margin: 6px 0 8px; padding-left: 1.2em; }
+.c01-result li { font-size: 12.5px; line-height: 1.8; color: var(--ink-2); margin: 0 0 5px; }
+.c01-result li b { color: var(--ink); }
+.c01-off { display: none; }
+.c01-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c01-conclusion p:last-child { margin-bottom: 0; }
+.c01-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; }
+.c01-three .c01-q { border: 1px solid var(--line); background: var(--card); padding: 12px 13px; }
+.c01-three .c01-q .c01-qn { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c01-three .c01-q b { display: block; margin: 4px 0 3px; font-size: 13px; }
+.c01-three .c01-q p { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .c01-three { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">❧</span><span><span class="bt">慢生产力</span> <span class="bs">慢工房</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 01 / 08 · PART I</span>
+<span class="tb-title">伪生产力</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 01 · PSEUDO-PRODUCTIVITY</p>
+<p class="chapno">第 <b>01</b> / 08 课 · PART I · 诊断：伪生产力 · <span class="coords">约 30 分钟</span></p>
+<h1>伪生产力：<br>越忙，越没产出</h1>
+<p class="lede">陈默在一家 SaaS 公司做产品经理（教学示例）。她的一天从早上九点开始：回消息、开例会、填表、救火、参加评审，中间被 @ 了十七次。晚上十点关电脑，她觉得自己「忙了一整天」，可那份拖了三天的方案还是只有开头。她不是不努力，问题在于她的努力被切成碎片，用来证明「我在忙」——而忙碌一旦成为衡量标准，越努力反而越容易被它困住。这一课先不教你怎么变快，而是给你一台「活动审计台」：把一周做过的事摊开，看清哪些是真的推进，哪些只是看起来像工作，以及它们各自占了你多少时间。</p>
+<p class="bookmap">原书对应：<b>引言</b> · 伪生产力的兴衰 · 三条原则总览 · 知识工作的度量困境</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 01</span>
+<h2>活动审计台</h2>
+<span class="station-sub">THE ACTIVITY AUDIT</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先分清「在忙」和「在产出」</h3>
+<p class="mini">这件工具只做一件事：把你上周做过的活动摊开，按「是否直接推动重要结果」分成三类。分类标准是本教程的教学概括，不是原书的分类法；同一件事在不同岗位可能落进不同的桶——这正是要练的判断。它不评价你勤不勤奋，只帮你看清产出的去向。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一位产品经理的一周</span><span>EXHIBIT 01 · 教学示例</span></div>
+<p class="quote">「我每天都在开会、回消息、改文档，感觉自己很忙。但到了周五写周报，我发现自己说不出一件『这周真正推进了』的事。更糟的是，我已经想不起来上一次连续两小时不被打断是什么时候了。」——陈默，工作七年的产品经理，在一次复盘里这样说（教学示例）。</p>
+<p>这句话里没有懒惰，只有一个被切碎的工作日。要改变它，第一步不是列更长的待办，而是先把「忙」拆开，看看它由什么组成。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">活动审计台 · 把 12 件活动放进三个桶</span>
+<span class="wb-status" id="c01-status" aria-live="polite">已放入 0 / 12</span>
+</div>
+<div class="wb-body">
+
+<div class="c01-legend">
+<span class="lg-real">真产出：直接推动重要结果，别人能看见成果</span>
+<span class="lg-pseudo">伪活动：让你显得忙，但不推动结果</span>
+<span class="lg-mixed">视情况：本身中性，取决于目的、时机与边界</span>
+</div>
+
+<p class="small" style="margin:0 0 8px"><b>卡池</b>：先点一张卡，再点下面的一个桶；放错了，点已放入的卡片可以拿回来。</p>
+<div class="c01-bank" id="c01-bank" aria-label="活动卡池"></div>
+
+<div class="buckets c01-buckets" id="c01-buckets">
+<div class="bucket c01-bucket" data-bucket="real">
+<h4>真产出 <span class="cnt">0</span></h4>
+<p class="hint">直接推动重要结果，做完之后事情真的往前走了一步。</p>
+<div class="bucket-list" data-list="real"></div>
+<button class="btn ghost small c01-drop" type="button" data-drop="real">放入真产出</button>
+</div>
+<div class="bucket c01-bucket" data-bucket="pseudo">
+<h4>伪活动 <span class="cnt">0</span></h4>
+<p class="hint">让你显得忙、让别人觉得你在忙，但结果没有因此改变。</p>
+<div class="bucket-list" data-list="pseudo"></div>
+<button class="btn ghost small c01-drop" type="button" data-drop="pseudo">放入伪活动</button>
+</div>
+<div class="bucket c01-bucket" data-bucket="mixed">
+<h4>视情况 <span class="cnt">0</span></h4>
+<p class="hint">本身中性，关键在于你为什么做、什么时候做、做到什么程度。</p>
+<div class="bucket-list" data-list="mixed"></div>
+<button class="btn ghost small c01-drop" type="button" data-drop="mixed">放入视情况</button>
+</div>
+</div>
+
+<div class="c01-count">
+<span>已放入 <b id="c01-placed">0</b> / 12</span>
+<span>真产出 <b id="c01-real">0</b></span>
+<span>伪活动 <b id="c01-pseudo">0</b></span>
+<span>视情况 <b id="c01-mixed">0</b></span>
+</div>
+
+<div class="c01-result c01-off" id="c01-result" aria-live="polite"></div>
+
+<div class="c01-three">
+<div class="c01-q"><span class="c01-qn">AUDIT Q1</span><b>它推动了什么结果？</b><p>不是「它属于哪项工作」，而是「做完之后，哪件重要的事真的往前走了」。</p></div>
+<div class="c01-q"><span class="c01-qn">AUDIT Q2</span><b>除了我，谁能做？</b><p>如果答案常常是「别人也能做」，说明你在用稀缺的注意力做不稀缺的事。</p></div>
+<div class="c01-q"><span class="c01-qn">AUDIT Q3</span><b>它让重要的事更近，还是更远？</b><p>有些活动本身没错，但它挤掉的，恰好是那件真正重要的事。</p></div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c01-submit" type="button">提交审计</button>
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint" id="c01-hint">先把 12 张卡都放进某个桶，再提交。</span>
+</div>
+</div>
+
+<div class="c01-conclusion c01-off" id="c01-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>伪生产力的核心不是「你不够努力」，而是<b>你用来衡量努力的那把尺子错了</b>：当知识工作没有清晰的产出指标时，忙碌就成了最省事的替代品。把活动分成真产出、伪活动与视情况，不是为了给每件事贴标签，而是为了在下次说「我很忙」之前，先问一句：<b>我忙的这些，推动了什么？</b></p>
+<p>边界也要说清楚：这个分类是教学简化，不是原书分类法；有些岗位（客服、急救、强实时运维）的价值恰恰在于即时响应，不能简单套用。真正要警惕的，是那些<b>让你显得忙、却不动结果</b>的活动，在你最清醒的时间里占了最大的一块。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「伪活动」不等于「没价值的活动」。休息、闲聊、刷资讯都可能是必要的；伪活动的判断标准是「它是否被当成了产出」，而不是「它是否舒服」。把休息误判成伪活动，会把人逼向另一个极端——用忙碌逃避休息。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>一天被切碎，不是你的错</h2>
+<p>早上九点，你打开电脑，准备写那份已经拖了三天的方案。九点零五分，群里有人 @ 你确认一个数字；九点十二分，客户邮件说要改一个需求；九点二十，同事来问一个流程问题；九点半，你被拉进一个临时会议。等你重新坐下来，已经十一点，屏幕上还是那句没写完的开头。中午你回完消息、开完会、填完表，感觉很忙；晚上回顾，却说不出今天到底推进了什么。</p>
+<p>这种状态有个共同点：它不是因为你不自律，而是因为<b>知识工作缺少一把清晰的尺子</b>。工厂里，一个工人一小时做了多少件产品，是可以数的；一条流水线的效率，是可以测的。但知识工作不一样：写一份方案、想清楚一个判断、说服一个客户，这些事的产出既难量化，又常常延迟显现。于是组织和个人都会本能地去找一个「看得见」的替代指标——你在不在线、回得快不快、会议多不多、看起来忙不忙。纽波特把这种「用可见的活动来近似真实产出」的方式，叫作<b>伪生产力（pseudo-productivity）</b>。</p>
+<p>伪生产力最麻烦的地方，是它让人感觉良好。回完一封邮件，划掉一条待办，开完一个会，都能立刻得到「我做了事」的反馈；而写一份真正重要的方案，可能三个小时都没有明显进展。人天生偏爱即时反馈，于是我们不断去做那些能立刻「完成」的小事，把最难、最有价值的那件留到「有空再说」——而那个「有空」，通常永远不会来。</p>
+
+<h2><span class="h2no">1.2</span>伪生产力是怎么长出来的</h2>
+<p>它不是某个人的坏习惯，而是一套被历史、组织与工具共同放大的机制。第一层是<b>工厂逻辑的迁移</b>：二十世纪的生产率革命教会了管理者一件事——凡是能被测量的，就能被优化。当知识工作在战后迅速膨胀，这套逻辑被顺势套到了办公室：既然产出不好测，那就先测活动。第二层是<b>工具的放大</b>：电子邮件、即时通讯、在线文档让「活动」变得空前可见，也让工作边界消失——你可以随时随地开始工作，也就意味着你随时随地都在被工作找上门。第三层是<b>组织的激励</b>：在很多团队里，「响应快、会议多、随叫随到」会被看见、被表扬，而「安静地想清楚一件事」很难被看见。三层叠加，忙碌就成了默认的生存策略。</p>
+<p>具体到个人，伪生产力通常通过三种机制起作用。第一种是<b>可见性崇拜</b>：在线时长、回复速度、会议数量被当成敬业的证据，于是人们不自觉地把时间花在「能被看见」的事情上。第二种是<b>即时响应</b>：消息把注意力切成碎片，每一次打断都需要时间重新进入状态，一天被打断十几次，真正能用于深度工作的时间就所剩无几。第三种是<b>承诺膨胀</b>：能者多劳，每个新请求看起来都不大，但加在一起就超过了产能；于是所有事都在推进，所有事都慢，所有交付都在最后一天完成。</p>
+<p>这三种机制互相喂养：越忙越容易被找，越被找越忙；越承诺越显得可靠，越可靠越被塞活。所以「更努力」解决不了它——在一个奖励忙碌的系统里，更努力只会让你更忙。</p>
+
+<div class="callout tip"><span class="tag">做法</span><p>下次觉得自己「忙了一天」时，别急着列明天的待办，先做一次三分钟的复盘：今天做的所有事里，哪一件是<b>真正推动重要结果的</b>？把它写下来。如果写不出来，说明你的时间被「看起来像工作」的活动占满了——这不是道德问题，而是结构问题，第 02、03 课会给你改结构的工具。</p></div>
+
+<h2><span class="h2no">1.3</span>忙碌为什么让人上瘾</h2>
+<p>还有一个更隐蔽的原因：忙碌是一种止痛药。当你面对一件难而重要的事——写那份没有把握的方案、做一个可能被否掉的判断、开始一个不知道从哪下手的项目——焦虑会立刻升起来。这时候，回一封邮件、开一个会、整理一下文件夹，都能迅速把焦虑压下去，因为它们是确定的、有边界的、能立刻完成的。你不是在逃避工作，你是在用「完成小事」的确定感，替代「推进大事」的不确定感。</p>
+<p>这就是为什么很多人在最忙的时候，反而最不敢碰那件最重要的事。忙碌给了他们一个体面的理由：「我不是不做，我是没时间。」而真相往往是反过来的：<b>因为不敢做，所以让自己很忙</b>。看清这一点并不舒服，但它是有用的——它把问题从「时间管理」拉回到「注意力分配」和「情绪回避」上。慢生产力的第一原则「做更少的事」，本质上就是在给这件事腾出空间：少做几件确定的小事，才有机会面对那件不确定的大事。</p>
+
+<h2><span class="h2no">1.4</span>慢生产力不是慢动作</h2>
+<p>听到「慢生产力」，很多人的第一反应是：这不就是躺平、摸鱼、低效率吗？恰恰相反。纽波特说的慢，不是动作慢，也不是产出少，而是<b>把工作的节奏重新组织成可持续、有意义、以质量为核心的样子</b>。它有三条原则：做更少的事、按自然的节奏工作、对质量着迷。这三条不是三个孤立的技巧，而是三种取向：少做，是为了让注意力集中；有节奏，是为了让产能可持续；重质量，是为了让产出真的值得。</p>
+<p>它也不是反技术。工具本身没有错，错的是让工具替我们决定节奏：消息来了就回、会邀来了就去、需求来了就接。慢生产力要做的是把决定权拿回来——你可以用同样的工具，但按自己的节奏用。它更不是「慢就是好」的道德优越：有些岗位与阶段就是快节奏的，急救、客服、故障响应，快本身就是价值；教程后面会反复说明这些边界。</p>
+<p>对个人来说，慢生产力最先改变的不是日程表，而是<b>衡量标准</b>：从「我今天做了多少件事」转向「我今天推进了什么、保护了什么、做得好不好」。这个转变听起来很软，但它会实实在在改变你的选择——因为你怎么衡量自己，就会怎么安排时间。</p>
+
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「慢生产力」最容易被误读成「给懒找借口」。判断标准其实很硬：<b>你有没有让重要的事真的往前走了？</b>如果一个人每天只做两小时，但这两小时推进了关键项目，剩下时间在恢复，这是慢生产力；如果一个人每天都很闲，但重要的事一直没动，那不是慢生产力，只是拖延。慢不是目的，做出好工作才是。</p></div>
+
+<h2><span class="h2no">1.5</span>这一课真正要你带走的一个动作</h2>
+<p>如果这一课只留一个动作，那就是：<b>在说「我很忙」之前，先给忙做一次分类</b>。拿一张纸，把过去一周做过的活动写下来，逐条问三个问题：它推动了什么结果？除了我，谁能做？它让重要的事更近，还是更远？你不需要一次改掉所有事，只需要找出那两三件「让你显得忙、却不动结果」的活动，下一周试着把它们压缩、推迟或交出去。</p>
+<p>至于压缩之后腾出来的时间用来做什么、怎么给项目设上限、怎么挡住源源不断的请求、怎么排出一年的节奏——那是接下来七课的事。这一课你只需要承认一件事：<b>忙碌不是产出，忙碌甚至可能是产出的敌人。</b></p>
+<blockquote class="quote-block">大意是：知识工作没有工厂那样清晰的产出刻度，于是我们把「看得见的活动」当成了「真正的产出」；这种替代让人越忙越空转，也让真正重要的工作被无限推迟。<span class="src">——纽波特论伪生产力（大意，见原书引言）</span></blockquote>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「伪生产力」最准确的含义是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>假装在工作，实际上什么都没做。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用可见的活动来近似真实产出，让忙碌看起来像成果。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>用更少的时间完成更多任务的高效工作法。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>知识工作者普遍缺乏职业道德。</span></button>
+<p class="explain">伪生产力不是「假装」，而是一套度量方式的错位：知识工作的产出难测，于是组织与个人用在线时长、会议数量、回复速度这些可见活动来近似产出。A 把它窄化成个人品行；C 恰好说反了；D 是道德指责，而书里把它当作结构性问题。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪件事最可能是「伪活动」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>花 90 分钟不被打断地写完方案的核心章节。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>为下周的发布做一次真实用户测试。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>重做一份已经能用的 PPT 的配色，只为让它看起来更「精致」。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>和一位同事做一次有明确目的的 1:1 深聊。</span></button>
+<p class="explain">伪活动的判断标准是「是否推动重要结果」。C 花的是最清醒的时间，改的是不影响决策的细节，成果是「看起来更精致」，不是「事情往前走」。A、B 直接推进关键结果；D 是有目的的关系投资，属于「视情况」里偏正面的一类——但如果它变成没有议程的闲聊，判断就会变化。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「慢生产力」，下面哪种理解是对的？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>就是把工作速度放慢，能做多少做多少。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>是反对使用即时通讯与协作工具。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只适合自由职业者，打工人没法用。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>是把工作组织成可持续、有意义、以质量为核心的节奏，用更少的并行换取更好的完成。</span></button>
+<p class="explain">慢生产力不是慢动作，也不是反技术，而是重新组织节奏：少做、按自然节奏做、把质量放在前面。A 把「慢」误读成「少干活」；B 把工具当敌人，书里反对的是被工具决定节奏；C 把适用边界说得太死——有自主权的知识工作都能部分使用，只是强实时岗位要另设规则。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">慢工志</span>
+<span class="wb-title">你的慢工志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下上周最像「伪活动」的三件事，以及如果重来一次，你会把它们换成什么。再补一句：这三件事里，哪一件其实是在帮你逃避某件更重要的事？（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch01-note" rows="6" aria-label="第 01 课慢工志：上周最像伪活动的三件事与替代方案" placeholder="例如：1）参加了一场没有议程的例会——下次先要议程，没有决策项的会只看纪要；2）花两小时调 PPT 配色——下次先发内容稿，配色只改一次；3）反复在群里解释同一个问题——下次写成一页文档，以后直接发链接。这三件里，调 PPT 其实是在逃避写方案的核心论证……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 课程总览</span><span class="t">回到八课目录</span></a>
+<a class="next" href="ch02-shaozuo.html"><span class="dir">下一课 →</span><span class="t">少做：给进行中的项目设上限</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var CARDS = [
+  { id: "k01", cat: "real", text: "把客户方案的核心章节写完（90 分钟不被打断）", why: "直接推动一个关键交付，做完之后方案真的往前走了一大步。" },
+  { id: "k02", cat: "pseudo", text: "参加一场没有议程、没有决策的例会", why: "会议本身不是产出；没有议程与决策项的会，最常见的成果是「大家都知道了」。" },
+  { id: "k03", cat: "mixed", text: "整理会议纪要并同步给三个人", why: "如果它推动决策落地，就是必要的协调；如果只是例行留痕，就是伪活动。判断的关键是「有没有人因此改变行动」。" },
+  { id: "k04", cat: "real", text: "为下周的发布做一次真实用户测试", why: "直接降低发布风险，产出的是一手判断，不是二手汇报。" },
+  { id: "k05", cat: "pseudo", text: "回复 30 封只是抄送你的邮件", why: "抄送邮件大多不需要你行动；把它们当工作，等于把别人的议程当成自己的产出。" },
+  { id: "k06", cat: "mixed", text: "刷两小时行业资讯", why: "可能是有价值的输入，也可能是逃避难事的出口。区别在于：刷完之后你有没有因此做出一个更好的判断。" },
+  { id: "k07", cat: "real", text: "把一份报告改到能直接发给客户", why: "交付标准提高了，事情从「差不多了」变成「可以发出去了」——这是质量层面的真实推进。" },
+  { id: "k08", cat: "pseudo", text: "重做一份已经能用的 PPT 的配色", why: "改的是不影响决策的细节，花的是最清醒的时间，换来的只是「看起来更精致」。" },
+  { id: "k09", cat: "mixed", text: "帮同事临时救火", why: "如果这件事重要且只有你能做，它是真产出；如果只是没有边界的帮忙，它就从你的重要工作里偷时间。第 03 课会教你分流。" },
+  { id: "k10", cat: "pseudo", text: "在群里反复解释一个已经写进文档的问题", why: "同样的信息解释第三遍，说明缺的不是耐心，而是一份能被转发的文档。这是典型的「用活动替代系统」。" },
+  { id: "k11", cat: "real", text: "连续两小时写代码或写稿，只推进一件最重要的事", why: "深度工作直接生产核心价值；连续、不被打断的时间本身就是产出条件。" },
+  { id: "k12", cat: "mixed", text: "和一位同事做 1:1 深聊", why: "有明确目的的关系投资是必要的；但如果它变成没有议程的闲聊，就会滑向伪活动。中性，取决于目的与边界。" }
+];
+
+var CAT_NAME = { real: "真产出", pseudo: "伪活动", mixed: "视情况" };
+var CAT_ORDER = { real: 0, pseudo: 1, mixed: 2 };
+
+var bank = document.getElementById("c01-bank");
+var buckets = document.getElementById("c01-buckets");
+var feedback = document.getElementById("c01-feedback");
+var result = document.getElementById("c01-result");
+var conclusion = document.getElementById("c01-conclusion");
+var statusEl = document.getElementById("c01-status");
+var hint = document.getElementById("c01-hint");
+var submit = document.getElementById("c01-submit");
+var reset = document.getElementById("c01-reset");
+var placedEl = document.getElementById("c01-placed");
+var realEl = document.getElementById("c01-real");
+var pseudoEl = document.getElementById("c01-pseudo");
+var mixedEl = document.getElementById("c01-mixed");
+var picked = null;
+var submitted = false;
+
+function makeCard(c) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "sort-item c01-card";
+  b.setAttribute("data-id", c.id);
+  b.setAttribute("data-cat", c.cat);
+  b.textContent = c.text;
+  b.addEventListener("click", function () { onCard(b); });
+  return b;
+}
+
+function onCard(btn) {
+  if (submitted) return;
+  if (btn.parentElement && btn.parentElement.getAttribute("data-list")) {
+    // 从桶里拿回卡池
+    btn.classList.remove("settled", "picked");
+    bank.appendChild(btn);
+    picked = null;
+    paintCounts();
+    hint.textContent = "已拿回卡池。再点一张卡，然后点一个桶。";
+    statusEl.textContent = "已放入 " + countPlaced() + " / 12";
+    return;
+  }
+  if (picked === btn) {
+    btn.classList.remove("picked");
+    picked = null;
+    hint.textContent = "已取消选择。点一张卡，再点一个桶。";
+    return;
+  }
+  if (picked) picked.classList.remove("picked");
+  picked = btn;
+  btn.classList.add("picked");
+  hint.textContent = "已选一张卡，现在点一个桶把它放进去。";
+}
+
+function place(bucketEl) {
+  if (submitted || !picked) return;
+  var list = bucketEl.querySelector(".bucket-list");
+  picked.classList.remove("picked");
+  picked.classList.add("settled");
+  list.appendChild(picked);
+  picked = null;
+  paintCounts();
+  statusEl.textContent = "已放入 " + countPlaced() + " / 12";
+  hint.textContent = "继续放，或点「提交审计」看结果。";
+}
+
+function countPlaced() {
+  return document.querySelectorAll("#c01-buckets .bucket-list .sort-item").length;
+}
+
+function paintCounts() {
+  var counts = { real: 0, pseudo: 0, mixed: 0 };
+  document.querySelectorAll("#c01-buckets .bucket-list .sort-item").forEach(function (b) {
+    var bucket = b.parentElement.getAttribute("data-list");
+    counts[bucket] = (counts[bucket] || 0) + 1;
+  });
+  var total = counts.real + counts.pseudo + counts.mixed;
+  placedEl.textContent = total;
+  realEl.textContent = counts.real;
+  pseudoEl.textContent = counts.pseudo;
+  mixedEl.textContent = counts.mixed;
+  Array.prototype.slice.call(buckets.querySelectorAll(".bucket")).forEach(function (bucket) {
+    var k = bucket.getAttribute("data-bucket");
+    var cnt = bucket.querySelector(".cnt");
+    if (cnt) cnt.textContent = counts[k] || 0;
+    var list = bucket.querySelector(".bucket-list");
+    var empty = list.querySelector(".c01-empty");
+    if (!list.querySelector(".sort-item")) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "c01-empty";
+        empty.textContent = "把卡片放进来";
+        list.appendChild(empty);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  });
+}
+
+function build() {
+  bank.innerHTML = "";
+  buckets.querySelectorAll(".bucket-list").forEach(function (l) { l.innerHTML = ""; });
+  CARDS.forEach(function (c) { bank.appendChild(makeCard(c)); });
+  paintCounts();
+}
+
+function resetAll() {
+  submitted = false;
+  picked = null;
+  build();
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  result.className = "c01-result c01-off";
+  result.innerHTML = "";
+  conclusion.className = "c01-conclusion c01-off";
+  statusEl.textContent = "已放入 0 / 12";
+  hint.textContent = "先把 12 张卡都放进某个桶，再提交。";
+  document.querySelectorAll("#c01-buckets .sort-item").forEach(function (b) {
+    b.classList.remove("right", "wrong", "settled");
+  });
+}
+
+function judge() {
+  if (countPlaced() < CARDS.length) {
+    feedback.className = "wb-feedback show no";
+    feedback.innerHTML = "<b>还差 " + (CARDS.length - countPlaced()) + " 张。</b>把卡池里的卡片全部放进三个桶里，再提交审计。";
+    statusEl.textContent = "还有 " + (CARDS.length - countPlaced()) + " 张没放";
+    return;
+  }
+  submitted = true;
+  var right = 0;
+  var wrongList = [];
+  var counts = { real: 0, pseudo: 0, mixed: 0 };
+  document.querySelectorAll("#c01-buckets .bucket-list .sort-item").forEach(function (b) {
+    var id = b.getAttribute("data-id");
+    var cat = b.getAttribute("data-cat");
+    var card = CARDS.filter(function (c) { return c.id === id; })[0];
+    var bucket = b.parentElement.getAttribute("data-list");
+    counts[bucket] = (counts[bucket] || 0) + 1;
+    if (bucket === cat) {
+      right++;
+      b.classList.add("right");
+    } else {
+      b.classList.add("wrong");
+      wrongList.push({ card: card, placed: CAT_NAME[bucket] });
+    }
+  });
+
+  var total = CARDS.length;
+  var pseudoRatio = Math.round((counts.pseudo / total) * 100);
+  var head = "12 张卡，放对 <b>" + right + " / " + total + "</b>。你判定的伪活动有 <b>" + counts.pseudo + "</b> 件，占 <b>" + pseudoRatio + "%</b>。";
+
+  var body = "";
+  if (right === total) {
+    body = "<p><b>全部放对。</b>你已经能分清「看起来像工作」和「真的推动结果」——这是慢生产力的第一块地基。接下来要做的是：把伪活动压缩、推迟或交出去，把腾出的时间还给你判定的真产出。</p>";
+  } else {
+    body = "<p><b>有 " + wrongList.length + " 张放错了。</b>不用急着改，先看它们的判断依据——分类的目的不是答对题，而是让你下次在自己的一周里能认出来。</p><ul>";
+    wrongList.forEach(function (w) {
+      body += "<li><b>「" + w.card.text + "」</b>你放进了「" + w.placed + "」，它更接近「" + CAT_NAME[w.card.cat] + "」：" + w.card.why + "</li>";
+    });
+    body += "</ul>";
+  }
+
+  var tail = "<p><b>看占比，不看单张。</b>如果伪活动 + 视情况占了大多数，说明你的时间主要花在「维持系统运转」上，真正推进重要结果的时间很少。这不一定是你的错——但它值得你在下一周做一次实验：挑一件伪活动，压缩或交出去，把省下的 30 分钟投给那件你一直没动的事。</p>";
+
+  result.className = "c01-result";
+  result.innerHTML = "<h4>审计结果</h4>" + head + body + tail;
+  feedback.className = "wb-feedback show " + (right === total ? "ok" : "no");
+  feedback.innerHTML = "<b>" + (right === total ? "审计完成。" : "审计完成，还有可改进的判断。") + "</b>结果与逐卡依据在下方；看完可以点「重置」再练一次。";
+  conclusion.className = "c01-conclusion";
+  statusEl.textContent = "放对 " + right + " / " + total + " · 伪活动占 " + pseudoRatio + "%";
+  hint.textContent = "可以点「重置」重来，或直接往下读正文。";
+}
+
+Array.prototype.slice.call(buckets.querySelectorAll(".bucket")).forEach(function (bucket) {
+  bucket.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".sort-item")) return;
+    place(bucket);
+  });
+});
+Array.prototype.slice.call(buckets.querySelectorAll("[data-drop]")).forEach(function (btn) {
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var bucket = btn.closest(".bucket");
+    if (bucket) place(bucket);
+  });
+});
+
+submit.addEventListener("click", judge);
+reset.addEventListener("click", resetAll);
+build();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课 · 安全边际：缓冲有多厚 — 《聪明的投资者》天平室</title>
+<meta name="description" content="《聪明的投资者》第 03 课：用一台天平把保守估值、估值不确定度与买入价放在一起，算出缓冲率，看它够不够覆盖「我可能算错」的那一段。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 03 课私有样式 c03- ===== */
+.c03-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.c03-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c03-presets .chip { font-size: 12px; }
+.c03-preset-note { margin: 0 0 14px; font-family: var(--kai); font-size: 11.5px; line-height: 1.75; color: var(--muted); min-height: 2.6em; }
+.c03-side .stats { margin-top: 0; }
+.c03-balance { margin: 8px 0 2px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 48%, var(--card)); padding: 6px 8px 4px; }
+.c03-balance svg { display: block; width: 100%; height: auto; }
+.c03-verdictline { margin: 10px 0 0; padding: 9px 11px; border-left: 3px solid var(--line-strong); background: var(--card); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c03-verdictline b { color: var(--ink); }
+.c03-verdictline.ok { border-left-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 52%, var(--card)); }
+.c03-verdictline.no { border-left-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 52%, var(--card)); }
+.c03-verdictline.mid { border-left-color: var(--jin); background: color-mix(in srgb, var(--jin-soft) 38%, var(--card)); }
+.c03-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.c03-actions .hint { margin-left: auto; }
+.c03-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c03-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c03-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c03-conclusion p:last-child { margin-bottom: 0; }
+.c03-meterrow { display: grid; grid-template-columns: minmax(78px, 88px) minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin: 7px 0; }
+.c03-meter-name { font-size: 11.5px; color: var(--ink-3); }
+.c03-meter-track { height: 11px; background: var(--paper-3); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.c03-meter-track i { display: block; height: 100%; width: 0; background: var(--qing); transition: width 0.25s ease; }
+.c03-meter-track i.neg { background: var(--zhu); }
+.c03-meter-track i.ok { background: var(--dian); }
+.c03-meter-track i.thin { background: var(--jin); }
+.c03-meter-val { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); text-align: right; }
+.c03-fb-list { margin: 8px 0 0; padding-left: 1.2em; }
+.c03-fb-list li { margin: 0.4em 0; font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 980px) {
+  .c03-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c03-meter-track i { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">衡</span><span><span class="bt">聪明的投资者</span> <span class="bs">天平室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 03 / 09 · PART I</span>
+<span class="tb-title">安全边际</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 03 · MARGIN OF SAFETY</p>
+<p class="chapno">第 <b>03</b> / 09 课 · PART I · 原则 · <span class="coords">约 25 分钟</span></p>
+<h1>安全边际：<br>缓冲有多厚</h1>
+<p class="lede">同一家公司，你估它值 100，市场开价 70。这 30 的差额，不是「便宜」这个形容词，而是一个可以被写下来、被检验、也会被算错的数。它要挡住三件事：你的估值偏高、公司的生意变坏、以及纯粹的运气。格雷厄姆把它叫作安全边际，并且说得很清楚——它不取决于公司多好，只取决于你付的价格。这一课把估值、不确定度与买入价放到同一台天平上，让你看见缓冲到底有多厚，以及它够不够挡住你自己的误差。</p>
+<p class="bookmap">原书对应：<b>第 20 章「作为投资中心思想的安全边际」</b> · 缓冲率 · 估值误差 · 买价（大意）</p>
+</header>
+
+<!-- ================= 测算台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">测算台 03</span>
+<h2>天平台</h2>
+<span class="station-sub">MARGIN SCALE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先算缓冲，再问够不够</h3>
+<p class="mini">这件工具站在五步的第三环「缓」：你已经有一个估值，也有一个报价，现在只算一件事——买入价相对保守估值留出了多少缓冲，以及这个缓冲能不能盖住估值的不确定度。三个滑杆，一个判词四档；读数是教学示意模型，不是对任何标的的定价，也不构成建议。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课案卷</span><span>EXHIBIT 03 · 原书大意 / 教学示例</span></div>
+<p class="quote">格雷厄姆在最后一章把安全边际称作投资的中心思想，意思是：不要只在「好」与「坏」之间选，要在「价格」与「价值」之间留出一段距离。这段距离，就是你在算错、看坏、走霉运时的活路。（第 20 章，大意）</p>
+<p>「留出一段距离」听上去像常识，但它需要三个数才能落地：你估的值、这个估值有多不确定、你付的价。少一个，缓冲就只是一个形容词。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">天平台 · 估值、误差与买价</span>
+<span class="wb-status" id="c03-status" aria-live="polite">中性预设 · 缓冲 30.0% · 待推演</span>
+</div>
+<div class="wb-body">
+
+<div class="c03-presets" role="group" aria-label="教学预置">
+<button class="chip" type="button" data-preset="neutral">中性 · V100 / u15 / P70</button>
+<button class="chip" type="button" data-preset="conservative">保守 · V90 / u20 / P60</button>
+<button class="chip" type="button" data-preset="optimistic">乐观 · V120 / u10 / P100</button>
+<button class="chip" type="button" data-preset="expensive">高估买入 · V100 / u15 / P115</button>
+</div>
+<p class="c03-preset-note" id="c03-preset-note">中性预设：估值 100、不确定度 15%、买入价 70。缓冲 30%，刚好是两倍不确定度。</p>
+
+<div class="c03-grid">
+<div>
+<div class="slider-row">
+<label for="c03-v">保守估值 V <span class="readout" id="c03-v-out">100</span></label>
+<input class="range" type="range" id="c03-v" min="60" max="200" step="1" value="100">
+<div class="scale-ends"><span>60 · 保守</span><span>200 · 乐观</span></div>
+</div>
+<div class="slider-row">
+<label for="c03-u">估值不确定度 u <span class="readout" id="c03-u-out">15%</span></label>
+<input class="range" type="range" id="c03-u" min="5" max="40" step="1" value="15">
+<div class="scale-ends"><span>5% · 很有把握</span><span>40% · 几乎在猜</span></div>
+</div>
+<div class="slider-row">
+<label for="c03-p">买入价 P <span class="readout" id="c03-p-out">70</span></label>
+<input class="range" type="range" id="c03-p" min="30" max="220" step="1" value="70">
+<div class="scale-ends"><span>30 · 便宜</span><span>220 · 昂贵</span></div>
+</div>
+<p class="mini" style="margin:2px 0 0">估值下沿 = V × (1 − u)。它回答的是：如果我的估值偏高了一个「不确定度」，这家公司还值多少？缓冲要盖住的就是这一段。</p>
+</div>
+
+<div class="c03-side">
+<div class="stats">
+<div class="stat"><span class="stat-num" id="c03-s-margin">30.0%</span><span class="stat-label">缓冲率 (V−P)/V</span></div>
+<div class="stat"><span class="stat-num" id="c03-s-low">85.0</span><span class="stat-label">估值下沿 V×(1−u)</span></div>
+<div class="stat"><span class="stat-num" id="c03-s-cover">2.0×</span><span class="stat-label">缓冲 / 不确定度</span></div>
+</div>
+
+<div class="c03-balance" aria-hidden="true">
+<svg viewBox="0 0 460 232" role="presentation">
+<path d="M30 206H430" stroke="var(--line-strong)" stroke-width="1"/>
+<path d="M130 60H330" stroke="var(--line-strong)" stroke-width="0.8" stroke-dasharray="3 6"/>
+<g id="c03-beam">
+<path d="M110 78H350" stroke="var(--jin)" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M110 78L82 132M110 78L138 132" stroke="var(--ink-3)" stroke-width="1"/>
+<path d="M350 78L322 132M350 78L378 132" stroke="var(--ink-3)" stroke-width="1"/>
+<path d="M80 132q30 13 60 0" fill="none" stroke="var(--ink-2)" stroke-width="2.2"/>
+<path d="M320 132q30 13 60 0" fill="none" stroke="var(--ink-2)" stroke-width="2.2"/>
+<text x="110" y="160" font-size="13" font-family="var(--mono)" text-anchor="middle" fill="var(--qing)">100</text>
+<text x="350" y="160" font-size="13" font-family="var(--mono)" text-anchor="middle" fill="var(--zhu)">70</text>
+</g>
+<path d="M230 78V198" stroke="var(--ink-2)" stroke-width="1.6"/>
+<path d="M188 198H272" stroke="var(--ink-2)" stroke-width="2.6"/>
+<path d="M230 78l-9 12h18z" fill="var(--jin)"/>
+<text x="110" y="48" font-size="11" font-family="var(--mono)" text-anchor="middle" fill="var(--ink-3)">估值 V</text>
+<text x="350" y="48" font-size="11" font-family="var(--mono)" text-anchor="middle" fill="var(--ink-3)">买入价 P</text>
+<text x="230" y="222" font-size="11" font-family="var(--mono)" text-anchor="middle" fill="var(--ink-3)" id="c03-svg-mid">缓冲 30.0%</text>
+</svg>
+</div>
+
+<div class="c03-meterrow">
+<span class="c03-meter-name">缓冲 / 误差</span>
+<span class="c03-meter-track"><i id="c03-bar"></i></span>
+<span class="c03-meter-val" id="c03-bar-val">2.0×</span>
+</div>
+<p class="mini" style="margin:4px 0 0">右盘的刻度是买入价；左盘是估值。差额越大，天平越往「缓冲」这一边沉——但别高兴太早：如果 V 本身错了，这个差额也会一起错。</p>
+</div>
+</div>
+
+<div class="c03-actions">
+<button class="btn primary" id="c03-run" type="button">推演这笔买入 →</button>
+<span class="hint">拖动滑杆，读数实时更新；按「推演」给出判词与边界。</span>
+</div>
+
+<p class="small" style="margin:12px 0 0">判词规则（教学示意）：P ≥ V 记「高估」；0 ≤ 缓冲 &lt; u 记「缓冲不足」；u ≤ 缓冲 ≤ 2u 记「通过」；缓冲 &gt; 2u 记「很厚」。四档都只是相对你的假设而言，不是市场的判决。</p>
+
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c03-reset" type="button">重置</button>
+<span class="hint" id="c03-hint">重置回到中性预设：估值 100、不确定度 15%、买入价 70。</span>
+</div>
+</div>
+
+<div class="c03-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它把「便宜」翻译成一个比率：缓冲 = (V − P) / V。这个比率的意义不在大小，而在比较——它要和你的不确定度比，和你的仓位比，和你能承受的错比。一个 30% 的缓冲，在 10% 的不确定度下很厚，在 40% 的不确定度下只是勉强。</p>
+<p>边界：缓冲只能吸收你已经想到的误差。估值模型漏掉的科目、会计造假、行业突变、系统性崩盘，都可能一次性吃掉全部缓冲。它不是保险，是余地；余地的大小，取决于你对「自己会错」这件事有多诚实。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「安全边际」与「止损」是两种东西。止损是买入之后的交易规则，价格触发就卖；安全边际是买入之前的估值差额，价格越低它越厚。前者承认自己会错，后者试图让错误不至于致命——两者可以同时用，但不能互相替代。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>缓冲是买出来的</h2>
+<p>股票市场每天给同一家公司报不同的价。价格低的时候，人们说它「便宜」；价格高的时候，人们说它「贵」。这两个词都太轻，轻到无法指导行动。格雷厄姆换了一个说法：安全边际。它不问这家公司好不好，只问你在什么价格上买、这个价格相对你估的值留出了多少余地。</p>
+<p>余地是买出来的，不是等出来的。等一家好公司「跌到合理」，你往往等不到；而在它跌下来时，你可能已经不敢买。真正可操作的动作，是在买入之前写下两个数：我估它值多少，我愿意付多少。两个数的差额，就是你的缓冲。买价越低，缓冲越厚；买价高于估值，缓冲为负，这时你买的不是安全边际，是别人的乐观。</p>
+<p>缓冲也不是一个固定的百分比。它随估值的不确定度变化：生意越难预测，需要的缓冲越厚；估值越粗糙，越要给自己留余地。所以本课把「不确定度」单独做成一个滑杆，而不是只给你一个「打几折」的规则。</p>
+<p>这也是为什么格雷厄姆把安全边际放在全书的最后一章，而不是第一章。它需要前面的东西做前提：你得先能区分投资与投机（第 01 课），能不被报价牵着走（第 02 课），然后才谈得上「留出余地」。没有前两步，缓冲只是一个自我安慰的数字。</p>
+
+<h2><span class="h2no">3.2</span>它吸收三样东西</h2>
+<p>第一样是估值误差。你算的内在价值，可能是 100，也可能是 80；如果你在 70 买入，即使真实价值只有 80，你仍然没亏。缓冲的第一层作用，是让你不必算得那么准——这对普通人尤其重要，因为我们本来就算不准。</p>
+<p>第二样是经营变化。公司的盈利会下滑，行业会被替代，管理层会犯错。这些事在你买入时未必看得见；缓冲让你在坏消息来临时，仍有价格上的余地，而不是立刻陷入亏损。注意：缓冲不能阻止坏消息，它只能让你在坏消息之后还有选择。</p>
+<p>第三样是运气。一次事故、一场官司、一场战争、一次流动性危机，都可能让价格在短期内跌到与价值无关的位置。缓冲不能预测这些事，但它能让你在它们发生时，不必被迫卖出。</p>
+<p>三样东西有一个共同点：它们都发生在你买入之后，而你能控制的只有买入价。这就是安全边际的全部逻辑——把可控的部分（价格）做足，给不可控的部分（误差、经营、运气）留位置。</p>
+<p>还有第四样，常被忽略：时间。估值回归需要时间，而你的资金有期限。缓冲不能延长你的期限，但它能让你在等待期间不必被迫卖出；反过来，如果这笔钱明年就要用，再厚的缓冲也救不了期限错配。</p>
+<blockquote class="quote-block">“The margin of safety is always dependent on the price paid.”<span class="src">——The Intelligent Investor, ch. 20；大意：安全边际始终取决于你付的价格</span></blockquote>
+
+<h2><span class="h2no">3.3</span>买价是唯一能锁定的变量</h2>
+<p>一家公司的未来，你只能猜；市场的情绪，你只能承受；唯独买入价，是你在下单那一刻可以决定的。这不是说价格越低越好——价格低可能是因为公司真的在变坏——而是说，在所有变量里，价格是你唯一能事先写下、事后核对的那一个。</p>
+<p>写下来还有一层好处：它逼你把「我觉得它值多少」变成「我依据什么觉得它值多少」。估值不是拍脑袋给一个数，而是由盈利、资产、增长、风险这几个假设推出来；每一个假设都可以被质疑。缓冲的作用，就是给这些假设的集体误差留出空间。</p>
+<p>反过来，如果你说不出估值是怎么来的，那么「缓冲 30%」也只是另一个拍脑袋的数字。这种情况下，安全边际不是被算出来的，是被感觉出来的——而感觉，正是这一课想让你少依赖的东西。</p>
+<p>还有一个容易忽略的细节：缓冲要在买入前算，不要在买入后补。买入之后，人会不自觉地调整估值，让已经发生的交易看起来合理；先写下来，等于给自己留一份不能篡改的底稿。</p>
+
+<h2><span class="h2no">3.4</span>它不是止损，也不是「买好公司」</h2>
+<p>很多人把安全边际理解成「跌了就跑」的止损线。两者方向相反：止损是价格下跌之后的卖出规则，安全边际是买入之前的价格要求。止损承认你会看错，并且用交易纪律把损失截断；安全边际试图让你在看错时也不至于亏太多。它们可以同时存在，但一个不能替代另一个。</p>
+<p>也有人把它理解成「买好公司，长期拿着」。好公司当然重要，但好公司加上过高的价格，可以是坏投资。安全边际问的不是「这家公司好不好」，而是「这个价格有没有给我留出错的空间」。一家平庸的公司，如果在极低的价格买入，也可能有缓冲；一家优秀的公司，如果在极高的价格买入，同样可能没有。</p>
+<p>还有一种误读，是把分散当成安全边际。分散降低的是单一公司的风险，不改变你为整个组合付出的价格。如果你在一轮普涨之后买入一篮子股票，分散不会让你的买价变便宜，也不会让你的估值变准确。</p>
+
+<h2><span class="h2no">3.5</span>反例与边界</h2>
+<p><b>第一，缓冲不能修正一个错误的估值。</b>如果你把一家每年亏损的公司估成 100，那么在 70 买入并不会让你安全，只会让你更快地亏钱。安全边际的前提，是估值本身大致靠谱；它吸收的是误差，不是幻觉。</p>
+<p><b>第二，缓冲会被会计与欺诈击穿。</b>报表可以修饰，资产可以高估，现金可以不存在。格雷厄姆经历过 1929 年，也见过报表与现实的差距；他要求看资产、看多年盈利、看股息记录，本质上是在要求「别只看一个数字」。即便如此，缓冲也不是对欺诈的免疫。</p>
+<p><b>第三，过度要求缓冲会错过大多数机会。</b>如果坚持只在五折买入，你可能很多年都不出手。缓冲的厚度是一个取舍：越厚越安全，也越少机会。格雷厄姆没有给一个适合所有人的百分比，他给的是一个方向——先算，再决定要多厚。</p>
+<p><b>第四，系统性风险不认缓冲。</b>在金融危机里，几乎所有的资产会一起下跌，缓冲再厚的组合也可能出现大幅回撤。安全边际降低的是个股与估值层面的风险，不是市场层面的风险；后者要靠仓位、现金与期限来管（第 05 课）。</p>
+<p><b>第五，对格雷厄姆的批评也成立。</b>他主要用资产与盈利来估值，对轻资产、高增长的公司，这套方法会显得过于保守，甚至量不出它们的价值。有人因此说他错过了这个时代最好的公司。这个批评有道理；但反过来说，他的目标从来不是「抓住最好的」，而是「不犯致命错误」。这两种目标对应两套方法，你可以选，但要先知道自己在选什么。</p>
+<p>还有一层行为上的批评：人在亏损时不愿承认自己算错，会把「再等等」当成纪律。安全边际如果没有事先写下的数字，很容易在事后被解释成「反正便宜」；这也是为什么本课要求你把估值、不确定度与买价三个数写下来，而不是只记住「要留缓冲」这句话。</p>
+<div class="callout tip"><span class="tag">做法</span><p>在买入之前写三行：① 我估它值多少，依据是哪三条假设；② 这个估值可能错多少（不确定度）；③ 我付的价格，相对估值留出了多少缓冲。第三行的数字要能和第二行比较——缓冲盖不住不确定度，就说明你买的不够便宜，或者你根本还不知道它值多少。</p></div>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「缓冲 20%」不是魔法数字。对一家盈利稳定的公用事业，20% 可能很厚；对一家刚上市、增长假设全靠推演的公司，40% 可能仍然不够。缓冲的厚度要匹配不确定度，而不是匹配一个流传很广的百分比。</p></div>
+<p>下一课把镜头拉远：不只问一笔买得便不便宜，还要问你把钱放在什么资产上、放多久、以及通胀会拿走多少。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把这一课钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">安全边际最准确的定义是下面哪一个？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>买入好公司之后设置的止损线</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>买入价低于保守估算价值的差额，用来吸收误差与坏运气</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把资金分散到十只以上股票</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>长期持有不动，等待价值回归</span></button>
+<p class="explain">安全边际是买入价与保守估值之间的差额，它取决于你付的价格，用来吸收估值误差、经营变化与运气。止损是买入之后的交易规则；分散降低单一公司的风险，不改变买价；长期持有只是一个动作。三者都可能有用，但都不是安全边际的定义。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">如果你的估值是 100、不确定度是 20%，买入价是 70，那么缓冲与不确定度的关系是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>缓冲 30%，小于不确定度，缓冲不足</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>缓冲 70%，远大于不确定度，非常安全</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>缓冲 30%，大于不确定度，但还不到两倍</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>无法比较，因为两者单位不同</span></button>
+<p class="explain">缓冲率 = (100 − 70) / 100 = 30%，不确定度是 20%，所以缓冲盖住了不确定度，但没有达到两倍。按本页的判词，它落在「通过」档。注意这只是一个相对你自身假设的判断：如果真实价值只有 75，30% 的缓冲也所剩无几。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">为什么说「安全边际不是止损」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为止损一定会亏钱，安全边际一定赚钱</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为安全边际只适用于债券</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为止损需要在买入前设定，安全边际在买入后设定</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为止损是买入后的卖出规则，安全边际是买入时的价格差额</span></button>
+<p class="explain">两者时间点与作用都不同：安全边际在买入那一刻由价格决定，目的是让你在看错时也不至于亏太多；止损是买入之后的交易纪律，价格触发就卖出，目的是截断损失。A 把两者都说成了保证；B 缩窄了适用范围；C 把时间顺序说反了。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">投资日志</span>
+<span class="wb-title">你的记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一笔你买过的东西（股票、基金、房产都行），补写三个数：你当时估它值多少、这个估值可能错多少、你付了多少。算出缓冲，再回答一句：这个缓冲，盖得住你的不确定度吗？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch03-note" rows="6" aria-label="第 03 课投资日志：补写一笔买入的缓冲" placeholder="例如：两年前买的一只基金，我当时的理由是「长期看好」，没有估过值。现在补：我估它的合理位置对应 12 倍市盈率，不确定度大概 25%；我买入时的价格对应 20 倍，缓冲是负的。也就是说，我买的时候没有任何安全边际，只是在赌估值不回落。下一次，我会先写下估值与不确定度，再决定买不买。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-mr-market.html"><span class="dir">← 上一课</span><span class="t">市场先生：报价不是裁决</span></a>
+<a class="next" href="ch04-longrun.html"><span class="dir">下一课 →</span><span class="t">起点与通胀：长期回报从哪里来</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是读书与思考材料，不构成投资建议。所有读数、判词与模拟均为教学示意，不代表真实历史或未来结果。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var DEFAULT = { v: 100, u: 15, p: 70 };
+var PRESETS = {
+  neutral: { v: 100, u: 15, p: 70, name: "中性", note: "中性预设：估值 100、不确定度 15%、买入价 70。缓冲 30%，刚好是两倍不确定度。" },
+  conservative: { v: 90, u: 20, p: 60, name: "保守", note: "保守预设：估值压到 90、不确定度提到 20%、买价 60。缓冲 33%，盖住了误差，但估值本身更保守。" },
+  optimistic: { v: 120, u: 10, p: 100, name: "乐观", note: "乐观预设：估值抬到 120、不确定度只有 10%、买价 100。缓冲 17%，比误差厚，但没到两倍——乐观的估值常常配着乐观的误差假设。" },
+  expensive: { v: 100, u: 15, p: 115, name: "高估买入", note: "高估买入：买价 115 高于估值 100。缓冲是负的，安全边际不存在；你付的是别人对未来的乐观。" }
+};
+
+var state = { preset: "neutral", v: 100, u: 15, p: 70 };
+var elV = document.getElementById("c03-v");
+var elU = document.getElementById("c03-u");
+var elP = document.getElementById("c03-p");
+var outV = document.getElementById("c03-v-out");
+var outU = document.getElementById("c03-u-out");
+var outP = document.getElementById("c03-p-out");
+var sMargin = document.getElementById("c03-s-margin");
+var sLow = document.getElementById("c03-s-low");
+var sCover = document.getElementById("c03-s-cover");
+var svgMid = document.getElementById("c03-svg-mid");
+var beam = document.getElementById("c03-beam");
+var bar = document.getElementById("c03-bar");
+var barVal = document.getElementById("c03-bar-val");
+var statusEl = document.getElementById("c03-status");
+var feedback = document.getElementById("c03-feedback");
+var hint = document.getElementById("c03-hint");
+var presetNote = document.getElementById("c03-preset-note");
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+
+function pct(v) { return (v * 100).toFixed(1) + "%"; }
+function one(v) { return v.toFixed(1); }
+
+function calc() {
+  var v = state.v, u = state.u, p = state.p;
+  var margin = (v - p) / v;
+  var low = v * (1 - u / 100);
+  var cover = u > 0 ? margin * 100 / u : 0;
+  var kind, word;
+  if (margin < 0) { kind = "no"; word = "高估"; }
+  else if (margin * 100 < u) { kind = "thin"; word = "缓冲不足"; }
+  else if (margin * 100 <= 2 * u) { kind = "ok"; word = "通过"; }
+  else { kind = "thick"; word = "缓冲很厚"; }
+  return { v: v, u: u, p: p, margin: margin, low: low, cover: cover, kind: kind, word: word };
+}
+
+function paint() {
+  outV.textContent = state.v;
+  outU.textContent = state.u + "%";
+  outP.textContent = state.p;
+  var r = calc();
+  sMargin.textContent = pct(r.margin);
+  sLow.textContent = one(r.low);
+  sCover.textContent = one(r.cover) + "×";
+  barVal.textContent = one(r.cover) + "×";
+  bar.style.width = Math.max(0, Math.min(100, r.cover / 2 * 100)) + "%";
+  bar.className = r.kind === "no" ? "neg" : (r.kind === "thin" ? "thin" : (r.kind === "ok" ? "ok" : ""));
+
+  /* 天平：贴现值与买价的相对位置。买价越低，右侧越沉（角度为负）。 */
+  var diff = (state.p - state.v) / Math.max(30, state.v);
+  var angle = Math.max(-10, Math.min(10, diff * 26));
+  beam.setAttribute("transform", "rotate(" + angle.toFixed(2) + " 230 78)");
+  svgMid.textContent = "缓冲 " + pct(r.margin).replace("-", "−");
+}
+
+function paintPresets() {
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === state.preset);
+  });
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.v = p.v; state.u = p.u; state.p = p.p;
+  elV.value = p.v; elU.value = p.u; elP.value = p.p;
+  presetNote.textContent = p.note;
+  paintPresets();
+  paint();
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  statusEl.textContent = p.name + "预设 · 缓冲 " + pct(calc().margin) + " · 待推演";
+  hint.textContent = "拖动滑杆，读数实时更新；按「推演」给出判词与边界。";
+}
+
+function verdict(r) {
+  var head, body;
+  if (r.kind === "no") {
+    head = "没有安全边际";
+    body = "你付的 " + r.p + " 高于你估的 " + r.v + "。缓冲率是 " + pct(r.margin) +
+      "——不是「薄」，是负的。这时的买入理由只能是「我认为市场错了，而且我会比市场先对」，这已经越过安全边际，进入了预测。";
+  } else if (r.kind === "thin") {
+    head = "缓冲盖不住误差";
+    body = "缓冲 " + pct(r.margin) + "，小于你自报的不确定度 " + r.u + "%。这意味着：只要你的估值稍微偏高，买价就已经不便宜了。" +
+      "要么把买价压到 " + one(r.low) + " 以下（估值下沿），要么承认这个估值还不够确定。";
+  } else if (r.kind === "ok") {
+    head = "缓冲刚好覆盖误差";
+    body = "缓冲 " + pct(r.margin) + "，是估值不确定度的 " + one(r.cover) + " 倍。按本页的规则，这算「通过」：即使你高估了 " +
+      r.u + "%，买价仍然低于修正后的下沿 " + one(r.low) + "。但「通过」只是说价格留了余地，不是说你算对了。";
+  } else {
+    head = "缓冲很厚";
+    body = "缓冲 " + pct(r.margin) + "，超过不确定度的两倍。这种价格通常出现在坏消息、行业冷落或流动性紧张的时候；它可能是机会，也可能是市场看到了你还没看到的东西。厚缓冲降低的是亏损概率，不消除「买错了」的可能。";
+  }
+  var line = "你的假设：估值 " + r.v + "、不确定度 " + r.u + "%、买价 " + r.p + "；估值下沿 " + one(r.low) +
+    "，缓冲 " + pct(r.margin) + "。";
+  var crit = r.kind === "no"
+    ? "边界：负缓冲不是「再等等」的问题，是「为什么现在买」的问题。"
+    : "边界：如果估值本身错了四成，以上所有数字都会跟着错；缓冲只能吸收你承认的误差。";
+  return { head: head, body: body, line: line, crit: crit };
+}
+
+function run() {
+  var r = calc();
+  var v = verdict(r);
+  feedback.className = "wb-feedback show " + (r.kind === "no" || r.kind === "thin" ? "no" : "ok");
+  feedback.innerHTML = "<b>判词：" + v.head + "。</b>" + v.body +
+    "<ul class=\"c03-fb-list\"><li><b>算式：</b>" + v.line + "</li><li><b>提醒：</b>" + v.crit + "</li></ul>" +
+    "<p class=\"small\">这是教学示意模型：V、u、P 由你设定，模型只做一次除法与一次比较；它不告诉你任何标的该值多少。</p>";
+  statusEl.textContent = "已推演 · " + r.word + " · 缓冲 " + pct(r.margin);
+  hint.textContent = "把不确定度拉高到 40%，再看同一个买价的判词——这是这一课最有用的一次比较。";
+}
+
+function markDirty() {
+  state.preset = "custom";
+  paintPresets();
+  presetNote.textContent = "自定义参数：三个数字由你拨。没有标准答案，只看缓冲与误差的关系。";
+  paint();
+  if (feedback.className.indexOf("show") >= 0) {
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+  }
+  statusEl.textContent = "参数已改 · 缓冲 " + pct(calc().margin) + " · 按「推演」更新判词";
+}
+
+elV.addEventListener("input", function () { state.v = parseFloat(elV.value); markDirty(); });
+elU.addEventListener("input", function () { state.u = parseFloat(elU.value); markDirty(); });
+elP.addEventListener("input", function () { state.p = parseFloat(elP.value); markDirty(); });
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+document.getElementById("c03-run").addEventListener("click", run);
+
+document.getElementById("c03-reset").addEventListener("click", function () {
+  setPreset("neutral");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>回到中性预设：估值 100、不确定度 15%、买入价 70。重置不是回到「正确答案」，而是让你从同一组数再推一次。";
+});
+
+setPreset("neutral");
+})();</script>
+</body>
+</html>

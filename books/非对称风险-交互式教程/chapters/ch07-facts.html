@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第七章 · 事实是真的，新闻是假的 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 07 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">事实是真的，新闻是假的</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第七章 · THE FACTS ARE TRUE, THE NEWS IS FAKE</p>
+    <span class="opener-num" aria-hidden="true">07</span>
+    <h1>事实是真的，新闻是假的</h1>
+    <p class="lede">塔勒布有句悖论式的标题：<strong>事实是真的，新闻是假的。</strong>这里的“假”不是指造谣——每一条被引用的事实都可能货真价实；假的是那个<em>组合</em>：被挑选过的、被裁剪过的、被拉高音量的组合。一条真相穿过一条转述链，出来时常常只剩一条情绪。这一章把这条链装进实验室：八个中继站、一列数字、两种规矩（要不要核实），看保真度如何衰减。</p>
+    <p class="bookmap">原书对应：<b>第六卷《他人的偏好》第 12 章</b>「事实是真的，新闻是假的」· 并涉<b>第 11 章</b>「事实胜于雄辩」</p>
+  </header>
+
+  <!-- ============ 实验 07A：传话链 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 07A · 传话链 — 一条事实穿过八个中继站</h2>
+      <span class="panel-sub">消息 = 八个数字 · 每站可以简化、耸动、偏见、出错 · 可选“必须核实才准放行”</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="chain" aria-label="顶部的传送带上有八个中继站，一条由八个数字组成的消息从左向右移动；中部对比原始事实与当前消息的八个数字；右下角是历年见报保真度的散点图和保真度统计"></canvas>
+      <p class="figcap">同一条“事实”（上方<b>原稿</b>，八个数字）被交给第一个中继站，逐站口耳相传。每一站都可能：<b>出错</b>（随手改一位）、<b>简化</b>（数字向平均值靠拢——“大概几个人”）、<b>耸动</b>（偏离越大越会被放大，音量=收益）、<b>偏见</b>（朝自己的方向拉）。<b>保真度</b>就是当前消息与原稿的差。右下记录每条“新闻”见报时的保真度。<b>核实开关</b>让每一站必须先验证再放行——保真度会跳起来，但请注意消息走完全程所需的时间也变长了：<em>准确与速度，在信息市场上是一对天生的仇家。</em></p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="cfSens">耸动偏好（越大越会拉高音量）</label><input id="cfSens" type="range" min="0" max="100" step="5" value="50"><output>0.50</output></div>
+        <div class="ctl"><label for="cfBias">偏见强度</label><input id="cfBias" type="range" min="0" max="100" step="5" value="40"><output>0.40</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="cfVerify" aria-pressed="false">每一站必须核实才准放行（更准，但更慢）</button>
+        <button class="chip" type="button" id="cfSpeed" aria-pressed="false">快进 ×4</button>
+        <button class="chip" type="button" id="cfReset">重新开局</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">当前保真度<b class="cyan" id="cfFid">—</b></span>
+      <span class="stat">已见报条数<b class="plain" id="cfRuns">—</b></span>
+      <span class="stat">最近十条平均保真度<b class="amber" id="cfAvg">—</b></span>
+      <span class="stat">最离谱的一条<b class="red" id="cfWorst">—</b></span>
+      <span class="stat">本条耗时（站点 ×0.35s）<b class="plain" id="cfTime">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先开着默认参数跑几条：看消息在中继站里怎样越走越歪——第一站的小误差，被第二站当作“大概”抹平，被第三站当作劲爆点放大。然后把<b>核实</b>打开：保真度会稳定在高位，但你看一眼“本条耗时”——消息走得慢了。这个取舍几乎解释了一切媒体现象：<b>当市场奖励速度与情绪时，失真不是事故，而是特征</b>；而当错误的代价由发布者承担（诽谤诉讼、订户流失、信誉破产），核实才会变成划算的事。最后一个实验：把耸动偏好拉满、核实关闭，再观察那条散点带——它会慢慢滑向底部，而世界仍在等它的“头条”。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">7.1</span>信息不喜欢被占有</h2>
+    <p>塔勒布在这一章先赞美了一样东西：<strong>信息天生贪恋传播，而不贪恋主人。</strong>一个观念被说出来、被转述、被反驳、被改进，它才活着；把观念锁进抽屉的人，从来看不见它在别人手里长成什么样。他本人写博客、写书、接受采访，几乎不设“引用许可”——按他的说法，知识像火种，点燃别处才是它的用法。</p>
+    <p>但请注意这个赞美里的伏笔：如果信息以“传播”为生，那么它也必然以<strong>传播者的偏好</strong>为生。中间人的事，就是把原料加工成能传的东西——而“能传”和“真实”，从来不是同一件事。</p>
+
+    <h2><span class="h2no">7.2</span>如何与自己争论</h2>
+    <p>面对这种宿命，塔勒布给的办法是反方向的自我攻击：<strong>他说自己写作时最重要的工作是“与自己争论”</strong>——先替对手把最强的反驳建构出来，再动手改自己的稿子。这个方法把他引向一个刻薄但有用的观察：大多数人所谓的“讨论”，其实是两个人在各自的失真链上互相转述对方的残句。</p>
+    <p>他还顺便写了一节“书评家们”：很多评论者没读完书就写了评论，甚至压根读不懂，却能决定一本书的命运——他们“不承担后果”却拥有定价权。你熟悉的场景可以原样平移：标题编辑、切片短视频、二手引用、AI 摘要——每一层都是一个新的中继站，而它们中的大多数，都只需要速读与情绪。<em>评论可以是善意的，但评论链的奖励结构从来如此：简化者赢，耸动者更赢。</em></p>
+
+    <h2><span class="h2no">7.3</span>每条事实都是真的，组合起来才是假的</h2>
+    <p>这一章的标题值得读第二遍。“事实是真的，新闻是假的”瞄准的不是个别谎言，而是<strong>选择与呈现的整条流水线</strong>：哪些事实被挑选、放在什么位置、配什么形容词、什么被省略。所有零件都合格，成品却可能是一幅漫画——这是新闻工业的结构性产物，不必有人恶意造假，失真也会自动发生。</p>
+    <p>塔勒布甚至给了这种效果一个舞台：当你被媒体引用时，你的完整论证经常被压缩成“他说 X”——X 也许真是你说的，但它抽掉了你为 X 加的全部限定词。于是同一个事实可以支撑两种相反的标题：这正是实验里那八个数字的处境——每一站的修改都微不足道，合唱起来却面目全非。</p>
+
+    <h2><span class="h2no">7.4</span>核实是唯一的解药，而它有价格</h2>
+    <p>办法并不神秘：<strong>验证</strong>——为“不准”付出代价。记者的核实、编辑部的复核、事实检查、以及事后追责，本质上都是把“皮肤”装回信息的转述者身上：说错了会被起诉、被退订、被记在账上。当错误有价格，耸动就成了成本；当错误没有价格，耸动就是利润。实验里那个开关之所以同时改变了“保真度”和“耗时”，正是因为核实要花时间，而时间正是媒体竞争里最贵的货币。</p>
+    <p>作为个体读者，你没法重建整条供应链，但可以做两件小事：<strong>第一，向上游走</strong>——离事实越近的源头越少失真；<strong>第二，看转述者有没有皮肤</strong>——他是否为转述承担过代价。其余的，就是笑一笑那些“一群牛对着我弹琴”的时刻，然后翻回原书。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>这台机器里没有恶意：八个中继站只是各自做了一点“优化”（省力、吸睛、迎合），失真就自己长了出来——这正是塔勒布想说的“系统性”部分。真实新闻业还有编辑、职业伦理与法律约束（相当于更高价的核实）；也请你把模型里的开关，理解为对这些制度的<em>伸手可及</em>的比喻。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">7.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“事实是真的，新闻是假的”最准确的读法是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>新闻业的所有从业者都在故意撒谎</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>每条被引用的事实都可能为真，但被挑选、裁剪、编排后的组合会系统性失真——不需要任何人故意造假</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要读了原文，就一定能获得真相</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>一切信息都不可信，索性什么都别信</span></button>
+    <p class="explain">塔勒布的靶子不是个别人的道德，而是<b>流水线的结构</b>：挑选、压缩、排序、配框架——零件全部合格，成品仍然可以失真。A 把结构问题缩成了道德问题；C 忽略了发布者自身的编辑选择；D 是投降，而不是他给的解药（解药是核实与追责）。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在实验中打开“必须核实才放行”，会同时发生哪两件事？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>保真度和传播速度都提高</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>保真度和传播速度都下降</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>保真度显著提高，但消息走完全程所需的时间变长——核实是一笔要花时间与成本的支出</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>没有任何变化，开关只是装饰</span></button>
+    <p class="explain">这正是信息市场里那对“天生的仇家”：<b>准确与速度</b>。多数时候市场给速度开更高工资；只有把“说错”的成本装回转述者身上，准确才可能重新划算。记住这个权衡，你就有了理解大多数媒体现象的底层账目。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">塔勒布说“与自己争论”，最有用的理解是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>主动替对手构造最强反驳、用于攻击自己的结论——把“反驳”装进自己的流程，而不是等现实来收账</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>公开场合永远不说任何可能得罪人的话</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>把同一件事用两种语气说一遍，方便不同读者转发</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>与自己辩论直到情绪耗尽，就不会再犯错</span></button>
+    <p class="explain">“与自己争论”是塔勒布写作方法里最接近科学的部分：<b>在流程内部列装一台“杀自己观点”的机器</b>。它和本章主题正好互补——既然信息链会自动放大人们爱听的版本，那么在源头就先把自己爱听的那个版本杀掉。B/D 是回避，C 恰好是失真的配方。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>信息链的失真还可以被“打扮”得更精致：说漂亮话、做宣传、贩卖道德人设——言语的通货膨胀。下一章我们请来三位角色同台竞争：<b>空谈者、实干者、与肯付出代价的人</b>，看谁的信号最后还能当钱花。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch06-lindy.html"><span class="dir">← 上一章</span><span class="t">一位叫林迪的专家：时间做裁判</span></a>
+      <a class="next" href="ch08-worship.html"><span class="dir">下一章 →</span><span class="t">没有风险共担，就没有崇拜</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 07A：传话链
+   消息 = 8 个整数（1..9）。每经过一个中继站，按概率发生：
+     出错（±1）· 简化（向 5 靠拢）· 耸动（放大偏离，强度 = sens）
+     · 偏见（按本站方向 b 平移，强度 = bias）
+   核实 = true 时，只发生极轻微噪声，但每站需要两步（变慢）。
+   保真度 = 1 − 平均偏差/10。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("chain");
+  if (!cv) return;
+  const LW = 960, LH = 560;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  const NA = 8;                  // 中继站数
+  let sens = 0.5, bias = 0.4, verify = false, speed = 1;
+  let t = 0, acc = 0;
+  let runs = 0, curTime = 0, worst = 1;
+  const runsFid = [];
+  const orig = new Int8Array(NA);
+  const vals = new Int8Array(NA);
+  const biases = [];
+  let node = 0, sub = 0, showFinal = 0;
+
+  function rr(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  function newFact() {
+    for (let i = 0; i < NA; i++) {
+      orig[i] = rr(1, 9);
+      vals[i] = orig[i];
+      biases[i] = Math.random() < 0.5 ? -1 : 1;
+    }
+    node = 0; sub = 0; showFinal = 0; curTime = 0;
+  }
+
+  function fidelity() {
+    let d = 0;
+    for (let i = 0; i < NA; i++) d += Math.abs(vals[i] - orig[i]);
+    return Math.max(0, 1 - d / (NA * 4));
+  }
+
+  function distort(i) {
+    const b = biases[i];
+    for (let k = 0; k < NA; k++) {
+      let v = vals[k];
+      if (verify) {
+        if (Math.random() < 0.08) v += Math.random() < 0.5 ? -1 : 1;
+      } else {
+        if (Math.random() < 0.35) v += Math.random() < 0.5 ? -1 : 1;
+        if (Math.random() < 0.5) v += v > 5 ? -1 : (v < 5 ? 1 : 0);
+        if (Math.random() < 0.55 * sens) {
+          const dev = v - 5;
+          if (Math.abs(dev) >= 2) v += dev > 0 ? 1 : -1;
+          if (Math.abs(dev) >= 4) v += dev > 0 ? 1 : -1;
+        }
+        if (Math.random() < 0.45 * bias) v += b;
+      }
+      vals[k] = Math.max(0, Math.min(15, v));
+    }
+  }
+
+  function tickMsg() {
+    curTime++;
+    if (showFinal > 0) {
+      showFinal--;
+      if (showFinal === 0) newFact();
+      return;
+    }
+    if (node >= NA + 1) { return; }
+    sub++;
+    const need = verify ? 2 : 1;
+    if (sub < need) return;
+    sub = 0;
+    if (node >= 1) distort(node - 1);
+    node++;
+    if (node === NA + 1) {
+      runs++;
+      const f = fidelity();
+      runsFid.push(f);
+      if (runsFid.length > 26) runsFid.shift();
+      if (f < worst) worst = f;
+      showFinal = 5;
+    }
+  }
+
+  /* —— 绘图 —— */
+  function label(tt, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(tt, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(tt, x, y);
+  }
+  function mixCol(a, b, t2) {
+    return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t2) + "," + Math.round(a[1] + (b[1] - a[1]) * t2) + "," + Math.round(a[2] + (b[2] - a[2]) * t2) + ")";
+  }
+  const GOOD = [92, 182, 164], BAD = [238, 106, 90];
+
+  const CW = 80, CH = 38, CGAP = 4;
+  const ROWX = 144;
+
+  function drawFactRow(y, arr, isOrig) {
+    for (let i = 0; i < NA; i++) {
+      const x = ROWX + i * (CW + CGAP);
+      const dev = isOrig ? 0 : Math.min(1, Math.abs(arr[i] - orig[i]) / 5);
+      ctx.fillStyle = isOrig ? "#182130" : mixCol(GOOD, BAD, dev);
+      ctx.fillRect(x, y, CW, CH);
+      ctx.strokeStyle = "#2b3746";
+      ctx.strokeRect(x + 0.5, y + 0.5, CW - 1, CH - 1);
+      ctx.font = "600 17px " + MONO;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0a0e13";
+      ctx.fillText(String(arr[i]), x + CW / 2, y + CH / 2 + 1);
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    /* —— 中继链 —— */
+    label("传话链 · 八个中继站", 60, 46, TXT, "600 11px " + MONO);
+    const NW = 96, NG = 9, NX0 = 60, NY = 66;
+    for (let i = 0; i < NA; i++) {
+      const x = NX0 + i * (NW + NG);
+      const active = node - 1 === i && node <= NA;
+      const passed = node - 1 > i;
+      ctx.fillStyle = active ? "#1d2836" : "#121a23";
+      ctx.fillRect(x, NY, NW, 56);
+      ctx.strokeStyle = active ? AMBER : "#2b3746";
+      ctx.lineWidth = active ? 2 : 1;
+      ctx.strokeRect(x + 0.5, NY + 0.5, NW - 1, 56);
+      ctx.font = "10px " + MONO;
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = active ? AMBER : (passed ? MINT : DIM);
+      ctx.fillText("中继 " + (i + 1), x + NW / 2, NY + 20);
+      ctx.fillStyle = DIM;
+      ctx.font = "9.5px " + MONO;
+      ctx.fillText(biases[i] > 0 ? "偏见 ↗ +" : "偏见 ↘ −", x + NW / 2, NY + 36);
+      if (verify) ctx.fillText("需核实", x + NW / 2, NY + 50);
+      /* 连接箭头 */
+      if (i < NA - 1) {
+        ctx.strokeStyle = "#2b3746";
+        ctx.beginPath();
+        ctx.moveTo(x + NW + 1, NY + 28);
+        ctx.lineTo(x + NW + NG - 1, NY + 28);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + NW + NG - 1, NY + 28);
+        ctx.lineTo(x + NW + NG - 5, NY + 24);
+        ctx.lineTo(x + NW + NG - 5, NY + 32);
+        ctx.closePath();
+        ctx.fillStyle = "#2b3746";
+        ctx.fill();
+      }
+    }
+    /* 消息令牌 */
+    const tokenPos = node <= 0 ? -1 : (node > NA ? NA : node - 1);
+    let tx;
+    if (showFinal > 0) tx = NX0 + NA * (NW + NG) + 10;
+    else if (tokenPos < 0) tx = NX0 - 60;
+    else tx = NX0 + tokenPos * (NW + NG) + NW / 2 - 18;
+    const ty = NY + 62;
+    ctx.fillStyle = showFinal > 0 ? MINT : SKY;
+    ctx.fillRect(tx, ty, 36, 14);
+    label(showFinal > 0 ? "已见报！" : (verify ? "核实中…" : "口耳相传…"), tx + 18, ty + 28, showFinal > 0 ? MINT : (verify ? AMBER : SKY), "10.5px " + MONO, "center");
+    label("出发", NX0 - 34, NY + 34, DIM, "10px " + MONO, "center");
+    label("终稿", NX0 + NA * (NW + NG) + 30, NY + 34, DIM, "10px " + MONO, "center");
+
+    /* —— 原稿 / 当前 —— */
+    label("原稿", 60, 190, TXT, "600 11px " + MONO);
+    label("（事实）", 60, 206, DIM, "9.5px " + MONO);
+    drawFactRow(168, orig, true);
+    label("当前", 60, 258, TXT, "600 11px " + MONO);
+    label("（见报版）", 60, 274, DIM, "9.5px " + MONO);
+    drawFactRow(236, vals, false);
+
+    /* 保真度大读数 */
+    const f = fidelity();
+    const fCol = f > 0.8 ? MINT : (f > 0.5 ? AMBER : CORAL);
+    ctx.font = "600 34px " + MONO;
+    ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = fCol;
+    ctx.fillText((f * 100).toFixed(0) + "%", 924, 258);
+    label("保真度", 924, 274, DIM, "10px " + MONO, "right");
+
+    /* —— 右下散点 —— */
+    const X0 = 560, X1 = 924, Y0 = 330, Y1 = 470;
+    label("每条新闻见报时的保真度", X0, 320, TXT, "600 11px " + MONO);
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(X0 + 0.5, Y0 + 0.5, X1 - X0 - 1, Y1 - Y0 - 1);
+    for (let g = 0; g <= 2; g++) {
+      const y = Y1 - (Y1 - Y0) * g / 2 + 0.5;
+      ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(g === 2 ? "100%" : (g === 1 ? "50%" : "0"), X0 - 6, y);
+    }
+    runsFid.forEach(function (v, i) {
+      const x = X0 + 12 + (i / 25) * (X1 - X0 - 24);
+      const y = Y1 - v * (Y1 - Y0);
+      ctx.fillStyle = v > 0.8 ? MINT : (v > 0.5 ? AMBER : CORAL);
+      ctx.beginPath();
+      ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    /* —— 左下文字 —— */
+    const lines = [
+      verify ? "当前规矩：每站核实——慢，但几乎不失真" : "当前规矩：口耳相传——快，但每站都在改写",
+      "已见报 " + runs + " 条 · 最离谱一条保真度 " + (runs ? Math.round(worst * 100) : "--") + "%",
+      "最近三条：" + (runsFid.slice(-3).map(function (v) { return Math.round(v * 100) + "%"; }).join(" · ") || "—"),
+      "提示：耸动偏好拉满、核实关掉，看散点如何滑向底部。",
+    ];
+    lines.forEach(function (tx2, i) {
+      label(tx2, 60, 340 + i * 26, i === 0 ? (verify ? MINT : AMBER) : DIM, i === 0 ? "600 11px " + MONO : "10.5px " + MONO);
+    });
+  }
+
+  /* —— DOM 读数 —— */
+  let paintAcc = 0;
+  function paint() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("cfFid")) return;
+    const f = fidelity();
+    $("cfFid").textContent = (f * 100).toFixed(0) + "%";
+    $("cfFid").className = f > 0.8 ? "cyan" : (f > 0.5 ? "amber" : "red");
+    $("cfRuns").textContent = runs + " 条";
+    const recent = runsFid.slice(-10);
+    $("cfAvg").textContent = recent.length ? Math.round(recent.reduce(function (a, b) { return a + b; }, 0) / recent.length * 100) + "%" : "—";
+    $("cfWorst").textContent = runs ? Math.round(worst * 100) + "%" : "—";
+    $("cfTime").textContent = curTime + " 步";
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    t += dt;
+    acc += dt * speed;
+    while (acc >= 0.35) { acc -= 0.35; tickMsg(); }
+    paintAcc += dt;
+    if (paintAcc > 0.15) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  CT.range("cfSens", function (v) { sens = v / 100; return sens.toFixed(2); });
+  CT.range("cfBias", function (v) { bias = v / 100; return bias.toFixed(2); });
+  document.getElementById("cfVerify").addEventListener("click", function () {
+    verify = !verify;
+    this.setAttribute("aria-pressed", String(verify));
+    this.textContent = verify ? "核实已打开（点击关闭）" : "每一站必须核实才准放行（更准，但更慢）";
+  });
+  document.getElementById("cfSpeed").addEventListener("click", function () {
+    speed = speed === 1 ? 4 : 1;
+    this.setAttribute("aria-pressed", String(speed === 4));
+    this.textContent = speed === 4 ? "恢复 ×1" : "快进 ×4";
+  });
+  document.getElementById("cfReset").addEventListener("click", function () { runs = 0; worst = 1; runsFid.length = 0; newFact(); });
+
+  newFact();
+  paint();
+  draw();
+})();
+</script>
+</body>
+</html>

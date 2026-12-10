@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《聪明的投资者》· 天平室 — 九课交互式教程</title>
+<meta name="description" content="把本杰明·格雷厄姆《聪明的投资者》里的九组判断做成九张可以亲手拨动的台面：投资与投机、市场先生、安全边际、长期回报、25–75 配置、费用、每股收益、两张清单与投资政策。不背金句，每课动手。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 首页私有样式 home- ===== */
+.home-hero { position: relative; padding: clamp(38px, 6vw, 72px) 0 10px; }
+.home-hero::before { content: ""; position: absolute; inset: 14px 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong), transparent); }
+.home-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em; color: var(--jin-2); text-transform: uppercase; margin: 0 0 14px; }
+.home-hero h1 { font-size: clamp(40px, 6.8vw, 70px); line-height: 1.06; letter-spacing: 0.01em; margin: 0 0 6px; }
+.home-hero h1 .home-sub { display: block; font-size: clamp(15px, 2.4vw, 20px); font-family: var(--kai); font-weight: 400; letter-spacing: 0.22em; color: var(--jin-2); margin-top: 14px; }
+.home-lede { max-width: 780px; font-size: 16.5px; line-height: 2; color: var(--ink-2); margin: 18px 0 0; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+.home-graph { margin: 28px 0 0; border: 1px solid var(--line-strong); background: var(--panel); color: var(--panel-ink); padding: 12px 14px 9px; position: relative; overflow: hidden; }
+.home-graph svg { display: block; width: 100%; height: 158px; }
+.home-graph .home-svg-narrow { display: none; }
+.home-graph .home-glabel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--panel-muted); margin-top: 4px; }
+.home-graph .home-glabel b { color: var(--jin-on-panel); font-family: var(--mono); font-weight: 400; }
+.home-warnbar { margin: 18px 0 0; padding: 11px 14px; border-left: 3px solid var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 46%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.home-warnbar b { color: var(--zhu-2); }
+.home-section { padding: clamp(30px, 4.6vw, 52px) 0 6px; }
+.home-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-bottom: 1px solid var(--line-strong); padding-bottom: 10px; margin: 0 0 20px; }
+.home-sec-head .home-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--jin-2); }
+.home-sec-head h2 { font-size: clamp(22px, 2.6vw, 29px); margin: 0; }
+.home-sec-head p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1 1 300px; text-align: right; }
+.home-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.home-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.home-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.home-test { border: 1px solid var(--line-strong); background: var(--card); padding: 16px 16px 14px; }
+.home-test .home-tq { font-family: var(--serif); font-size: 14.5px; line-height: 1.7; margin: 0 0 4px; }
+.home-test .home-tq b { color: var(--zhu); }
+.home-test .home-tmeta { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--jin-2); }
+.home-test .home-opts { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 0; }
+.home-test .home-opts .btn { justify-content: flex-start; text-align: left; font-size: 12.5px; line-height: 1.6; }
+.home-test .home-opts .btn.right { border-color: var(--dian); background: var(--dian-soft); color: var(--dian-2); font-weight: 700; }
+.home-test .home-opts .btn.wrong { border-color: var(--zhu); background: var(--zhu-soft); color: var(--zhu-2); }
+.home-test .home-opts .btn:disabled { cursor: default; opacity: 0.88; }
+.home-verdict { margin: 11px 0 0; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 40%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); display: none; }
+.home-verdict.show { display: block; }
+.home-verdict b { color: var(--ink); }
+.home-progressbox { border: 1px solid var(--line-strong); background: var(--card); padding: 16px 18px; margin: 26px 0 0; }
+.home-progressbox .small { margin: 8px 0 0; }
+.home-pillar { border: 1px solid var(--line); background: var(--card); padding: 14px 14px 12px; border-top: 4px solid var(--line-strong); }
+.home-pillar.p1 { border-top-color: var(--ph1); }
+.home-pillar.p2 { border-top-color: var(--ph2); }
+.home-pillar.p3 { border-top-color: var(--ph3); }
+.home-pillar.p4 { border-top-color: var(--ph4); }
+.home-pillar.p5 { border-top-color: var(--zhu); }
+.home-pillar .home-pn { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--muted); }
+.home-pillar .home-pword { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.1; color: var(--ink); margin: 4px 0 2px; }
+.home-pillar h3 { font-size: 14px; margin: 0 0 6px; color: var(--jin-2); }
+.home-pillar p { margin: 0; font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+.home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.home-route { border: 1px solid var(--line-strong); background: var(--card); padding: 16px; }
+.home-route .home-rk { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.18em; color: var(--jin-2); }
+.home-route h3 { font-size: 17px; margin: 5px 0 4px; }
+.home-route .home-rd { font-size: 12px; color: var(--zhu-2); font-family: var(--kai); margin: 0 0 9px; }
+.home-route p { font-size: 12.5px; line-height: 1.8; color: var(--ink-3); margin: 0 0 8px; }
+.home-route ol { margin: 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.home-list { border-top: 1px solid var(--line); margin: 0; padding: 0; list-style: none; }
+.home-list li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.home-list li b { color: var(--ink); }
+.home-list li::before { content: "§"; color: var(--jin); font-weight: 700; margin-right: 9px; font-family: var(--serif); }
+.home-disclaimer { margin: 34px 0 0; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 62%, var(--card)); padding: 18px 18px 14px; }
+.home-disclaimer h2 { font-size: 17px; margin: 0 0 10px; }
+.home-disclaimer p, .home-disclaimer li { font-size: 12.5px; line-height: 1.85; color: var(--ink-3); }
+.home-disclaimer ol { margin: 0; padding-left: 1.3em; }
+.home-disclaimer b { color: var(--ink-2); }
+.home-foot { padding: 26px 0 46px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+.home-foot .home-sig { font-family: var(--kai); letter-spacing: 0.2em; color: var(--jin-2); }
+@media (max-width: 980px) {
+  .home-grid-5 { grid-template-columns: repeat(2, 1fr); }
+  .home-grid-3, .home-routes { grid-template-columns: 1fr; }
+  .home-grid-2 { grid-template-columns: 1fr; }
+  .home-sec-head p { text-align: left; }
+}
+@media (max-width: 620px) {
+  .home-grid-5 { grid-template-columns: 1fr; }
+  .home-graph svg { height: 112px; }
+  .home-graph .home-svg-wide { display: none; }
+  .home-graph .home-svg-narrow { display: block; height: 150px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">衡</span><span><span class="bt">聪明的投资者</span> <span class="bs">天平室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">OVERVIEW · 九课总览</span>
+<span class="tb-title">天平室</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="home-hero">
+<p class="home-kicker">THE INTELLIGENT INVESTOR · 天平室</p>
+<h1>聪明的投资者<span class="home-sub">把价格放上天平，把纪律留在纸上</span></h1>
+<p class="home-lede">本杰明·格雷厄姆的《聪明的投资者》出版于 1949 年，1973 年出了第四版，2003 年由杰森·茨威格加注。它不提供选股名单：先教你区分投资与投机，再给你一个情绪多变的报价人（市场先生）、一条买入时必须留出的缓冲（安全边际）、一组仓位与再平衡规则，最后把这一切压成一句话——投资最有价值的时候，是它最像做生意的时候。这套教程从书里取出九组判断，做成九张可以亲手拨动的台面。每一课先动手，再读正文；九课走完，你带走的不是一张股票清单，而是一份可以签字的投资政策。</p>
+<div class="home-actions">
+<a class="btn solid" href="chapters/ch01-investment.html">从第 01 课开始 →</a>
+<a class="btn ghost" href="#toc">直接看九课目录</a>
+<a class="btn ghost" href="toolkit.html">先去工具台</a>
+</div>
+
+<div class="home-graph" aria-hidden="true">
+<svg class="home-svg-wide" viewBox="0 0 1120 150" preserveAspectRatio="none" role="presentation">
+<g stroke="#3c4a5a" stroke-width="0.6" opacity="0.5">
+<path d="M24 126H1096"/>
+<path d="M24 92H1096" stroke-dasharray="3 7"/>
+</g>
+<text x="24" y="20" fill="#d8b871" font-size="9" font-family="monospace" opacity="0.9">THE SCALE · 值、价与缓冲（示意）</text>
+<path d="M380 44H740" stroke="#d8b871" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M560 44v76" stroke="#f3eee1" stroke-width="1.3" opacity="0.8"/>
+<path d="M506 120h108" stroke="#f3eee1" stroke-width="2" opacity="0.85"/>
+<path d="M560 44l-12 10h24z" fill="#d8b871"/>
+<path d="M380 44l-30 42M380 44l30 42" stroke="#f3eee1" stroke-width="0.9" opacity="0.55"/>
+<path d="M740 44l-30 42M740 44l30 42" stroke="#f3eee1" stroke-width="0.9" opacity="0.55"/>
+<path d="M350 84q30 22 60 0M710 84q30 22 60 0" fill="none" stroke="#f3eee1" stroke-width="2" opacity="0.9"/>
+<path d="M560 44v26" stroke="#d97f66" stroke-width="1" opacity="0.55"/>
+<path d="M545 118l15-10 15 10" fill="none" stroke="#d97f66" stroke-width="1.2" opacity="0.9"/>
+<text x="380" y="30" fill="#c7bfae" font-size="11" font-family="monospace" text-anchor="middle">估值</text>
+<text x="740" y="30" fill="#c7bfae" font-size="11" font-family="monospace" text-anchor="middle">报价</text>
+<text x="380" y="118" fill="#d8b871" font-size="13" font-family="monospace" text-anchor="middle">100</text>
+<text x="740" y="118" fill="#d97f66" font-size="13" font-family="monospace" text-anchor="middle">78</text>
+<text x="560" y="144" fill="#c7bfae" font-size="10" font-family="monospace" text-anchor="middle">缓冲 22%</text>
+</svg>
+<svg class="home-svg-narrow" viewBox="0 0 390 150" role="presentation">
+<path d="M12 130H378" stroke="#3c4a5a" stroke-width="0.6" opacity="0.55"/>
+<path d="M12 100H378" stroke="#3c4a5a" stroke-width="0.6" opacity="0.4" stroke-dasharray="3 6"/>
+<text x="12" y="18" fill="#d8b871" font-size="9" font-family="monospace" opacity="0.9">THE SCALE · 示意</text>
+<path d="M100 48H290" stroke="#d8b871" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M195 48v70" stroke="#f3eee1" stroke-width="1.2" opacity="0.8"/>
+<path d="M156 120h78" stroke="#f3eee1" stroke-width="2" opacity="0.85"/>
+<path d="M195 48l-10 9h20z" fill="#d8b871"/>
+<path d="M100 48l-28 40M100 48l28 40" stroke="#f3eee1" stroke-width="0.9" opacity="0.55"/>
+<path d="M290 48l-28 40M290 48l28 40" stroke="#f3eee1" stroke-width="0.9" opacity="0.55"/>
+<path d="M72 88q28 11 56 0M262 88q28 11 56 0" fill="none" stroke="#f3eee1" stroke-width="1.8" opacity="0.9"/>
+<text x="100" y="34" fill="#c7bfae" font-size="11" font-family="monospace" text-anchor="middle">估值</text>
+<text x="290" y="34" fill="#c7bfae" font-size="11" font-family="monospace" text-anchor="middle">报价</text>
+<text x="100" y="114" fill="#d8b871" font-size="13" font-family="monospace" text-anchor="middle">100</text>
+<text x="290" y="114" fill="#d97f66" font-size="13" font-family="monospace" text-anchor="middle">78</text>
+<text x="195" y="145" fill="#c7bfae" font-size="10" font-family="monospace" text-anchor="middle">缓冲 22%</text>
+</svg>
+<div class="home-glabel"><span>左盘 · 你估算的价值</span><span>右盘 · 市场今天报的价</span><span><b>支点 · 你的纪律与记录</b></span></div>
+</div>
+
+<div class="home-progressbox">
+<div class="progress">
+<span class="pct" data-progress-pct>0%</span>
+<div class="bar"><i data-progress-bar></i></div>
+<span class="label" data-progress-label>0 / 9 课已读</span>
+</div>
+<p class="small" data-notes-count>投资日志还是空的</p>
+<p class="small">进度与投资日志只存在你自己的浏览器里（localStorage），不会上传到任何地方。右上角可切「☾ 夜读 / ☀ 日间」。</p>
+</div>
+
+<div class="home-warnbar"><b>先说清楚：</b>这是一套读书与思考的训练材料，不是投资建议，也不是法律、财务或税务意见。每一课的读数、评分与模拟都是教学示意；真实决策请自己负责，必要时咨询持牌专业人士。</div>
+</header>
+
+<!-- ============ 三分钟自测 ============ -->
+<section class="home-section" id="selftest">
+<div class="home-sec-head">
+<span class="home-no">WARM-UP · 三分钟</span>
+<h2>三个判断题：你会怎么分？</h2>
+<p>先别翻书，凭直觉选一个；错得越早，后面的课越有用。</p>
+</div>
+<div class="home-grid-3">
+
+<div class="home-test">
+<p class="home-tmeta">自测 01 · 什么是投资</p>
+<p class="home-tq">以 15 倍市盈率买入一篮子盈利稳定的大公司股票，准备持有十年。<b>按格雷厄姆的定义，这更接近？</b></p>
+<div class="home-opts">
+<button class="btn ghost small" type="button" data-test="t1" data-k="a">甲：投资</button>
+<button class="btn ghost small" type="button" data-test="t1" data-k="b">乙：投机</button>
+<button class="btn ghost small" type="button" data-test="t1" data-k="c">丙：赌博</button>
+</div>
+<div class="home-verdict" data-verdict="t1" aria-live="polite"></div>
+</div>
+
+<div class="home-test">
+<p class="home-tmeta">自测 02 · 市场报价</p>
+<p class="home-tq">市场先生今天报的价比昨天低 20%，公司基本面没有变化。<b>你该做什么？</b></p>
+<div class="home-opts">
+<button class="btn ghost small" type="button" data-test="t2" data-k="a">甲：立刻卖出，免得继续跌</button>
+<button class="btn ghost small" type="button" data-test="t2" data-k="b">乙：把它当成报价，回头核对自己的估值</button>
+<button class="btn ghost small" type="button" data-test="t2" data-k="c">丙：加杠杆抄底</button>
+</div>
+<div class="home-verdict" data-verdict="t2" aria-live="polite"></div>
+</div>
+
+<div class="home-test">
+<p class="home-tmeta">自测 03 · 安全边际</p>
+<p class="home-tq">「安全边际」最接近下面哪一句？<b>选一个。</b></p>
+<div class="home-opts">
+<button class="btn ghost small" type="button" data-test="t3" data-k="a">甲：买最好的公司，长期拿着</button>
+<button class="btn ghost small" type="button" data-test="t3" data-k="b">乙：买入价足够低，即使估值有误差也不至于亏大钱</button>
+<button class="btn ghost small" type="button" data-test="t3" data-k="c">丙：设置一条止损线，跌破就卖</button>
+</div>
+<div class="home-verdict" data-verdict="t3" aria-live="polite"></div>
+</div>
+
+</div>
+</section>
+
+<!-- ============ 五步 ============ -->
+<section class="home-section" id="framework">
+<div class="home-sec-head">
+<span class="home-no">METHOD · 五步</span>
+<h2>这套教程只用五个字</h2>
+<p>不是格雷厄姆的原文框架，是本教程为了把九课放在同一张桌上而搭的脚手架。</p>
+</div>
+<div class="home-grid-5">
+<div class="home-pillar p1">
+<span class="home-pn">01 · VALUE</span>
+<span class="home-pword">值</span>
+<h3>这门生意值多少</h3>
+<p>盈利、资产、稳定性、股息。估值是区间，不是小数点后两位。</p>
+</div>
+<div class="home-pillar p2">
+<span class="home-pn">02 · PRICE</span>
+<span class="home-pword">价</span>
+<h3>市场今天报多少</h3>
+<p>报价由交易与情绪决定，不由你的估值决定。它服务于你，不指导你。</p>
+</div>
+<div class="home-pillar p3">
+<span class="home-pn">03 · MARGIN</span>
+<span class="home-pword">缓</span>
+<h3>差额够不够厚</h3>
+<p>估值会错，价格会变。安全边际是留给「我可能算错」的那一段。</p>
+</div>
+<div class="home-pillar p4">
+<span class="home-pn">04 · POSITION</span>
+<span class="home-pword">仓</span>
+<h3>下多少、怎么再平衡</h3>
+<p>仓位决定你能不能活到判断被验证的那一天。25–75 是一条纪律。</p>
+</div>
+<div class="home-pillar p5">
+<span class="home-pn">05 · RECORD</span>
+<span class="home-pword">纪</span>
+<h3>写下来，按规则做</h3>
+<p>投资日志不是日记；它记录你当时为什么买、什么条件下卖。</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 九课目录 ============ -->
+<section class="home-section" id="toc">
+<div class="home-sec-head">
+<span class="home-no">CURRICULUM · 九课</span>
+<h2>九课，从「什么算投资」走到「你的政策」</h2>
+<p>建议按顺序走；每课先做测算台，再读正文。进度会自动记住。</p>
+</div>
+<div class="toc-list" data-toc></div>
+</section>
+
+<!-- ============ 三条路线 ============ -->
+<section class="home-section" id="routes">
+<div class="home-sec-head">
+<span class="home-no">ROUTES · 三条路线</span>
+<h2>没有四个小时，也能拿到最要紧的那部分</h2>
+<p>三条路线，三种投入；每条都能独立成立。</p>
+</div>
+<div class="home-routes">
+<div class="home-route">
+<span class="home-rk">ROUTE A · 一个下午</span>
+<h3>先把「投资」这两个字拆开</h3>
+<p class="home-rd">约 1.5 小时 · 适合刚翻开原书的人</p>
+<p>只走三课：什么算投资、报价与价值的关系、买入时该留多厚的缓冲。</p>
+<ol>
+<li>01 投资与投机：三个条件</li>
+<li>02 市场先生：报价不是裁决</li>
+<li>03 安全边际：缓冲有多厚</li>
+</ol>
+</div>
+<div class="home-route">
+<span class="home-rk">ROUTE B · 四周</span>
+<h3>系统走完九课</h3>
+<p class="home-rd">约 4 小时 · 每周 2–3 课，每课一个动作</p>
+<p>从原则走到组合，再走到选股与政策，最后写一份 300 字的投资政策。</p>
+<ol>
+<li>第一周：01 → 02 → 03</li>
+<li>第二周：04 → 05</li>
+<li>第三周：06 → 07</li>
+<li>第四周：08 → 09 + 政策</li>
+</ol>
+</div>
+<div class="home-route">
+<span class="home-rk">ROUTE C · 复读</span>
+<h3>长期、费用与纪律</h3>
+<p class="home-rd">约 1 小时 · 适合已经买过基金或股票的人</p>
+<p>只重做三课：长期回报的起点、费用吃掉多少、把方法写成政策。</p>
+<ol>
+<li>04 起点与通胀：长期回报从哪里来</li>
+<li>06 费用与顾问：谁在吃你的收益</li>
+<li>09 结业：写出你的投资政策</li>
+</ol>
+</div>
+</div>
+</section>
+
+<!-- ============ 读法 ============ -->
+<section class="home-section" id="how">
+<div class="home-sec-head">
+<span class="home-no">HOW TO USE · 读法</span>
+<h2>怎么用这套教程，才不算白读</h2>
+<p>四句话，比任何「速读法」都管用。</p>
+</div>
+<div class="home-grid-2">
+<div>
+<ul class="home-list">
+<li><b>先动手，再读正文。</b>测算台不是配图，是每一课的主菜；先做错，再看解析，记得住。</li>
+<li><b>每课只带走一句判断。</b>收束那段能用自己的话说出来，就算学会。</li>
+<li><b>日志写具体的事。</b>写「我贪心」不如写「我在 30 倍市盈率时因为同事都在买而加仓」。</li>
+<li><b>不追标准答案。</b>九课的模型都是教学示意；你自己的判断与记录比模型重要。</li>
+</ul>
+</div>
+<div>
+<div class="dossier" data-label="你最后会带走什么">
+<h4>三件产出物</h4>
+<p><b>一份投资日志：</b>九课的问题加上你写下的答案，可导出为 Markdown。</p>
+<p><b>一张五步卡：</b>值、价、缓、仓、纪；任何一个投资决定，都可以先过这五步。</p>
+<p><b>一页纸政策：</b>目标、股票区间、再平衡规则、估值纪律、费用上限与记录方式，签上日期。</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 免责 ============ -->
+<section class="home-disclaimer" id="disclaimer">
+<h2>材料说明与边界</h2>
+<ol>
+<li><b>非官方学习材料。</b>本教程不是《聪明的投资者》的摘要，也不替代阅读原书。原书内容一律以「大意 / 教学概括」转述；不标页码、不编造原文。</li>
+<li><b>不构成投资建议。</b>页面里的价格、回报、费用、每股收益与评分都是教学示意，不是真实市场数据，也不能用来做决策。</li>
+<li><b>书中的数字有年代。</b>格雷厄姆的债券收益率、市盈率区间与税率写于半个世纪前；本教程讲的是判断方式，不是把 1972 年的数字搬到今天。</li>
+<li><b>不承诺结果。</b>读懂原则不等于看对市场。运气、时点、成本与制度都会影响结果；本教程只帮你把问题问清楚。</li>
+<li><b>数据只在本机。</b>所有进度与日志都存在你自己的浏览器 localStorage 里；清空浏览器数据会一起清空。</li>
+<li><b>版权归原作者与出版方所有。</b>中文版的书名、译者、出版社与版次请以你手上的实际版本为准。</li>
+</ol>
+</section>
+
+<footer class="home-foot">
+<span class="home-sig">天平室 · 聪明的投资者</span>
+<span><a href="toolkit.html">工具台</a> · <a href="glossary.html">索引</a> · <a href="chapters/ch01-investment.html">第 01 课</a></span>
+<span>纯静态页面 · 无需联网 · 无外部字体与图片</span>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+var VERDICTS = {
+  t1: { ok: "a", text: "<b>甲。</b>格雷厄姆的定义要求三件事：透彻分析、本金安全有保护、回报足够。以合理价格持有一篮子盈利稳定的公司，接近这个定义；但「接近」不等于「保证」——如果价格是 60 倍市盈率，它就更像投机。第 01 课会把三个条件拆开。" },
+  t2: { ok: "b", text: "<b>乙。</b>市场先生的报价是给你的选择，不是对你的裁决。他不要求你每天交易。真正要做的，是回头核对：我的估值变了吗？如果没变，报价下跌只意味着缓冲变厚（或你算错了）。第 02 课会让你连续面对十二次报价。" },
+  t3: { ok: "b", text: "<b>乙。</b>安全边际不是「买好公司」，也不是止损线；它是买入价与保守估值之间的差额，用来吸收估值误差、坏消息与运气。第 03 课的天平会把「缓冲」与「估值误差」放在一起比。" }
+};
+
+["t1", "t2", "t3"].forEach(function (id) {
+  var btns = document.querySelectorAll('[data-test="' + id + '"]');
+  var box = document.querySelector('[data-verdict="' + id + '"]');
+  var v = VERDICTS[id];
+  Array.prototype.slice.call(btns).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      Array.prototype.slice.call(btns).forEach(function (b) {
+        b.disabled = true;
+        if (b.getAttribute("data-k") === v.ok) b.classList.add("right");
+      });
+      if (btn.getAttribute("data-k") !== v.ok) btn.classList.add("wrong");
+      box.innerHTML = v.text;
+      box.classList.add("show");
+    });
+  });
+});
+})();</script>
+</body>
+</html>
+

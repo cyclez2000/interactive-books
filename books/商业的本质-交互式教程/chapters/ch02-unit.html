@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 章 · 单位经济：一单生意赚不赚钱 — 《商业的本质》实验工场</title>
+<meta name="description" content="《商业的本质》第 02 章：把一笔订单拆开，算清贡献毛利、回本单数、回本周期与 LTV/CAC。拨动五个数字，看一家咖啡店、一个订阅、一门课，到底哪一单在赚钱。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 02 章私有样式 c02- ===== */
+.c02-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c02-presets .chip { font-size: 12px; }
+.c02-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 2.4em; }
+.c02-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c02-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu-2); text-transform: uppercase; }
+.c02-predict .chip { font-size: 12px; }
+.c02-pnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c02-stats { grid-template-columns: repeat(3, 1fr); }
+.c02-stats .stat-num { font-size: 20px; }
+.c02-stats .stat-num.neg { color: var(--zhu); }
+.c02-stats .stat-num.pos { color: var(--dian); }
+.c02-ruler { margin: 14px 0 0; padding: 11px 12px 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 55%, var(--card)); }
+.c02-ruler-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin: 0 0 9px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+.c02-ruler-head b { font-family: var(--sans); font-size: 11.5px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+.c02-track { position: relative; height: 14px; background: var(--paper-3); border: 1px solid var(--line-strong); }
+.c02-fill { display: block; width: 0; height: 100%; background: var(--jin); transition: width 0.3s ease; }
+.c02-pin { position: absolute; top: -4px; left: 0; width: 2px; height: 22px; background: var(--ink); transition: left 0.3s ease; }
+.c02-scale { display: flex; justify-content: space-between; margin-top: 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; color: var(--muted); }
+.c02-ruler.ok .c02-fill { background: var(--dian); }
+.c02-ruler.soft .c02-fill { background: var(--jin); }
+.c02-ruler.bad .c02-fill { background: var(--zhu); }
+.c02-side { align-self: start; }
+.c02-verdict { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c02-verdict h4 { margin: 0 0 5px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--jin-2); text-transform: uppercase; }
+.c02-verdict p { margin: 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c02-verdict p b { color: var(--ink); }
+.c02-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+.c02-actions .hint { margin: 0; }
+.c02-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--dian-soft) 28%, var(--card)); }
+.c02-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c02-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c02-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c02-stats { grid-template-columns: 1fr 1fr; }
+  .c02-stats .stat-num { font-size: 18px; }
+}
+</style>
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">验</span><span><span class="bt">商业的本质</span> <span class="bs">实验工场</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">EXP 02 / 09 · PART I</span>
+<span class="tb-title">一单生意赚不赚钱</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">EXP 02 · UNIT ECONOMICS</p>
+<p class="chapno">第 <b>02</b> / 09 个实验 · PART I · 算账 · <span class="coords">约 25 分钟</span></p>
+<h1>单位经济：<br>一单生意赚不赚钱</h1>
+<p class="lede">你认识一个开咖啡店的人。他说生意不错，一个月流水三十万。你问他一个月赚多少，他答不上来；你问他一杯咖啡赚多少，他也答不上来。这两个问题不是同一个问题，但第二个更接近答案。一单生意赚不赚钱，其实是可以算的：客单价、变动成本、获客成本、复购、留存，五个数字就够。算完你会发现，有些生意流水很大却不赚钱，有些生意客单价很低却很结实。这一章只练一个动作：把一笔订单拆到骨头，再判断它值不值得放大。</p>
+<p class="bookmap">参考坐标：<b>杰克·韦尔奇、苏茜·韦尔奇《商业的本质》</b> · 书里最关心的是人与团队（大意） · 本章补充：在谈人之前，先把一单生意算清楚——贡献毛利、回本周期、LTV 与 CAC。</p>
+</header>
+
+<!-- ================= 实验台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验 02</span>
+<h2>单笔账本</h2>
+<span class="station-sub">UNIT LEDGER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>不看流水，先看这一单</h3>
+<p class="mini">这件工具站在五问的第二问「账」：它不问一个月做了多少营业额，只问一单。五个数字——客单价、变动成本率、获客成本、年复购次数、留存年数——决定三件事：卖一单赚不赚、多久回本、值不值得放大。先押一个判断，再按「算这一单」。所有读数与判词都是教学示意模型，不是任何真实门店或公司的账本。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案材料</span><span>EXHIBIT 02 · 教学示例</span></div>
+<p class="quote">一份 30 元的外卖订单：食材 9 元、包装 2 元、平台佣金 5.4 元（按 18% 计）、配送 4.5 元、满减 3 元。这一单的贡献毛利约 6.1 元——在扣掉房租、人工、设备与获客之前。（教学示例，数字为教学近似，不代表任何平台或商家的真实账本）</p>
+<p>6.1 元不是净利。它还要付房租、水电、店员工资；如果这家店为一个新客花了 60 元广告费，要卖出约 10 单，才把这个人赚回来。本章的实验台，就是把这几个数放在同一张纸上拨。</p>
+</div>
+
+<div class="workbench" id="c02-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">单笔账本 · 拆开一单，再决定要不要放大</span>
+<span class="wb-status" id="c02-status" aria-live="polite">已载入「咖啡店」· 待押注</span>
+</div>
+<div class="wb-body">
+
+<div class="c02-presets" role="group" aria-label="预置生意">
+<button class="chip active" type="button" data-preset="coffee">咖啡店</button>
+<button class="chip" type="button" data-preset="saas">SaaS</button>
+<button class="chip" type="button" data-preset="shop">电商</button>
+<button class="chip" type="button" data-preset="train">培训</button>
+</div>
+<p class="c02-note" id="c02-case-note">咖啡店：单低、频高、现金当场收；获客靠地段与熟客。</p>
+
+<div class="c02-predict" role="group" aria-label="算账前先押一个判断">
+<span class="c02-plabel">算账前先押：</span>
+<button class="chip" type="button" data-predict="coffee">咖啡店</button>
+<button class="chip" type="button" data-predict="saas">SaaS</button>
+<button class="chip" type="button" data-predict="shop">电商</button>
+<button class="chip" type="button" data-predict="train">培训</button>
+<p class="c02-pnote">押「四个预置里哪一个最健康」。按下去之后，模型会把四个一起算一遍并排序，再告诉你押中还是押错。</p>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>五个输入</h4>
+<div class="slider-row">
+<label for="c02-price">客单价：一单收多少钱 <span class="readout" id="c02-price-out">32</span></label>
+<input class="range" type="range" id="c02-price" min="10" max="4000" step="1" value="32">
+<span class="scale-ends"><span>10 元</span><span>4000 元</span></span>
+</div>
+<div class="slider-row">
+<label for="c02-vc">变动成本率：每单随单发生的成本占比 <span class="readout" id="c02-vc-out">38</span>%</label>
+<input class="range" type="range" id="c02-vc" min="0" max="100" step="1" value="38">
+<span class="scale-ends"><span>0 · 几乎为零</span><span>100 · 卖一单亏一单</span></span>
+</div>
+<div class="slider-row">
+<label for="c02-cac">获客成本 CAC：拿到一个付费客户花多少 <span class="readout" id="c02-cac-out">150</span></label>
+<input class="range" type="range" id="c02-cac" min="0" max="3000" step="10" value="150">
+<span class="scale-ends"><span>0 · 全靠自然来客</span><span>3000 元</span></span>
+</div>
+<div class="slider-row">
+<label for="c02-freq">年复购次数：一年买几次 <span class="readout" id="c02-freq-out">20</span></label>
+<input class="range" type="range" id="c02-freq" min="0.2" max="36" step="0.2" value="20">
+<span class="scale-ends"><span>0.2 · 五年一次</span><span>36 · 每月三次</span></span>
+</div>
+<div class="slider-row">
+<label for="c02-years">留存年数：一个客户平均留几年 <span class="readout" id="c02-years-out">3</span></label>
+<input class="range" type="range" id="c02-years" min="0.5" max="10" step="0.5" value="3">
+<span class="scale-ends"><span>0.5 年</span><span>10 年</span></span>
+</div>
+<p class="mini" style="margin:10px 0 0">「变动成本率」是最容易被低估的一格：平台佣金、支付手续费、配送、包装、按单提成，都随单发生；房租和工资不随单发生，所以不在这里。</p>
+</div>
+
+<div class="wb-panel c02-side">
+<h4>读数 · 教学示意</h4>
+<div class="stats c02-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="c02-cm">—</span><span class="stat-label">贡献毛利 ¥ / 单</span></div>
+<div class="stat"><span class="stat-num" id="c02-units">—</span><span class="stat-label">回本单数 / 单</span></div>
+<div class="stat"><span class="stat-num" id="c02-months">—</span><span class="stat-label">回本周期 / 月</span></div>
+<div class="stat"><span class="stat-num" id="c02-ltv">—</span><span class="stat-label">LTV ¥ / 客户</span></div>
+<div class="stat"><span class="stat-num" id="c02-ratio">—</span><span class="stat-label">LTV / CAC · 倍</span></div>
+<div class="stat"><span class="stat-num" id="c02-first">—</span><span class="stat-label">首年现金 ¥ / 客户</span></div>
+</div>
+
+<div class="c02-ruler" id="c02-ruler">
+<div class="c02-ruler-head"><span>回本尺</span><b id="c02-pb-tag">—</b></div>
+<div class="c02-track"><i class="c02-fill" id="c02-pb-fill"></i><span class="c02-pin" id="c02-pb-pin"></span></div>
+<div class="c02-scale"><span>0</span><span>12 个月</span><span>24 个月</span><span>36 个月 +</span></div>
+</div>
+
+<div class="c02-verdict">
+<h4>判词</h4>
+<p id="c02-verdict-text">还没算这一单。先选一个预置，押一个判断，再按「算这一单 →」。</p>
+</div>
+</div>
+</div>
+
+<p class="small" style="margin:12px 0 0">模型不折现、不画流失曲线，也不含固定成本与税；它只把「这一单赚不赚」拆成五个可以追问的数。</p>
+
+<div class="c02-actions">
+<button class="btn primary" id="c02-run" type="button">算这一单 →</button>
+<span class="hint" id="c02-hint">先押一个，再按下；读数会随滑杆实时变化，判词只在你按下后给出。</span>
+</div>
+
+</div>
+<div class="wb-feedback" id="c02-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c02-reset" type="button">重置</button>
+<span class="hint">重置回到「咖啡店」，清空押注与判词；读数仍按当前参数实时计算。</span>
+</div>
+</div>
+
+<div class="c02-conclusion" id="c02-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个顺序：先算这一单在分摊固定成本之前还剩多少（贡献毛利），再算这点钱要用多少单才能把获客成本赚回来（回本），最后才看客户能留多久（LTV）。顺序不能反。先看 LTV 的人容易被大数字安慰，先看回本的人才会去问：这一年我垫得起吗？</p>
+<p>边界：这张账本只算钱，而且只算一单。它算不出渠道会饱和、竞争对手会降价、平台会改规则；也算不出团队能不能把留存做上去。它能做的是两件事：让你在放大之前知道自己有几毛钱的余地，让你在别人说「规模上来就好了」的时候，能反问一句「这一单是正的吗」。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「毛利」是会计口径的中间量，含不含分摊取决于行业与会计政策；「贡献毛利」是你自己做单笔决策的口径，只回答一个问题——这一单在分摊固定成本之前留下多少。两个数打架时，先问口径，再问对错。别用净利去看单笔，也别用贡献毛利去报税。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">2.1</span>先看这一单</h2>
+<p>一家店月流水六十万，年底账上没钱。老板通常先怀疑房租、人工、外卖平台的抽成。这些都可能是原因，但都不是第一个该看的地方。第一个该看的地方更小：一单。</p>
+<p>一单是这门生意最小的、可重复的单位。它重复几万次，就是你这一年的全部生意。如果这一单本身不赚钱，卖得越多，只是把同一个亏损重复更多次。反过来，如果这一单赚，你才知道自己有几毛钱可以拿去付房租、发工资、投广告。</p>
+<p>先把定义说清楚：<b>贡献毛利 = 客单价 ×（1 − 变动成本率）</b>。变动成本是「每多卖一单就多发生一次」的那部分钱：原料、包装、支付手续费、平台佣金、配送、按单提成。它不包括房租、工资、系统、折旧——那些钱不管你卖一单还是卖一千单都要付。</p>
+<p>所以贡献毛利回答的是一个很窄的问题：这一单，在分摊任何固定成本之前，给不给你留下钱？留下的钱，才是覆盖固定成本和获客的弹药。它为零，你没有弹药；它为负，你每卖一单都要从别处补钱进来。</p>
+
+<h2><span class="h2no">2.2</span>三个毛利，别混着用</h2>
+<p>会计上至少有三种「毛利」在同一张桌子上说话，很多争论是因为它们被当成了同一个词。</p>
+<p><b>毛利</b>＝收入减去营业成本。营业成本的口径随行业变：零售是进货价，制造是直接材料加直接人工，服务业可能只算交付的人力。它通常含了一部分跟产能走的成本。</p>
+<p><b>贡献毛利</b>＝收入减去变动成本。它不摊固定成本，不算折旧，也通常不把获客费用算进去。它是管理会计的口径，用来做单笔决策：接不接这一单、这条渠道要不要停、这个价格能不能降。</p>
+<p><b>净利</b>＝收入减去所有成本、费用、利息和税。它是一个期间的结果，不是一个单位的属性。你可以有正的贡献毛利、负的净利——大多数刚起步的生意都这样。</p>
+<p>拿一张 30 元的外卖单子算一遍。</p>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>项目</th><th>金额（元）</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>客单价</td><td>30.00</td><td>顾客实付</td></tr>
+<tr><td>食材</td><td>9.00</td><td>变动</td></tr>
+<tr><td>包装</td><td>2.00</td><td>变动</td></tr>
+<tr><td>平台佣金（按 18%）</td><td>5.40</td><td>变动</td></tr>
+<tr><td>配送</td><td>4.50</td><td>变动</td></tr>
+<tr><td>满减</td><td>3.00</td><td>变动</td></tr>
+<tr><td>变动成本合计</td><td>23.90</td><td>—</td></tr>
+<tr><td><b>贡献毛利</b></td><td><b>6.10</b></td><td>客单价 − 变动成本</td></tr>
+</tbody>
+</table></div>
+<p>6.1 元，约占客单价的 20%。这 6.1 元要付房租、水电、店员工资、设备折旧，还要付获客。一天卖两百单，一天留下约 1220 元贡献毛利；月租加人工如果是五万，一个月要卖到八千多单才刚打平。这不是精确的账，但它说明：算完单笔，你才知道要卖多少单才够活。</p>
+<div class="callout tip"><span class="tag">做法</span><p>拿一张纸，中间画一条竖线：左边写「每卖一单就会发生一次」的钱，右边写「不管卖不卖都要付」的钱。左边加总，用客单价去减，得到贡献毛利；右边的总数除以贡献毛利，就是保本单量。这张纸比一张利润表更能告诉你，该先改哪一边。</p></div>
+
+<h2><span class="h2no">2.3</span>CAC 是一笔预付款</h2>
+<p>获客成本（CAC）是为了把一个陌生人变成付费客户，平均要花掉的钱：投放、地推、首单补贴、销售人力、渠道佣金。它不是一笔可以随手砍掉的「市场费用」，它更像一笔预付款——你先把钱付给渠道，再等客户用一单一单的贡献毛利把它还给你。</p>
+<p><b>回本单数 = CAC ÷ 贡献毛利</b>，<b>回本周期 = 回本单数 ÷ 年复购次数 × 12</b>。上面那份外卖，如果这家店为一个新客花了 60 元，就要约 10 单才回本；如果这个客人一年只点 4 次，回本要两年半。两年半里，房租、人工、平台规则、竞争对手都可能变。</p>
+<p><b>LTV＝贡献毛利 × 年复购次数 × 留存年数</b>。这是教学示意模型：它假设复购稳定、留存按整段计算，忽略了折现、流失曲线和涨价。真实数据里，LTV 是最容易被算高的一个数，因为分子（复购）靠愿望，分母（留存）靠事实。</p>
+<p>LTV/CAC 大于 3，常被当成一条健康线。这个数字有用，但它会掩盖时间。两家公司都做到 3 倍：一家三个月回本，一家二十四个月回本。前者可以自己养自己；后者必须先借一笔钱，把两年的账垫上。成长速度一样，风险不是一回事。</p>
+<p>还有一个数比倍数更直接：<b>首年现金</b>＝贡献毛利 × 年复购 − CAC。它问的是：一个客户在第一年，是帮我进账，还是让我先垫钱。这个数为负的生意不是不能做，但你要清楚——每多一个客户，账上就先少一笔钱，而增长计划能走多远，取决于你垫得起多少个。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>三个常见算法错误：用毛利率代替贡献毛利，算出来的回本周期会短得离谱；把 CAC 摊到所有访客头上，而不是摊到付费客户；把「注册」当成「付费」。口径改一个字，判词就能翻个面。看别人给的 LTV/CAC 时，先问：LTV 用的是毛利还是贡献毛利，留存是实际曲线还是假设。</p></div>
+
+<h2><span class="h2no">2.4</span>规模救不了负的贡献毛利</h2>
+<p>「规模上来就好了」这句话，只在一种情况下成立：贡献毛利是正的，固定成本是死的。那时多卖一单，就多一单的钱去摊固定成本。</p>
+<p>如果贡献毛利是负的，规模是放大镜。利润 = 单量 × 贡献毛利 − 固定成本。贡献毛利 −2 元、固定成本 10 万：卖 1 万单亏 12 万，卖 10 万单亏 30 万。多出来的九万单没有摊薄任何东西，只是把同一个负数乘了十次。更常见的是第三种情况：贡献毛利是正的，但固定成本也跟着单量涨——多开的店、多雇的人、多买的流量，把摊薄吃了回去。</p>
+<p>这不是算术游戏，是很多补贴型生意的真实现金流：每单亏一点，靠融资把单量做大，指望某一天成本降下来。成本确实可能降，但降的是变动成本率，而它能降多少，是可以算的，不是可以许愿的。</p>
+<blockquote class="quote-block">商品可以按接近成本的价格卖，利润从会员费里来；顾客先交钱，再享受低价。<span class="src">—— 对好市多（Costco）模式的常见概括，非原话引用</span></blockquote>
+<p>Costco 是另一个方向的反例：商品毛利被刻意压得很低，利润的重要来源是会员费。常见记述里，它在美加的会员续费率长期在九成左右。这个模式的关键不是「低毛利」，而是它把利润放在了价差之外：会员先付钱，续费是默认动作，单笔商品的贡献毛利薄，但获客与复购的成本结构完全不同。</p>
+<p>所以别把 Costco 读成「低毛利也能赚钱」。更准确的读法是：单位经济可以被设计——你可以选择在哪里收钱。反过来，高毛利也不是安全垫：厚利会引来进入者，这件事留到第 04 章。</p>
+
+<h2><span class="h2no">2.5</span>反例与边界：算得对，也可能死</h2>
+<p>单位经济是必要条件，不是充分条件。它算的是「如果一切照旧，这一单值不值」；它算不出需求会消失、对手会降价、平台会改规则、团队会内斗。</p>
+<p>反过来的错误也很常见：单位经济很差的公司活了三五年。融资、补贴、供应商账期，都是借来的时间。借来的时间不是假的——它确实能让你活到下一个机会；但如果这几年里单位经济没有变好，你只是把清算推后了。</p>
+<p>所以判词的用法要收窄：它不回答「要不要开始」，它回答「要不要放大」。一单不赚钱但能验证需求的生意，可以小规模做；一单赚钱但你不知道为什么赚钱的生意，不要急着复制。后者更危险，因为它会在复制到第十家店的时候才露出问题。</p>
+<p>还有一个边界：这张账本只算钱。有些生意先亏钱是为了拿到数据、渠道或牌照，那笔投入在账本之外。你可以这样做，但要在纸上写清两件事：这笔钱买的是什么，什么时候结束。写不清，它就会变成一张永远在续期的欠条。</p>
+<p>单位经济算完，你会得到一个让人安心的结论：这一单是赚的。然后你会发现，账上的钱并没有变多。下一章看的就是这个时间差。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">2.Q</span>小测：把这一章钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">在计算「卖一单到底赚不赚钱」时，贡献毛利的正确口径是哪一个？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>客单价减去房租、人工、水电等全部成本</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>客单价减去进货价，再减去当月分摊的获客费用</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>客单价减去随每一单发生的变动成本，不摊固定成本，也不含获客费用</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>客单价减去变动成本，再减去税</span></button>
+<p class="explain">贡献毛利只回答一个问题：这一单在分摊固定成本之前，留下多少。房租、工资、折旧不随单量变化，所以不进来；CAC 是获得客户的投入，也不进来，它要和贡献毛利单独比。A 是净利的口径，B 混了毛利与获客，D 混了税。口径一乱，回本周期就会被算短或算长，判断随之失真。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">一家公司 LTV/CAC 有 3.5 倍，但回本要 24 个月。最该担心的是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>这两年要靠外部现金垫着，增长越快，缺口越大</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>3.5 倍低于 5 倍，说明这门生意不成立</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>说明客户质量差，应该立刻提高客单价</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>回本周期只影响会计，不影响实际经营</span></button>
+<p class="explain">倍数是静态的，回本是动态的。3.5 倍说明客户终身能赚回来，但 24 个月意味着你每拿到一个客户，都要先垫两年的现金；这一年里每多拿一个客户，现金就更紧一分。B 把某个倍数当门槛，是伪造的标准；C 跳过了诊断；D 正好相反——回本周期决定你要不要借钱、借多少、能撑多快。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">「规模上来就好了」这句话，在什么情况下是成立的？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要融资足够多，规模总能摊薄一切成本</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>客单价足够高的时候，亏损会被覆盖</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要增长速度足够快，固定成本占比自然会下降</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只在单笔贡献毛利为正、固定成本不随单量同步上升时成立</span></button>
+<p class="explain">利润 = 单量 × 贡献毛利 − 固定成本。只有当贡献毛利为正，多卖一单才多一笔钱去摊固定成本；贡献毛利为负时，规模只是把亏损乘以更多单量。A、C 把规模当成万能杠杆，忽略了每单的符号；B 混淆了收入与毛利。这也是 Costco 值得看的地方：它的低毛利仍为正，利润放在了会员费里。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你熟悉的产品或门店，写下它的五个数字，再写一句判断：这一单该不该放大？如果算不出来，缺的是哪一格？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch02-note" rows="6" aria-label="第 02 章实验记录：一单生意的账" placeholder="例如：朋友开的社区咖啡店，客单价 28 元，豆子、牛奶、杯子、外卖佣金加起来大约 45%，贡献毛利约 15 元；拉新主要靠首杯券，一个付费新客成本约 90 元，也就是 6 单回本，按每月来两次算，三个月收回。问题在留存：很多人只来薅一次券。所以判词不是「健康」，是「靠复购」，要盯的是第二个月还来不来。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本实验完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch01-demand.html"><span class="dir">← 上一章</span><span class="t">需求：谁真的会掏钱</span></a>
+<a class="next" href="ch03-cash.html"><span class="dir">下一章 →</span><span class="t">现金流：利润为什么不等于现金</span></a>
+</nav>
+<p class="small">本页是商业学习材料，不构成投资、法律或财务建议。所有读数与评分均为教学示意，不代表任何真实企业的经营数据。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var PRESETS = {
+  coffee: {
+    price: 32, vc: 38, cac: 150, freq: 20, years: 3,
+    name: "咖啡店",
+    note: "咖啡店：单低、频高、现金当场收；获客靠地段与熟客。"
+  },
+  saas: {
+    price: 199, vc: 25, cac: 1200, freq: 12, years: 2.5,
+    name: "SaaS",
+    note: "SaaS：月费订阅，单笔小、留得久；获客靠销售与投放。"
+  },
+  shop: {
+    price: 168, vc: 55, cac: 170, freq: 1.6, years: 1.5,
+    name: "电商",
+    note: "电商：客单价中等，首单常常不赚钱；利润指望复购。"
+  },
+  train: {
+    price: 3800, vc: 45, cac: 2600, freq: 0.6, years: 2,
+    name: "培训",
+    note: "培训：客单高、复购低；获客贵，靠口碑转介绍。"
+  }
+};
+
+var state = { preset: "coffee", prediction: null, ran: false };
+
+var priceEl = document.getElementById("c02-price");
+var vcEl = document.getElementById("c02-vc");
+var cacEl = document.getElementById("c02-cac");
+var freqEl = document.getElementById("c02-freq");
+var yearsEl = document.getElementById("c02-years");
+var priceOut = document.getElementById("c02-price-out");
+var vcOut = document.getElementById("c02-vc-out");
+var cacOut = document.getElementById("c02-cac-out");
+var freqOut = document.getElementById("c02-freq-out");
+var yearsOut = document.getElementById("c02-years-out");
+var statusEl = document.getElementById("c02-status");
+var feedback = document.getElementById("c02-feedback");
+var caseNote = document.getElementById("c02-case-note");
+var hint = document.getElementById("c02-hint");
+var runBtn = document.getElementById("c02-run");
+var cmEl = document.getElementById("c02-cm");
+var unitsEl = document.getElementById("c02-units");
+var monthsEl = document.getElementById("c02-months");
+var ltvEl = document.getElementById("c02-ltv");
+var ratioEl = document.getElementById("c02-ratio");
+var firstEl = document.getElementById("c02-first");
+var verdictText = document.getElementById("c02-verdict-text");
+var ruler = document.getElementById("c02-ruler");
+var pbFill = document.getElementById("c02-pb-fill");
+var pbPin = document.getElementById("c02-pb-pin");
+var pbTag = document.getElementById("c02-pb-tag");
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var predictBtns = Array.prototype.slice.call(document.querySelectorAll("[data-predict]"));
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function readInputs() {
+  return {
+    price: Number(priceEl.value),
+    vc: Number(vcEl.value),
+    cac: Number(cacEl.value),
+    freq: Number(freqEl.value),
+    years: Number(yearsEl.value)
+  };
+}
+
+function calc(p) {
+  var cm = p.price * (1 - p.vc / 100);
+  var units = cm > 0 ? p.cac / cm : Infinity;
+  var months = (cm > 0 && p.freq > 0) ? 12 * p.cac / (cm * p.freq) : Infinity;
+  var ltv = cm * p.freq * p.years;
+  var ratio = p.cac > 0 ? ltv / p.cac : Infinity;
+  var first = cm * p.freq - p.cac;
+  return { cm: cm, units: units, months: months, ltv: ltv, ratio: ratio, first: first };
+}
+
+function money(v) {
+  if (!isFinite(v)) return "—";
+  if (Math.abs(v) >= 100) return String(Math.round(v)).replace("-", "−");
+  return String(Math.round(v * 10) / 10).replace("-", "−");
+}
+
+function times(v) {
+  if (!isFinite(v)) return "∞";
+  if (v < 1) return String(Math.round(v * 100) / 100).replace("-", "−");
+  return String(Math.round(v * 10) / 10);
+}
+
+function healthOf(d) {
+  var p = clamp(60 - d.months * 2.5, 0, 60);
+  var r = clamp((d.ratio - 1) * 15, 0, 40);
+  return Math.round(clamp(p + r, 0, 100));
+}
+
+function classify(d) {
+  if (d.cm <= 0.5) {
+    return {
+      key: "lose",
+      label: "卖一单亏一单",
+      body: "贡献毛利接近零或为负：每卖一单，现金就少一点。这时候规模不是解药，是加速器——固定成本还没摊开，亏损先被放大了。先改价、改变动成本，或者改交付方式；三件都不做就直接冲量，等于把融资当营业收入。"
+    };
+  }
+  if (d.ratio < 1) {
+    return {
+      key: "cacloss",
+      label: "获客亏钱",
+      body: "LTV 低于 CAC：一个客户一辈子带来的贡献毛利，还不够付获客的钱。这类生意通常靠融资或补贴维持，停投就停增长。要么把 CAC 降下来（渠道、口碑、转介绍），要么把复购与留存做上去；两条都不动，就只是在挑一个更体面的时间点停。"
+    };
+  }
+  if (d.months > 12 && d.ratio >= 3) {
+    return {
+      key: "repeat",
+      label: "靠复购",
+      body: "倍数看着漂亮，但回本要一年以上——钱是后面几单赚回来的。这意味着你要先垫一段现金，去换一个客户的终身价值。撑不撑得住，不取决于这个倍数，取决于留存和账上的现金：留存掉一半，倍数就掉一半。"
+    };
+  }
+  if (d.months > 12) {
+    return {
+      key: "cash",
+      label: "增长吃现金",
+      body: "每单是赚的，但赚得慢：回本超过一年，倍数又不高。放量会把现金压在获客与交付上，账期一到就紧。先把回本压到十二个月以内，再谈规模化；压不下去，就先把增速按住。"
+    };
+  }
+  if (d.ratio < 3) {
+    return {
+      key: "thin",
+      label: "薄利，靠周转",
+      body: "回本快，但 LTV/CAC 不高：客户终身价值有限，必须靠量、靠周转、靠压低获客成本。这可以是好生意——便利店和咖啡店都这样——但它对运营效率很敏感，一次房租上涨或一次渠道涨价，就能把利润吃掉。"
+    };
+  }
+  return {
+    key: "ok",
+    label: "健康",
+    body: "这一单自己养得起自己：回本在一年以内，倍数也在健康区间。放大时现金压力可控。接下来要盯的不是 CAC，是留存——倍数里有一大半是复购贡献的，留存一松，判词就会换。"
+  };
+}
+
+function rankPresets() {
+  var rows = [];
+  var k;
+  for (k in PRESETS) {
+    if (PRESETS.hasOwnProperty(k)) {
+      var d = calc(PRESETS[k]);
+      rows.push({ key: k, name: PRESETS[k].name, score: healthOf(d), d: d });
+    }
+  }
+  rows.sort(function (a, b) { return b.score - a.score; });
+  return rows;
+}
+
+function paintInputs() {
+  priceOut.textContent = priceEl.value;
+  vcOut.textContent = vcEl.value;
+  cacOut.textContent = cacEl.value;
+  freqOut.textContent = freqEl.value;
+  yearsOut.textContent = yearsEl.value;
+}
+
+function paintReadouts(d) {
+  cmEl.textContent = money(d.cm);
+  unitsEl.textContent = isFinite(d.units) ? money(d.units) : "—";
+  monthsEl.textContent = isFinite(d.months) ? money(d.months) : "—";
+  ltvEl.textContent = money(d.ltv);
+  ratioEl.textContent = times(d.ratio);
+  firstEl.textContent = money(d.first);
+  firstEl.className = "stat-num" + (d.first < 0 ? " neg" : (d.first > 0 ? " pos" : ""));
+  cmEl.className = "stat-num" + (d.cm <= 0.5 ? " neg" : "");
+
+  var pos = isFinite(d.months) ? clamp(d.months / 36 * 100, 2, 100) : 100;
+  pbFill.style.width = pos + "%";
+  pbPin.style.left = pos + "%";
+  ruler.className = "c02-ruler";
+  if (!isFinite(d.months)) {
+    pbTag.textContent = "回不来：贡献毛利不大于零";
+    ruler.className = "c02-ruler bad";
+  } else if (d.months > 18) {
+    pbTag.textContent = "回本 " + money(d.months) + " 个月 · 太慢";
+    ruler.className = "c02-ruler bad";
+  } else if (d.months > 12) {
+    pbTag.textContent = "回本 " + money(d.months) + " 个月 · 要垫钱";
+    ruler.className = "c02-ruler soft";
+  } else {
+    pbTag.textContent = "回本 " + money(d.months) + " 个月 · 一年内";
+    ruler.className = "c02-ruler ok";
+  }
+}
+
+function clearVerdict(msg) {
+  state.ran = false;
+  verdictText.textContent = "还没算这一单。先选一个预置，押一个判断，再按「算这一单 →」。";
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  statusEl.textContent = msg;
+  hint.textContent = "先押一个，再按下；读数会随滑杆实时变化，判词只在你按下后给出。";
+}
+
+function paintPrediction() {
+  predictBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-predict") === state.prediction);
+  });
+}
+
+function run() {
+  var p = readInputs();
+  var d = calc(p);
+  var v = classify(d);
+  var rank = rankPresets();
+  var top = rank[0];
+  state.ran = true;
+
+  verdictText.innerHTML = "<b>" + v.label + "</b>　贡献毛利 " + money(d.cm) + " 元，回本 " +
+    (isFinite(d.months) ? money(d.months) + " 个月" : "无解") + "，LTV/CAC " + times(d.ratio) + " 倍。" + v.body;
+
+  var predLine;
+  var cls = "wb-feedback show";
+  if (state.prediction) {
+    if (state.prediction === top.key) {
+      predLine = "你押的「" + PRESETS[top.key].name + "」押中了：模型也把它排在第一位。";
+      cls += " ok";
+    } else {
+      predLine = "你押的是「" + PRESETS[state.prediction].name + "」，模型排第一的是「" + PRESETS[top.key].name + "」。";
+      cls += " no";
+    }
+  } else {
+    predLine = "这次没有押注，所以没有「押中/押错」可谈。";
+  }
+
+  var rankText = rank.map(function (r) {
+    return r.name + " " + r.score;
+  }).join(" · ");
+
+  feedback.className = cls;
+  feedback.innerHTML = "<b>" + v.label + "　健康指数量级 " + healthOf(d) + " / 100。</b>" + predLine +
+    "<br>" + v.body +
+    "<br><b>四个预置的排序（教学示意）：</b>" + rankText + "。" +
+    "<br><span class=\"small\">排序只看回本速度与倍数，不含渠道、竞争与运气，不预测真实生意的成败。</span>";
+  statusEl.textContent = "已算完 · " + v.label + " · 健康指数 " + healthOf(d);
+  hint.textContent = "拨一下滑杆，读数会变，判词要重新按一次。先看它在哪里改口。";
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  priceEl.value = p.price;
+  vcEl.value = p.vc;
+  cacEl.value = p.cac;
+  freqEl.value = p.freq;
+  yearsEl.value = p.years;
+  caseNote.textContent = p.note;
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === key);
+  });
+  paintInputs();
+  paintReadouts(calc(readInputs()));
+  clearVerdict("已载入「" + p.name + "」· 待押注");
+}
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+predictBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.prediction = b.getAttribute("data-predict");
+    paintPrediction();
+    if (state.ran) clearVerdict("押注已改 · 重新算一次");
+    statusEl.textContent = "已押「" + PRESETS[state.prediction].name + "」· 按「算这一单」看结果";
+  });
+});
+
+[priceEl, vcEl, cacEl, freqEl, yearsEl].forEach(function (el) {
+  el.addEventListener("input", function () {
+    state.preset = "custom";
+    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+    caseNote.textContent = "自定义参数：五个数字由你拨。没有标准答案，只有你能不能解释判词。";
+    paintInputs();
+    paintReadouts(calc(readInputs()));
+    clearVerdict("参数已改 · 判词待重算");
+  });
+});
+
+runBtn.addEventListener("click", run);
+
+document.getElementById("c02-reset").addEventListener("click", function () {
+  state.prediction = null;
+  paintPrediction();
+  setPreset("coffee");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>参数回到「咖啡店」，押注与判词都清空了。读数仍按当前参数实时计算——重置是让你重新押一次，看直觉差在回本、倍数还是留存上。";
+});
+
+paintPrediction();
+setPreset("coffee");
+})();</script>
+</body>
+</html>

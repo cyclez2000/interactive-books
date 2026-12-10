@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 课 · 长期：让系统持续在线 — 《掌控习惯》习惯控制台</title>
+<meta name="description" content="用一台运维控制台收束全书：先诊断六个「坚持不下来」的场景，再配置可复制、可下载的 30 天实验方案，最后用八课自检定位，并正面回答基因、舒适区与清单化三类批评。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* 本页私有样式：c08- 前缀 */
+.c08-diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.c08-diag{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.c08-dq{margin:0 0 10px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+.c08-tag{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:4px;background:var(--panel);color:var(--panel-ink);font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;vertical-align:1px}
+.c08-pick{display:flex;align-items:center;gap:8px}
+.c08-pick select{flex:1 1 auto;min-width:0;font-size:12.5px;padding:7px 9px}
+.c08-pick-mark{flex:0 0 auto;width:1.1em;font-family:var(--mono);font-size:13px;font-weight:700;text-align:center}
+.c08-pick.right select{border-color:var(--good)}
+.c08-pick.right .c08-pick-mark{color:var(--good)}
+.c08-pick.wrong select{border-color:var(--bad)}
+.c08-pick.wrong .c08-pick-mark{color:var(--bad)}
+.c08-why{display:none;margin:9px 0 0;padding-top:8px;border-top:1px dotted var(--line-strong);font-size:12px;line-height:1.8;color:var(--ink-3)}
+.c08-why.show{display:block}
+.c08-why b{color:var(--ink-2)}
+.c08-bars-wrap{margin-top:16px;padding:13px 15px 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.c08-bars{display:grid;gap:8px;margin-top:10px}
+.c08-bar-row{display:grid;grid-template-columns:6.4em 1fr 3.6em;gap:10px;align-items:center}
+.c08-bar-label{font-size:12px;color:var(--ink-3)}
+.c08-bar-track{height:12px;border-radius:3px;background:var(--paper-3);overflow:hidden}
+.c08-bar-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--indigo),var(--amber));transition:width .35s ease}
+.c08-bar-num{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.c08-plan-wrap{display:flex;flex-direction:column;min-width:0}
+.c08-plan{margin:8px 0;padding:12px 14px;max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink-2);font-family:var(--mono);font-size:11.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.c08-plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.c08-self{display:grid;gap:8px;margin-top:12px}
+.c08-self-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.c08-self-q{flex:1 1 auto;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.c08-self-q b{margin-right:4px;color:var(--rust-2);font-family:var(--mono);font-size:10px}
+.c08-self-row select{flex:0 0 auto;width:7.4em;font-size:12px;padding:5px 8px}
+.c08-self-read{margin-top:14px}
+.c08-self-prog{margin:8px 0 16px}
+.c08-seven{margin-top:4px}
+.c08-self-note{margin:0;font-size:13px;line-height:1.85;color:var(--ink-2)}
+.c08-self-note:empty{display:none}
+.c08-conclusion{margin:18px 0 0;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:0 8px 8px 0;background:var(--indigo-soft)}
+.c08-conclusion h4{margin:0 0 6px;font-size:15px;color:var(--indigo-2)}
+.c08-conclusion p{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink-2)}
+@media (max-width:820px){.c08-diag-grid{grid-template-columns:1fr}}
+@media (max-width:540px){.c08-self-row{flex-wrap:wrap}.c08-self-row select{width:100%}.c08-bar-row{grid-template-columns:5.6em 1fr 3.2em}.c08-plan{max-height:320px}}
+</style>
+</head>
+<body data-chapter="ch08">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">控</span><span><span class="bt">掌控习惯</span> <span class="bs">习惯控制台</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 08 / 08 · MASTERY</span>
+<span class="tb-title">运维控制台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜班</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 08 · MASTERY</p>
+<p class="chapno">第 <b>08</b> / 08 课 · 收束 · <span class="coords">约 25–35 分钟</span></p>
+<h1>让系统持续在线：<br>为什么长期靠运维，不靠意志？</h1>
+<p class="lede">
+前七课，你造了一台机器：算复利的表、改系统的旋钮、发身份的工牌、扫信号的探头、调渴望的接线、降扭矩的杠杆、接反馈的指示灯。开机容易，长期在线难。机器会松、会抖，会在某个加班夜突然宕机。长期不是一直有劲，而是断了能接上。真正拉开差距的，不是谁更有毅力，而是谁能在宕机之后做一次冷静的运维：诊断断在哪根线，把难度调回「有点难但做得到」，把已经自动化的动作重新拽出来练一遍，再决定下一轮是继续、缩小还是换一项。这一课是整套控制台的收尾，也是你第一次独立值班。
+</p>
+<p class="bookmap">原书对应：<b>第 18–20 章「天赋的真相」「金发姑娘法则」「好习惯的负面影响」</b> · 优势领域 · 探索与利用 · 刻意练习</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">控制台 08</span>
+<h2>运维控制台</h2>
+<span class="station-sub">MAINTENANCE CONSOLE</span>
+</div>
+<div class="station-body">
+<div class="toolcard">
+<h3>工具卡：先诊断，再配置，最后自检</h3>
+<p class="mini">这台面板把「坚持」换成一个运维流程：A 用六个宕机场景训练诊断，B 把判断配置成一份 30 天实验方案，C 用六项自评给八块面板定位。所有场景、评分与方案模板都是教学示例，不是原书原文；诊断也不是心理测评，别用它给人贴标签。</p>
+</div>
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 08 · 教学示例</span></div>
+<p class="quote">「我把八件事写进一张表：早起、跑步、读书、冥想、背单词、写日记、不喝奶茶、十一点前睡。第一周打了满勾；第十一天加班到十点，回家只想躺着；第十二天表上出现第一个空；第四十天，我把那张表从墙上撕了。」</p>
+<p>这段材料的重点不是「八件事太多」——虽然确实太多——而是他从头到尾没有一次诊断：断档发生了，他只知道「我不行」，不知道是提示没接上、动作太大，还是奖励太远。运维的第一步，永远是把「我不行」翻译成「哪根线松了」。</p>
+</div>
+
+<div class="workbench" id="c08-wb">
+<div class="wb-head">
+<span class="wb-label">CONSOLE</span>
+<span class="wb-title">运维控制台 · 诊断 → 配置 → 自检</span>
+<span class="wb-status" id="c08-status" aria-live="polite">待机 · 三块面板</span>
+</div>
+<div class="wb-body">
+  <div class="tabs" data-tabs role="tablist" aria-label="运维控制台面板">
+    <button class="tab active" type="button" data-tab="a" role="tab" aria-selected="true">A · 故障诊断</button>
+    <button class="tab" type="button" data-tab="b" role="tab" aria-selected="false">B · 30 天实验</button>
+    <button class="tab" type="button" data-tab="c" role="tab" aria-selected="false">C · 八课自检</button>
+  </div>
+
+  <div class="tab-panel show" data-panel="a" role="tabpanel">
+    <p class="mono-label">A · 六条宕机记录，各选最可能的一根线</p>
+    <p class="mini">先别追求「正确答案」，凭经验选；提交后会给出逐项解释和你的诊断分布。同一道题可能两根线都松，这里要求选「最可能」的一根——诊断的目的是找下一个可改的旋钮，不是找唯一的罪人。</p>
+    <div class="c08-diag-grid">
+      <div class="c08-diag">
+        <p class="c08-dq"><span class="c08-tag">01</span>她想每天练字，但从没决定几点写、在哪儿写，只在「想起来」的时候写几笔；一周后她发现，自己一次也没想起来。</p>
+        <div class="c08-pick" id="c08-p1"><select id="c08-a1" aria-label="场景一：最可能的原因"></select><span class="c08-pick-mark" id="c08-m1" aria-hidden="true"></span></div>
+        <p class="c08-why" id="c08-w1"></p>
+      </div>
+      <div class="c08-diag">
+        <p class="c08-dq"><span class="c08-tag">02</span>他想用读书代替刷剧，可每次拿起书都觉得「应该读」而不是「想读」；手机里的剧集却能让他提前一小时就开始期待。</p>
+        <div class="c08-pick" id="c08-p2"><select id="c08-a2" aria-label="场景二：最可能的原因"></select><span class="c08-pick-mark" id="c08-m2" aria-hidden="true"></span></div>
+        <p class="c08-why" id="c08-w2"></p>
+      </div>
+      <div class="c08-diag">
+        <p class="c08-dq"><span class="c08-tag">03</span>他定了「每天跑五公里」，第一周咬牙完成；第二周膝盖发酸，又赶上两场雨，任何一个小理由都能让他不换跑鞋。</p>
+        <div class="c08-pick" id="c08-p3"><select id="c08-a3" aria-label="场景三：最可能的原因"></select><span class="c08-pick-mark" id="c08-m3" aria-hidden="true"></span></div>
+        <p class="c08-why" id="c08-w3"></p>
+      </div>
+      <div class="c08-diag">
+        <p class="c08-dq"><span class="c08-tag">04</span>她学一门外语，唯一的成果证明在半年后的考试；每天练完只觉得又占用了休息时间，三周后她停了课，说「等有空再捡起来」。</p>
+        <div class="c08-pick" id="c08-p4"><select id="c08-a4" aria-label="场景四：最可能的原因"></select><span class="c08-pick-mark" id="c08-m4" aria-hidden="true"></span></div>
+        <p class="c08-why" id="c08-w4"></p>
+      </div>
+      <div class="c08-diag">
+        <p class="c08-dq"><span class="c08-tag">05</span>他练吉他，每天重复同一段已经弹熟的伴奏，几乎不出错；两个月后他既没进步，也说不清自己还在练什么。</p>
+        <div class="c08-pick" id="c08-p5"><select id="c08-a5" aria-label="场景五：最可能的原因"></select><span class="c08-pick-mark" id="c08-m5" aria-hidden="true"></span></div>
+        <p class="c08-why" id="c08-w5"></p>
+      </div>
+      <div class="c08-diag">
+        <p class="c08-dq"><span class="c08-tag">06</span>她办了健身卡、买了装备、发了朋友圈，可一进器械区就想「我不是那种会健身的人」；十分钟的陌生感比跑步本身更累。</p>
+        <div class="c08-pick" id="c08-p6"><select id="c08-a6" aria-label="场景六：最可能的原因"></select><span class="c08-pick-mark" id="c08-m6" aria-hidden="true"></span></div>
+        <p class="c08-why" id="c08-w6"></p>
+      </div>
+    </div>
+    <div class="c08-bars-wrap">
+      <p class="mono-label">诊断分布 · 你的六次选择落在哪里</p>
+      <p class="mini">某一类被选了三次以上，说明你解释「坚持不下来」时有固定的归因偏好，值得反查另外几根线。</p>
+      <p class="mini" id="c08-bars-empty">六项都选完并提交后，这里出现六类原因的小计条形。</p>
+      <div class="c08-bars" id="c08-bars" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-panel="b" role="tabpanel" hidden>
+    <p class="mono-label">B · 30 天实验配置器</p>
+    <p class="mini">五项配置会生成一份 Markdown 方案，存进本机浏览器（键 <span class="mono">ch08-plan</span>），刷新后自动恢复；它是教学模板，不是原书原文，也不承诺结果。先跑七天，再决定要不要调刻度。</p>
+    <div class="wb-grid">
+      <div>
+        <label class="field"><span>想实验的习惯</span>
+          <select id="c08-habit"><option value="">— 请选择 —</option><option value="早睡">早睡</option><option value="运动">运动</option><option value="阅读">阅读</option><option value="写作">写作</option><option value="少刷手机">少刷手机</option><option value="存钱">存钱</option></select>
+        </label>
+        <label class="field"><span>最小动作（两分钟内能完成）</span>
+          <input type="text" id="c08-action" maxlength="40" placeholder="例：读完两页 / 做五个深蹲 / 22:30 关屏">
+        </label>
+        <label class="field"><span>提示时机（执行意图）</span>
+          <select id="c08-when"><option value="">— 请选择 —</option><option value="早晨起床后">早晨起床后</option><option value="午饭后">午饭后</option><option value="下班回到家后">下班回到家后</option><option value="晚饭后">晚饭后</option><option value="睡前">睡前</option><option value="接在某个旧习惯之后">接在某个旧习惯之后</option></select>
+        </label>
+        <label class="field"><span>即时奖励</span>
+          <select id="c08-reward"><option value="">— 请选择 —</option><option value="打一个勾，看一眼完成条">打一个勾，看一眼完成条</option><option value="听一首喜欢的歌">听一首喜欢的歌</option><option value="给朋友发一句「完成」">给朋友发一句「完成」</option><option value="泡一杯茶慢慢喝完">泡一杯茶慢慢喝完</option><option value="出门走五分钟">出门走五分钟</option></select>
+        </label>
+        <label class="field"><span>观察指标</span>
+          <select id="c08-metric"><option value="">— 请选择 —</option><option value="完成次数">完成次数</option><option value="最短时长">最短时长</option><option value="连续天数">连续天数</option><option value="主观难度（1–5）">主观难度（1–5）</option><option value="一个自定的中间指标">一个自定的中间指标</option></select>
+        </label>
+        <div class="c08-plan-actions">
+          <button class="btn solid small" id="c08-gen" type="button">生成方案</button>
+          <button class="btn ghost small" id="c08-copy" type="button">复制 Markdown</button>
+          <button class="btn ghost small" id="c08-download" type="button">下载 .md</button>
+        </div>
+      </div>
+      <div class="c08-plan-wrap">
+        <p class="mono-label">PLAN PREVIEW · MARKDOWN</p>
+        <pre class="c08-plan" id="c08-plan-out">（还没有生成方案。选好左侧五项，点「生成方案」。）</pre>
+        <p class="mini" id="c08-plan-note">生成的方案可以复制，也可以下载成 .md 文件。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-panel="c" role="tabpanel" hidden>
+    <p class="mono-label">C · 八课自检 · 0 = 还没做，1 = 有时，2 = 稳定</p>
+    <p class="mini">六个问题对应八课里最容易被跳过的那一段。如实打分：总分只是体检表，不是成绩单；分数低说明有地方可以补，不说明你这个人不行。</p>
+    <div class="c08-self">
+      <label class="c08-self-row"><span class="c08-self-q"><b>01</b>复利：我能说出一个可数、不靠心情的中间指标。</span><select id="c08-s1" aria-label="自评第 1 项：复利与中间指标"></select></label>
+      <label class="c08-self-row"><span class="c08-self-q"><b>02</b>系统：我有一套「今天照做就行」的流程，而不只是一句目标。</span><select id="c08-s2" aria-label="自评第 2 项：系统与流程"></select></label>
+      <label class="c08-self-row"><span class="c08-self-q"><b>03</b>身份：我能用一句话说清这个习惯在给「我是谁」投票。</span><select id="c08-s3" aria-label="自评第 3 项：身份与证据"></select></label>
+      <label class="c08-self-row"><span class="c08-self-q"><b>04</b>提示：我的习惯有明确的时间、地点，或接在一个旧动作后面。</span><select id="c08-s4" aria-label="自评第 4 项：提示与执行意图"></select></label>
+      <label class="c08-self-row"><span class="c08-self-q"><b>05</b>反应：最小版本两分钟内能启动，坏习惯的摩擦比它更高。</span><select id="c08-s5" aria-label="自评第 5 项：两分钟启动与摩擦"></select></label>
+      <label class="c08-self-row"><span class="c08-self-q"><b>06</b>回路：做之前有所期待，做完有即时反馈，而且反馈不反噬。</span><select id="c08-s6" aria-label="自评第 6 项：渴望与即时奖励"></select></label>
+    </div>
+    <div class="readout c08-self-read"><span>自检总分 <b id="c08-self-score">— / 12</b></span><span id="c08-self-comment">提交后给出最需要补的一块。</span></div>
+    <div class="progress c08-self-prog" role="img" aria-label="自检分数条"><div class="progress-fill" id="c08-self-fill" style="width:0%"></div></div>
+    <div class="c08-seven">
+      <label class="field"><span>未来 7 天，只做这一个动作</span>
+        <input type="text" id="c08-seven" maxlength="60" placeholder="例：晚饭后，在餐桌旁读完两页书">
+      </label>
+      <p class="mini">小到几乎不会失败，具体到能立刻做。7 天后回来看看它有没有发生。</p>
+    </div>
+    <p class="c08-self-note" id="c08-self-note" aria-live="polite"></p>
+  </div>
+</div>
+<div class="wb-feedback" id="c08-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+  <button class="btn solid small" id="c08-submit" type="button">提交 / 执行当前面板</button>
+  <button class="btn ghost small" id="c08-reset" type="button">重置</button>
+  <span class="hint" id="c08-hint">六项都选完再提交；提交后给逐项解释与诊断分布。</span>
+</div>
+</div>
+
+<div class="c08-conclusion is-off" id="c08-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>三块面板共用一个判断：长期不是「一直有劲」，而是「断了能接上」。诊断把「我不行」翻译成具体的线；配置把线接成一份能执行七天的小方案；自检提醒你哪块面板最松。边界也写在这里：这套方法处理的是可设计的日常行为，不处理结构性的困境，也不能替代医疗与心理支持。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「太难」与「难度不对」不是一回事。「太难」指任务相对当前能力定得太高，解法是把动作缩小；「难度不对」指刻度与能力错位——可能太高，也可能太低，解法是校准，而不是一味减量。分不清时先问一句：上次做这件事，具体是什么感觉？</p>
+</div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.1</span>八块面板，接的其实是同一条线</h2>
+<p>把前七课摊开看，很容易以为它们讲了七件不同的事：算复利、改系统、签身份、扫提示、调渴望、降扭矩、接反馈。其实它们回答的是同一个问题的几个坐标。每一次行为都要走完一条四步链路：提示亮起，渴望被点着，反应被执行，奖励把回路加固。四定律就是这条链路上的四个调节阀——让提示显而易见，让渴望有吸引力，让反应简便易行，让奖励令人愉悦。而这条链路既悬在时间上（每天重复一次，靠复利累积），也悬在身份上（我做这件事，因为我是这样的人）。第八课做的事，是在这套结构外面再包一层：运维。</p>
+<p>所以八课可以压成三条轴线。时间轴问：这件事值不值得被重复放大（第 01 课）。结构轴问：四步里哪一步漏了（第 04 到 07 课）。意义轴问：它在为哪个身份投票（第 03 课）。系统（第 02 课）是把三条轴钉住的钉子——把愿望改写成流程，把流程放进环境，让反馈定期回来。运维（第 08 课）则是钉子松了之后，把机器重新调平的那双手。一张表把八课的位置摆清楚：</p>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th>课</th><th>它管的那一段</th><th>离开这一课时，手里应该有什么</th></tr></thead>
+<tbody>
+<tr><td><b>01 复利</b></td><td>时间与测量</td><td>一个可数的中间指标、一个三十天观察窗</td></tr>
+<tr><td><b>02 系统</b></td><td>流程与环境</td><td>一句「今天照做就行」的流程</td></tr>
+<tr><td><b>03 身份</b></td><td>意义与证据</td><td>一句身份句，和一个最小投票动作</td></tr>
+<tr><td><b>04 提示</b></td><td>四步第一步</td><td>一句执行意图、一个稳定的锚点</td></tr>
+<tr><td><b>05 渴望</b></td><td>四步第二步</td><td>一句诱惑捆绑、一次把「必须」改成「可以」</td></tr>
+<tr><td><b>06 反应</b></td><td>四步第三步</td><td>一个两分钟版本、一处减掉的摩擦</td></tr>
+<tr><td><b>07 奖励</b></td><td>四步第四步</td><td>一个即时而且不反噬的反馈</td></tr>
+<tr><td><b>08 长期</b></td><td>运维与校准</td><td>一份 30 天方案，加一次每周复盘</td></tr>
+</tbody>
+</table></div>
+<figure class="diagram">
+<svg viewBox="0 0 500 200" role="img" aria-label="八课整合示意图：四步行为回路、复利时间轴、身份底座与运维回路">
+<defs><marker id="c08-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="var(--line-strong)"></path></marker></defs>
+<text x="14" y="17" style="font-family:var(--mono);font-size:10px;letter-spacing:.06em;fill:var(--muted)">时间 · 复利（第 01 课）：结果滞后，所以先看中间指标</text>
+<rect x="14" y="38" width="104" height="44" rx="6" fill="var(--indigo-soft)" stroke="var(--indigo)"></rect><text x="66" y="57" text-anchor="middle" style="font-family:var(--sans);font-size:13px;font-weight:700;fill:var(--ink)">提示</text><text x="66" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9px;fill:var(--ink-3)">显而易见</text>
+<rect x="136" y="38" width="104" height="44" rx="6" fill="var(--amber-soft)" stroke="var(--amber)"></rect><text x="188" y="57" text-anchor="middle" style="font-family:var(--sans);font-size:13px;font-weight:700;fill:var(--ink)">渴望</text><text x="188" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9px;fill:var(--ink-3)">有吸引力</text>
+<rect x="258" y="38" width="104" height="44" rx="6" fill="var(--moss-soft)" stroke="var(--moss)"></rect><text x="310" y="57" text-anchor="middle" style="font-family:var(--sans);font-size:13px;font-weight:700;fill:var(--ink)">反应</text><text x="310" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9px;fill:var(--ink-3)">简便易行</text>
+<rect x="380" y="38" width="104" height="44" rx="6" fill="var(--plum-soft)" stroke="var(--plum)"></rect><text x="432" y="57" text-anchor="middle" style="font-family:var(--sans);font-size:13px;font-weight:700;fill:var(--ink)">奖励</text><text x="432" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9px;fill:var(--ink-3)">令人愉悦</text>
+<line x1="118" y1="60" x2="132" y2="60" stroke="var(--line-strong)" stroke-width="1.4" marker-end="url(#c08-ar)"></line>
+<line x1="240" y1="60" x2="254" y2="60" stroke="var(--line-strong)" stroke-width="1.4" marker-end="url(#c08-ar)"></line>
+<line x1="362" y1="60" x2="376" y2="60" stroke="var(--line-strong)" stroke-width="1.4" marker-end="url(#c08-ar)"></line>
+<path d="M432 82 L432 108 L66 108 L66 86" fill="none" stroke="var(--line-strong)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#c08-ar)"></path>
+<text x="249" y="103" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)">系统（第 02 课）：把四步固化成每天自动运行的默认设置</text>
+<text x="249" y="126" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)">长期（第 08 课）：每周复盘一次，只调一个变量</text>
+<rect x="14" y="146" width="470" height="36" rx="6" fill="var(--moss-soft)" stroke="var(--moss)"></rect>
+<text x="249" y="169" text-anchor="middle" style="font-family:var(--sans);font-size:12px;fill:var(--ink)">身份（第 03 课）：每一次行动都是为「我是谁」投一票</text>
+</svg>
+<figcaption>示意图（教程按八课结构绘制）：四步是横向的链，身份是底座，复利是时间轴，运维是绕着整台机器转的那一圈。</figcaption>
+</figure>
+<p>这张表可以直接当故障排查顺序用：习惯压根没发生，先查提示；发生了但痛苦，查渴望；想做却启动不了，查反应；做了却很快放弃，查奖励；都做到了却不再进步，就回到这一课查难度和刻意练习。大多数「坚持不下来」不是某一个零件坏了，而是两根线同时松，所以诊断选「最可能」的那一根，不找唯一的罪人。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.2</span>天赋发的是牌，不是结局</h2>
+<p>第 18 章谈天赋与基因时，给了一个不讨喜但诚实的说法：基因不决定你是否成功，但会影响你更容易在哪些领域积累优势（大意是）。这句话两头都要听：只听到前半句，容易变成「努力万能」；只听到后半句，容易变成「我没天赋，算了」。真实情况在中间：身高对篮球、音高辨别对音乐，确实存在起点差异；但起点不是终点，中间还隔着选择、练习、机会与环境。</p>
+<p>所以更实用的问法不是「我有没有天赋」，而是「在哪些活动里，同样的努力能换来更多正反馈」。三个可观察的信号：学得比同起点的人快一点；做完之后不觉得被掏空，反而想再来一次；身边的人愿意为你的产出给出真实反馈。三个信号同时亮起的地方，值得继续投入；只亮一个，先别急着下结论；一个都不亮，也可以只当兴趣，不必强行升级成事业。</p>
+<p>书中大意还提到探索期与利用期的取舍：在还不知道自己在哪条路上有优势时，应该多试、低成本地试；一旦某条路反复给出正反馈，就应该收窄，把时间集中进去。教学上可以这样落地：给探索期定一个期限（比如三个月或十次尝试），期限内允许换方向，但每次留下三行记录——做了什么、反馈如何、我还想不想继续。期限一到，按记录做选择，而不是按当天的心情。最常见的错误不是「探索太久」，而是从没真正探索，只是在同一个坑里换姿势。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.3</span>难度、自动化，与「把会的东西再练一次」</h2>
+<p>第 19 章讲金发姑娘法则：任务难度略高于你当前的能力时，动机最强（大意是）。太容易，注意力会飘走；太难，人会退回防御状态。这个法则把「坚持」拆成了一个可以调的量：不是你有没有毅力，而是刻度对不对。教学上可以这样校准——做完还想再来一点，说明偏易；做完刚好、第二天愿意主动回来，说明合适；做到一半开始找借口，说明偏难。一次只调一格，不要同时改动作、时长和频率。</p>
+<p>接着是这一课最容易被忽略的一半：习惯会自动化，而自动化是有代价的。第 20 章讲好习惯的负面影响（大意是）：当一件事变成自动驾驶，你就不再注意细节，也不再改进；重复会把你锁在「够用」的水平上。做了三年家常菜的人，刀工可能停在第一年；开了十年车的人，未必比五年前开得更好。自动化负责保底，不负责升级。</p>
+<blockquote class="quote-block">「习惯是双刃剑。」——原书第 20 章大意<span class="src">——詹姆斯·克利尔（James Clear）《掌控习惯》</span></blockquote>
+<p>所以书里说，精通等于习惯加刻意练习（大意是）。习惯让你稳定地到场，刻意练习让你在到场之后真的变强。刻意练习的定义很朴素：针对一个具体薄弱点、有即时反馈、难度略高于现在。放进日常，就是每周留一个「刻意时段」：从已经自动化的流程里挑一个最弱的环节——不是整体重来——设计一个小到能做完的练习，做完立刻拿到反馈。写作可以挑开头三句，跑步可以挑步频，讲课可以挑提问后的三秒停顿。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.4</span>三种常见的批评，必须认真回答</h2>
+<p>第一种批评是基因决定论：这本书把成功讲成习惯问题，可现实里天赋、家庭、资源、运气和结构性限制的影响更大。这个批评有一半是对的，而且很重要。习惯只是你能控制的那部分变量，不是全部变量；用「你没有好习惯」去解释一个人的贫困、疾病、照护负担或受歧视的处境，是把结构性问题个人化，既不诚实也不公平。这一课能承诺的只有一件事：在你还有余力的地方，让你更能持续；至于没有余力的地方，先解决余力的问题。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span>
+<p>警惕幸存者偏差：流行的习惯故事常常挑选已经成功的人，再倒推他「每天都在做对的事」；同样认真执行、却遇到行业衰退、疾病或家庭变故的人，不会被写成案例。习惯设计能提高概率，不负责保证结果；如果你正被成瘾、进食障碍、抑郁、多动或结构性困境压着，那不是「习惯没养好」，请优先寻求专业支持。本教程不替代医疗与心理建议，也不做心理诊断。</p>
+</div>
+<p>第二种批评是舒适区借口：金发姑娘法则听起来像在说「舒服就好」，正好给不想努力的人一个台阶。区别在刻度。舒适区是没有失败可能的区域；略高区是有失败可能、但失败之后可以恢复的区域。检验方法很具体：过去一个月，你有没有遇到新的错误类型？没有，难度大概太低；如果连续两周每天都要硬撑、恢复不过来，难度大概太高——那不是走出舒适区，是透支。成长发生在「有点难但做得到」的窄带上。</p>
+<p>第三种批评是习惯清单化：把生活拆成一张张打卡表，人容易变成优化机器，关系、意义和快乐被挤到表格外面。清单是仪表盘，不是人生；习惯服务于价值，不是价值本身。三道防线可以挡住这种异化：只保留少数关键习惯，不要给每个角落都装指标；给关系和休息留出不优化、不记录的时间；定期问一句「这个习惯还在为我想成为的人服务吗」，答案变了就允许删掉它。断掉一天不是人格失败，只是一个数据点。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.5</span>运维：把 30 天当成一次上线</h2>
+<p>现在把三块面板连起来看：A 是故障诊断，回答「断在哪根线」；B 是配置，回答「重来一次的最小方案是什么」；C 是自检，回答「哪块面板最松」。合起来就是运维的日常：诊断、配置、复查——先诊断再配置，否则只是把旧方案换个包装。</p>
+<p>30 天实验不是「坚持挑战」，而是收集数据。规则只有三条：第一，最小动作每天只做一次，做完就算成功，不追加强度；第二，绝不连续错过两次，断一天，第二天做一半也要回来（第 07 课）；第三，每周只改一个变量，改完至少观察一周再判断。不要同时换动作、时间和奖励——否则即使成功，也不知道是哪一项起了作用。</p>
+<div class="callout tip"><span class="tag">面板要点</span>
+<p>把复盘压缩成三个问题，五分钟内答完：①这周哪一天断档，当时缺的是提示、能力还是奖励？②难度高了还是低了？③下周只改哪一个变量？三个问题写进操作日志；答不出来，说明记录不够，不是意志不够。</p>
+</div>
+<p>第 30 天做一次复盘，回答四个问题：完成率是多少，断档发生在哪几天，断档之后多久恢复，最小动作现在还算不算「最小」。四个答案会指向三种决定：继续（方向对、难度合适）、缩小（方向对但成本太高）、换一项（反复没有正反馈，可能选错了领域，回到探索期）。复盘的对象是流程，不是人格：说「这个提示设计不工作」可以改；说「我是个没毅力的人」改不动，还会伤到自己。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.6</span>收束：值班的人是你</h2>
+<p>把八课压成三句话带走：方向由身份定——你要成为谁，比你要达成什么更耐用；日常由系统跑——把意志力从流程里拿掉，交给提示、环境和反馈；进步由难度校准——习惯保证你不掉队，刻意练习保证你还能往上走。</p>
+<p>「掌控」这个词容易被误读成控制一切。这一课给的版本更小：掌控是知道哪几根线在自己手里，并且在它们松掉的时候能发现。重要的不是从不宕机，而是每次宕机之后，你知道回到哪一块面板去查。</p>
+<p>最后一句留给未来七天：不要同时改八件事。挑一个动作，小到几乎不可能失败，给它一个固定的提示、一个即时的反馈，然后连续做七天。七天之后你会得到两样东西：一份真实的实验记录，和一点关于自己的证据。剩下的，交给时间与复盘。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">8.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于天赋与基因，下面哪种说法最接近本课的立场？</p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>基因决定了一个人能达到的上限，努力只决定他离上限有多近</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>基因影响你在哪些领域更容易积累优势，但不决定你是否成功；领域选择、练习、环境与运气同样是变量</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>既然基因不决定成功，那么任何人在任何领域都能达到顶尖</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>天赋只是失败者的借口，谈天赋等于否定努力</span></button>
+<p class="explain">正确项是 B。A 把「影响优势领域」升级成「决定上限」，是决定论误读；C 把「不决定」夸成「无差别」，忽略个体差异与机会结构；D 走到另一个极端，否认起点差异同样不诚实。本课要的是中间立场：基因发牌，环境与选择决定怎么打。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">金发姑娘法则的关键是什么？</p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>尽量待在舒适区里，压力越小越持久</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>难度越高越好，难受才说明在成长</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>每隔三十天换一个全新领域，保持新鲜感</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>把难度调到略高于当前能力：有点难但做得到，动机与进步都在这个窄带上</span></button>
+<p class="explain">正确项是 D。A 是舒适区借口，回避了成长所需的紧张；B 把强度当成进步，长期会透支；C 混淆了探索期与利用期，频繁换领域会让积累归零。金发姑娘法则的重点是「略高于」：太易会无聊，太难会防御，只有略高区能让动机和刻意练习同时在线。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">习惯自动化之后，最需要警惕的是什么？</p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>自动化会让人停止注意细节、停止改进，需要定期回到刻意练习</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>自动化意味着习惯已经完成，此后不必再投入</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>自动化一定会把好习惯变成坏习惯</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>自动化之后就不需要复盘，因为行为已经稳定</span></button>
+<p class="explain">正确项是 A。B 忽略了第 20 章讲的「好习惯的负面影响」：自动化只是保底，不负责升级；C 把「可能停滞」说成「必然变坏」，绝对化了；D 恰好相反，自动化之后更需要复盘来防止自动驾驶。习惯加刻意练习才等于精通，前者负责到场，后者负责变强。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">操作日志</span>
+<span class="wb-title">你的操作日志 · 第 08 课</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">从你的 30 天方案里挑出最可能崩的一环：是提示会忘、动作会变大，还是奖励撑不住？写下它，再写一句预案——例如「连续两次没做，就把最小动作再减半，并检查提示的位置」。</p>
+<textarea class="memo" data-note="ch08-note" rows="6" placeholder="例：最可能崩在「晚饭后」这个提示——晚饭时间不固定。预案：把提示改成「洗完碗，就把书放到餐桌上」，并把最小动作定成只读一页。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch07-jiangli.html"><span class="dir">← 上一课</span><span class="t">第 07 课 · 奖励：接上即时反馈</span></a>
+<a class="next" href="../glossary.html"><span class="dir">下一课 →</span><span class="t">参考室 · 术语与句式卡</span></a>
+</nav>
+</footer>
+
+<footer class="foot">
+<p>本教程是围绕詹姆斯·克利尔《掌控习惯》（*Atomic Habits*）制作的非官方学习材料；本课所有诊断场景、自评题目、方案模板与评分均为教学示例，不是原书原文，也不构成结果承诺。习惯方法不能替代医疗、心理或财务上的专业支持；若困扰来自成瘾、进食障碍、抑郁、多动或结构性限制，请优先寻求专业帮助。</p>
+<p class="foot-links"><a href="../index.html">首页</a><a href="../map.html">控制总览</a><a href="../glossary.html">参考室</a></p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var C = window.CONSOLE;
+if (!C) return;
+var PLAN_KEY = "ch08-plan", SELF_KEY = "ch08-self";
+var HINTS = {
+a: "六项都选完再提交；提交后给逐项解释与诊断分布。",
+b: "五项配置齐全后生成；方案可复制、可下载 .md。",
+c: "六项如实打分，再写下未来 7 天只做的那一个动作。"
+};
+var CAUSES = [
+{ k: "cue", label: "提示不清" },
+{ k: "pull", label: "不够吸引" },
+{ k: "hard", label: "太难" },
+{ k: "delay", label: "奖励延迟" },
+{ k: "level", label: "难度不对" },
+{ k: "id", label: "身份不认同" }
+];
+/* 诊断题：select id / 选项容器 id / 标记 id / 解释 id / 正确答案 / 解释正文 */
+var DIAG = [
+["c08-a1","c08-p1","c08-m1","c08-w1","cue","没有固定的时间与地点，提示只能靠「想起来」，而记忆是最不可靠的提示。这更像提示系统缺失，不是意志问题；先把它接在一个固定的旧动作后面（第 04 课）。"],
+["c08-a2","c08-p2","c08-m2","c08-w2","pull","读书在当下没有吸引力，而剧集提供了立刻可得的期待。无聊感是真实信号：先做诱惑捆绑或重构，让渴望有落点（第 05 课）。"],
+["c08-a3","c08-p3","c08-m3","c08-w3","hard","五公里对现在的他太贵：换鞋、出门、体力三重成本叠加，任何一个小意外都会赢。把动作缩到两分钟版本，先保住启动（第 06 课）。"],
+["c08-a4","c08-p4","c08-m4","c08-w4","delay","奖励延迟：好处只存在于半年后的考试，当下只剩成本。给每次完成接一个即时、不反噬的反馈（第 07 课）。"],
+["c08-a5","c08-p5","c08-m5","c08-w5","level","难度不对：不是任务太重，而是太轻——没有新错误就没有新进步。把难度调到略高于现在（第 08 课，金发姑娘法则）。"],
+["c08-a6","c08-p6","c08-m6","c08-w6","id","身份不认同：行为与「我是谁」的自我概念冲突，每次行动都像在扮演别人。先用最小的投票动作积累证据（第 03 课）。"]
+];
+/* 自检：select id / 名称 / 最弱时回看的课 */
+var SELF = [
+["c08-s1","复利 · 中间指标","第 01 课「复利：1% 的工程学」"],
+["c08-s2","系统 · 每日流程","第 02 课「系统：改写出厂设置」"],
+["c08-s3","身份 · 身份证据","第 03 课「身份：给自己发工牌」"],
+["c08-s4","提示 · 执行意图","第 04 课「提示：让信号亮起来」"],
+["c08-s5","反应 · 两分钟启动","第 06 课「反应：降低启动扭矩」"],
+["c08-s6","回路 · 渴望与即时奖励","第 05 课「渴望」与第 07 课「奖励」"]
+];
+var $ = function (id) { return document.getElementById(id); };
+var feedback = $("c08-feedback"), status = $("c08-status"), conclusion = $("c08-conclusion");
+var bars = $("c08-bars"), barsEmpty = $("c08-bars-empty"), hintEl = $("c08-hint");
+var habitEl = $("c08-habit"), actionEl = $("c08-action"), whenEl = $("c08-when");
+var rewardEl = $("c08-reward"), metricEl = $("c08-metric"), planOut = $("c08-plan-out");
+var planNote = $("c08-plan-note"), sevenEl = $("c08-seven");
+var selfScoreEl = $("c08-self-score"), selfCommentEl = $("c08-self-comment");
+var selfFillEl = $("c08-self-fill"), selfNoteEl = $("c08-self-note");
+var planText = "", diagBest = null, selfTotal = null;
+function readStore(key) {
+try { var raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function writeStore(key, obj) {
+try { window.localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; }
+}
+function removeStore(key) { try { window.localStorage.removeItem(key); } catch (e) {} }
+function setFeedback(kind, html) {
+feedback.className = "wb-feedback" + (kind ? " " + kind : "");
+feedback.innerHTML = html || "";
+}
+function showConclusion() { conclusion.classList.remove("is-off"); }
+function causeLabel(k) {
+for (var i = 0; i < CAUSES.length; i++) if (CAUSES[i].k === k) return CAUSES[i].label;
+return "";
+}
+function statusFor(name) {
+if (name === "a") return diagBest === null ? "面板 A · 待诊断" : "诊断完成 · " + diagBest + " / 6";
+if (name === "b") return planText ? "方案已生成 · 已存本机" : "面板 B · 待配置";
+return selfTotal === null ? "面板 C · 待自检" : "自检完成 · " + selfTotal + " / 12";
+}
+function setSelect(el, v) {
+if (!el || !v) return;
+for (var i = 0; i < el.options.length; i++) if (el.options[i].value === v) { el.value = v; return; }
+}
+function fillOptions() {
+var cos = '<option value="">— 选一根线 —</option>';
+for (var i = 0; i < CAUSES.length; i++) cos += '<option value="' + CAUSES[i].k + '">' + CAUSES[i].label + '</option>';
+for (var j = 0; j < DIAG.length; j++) $(DIAG[j][0]).innerHTML = cos;
+var rate = '<option value="">—</option><option value="0">0 没有</option><option value="1">1 有时</option><option value="2">2 稳定</option>';
+for (var k = 0; k < SELF.length; k++) $(SELF[k][0]).innerHTML = rate;
+}
+/* A · 诊断 */
+function renderBars(choices) {
+var html = "";
+for (var i = 0; i < CAUSES.length; i++) {
+var n = 0;
+for (var j = 0; j < choices.length; j++) if (choices[j] === CAUSES[i].k) n++;
+html += '<div class="c08-bar-row"><span class="c08-bar-label">' + CAUSES[i].label +
+'</span><span class="c08-bar-track"><span class="c08-bar-fill" style="width:' + Math.round(n / 6 * 100) +
+'%"></span></span><span class="c08-bar-num">' + n + ' 次</span></div>';
+}
+bars.innerHTML = html;
+barsEmpty.style.display = "none";
+}
+function submitDiag() {
+var blanks = 0, correct = 0, choices = [], i, d, sel, wrap, mark, why;
+diagBest = null;
+for (i = 0; i < DIAG.length; i++) {
+d = DIAG[i]; sel = $(d[0]); wrap = $(d[1]); mark = $(d[2]); why = $(d[3]);
+wrap.classList.remove("right", "wrong");
+mark.textContent = "";
+why.classList.remove("show");
+why.textContent = "";
+if (!sel.value) { blanks++; continue; }
+choices.push(sel.value);
+if (sel.value === d[4]) { correct++; wrap.classList.add("right"); mark.textContent = "✓"; }
+else { wrap.classList.add("wrong"); mark.textContent = "✗"; }
+why.innerHTML = "<b>最可能：" + causeLabel(d[4]) + "。</b>" + d[5];
+why.classList.add("show");
+}
+if (blanks > 0) {
+setFeedback("info", "还有 " + blanks + " 条记录没选。六项都选完再提交，诊断分布才有意义。");
+status.textContent = "待补 " + blanks + " 项";
+return;
+}
+renderBars(choices);
+diagBest = correct;
+if (correct === 6) {
+setFeedback("good", "<b>6 / 6。</b>你已经能区分六根线：提示、吸引、能力、奖励、难度、身份。真实故障常常是两根线一起松，下一步是把判断带进 30 天方案（切到 B 面板）。");
+} else {
+setFeedback("bad", "<b>" + correct + " / 6。</b>逐项解释已展开，把错题对回对应的课。再看分布：如果某一类你选了三次以上，说明你解释「坚持不下来」时有固定的归因偏好。最容易混淆的是「太难」与「难度不对」——前者要缩小动作，后者要校准刻度。");
+}
+status.textContent = "诊断完成 · " + correct + " / 6";
+showConclusion();
+}
+/* B · 30 天方案 */
+function planMarkdown(d) {
+var L = [];
+L.push("# 30 天实验方案 · 习惯运维", "");
+L.push("- 生成时间：" + C.formatDate(new Date()));
+L.push("- 来源：《掌控习惯》交互式教程 · 第 08 课（教学模板，不是原书原文）", "");
+L.push("## 一、实验目标", "");
+L.push("- 习惯：" + d.habit);
+L.push("- 最小动作（两分钟内能完成）：" + d.action);
+L.push("- 观察窗：30 天，只记录，不审判。", "");
+L.push("## 二、给四步接线", "");
+L.push("- 提示（执行意图）：" + d.when + "，我会" + d.action + "。");
+L.push("  - 检查：这个提示落在动作真正会发生的那段时间里吗？不合适就换一个。");
+L.push("- 渴望：写下你动手之前真正期待的那一点（放松、完成感、被看见），别只写「应该」。");
+L.push("- 反应：最小动作必须两分钟内能启动；如果准备一次要超过两分钟，再减半。");
+L.push("- 奖励：" + d.reward + "。");
+L.push("  - 检查：这个奖励今天就能收到吗？会不会反过来破坏你要养的习惯？", "");
+L.push("## 三、观察指标", "");
+L.push("- 主指标：" + d.metric);
+L.push("- 每周记录四项：完成次数、断档日、断档后恢复用几天、这一周只改了什么。", "");
+L.push("## 四、30 天规则", "");
+L.push("1. 只做最小动作也算完成：先保启动，不追强度。");
+L.push("2. 绝不连续错过两次：断一天，第二天做一半也要回来。");
+L.push("3. 每周只改一个变量；改完至少观察一周，再判断。", "");
+L.push("## 五、第 30 天复盘（四个问题）", "");
+L.push("1. 完成率是多少？");
+L.push("2. 断档发生在哪几天，当时缺的是提示、能力还是奖励？");
+L.push("3. 断档之后多久恢复？");
+L.push("4. 最小动作现在还算「最小」吗？", "");
+L.push("## 六、三种决定，选一个", "");
+L.push("- 继续：方向对、难度合适，把同一方案再跑 30 天。");
+L.push("- 缩小：方向对但成本太高，把最小动作再减半。");
+L.push("- 换一项：反复没有正反馈，回到探索期，换一个更可能有正反馈的领域。", "");
+L.push("> 本方案由教程生成，是教学示例，不是原书原文，也不承诺结果。习惯方法不替代医疗、心理或财务上的专业支持。");
+return L.join("\n");
+}
+function generatePlan(silent) {
+var data = {
+habit: habitEl.value, action: actionEl.value.trim(), when: whenEl.value,
+reward: rewardEl.value, metric: metricEl.value
+};
+var missing = [];
+if (!data.habit) missing.push("习惯");
+if (!data.action) missing.push("最小动作");
+if (!data.when) missing.push("提示时机");
+if (!data.reward) missing.push("即时奖励");
+if (!data.metric) missing.push("观察指标");
+if (missing.length) {
+if (!silent) {
+setFeedback("info", "还差 " + missing.join("、") + " 没填。五项齐了再生成，方案才有东西可跑。");
+status.textContent = "配置未完成 · 缺 " + missing.length + " 项";
+}
+return false;
+}
+planText = planMarkdown(data);
+planOut.textContent = planText;
+planNote.textContent = "已保存到本机（ch08-plan），刷新后自动恢复。";
+writeStore(PLAN_KEY, data);
+if (!silent) {
+setFeedback("good", "<b>方案已生成。</b>它已经存进本机，刷新页面会自动恢复。先按最小动作跑七天，再决定要不要调刻度——别在一次实验里同时改三个变量。");
+status.textContent = "已生成 · 30 天方案";
+showConclusion();
+}
+return true;
+}
+/* C · 自检 */
+function submitSelf() {
+var blanks = 0, total = 0, items = [], i, v;
+selfTotal = null;
+for (i = 0; i < SELF.length; i++) {
+var sel = $(SELF[i][0]);
+if (!sel.value) { blanks++; continue; }
+v = Number(sel.value);
+total += v;
+items.push({ v: v, label: SELF[i][1], lesson: SELF[i][2] });
+}
+if (blanks > 0) {
+setFeedback("info", "还有 " + blanks + " 项没打分。六项都选完再提交，体检表才完整。");
+status.textContent = "待评 " + blanks + " 项";
+return;
+}
+var min = 2;
+for (i = 0; i < items.length; i++) if (items[i].v < min) min = items[i].v;
+var weak = [];
+for (i = 0; i < items.length; i++) if (items[i].v === min) weak.push(items[i]);
+var names = [], lessons = [];
+for (i = 0; i < weak.length; i++) { names.push(weak[i].label); lessons.push(weak[i].lesson); }
+var seven = sevenEl.value.trim();
+var note = "总分 " + total + " / 12。最需要补的" + (weak.length > 1 ? "几块" : "一块") + "：" + names.join("、") + "（" + lessons.join("；") + "）。";
+if (min === 2) note += "六项都稳定：接下来不是继续加习惯，而是挑一项跑 30 天实验，验证它能不能在真实生活里跑起来。";
+else note += "先挑一块补，别同时开工六项；一次只改一个变量。";
+if (seven) note += "未来 7 天只做：" + seven + "。";
+else note += "还差一句「未来 7 天只做哪一个动作」——写下来，它才是这次自检的落点。";
+selfNoteEl.textContent = note;
+selfScoreEl.textContent = total + " / 12";
+selfCommentEl.textContent = min >= 2 ? "六项稳定 · 可以开始实验" : "待补：" + names.join("、");
+selfFillEl.style.width = Math.round(total / 12 * 100) + "%";
+selfTotal = total;
+var ratings = [];
+for (i = 0; i < SELF.length; i++) ratings.push($(SELF[i][0]).value);
+writeStore(SELF_KEY, { ratings: ratings, seven: seven });
+if (total >= 10) setFeedback("good", "<b>" + total + " / 12。</b>系统基本在线：现在最该做的不是继续加习惯，而是补最短的那块板，然后跑一轮 30 天实验。");
+else if (total >= 5) setFeedback("info", "<b>" + total + " / 12。</b>有短板，但不算散架：按上面提示先补最弱的一块，别同时开工六项。");
+else setFeedback("info", "<b>" + total + " / 12。</b>八课里还有不少面板没接上。别急，回到对应课程重做一次工作台，比继续硬撑有效。");
+status.textContent = "自检完成 · " + total + " / 12";
+showConclusion();
+}
+/* 恢复 / 重置 / 绑定 */
+function restorePlan() {
+var data = readStore(PLAN_KEY);
+if (!data || typeof data !== "object") return;
+setSelect(habitEl, data.habit);
+setSelect(whenEl, data.when);
+setSelect(rewardEl, data.reward);
+setSelect(metricEl, data.metric);
+if (typeof data.action === "string") actionEl.value = data.action;
+generatePlan(true);
+}
+function restoreSelf() {
+var data = readStore(SELF_KEY);
+if (!data || typeof data !== "object") return;
+if (data.ratings && data.ratings.length === SELF.length) {
+for (var i = 0; i < SELF.length; i++) setSelect($(SELF[i][0]), data.ratings[i]);
+}
+if (typeof data.seven === "string") sevenEl.value = data.seven;
+}
+function resetAll() {
+var i, d, sel, wrap, mark, why;
+for (i = 0; i < DIAG.length; i++) {
+d = DIAG[i]; sel = $(d[0]); wrap = $(d[1]); mark = $(d[2]); why = $(d[3]);
+sel.value = "";
+wrap.classList.remove("right", "wrong");
+mark.textContent = "";
+why.classList.remove("show");
+why.textContent = "";
+}
+bars.innerHTML = "";
+barsEmpty.style.display = "";
+diagBest = null;
+habitEl.value = ""; actionEl.value = ""; whenEl.value = ""; rewardEl.value = ""; metricEl.value = "";
+planText = "";
+planOut.textContent = "（还没有生成方案。选好左侧五项，点「生成方案」。）";
+planNote.textContent = "生成的方案可以复制，也可以下载成 .md 文件。";
+for (i = 0; i < SELF.length; i++) $(SELF[i][0]).value = "";
+sevenEl.value = "";
+selfScoreEl.textContent = "— / 12";
+selfCommentEl.textContent = "提交后给出最需要补的一块。";
+selfFillEl.style.width = "0%";
+selfNoteEl.textContent = "";
+selfTotal = null;
+setFeedback("", "");
+removeStore(PLAN_KEY);
+removeStore(SELF_KEY);
+conclusion.classList.add("is-off");
+var tabA = document.querySelector('[data-tab="a"]');
+if (tabA) tabA.click();
+hintEl.textContent = HINTS.a;
+status.textContent = statusFor("a");
+}
+var tabs = document.querySelectorAll("[data-tabs] [data-tab]");
+for (var t = 0; t < tabs.length; t++) {
+(function (tab) {
+tab.addEventListener("click", function () {
+var name = tab.getAttribute("data-tab");
+hintEl.textContent = HINTS[name] || HINTS.a;
+status.textContent = statusFor(name);
+});
+})(tabs[t]);
+}
+$("c08-submit").addEventListener("click", function () {
+var panel = document.querySelector(".tab-panel.show");
+var name = panel ? panel.getAttribute("data-panel") : "a";
+if (name === "a") submitDiag();
+else if (name === "b") generatePlan(false);
+else submitSelf();
+});
+$("c08-reset").addEventListener("click", resetAll);
+$("c08-gen").addEventListener("click", function () { generatePlan(false); });
+$("c08-copy").addEventListener("click", function () {
+if (!planText && !generatePlan(false)) return;
+C.copyText(planText);
+});
+$("c08-download").addEventListener("click", function () {
+if (!planText && !generatePlan(false)) return;
+C.download("掌控习惯-30天实验方案.md", planText);
+});
+fillOptions();
+restorePlan();
+restoreSelf();
+})();</script>
+</body>
+</html>

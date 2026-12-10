@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 例 · 资源、流程、价值观：能力也是枷锁 — 《创新者的窘境》窘境诊断室</title>
+<meta name="description" content="《创新者的窘境》第六例：组织的能力分资源、流程、价值观三层。资源可以买，流程只能长，价值观最难改。用「能力体检台」勾选六条能力，看同一套能力对三个任务给出哪三种判决。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 06 例私有样式 c06- ===== */
+.c06-step { margin: 0 0 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.c06-step + .chips { margin-bottom: 15px; }
+.c06-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 2.4em; }
+.c06-triad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.c06-cell {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); border-radius: 2px;
+  padding: 9px 10px 8px; color: var(--ink-2);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.c06-cell:hover { border-color: var(--ink-3); }
+.c06-cell.active { border-color: var(--jin); background: color-mix(in srgb, var(--jin-soft) 32%, var(--card)); box-shadow: inset 0 0 0 1px var(--jin); }
+.c06-cell-t { display: block; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
+.c06-cell-v { display: block; font-family: var(--serif); font-weight: 700; font-size: 13.5px; line-height: 1.4; margin: 5px 0 3px; }
+.c06-cell-v[data-k="ok"] { color: var(--dian-2); }
+.c06-cell-v[data-k="res"] { color: var(--jin-2); }
+.c06-cell-v[data-k="proc"] { color: var(--zhu-2); }
+.c06-cell-v[data-k="val"] { color: var(--zhu); }
+.c06-cell-s { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.02em; line-height: 1.55; color: var(--muted); }
+.c06-legend { margin: 7px 0 15px; font-family: var(--mono); font-size: 9.5px; line-height: 1.7; color: var(--muted); }
+.c06-layer { margin: 13px 0 5px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--jin-2); text-transform: uppercase; }
+.c06-layer:first-child { margin-top: 0; }
+.c06-ck { display: block; }
+.c06-need {
+  float: right; margin: 1px 0 2px 8px; padding: 0 6px;
+  border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 8.5px;
+  letter-spacing: 0.04em; line-height: 1.75; color: var(--muted);
+}
+.c06-need[data-on="1"] { border-color: var(--zhu); color: var(--zhu); }
+.c06-need[data-on="0"] { opacity: 0.55; }
+.check[data-on="0"] { border-style: dashed; }
+.check[data-on="0"] .c06-need { border-style: solid; }
+.c06-meter .m-val { font-size: 10px; }
+.c06-meter[data-s="ok"] .m-track i { background: var(--dian); }
+.c06-meter[data-s="part"] .m-track i { background: var(--jin); }
+.c06-meter[data-s="bad"] .m-track i { background: var(--zhu); }
+.c06-meter[data-s="gate"] .m-track i { background: var(--muted); opacity: 0.4; }
+.c06-verdict { margin: 14px 0 0; }
+.c06-verdict .c06-tag {
+  display: inline-block; margin: 0 0 7px; padding: 1px 9px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em;
+  border: 1px solid currentColor; color: var(--qing-2);
+}
+.c06-verdict[data-k="ok"] .c06-tag { color: var(--dian-2); }
+.c06-verdict[data-k="res"] .c06-tag { color: var(--jin-2); }
+.c06-verdict[data-k="proc"] .c06-tag { color: var(--zhu-2); }
+.c06-verdict[data-k="val"] .c06-tag { color: var(--zhu); }
+.c06-verdict h4 { font-size: 15.5px; margin: 0 0 6px; }
+.c06-verdict p { margin: 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c06-origin {
+  margin: 15px 0 0; padding: 11px 13px; border-left: 3px solid var(--jin);
+  background: color-mix(in srgb, var(--jin-soft) 24%, var(--card));
+  font-size: 12.5px; line-height: 1.85; color: var(--ink-2);
+}
+.c06-origin b { color: var(--ink); }
+.c06-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c06-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c06-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c06-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c06-triad { grid-template-columns: 1fr; }
+  .c06-cell { padding: 8px 10px 7px; }
+}
+</style>
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">窘</span><span><span class="bt">创新者的窘境</span> <span class="bs">窘境诊断室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">CASE 06 / 09 · PART II</span>
+<span class="tb-title">能力也是枷锁</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜诊</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">CASE 06 · RESOURCES, PROCESSES, VALUES</p>
+<p class="chapno">第 <b>06</b> / 09 例 · PART II · 机制：理性如何变成陷阱 · <span class="coords">约 25 分钟</span></p>
+<h1>资源、流程、价值观：<br>能力也是枷锁</h1>
+<p class="lede">问一个更具体的问题：一家年收入几十亿美元的公司，要不要接一个只有几千万美元、毛利很薄的小市场？先别谈战略，先谈能力。它有钱、有工程师、有专利、有产线，也有一套把良率与交期都稳住的流程——这些都是能力。可它同样有一套二十年长出来的价值观：什么毛利可以接受、多大的单子才配占一条产线、什么市场值得开一次董事会。前三样让它做得成大事，后一样让它做不成这件小事。这一例把「能力」拆成资源、流程、价值观三层，做成一台体检台：你先选任务，再逐条勾选组织现在具备什么，然后看三层里哪一层先把你挡住。</p>
+<p class="bookmap">原书对应：<b>第 8 章</b>（组织的能力与缺陷） · RPV 三层 · 能力的沉淀 · 「能力就是障碍」（大意）</p>
+</header>
+
+<!-- ================= 诊断台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">诊断台 06</span>
+<h2>能力体检台</h2>
+<span class="station-sub">RPV CHECKUP</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>同一套能力，三种判决</h3>
+<p class="mini">这件工具站在五步诊断的第四环「查能力」。先选一个任务，再勾选组织现在具备的六条能力（资源两条、流程两条、价值观两条），三条匹配条会告诉你哪一层够、哪一层不够。六条能力与所有读数都是本页的教学示意模型，不是企业评估表；判词只说明「哪一层先挡住你」，不预测成败。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 06 · 书中的行业 + 教学示意</span></div>
+<p class="quote">书里讲硬盘行业的一代代更替时，有一个反复出现的组合（大意）：新一代小尺寸盘刚出现，容量更低、市场很小、毛利也薄；大厂商的客户不买，销售不愿推，财务算不过账。技术它做得出来，流程与价值观却劝它别做。</p>
+<p>「做不出来」和「做得出来但不该做」是两种完全不同的病。前者缺资源，后者缺的是流程与价值观——而后者更难治，因为它不疼。</p>
+</div>
+
+<div class="workbench" id="c06-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span><span class="wb-title">能力体检台 · 选任务、勾能力、看哪一层先挡住你</span>
+<span class="wb-status" id="c06-status" aria-live="polite">硬盘龙头 · 降本 5% · 三层都够</span>
+</div>
+<div class="wb-body">
+
+<p class="c06-step">第一步 · 选一个任务</p>
+<div class="chips" role="group" aria-label="选择任务">
+<button class="chip active" type="button" data-task="cost">把现有产品成本降 5%</button>
+<button class="chip" type="button" data-task="small">进入一个低毛利的小市场</button>
+<button class="chip" type="button" data-task="arch">用全新架构做产品</button>
+</div>
+
+<p class="c06-step">第二步 · 载入一个组织，或自己勾</p>
+<div class="chips" role="group" aria-label="预置组织">
+<button class="chip active" type="button" data-org="hdd">硬盘龙头</button>
+<button class="chip" type="button" data-org="steel">大型钢厂</button>
+<button class="chip" type="button" data-org="startup">创业公司</button>
+</div>
+<p class="c06-note" id="c06-org-note">硬盘龙头：资源、技术与大规模制造都在手上，也接受薄毛利；它没有低成本试错的流程，也不会把几千万美元的市场当主业务。</p>
+
+<p class="c06-legend">同一套能力，对三个任务的三份判决——格子随你的勾选实时重算，点一下即可切换任务。「—」表示这一层对这个任务不设门槛。</p>
+
+<div class="c06-triad" id="c06-triad" role="group" aria-label="同一套能力对三个任务的判决">
+<button class="c06-cell active" type="button" data-task="cost">
+<span class="c06-cell-t">把现有产品成本降 5%</span>
+<span class="c06-cell-v" data-k="ok">三层都够</span>
+<span class="c06-cell-s">资源 100 · 流程 100 · 价值观 —</span>
+</button>
+<button class="c06-cell" type="button" data-task="small">
+<span class="c06-cell-t">进入一个低毛利的小市场</span>
+<span class="c06-cell-v" data-k="proc">流程不匹配</span>
+<span class="c06-cell-s">资源 — · 流程 0 · 价值观 50</span>
+</button>
+<button class="c06-cell" type="button" data-task="arch">
+<span class="c06-cell-t">用全新架构做产品</span>
+<span class="c06-cell-v" data-k="val">价值观不允许</span>
+<span class="c06-cell-s">资源 100 · 流程 0 · 价值观 0</span>
+</button>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>第三步 · 勾选它现在具备的能力</h4>
+<div class="checklist" id="c06-checks">
+
+<div class="c06-layer">资源层 · 人、钱、设备、技术</div>
+<label class="check" data-on="1">
+<input type="checkbox" id="c06-cap-res_money" data-cap="res_money" checked>
+<span class="c06-ck"><span class="c06-need" data-on="1">需要</span><b>充足的现金与工程师</b><span class="ck-note">能投人，也能等三年。</span></span>
+</label>
+<label class="check" data-on="1">
+<input type="checkbox" id="c06-cap-res_tech" data-cap="res_tech" checked>
+<span class="c06-ck"><span class="c06-need" data-on="1">需要</span><b>相关技术专利与设备</b><span class="ck-note">能做出东西，不用从零学。</span></span>
+</label>
+
+<div class="c06-layer">流程层 · 把资源变成产品的协作方式</div>
+<label class="check" data-on="1">
+<input type="checkbox" id="c06-cap-proc_scale" data-cap="proc_scale" checked>
+<span class="c06-ck"><span class="c06-need" data-on="1">需要</span><b>大规模制造与品控</b><span class="ck-note">良率、交期、成本都稳得住。</span></span>
+</label>
+<label class="check" data-on="0">
+<input type="checkbox" id="c06-cap-proc_trial" data-cap="proc_trial">
+<span class="c06-ck"><span class="c06-need" data-on="0">不需要</span><b>低成本试错与小批量交付</b><span class="ck-note">先做 200 台，卖得动再做 2000 台。</span></span>
+</label>
+
+<div class="c06-layer">价值观层 · 什么值得做、什么毛利可以接受</div>
+<label class="check" data-on="1">
+<input type="checkbox" id="c06-cap-val_margin" data-cap="val_margin" checked>
+<span class="c06-ck"><span class="c06-need" data-on="1">需要</span><b>接受 15% 的毛利率</b><span class="ck-note">提成与预算评审还转得动（示意数字）。</span></span>
+</label>
+<label class="check" data-on="0">
+<input type="checkbox" id="c06-cap-val_small" data-cap="val_small">
+<span class="c06-ck"><span class="c06-need" data-on="0">不需要</span><b>接受一个 5000 万美元的小市场当主业务</b><span class="ck-note">愿意让营收表上多一条很细的线（示意数字）。</span></span>
+</label>
+
+</div>
+</div>
+
+<div class="wb-panel">
+<h4>三层匹配度</h4>
+<div class="meters">
+<div class="meter c06-meter" data-s="ok"><span class="m-label">资源层</span><span class="m-track"><i id="c06-bar-res"></i></span><span class="m-val" id="c06-val-res">100%</span></div>
+<div class="meter c06-meter" data-s="ok"><span class="m-label">流程层</span><span class="m-track"><i id="c06-bar-proc"></i></span><span class="m-val" id="c06-val-proc">100%</span></div>
+<div class="meter c06-meter" data-s="ok"><span class="m-label">价值观层</span><span class="m-track"><i id="c06-bar-val"></i></span><span class="m-val" id="c06-val-val">无需</span></div>
+</div>
+<div class="stats">
+<div class="stat"><span class="stat-num" id="c06-stat-fit">3 / 3</span><span class="stat-label">需要的能力里，已经具备几条</span></div>
+<div class="stat"><span class="stat-num" id="c06-stat-stuck">0</span><span class="stat-label">卡住的层数</span></div>
+</div>
+<div class="c06-verdict" id="c06-verdict" data-k="ok">
+<span class="c06-tag">判词 · 三层都够</span>
+<h4>这个任务，它做得来</h4>
+<p>这个任务没有撞到任何一层的墙：它的资源、流程与价值观本来就是为这件事长的，所以做起来毫不费力。也正因为毫不费力，这类任务会一直排在议程第一位，把别的可能挤出去。</p>
+</div>
+<div class="c06-origin" id="c06-origin"><b>这套能力是怎么长出来的：</b>二十年大批量出货长出来的——流程是为「稳定地产出上百万台」设的，价值观是为「守住毛利、盯住大客户订单」定的。六条里没有一条是为小批量试错长的。</div>
+</div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c06-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c06-reset" type="button">重置</button>
+<span class="hint" id="c06-hint">先点任务，再换组织；看三条匹配条里哪一条先掉下去。</span>
+</div>
+</div>
+
+<div class="c06-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个更准的问法：不要问「我们有没有能力做这件事」，要问「这件事需要哪一层能力，而我们那一层是怎么长出来的」。能力不是一张可以随便勾选的清单；它是过去所有成功选择的总和，所以它天然偏向那些你已经做过很多遍的事。</p>
+<p>边界：三层不是三个抽屉，它们互相加固。流程会影响价值观（一直做大批量的人，会真的相信小单不值得接），价值观也会反过来固化流程。另外，这台体检台只判断「哪一层先挡住你」，不判断「这件事值不值得做」——后者是下一例的算术。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「做不到」与「不愿意做」是两种病。做不到是资源问题，可以靠人、钱、设备补上；不愿意做是流程与价值观问题，它不疼、不上报表、也没人提反对意见——它只表现为这件事一直没被排进议程。诊断时最容易混淆的，正是这两者。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">6.1</span>能力不是一张清单</h2>
+<p>问一家公司「你有没有能力做这件事」，得到的回答通常是一张清单：有多少现金、多少工程师、多少专利、几条产线、几个大客户。这张清单有用，但它只回答了三分之一的问题。</p>
+<p>克里斯坦森把组织的能力分成三层（大意）：<b>资源</b>、<b>流程</b>、<b>价值观</b>，合起来简称 RPV。三层加起来才叫能力；只有第一层，那叫家底。</p>
+<p><b>资源</b>是最容易看见的一层：人、设备、技术、现金、品牌、客户关系。它的特点是可以转移——能招、能买、能租、能借。</p>
+<p><b>流程</b>是把资源变成产品的那些协作方式：怎么立项、怎么评审、怎么采购、怎么把良率一点点拉上去、怎么在一个月内交付十万件。流程不写在手册里，它长在人的动作里。新来的人不必读完全部制度，跟着做三个月也就学会了——这就是流程。</p>
+<p><b>价值观</b>是决定优先级的那一层：什么值得做、什么毛利可以接受、多大的单子才配占一条产线、一个客户值不值得为它改产品。它也不写在墙上，它写在销售提成、预算门槛、晋升标准和每一次「这单我们要不要接」的争论里。</p>
+<p>三层各管一件事：资源决定你<b>能</b>做什么，流程决定你<b>擅长</b>做什么，价值观决定你<b>愿意</b>做什么。三者都对齐，事情才会自己往前走；有一层不对齐，事情就会在某个会议室里停住，而且没人说得清是谁否决的。</p>
+
+<h2><span class="h2no">6.2</span>资源可以买，流程只能长，价值观最难改</h2>
+<p>这三层的可移动性完全不同，这是整章的关键。</p>
+<p><b>资源可以买。</b>缺工程师就招，缺专利就授权，缺产线就收购，缺现金就融资。只要付得起价钱，资源层可以在一个季度里补上大半。所以在体检台上，资源不足是最轻的一种病——它疼，但它能治。</p>
+<p><b>流程只能长。</b>流程是几百次交付里沉淀下来的默认做法，它的形成需要时间与重复。你没法在一个季度里「买一套」小批量试错的流程，因为它的前提是一群人真的做过几十次小批量：知道第一批两百台会在哪个环节出问题，知道哪个供应商会掉链子，知道哪些指标可以暂时不看。这些知识不在任何人的脑子里，它在一个团队一起犯过的错里。</p>
+<p><b>价值观最难改。</b>因为价值观不是某个人的偏好，而是一套已经写进分配的利益结构。要让一家习惯高毛利的公司接受 15%，等于同时改掉销售提成、改掉预算门槛、改掉「什么算大单」的定义，还要让董事会相信这不是在稀释公司。没有几家公司能在主业还健康的时候做这件事。</p>
+<p>所以三层的改造速度大致是：资源以季度计，流程以年计，价值观以「换人或换公司」计。这也解释了为什么很多公司宁愿花钱买一家小公司，也不愿在自己内部改这三层——买是最快的那条路，但它只能买到第一层。</p>
+<blockquote class="quote-block">组织的能力长在资源、流程与价值观三层里：资源可以买，流程只能长，价值观最难改。公司越大，能力越往后面两层沉淀，也就越难去做「流程与价值观都不匹配」的新事。<span class="src">—— 大意概括自《创新者的窘境》第 8 章</span></blockquote>
+
+<h2><span class="h2no">6.3</span>公司越大，能力越往深处沉淀</h2>
+<p>一家公司长大的过程，就是能力从资源层往流程层、价值观层沉淀的过程。</p>
+<p>创业初期几乎没有流程，一切靠人，公司的能力就是几个人的资源。等到产品跑通、开始上量，流程一层层长出来：招人流程、评审流程、供应链流程、质量流程。这些流程让它能以更低的成本做更大的量——这正是它长大的原因。</p>
+<p>再往后，价值观成型：什么客户算好客户，什么毛利是底线，多大的市场值得开一次董事会。这些判断把小公司变成大公司：资源被稳定地投向最赚钱的地方。到这里，能力已经不只是一组资源，而是一整套「什么该做」的直觉。</p>
+<p>问题在于，这套沉淀是不可逆的。公司越大，能力越往流程与价值观沉淀，也就越难做「流程与价值观都不匹配」的新事。同一套能力，对三个任务会给出三种结果：</p>
+<p><b>把现有产品成本降 5%</b>——靠的正是规模、品控与供应链。这是大公司的主场，几乎不需要新的东西，只需要把已有的东西再拧紧一圈。</p>
+<p><b>进入一个低毛利的小市场</b>——需要的是小批量试错、接受 15% 的毛利、接受一个几千万美元的市场当主业务。这三样，恰恰是它为了长大而主动放弃的。</p>
+<p><b>用全新架构做产品</b>——需要试错流程与小市场的容忍度；而现有的专利、设备、产线这时候不但帮不上忙，还会拖住你：你会不自觉地用旧架构的成本结构去算新架构的账，然后得出结论说「这不划算」。</p>
+<p>这就是「能力就是障碍」的意思。不是能力不够，是能力太专门。一家公司的能力，是它过去所有成功选择的总和；而新市场要求的，恰恰是它过去为了成功而没做的那些选择。</p>
+
+<h2><span class="h2no">6.4</span>反例与边界</h2>
+<p><b>小公司也会被锁住。</b>我们容易以为只有大公司才僵化，不是。一家五个人的公司，如果创始人相信「我们只做高端定制」，它同样接不了低毛利的标准品订单，同样会把送上门的量让出去。小公司的枷锁往往只有一条，但那条正好是创始人本人；而且没有人会在会上反对他。</p>
+<p><b>流程不是越少越好。</b>另一个方向的误读是：既然流程会挡新事，那就别建流程。可没有流程的公司不是灵活，是每件事都要重新发明一遍：报价重新算、交付重新摸索、质量问题重新犯。流程的价值是让重复的事变便宜。破坏性业务需要的是<b>另一种</b>流程，不是<b>没有</b>流程。真正要问的是：这套流程是为多大的批量、多高的毛利、多长的周期设计的？</p>
+<p><b>买一家公司，买到的常常只是资源。</b>收购最容易拿到的是资源层：人、专利、设备、客户名单。流程与价值观不会跟着合同过来。如果收购之后把它并进母公司的流程与考核，你买到的那点能力会在两年内被同化掉：它开始按母公司的毛利标准挑单，按母公司的节奏排期，最后变成一个更小、更慢的版本。这也是第九例要展开的题目。</p>
+<p>还有一层边界要说清：三层不是三个独立抽屉，它们互相加固。一直做大批量的人，会真的相信小单不值得接——流程变成了信念；而信念又会让他招不到、留不住愿意做小单的人——价值观又反过来固化了流程。所以「改一层」通常行不通，要么三层一起换环境，要么换一个组织。</p>
+<div class="callout tip"><span class="tag">做法</span><p>拿一张纸，把你要做的那件事写成一句话，然后分三栏问。资源栏：人、钱、设备、专利，缺哪一样，多久能补上？流程栏：这件事需要哪一种「做过很多遍」的经验，我们做过几遍？价值观栏：如果它第一年只贡献总营收的百分之一、毛利只有主业的一半，谁会第一个反对？写完你就知道该补哪一层——也知道哪一层根本补不了。</p></div>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不要把「能力不足」当成万能解释。有些事做不成，纯粹是市场还没起来、渠道不通、或者产品真的不行，与 RPV 无关。反过来，也不要用「我们没有这个基因」当挡箭牌：基因这个说法把可以补的资源层和补不了的价值观层混成了一团。分清楚哪一层缺，才知道是该招人、该花三年养流程，还是该承认这件事不该由这个组织来做。</p></div>
+
+<h2><span class="h2no">6.5</span>能力够了，还要问值不值得</h2>
+<p>这一例把「能力」拆开了，但它只回答了一半的问题。三层都够，只说明这件事你做起来不费劲；三层都不够，也只说明你要付出很大的代价。</p>
+<p>还有一道更冷的算术在等着：这件事就算做成了，它对公司的增长意味着什么？一个几千万美元的市场，对一家几十亿美元的公司来说，是不是值得动一次流程、改一次价值观？很多时候，答案不是「不能做」，而是「不值得为它做」——而这恰恰是最理性、也最难反驳的理由。</p>
+<p>下一例就把这道除法摆到桌面上：你需要多少新增收入，这个市场能给你多少，中间差几个这样的市场。</p>
+<p>最后说清这一页的三种句子：书里的判断都标了「大意」；公司、年份这类可查的事实只作背景，不展开；而体检台里的六条能力、匹配度与判词，全部是「教学示意」——它们帮你看清结构，不替你做判断。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">6.Q</span>小测：把判断钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">RPV 三层分别指什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>资源、产品、愿景：钱和人、做什么产品、公司想去哪里。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>资源、流程、价值观：有什么、怎么协作、什么值得做。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>研发、生产、销售：三个部门的职能分工。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>资源、流程、战略：人财物、做事方法、三年规划。</span></button>
+<p class="explain">资源是能转移的那一层：人、设备、技术、现金、品牌；流程是把资源变成产品的协作方式，只能靠重复长出来；价值观是决定优先级的那一层，回答「什么值得做、什么毛利可以接受」。三层合起来才叫能力。A 把价值观换成了愿景，C 说的是部门，D 把价值观换成了战略规划——战略是写在纸上的选择，价值观是写在分配里的选择，两者不是一回事。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">为什么「流程」比「资源」难改？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为流程写在制度里，改制度要开很多会。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为流程由外部顾问设计，公司自己改不了。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为流程需要更贵的设备，而设备要审批。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为流程是几百次交付沉淀出的默认做法，只能靠重复形成，买不来。</span></button>
+<p class="explain">资源可以买：招人、授权、租设备、收购，一个季度能补上大半。流程不行，它的载体是一群人一起犯过的错——第一批两百台会在哪里出问题、哪个供应商会掉链子，这些知识不在手册里。所以要有一套新流程，通常得有一个真的一遍遍做过的新组织。A 把流程当成了文件，B 把它当成了外包产物，C 把它当成了设备问题。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">下面哪个任务最容易被「价值观层」挡住？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>进入一个只有几千万美元、毛利很薄的小市场，并把它当主业务之一。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>把现有产品的良率从九成提高到九成五。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>给现有客户增加一个售后响应团队。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>把一条产线的自动化程度提高，减少人工。</span></button>
+<p class="explain">B、C、D 都是在现有价值观内做优化：更高良率、更好服务、更低成本，全都让主业更赚钱，考核指标不用动。A 不一样，它要求组织接受「小」和「薄」——这直接顶到提成、预算门槛与「什么算大单」的定义上。所以挡住 A 的往往不是技术，也不是钱，而是一整套没人愿意先松手的利益结构。判断标准很简单：这件事做成之后，谁的考核数字会变难看。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">会诊</span>
+<span class="wb-title">你的会诊记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一件你所在组织正在推、但一直推不动的事，按三层各写一句：① 资源层缺什么，多久能补上？② 流程层需要哪一种「做过很多遍」的经验，你们做过几遍？③ 价值观层会让谁的数字变难看？最后写一句：如果只能改一层，你改哪一层，为什么。只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch06-note" rows="6" aria-label="第 06 例会诊记录：资源、流程、价值观" placeholder="例如：我们想做一个按年订阅的小产品，推了两年没动。资源不缺，两个工程师就能起步。流程缺的是「小步上线」：我们所有发布都要走季度大版本，评审会要过五个部门。价值观上，销售的提成按首单金额算，订阅这种小单他连报价都懒得做。如果只能改一层，我会先改流程：把发布节奏切开，让它能两周上线一次；价值观那一层，得等这个小产品真的带来收入，才有谈判的筹码。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本病例完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch05-dongji.html"><span class="dir">← 上一例</span><span class="t">动机不对称：毛利结构如何替你做决定</span></a>
+<a class="next" href="ch07-guimo.html"><span class="dir">下一例 →</span><span class="t">小市场养不起大公司</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成投资或经营建议。所有读数与评分均为教学示意，不代表真实结果。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var CAPS = ["res_money", "res_tech", "proc_scale", "proc_trial", "val_margin", "val_small"];
+
+var CAP_NAME = {
+  res_money: "充足的现金与工程师",
+  res_tech: "相关技术专利与设备",
+  proc_scale: "大规模制造与品控",
+  proc_trial: "低成本试错与小批量交付",
+  val_margin: "接受 15% 的毛利率",
+  val_small: "接受一个 5000 万美元的小市场当主业务"
+};
+
+var LAYERS = [
+  { k: "res", name: "资源层", caps: ["res_money", "res_tech"] },
+  { k: "proc", name: "流程层", caps: ["proc_scale", "proc_trial"] },
+  { k: "val", name: "价值观层", caps: ["val_margin", "val_small"] }
+];
+
+var DEPTH = { res: 0, proc: 1, val: 2 };
+
+/* 每个任务对六条能力的需求：1 需要，0 不需要 */
+var TASKS = {
+  cost: {
+    short: "降本 5%",
+    name: "把现有产品成本降 5%",
+    need: { res_money: 1, res_tech: 1, proc_scale: 1, proc_trial: 0, val_margin: 0, val_small: 0 },
+    tail: "这个任务的前提是「价格不动、只降成本」。如果降本是为了降价换份额，它就变成要接受更低毛利——那一步会直接跨到价值观层。"
+  },
+  small: {
+    short: "低毛利小市场",
+    name: "进入一个低毛利的小市场",
+    need: { res_money: 0, res_tech: 0, proc_scale: 0, proc_trial: 1, val_margin: 1, val_small: 1 },
+    tail: "注意资源层这时不设门槛：小市场不缺资源，缺的是愿意拿小市场当主业务的流程与价值观。"
+  },
+  arch: {
+    short: "全新架构",
+    name: "用全新架构做产品",
+    need: { res_money: 1, res_tech: 0, proc_scale: 0, proc_trial: 1, val_margin: 0, val_small: 1 },
+    tail: "注意现有的专利与设备在这个任务里不算资产：旧架构的成本结构会让你用错误的尺子算新架构的账。"
+  }
+};
+
+var ORGS = {
+  hdd: {
+    name: "硬盘龙头",
+    caps: { res_money: 1, res_tech: 1, proc_scale: 1, proc_trial: 0, val_margin: 1, val_small: 0 },
+    note: "硬盘龙头：资源、技术与大规模制造都在手上，也接受薄毛利；它没有低成本试错的流程，也不会把几千万美元的市场当主业务。",
+    origin: "二十年大批量出货长出来的——流程是为「稳定地产出上百万台」设的，价值观是为「守住毛利、盯住大客户订单」定的。六条里没有一条是为小批量试错长的。"
+  },
+  steel: {
+    name: "大型钢厂",
+    caps: { res_money: 1, res_tech: 1, proc_scale: 1, proc_trial: 0, val_margin: 0, val_small: 0 },
+    note: "大型钢厂：现金、技术、连续生产的能力都在，但它的账是按吨、按长期合同算的；小批量试错、薄毛利、小市场，它一样也没练过。",
+    origin: "高炉、矿山、长协订单，几十年长出来的能力全在「规模」这一侧：流程为连续生产而设，价值观按吨、按长期合同算。小批量、薄毛利、小市场，它从来没被要求做过。"
+  },
+  startup: {
+    name: "创业公司",
+    caps: { res_money: 0, res_tech: 1, proc_scale: 0, proc_trial: 1, val_margin: 1, val_small: 1 },
+    note: "创业公司：技术、试错、薄毛利、小市场都能接受；缺的是现金缓冲与大规模制造——它还没到需要那两样的阶段。",
+    origin: "这几年为了活下来长出来的：钱不多，所以流程轻、试错便宜；没有大客户，所以敢接薄毛利的小单。它缺的正是大公司那两样——现金缓冲与大规模制造。"
+  }
+};
+
+var VERDICT = {
+  ok: { tag: "三层都够", title: "这个任务，它做得来" },
+  res: { tag: "资源不足", title: "资源层先挡住你" },
+  proc: { tag: "流程不匹配", title: "流程层先挡住你" },
+  val: { tag: "价值观不允许", title: "价值观层先挡住你" }
+};
+
+var MECH = {
+  res: "资源可以买：招人、授权、租设备，一个季度能补上大半。这一层疼，但能治；真正难的是后面两层。",
+  proc: "流程只能长：它是一群人做过几十次小批量之后形成的默认做法，写不进制度，只能靠重复。要让它长出来，通常不是给现有部门加一条考核，而是把这件事放进一个小组织，从两百台开始做。",
+  val: "这是三层里最难改的一层：它不是一个人的偏好，是提成、预算门槛、晋升标准与董事会的期待合起来的一套结构。改不动它，就别指望同一个组织换个口号就能做新事。"
+};
+
+var OK_TEXT = "这个任务没有撞到任何一层的墙：它的资源、流程与价值观本来就是为这件事长的，所以做起来毫不费力。也正因为毫不费力，这类任务会一直排在议程第一位，把别的可能挤出去。";
+
+var state = { task: "cost", org: "hdd" };
+var inputs = {};
+
+CAPS.forEach(function (c) { inputs[c] = document.getElementById("c06-cap-" + c); });
+
+var statusEl = document.getElementById("c06-status");
+var feedback = document.getElementById("c06-feedback");
+var hint = document.getElementById("c06-hint");
+var orgNote = document.getElementById("c06-org-note");
+var originEl = document.getElementById("c06-origin");
+var verdictEl = document.getElementById("c06-verdict");
+var statFit = document.getElementById("c06-stat-fit");
+var statStuck = document.getElementById("c06-stat-stuck");
+var triad = document.getElementById("c06-triad");
+var taskChips = document.querySelectorAll("[data-task]");
+var orgChips = document.querySelectorAll("[data-org]");
+
+function isOn(cap) { return !!(inputs[cap] && inputs[cap].checked); }
+function needed(task, cap) { return TASKS[task].need[cap] === 1; }
+
+function evalLayer(task, L) {
+  var need = [], miss = [];
+  L.caps.forEach(function (c) {
+    if (needed(task, c)) { need.push(c); if (!isOn(c)) miss.push(c); }
+  });
+  if (!need.length) {
+    return { k: L.k, name: L.name, gate: false, score: 100, need: 0, have: 0, miss: [] };
+  }
+  return {
+    k: L.k, name: L.name, gate: true,
+    score: Math.round((need.length - miss.length) / need.length * 100),
+    need: need.length, have: need.length - miss.length, miss: miss
+  };
+}
+
+function evalAll(task) {
+  return LAYERS.map(function (L) { return evalLayer(task, L); });
+}
+
+function worstOf(res) {
+  var w = null;
+  res.forEach(function (r) {
+    if (!r.gate || r.score >= 100) return;
+    if (!w || r.score < w.score || (r.score === w.score && DEPTH[r.k] > DEPTH[w.k])) w = r;
+  });
+  return w;
+}
+
+function verdictOf(task) {
+  var w = worstOf(evalAll(task));
+  if (!w) return "ok";
+  return w.k;
+}
+
+function labelOf(r, dash) {
+  if (r.gate) return r.score + "%";
+  return dash ? "—" : "无需";
+}
+
+function paint() {
+  var task = state.task;
+  var res = evalAll(task);
+  var w = worstOf(res);
+  var key = w ? w.k : "ok";
+
+  CAPS.forEach(function (c) {
+    var on = needed(task, c) ? "1" : "0";
+    var box = inputs[c].parentNode;
+    box.setAttribute("data-on", on);
+    var badge = box.querySelector(".c06-need");
+    if (badge) {
+      badge.setAttribute("data-on", on);
+      badge.textContent = on === "1" ? "需要" : "不需要";
+    }
+  });
+
+  var bars = { res: "c06-bar-res", proc: "c06-bar-proc", val: "c06-bar-val" };
+  var vals = { res: "c06-val-res", proc: "c06-val-proc", val: "c06-val-val" };
+  var needTotal = 0, haveTotal = 0, stuck = 0;
+  res.forEach(function (r) {
+    needTotal += r.need;
+    haveTotal += r.have;
+    if (r.gate && r.score < 100) stuck++;
+    var meter = document.getElementById(bars[r.k]).closest(".c06-meter");
+    var stateKey;
+    if (!r.gate) stateKey = "gate";
+    else if (r.score === 100) stateKey = "ok";
+    else if (r.score === 0) stateKey = "bad";
+    else stateKey = "part";
+    meter.setAttribute("data-s", stateKey);
+    document.getElementById(bars[r.k]).style.width = r.gate ? r.score + "%" : "100%";
+    document.getElementById(vals[r.k]).textContent = labelOf(r);
+  });
+
+  statFit.textContent = haveTotal + " / " + needTotal;
+  statStuck.textContent = String(stuck);
+
+  verdictEl.setAttribute("data-k", key);
+  verdictEl.querySelector(".c06-tag").textContent = "判词 · " + VERDICT[key].tag;
+  verdictEl.querySelector("h4").textContent = VERDICT[key].title;
+  if (key === "ok") {
+    verdictEl.querySelector("p").textContent = OK_TEXT;
+  } else {
+    verdictEl.querySelector("p").textContent =
+      "这一项只满足了需要的 " + w.have + " / " + w.need + " 条，缺的是「" + CAP_NAME[w.miss[0]] + "」。" + MECH[key];
+  }
+
+  var cells = triad.querySelectorAll(".c06-cell");
+  Array.prototype.slice.call(cells).forEach(function (cell) {
+    var t = cell.getAttribute("data-task");
+    var rr = evalAll(t);
+    var ww = worstOf(rr);
+    var kk = ww ? ww.k : "ok";
+    cell.classList.toggle("active", t === task);
+    var v = cell.querySelector(".c06-cell-v");
+    v.setAttribute("data-k", kk);
+    v.textContent = VERDICT[kk].tag;
+    cell.querySelector(".c06-cell-s").textContent =
+      "资源 " + labelOf(rr[0], true) + " · 流程 " + labelOf(rr[1], true) + " · 价值观 " + labelOf(rr[2], true);
+  });
+
+  var orgName = state.org ? ORGS[state.org].name : "自定义组织";
+  statusEl.textContent = orgName + " · " + TASKS[task].short + " · " + VERDICT[key].tag;
+
+  originEl.innerHTML = "<b>这套能力是怎么长出来的：</b>" +
+    (state.org ? ORGS[state.org].origin : "你手上这套组合，是过去做过的事留下的痕迹，不是一张可以随便打勾的愿望清单。勾得越多不等于越强：每一层能力都在替你把某些选项提前排除。");
+}
+
+function say(html) {
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = html;
+}
+
+function markOrgButtons() {
+  Array.prototype.slice.call(orgChips).forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-org") === state.org);
+  });
+}
+
+function markTaskButtons() {
+  Array.prototype.slice.call(taskChips).forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-task") === state.task && !b.classList.contains("c06-cell"));
+  });
+  Array.prototype.slice.call(triad.querySelectorAll(".c06-cell")).forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-task") === state.task);
+  });
+}
+
+function setTask(key, announce) {
+  if (!TASKS[key]) return;
+  state.task = key;
+  markTaskButtons();
+  paint();
+  if (announce) {
+    var t = TASKS[key];
+    say("<b>任务换成「" + t.name + "」。</b>看两层变化：需要的那几条能力，右侧标记会变成「需要」；" +
+      "资源层、流程层、价值观层的匹配条会重算。" + t.tail);
+  }
+}
+
+function setOrg(key, announce) {
+  if (!ORGS[key]) return;
+  state.org = key;
+  var o = ORGS[key];
+  CAPS.forEach(function (c) { inputs[c].checked = !!o.caps[c]; });
+  orgNote.textContent = o.note;
+  markOrgButtons();
+  paint();
+  if (announce) {
+    var tag = VERDICT[verdictOf(state.task)].tag;
+    say("<b>已载入「" + o.name + "」。</b>它勾上了 " + countOn() + " 条能力。拿现在的任务去比，判词是「" + tag +
+      "」。注意它没勾的那几条——那才是它这二十年的形状。");
+  }
+}
+
+function countOn() {
+  var n = 0;
+  CAPS.forEach(function (c) { if (isOn(c)) n++; });
+  return n;
+}
+
+function customOrg() {
+  if (state.org) {
+    state.org = null;
+    markOrgButtons();
+    orgNote.textContent = "自定义组织：你正在手动改能力清单。注意每勾一条，都有可能把某一层的判词从「不够」推向「够」，也可能相反。";
+    paint();
+  } else {
+    paint();
+  }
+}
+
+Array.prototype.slice.call(taskChips).forEach(function (b) {
+  if (b.classList.contains("c06-cell")) return;
+  b.addEventListener("click", function () { setTask(b.getAttribute("data-task"), true); });
+});
+
+Array.prototype.slice.call(triad.querySelectorAll(".c06-cell")).forEach(function (b) {
+  b.addEventListener("click", function () { setTask(b.getAttribute("data-task"), true); });
+});
+
+Array.prototype.slice.call(orgChips).forEach(function (b) {
+  b.addEventListener("click", function () { setOrg(b.getAttribute("data-org"), true); });
+});
+
+CAPS.forEach(function (c) {
+  inputs[c].addEventListener("change", function () {
+    var before = verdictOf(state.task);
+    customOrg();
+    var after = verdictOf(state.task);
+    var nowRes = evalAll(state.task);
+    var line = "<b>" + (inputs[c].checked ? "勾上了" : "取消了") + "「" + CAP_NAME[c] + "」。</b>";
+    var names = { res: "资源层", proc: "流程层", val: "价值观层" };
+    nowRes.forEach(function (r) {
+      line += names[r.k] + " " + labelOf(r) + " · ";
+    });
+    line = line.replace(/ · $/, "。");
+    if (before !== after) {
+      line += "判词从「" + VERDICT[before].tag + "」变成「" + VERDICT[after].tag + "」。";
+    } else {
+      line += "判词没变，还是「" + VERDICT[after].tag + "」——但读数变了，说明这一层不是唯一的门槛。";
+    }
+    say(line);
+  });
+});
+
+document.getElementById("c06-reset").addEventListener("click", function () {
+  state.task = "cost";
+  state.org = "hdd";
+  var o = ORGS.hdd;
+  CAPS.forEach(function (c) { inputs[c].checked = !!o.caps[c]; });
+  orgNote.textContent = o.note;
+  markOrgButtons();
+  markTaskButtons();
+  paint();
+  hint.textContent = "先点任务，再换组织；看三条匹配条里哪一条先掉下去。";
+  say("<b>已重置。</b>回到「硬盘龙头 + 降本 5%」：三层都够。重置不是回到正确答案，而是让你从最舒服的那个任务出发，" +
+    "再去看另外两个任务为什么会卡住。");
+});
+
+markTaskButtons();
+markOrgButtons();
+paint();
+
+})();</script>
+</body>
+</html>

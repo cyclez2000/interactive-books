@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 幅 · 关中：四塞之国的成本账 — 《透过地理看历史》舆图推演所</title>
+<meta name="description" content="打开或关闭函谷、武关、散关、萧关，调整兵力、漕运效率与都城规模，看关中的安全账与吃饭账如何互相拉扯；再用秦、汉、唐四个预设检验「四塞之国」的成本。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 03 幅私有样式 c03- ===== */
+.c03-lab { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
+.c03-map { min-width: 0; }
+.c03-map-frame { border: 1px solid var(--line); background: var(--paper-2); padding: 8px; }
+.c03-map svg { display: block; width: 100%; height: auto; }
+.c03-plateau { fill: var(--paper-3); opacity: 0.55; }
+.c03-qinling { fill: var(--qing-soft); stroke: var(--qing); stroke-width: 0.8; opacity: 0.9; }
+.c03-plain { fill: var(--card); stroke: var(--line-strong); stroke-width: 1.1; }
+.c03-huang { fill: none; stroke: var(--jin); stroke-width: 4; stroke-linecap: round; opacity: 0.85; }
+.c03-wei { fill: none; stroke: var(--dian); stroke-width: 2.2; stroke-linecap: round; }
+.c03-route { stroke: var(--zhu); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0; transition: opacity 0.25s ease; }
+.c03-route.on { opacity: 0.9; }
+.c03-canal { fill: none; stroke: var(--dian); stroke-width: 1.8; stroke-dasharray: 2 5; opacity: 0.15; transition: opacity 0.3s ease; }
+.c03-canal.on { opacity: 0.9; }
+.c03-lbl { font-family: var(--kai); font-size: 12px; fill: var(--ink-2); letter-spacing: 0.06em; }
+.c03-lbl.sm { font-size: 10px; fill: var(--ink-3); }
+.c03-lbl.river { fill: var(--jin-2); font-size: 10.5px; letter-spacing: 0.2em; }
+.c03-lbl.wei { fill: var(--dian); font-size: 10.5px; letter-spacing: 0.16em; }
+.c03-lbl.qin { fill: var(--qing-2); letter-spacing: 0.3em; font-size: 11px; }
+.c03-city { fill: var(--panel); }
+.c03-city-lbl { font-family: var(--kai); font-size: 12px; fill: var(--ink); letter-spacing: 0.06em; }
+.c03-pass { cursor: pointer; }
+.c03-pass circle { fill: var(--card); stroke: var(--zhu); stroke-width: 1.6; transition: fill 0.2s ease, stroke 0.2s ease; }
+.c03-pass .c03-bar { stroke: var(--ink); stroke-width: 3; opacity: 0; transition: opacity 0.2s ease; }
+.c03-pass .c03-pname { font-family: var(--kai); font-size: 11.5px; fill: var(--zhu); letter-spacing: 0.04em; }
+.c03-pass .c03-pstate { font-family: var(--mono); font-size: 8px; fill: var(--muted); letter-spacing: 0.08em; }
+.c03-pass.open circle { fill: var(--zhu); stroke: var(--zhu-2); }
+.c03-pass.open .c03-bar { opacity: 0; }
+.c03-pass.closed .c03-bar { opacity: 1; }
+.c03-pass.closed circle { fill: var(--card); }
+.c03-pass:hover circle { stroke: var(--jin-2); }
+.c03-map-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 8px 2px 0; font-family: var(--kai); font-size: 11.5px; color: var(--muted); }
+.c03-key { display: inline-flex; align-items: center; gap: 5px; }
+.c03-key i { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--zhu); background: var(--card); }
+.c03-key i.on { background: var(--zhu); }
+.c03-key i.off { background: var(--ink); border-color: var(--ink); }
+
+.c03-panel h4 { font-size: 14px; margin: 0 0 9px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.c03-panel h4 .tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); font-weight: 400; }
+.c03-block { border-top: 1px dashed var(--line-strong); padding-top: 13px; margin-top: 13px; }
+.c03-block:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.c03-switches { display: grid; gap: 9px; }
+.c03-sw { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.c03-sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.c03-sw .box { flex: none; width: 18px; height: 18px; border: 1px solid var(--line-strong); background: var(--card); margin-top: 2px; position: relative; }
+.c03-sw input:checked + .box { background: var(--zhu); border-color: var(--zhu-2); }
+.c03-sw input:checked + .box::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.c03-sw input:focus-visible + .box { outline: 2px solid var(--dian); outline-offset: 2px; }
+.c03-sw .tx { display: flex; flex-direction: column; line-height: 1.35; }
+.c03-sw .tx b { font-weight: 400; font-size: 13.5px; color: var(--ink-2); }
+.c03-sw .tx small { font-family: var(--mono); font-size: 9px; letter-spacing: 0.02em; color: var(--muted); }
+.c03-panel .slider-row { grid-template-columns: 1fr 58px; margin: 8px 0 4px; }
+.c03-panel .slider-row label { grid-column: 1 / -1; margin-bottom: -4px; font-size: 12.5px; }
+.c03-seg { display: flex; width: 100%; }
+.c03-seg button { flex: 1; }
+.c03-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.c03-presets .chip { font-size: 12px; padding: 4px 9px; }
+.c03-presets .chip.active { background: var(--panel); border-color: var(--panel); color: var(--panel-ink); }
+.c03-presetbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border-top: 1px dashed var(--line-strong); margin-top: 16px; padding-top: 13px; }
+.c03-presetbar-l { font-family: var(--kai); font-size: 13.5px; color: var(--ink-2); }
+.c03-presetbar-l span { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; color: var(--muted); margin-left: 5px; }
+.c03-presetbar .mini { flex: 1 1 220px; }
+
+.c03-ledger { margin-top: 16px; border: 1px solid var(--line); background: var(--paper-2); }
+.c03-led-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); }
+.c03-led-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
+.c03-cell { background: var(--card); padding: 10px 12px; }
+.c03-cell .k { display: block; font-family: var(--kai); font-size: 11.5px; color: var(--muted); }
+.c03-cell .v { display: block; font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.c03-cell .v small { font-family: var(--mono); font-size: 10px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+.c03-cell.pos .v { color: var(--dian); }
+.c03-cell.neg .v { color: var(--zhu); }
+.c03-verdict { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.8; color: var(--ink-2); background: color-mix(in srgb, var(--jin-soft) 40%, var(--card)); }
+.c03-verdict b { color: var(--ink); }
+.c03-verdict .flag { display: inline-block; font-family: var(--kai); font-size: 11.5px; letter-spacing: 0.1em; padding: 1px 8px; margin-right: 8px; border: 1px solid var(--line-strong); color: var(--ink-3); }
+.c03-verdict.ok .flag { border-color: var(--dian); color: var(--dian); }
+.c03-verdict.bad .flag { border-color: var(--zhu); color: var(--zhu); }
+.c03-evidence { margin-top: 14px; border-top: 1px dashed var(--line-strong); padding-top: 12px; }
+.c03-evidence h4 { font-size: 14px; margin: 0 0 8px; }
+.c03-evidence p { font-size: 12.5px; line-height: 1.75; color: var(--ink-3); margin: 0 0 8px; }
+.c03-evidence p:last-child { margin-bottom: 0; }
+.c03-conclusion { margin-top: 16px; padding: 15px 17px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 28%, var(--card)); }
+.c03-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c03-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c03-conclusion p:last-child { margin-bottom: 0; }
+.c03-hide { display: none; }
+@media (max-width: 860px) {
+  .c03-lab { grid-template-columns: 1fr; }
+  .c03-led-grid { grid-template-columns: repeat(2, 1fr); }
+  .c03-map-frame { overflow-x: auto; }
+  .c03-map svg { min-width: 480px; }
+}
+@media (max-width: 460px) {
+  .c03-led-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">舆</span><span><span class="bt">透过地理看历史</span> <span class="bs">舆图推演所</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SHEET 03 / 09 · PART II</span>
+<span class="tb-title">关中 · 四塞</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">SHEET 03 · THE FOUR PASSES</p>
+<p class="chapno">第 <b>03</b> / 09 幅 · PART II · 棋盘 · <span class="coords">约 30 分钟</span></p>
+<h1>关中：四塞之国的成本账</h1>
+<p class="lede">公元前 202 年，刘邦在洛阳宫里犹豫：新王朝的首都，放在洛阳，还是放到西边的关中去？张良给他算了一笔账，说关中「左崤函，右陇蜀，沃野千里」，三面有险可守，只剩东面一个方向要盯住；诸侯安定的时候，黄河与渭河可以把天下的粮食逆流运到京师。刘邦听完，当天就动身西行。可两百年后，同样的四塞，却让长安的粮船卡在三门峡的砥柱上，皇帝不得不一趟趟跑到洛阳去「就食」。一个地方的安全和它的吃饭问题，常常是同一件东西的两面。这一幅图，把「四塞之国」拆成四个开关和一本账，让你自己算一遍。</p>
+<p class="bookmap">本书主题：<b>关中之固 · 四塞 · 八百里秦川 · 漕运</b> · 地理概念：崤函、秦岭、陇山、渭河平原、三门峡 · 历史跨度：战国至唐</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">推演台 03</span>
+<h2>关隘闸门</h2>
+<span class="station-sub">THE PASS GATES</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>四塞是一个「用兵换粮」的装置</h3>
+<p class="mini">这件工具站在「塞」这一环：它不评价关中好不好，只让你看四个闸门的开关如何同时改变两本账——<b>安全账</b>（要守几个方向、要养多少兵）与<b>吃饭账</b>（关中的粮够不够、漕运能补多少）。数字是教学示意，刻度是相对的；它要训练的是「安全与补给互相拉扯」的直觉，不是复原任何一年的真实军费。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 03 · 史籍原文</span></div>
+<p class="quote">关中左崤函，右陇蜀，沃野千里，南有巴蜀之饶，北有胡苑之利，阻三面而守，独以一面东制诸侯。诸侯安定，河渭漕挽天下，西给京师；诸侯有变，顺流而下，足以委输。此所谓金城千里，天府之国也。</p>
+<p>张良劝刘邦定都关中时说的话（《史记·留侯世家》）。请注意这句话的结构：先说<b>地形</b>（三面可守），再说<b>粮道</b>（河渭漕挽），最后才是<b>政治</b>（东制诸侯）。三者是一套的，缺任何一项，关中都只是一个漂亮的盆地。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">关隘闸门 · 开关四关，看两本账怎么打架</span>
+<span class="wb-status" id="c03-status" aria-live="polite">函谷开 · 三关闭 · 兵 16 万 · 漕运 80%</span>
+</div>
+<div class="wb-body">
+<p class="strip"><b>怎么玩：</b>点地图上的关隘，或右侧的开关；再拖动兵力、漕运效率与都城规模。看「守军需求」「粮需」「补给」三行数字怎么变，最后读那行判词。<b>教学模型：</b>所有数值都是相对刻度，只用于比较不同选择的代价。</p>
+
+<div class="c03-lab">
+<div class="c03-map">
+<div class="c03-map-frame">
+<svg viewBox="0 0 560 420" role="img" aria-label="关中地形示意图：北为黄土高原，南为秦岭，渭河横贯平原，四角为萧关、散关、武关、函谷关">
+  <rect x="0" y="0" width="560" height="420" fill="var(--paper-2)"></rect>
+  <path class="c03-plateau" d="M0 0 H560 V88 C470 100 380 82 290 94 C200 106 96 92 0 104 Z"></path>
+  <path class="c03-qinling" d="M0 306 C96 290 172 318 262 308 C356 298 452 322 560 306 V420 H0 Z"></path>
+  <path class="c03-plain" d="M120 170 C190 148 310 150 392 172 C420 182 418 232 390 246 C310 270 190 268 126 244 C100 234 98 180 120 170 Z"></path>
+  <path class="c03-huang" d="M170 -5 C180 60 190 120 212 152 C240 190 300 198 360 200 C420 202 462 214 508 232"></path>
+  <path class="c03-wei" d="M92 232 C150 224 220 214 280 212 C320 210 345 205 360 200"></path>
+
+  <text class="c03-lbl sm" x="40" y="44">黄土高原</text>
+  <text class="c03-lbl qin" x="40" y="352">秦 岭</text>
+  <text class="c03-lbl" x="228" y="180" text-anchor="middle">关 中 平 原</text>
+  <text class="c03-lbl sm" x="228" y="196" text-anchor="middle">八百里秦川</text>
+  <text class="c03-lbl river" x="232" y="144">黄 河</text>
+  <text class="c03-lbl wei" x="148" y="252">渭 河</text>
+  <text class="c03-lbl sm" x="536" y="40" text-anchor="end">北 ↑</text>
+
+  <path class="c03-canal" id="c03-canal" d="M500 232 L448 228 L400 220 L360 200 L318 208 L292 215"></path>
+
+  <g class="c03-pass open" id="c03-p-han" data-pass="han" tabindex="0" role="button" aria-label="函谷关，点击开关">
+    <circle cx="400" cy="220" r="7.5"></circle>
+    <line class="c03-bar" x1="393" y1="212" x2="407" y2="228"></line>
+    <text class="c03-pname" x="388" y="240" text-anchor="end">函谷关</text>
+    <text class="c03-pstate" x="388" y="252" text-anchor="end">东 · 通洛阳</text>
+  </g>
+  <g class="c03-pass closed" id="c03-p-wu" data-pass="wu" tabindex="0" role="button" aria-label="武关，点击开关">
+    <circle cx="345" cy="292" r="7.5"></circle>
+    <line class="c03-bar" x1="338" y1="284" x2="352" y2="300"></line>
+    <text class="c03-pname" x="358" y="296">武关</text>
+    <text class="c03-pstate" x="358" y="308">东南 · 通南阳</text>
+  </g>
+  <g class="c03-pass closed" id="c03-p-san" data-pass="san" tabindex="0" role="button" aria-label="散关，点击开关">
+    <circle cx="192" cy="274" r="7.5"></circle>
+    <line class="c03-bar" x1="185" y1="266" x2="199" y2="282"></line>
+    <text class="c03-pname" x="180" y="268" text-anchor="end">散关</text>
+    <text class="c03-pstate" x="180" y="280" text-anchor="end">西南 · 通巴蜀</text>
+  </g>
+  <g class="c03-pass closed" id="c03-p-xiao" data-pass="xiao" tabindex="0" role="button" aria-label="萧关，点击开关">
+    <circle cx="205" cy="100" r="7.5"></circle>
+    <line class="c03-bar" x1="198" y1="92" x2="212" y2="108"></line>
+    <text class="c03-pname" x="220" y="96">萧关</text>
+    <text class="c03-pstate" x="220" y="108">西北 · 通陇西</text>
+  </g>
+
+  <line class="c03-route" id="c03-r-han" x1="400" y1="220" x2="292" y2="213"></line>
+  <line class="c03-route" id="c03-r-wu" x1="345" y1="292" x2="292" y2="220"></line>
+  <line class="c03-route" id="c03-r-san" x1="192" y1="274" x2="278" y2="220"></line>
+  <line class="c03-route" id="c03-r-xiao" x1="205" y1="100" x2="280" y2="206"></line>
+
+  <rect class="c03-city" x="280" y="210" width="9" height="9"></rect>
+  <text class="c03-city-lbl" x="272" y="224" text-anchor="end">长安</text>
+  <rect class="c03-city" x="500" y="228" width="8" height="8"></rect>
+  <text class="c03-city-lbl" x="504" y="250" font-size="11">洛阳</text>
+  <circle class="c03-city" cx="215" cy="384" r="3"></circle>
+  <text class="c03-city-lbl" x="225" y="392" font-size="10.5">汉中</text>
+</svg>
+</div>
+<p class="c03-map-cap">
+<span class="c03-key"><i class="on"></i>开（有路可通）</span>
+<span class="c03-key"><i class="off"></i>闭（设卡封锁）</span>
+<span>示意图，非精确比例</span>
+</p>
+<p class="mini" style="margin:8px 2px 0">四关的位置不是随便选的：它们分别卡在四条「进出关中的缝」上——东面沿黄河的崤函道、东南沿丹江的武关道、西南沿嘉陵江源的陈仓道、西北沿泾河的萧关道。山不是一堵墙，是一排有门的墙。</p>
+</div>
+
+<div class="c03-panel">
+<div class="c03-block">
+<h4>四关开关 <span class="tag">OPEN / CLOSED</span></h4>
+<div class="c03-switches">
+<label class="c03-sw"><input type="checkbox" id="c03-s-han" checked><span class="box"></span><span class="tx"><b>函谷关（东）</b><small>洛阳方向 · 漕运与东出的正门</small></span></label>
+<label class="c03-sw"><input type="checkbox" id="c03-s-wu"><span class="box"></span><span class="tx"><b>武关（东南）</b><small>南阳、荆襄方向 · 刘邦入秦之路</small></span></label>
+<label class="c03-sw"><input type="checkbox" id="c03-s-san"><span class="box"></span><span class="tx"><b>散关（西南）</b><small>陈仓道 · 通往汉中与巴蜀</small></span></label>
+<label class="c03-sw"><input type="checkbox" id="c03-s-xiao"><span class="box"></span><span class="tx"><b>萧关（西北）</b><small>陇西、河套方向 · 匈奴南下的口子</small></span></label>
+</div>
+</div>
+
+<div class="c03-block">
+<h4>常备兵力 <span class="tag">TROOPS</span></h4>
+<div class="slider-row">
+<label for="c03-troops">可用于守关与机动的兵力</label>
+<input class="range" type="range" id="c03-troops" min="6" max="24" step="1" value="16">
+<span class="readout" id="c03-troops-v">16 万</span>
+</div>
+<h4 style="margin-top:12px">漕运效率 <span class="tag">CANAL</span></h4>
+<div class="slider-row">
+<label for="c03-eff">运河 / 河渭转运的通畅程度</label>
+<input class="range" type="range" id="c03-eff" min="0" max="100" step="5" value="80">
+<span class="readout" id="c03-eff-v">80%</span>
+</div>
+</div>
+
+<div class="c03-block">
+<h4>都城规模 <span class="tag">CITY</span></h4>
+<div class="seg c03-seg" id="c03-city" role="group" aria-label="选择都城规模">
+<button class="seg-btn" type="button" data-city="0">诸侯之城</button>
+<button class="seg-btn active" type="button" data-city="1">帝都</button>
+<button class="seg-btn" type="button" data-city="2">百万人口</button>
+</div>
+<p class="mini" style="margin:8px 0 0">城越大，不种地只吃饭的人越多。这是关中账本里最容易被忽略的一栏。</p>
+</div>
+</div>
+</div>
+
+<div class="c03-presetbar">
+<span class="c03-presetbar-l">历史预设 <span>PRESETS</span></span>
+<div class="c03-presets" id="c03-presets">
+<button class="chip" type="button" data-preset="qin">秦：东出</button>
+<button class="chip" type="button" data-preset="han">汉初：守关</button>
+<button class="chip" type="button" data-preset="tang">盛唐：就食</button>
+<button class="chip" type="button" data-preset="late">唐末：断漕</button>
+</div>
+<p class="mini" style="margin:0">预设只是四组参数，不是「史实」。点一下，看账本怎么翻脸。</p>
+</div>
+
+<div class="c03-ledger">
+<div class="c03-led-head"><span>COST LEDGER · 关中的两本账</span><span id="c03-led-status">兵 16 万 · 漕 80%</span></div>
+<div class="c03-led-grid" id="c03-led-grid">
+<div class="c03-cell"><span class="k">需守方向</span><span class="v" id="c03-l-dir">1</span></div>
+<div class="c03-cell"><span class="k">守军需求</span><span class="v" id="c03-l-need">11<small>万</small></span></div>
+<div class="c03-cell"><span class="k">粮需</span><span class="v" id="c03-l-grain">9<small>单位</small></span></div>
+<div class="c03-cell"><span class="k">补给能力</span><span class="v" id="c03-l-supply">12<small>单位</small></span></div>
+<div class="c03-cell" id="c03-l-bal-cell"><span class="k">盈亏</span><span class="v" id="c03-l-bal">+3</span></div>
+<div class="c03-cell"><span class="k">安全指数</span><span class="v" id="c03-l-safe">80</span></div>
+</div>
+<div class="c03-verdict" id="c03-verdict"><span class="flag">判词</span><span id="c03-verdict-text">账是平的。</span></div>
+</div>
+
+<div class="wb-feedback show" id="c03-feedback" aria-live="polite"></div>
+
+<div class="c03-evidence">
+<h4>三个历史答案，三种取舍</h4>
+<p><b>秦：</b>把关中当根据地，函谷开、三关闭，兵留足，粮不够就东出——统一战争本身就是一次「以战养战」的补给方案。</p>
+<p><b>汉初：</b>定都长安，靠河渭漕运把关东的粮逆流运进来，同时守三关。账刚刚平，所以文景之治的第一要务是「省」。</p>
+<p><b>盛唐：</b>城太大，关中养不起。高宗、武则天、玄宗都曾长期居洛或「就食」洛阳——不是喜欢洛阳，是长安的粮不够吃。</p>
+</div>
+
+<div class="c03-conclusion c03-hide" id="c03-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>「四塞之国」不是一句夸赞，而是一份长期账单：四个关隘给你四个方向的确定性，也向你要四个方向的守军、粮草与修缮。关中的历史地位，取决于它能不能同时付清这两本账。</p>
+<p>边界在于：地形只决定「成本的高低」，不决定「谁赢谁输」。同样的潼关，哥舒翰守不住，吴玠却能守；同样的函谷，秦出得去，六国打不进来。下一幅图会把棋盘移到中原，看没有山的地方，账又该怎么算。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「险要」是地形属性，「守得住」是组织能力。关隘放大的是兵力的效率，不是兵力的数量；它把「需要十个人守的口子」压缩成「需要一个人守的口子」，但那一个人仍然要吃饭、要换防、要有人给他送箭。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>四塞之国：安全感是怎么造出来的</h2>
+<p>先把「关中」这个词拆开。它不是一个省，也不是一个王朝的封号，而是一块被山围起来的渭河冲积平原：南边是秦岭，北边是北山与黄土高原，西边是陇山，东边是黄河与崤山。这块平原东西长约三百多公里，古人叫它「八百里秦川」。它的中央是渭河，渭河从西往东流，在潼关附近汇入黄河——于是所有的水、路、人，最后都要从东边那个口子进出。</p>
+<p>四个关，就卡在四条缝上。<b>函谷关</b>在崤山之中，是东面的正门，从洛阳来的人必须走这条谷道；<b>武关</b>在东南，沿丹江谷地通往南阳与荆襄；<b>散关</b>在西南，接陈仓道，翻过秦岭就是汉中与巴蜀；<b>萧关</b>在西北，沿泾河上溯，是陇西与河套方向的口子。四个方向，四把锁。锁上之后，关中就是一个巨大的院子。</p>
+<blockquote class="quote-block">秦地被山带河，四塞以为固。<span class="src">——《史记·刘敬叔孙通列传》记娄敬劝刘邦都关中之语（大意）</span></blockquote>
+<p>但「固」是怎么变成粮食的？靠水利。公元前 246 年，秦国修郑国渠，引泾水灌溉渭北的盐碱地。《史记·河渠书》说它「溉泽卤之地四万余顷」，于是「关中为沃野，无凶年」。四万顷不是一个可以随便忽略的数字：它意味着关中有了一块稳定的、可征税的粮仓，足以支撑一支常备军和一座都城。地形的第一层红利，是安全；第二层红利，是可以用安全换来的时间，去修水利。</p>
+<p>安全感还有一层心理作用。当你站在函谷关的谷道里，两侧是几十米高的黄土崖，路宽只容几辆车，你会立刻明白：不需要十万人，一万人就能把这条路堵死。关隘的本质，是把「广阔的战线」压缩成「一个收费口」。这就是为什么历代王朝都愿意在关隘上花大钱：它买的不是墙，是<b>兵力放大器</b>。</p>
+
+<h2><span class="h2no">3.2</span>四关的账：守得住，不等于养得起</h2>
+<p>可放大器也要吃粮。一个关隘不是一个点，而是一整套系统：关城、烽燧、仓储、驿道、守军、换防、修缮。四个关就是四套系统。你可以把兵撤回来，只守关中盆地本身，但那样就失去了「拒敌于门外」的意义；你也可以四个关都守，但兵力就被摊薄成四份。这就是第一本账：<b>安全账</b>。</p>
+<p>第二本账更隐蔽：<b>吃饭账</b>。关中的耕地是有限的，郑国渠之后还有白渠、六辅渠，能开的水浇地基本都开了。人口却在涨：秦把六国富豪迁进来，汉把陵邑设在长安周边，唐的长安是当时世界上最大的城市之一。城越大，不种地只吃饭的人越多；而关中的粮，是要靠人种出来的。</p>
+<div class="callout tip"><span class="tag">读法</span><p>读关隘，不要只问「险不险」，要连着问三句：<b>绕不绕得过去？</b>（有没有第二条路）<b>守军吃什么？</b>（粮道从哪来）<b>换防要多久？</b>（援军能不能到）。三个问题里任何一个答不上来，这个关就只是一个景点。</p></div>
+<p>关中的尴尬在于：它的安全来自封闭，它的富裕却需要开放。粮食要进来，商货要进来，人才要进来；可每一道进来的门，也是敌人进来的门。于是「四塞」变成了一道选择题：<b>开哪一扇门换粮，关哪三扇门保命</b>。这个选择题，汉初答对了一次，盛唐答错了一次，唐末干脆没得答。</p>
+
+<h2><span class="h2no">3.3</span>三门峡：一条河上的瓶颈</h2>
+<p>从关东往关中运粮，最便宜的方式是水运：从黄河逆流而上，进渭河，到长安。可黄河在陕县一带进入三门峡，河道被砥柱山切成三股，水急礁多，船毁人亡是常态。汉代的漕船到这里，往往要卸货改陆运，绕过险段再装船；一卸一装，成本就翻倍。《史记·平准书》说汉初「漕转山东粟，以给中都官，岁不过数十万石」——不是朝廷不想多运，是这条河运不动。</p>
+<p>唐人想过很多办法。裴耀卿改「分段转运」，把全程拆成几段，每段用熟悉水性的船工；刘晏改漕法、造浅底船、训练专职漕军。运量确实上去了，可成本仍然高得惊人：一石粮从江南运到长安，路上的损耗、船工的口粮、官吏的克扣，加起来常常数倍于粮价本身。长安城里的人吃到的每一口饭，背后都是一条逆流而上的河。</p>
+<blockquote class="quote-block">米已至陕，吾父子得生矣。<span class="src">——《资治通鉴》记唐德宗闻漕米入关时语（大意）</span></blockquote>
+<p>这句话听起来夸张，其实是财政史的白描：当漕运断绝，长安的禁军就会哗变，皇帝就会逃亡。一个帝国的安全感，有时候就是几船米。地理在这里露出的不是风景，是命门。</p>
+
+<h2><span class="h2no">3.4</span>就食洛阳：当首都追着粮走</h2>
+<p>于是有了中国历史上一个很奇特的现象：首都东移。隋炀帝营建洛阳为东都，又把大运河修到洛阳，就是为了让江淮的粮船能直接靠岸。唐高宗、武则天长期住在洛阳，玄宗也多次「就食」洛阳。史书常把这件事写成皇帝的喜好或避暑，其实账本上只有一行字：<b>长安的粮不够</b>。</p>
+<p>洛阳的优势是位置：它是大运河的中点，江淮的米、河北的绢、关中的马，都能在这里交汇。洛阳的劣势也是位置：四周是平原，无险可守，天下有变，第一个被冲击的就是它。长安有险可守，却吃不饱；洛阳吃得饱，却守不住。这不是哪一个皇帝的偏好，而是一个结构性两难：<b>政治中心要安全，经济中心要粮道，两者在空间上分开了</b>。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不要把「就食洛阳」简单理解成「唐朝衰落」。它是一种制度性的补救：皇帝带着整个朝廷去粮仓边上办公，等关中的粮价回落再回来。真正致命的是另一种情况——漕运彻底断了，而朝廷连搬都搬不动。那是唐末，也是明末。</p></div>
+
+<h2><span class="h2no">3.5</span>反例与边界：四塞不是保险箱</h2>
+<p>把关中说得再险，也挡不住具体的人。公元前 207 年，刘邦从武关道进入关中，秦王子婴出降；公元前 206 年，韩信从陈仓道北上，「明修栈道，暗度陈仓」，一举还定三秦。同一个关中，从东、从南、从西南都被人打进来过。关隘能筛选进攻路线，却不能替守军做决定。</p>
+<p>最典型的是潼关。安史之乱时，哥舒翰据潼关而守，本可以拖住叛军；唐玄宗却逼他出关决战，结果全军覆没，长安随即陷落。几年后，黄巢从潼关打进长安；明末，李自成也在潼关击败孙传庭，随后入主关中。同一道天险，守的人不同，结局就不同。地形提供的是<b>概率</b>，不是<b>保证</b>。</p>
+<p>到了近代，四塞的价值进一步下降。陇海铁路沿渭河修进关中，绕开了函谷古道；三门峡水库蓄水，淹没了大片古河道与关隘遗址。铁路与水库不认「一夫当关」，它们只认坡度与流量。地理条件没有消失，但它对历史的作用方式变了：从「挡住军队」变成「决定铁路走哪、水坝修哪」。</p>
+<div class="timeline">
+<div class="tl-item"><span class="tl-year">前 246</span><div class="tl-body">秦修郑国渠，关中成为稳定粮仓。</div></div>
+<div class="tl-item"><span class="tl-year">前 207</span><div class="tl-body">刘邦破武关入关中，秦亡。</div></div>
+<div class="tl-item"><span class="tl-year">前 202</span><div class="tl-body">刘邦定都长安，河渭漕运成为帝国生命线。</div></div>
+<div class="tl-item"><span class="tl-year">605—610</span><div class="tl-body">隋炀帝开大运河，以洛阳为中心，江淮粮直达北方。</div></div>
+<div class="tl-item"><span class="tl-year">756</span><div class="tl-body">哥舒翰兵败潼关，长安陷落，唐由盛转衰。</div></div>
+<div class="tl-item"><span class="tl-year">1957</span><div class="tl-body">三门峡水库开工（1960 年蓄水），古漕运河道与部分关隘遗址没入水中。</div></div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把账算清楚</h2></section>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 1 题</span>
+<p class="q-text">下列哪一个关隘<b>不属于</b>传统所说的「关中四塞」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>函谷关</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>武关</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>散关</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>剑门关</span></button>
+<p class="explain">四塞通常指东函谷（后代由潼关接替）、南武关、西散关、北萧关。剑门关在四川剑阁，是蜀道上的关隘，不在关中。这道题不是考记忆，而是提醒你：关隘要和它背后的那块地形配套，脱离地形背关名，很快就会张冠李戴。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">唐高宗以后，皇帝屡次「就食洛阳」，最直接的原因是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>洛阳比长安更繁华，皇帝喜欢住在那里</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>关中粮食不足，漕运成本高，洛阳靠近江淮粮道</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>长安城太小，住不下整个朝廷</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>为了避开北方的游牧骑兵</span></button>
+<p class="explain">「就食」的字面意思就是去有饭吃的地方办公。关中的耕地有限，长安的人口却在膨胀；从江淮运粮要过三门峡，损耗巨大。洛阳位于大运河中点，粮船可直达，所以朝廷搬过去。A 把结果当原因，C、D 与史实不合：长安并不小，洛阳也并非更安全。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 3 题</span>
+<p class="q-text">「四塞之国」的「成本」，最准确的理解是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>修建四座关隘的一次性工程费用</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>被山脉阻挡、无法对外交流的机会成本</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>长期维持守军、粮道与关城体系的持续支出，以及为换粮而开放通道的风险</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>关中人口太少，征不到足够的兵</span></button>
+<p class="explain">关隘的成本不是修一次就完事，而是常年的守军、粮草、修缮与换防；更麻烦的是，为了运粮你还得开一扇门，而那扇门同时也是敌人的入口。A 只看到工程，B 太抽象，D 与关中人口稠密的事实相反。能把「安全账」与「吃饭账」放在一起算，才算读懂了四塞。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">批注</span>
+<span class="wb-title">你的推演记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">假设你是新王朝的决策者：首都有两个候选，长安（四塞、粮紧）与洛阳（粮足、无险）。你会选哪一个？请写出你的取舍标准，并指出这个选择在什么条件下会后悔。</p>
+<textarea class="memo" data-note="ch03-note" rows="6" placeholder="例如：我选洛阳，因为……；但如果……，我会后悔，因为……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-rivers.html"><span class="dir">← 上一幅</span><span class="t">两条大河：黄河的脾气，长江的肚量</span></a>
+<a class="next" href="ch04-central-plains.html"><span class="dir">下一幅 →</span><span class="t">中原：四战之地的棋盘</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var PASSES = ["han", "wu", "san", "xiao"];
+  var state = { han: true, wu: false, san: false, xiao: false, troops: 16, eff: 80, city: 1 };
+  var CITY_EXTRA = [0, 3, 9];
+
+  var el = {
+    status: document.getElementById("c03-status"),
+    ledStatus: document.getElementById("c03-led-status"),
+    dir: document.getElementById("c03-l-dir"),
+    need: document.getElementById("c03-l-need"),
+    grain: document.getElementById("c03-l-grain"),
+    supply: document.getElementById("c03-l-supply"),
+    bal: document.getElementById("c03-l-bal"),
+    balCell: document.getElementById("c03-l-bal-cell"),
+    safe: document.getElementById("c03-l-safe"),
+    verdict: document.getElementById("c03-verdict"),
+    verdictText: document.getElementById("c03-verdict-text"),
+    feedback: document.getElementById("c03-feedback"),
+    troops: document.getElementById("c03-troops"),
+    troopsV: document.getElementById("c03-troops-v"),
+    eff: document.getElementById("c03-eff"),
+    effV: document.getElementById("c03-eff-v"),
+    canal: document.getElementById("c03-canal"),
+    conclusion: document.getElementById("c03-conclusion")
+  };
+
+  function openCount() {
+    var n = 0;
+    PASSES.forEach(function (p) { if (state[p]) n++; });
+    return n;
+  }
+  function compute() {
+    var open = openCount();
+    var closed = 4 - open;
+    var need = 4 + 3 * open + 1.2 * closed;
+    var grain = need * 0.4 + 2 + CITY_EXTRA[state.city];
+    var supply = 8 + (state.han ? 5 * state.eff / 100 : 0);
+    var balance = supply - grain;
+    var safety = 100 - 18 * open;
+    var troopGap = state.troops - need;
+    return { open: open, need: need, grain: grain, supply: supply, balance: balance, safety: safety, gap: troopGap };
+  }
+
+  function paintMap() {
+    PASSES.forEach(function (p) {
+      var g = document.getElementById("c03-p-" + p);
+      var r = document.getElementById("c03-r-" + p);
+      g.classList.toggle("open", !!state[p]);
+      g.classList.toggle("closed", !state[p]);
+      r.classList.toggle("on", !!state[p]);
+      var st = g.querySelector(".c03-pstate");
+      var base = g.getAttribute("data-base") || st.textContent.split(" · ")[1];
+      g.setAttribute("data-base", base);
+      st.textContent = (state[p] ? "开 · " : "闭 · ") + base;
+    });
+    el.canal.classList.toggle("on", state.han && state.eff > 0);
+    el.canal.style.opacity = state.han ? String(0.2 + 0.7 * state.eff / 100) : "0.12";
+  }
+
+  function verdictText(r) {
+    if (r.gap < 0) {
+      return { ok: false, html: "<b>兵力不够。</b>要守 " + r.open + " 个方向，至少需要 " + r.need.toFixed(1) + " 万，你只有 " + state.troops + " 万。缺口 " + Math.abs(r.gap).toFixed(1) + " 万——四塞也守不住，只能放弃一个方向，或者把关外的兵调回来。" };
+    }
+    if (r.balance < 0) {
+      return { ok: false, html: "<b>粮不够。</b>补给 " + r.supply.toFixed(1) + "，粮需 " + r.grain.toFixed(1) + "，缺口 " + Math.abs(r.balance).toFixed(1) + "。关中的地就这么多，城越大越吃紧；要么开东门引漕，要么像唐高宗那样去洛阳就食，要么就等着禁军哗变。" };
+    }
+    if (r.balance < 1.2) {
+      return { ok: true, html: "<b>账刚刚平。</b>兵力勉强够守 " + r.open + " 个方向，粮草只剩 " + r.balance.toFixed(1) + " 的余量。这是汉初的紧绷状态：任何一次灾荒、任何一次漕运中断，都会把这个平衡打破。" };
+    }
+    return { ok: true, html: "<b>账有余。</b>兵够、粮够、四关的取舍也合理。但请注意：这里的「够」是相对本模型的刻度，真实历史里的军费、粮价、运输损耗远比这复杂。" };
+  }
+
+  function feedback(r) {
+    var open = r.open;
+    if (open === 0) {
+      return "<p><b>四关全闭。</b>关中成了一个铁桶，可铁桶也把粮道关在外面。没有东来的漕粮，长安只能吃关中的存粮——存粮吃完，铁桶就开始从里面裂。</p><p>这就是「四塞」的悖论：封闭带来安全，也带来饥饿。</p>";
+    }
+    if (open === 4) {
+      return "<p><b>四关全开。</b>粮道最通畅，兵却要摊在四个方向上，而且每一条路都可能是敌人的路。安全指数掉到 " + r.safety + "，这不是「开放」，是「不设防」。</p><p>历史上没有人这样守关中，因为守关的意义就在于「选择性开放」。</p>";
+    }
+    if (state.city === 2 && r.balance < 0) {
+      return "<p><b>城太大了。</b>百万人口的长安，每天消耗的粮是一个无底洞。关中的耕地早就开到了极限，漕运又被三门峡卡住，皇帝只能带着朝廷去洛阳「就食」。</p><p>这不是皇帝的选择，是账本的选择。</p>";
+    }
+    if (state.eff < 45) {
+      return "<p><b>漕运效率掉到了 " + state.eff + "%。</b>河还是那条河，船还是那些船，可维护、治安、吏治一坏，运量就断崖式下跌。关中的粮价立刻上涨，守军的口粮先被克扣——然后就是兵变。</p><p>运河不是修好就一劳永逸的工程，它是一笔每年都要续费的订阅。</p>";
+    }
+    return "<p><b>守 " + open + " 关、开 1 条漕道</b>，是历代最常见的解法：把最危险的方向用山挡住，把最需要的粮道留在自己手里，再用重兵看守那个「既通粮又通敌」的东门。</p><p>这也是张良那笔账的实质：不是「关中很险」，而是「关中可以只用一份兵，守住三个方向，再用省下的兵去守东门」。</p>";
+  }
+
+  function render() {
+    paintMap();
+    el.troopsV.textContent = state.troops + " 万";
+    el.effV.textContent = state.eff + "%";
+    el.status.textContent = "函谷" + (state.han ? "开" : "闭") + " · 余 " + (4 - openCount()) + " 关闭 · 兵 " + state.troops + " 万 · 漕运 " + state.eff + "%";
+    el.ledStatus.textContent = "兵 " + state.troops + " 万 · 漕 " + state.eff + "% · 城 " + ["小", "中", "大"][state.city];
+    var r = compute();
+    el.dir.textContent = String(r.open);
+    el.need.innerHTML = r.need.toFixed(1) + "<small>万</small>";
+    el.grain.innerHTML = r.grain.toFixed(1) + "<small>单位</small>";
+    el.supply.innerHTML = r.supply.toFixed(1) + "<small>单位</small>";
+    el.bal.textContent = (r.balance >= 0 ? "+" : "") + r.balance.toFixed(1);
+    el.balCell.classList.toggle("pos", r.balance >= 0);
+    el.balCell.classList.toggle("neg", r.balance < 0);
+    el.safe.textContent = String(r.safety);
+    var v = verdictText(r);
+    el.verdict.classList.toggle("ok", v.ok);
+    el.verdict.classList.toggle("bad", !v.ok);
+    el.verdictText.innerHTML = v.html;
+    el.feedback.innerHTML = feedback(r);
+    document.querySelectorAll("#c03-city .seg-btn").forEach(function (b) {
+      b.classList.toggle("active", Number(b.dataset.city) === state.city);
+    });
+    el.conclusion.classList.toggle("c03-hide", !(state.troops >= 8 && state.eff > 0));
+  }
+
+  PASSES.forEach(function (p) {
+    var input = document.getElementById("c03-s-" + p);
+    var g = document.getElementById("c03-p-" + p);
+    input.addEventListener("change", function () { state[p] = input.checked; render(); });
+    function toggle() { state[p] = !state[p]; input.checked = state[p]; render(); }
+    g.addEventListener("click", toggle);
+    g.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  });
+
+  el.troops.addEventListener("input", function () { state.troops = Number(el.troops.value); render(); });
+  el.eff.addEventListener("input", function () { state.eff = Number(el.eff.value); render(); });
+
+  document.querySelectorAll("#c03-city .seg-btn").forEach(function (b) {
+    b.addEventListener("click", function () { state.city = Number(b.dataset.city); render(); });
+  });
+
+  var PRESETS = {
+    qin: { han: true, wu: false, san: false, xiao: false, troops: 18, eff: 60, city: 1 },
+    han: { han: true, wu: false, san: false, xiao: false, troops: 14, eff: 90, city: 1 },
+    tang: { han: true, wu: false, san: false, xiao: false, troops: 20, eff: 100, city: 2 },
+    late: { han: true, wu: true, san: false, xiao: false, troops: 12, eff: 30, city: 2 }
+  };
+  document.querySelectorAll("#c03-presets .chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = PRESETS[b.dataset.preset];
+      PASSES.forEach(function (k) {
+        state[k] = p[k];
+        document.getElementById("c03-s-" + k).checked = p[k];
+      });
+      state.troops = p.troops; el.troops.value = String(p.troops);
+      state.eff = p.eff; el.eff.value = String(p.eff);
+      state.city = p.city;
+      document.querySelectorAll("#c03-presets .chip").forEach(function (c) { c.classList.toggle("active", c === b); });
+      render();
+    });
+  });
+
+  render();
+})();</script>
+</body>
+</html>

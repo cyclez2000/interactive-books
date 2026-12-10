@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仪器台 · 四件仪器与五问速查 — 《商业的本质》实验工场</title>
+<meta name="description" content="四件仪器、一张五问速查卡、六张速查表：把单位经济、现金周期、护城河与增长稳态放在同一张台面上。改一个参数，读数与判词立刻跟着变。所有数值与评分都是教学示意，不对应任何真实企业的经营数据。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 仪器台私有样式 tk- ===== */
+.tk-lead {
+  margin: 0 0 18px; padding: 0 0 15px;
+  border-bottom: 1px dashed var(--line-strong);
+  font-family: var(--kai); font-size: 13.5px; line-height: 1.95; color: var(--ink-3);
+}
+.tk-lead b { color: var(--ink-2); }
+.tk-inst { margin: 0 0 18px; }
+.tk-inst:last-child { margin-bottom: 0; }
+.tk-intro { margin: 0 0 14px; font-size: 12.5px; line-height: 1.9; color: var(--ink-3); }
+.tk-intro b { color: var(--ink-2); }
+.wb-panel .tk-h4 { margin: 16px 0 9px; }
+.tk-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 14px; }
+.tk-stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tk-stats .stat-num { font-size: 21px; }
+.tk-stats .stat-num.tk-word { font-family: var(--sans); font-size: 14px; line-height: 1.4; padding-top: 4px; color: var(--zhu-2); }
+.tk-stats .stat-num.tk-word.is-good { color: var(--dian-2); }
+.tk-verdict {
+  margin: 0 0 12px; padding: 11px 13px;
+  border-left: 3px solid var(--jin);
+  background: color-mix(in srgb, var(--jin-soft) 32%, var(--card));
+}
+.tk-verdict h4 {
+  margin: 0 0 4px;
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.16em;
+  color: var(--jin-2); text-transform: uppercase;
+}
+.tk-verdict p { margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.tk-verdict p b { color: var(--ink); }
+.tk-foot-note { margin: 0; }
+.tk-meters { display: grid; gap: 8px; margin: 0 0 14px; }
+.tk-meters .m-label { font-size: 12px; }
+.tk-meters .m-val { font-size: 10.5px; }
+.tk-m-in .m-track i { background: linear-gradient(90deg, var(--zhu-2), var(--zhu)); }
+.tk-m-out .m-track i { background: linear-gradient(90deg, var(--dian-2), var(--dian)); }
+.tk-chips { margin: 0 0 8px; }
+.tk-chips .chip { font-size: 12px; }
+.tk-chipnote {
+  min-height: 2.7em; margin: 0 0 4px;
+  font-family: var(--kai); font-size: 11.5px; line-height: 1.8; color: var(--muted);
+}
+.tk-chart {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+  margin: 0 0 6px; padding: 10px 8px 7px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 45%, var(--card));
+}
+.tk-col { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; min-width: 0; text-align: center; }
+.tk-cv { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.tk-cbar { display: flex; align-items: flex-end; height: 84px; background: var(--paper-3); border: 1px solid var(--line); }
+.tk-cbar i { display: block; width: 100%; height: 0; background: var(--dian); transition: height 0.25s ease; }
+.tk-cbar i.mid { background: var(--jin); }
+.tk-cbar i.lo { background: var(--zhu); }
+.tk-cl { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em; color: var(--muted); }
+.tk-cap { margin: 0 0 14px; font-family: var(--kai); font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.tk-five { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tk-five-cell { min-width: 0; }
+.tk-five-cell:last-child { grid-column: 1 / -1; }
+.tk-five-lab { display: block; margin: 0 0 5px; }
+.tk-five-lab b { font-family: var(--serif); font-size: 19px; line-height: 1.2; color: var(--zhu); margin-right: 8px; }
+.tk-five-lab span { font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+.tk-five-input { font-size: 13px; line-height: 1.85; min-height: 88px; }
+.tk-tables .exhibit { margin: 30px 0 4px; }
+.tk-tables .section-head, .tk-nav .section-head { margin-top: 34px; }
+.tk-tables .section-head h2, .tk-nav .section-head h2 { margin: 0; padding: 0; border-bottom: 0; }
+.tk-tables .table-wrap { margin: 8px 0 4px; }
+.tk-tables .small { margin: 0 0 4px; }
+.tk-tables code { font-size: 12px; }
+.tk-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.tk-links .btn { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.02em; }
+@media (max-width: 760px) {
+  .tk-five { grid-template-columns: 1fr; }
+  .tk-five-cell:last-child { grid-column: auto; }
+  .tk-chart { gap: 4px; padding: 8px 5px 6px; }
+  .tk-cbar { height: 68px; }
+  .tk-cv { font-size: 9.5px; }
+  .tk-cl { font-size: 9px; }
+  .tk-stats .stat-num { font-size: 19px; }
+  .tk-stats .stat-num.tk-word { font-size: 13px; }
+  .tk-stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tk-tables table.tbl { min-width: 560px; }
+}
+</style>
+</head>
+<body data-chapter="toolkit">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">验</span><span><span class="bt">商业的本质</span> <span class="bs">实验工场</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 仪器台</span>
+<span class="tb-title">四件仪器</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">TOOLKIT · INSTRUMENTS &amp; TABLES</p>
+<p class="chapno">仪器台 · 四件仪器 / 五问卡 / 六张表 · <span class="coords">不按章编号</span></p>
+<h1>仪器台</h1>
+<p class="lede">前面九章，每章只练一个动作。到了仪器台，动作要连起来用：先拨单笔账本，看一单到底赚不赚钱；再拨现金周期，看赚到的钱什么时候回来；然后给护城河打分，看这份利润能守几年；最后拨增长稳态，看漏水的桶能装多少水。四件仪器、五个问题、六张表，不需要按顺序读完，但每一次判断都要落到具体数字上。所有读数都是教学示意模型：参数由你拨，结论也由你负责——它不告诉你「这门生意能不能成」，只告诉你「哪一个数最经不起追问」。</p>
+<p class="bookmap">参考坐标：<b>第 02–05 章的四件工具</b> · 本页把「单笔账本 / 现金周期 / 护城河 / 增长稳态」放在同一张台面上 · 使用顺序：拨仪器 → 写五问 → 查表 · 所有读数与评分均为教学示意，不对应任何真实企业的经营数据。</p>
+</header>
+
+<p class="note-strip"><b>教学示意：</b>四件仪器的公式都做过简化，参数是预置的教学数字，不是行业基准，也不是财务预测。它们的用途只有一个——让你在做决定之前，先看清哪一个数最脆弱。</p>
+
+<!-- ================= 四件仪器 ================= -->
+<section class="station" id="instruments">
+<div class="station-head">
+<span class="station-no">TOOLKIT · 四件</span>
+<h2>四件仪器</h2>
+<span class="station-sub">FOUR INSTRUMENTS</span>
+</div>
+<div class="station-body">
+
+<p class="tk-lead">四件仪器对应一条链：有人付钱（客）→ 一单有剩（账）→ 利润守得住（护）→ 增长是复利不是漏水（势）。<b>动其中一件，另外三件的结论可能会变</b>：这不是模型打架，是生意本来就连在一起。每件仪器都有默认参数与重置按钮，改一个滑杆，读数和判词立刻更新。</p>
+
+<!-- 仪器 01 -->
+<div class="workbench tk-inst" id="tk-unit">
+<div class="wb-head">
+<span class="wb-label">INSTRUMENT 01</span>
+<h3 class="wb-title">单笔账本 · 一单生意到底赚不赚钱</h3>
+<span class="wb-status" id="tk-u-status" aria-live="polite">载入默认参数…</span>
+</div>
+<div class="wb-body">
+<p class="tk-intro">把一笔订单拆到骨头：<b>客单价、变动成本率、CAC、年复购、留存年数</b>。五个数一改，回本单数与 LTV 就变。判词只看两件事：一单有没有剩钱，这笔获客成本多久能收回。</p>
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>五个输入</h4>
+<div class="slider-row">
+<label for="tk-u-price">客单价 <span class="readout" id="tk-u-price-o">120 元</span></label>
+<input class="range" type="range" id="tk-u-price" min="10" max="300" step="5" value="120">
+<span class="scale-ends"><span>10 元</span><span>300 元</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-u-varc">变动成本率 <span class="readout" id="tk-u-varc-o">55%</span></label>
+<input class="range" type="range" id="tk-u-varc" min="0" max="90" step="1" value="55">
+<span class="scale-ends"><span>0% · 没有变动成本</span><span>90% · 只剩一成</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-u-cac">获客成本 CAC <span class="readout" id="tk-u-cac-o">180 元</span></label>
+<input class="range" type="range" id="tk-u-cac" min="20" max="800" step="10" value="180">
+<span class="scale-ends"><span>20 元</span><span>800 元</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-u-freq">年复购次数 <span class="readout" id="tk-u-freq-o">6 次</span></label>
+<input class="range" type="range" id="tk-u-freq" min="1" max="24" step="1" value="6">
+<span class="scale-ends"><span>1 次 · 一锤子买卖</span><span>24 次 · 每月两次</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-u-years">客户留存年数 <span class="readout" id="tk-u-years-o">2.5 年</span></label>
+<input class="range" type="range" id="tk-u-years" min="0.5" max="8" step="0.5" value="2.5">
+<span class="scale-ends"><span>0.5 年</span><span>8 年</span></span>
+</div>
+</div>
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-u-cm">—</span><span class="stat-label">贡献毛利（元）</span></div>
+<div class="stat"><span class="stat-num" id="tk-u-orders">—</span><span class="stat-label">回本单数（单）</span></div>
+<div class="stat"><span class="stat-num" id="tk-u-payback">—</span><span class="stat-label">回本周期（月）</span></div>
+<div class="stat"><span class="stat-num" id="tk-u-ltv">—</span><span class="stat-label">LTV（元）</span></div>
+<div class="stat"><span class="stat-num" id="tk-u-ratio">—</span><span class="stat-label">LTV / CAC（倍）</span></div>
+<div class="stat"><span class="stat-num" id="tk-u-cashyr">—</span><span class="stat-label">首年现金 / 客（元）</span></div>
+</div>
+<div class="tk-verdict">
+<h4>判词</h4>
+<p><b id="tk-u-vlabel">—</b> <span id="tk-u-vtext"></span></p>
+</div>
+<p class="mini tk-foot-note">回本单数向上取整；贡献毛利 ≤ 0 时没有解。LTV 用「贡献毛利 × 年复购 × 留存年数」简化计算，不含折现。</p>
+</div>
+</div>
+</div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-u-reset" type="button">重置</button>
+<span class="hint">默认参数：客单价 120 元、变动成本率 55%、CAC 180 元。读数随滑杆即时更新。</span>
+</div>
+</div>
+
+<!-- 仪器 02 -->
+<div class="workbench tk-inst" id="tk-cash">
+<div class="wb-head">
+<span class="wb-label">INSTRUMENT 02</span>
+<h3 class="wb-title">现金周期 · 利润什么时候变成钱</h3>
+<span class="wb-status" id="tk-c-status" aria-live="polite">载入默认参数…</span>
+</div>
+<div class="wb-body">
+<p class="tk-intro">利润表上的收入不等于到账的钱。三个天数决定你要先垫多少：<b>应收（DSO）、存货（DIO）、应付（DPO）</b>。CCC = DSO + DIO − DPO；为负，说明客户和供应商在替你融资。</p>
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>三个天数</h4>
+<div class="slider-row">
+<label for="tk-c-dso">应收天数 DSO <span class="readout" id="tk-c-dso-o">45 天</span></label>
+<input class="range" type="range" id="tk-c-dso" min="0" max="120" step="1" value="45">
+<span class="scale-ends"><span>0 · 现款</span><span>120 天</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-c-dio">存货天数 DIO <span class="readout" id="tk-c-dio-o">60 天</span></label>
+<input class="range" type="range" id="tk-c-dio" min="0" max="120" step="1" value="60">
+<span class="scale-ends"><span>0 · 零库存</span><span>120 天</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-c-dpo">应付天数 DPO <span class="readout" id="tk-c-dpo-o">30 天</span></label>
+<input class="range" type="range" id="tk-c-dpo" min="0" max="120" step="1" value="30">
+<span class="scale-ends"><span>0 · 先付后卖</span><span>120 天</span></span>
+</div>
+<p class="mini" style="margin:10px 0 0">三个天数要取自同一段时间的报表。混用季度与年度的数字，会算出一个不存在的周期。</p>
+</div>
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-c-ccc">—</span><span class="stat-label">现金周期 CCC（天）</span></div>
+<div class="stat"><span class="stat-num" id="tk-c-wc">—</span><span class="stat-label">每百万新增（万元）</span></div>
+<div class="stat"><span class="stat-num tk-word" id="tk-c-dir">—</span><span class="stat-label">现金方向</span></div>
+</div>
+<div class="tk-meters" aria-hidden="true">
+<div class="meter tk-m-in"><span class="m-label">占用 · DSO + DIO</span><span class="m-track"><i id="tk-c-occ"></i></span><span class="m-val" id="tk-c-occv">—</span></div>
+<div class="meter tk-m-out"><span class="m-label">来源 · DPO</span><span class="m-track"><i id="tk-c-src"></i></span><span class="m-val" id="tk-c-srcv">—</span></div>
+</div>
+<div class="tk-verdict">
+<h4>判词</h4>
+<p><b id="tk-c-vlabel">—</b> <span id="tk-c-vtext"></span></p>
+</div>
+<p class="mini tk-foot-note">每 100 万新增收入的占用 = 100 万 × CCC ÷ 365。CCC 只算营运资金，不含利润、投资与融资；它回答的是「增长要先垫多少」，不是「赚不赚钱」。</p>
+</div>
+</div>
+</div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-c-reset" type="button">重置</button>
+<span class="hint">默认参数：DSO 45 天、DIO 60 天、DPO 30 天。试试把 DPO 拉到 90 天，看周期怎么变。</span>
+</div>
+</div>
+
+<!-- 仪器 03 -->
+<div class="workbench tk-inst" id="tk-moat">
+<div class="wb-head">
+<span class="wb-label">INSTRUMENT 03</span>
+<h3 class="wb-title">护城河评分 · 利润能守多久</h3>
+<span class="wb-status" id="tk-m-status" aria-live="polite">载入默认参数…</span>
+</div>
+<div class="wb-body">
+<p class="tk-intro">护城河保护的不是收入，是<b>利润率能维持多久</b>。先选一个类型，再拨三个压力：自己的强度、对手的投入、技术替代的速度。指数从 100 起算，五年后剩多少，就是这个教学模型的答案。</p>
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>护城河类型</h4>
+<div class="chips tk-chips" role="group" aria-label="护城河类型">
+<button class="chip active" type="button" data-moat="switching" aria-pressed="true">转换成本</button>
+<button class="chip" type="button" data-moat="network" aria-pressed="false">网络效应</button>
+<button class="chip" type="button" data-moat="scale" aria-pressed="false">规模经济</button>
+<button class="chip" type="button" data-moat="intangible" aria-pressed="false">无形资产</button>
+<button class="chip" type="button" data-moat="cost" aria-pressed="false">成本优势</button>
+</div>
+<p class="tk-chipnote" id="tk-m-chipnote">客户迁移要重做流程、搬数据、重新培训。</p>
+<h4 class="tk-h4">三个压力</h4>
+<div class="slider-row">
+<label for="tk-m-strength">护城河强度 <span class="readout" id="tk-m-strength-o">70</span></label>
+<input class="range" type="range" id="tk-m-strength" min="0" max="100" step="1" value="70">
+<span class="scale-ends"><span>0 · 形同虚设</span><span>100 · 很难绕开</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-m-comp">竞争者投入 <span class="readout" id="tk-m-comp-o">45</span></label>
+<input class="range" type="range" id="tk-m-comp" min="0" max="100" step="1" value="45">
+<span class="scale-ends"><span>0 · 没人来抢</span><span>100 · 全行业压上</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-m-tech">技术替代速度 <span class="readout" id="tk-m-tech-o">25</span></label>
+<input class="range" type="range" id="tk-m-tech" min="0" max="100" step="1" value="25">
+<span class="scale-ends"><span>0 · 十年不变</span><span>100 · 一年一换</span></span>
+</div>
+</div>
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-m-y5">—</span><span class="stat-label">5 年指数（Y5）</span></div>
+<div class="stat"><span class="stat-num" id="tk-m-score">—</span><span class="stat-label">护城河评分</span></div>
+<div class="stat"><span class="stat-num tk-word" id="tk-m-fragile">—</span><span class="stat-label">最脆弱一环</span></div>
+</div>
+<div class="tk-chart" id="tk-m-chart" aria-hidden="true">
+<div class="tk-col"><span class="tk-cv" id="tk-m-v0">100</span><span class="tk-cbar"><i id="tk-m-b0"></i></span><span class="tk-cl">Y0</span></div>
+<div class="tk-col"><span class="tk-cv" id="tk-m-v1">—</span><span class="tk-cbar"><i id="tk-m-b1"></i></span><span class="tk-cl">Y1</span></div>
+<div class="tk-col"><span class="tk-cv" id="tk-m-v2">—</span><span class="tk-cbar"><i id="tk-m-b2"></i></span><span class="tk-cl">Y2</span></div>
+<div class="tk-col"><span class="tk-cv" id="tk-m-v3">—</span><span class="tk-cbar"><i id="tk-m-b3"></i></span><span class="tk-cl">Y3</span></div>
+<div class="tk-col"><span class="tk-cv" id="tk-m-v4">—</span><span class="tk-cbar"><i id="tk-m-b4"></i></span><span class="tk-cl">Y4</span></div>
+<div class="tk-col"><span class="tk-cv" id="tk-m-v5">—</span><span class="tk-cbar"><i id="tk-m-b5"></i></span><span class="tk-cl">Y5</span></div>
+</div>
+<p class="tk-cap">第 0 年 = 100；柱高是模型算出的毛利率指数，不是真实财务数据。</p>
+<div class="tk-verdict">
+<h4>判词</h4>
+<p><b id="tk-m-vlabel">—</b> <span id="tk-m-vtext"></span></p>
+</div>
+<p class="mini tk-foot-note">评分 = 第五年指数 × 0.7 + 自身强度 × 0.3 − 对手投入 × 0.15 − 技术替代 × 0.2。它只是一个检查顺序，不是估值模型。</p>
+</div>
+</div>
+</div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-m-reset" type="button">重置</button>
+<span class="hint">默认：转换成本、强度 70、对手投入 45、技术替代 25。换一个类型，指数曲线会明显不同。</span>
+</div>
+</div>
+
+<!-- 仪器 04 -->
+<div class="workbench tk-inst" id="tk-growth">
+<div class="wb-head">
+<span class="wb-label">INSTRUMENT 04</span>
+<h3 class="wb-title">增长稳态 · 漏水的桶装多少水</h3>
+<span class="wb-status" id="tk-g-status" aria-live="polite">载入默认参数…</span>
+</div>
+<div class="wb-body">
+<p class="tk-intro">稳态用户数 = 月新增 ÷ 月流失率。它是一个<b>水位</b>，不是一个目标：新增一停，用户会慢慢漏回这个水位，甚至更低。回本周期看 CAC 多久被每用户月贡献毛利覆盖。</p>
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>四个输入</h4>
+<div class="slider-row">
+<label for="tk-g-add">月新增付费用户 <span class="readout" id="tk-g-add-o">120 人</span></label>
+<input class="range" type="range" id="tk-g-add" min="10" max="1000" step="10" value="120">
+<span class="scale-ends"><span>10 人</span><span>1000 人</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-g-churn">月流失率 <span class="readout" id="tk-g-churn-o">4%</span></label>
+<input class="range" type="range" id="tk-g-churn" min="0.5" max="15" step="0.5" value="4">
+<span class="scale-ends"><span>0.5% · 很黏</span><span>15% · 漏得很快</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-g-cm">每用户月贡献毛利 <span class="readout" id="tk-g-cm-o">25 元</span></label>
+<input class="range" type="range" id="tk-g-cm" min="1" max="200" step="1" value="25">
+<span class="scale-ends"><span>1 元</span><span>200 元</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-g-cac">获客成本 CAC <span class="readout" id="tk-g-cac-o">200 元</span></label>
+<input class="range" type="range" id="tk-g-cac" min="20" max="1000" step="10" value="200">
+<span class="scale-ends"><span>20 元</span><span>1000 元</span></span>
+</div>
+</div>
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats tk-stats tk-stats-4" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-g-steady">—</span><span class="stat-label">稳态用户（人）</span></div>
+<div class="stat"><span class="stat-num" id="tk-g-ltv">—</span><span class="stat-label">LTV（元 / 人）</span></div>
+<div class="stat"><span class="stat-num" id="tk-g-payback">—</span><span class="stat-label">回本周期（月）</span></div>
+<div class="stat"><span class="stat-num" id="tk-g-ratio">—</span><span class="stat-label">LTV / CAC（倍）</span></div>
+</div>
+<div class="tk-verdict">
+<h4>判词</h4>
+<p><b id="tk-g-vlabel">—</b> <span id="tk-g-vtext"></span></p>
+</div>
+<p class="mini tk-foot-note">LTV = 每用户月贡献毛利 ÷ 月流失率；回本周期 = CAC ÷ 每用户月贡献毛利。模型假设新增与流失稳定，不含季节性、口碑与渠道饱和。</p>
+</div>
+</div>
+</div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-g-reset" type="button">重置</button>
+<span class="hint">默认：月新增 120 人、流失率 4%、月贡献毛利 25 元、CAC 200 元。把流失率拉到 10%，看稳态怎么塌。</span>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- ================= 五问速查卡 ================= -->
+<div class="section-head" id="five">
+<span class="no">CARD · 五问</span>
+<h2>五问速查卡</h2>
+<span class="hint">自动保存在本机</span>
+</div>
+
+<section class="workbench tk-card">
+<div class="wb-head">
+<span class="wb-label">CARD · 速查卡</span>
+<span class="wb-title">把五个问题写成你自己的答案</span>
+<span class="wb-status" id="tk-five-status" aria-live="polite">自动保存在本机</span>
+</div>
+<div class="wb-body">
+<p class="small" style="margin:0 0 14px">五格，一格一句。写不下来，通常不是因为不会写，是因为还没想清楚。答案只存在你这台设备的浏览器里，不上传，也不参与任何统计。</p>
+<div class="tk-five">
+<div class="tk-five-cell">
+<label class="tk-five-lab" for="tk-q-ke"><b>客</b><span>谁在什么场景下，已经在为替代方案付钱？他上次付了多少？</span></label>
+<textarea class="memo tk-five-input" id="tk-q-ke" rows="3" data-tk-five="ke" placeholder="例如：加班到九点的白领，愿意为「三十分钟送到的热饭」付 35 元，现在他付的是 28 元的外卖加 10 元配送。"></textarea>
+</div>
+<div class="tk-five-cell">
+<label class="tk-five-lab" for="tk-q-zhang"><b>账</b><span>一单扣掉变动成本与获客成本，还剩多少？几个月能回本？</span></label>
+<textarea class="memo tk-five-input" id="tk-q-zhang" rows="3" data-tk-five="zhang" placeholder="例如：客单价 120 元，变动成本 66 元，CAC 180 元，年复购 6 次——每单剩 54 元，四单回本，约八个月。"></textarea>
+</div>
+<div class="tk-five-cell">
+<label class="tk-five-lab" for="tk-q-hu"><b>护</b><span>客户换掉你，要付出什么代价？这个代价五年后还在吗？</span></label>
+<textarea class="memo tk-five-input" id="tk-q-hu" rows="3" data-tk-five="hu" placeholder="例如：换掉我们要迁移两年数据、重训三个岗位，代价约两个月工时；但如果对手提供一键迁移，这个代价就没了。"></textarea>
+</div>
+<div class="tk-five-cell">
+<label class="tk-five-lab" for="tk-q-shi"><b>势</b><span>新增从哪来、流失率多少？增长是自己养活自己，还是靠下一轮钱？</span></label>
+<textarea class="memo tk-five-input" id="tk-q-shi" rows="3" data-tk-five="shi" placeholder="例如：月新增 120 人来自两个渠道，月流失 4%，稳态约 3000 人；现金流为正，不需要融资也能维持这个速度。"></textarea>
+</div>
+<div class="tk-five-cell">
+<label class="tk-five-lab" for="tk-q-ren"><b>人</b><span>你考核什么？坏消息多久能传到你桌上？</span></label>
+<textarea class="memo tk-five-input" id="tk-q-ren" rows="3" data-tk-five="ren" placeholder="例如：销售只考核签约额，交付质量不进奖金；上一次客户投诉是两周后才知道的。"></textarea>
+</div>
+</div>
+</div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-five-clear" type="button">清空重写</button>
+<span class="hint">自动保存在本机（localStorage 键 nb-tk-five）；清缓存会一起清掉。</span>
+</div>
+</section>
+
+<!-- ================= 六张速查表 ================= -->
+<section class="prose tk-tables" id="tables">
+<div class="section-head">
+<span class="no">TABLES · 六张</span>
+<h2>六张速查表</h2>
+<span class="hint">公式 / 对照 / 体检条目</span>
+</div>
+
+<div class="exhibit"><span class="ex-no">TABLE 01</span><b>五问与九章对照</b><span class="ex-note">先看哪一层</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>五问</th><th>对应实验</th><th>这一问要回答的判断</th></tr></thead>
+<tbody>
+<tr><td>客</td><td>01 需求</td><td>谁在什么场景下，已经在为替代方案付钱？他上次付了多少？</td></tr>
+<tr><td>账</td><td>02 单位经济 / 03 现金流</td><td>一单扣掉变动成本与获客，还剩多少？这笔钱多久回到账上？</td></tr>
+<tr><td>护</td><td>04 护城河</td><td>客户换掉你要付什么代价？这份超额利润能守几年？</td></tr>
+<tr><td>势</td><td>05 增长 / 06 战略</td><td>增长是复利还是漏水？你决定不做什么？</td></tr>
+<tr><td>人</td><td>07 组织 / 08 危机</td><td>你考核什么？坏消息多久能传到你桌上？</td></tr>
+<tr><td>本</td><td>09 结业</td><td>差额 × 可重复 × 可持续，三个条件同时成立吗？</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">五问是本教程的脚手架，不是原书的框架；第九个实验的「本」是收束，不构成第六问。</p>
+
+<div class="exhibit"><span class="ex-no">TABLE 02</span><b>单位经济公式</b><span class="ex-note">一单的账</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>指标</th><th>公式</th><th>口径提醒</th></tr></thead>
+<tbody>
+<tr><td>贡献毛利 / 单</td><td><code>客单价 − 变动成本</code></td><td>只算随单发生的成本：原料、包装、平台佣金、配送、支付手续费；不含房租、工资与折旧。</td></tr>
+<tr><td>回本单数</td><td><code>CAC ÷ 贡献毛利，向上取整</code></td><td>贡献毛利 ≤ 0 时没有解，规模越大亏得越多。</td></tr>
+<tr><td>回本周期</td><td><code>回本单数 ÷（年复购 ÷ 12）</code></td><td>单位是月。回本 12 个月和 24 个月，是两种生意。</td></tr>
+<tr><td>LTV</td><td><code>贡献毛利 × 年复购 × 留存年数</code></td><td>简化模型，不含折现；留存年数越长越乐观，别把「可能」当成「已经」。</td></tr>
+<tr><td>LTV / CAC</td><td><code>LTV ÷ CAC</code></td><td>常用 3 倍作参考线，不是定律；要和回本周期一起看。</td></tr>
+<tr><td>首年现金</td><td><code>贡献毛利 × 首年复购 − CAC</code></td><td>正的才算自己养活自己；负的要靠现金储备或融资。</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">公式是口径提醒，不是会计准则。不同行业的变动成本可以争，关键是你自己一直用同一个口径。</p>
+
+<div class="exhibit"><span class="ex-no">TABLE 03</span><b>现金周期公式与三种商业模式</b><span class="ex-note">谁在垫钱</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>项目</th><th>公式 / 特征</th><th>读法</th><th>边界</th></tr></thead>
+<tbody>
+<tr><td>现金周期 CCC</td><td><code>DSO + DIO − DPO</code></td><td>正数＝先垫钱，负数＝先收钱</td><td>只算营运资金，不含利润、投资与融资</td></tr>
+<tr><td>每 100 万新增收入占用</td><td><code>100 万 × CCC ÷ 365</code></td><td>增长越快，缺口越大</td><td>假设应收与存货随收入同比例增长</td></tr>
+<tr><td>负周期</td><td>DSO 低、DIO 低、DPO 长</td><td>客户与供应商在替你融资</td><td>靠的是议价能力；挤压供应商有代价。常见于超市、会员仓储、部分直销制造（教学示例）</td></tr>
+<tr><td>中性周期</td><td>三项大致抵消</td><td>增长不吃现金，也不送现金</td><td>别把「不缺钱」当成「赚钱」</td></tr>
+<tr><td>正周期</td><td>DSO 长、DIO 长、DPO 短</td><td>每 100 万新增收入要先垫一笔</td><td>工程、制造、给大客户账期的 B2B（教学示例）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">三个天数要来自同一段时间的报表；负周期不是免费午餐——它靠的是你在链条上的位置，位置会变。</p>
+
+<div class="exhibit"><span class="ex-no">TABLE 04</span><b>五种护城河与失效条件</b><span class="ex-note">利润的保质期</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>类型</th><th>客户为什么走不了</th><th>失效条件</th><th>自检问题</th></tr></thead>
+<tbody>
+<tr><td>转换成本</td><td>迁移要重做流程、搬数据、重新培训</td><td>迁移工具成熟、接口标准化、合同到期</td><td>客户换掉你，第一个月要多花多少工时？</td></tr>
+<tr><td>网络效应</td><td>用的人越多，产品对每个人越有用</td><td>多栖（multi-homing）、临界规模不足、刷量</td><td>用户是否同时用着两三个同类产品？</td></tr>
+<tr><td>规模经济</td><td>固定成本被更大的销量摊薄，单位成本更低</td><td>需求变化、产能变成负担、定制化抵消规模</td><td>你的单位成本真的随规模下降吗？</td></tr>
+<tr><td>无形资产</td><td>品牌、专利、牌照让客户先选你、对手进不来</td><td>事故、专利到期、规则改变、品牌老化</td><td>客户选你，是因为信你，还是因为没得选？</td></tr>
+<tr><td>成本优势</td><td>同样的东西你做得更便宜，且对手学不会</td><td>技术路线更换、原料来源变化、对手规模更大</td><td>对手照抄一遍，要花多久、多少钱？</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">市场份额不是护城河。份额是结果，护城河是「别人抢走你要付的代价」；柯达 1975 年就做出了数字相机原型，但它的护城河保护的是胶卷，不是未来。</p>
+
+<div class="exhibit"><span class="ex-no">TABLE 05</span><b>激励设计的四个变量</b><span class="ex-note">你得到你考核的</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>变量</th><th>它决定什么</th><th>出错时的样子</th><th>校准办法</th></tr></thead>
+<tbody>
+<tr><td>指标</td><td>员工每天盯什么</td><td>只优化指标，不优化客户</td><td>指标与客户价值同向；一个指标配一个反向指标</td></tr>
+<tr><td>权重</td><td>几件事之间的取舍</td><td>权重小的指标等于没有，70/30 常变成 100/0</td><td>权重写进合同；每年复核一次</td></tr>
+<tr><td>周期</td><td>多快兑现</td><td>周期太短，动作变形；太长，反馈太慢</td><td>季度看过程，年度看结果</td></tr>
+<tr><td>强制排名</td><td>分布压力</td><td>协作被排名吃掉，末位淘汰变成轮流坐庄</td><td>写清适用条件；别把排名当唯一依据</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">四个变量要一起调。只换指标、不改权重和周期，行为通常不会变。2016 年富国银行的公开教训是：当指标、晋升与惩罚绑在一起，员工会先优化指标。</p>
+
+<div class="exhibit"><span class="ex-no">TABLE 06</span><b>生意体检的 12 条</b><span class="ex-note">只列条目</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>#</th><th>维度</th><th>体检陈述</th></tr></thead>
+<tbody>
+<tr><td>01</td><td>客</td><td>有客户在没有任何促销的情况下，为同类结果付过钱。</td></tr>
+<tr><td>02</td><td>客</td><td>我们能说出客户现在用什么替代方案，以及它最难受的一步。</td></tr>
+<tr><td>03</td><td>账</td><td>每多卖一单，扣掉变动成本后仍有正贡献毛利。</td></tr>
+<tr><td>04</td><td>账</td><td>获客成本能在 12 个月内收回，或有一个说得出的更长周期。</td></tr>
+<tr><td>05</td><td>账</td><td>现金周期与增长占用的营运资金，账上现金撑得住。</td></tr>
+<tr><td>06</td><td>护</td><td>客户换掉我们要付出可计量的代价：钱、时间、数据或关系。</td></tr>
+<tr><td>07</td><td>护</td><td>这个代价不会因为一次技术换代就消失。</td></tr>
+<tr><td>08</td><td>势</td><td>流失率已知，且新增速度高于流失速度。</td></tr>
+<tr><td>09</td><td>势</td><td>增长不依赖持续融资或持续补贴。</td></tr>
+<tr><td>10</td><td>势</td><td>我们写下了「不做什么」，并且真的没做。</td></tr>
+<tr><td>11</td><td>人</td><td>考核指标与客户价值同向，且有人敢说坏消息。</td></tr>
+<tr><td>12</td><td>人</td><td>关键岗位有人可替换，不靠某个英雄。</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">这是第 09 章体检表的条目版：打分、雷达图与三条处方在那一章做，这里只列条目，供你抄进笔记或打印出来。</p>
+
+</section>
+
+<!-- ================= 返回入口 ================= -->
+<section class="prose tk-nav" id="where">
+<div class="section-head">
+<span class="no">NEXT · 回到各章</span>
+<h2>哪件仪器读数最刺眼，就回哪一章</h2>
+<span class="hint">仪器台是回头查的地方</span>
+</div>
+<p>四件仪器、五个问题、六张表，读数的意义只有一个：让你在做决定之前，知道哪一个数最经不起追问。仪器台不按顺序读；把它当成一个回头查的台面，而不是一份要交的作业。</p>
+<div class="tk-links">
+<a class="btn ghost small" href="chapters/ch01-demand.html">01 需求</a>
+<a class="btn ghost small" href="chapters/ch02-unit.html">02 单位经济</a>
+<a class="btn ghost small" href="chapters/ch03-cash.html">03 现金流</a>
+<a class="btn ghost small" href="chapters/ch04-moat.html">04 护城河</a>
+<a class="btn ghost small" href="chapters/ch05-growth.html">05 增长</a>
+<a class="btn ghost small" href="chapters/ch06-strategy.html">06 战略</a>
+<a class="btn ghost small" href="chapters/ch07-people.html">07 组织</a>
+<a class="btn ghost small" href="chapters/ch08-crisis.html">08 危机</a>
+<a class="btn ghost small" href="chapters/ch09-essence.html">09 结业</a>
+<a class="btn ghost small" href="glossary.html">术语库</a>
+<a class="btn ghost small" href="index.html">总览</a>
+</div>
+</section>
+
+<footer class="pagefoot">
+<nav class="pager" aria-label="翻页">
+<a href="index.html"><span class="dir">← 回到总览</span><span class="t">九个实验与五问</span></a>
+<a class="next" href="glossary.html"><span class="dir">术语库 →</span><span class="t">术语、误区与总测验</span></a>
+</nav>
+<p class="small">本页是商业学习材料，不构成投资、法律或财务建议。所有读数与评分均为教学示意。不代表任何真实企业的经营数据，也不能用来做估值或预测。</p>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+function $(id) { return document.getElementById(id); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function num(v, d) {
+  if (!isFinite(v)) return "—";
+  var p = Math.pow(10, d);
+  var s = (Math.round(v * p) / p).toFixed(d);
+  if (d > 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  return s;
+}
+function money(v) {
+  var s = num(Math.abs(v), Math.abs(v) < 10 ? 1 : 0);
+  return (v < 0 ? "−" : "") + s + " 元";
+}
+function monthsTxt(m) {
+  if (!isFinite(m) || m > 240) return "回不来";
+  return num(m, 1) + " 个月";
+}
+
+/* ================= 仪器 01 · 单笔账本 ================= */
+var UNIT_DEF = { price: 120, varc: 55, cac: 180, freq: 6, years: 2.5 };
+var unitEls = {
+  price: $("tk-u-price"), varc: $("tk-u-varc"), cac: $("tk-u-cac"),
+  freq: $("tk-u-freq"), years: $("tk-u-years")
+};
+
+function readUnit() {
+  return {
+    price: Number(unitEls.price.value),
+    varc: Number(unitEls.varc.value),
+    cac: Number(unitEls.cac.value),
+    freq: Number(unitEls.freq.value),
+    years: Number(unitEls.years.value)
+  };
+}
+
+function calcUnit(p) {
+  var cm = Math.round(p.price * (1 - p.varc / 100) * 100) / 100;
+  var ltv = cm * p.freq * p.years;
+  var orders = cm > 0 ? Math.ceil(p.cac / cm) : Infinity;
+  var months = (cm > 0 && p.freq > 0) ? orders * 12 / p.freq : Infinity;
+  var ratio = p.cac > 0 ? ltv / p.cac : 0;
+  return { cm: cm, ltv: ltv, orders: orders, months: months, ratio: ratio };
+}
+
+function unitVerdict(p, r) {
+  if (r.cm <= 0) {
+    return { label: "卖一单亏一单", body: "贡献毛利 " + money(r.cm) + "：每卖一单都在放血。规模不会救它，只会把亏损放大。先改价、改成本结构，或者先别卖；这笔账没算正之前，增长是加速器。" };
+  }
+  if (r.ratio < 1) {
+    return { label: "获客亏钱", body: "LTV " + money(r.ltv) + "，CAC " + money(p.cac) + "，LTV/CAC 只有 " + num(r.ratio, 1) + " 倍：一个客户一辈子贡献的毛利，收不回获客成本。先修留存与客单价，再谈投放。" };
+  }
+  if (!isFinite(r.months) || r.months > 18) {
+    return { label: "增长吃现金", body: "回本要 " + monthsTxt(r.months) + "：回本之前，每一单都在占用现金。增长越快，缺口越大。这不是不能做，是要先算清楚这笔钱从哪来。" };
+  }
+  if (r.cm / p.price < 0.15 && r.ratio >= 2) {
+    return { label: "靠复购", body: "单笔毛利只有 " + money(r.cm) + "（客单价的 " + num(r.cm / p.price * 100, 0) + "%），钱在后面几次复购里。这种生意最怕留存下滑：复购一掉，LTV 立刻塌，回本周期被拉长。" };
+  }
+  if (r.ratio >= 3 && r.months <= 12) {
+    return { label: "健康", body: "LTV/CAC " + num(r.ratio, 1) + " 倍，回本 " + monthsTxt(r.months) + "。可以谈放大，但要盯两件事：CAC 会不会随渠道饱和上涨，留存会不会随规模变差。" };
+  }
+  return { label: "勉强平衡", body: "LTV/CAC " + num(r.ratio, 1) + " 倍，回本 " + monthsTxt(r.months) + "：不亏，但没有余量。再压一次变动成本或提一次价，看它能不能走到健康线；走不到，放大的风险就大于收益。" };
+}
+
+function paintUnit() {
+  var p = readUnit();
+  var r = calcUnit(p);
+  var v = unitVerdict(p, r);
+  var fy = r.cm * p.freq - p.cac;
+  $("tk-u-price-o").textContent = p.price + " 元";
+  $("tk-u-varc-o").textContent = p.varc + "%";
+  $("tk-u-cac-o").textContent = p.cac + " 元";
+  $("tk-u-freq-o").textContent = p.freq + " 次";
+  $("tk-u-years-o").textContent = num(p.years, 1) + " 年";
+  $("tk-u-cm").textContent = (r.cm < 0 ? "−" : "") + num(Math.abs(r.cm), 0);
+  $("tk-u-orders").textContent = isFinite(r.orders) ? String(r.orders) : "∞";
+  $("tk-u-payback").textContent = isFinite(r.months) ? num(r.months, 1) : "—";
+  $("tk-u-ltv").textContent = num(r.ltv, 0);
+  $("tk-u-ratio").textContent = num(r.ratio, 1);
+  $("tk-u-cashyr").textContent = (fy < 0 ? "−" : "") + num(Math.abs(fy), 0);
+  $("tk-u-vlabel").textContent = v.label;
+  $("tk-u-vtext").textContent = v.body;
+  $("tk-u-status").textContent = "贡献毛利 " + money(r.cm) + " · 回本 " + monthsTxt(r.months);
+  return { p: p, r: r, v: v };
+}
+
+function resetUnit() {
+  unitEls.price.value = UNIT_DEF.price;
+  unitEls.varc.value = UNIT_DEF.varc;
+  unitEls.cac.value = UNIT_DEF.cac;
+  unitEls.freq.value = UNIT_DEF.freq;
+  unitEls.years.value = UNIT_DEF.years;
+  var out = paintUnit();
+  $("tk-u-status").textContent = "已重置 · 贡献毛利 " + money(out.r.cm) + " · 回本 " + monthsTxt(out.r.months);
+}
+
+Object.keys(unitEls).forEach(function (k) {
+  unitEls[k].addEventListener("input", paintUnit);
+});
+$("tk-u-reset").addEventListener("click", resetUnit);
+
+/* ================= 仪器 02 · 现金周期 ================= */
+var CASH_DEF = { dso: 45, dio: 60, dpo: 30 };
+var cashEls = { dso: $("tk-c-dso"), dio: $("tk-c-dio"), dpo: $("tk-c-dpo") };
+
+function paintCash() {
+  var dso = Number(cashEls.dso.value);
+  var dio = Number(cashEls.dio.value);
+  var dpo = Number(cashEls.dpo.value);
+  var ccc = dso + dio - dpo;
+  var wc = 1000000 * ccc / 365;
+  var occ = dso + dio;
+  var src = dpo;
+  var mx = Math.max(occ, src, 1);
+  var wcAbs = Math.abs(wc) / 10000;
+  var dirWord = ccc > 5 ? "先垫钱" : (ccc < -5 ? "先收钱" : "基本持平");
+  var label, body;
+
+  if (ccc >= 90) {
+    label = "现金被结构锁住";
+    body = "现金周期 " + num(ccc, 0) + " 天：每 100 万新增收入要先垫约 " + num(wcAbs, 1) + " 万。优先谈三件事——应收账期、存货周转、供应商账期。增速越快，这个洞越深。";
+  } else if (ccc >= 60) {
+    label = "增长吃现金";
+    body = "现金周期 " + num(ccc, 0) + " 天，每 100 万新增收入占用约 " + num(wcAbs, 1) + " 万。生意在赚钱，但钱压在应收和存货里；数字上盈利，账上先紧。";
+  } else if (ccc > 5) {
+    label = "温和占用";
+    body = "现金周期 " + num(ccc, 0) + " 天，占用约 " + num(wcAbs, 1) + " 万 / 百万收入。扩张速度和现金储备要匹配；这个周期不算危险，但也不是免费的。";
+  } else if (ccc >= -5) {
+    label = "基本中性";
+    body = "现金周期 " + num(ccc, 0) + " 天：增长几乎不吃现金，也不送现金。别把「不缺钱」当成「赚钱」，利润是另一张账。";
+  } else {
+    label = "负周期 · 别人替你垫钱";
+    body = "现金周期 " + num(ccc, 0) + " 天：客户先付、供应商后收，增长会释放现金。这是议价能力，不是永动机；挤压供应商的代价，会在质量、交期或关系上回来。";
+  }
+
+  $("tk-c-dso-o").textContent = dso + " 天";
+  $("tk-c-dio-o").textContent = dio + " 天";
+  $("tk-c-dpo-o").textContent = dpo + " 天";
+  $("tk-c-ccc").textContent = num(ccc, 0);
+  $("tk-c-wc").textContent = (wc < 0 ? "−" : "") + num(wcAbs, 1);
+  $("tk-c-dir").textContent = dirWord;
+  $("tk-c-dir").classList.toggle("is-good", ccc < -5);
+  $("tk-c-occ").style.width = (occ / mx * 100) + "%";
+  $("tk-c-src").style.width = (src / mx * 100) + "%";
+  $("tk-c-occv").textContent = occ + " 天";
+  $("tk-c-srcv").textContent = src + " 天";
+  $("tk-c-vlabel").textContent = label;
+  $("tk-c-vtext").textContent = body;
+  $("tk-c-status").textContent = "CCC " + num(ccc, 0) + " 天 · " + dirWord;
+  return { ccc: ccc, wc: wc };
+}
+
+function resetCash() {
+  cashEls.dso.value = CASH_DEF.dso;
+  cashEls.dio.value = CASH_DEF.dio;
+  cashEls.dpo.value = CASH_DEF.dpo;
+  var out = paintCash();
+  $("tk-c-status").textContent = "已重置 · CCC " + num(out.ccc, 0) + " 天";
+}
+
+Object.keys(cashEls).forEach(function (k) {
+  cashEls[k].addEventListener("input", paintCash);
+});
+$("tk-c-reset").addEventListener("click", resetCash);
+
+/* ================= 仪器 03 · 护城河评分 ================= */
+var MOAT = {
+  switching: { name: "转换成本", k: 6.2, note: "客户迁移要重做流程、搬数据、重新培训。", fragile: "迁移工具" },
+  network: { name: "网络效应", k: 6.8, note: "用的人越多，产品对每个人越有用。", fragile: "多栖与临界规模" },
+  scale: { name: "规模经济", k: 7.2, note: "固定成本被更大的销量摊薄，单位成本更低。", fragile: "需求变化" },
+  intangible: { name: "无形资产", k: 7.6, note: "品牌、专利、牌照让客户先选你、对手进不来。", fragile: "事故与到期" },
+  cost: { name: "成本优势", k: 7.0, note: "同样的东西你做得更便宜，且对手学不会。", fragile: "技术路线" }
+};
+var moatType = "switching";
+var moatChips = Array.prototype.slice.call(document.querySelectorAll("[data-moat]"));
+
+function calcMoat(type, strength, comp, tech) {
+  var t = MOAT[type];
+  var pressure = 0.45 + 0.55 * comp / 100 + 0.5 * tech / 100;
+  var shield = 0.25 + 0.75 * strength / 100;
+  var erosion = clamp(t.k * pressure / shield, 1, 45);
+  var idx = [];
+  var y;
+  for (y = 0; y <= 5; y++) idx.push(100 * Math.pow(1 - erosion / 100, y));
+  var score = clamp(idx[5] * 0.7 + strength * 0.3 - comp * 0.15 - tech * 0.2, 0, 100);
+  var fragile;
+  if (tech >= 60) fragile = "技术替代";
+  else if (comp >= 70) fragile = "对手投入";
+  else if (strength < 45) fragile = "自身强度";
+  else fragile = t.fragile;
+  return { idx: idx, score: score, fragile: fragile };
+}
+
+function paintMoat() {
+  var strength = Number($("tk-m-strength").value);
+  var comp = Number($("tk-m-comp").value);
+  var tech = Number($("tk-m-tech").value);
+  var r = calcMoat(moatType, strength, comp, tech);
+  var y5 = Math.round(r.idx[5]);
+  var score = Math.round(r.score);
+  var label, body;
+
+  if (score >= 72) {
+    label = "真护城河";
+    body = "五年后指数还剩 " + y5 + " / 100，评分 " + score + "：压力之下利润还能留住大半。别把评分当结论——护城河要持续投入，停下来就会退。";
+  } else if (score >= 50) {
+    label = "暂时领先";
+    body = "五年后指数 " + y5 + " / 100，评分 " + score + "：现在的优势是真的，但守不住五年。要么加宽（提高转换成本、加密网络），要么把利润尽快再投回去。最脆弱的一环：" + r.fragile + "。";
+  } else {
+    label = "无护城河";
+    body = "五年后指数 " + y5 + " / 100，评分 " + score + "：利润会随竞争与技术被吃回去。这不等于生意不能做，而是别按「永久利润」给它定价。最脆弱的一环：" + r.fragile + "。";
+  }
+
+  $("tk-m-strength-o").textContent = strength;
+  $("tk-m-comp-o").textContent = comp;
+  $("tk-m-tech-o").textContent = tech;
+  $("tk-m-y5").textContent = y5;
+  $("tk-m-score").textContent = score;
+  $("tk-m-fragile").textContent = r.fragile;
+  $("tk-m-vlabel").textContent = label;
+  $("tk-m-vtext").textContent = body;
+  $("tk-m-chipnote").textContent = MOAT[moatType].note;
+
+  for (var y = 0; y <= 5; y++) {
+    var h = clamp(r.idx[y], 0, 100);
+    var bar = $("tk-m-b" + y);
+    bar.style.height = h + "%";
+    bar.className = h >= 70 ? "" : (h >= 45 ? "mid" : "lo");
+    $("tk-m-v" + y).textContent = num(r.idx[y], 0);
+  }
+
+  $("tk-m-status").textContent = "评分 " + score + " · " + label;
+  return { r: r, label: label };
+}
+
+function resetMoat() {
+  moatType = "switching";
+  moatChips.forEach(function (b) {
+    var on = b.getAttribute("data-moat") === moatType;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("tk-m-strength").value = 70;
+  $("tk-m-comp").value = 45;
+  $("tk-m-tech").value = 25;
+  var out = paintMoat();
+  $("tk-m-status").textContent = "已重置 · " + MOAT[moatType].name + " · 评分 " + Math.round(out.r.score);
+}
+
+moatChips.forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    moatType = btn.getAttribute("data-moat");
+    moatChips.forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    paintMoat();
+  });
+});
+["tk-m-strength", "tk-m-comp", "tk-m-tech"].forEach(function (id) {
+  $(id).addEventListener("input", paintMoat);
+});
+$("tk-m-reset").addEventListener("click", resetMoat);
+
+/* ================= 仪器 04 · 增长稳态 ================= */
+var GROW_DEF = { add: 120, churn: 4, cm: 25, cac: 200 };
+var growEls = { add: $("tk-g-add"), churn: $("tk-g-churn"), cm: $("tk-g-cm"), cac: $("tk-g-cac") };
+
+function paintGrowth() {
+  var add = Number(growEls.add.value);
+  var churn = Number(growEls.churn.value);
+  var cm = Number(growEls.cm.value);
+  var cac = Number(growEls.cac.value);
+  var rate = churn / 100;
+  var steady = rate > 0 ? add / rate : 0;
+  var ltv = rate > 0 ? cm / rate : 0;
+  var payback = cm > 0 ? cac / cm : Infinity;
+  var ratio = cac > 0 ? ltv / cac : 0;
+  var label, body;
+
+  if (churn >= 10) {
+    label = "漏水的桶";
+    body = "月流失 " + num(churn, 1) + "%：稳态只有 " + num(steady, 0) + " 人，平均一个用户只待约 " + num(1 / rate, 1) + " 个月。新增再大，也主要用来补漏。先把留存修好，再加水。";
+  } else if (ratio < 1) {
+    label = "获客亏钱";
+    body = "LTV " + money(ltv) + "，CAC " + money(cac) + "：收不回。增长会同时放大现金缺口和亏损，先改单位经济，再谈投放。";
+  } else if (!isFinite(payback) || payback > 18) {
+    label = "增长吃现金";
+    body = "回本要 " + monthsTxt(payback) + "。新增越快，前期垫的现金越多；这类增长适合有现金储备、且留存已经稳的生意。";
+  } else if (ratio >= 3 && payback <= 12) {
+    label = "健康复利";
+    body = "稳态 " + num(steady, 0) + " 人，月贡献毛利约 " + (steady * cm >= 10000 ? num(steady * cm / 10000, 1) + " 万元" : num(steady * cm, 0) + " 元") + "，回本 " + monthsTxt(payback) + "。代价是：月新增要一直维持；新增一停，用户会慢慢漏，CAC 也会随渠道饱和上涨。";
+  } else {
+    label = "勉强平衡";
+    body = "稳态 " + num(steady, 0) + " 人，LTV/CAC " + num(ratio, 1) + " 倍，回本 " + monthsTxt(payback) + "：数字过得去，但没有安全垫。先修流失率，通常比加投放便宜。";
+  }
+
+  $("tk-g-add-o").textContent = add + " 人";
+  $("tk-g-churn-o").textContent = num(churn, 1) + "%";
+  $("tk-g-cm-o").textContent = cm + " 元";
+  $("tk-g-cac-o").textContent = cac + " 元";
+  $("tk-g-steady").textContent = num(steady, 0);
+  $("tk-g-ltv").textContent = num(ltv, 0);
+  $("tk-g-payback").textContent = isFinite(payback) ? num(payback, 1) : "—";
+  $("tk-g-ratio").textContent = num(ratio, 1);
+  $("tk-g-vlabel").textContent = label;
+  $("tk-g-vtext").textContent = body;
+  $("tk-g-status").textContent = "稳态 " + num(steady, 0) + " 人 · 回本 " + monthsTxt(payback);
+  return { steady: steady, ltv: ltv, payback: payback };
+}
+
+function resetGrowth() {
+  growEls.add.value = GROW_DEF.add;
+  growEls.churn.value = GROW_DEF.churn;
+  growEls.cm.value = GROW_DEF.cm;
+  growEls.cac.value = GROW_DEF.cac;
+  var out = paintGrowth();
+  $("tk-g-status").textContent = "已重置 · 稳态 " + num(out.steady, 0) + " 人";
+}
+
+Object.keys(growEls).forEach(function (k) {
+  growEls[k].addEventListener("input", paintGrowth);
+});
+$("tk-g-reset").addEventListener("click", resetGrowth);
+
+/* ================= 五问速查卡 ================= */
+var FIVE_KEY = "nb-tk-five";
+var fiveFields = Array.prototype.slice.call(document.querySelectorAll("[data-tk-five]"));
+var fiveStatus = $("tk-five-status");
+var fiveTimer = null;
+
+function fiveRead() {
+  var obj = {};
+  var n = 0;
+  fiveFields.forEach(function (el) {
+    var v = el.value.trim();
+    if (v) {
+      obj[el.getAttribute("data-tk-five")] = v;
+      n++;
+    }
+  });
+  return { obj: obj, n: n };
+}
+
+function fiveSave() {
+  var r = fiveRead();
+  var ok = true;
+  try {
+    if (r.n) localStorage.setItem(FIVE_KEY, JSON.stringify(r.obj));
+    else localStorage.removeItem(FIVE_KEY);
+  } catch (e) {
+    ok = false;
+  }
+  if (!ok) {
+    fiveStatus.textContent = "本机存储不可用 · 刷新会丢失";
+    return;
+  }
+  fiveStatus.textContent = "✓ 已保存 · 自动保存在本机 · 已填 " + r.n + " / 5";
+}
+
+function fiveLoad() {
+  var raw = null;
+  try { raw = localStorage.getItem(FIVE_KEY); } catch (e) { return; }
+  if (!raw) return;
+  try {
+    var obj = JSON.parse(raw);
+    if (!obj || typeof obj !== "object") return;
+    fiveFields.forEach(function (el) {
+      var v = obj[el.getAttribute("data-tk-five")];
+      if (typeof v === "string" && v && !el.value) el.value = v;
+    });
+  } catch (e) { return; }
+}
+
+fiveFields.forEach(function (el) {
+  el.addEventListener("input", function () {
+    fiveStatus.textContent = "自动保存在本机 · 已填 " + fiveRead().n + " / 5";
+    clearTimeout(fiveTimer);
+    fiveTimer = setTimeout(fiveSave, 350);
+  });
+  el.addEventListener("blur", function () {
+    clearTimeout(fiveTimer);
+    fiveSave();
+  });
+});
+
+$("tk-five-clear").addEventListener("click", function () {
+  if (!window.confirm("清空这五格？本机上的这一份也会删掉。")) return;
+  fiveFields.forEach(function (el) { el.value = ""; });
+  try { localStorage.removeItem(FIVE_KEY); } catch (e) { /* 静默降级 */ }
+  fiveStatus.textContent = "已清空 · 自动保存在本机 · 已填 0 / 5";
+});
+
+/* ================= 初始渲染 ================= */
+paintUnit();
+paintCash();
+paintMoat();
+paintGrowth();
+fiveLoad();
+var fiveCount = fiveRead().n;
+fiveStatus.textContent = fiveCount ? "自动保存在本机 · 已填 " + fiveCount + " / 5" : "自动保存在本机";
+
+})();</script>
+</body>
+</html>

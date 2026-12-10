@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具舱 · 六件仪器与速查表 — 《慢生产力》慢工房</title>
+<meta name="description" content="《慢生产力》慢工房工具舱：伪生产力体检表、WIP 上限计算器、请求分流器、年度节律盘、日节奏设计器、质量复利模拟器，六件可操作、可保存、可重置的仪器，加六张速查表。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* 工具舱私有样式：一律 tk- 前缀 */
+.tk-intro{max-width:860px;margin:0 0 14px;font-size:15px;line-height:1.9;color:var(--ink-2)}
+.tk-jump{margin:16px 0 8px}
+.tk-say{margin-left:auto}
+.tk-ok{color:var(--dian)!important}
+.tk-warn{color:var(--zhu)!important}
+.tk-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.tk-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tk-check{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);background:var(--card);padding:10px 12px;cursor:pointer}
+.tk-check input{width:17px;height:17px;margin:3px 0 0;accent-color:var(--dian);cursor:pointer}
+.tk-check:has(input:checked){border-color:var(--dian);background:color-mix(in srgb,var(--dian-soft) 62%,var(--card))}
+.tk-check-t{min-width:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.tk-check-t b{display:block;margin-bottom:2px;font-family:var(--serif);font-size:13.5px;color:var(--ink)}
+.tk-check-t small{display:block;font-size:11.5px;line-height:1.55;color:var(--ink-3)}
+.tk-tag{display:inline-block;margin-left:5px;padding:0 5px;border:1px solid var(--zhu);color:var(--zhu);font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;vertical-align:1px}
+.tk-result{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;padding:12px 14px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--paper-2) 55%,var(--card))}
+.tk-single{grid-template-columns:minmax(0,1fr)}
+.tk-score{display:flex;align-items:baseline;gap:4px;font-family:var(--serif)}
+.tk-score b{font-size:38px;line-height:1;color:var(--ink)}
+.tk-score span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tk-diag{margin:0;font-family:var(--kai);font-size:13px;line-height:1.8;color:var(--ink-2)}
+.tk-diag b{color:var(--zhu)}
+.tk-need{display:block;margin-top:6px;font-size:11.5px;line-height:1.65;color:var(--muted);grid-column:1 / -1}
+.tk-sliders{display:grid;gap:12px}
+.tk-slider{display:grid;grid-template-columns:190px minmax(0,1fr) 72px;gap:12px;align-items:center}
+.tk-slider label{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.tk-slider label small{display:block;margin-top:1px;font-size:10.5px;color:var(--muted)}
+.tk-slider input[type=range]{width:100%;accent-color:var(--dian)}
+.tk-slider output{font-family:var(--mono);font-size:13px;text-align:right;color:var(--qing-2)}
+.tk-numgrid .num-b{font-size:29px}
+.tk-req{display:grid;gap:10px;margin:0 0 14px}
+.tk-reqrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper-2) 42%,var(--card))}
+.tk-reqq{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.tk-reqno{display:inline-block;margin-right:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--jin-2)}
+.tk-verdict{display:grid;grid-template-columns:108px minmax(0,1fr);gap:16px;align-items:start;padding:14px 15px;border:1px solid var(--line-strong);background:var(--card)}
+.tk-vk{display:block;font-family:var(--serif);font-size:30px;line-height:1.15;color:var(--muted)}
+.tk-vl{display:block;margin-top:5px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--muted)}
+.tk-verdict[data-v="do"] .tk-vk{color:var(--dian)}
+.tk-verdict[data-v="queue"] .tk-vk{color:var(--jin)}
+.tk-verdict[data-v="pass"] .tk-vk{color:var(--qing)}
+.tk-verdict[data-v="no"] .tk-vk{color:var(--zhu)}
+.tk-why{margin:0;font-size:13px;line-height:1.85;color:var(--ink-2)}
+.tk-saybox{margin:9px 0 0;padding:9px 12px;border-left:3px solid var(--jin);background:color-mix(in srgb,var(--jin-soft) 34%,var(--card));font-family:var(--kai);font-size:13px;line-height:1.9;color:var(--ink)}
+.tk-saybox:empty{display:none}
+.tk-sugg{margin:10px 0 0;padding:9px 12px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--qing-soft) 32%,var(--card));font-size:12.5px;line-height:1.8;color:var(--ink-2)}
+.tk-sugg b{color:var(--qing-2)}
+.tk-sec{margin:34px 0 0;padding-top:4px}
+.tk-cheat-h{margin:24px 0 8px;font-size:17px;color:var(--ink)}
+.tk-cheat-k{display:block;margin-top:4px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;font-weight:400;color:var(--muted)}
+.tk-curve .tk-grid-line{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.tk-curve .tk-axis-t{font-family:var(--mono);font-size:8px;fill:var(--muted)}
+.tk-curve .tk-curve-q{fill:none;stroke:var(--qing);stroke-width:2;stroke-dasharray:6 4}
+.tk-curve .tk-curve-r{fill:none;stroke:var(--dian);stroke-width:2}
+.tk-return-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0}
+.tk-return{display:block;padding:14px 15px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink)}
+.tk-return-k{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted)}
+.tk-return b{display:block;margin:5px 0 3px;font-family:var(--serif);font-size:15px}
+.tk-return-d{display:block;font-size:12px;line-height:1.7;color:var(--ink-3)}
+.tk-foot p{font-size:12px;line-height:1.85;color:var(--ink-3)}
+@media (max-width:760px){
+.tk-check-grid{grid-template-columns:1fr}
+.tk-result{grid-template-columns:1fr;gap:8px}
+.tk-slider{grid-template-columns:minmax(0,1fr) 70px;gap:2px 10px}
+.tk-slider label{grid-column:1 / -1}
+.tk-reqrow{grid-template-columns:1fr}
+.tk-verdict{grid-template-columns:1fr;gap:8px}
+.tk-return-grid{grid-template-columns:1fr}
+.tk-curve .tk-axis-t{display:none}
+}
+@media (max-width: 760px) {
+  #cheat table { min-width: 520px; }
+}
+</style>
+</head>
+<body data-page="toolkit">
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">❧</span><span><span class="bt">慢生产力</span> <span class="bs">慢工房</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 工具舱</span>
+<span class="tb-title">六件仪器 · 六张速查表</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener" id="tk-top">
+<p class="kicker">TOOLKIT · SIX INSTRUMENTS</p>
+<p class="chapno">慢工房 · 工具舱 · <span class="coords">随时取用 · 不必按课序</span></p>
+<h1>工具舱：六件仪器，把节奏从口号变成动作</h1>
+<p class="lede">八课读下来最容易发生的事，是点头，然后回到那个照旧忙碌的周一。工具舱要解决的就是这件事：把散在八课里的动作收进一页——先做一次伪生产力体检，看清「忙」从哪一格漏进来；再给同时进行的项目设上限，算清并行吃掉多少产能；拿一个真实请求走一遍分流，写下一句能直接发出去的话；把一年和一天排成有冲刺、有恢复的节律；最后用两个滑杆，把「多而浅」与「少而深」放到五年尺度上比一比。</p>
+<nav class="chips tk-jump" aria-label="本页工具目录">
+<a class="chip" href="#audit">01 体检表</a>
+<a class="chip" href="#wip">02 WIP 上限</a>
+<a class="chip" href="#request">03 请求分流</a>
+<a class="chip" href="#season">04 年度节律</a>
+<a class="chip" href="#day">05 日节奏</a>
+<a class="chip" href="#quality">06 质量复利</a>
+<a class="chip" href="#cheat">07 速查表</a>
+<a class="chip" href="#links">08 继续</a>
+</nav>
+<div class="callout note"><span class="tag">使用说明</span><p>本页的公式、百分比、健康区间与参考比例，都是本教程为了能动手练而做的<strong>教学简化</strong>，不是原书公式或原文；涉及原书框架处按「大意」转述。数据只写入本机的六个 slow-* 键，不联网。</p></div>
+</header>
+
+<!-- 工具 01 -->
+<section class="station" id="audit">
+<div class="station-head"><span class="station-no">工具 01</span><h2>伪生产力体检表</h2><span class="station-sub">PSEUDO-PRODUCTIVITY CHECK-UP</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>八问，问的是「做没做过」</h3><p class="mini">对着最近四周勾选，标准是能说出一件具体的事；勾不上的项就是下一步的施工图。第 8 项反向计分：它描述症状，没勾上得 1 分、勾上得 0 分，所以刚打开时是 1 / 8。八条是教学概括，不是原书量表。</p></div>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">CHECK-UP</span><span class="wb-title">伪生产力体检 · 八项自检</span><span class="wb-status" id="tk-audit-status" aria-live="polite">1 / 8 · 节奏未成型</span></div>
+<div class="wb-body">
+<div class="tk-check-grid" id="tk-audit-list">
+<label class="tk-check"><input type="checkbox" data-need="能说清本周推进了什么"><span class="tk-check-t"><b>我能说出本周真正推进的 1–3 件事</b><small>不是「开了哪些会」，是「什么往前挪了」。</small></span></label>
+<label class="tk-check"><input type="checkbox" data-need="并行项目有上限"><span class="tk-check-t"><b>我同时进行的项目数不超过 5 个</b><small>再往上加，多数项目会一起变慢。</small></span></label>
+<label class="tk-check"><input type="checkbox" data-need="有一块深工时间"><span class="tk-check-t"><b>我有一块不被打断的深工时间</b><small>每周至少两小时：消息关掉，门关上。</small></span></label>
+<label class="tk-check"><input type="checkbox" data-need="拒绝或推迟过请求"><span class="tk-check-t"><b>我上周拒绝或推迟过至少一个不重要的请求</b><small>拒绝的是请求，不是关系。</small></span></label>
+<label class="tk-check"><input type="checkbox" data-need="知道忙季与恢复期"><span class="tk-check-t"><b>我知道下个月的忙季与恢复期</b><small>能说出「哪几周紧、哪一周缓」。</small></span></label>
+<label class="tk-check"><input type="checkbox" data-need="写下来的够好标准"><span class="tk-check-t"><b>我有一个写下来的「够好」标准</b><small>不是「尽量做好」，是具体的验收条件。</small></span></label>
+<label class="tk-check"><input type="checkbox" data-need="每周做一次复盘"><span class="tk-check-t"><b>我每周做一次 20 分钟复盘</b><small>推进了什么、什么在偷时间、下周砍掉什么。</small></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我最近一次因为「看起来很忙」没推进重要的事<span class="tk-tag">反向计分</span></b><small>这一项描述的是症状，勾上会扣分。</small></span></label>
+</div>
+<div class="tk-result"><div class="tk-score"><b id="tk-audit-score">1</b><span>/ 8</span></div><p class="tk-diag" id="tk-audit-diag" aria-live="polite">八项几乎全空：不是你不努力，是节奏还没有结构。</p><span class="tk-need" id="tk-audit-need">还空着的：七个正向项。</span></div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-audit-clear" type="button">清空勾选</button><span class="hint tk-say" id="tk-audit-say" aria-live="polite">勾选会自动保存在本机浏览器。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>体检表量的是节奏有没有结构，不是忙不忙。分低不代表懒，分高也不代表产出好。</p>
+</div>
+</section>
+
+<!-- 工具 02 -->
+<section class="station" id="wip">
+<div class="station-head"><span class="station-no">工具 02</span><h2>WIP 上限计算器</h2><span class="station-sub">WIP LIMIT CALCULATOR</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>并行的代价，可以算出来</h3><p class="mini">把滑杆拉到接近真实的位置，不要拉到希望的状态。三条教学设定：每多一个并行项目约损失 15% 有效产能（最低 55%）；建议上限 = 每周可投入小时 ÷ 8，再封顶在 5 个（对应教学建议 3–5 个）；完成时间 = 名义周期 ÷ 有效产能。</p></div>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">CALCULATOR</span><span class="wb-title">三个输入 · 四个读数</span><span class="wb-status" id="tk-wip-status" aria-live="polite">5 个并行 / 建议 4 个</span></div>
+<div class="wb-body">
+<div class="tk-sliders">
+<div class="tk-slider"><label for="tk-wip-n">同时进行的项目数<small>进行中的都算，含只开了一头的</small></label><input type="range" id="tk-wip-n" min="1" max="12" step="1" value="5"><output id="tk-wip-n-out" for="tk-wip-n">5 个</output></div>
+<div class="tk-slider"><label for="tk-wip-hours">每周可投入的工作小时<small>真实能拿出来的，不是理想值</small></label><input type="range" id="tk-wip-hours" min="10" max="60" step="5" value="35"><output id="tk-wip-hours-out" for="tk-wip-hours">35 小时</output></div>
+<div class="tk-slider"><label for="tk-wip-cycle">平均项目周期<small>从开始到能交付，通常几周</small></label><input type="range" id="tk-wip-cycle" min="1" max="12" step="1" value="4"><output id="tk-wip-cycle-out" for="tk-wip-cycle">4 周</output></div>
+</div>
+<div class="numgrid tk-numgrid">
+<div class="numcard"><span class="num-b" id="tk-wip-sug">4</span><span class="num-u">个</span><span class="num-cap">建议 WIP 上限</span></div>
+<div class="numcard"><span class="num-b" id="tk-wip-eff">55</span><span class="num-u">%</span><span class="num-cap">有效产能</span></div>
+<div class="numcard"><span class="num-b" id="tk-wip-hrs">19.3</span><span class="num-u">小时</span><span class="num-cap">每周有效投入</span></div>
+<div class="numcard"><span class="num-b" id="tk-wip-done">7.3</span><span class="num-u">周</span><span class="num-cap">名义周期 ÷ 有效产能</span></div>
+</div>
+<div class="wip-cap" id="tk-wip-bar">
+<div class="cap-line"><span id="tk-wip-bartext">当前并行 5 个 / 建议上限 4 个 · 占用 125%</span></div>
+<div class="cap-track"><i style="width:100%"></i></div>
+</div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-wip-diag" aria-live="polite">拖动滑杆，这里会给出诊断。</p></div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-wip-reset" type="button">重置滑杆</button><span class="hint tk-say" id="tk-wip-say" aria-live="polite">拖动滑杆会自动保存。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>并行数不是努力程度的证明：三件做完的交付，胜过五件停在八成。</p>
+</div>
+</section>
+
+<!-- 工具 03 -->
+<section class="station" id="request">
+<div class="station-head"><span class="station-no">工具 03</span><h2>请求分流器</h2><span class="station-sub">REQUEST TRIAGE</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>拒绝的是请求，不是关系</h3><p class="mini">挑一个真实的请求——最好是那个还拖着没回的。三个判断的顺序有意义：先问价值，再问不可替代性，最后问边界。四类出路与话术都是教学概括，不是原书流程图。</p></div>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">TRIAGE</span><span class="wb-title">一个请求 · 三个判断 · 一条出路</span><span class="wb-status" id="tk-req-status" aria-live="polite">0 / 3 已答</span></div>
+<div class="wb-body">
+<div class="tk-req" id="tk-req-btns">
+<div class="tk-reqrow"><p class="tk-reqq"><span class="tk-reqno">Q1</span>它是否直接推动你本周最重要的那 1–3 件事？</p><div class="seg" role="group" aria-label="第一问：是否推动本周最重要的工作"><button type="button" class="seg-btn" data-q="q1" data-v="1" aria-pressed="false">是</button><button type="button" class="seg-btn" data-q="q1" data-v="0" aria-pressed="false">否</button></div></div>
+<div class="tk-reqrow"><p class="tk-reqq"><span class="tk-reqno">Q2</span>它是否只有你能做——换个人做不了，或不该由他做？</p><div class="seg" role="group" aria-label="第二问：是否只有你能做"><button type="button" class="seg-btn" data-q="q2" data-v="1" aria-pressed="false">是</button><button type="button" class="seg-btn" data-q="q2" data-v="0" aria-pressed="false">否</button></div></div>
+<div class="tk-reqrow"><p class="tk-reqq"><span class="tk-reqno">Q3</span>它是否有明确的截止时间与范围——不是「尽快」，也不是「先看看」？</p><div class="seg" role="group" aria-label="第三问：是否有明确截止与范围"><button type="button" class="seg-btn" data-q="q3" data-v="1" aria-pressed="false">是</button><button type="button" class="seg-btn" data-q="q3" data-v="0" aria-pressed="false">否</button></div></div>
+</div>
+<div class="tk-verdict" id="tk-req-verdict" data-v="">
+<div><span class="tk-vk" id="tk-req-word">待判断</span><span class="tk-vl" id="tk-req-vl">PENDING</span></div>
+<div><p class="tk-why" id="tk-req-why" aria-live="polite">三个判断都答完，这里才会给出分流结果——先别急着决定，先把事实说清楚。</p><blockquote class="tk-saybox" id="tk-req-say"></blockquote></div>
+</div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-req-reset" type="button">重置三问</button><span class="hint tk-say" id="tk-req-saystatus" aria-live="polite">三个判断会自动保存。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>对上级与客户，少说「我很忙」，多说「这件事要挤掉哪一件」。</p>
+</div>
+</section>
+
+<!-- 工具 04 -->
+<section class="station" id="season">
+<div class="station-head"><span class="station-no">工具 04</span><h2>年度节律盘</h2><span class="station-sub">ANNUAL RHYTHM BOARD</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>一年不是五十二个一样的星期</h3><p class="mini">先按去年真实情况点一遍，看在哪几个月透支。点击月份格切换：正常 → 冲刺 → 休整。诊断标准是教学建议——连续冲刺不超过 2 个月（约 6–8 周）；每年留 2–4 周真正的低强度期，按整月排通常落在 1–3 个休整月。</p></div>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">RHYTHM</span><span class="wb-title">十二个月 · 三种强度</span><span class="wb-status" id="tk-season-status" aria-live="polite">冲刺 0 · 休整 0 · 正常 12</span></div>
+<div class="wb-body">
+<div class="monthgrid" id="tk-season-grid" aria-label="年度节律盘：十二个月份格"></div>
+<div class="legend"><span>正常</span><span class="lg1">休整</span><span class="lg3">冲刺</span></div>
+<div class="numgrid tk-numgrid">
+<div class="numcard"><span class="num-b" id="tk-season-sprint">0</span><span class="num-u">个</span><span class="num-cap">冲刺月</span></div>
+<div class="numcard"><span class="num-b" id="tk-season-rest">0</span><span class="num-u">个</span><span class="num-cap">休整月</span></div>
+<div class="numcard"><span class="num-b" id="tk-season-normal">12</span><span class="num-u">个</span><span class="num-cap">正常月</span></div>
+<div class="numcard"><span class="num-b" id="tk-season-run">0</span><span class="num-u">个月</span><span class="num-cap">最长连续冲刺</span></div>
+</div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-season-diag" aria-live="polite">十二个月全是正常：等于没有节奏。</p></div>
+<p class="tk-sugg" id="tk-season-tip" aria-live="polite"><b>改进建议：</b>点「套用教学模板」，看看有冲刺、有恢复的一年长什么样。</p>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-season-tpl" type="button">套用教学模板</button><button class="btn ghost small" id="tk-season-reset" type="button">重置为全年正常</button><span class="hint tk-say" id="tk-season-say" aria-live="polite">每次点击都会自动保存。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>恢复不是奖励，是产能的一部分。写进日历，也告诉协作方。</p>
+</div>
+</section>
+
+<!-- 工具 05 -->
+<section class="station" id="day">
+<div class="station-head"><span class="station-no">工具 05</span><h2>日节奏设计器</h2><span class="station-sub">DAILY PACE DESIGNER</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>一天能交付的，不是十二小时</h3><p class="mini">按你平常的一天选六个时间块，先别美化。教学量级是每天 3–5 小时高质量深工，其余给会议、浅工与恢复；深工块要连续，切碎一次就多付一次切换成本。默认课表是一个「被切碎的一天」。</p></div>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">DAILY PACE</span><span class="wb-title">六个时间块 · 五种类型</span><span class="wb-status" id="tk-day-status" aria-live="polite">深工 2 小时 · 会议 4 小时</span></div>
+<div class="wb-body">
+<div class="daystrip">
+<div class="daysegs" id="tk-day-grid">
+<div class="dayseg" data-t="shallow"><span class="d-time">08–10</span><label class="tk-sr" for="tk-day-0">08–10 时间块的类型</label><select id="tk-day-0"></select></div>
+<div class="dayseg" data-t="meet"><span class="d-time">10–12</span><label class="tk-sr" for="tk-day-1">10–12 时间块的类型</label><select id="tk-day-1"></select></div>
+<div class="dayseg" data-t="deep"><span class="d-time">13–15</span><label class="tk-sr" for="tk-day-2">13–15 时间块的类型</label><select id="tk-day-2"></select></div>
+<div class="dayseg" data-t="meet"><span class="d-time">15–17</span><label class="tk-sr" for="tk-day-3">15–17 时间块的类型</label><select id="tk-day-3"></select></div>
+<div class="dayseg" data-t="shallow"><span class="d-time">17–19</span><label class="tk-sr" for="tk-day-4">17–19 时间块的类型</label><select id="tk-day-4"></select></div>
+<div class="dayseg" data-t="life"><span class="d-time">20–22</span><label class="tk-sr" for="tk-day-5">20–22 时间块的类型</label><select id="tk-day-5"></select></div>
+</div>
+</div>
+<div class="numgrid tk-numgrid">
+<div class="numcard"><span class="num-b" id="tk-day-deep">2</span><span class="num-u">小时</span><span class="num-cap">深工时长</span></div>
+<div class="numcard"><span class="num-b" id="tk-day-meet">4</span><span class="num-u">小时</span><span class="num-cap">会议时长</span></div>
+<div class="numcard"><span class="num-b" id="tk-day-rest">0</span><span class="num-u">块</span><span class="num-cap">恢复块数</span></div>
+<div class="numcard"><span class="num-b" id="tk-day-life">1</span><span class="num-u">块</span><span class="num-cap">生活块数</span></div>
+</div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-day-diag" aria-live="polite">改一个时间块，这里会实时更新诊断。</p></div>
+<p class="tk-sugg" id="tk-day-tip" aria-live="polite"><b>改进建议：</b>先把 08–10 改成深工，并把消息静音到中午。</p>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-day-reset" type="button">重置为默认课表</button><span class="hint tk-say" id="tk-day-say" aria-live="polite">改动会自动保存。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>深工不是所有岗位都能安排；能守住的节奏，才是你的节奏。</p>
+</div>
+</section>
+
+<!-- 工具 06 -->
+<section class="station" id="quality">
+<div class="station-head"><span class="station-no">工具 06</span><h2>质量复利模拟器</h2><span class="station-sub">QUALITY COMPOUNDING</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>数量是噪音，质量是复利</h3><p class="mini">先按真实情况拉滑杆，再看「少做两件、做深一点」的曲线。极简模型：质量分随强度上升、随件数下降；声誉每年朝质量分靠拢；机会随声誉增长；倦怠随「件数 × 强度」上升。全部是教学简化，不是预测。</p></div>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">SIMULATOR</span><span class="wb-title">五年复利 · 两个输入 · 四个读数</span><span class="wb-status" id="tk-qual-status" aria-live="polite">质量 69 分 · 倦怠 25 分</span></div>
+<div class="wb-body">
+<div class="tk-sliders">
+<div class="tk-slider"><label for="tk-qual-n">每年完成的项目数<small>能交付、能被使用的数量</small></label><input type="range" id="tk-qual-n" min="2" max="12" step="1" value="4"><output id="tk-qual-n-out" for="tk-qual-n">4 个</output></div>
+<div class="tk-slider"><label for="tk-qual-s">每个项目的投入强度<small>以你目前的平均投入为 1.0 倍</small></label><input type="range" id="tk-qual-s" min="0.6" max="2" step="0.1" value="1"><output id="tk-qual-s-out" for="tk-qual-s">1.0 倍</output></div>
+</div>
+<div class="numgrid tk-numgrid">
+<div class="numcard"><span class="num-b" id="tk-qual-score">69</span><span class="num-u">分</span><span class="num-cap">平均质量分</span></div>
+<div class="numcard"><span class="num-b" id="tk-qual-rep">66</span><span class="num-u">分</span><span class="num-cap">五年声誉指数</span></div>
+<div class="numcard"><span class="num-b" id="tk-qual-opp">45</span><span class="num-u">个</span><span class="num-cap">五年累计机会数</span></div>
+<div class="numcard"><span class="num-b" id="tk-qual-risk">25</span><span class="num-u">分</span><span class="num-cap">倦怠风险指数</span></div>
+</div>
+<div class="curvebox">
+<svg class="tk-curve" viewBox="0 0 340 150" role="img" aria-labelledby="tk-qual-curve-cap">
+<title id="tk-qual-curve-cap">五年模拟：质量分与声誉指数</title>
+<line class="tk-grid-line" x1="34" y1="14" x2="322" y2="14"/><line class="tk-grid-line" x1="34" y1="66" x2="322" y2="66"/><line class="tk-grid-line" x1="34" y1="118" x2="322" y2="118"/><text class="tk-axis-t" x="3" y="17">100</text><text class="tk-axis-t" x="10" y="69">50</text><text class="tk-axis-t" x="16" y="121">0</text><text class="tk-axis-t" x="30" y="134">第1年</text><text class="tk-axis-t" x="158" y="134">第3年</text><text class="tk-axis-t" x="292" y="134">第5年</text>
+<path class="tk-curve-q" id="tk-qual-pq" d=""></path>
+<path class="tk-curve-r" id="tk-qual-pr" d=""></path>
+</svg>
+<div class="curve-legend"><span class="lg-q">质量分（每年持平）</span><span class="lg-r">声誉指数（逐年累积）</span></div>
+<p class="mini" style="margin:6px 0 0">纵轴 0–100、横轴第 1–5 年；曲线只比较方向，不是预测。</p>
+</div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-qual-diag" aria-live="polite">两个滑杆决定一切：先看诊断，再试着少做一件。</p></div>
+<p class="tk-sugg" id="tk-qual-tip" aria-live="polite"><b>改进建议：</b>试试把项目数降到 3、强度提到 1.6。</p>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-qual-reset" type="button">重置滑杆</button><span class="hint tk-say" id="tk-qual-say" aria-live="polite">拖动滑杆会自动保存。</span></div>
+</div>
+<div class="callout note"><span class="tag">公式边界</span><p>公式全部是教学模型：质量分 = clamp(30 + 45 × 强度 − 3 × (件数 − 2), 10, 98)；声誉每年朝质量分靠拢 40%；年度机会 ≈ 2 + 声誉 × 0.12（五年求和）；倦怠 = clamp((件数 × 强度 − 4) × 8 + 25, 5, 95)。参数为让方向看得见而选，换一组方向不变、数值会变；运气、行业周期与健康不在滑杆里。</p></div>
+<p class="station-note"><b>关键区分：</b>质量优先不等于每个细节都打磨到极致：质量有「够好」的标准与截止，完美主义没有。</p>
+</div>
+</section>
+
+<!-- 速查表 -->
+<section class="tk-sec" id="cheat">
+<div class="section-head"><span class="no">速查 · REFERENCE</span><h2>六张表，随时可查</h2><span class="hint">手动版 · 覆盖六件仪器</span></div>
+
+<h3 class="tk-cheat-h">速查 1 · 三条原则<span class="tk-cheat-k">TK-A · 原书框架，大意转述</span></h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>原则</th><th>判断标准</th><th>这一周的动作</th></tr></thead>
+<tbody>
+<tr><td>做更少的事</td><td>同时进行的事有上限</td><td>把进行中的项目砍到 3–5 个</td></tr>
+<tr><td>按自然的节奏工作</td><td>一年里有冲刺月，也有休整月</td><td>标出冲刺窗口与休整周</td></tr>
+<tr><td>对质量着迷</td><td>数量与质量冲突时选质量</td><td>给最重要的作品写三条验收条件</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="tk-cheat-h">速查 2 · WIP 上限怎么判断<span class="tk-cheat-k">TK-B · 教学概括</span></h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>情形</th><th>判断</th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>3–5 件（教学建议），每件每周约 8 小时</td><td>在容量内</td><td>保持，别让新请求插队</td></tr>
+<tr><td>新请求很急，却说不清替代了哪件</td><td>超载信号</td><td>进队列，并要求给出截止时间</td></tr>
+<tr><td>超过你算出的建议上限（通常 3–5 个）</td><td>已经超载</td><td>暂缓 1–3 件，从不重要的开始</td></tr>
+<tr><td>一周两天被会议占满</td><td>容量被占用</td><td>上限临时降 1，别按满负荷承诺</td></tr>
+<tr><td>项目平均周期超过 8 周</td><td>长项目占槽久</td><td>上限再留一格余量</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="tk-cheat-h">速查 3 · 请求四分流与话术<span class="tk-cheat-k">TK-C · 教学概括，话术为模板</span></h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>分流</th><th>判断依据</th><th>一句话术</th></tr></thead>
+<tbody>
+<tr><td>接</td><td>推动本周重点 + 只有你能做 + 截止与范围清楚</td><td>「我接，放在周三上午的深工块。」</td></tr>
+<tr><td>排期</td><td>推动重点但边界没说清，或重要但不紧急、只有你能做</td><td>「排在下一个窗口；更早请告诉我挤掉哪件。」</td></tr>
+<tr><td>转</td><td>别人也能做（或你只能指路），范围清楚</td><td>「更适合某人，我把背景与截止转过去。」</td></tr>
+<tr><td>拒</td><td>既不推重点，也没有截止与范围</td><td>「我暂时不接；确实重要的话，下季度再谈。」</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="tk-cheat-h">速查 4 · 年度节律模板<span class="tk-cheat-k">TK-D · 教学建议，按旺淡季调整</span></h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>月份</th><th>强度</th><th>安排</th></tr></thead>
+<tbody>
+<tr><td>1–2 月</td><td>正常</td><td>收尾去年，定今年两件大事</td></tr>
+<tr><td>3–4 月</td><td>冲刺</td><td>第一个交付窗口，不超过 2 个月</td></tr>
+<tr><td>5 月</td><td>休整</td><td>低强度，补欠账，看长项目</td></tr>
+<tr><td>6–7 月</td><td>正常</td><td>打磨与协作，把质量补上</td></tr>
+<tr><td>8–9 月</td><td>冲刺</td><td>第二个交付窗口</td></tr>
+<tr><td>10 月</td><td>休整</td><td>复盘，处理积压</td></tr>
+<tr><td>11 月</td><td>正常</td><td>收口，把手上的事收干净</td></tr>
+<tr><td>12 月</td><td>休整</td><td>不接新项目，只做交付整理</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="tk-cheat-h">速查 5 · 深工日模板<span class="tk-cheat-k">TK-E · 教学量级：每天 3–5 小时深工</span></h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>时段</th><th>类型</th><th>注意</th></tr></thead>
+<tbody>
+<tr><td>08–10</td><td>深工</td><td>不查消息，先做最难的一段</td></tr>
+<tr><td>10–12</td><td>深工</td><td>延续同一件事，不换任务</td></tr>
+<tr><td>13–15</td><td>会议</td><td>会议集中排在这里</td></tr>
+<tr><td>15–17</td><td>浅工</td><td>邮件、消息、杂项统一处理</td></tr>
+<tr><td>17–19</td><td>恢复</td><td>离开屏幕，散步或运动</td></tr>
+<tr><td>20–22</td><td>生活</td><td>不安排工作，为第二天留电</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="tk-cheat-h">速查 6 · 质量检查清单<span class="tk-cheat-k">TK-F · 教学概括，发布前逐条过</span></h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>检查项</th><th>通过标准</th></tr></thead>
+<tbody>
+<tr><td>使用者是谁、在什么场景用</td><td>写得出一个具体的人与场景</td></tr>
+<tr><td>「够好」的验收条件</td><td>三条以内，每条能判断真假</td></tr>
+<tr><td>与上一版的关键差别</td><td>说得出最重要的一处改动</td></tr>
+<tr><td>结构是否先立住</td><td>能用一句话讲清骨架</td></tr>
+<tr><td>细节是否服务于判断</td><td>每一处修饰都有用</td></tr>
+<tr><td>有没有请对的人看</td><td>至少一个真实使用者读过</td></tr>
+<tr><td>截止时间守不守得住</td><td>发布日不动，范围可以砍</td></tr>
+<tr><td>停手标准</td><td>写下「到这里就发布」</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout crit"><span class="tag">使用边界</span><p>这些模板假设你对时间有相当自主权。客服、急救、流水线计件、强实时运维的节奏由外部事件决定，硬套只会更挫败；带娃、还贷、试用期也不会因为一张节律表消失。能先改的只有一件：把同时进行的数量压下来。</p></div>
+</section>
+
+<!-- 继续 -->
+<section class="tk-sec" id="links">
+<div class="section-head"><span class="no">继续 · NEXT</span><h2>带上结果，回到课程</h2><span class="hint">三条路 · 随时往返</span></div>
+<div class="tk-return-grid">
+<a class="tk-return" href="index.html"><span class="tk-return-k">HOME · 课程目录</span><b>回到首页</b><span class="tk-return-d">八课目录、三条练习路线与首页诊断。</span></a>
+<a class="tk-return" href="glossary.html"><span class="tk-return-k">REFERENCE · 慢工词典</span><b>查术语与误区</b><span class="tk-return-d">术语表、误区对照与十题总测验。</span></a>
+<a class="tk-return" href="chapters/ch01-weishengchan.html"><span class="tk-return-k">LESSON 01 · 起点</span><b>从第一课读起</b><span class="tk-return-d">伪生产力：越忙，越没产出。</span></a>
+</div>
+</section>
+
+<footer class="pagefoot">
+<div class="tk-foot">
+<p><b>免责声明：</b>本页是《慢生产力》慢工房的工具页。所有公式、百分比与条目，都是本教程的教学简化与教学概括，不是卡尔·纽波特原书（Slow Productivity: The Lost Art of Accomplishment Without Burnout，2024）的公式或原文；涉及原书框架处按「大意」转述。本页不构成职业咨询或绩效评估。</p>
+<p><b>隐私与离线：</b>本页不联网、不加载外部字体图片或脚本。填写内容只写入本机 localStorage 的六个 slow-* 键，清除浏览器数据会一并删除。</p>
+<p><a href="#tk-top">↑ 回到顶部</a> · <a href="index.html">课程目录</a> · <a href="glossary.html">慢工词典</a> · <a href="chapters/ch01-weishengchan.html">第 01 课</a></p>
+</div>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+/* 工具舱私有脚本：六件仪器，纯原生 JS，无第三方库、无网络请求 */
+var $ = function (id) { return document.getElementById(id); };
+function all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function r1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+function get(k, d) {
+  try { var raw = localStorage.getItem(k); if (raw === null) { return d; } var v = JSON.parse(raw); return (v === null || v === undefined) ? d : v; } catch (e) { return d; }
+}
+function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return; } }
+function tell(el, msg, kind) {
+  if (!el) { return; }
+  el.textContent = msg;
+  el.classList.remove("tk-ok", "tk-warn");
+  if (kind) { el.classList.add("tk-" + kind); }
+}
+var OK = "✓ 已自动保存";
+
+/* ---------- 01 伪生产力体检表 ---------- */
+(function () {
+  var mount = $("tk-audit-list");
+  if (!mount) { return; }
+  var ins = all("input", mount), sc = $("tk-audit-score"), dg = $("tk-audit-diag"), nd = $("tk-audit-need");
+  var stt = $("tk-audit-status"), tip = $("tk-audit-say"), clr = $("tk-audit-clear");
+  var st = get("slow-audit", null);
+  if (!Array.isArray(st) || st.length !== ins.length) { st = ins.map(function () { return false; }); }
+  function paint(save) {
+    var hit = 0, i, miss = [], band, msg;
+    for (i = 0; i < ins.length; i++) { ins[i].checked = !!st[i]; }
+    for (i = 0; i < 7; i++) { if (st[i]) { hit++; } }
+    if (!st[7]) { hit++; }
+    sc.textContent = hit;
+    if (hit <= 2) { band = "节奏未成型"; msg = "几乎全空：不是不努力，是节奏还没结构。今天只写一件：本周要推进的 1–3 件事。"; }
+    else if (hit <= 4) { band = "动作零散"; msg = "动作零散，还没连成节奏。先补「能说清推进了什么」与「并行有上限」。"; }
+    else if (hit <= 6) { band = "中段偏稳"; msg = "中段偏稳。缺的通常是「写下来的够好标准」或「每周复盘」。"; }
+    else if (hit === 7) { band = "只差一格"; msg = "只差一格：把它拆成 30 分钟内能做完的动作。"; }
+    else { band = "八项齐全"; msg = "八项齐全。下一步是每月做一次，并留意第 8 项在忙季回来。"; }
+    dg.textContent = msg;
+    for (i = 0; i < 7; i++) { if (!st[i]) { miss.push(ins[i].getAttribute("data-need")); } }
+    if (st[7]) { miss.push("第 8 项：因为「看起来很忙」没推进重要的事"); }
+    nd.textContent = miss.length ? ("还空着的：" + miss.join("、") + "。") : "八项都有具体的事可以对应。";
+    stt.textContent = hit + " / 8 · " + band;
+    if (save) { set("slow-audit", st); }
+  }
+  ins.forEach(function (box, i) {
+    box.addEventListener("change", function () { st[i] = box.checked; paint(true); tell(tip, OK + " · slow-audit", "ok"); });
+  });
+  if (clr) {
+    clr.addEventListener("click", function () {
+      st = ins.map(function () { return false; });
+      paint(true);
+      tell(tip, "已清空勾选，可以重新体检。");
+    });
+  }
+  paint(false);
+})();
+
+/* ---------- 02 WIP 上限计算器 ---------- */
+(function () {
+  var inN = $("tk-wip-n");
+  if (!inN) { return; }
+  var inH = $("tk-wip-hours"), inC = $("tk-wip-cycle");
+  var outN = $("tk-wip-n-out"), outH = $("tk-wip-hours-out"), outC = $("tk-wip-cycle-out");
+  var stt = $("tk-wip-status"), dg = $("tk-wip-diag"), tip = $("tk-wip-say"), reset = $("tk-wip-reset");
+  var sugEl = $("tk-wip-sug"), effEl = $("tk-wip-eff"), hrsEl = $("tk-wip-hrs"), doneEl = $("tk-wip-done");
+  var bar = $("tk-wip-bar"), barT = $("tk-wip-bartext"), fill = bar.querySelector(".cap-track i");
+  var st = get("slow-wip", null), DEF = { n: 5, hours: 35, cycle: 4 };
+  if (!st || typeof st !== "object") { st = { n: DEF.n, hours: DEF.hours, cycle: DEF.cycle }; }
+  st.n = cl(Math.round(Number(st.n) || DEF.n), 1, 12);
+  st.hours = cl(Math.round((Number(st.hours) || DEF.hours) / 5) * 5, 10, 60);
+  st.cycle = cl(Math.round(Number(st.cycle) || DEF.cycle), 1, 12);
+  function paint(save) {
+    var n = st.n, h = st.hours, c = st.cycle;
+    inN.value = n; inH.value = h; inC.value = c;
+    outN.textContent = n + " 个"; outH.textContent = h + " 小时"; outC.textContent = c + " 周";
+    var eff = cl(1 - 0.15 * (n - 1), 0.55, 1);
+    var lim = cl(Math.min(Math.floor(h / 8), 5) - (c >= 8 ? 1 : 0), 1, 5);
+    var realH = h * eff, done = c / eff, effPct = Math.round(eff * 100), ratio = Math.round(n / lim * 100);
+    sugEl.textContent = lim; effEl.textContent = effPct;
+    hrsEl.textContent = r1(realH); doneEl.textContent = r1(done);
+    bar.classList.toggle("over", n > lim);
+    fill.style.width = cl(ratio, 8, 100) + "%";
+    barT.textContent = "当前并行 " + n + " 个 / 建议上限 " + lim + " 个 · 占用 " + ratio + "%";
+    var html;
+    if (n - lim >= 3) {
+      html = "<b>严重超载 " + (n - lim) + " 个。</b>有效产能只剩 " + effPct + "%，一件名义 " + c + " 周的项目实际要 " + r1(done) + " 周。先暂缓 " + (n - lim) + " 件。";
+    } else if (n > lim) {
+      html = "<b>超载 " + (n - lim) + " 个。</b>建议上限 " + lim + " 个，你推着 " + n + " 个：每件只拿到名义时间的 " + effPct + "%。最该等的退回队列。";
+    } else if (n === lim) {
+      html = "<b>正好压在容量线上。</b>每件每周约分到 " + Math.round(realH / n) + " 小时，再插一件就会立刻降速。";
+    } else if (n <= lim - 2) {
+      html = "<b>余量明显。</b>只用掉建议上限的 " + ratio + "%，别急着填满：留白给长项目与恢复用。";
+    } else {
+      html = "<b>还有余量。</b>可以再接 1 件，但先想清楚值不值得占掉这一格。";
+    }
+    if (h < 20) { html += " 每周不到 20 小时时，超过 2 个项目很难都推进。"; }
+    dg.innerHTML = html;
+    stt.textContent = n + " 个并行 / 建议 " + lim + " 个";
+    if (save) { set("slow-wip", st); }
+  }
+  function bind(input, key, step) {
+    input.addEventListener("input", function () {
+      var v = Number(input.value);
+      st[key] = step > 1 ? Math.round(v / step) * step : Math.round(v);
+      paint(true);
+      tell(tip, OK + " · slow-wip", "ok");
+    });
+  }
+  bind(inN, "n", 1); bind(inH, "hours", 5); bind(inC, "cycle", 1);
+  if (reset) {
+    reset.addEventListener("click", function () {
+      st = { n: DEF.n, hours: DEF.hours, cycle: DEF.cycle };
+      paint(true);
+      tell(tip, "已重置为教学起点：5 件并行 / 35 小时 / 4 周。");
+    });
+  }
+  paint(false);
+})();
+
+/* ---------- 03 请求分流器 ---------- */
+(function () {
+  var wrap = $("tk-req-btns");
+  if (!wrap) { return; }
+  var btns = all(".seg-btn", wrap);
+  var box = $("tk-req-verdict"), wd = $("tk-req-word"), vl = $("tk-req-vl"), why = $("tk-req-why");
+  var sayEl = $("tk-req-say"), stt = $("tk-req-status"), tip = $("tk-req-saystatus"), reset = $("tk-req-reset");
+  var st = get("slow-request", null);
+  if (!st || typeof st !== "object") { st = { q1: null, q2: null, q3: null }; }
+  ["q1", "q2", "q3"].forEach(function (k) { if (st[k] !== true && st[k] !== false) { st[k] = null; } });
+  var R = {
+    do: { w: "接", e: "DO IT",
+      why: "推动本周重点、只有你能做、边界也清楚——直接进场，给它一个明确的时间块。",
+      say: "「这件事我来接。我放在周三上午的深工块，周四给你第一版。」" },
+    que: { w: "排期", e: "QUEUE IT",
+      why: "边界清楚，但不推动本周重点——排进队列，别让它插队。",
+      why2: "值得做，但截止或范围没说清。先谈清边界再进场。",
+      say: "「我愿意做，但不适合插进这周。我排在下一个窗口；要更早，我们对优先级排一次。」" },
+    pass: { w: "转", e: "PASS IT ON",
+      why: "并非只有你能做——转给更合适的人，连验收标准一起交出去；这不是推责，是把事放到更能做成的位置。",
+      say: "「更适合交给更熟这一块的人。我把你转过去，并同步背景与截止。」" },
+    no: { w: "拒", e: "DECLINE",
+      why: "既不推动本周重点，也没有截止与范围——伪生产力最典型的入口。现在说清楚代价最小。",
+      say: "「谢谢想到我。这件事我暂时不接：它不在我这个月的重点里，我也给不出能负责的时间。」",
+      say2: " 如果只有你能做，请先把截止与范围写给我。" }
+  };
+  function paint(save) {
+    btns.forEach(function (b) {
+      var q = b.getAttribute("data-q"), v = b.getAttribute("data-v") === "1", on = st[q] === v;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var n = (st.q1 !== null ? 1 : 0) + (st.q2 !== null ? 1 : 0) + (st.q3 !== null ? 1 : 0);
+    if (n < 3) {
+      box.setAttribute("data-v", "");
+      wd.textContent = "待判断"; vl.textContent = "PENDING";
+      why.textContent = "还有 " + (3 - n) + " 个判断没回答。三个都答完才会给出结果——先把事实说清楚。";
+      sayEl.textContent = "";
+      stt.textContent = n + " / 3 已答";
+    } else {
+      var v = st.q1 ? (st.q2 ? (st.q3 ? "do" : "que") : "pass") : (st.q3 ? (st.q2 ? "que" : "pass") : "no");
+      var r = R[v];
+      box.setAttribute("data-v", v);
+      wd.textContent = r.w; vl.textContent = r.e;
+      why.textContent = (v === "que" && !st.q3) ? r.why2 : r.why;
+      sayEl.textContent = (v === "no" && st.q2) ? (r.say + r.say2) : r.say;
+      stt.textContent = "分流结果：" + r.w;
+    }
+    if (save) { set("slow-request", st); }
+  }
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      st[b.getAttribute("data-q")] = b.getAttribute("data-v") === "1";
+      paint(true);
+      tell(tip, OK + " · slow-request", "ok");
+    });
+  });
+  if (reset) {
+    reset.addEventListener("click", function () {
+      st = { q1: null, q2: null, q3: null };
+      paint(true);
+      tell(tip, "已重置三问，可以换一个请求重做。");
+    });
+  }
+  paint(false);
+})();
+
+/* ---------- 04 年度节律盘 ---------- */
+(function () {
+  var grid = $("tk-season-grid");
+  if (!grid) { return; }
+  var NAMES = ["正常", "休整", "冲刺"], cells = [], i, btn, sp;
+  for (i = 0; i < 12; i++) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mcell";
+    btn.setAttribute("data-lv", "0");
+    sp = document.createElement("span");
+    sp.className = "m-name";
+    sp.textContent = (i + 1) + "月";
+    btn.appendChild(sp);
+    sp = document.createElement("span");
+    sp.className = "m-lv";
+    sp.textContent = "正常";
+    btn.appendChild(sp);
+    grid.appendChild(btn);
+    cells.push(btn);
+  }
+  var DEF = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var TPL = [0, 0, 2, 2, 1, 0, 0, 2, 2, 1, 0, 1];
+  var stt = $("tk-season-status"), dg = $("tk-season-diag"), tipEl = $("tk-season-tip"), tip = $("tk-season-say");
+  var sprEl = $("tk-season-sprint"), restEl = $("tk-season-rest"), normEl = $("tk-season-normal"), runEl = $("tk-season-run");
+  var tplBtn = $("tk-season-tpl"), reset = $("tk-season-reset");
+  var st = get("slow-season", null);
+  if (!Array.isArray(st) || st.length !== 12) { st = DEF.slice(); }
+  st = st.map(function (v) { var n = Math.round(Number(v)); return (n === 1 || n === 2) ? n : 0; });
+  function paint(save) {
+    var sprint = 0, rest = 0, normal = 0, run = 0, best = 0, k, lv, html, sg;
+    for (k = 0; k < 12; k++) {
+      lv = st[k];
+      cells[k].setAttribute("data-lv", String(lv));
+      cells[k].querySelector(".m-lv").textContent = NAMES[lv];
+      if (lv === 2) { sprint++; run++; if (run > best) { best = run; } } else { run = 0; }
+      if (lv === 1) { rest++; }
+      if (lv === 0) { normal++; }
+    }
+    sprEl.textContent = sprint; restEl.textContent = rest;
+    normEl.textContent = normal; runEl.textContent = best;
+    stt.textContent = "冲刺 " + sprint + " · 休整 " + rest + " · 正常 " + normal;
+    if (sprint === 0 && rest === 0) {
+      html = "<b>还是平的：</b>十二个月全是正常，等于没有节奏。先钉死两个交付高峰，再排休整月。";
+      sg = "<b>改进建议：</b>点「套用教学模板」，看有冲刺、有恢复的一年长什么样。";
+    } else if (best >= 3) {
+      html = "<b>危险：连续冲刺 " + best + " 个月。</b>教学建议连续冲刺不超过 6–8 周（约两个月），再长质量会掉。";
+      sg = "<b>改进建议：</b>在连续冲刺第二个月后插休整月，或把其中一个月降回正常。";
+    } else if (sprint === 0) {
+      html = "<b>一年没有冲刺期。</b>看起来稳，也没有集中出成果的窗口，一年 1–3 个就够。";
+      sg = "<b>改进建议：</b>选一个交付季标成冲刺，结束后紧跟休整月。";
+    } else if (rest === 0) {
+      html = "<b>没有休整月：恢复缺席。</b>恢复是产能的一部分，不写进日历就永远排在最后。";
+      sg = "<b>改进建议：</b>选一个产出偏低的月份标成休整，哪怕只有两周。";
+    } else if (sprint > 5) {
+      html = "<b>冲刺 " + sprint + " 个月，接近全年冲刺。</b>透支往往在明年第一季度才显现。";
+      sg = "<b>改进建议：</b>把冲刺压到 3–4 个月，其余正常推进。";
+    } else if (rest > 4) {
+      html = "<b>休整 " + rest + " 个月偏多。</b>若不是行业淡季或家庭原因，检查是否把休整当成了回避。";
+      sg = "<b>改进建议：</b>把多出来的改回正常，全年留 2–4 个通常够。";
+    } else {
+      html = "<b>结构成立：</b>" + sprint + " 个月冲刺、" + rest + " 个月休整，最长连续冲刺 " + best + " 个月。把节奏提前告诉协作方。";
+      sg = "<b>改进建议：</b>把这张盘子写进共享日历——不公开的节奏守不住。";
+    }
+    dg.innerHTML = html;
+    tipEl.innerHTML = sg;
+    if (save) { set("slow-season", st); }
+  }
+  cells.forEach(function (cell, k) {
+    cell.addEventListener("click", function () {
+      st[k] = st[k] === 0 ? 2 : (st[k] === 2 ? 1 : 0);
+      paint(true);
+      tell(tip, OK + " · slow-season", "ok");
+    });
+  });
+  if (tplBtn) { tplBtn.addEventListener("click", function () { st = TPL.slice(); paint(true); tell(tip, "已套用教学模板：4 个月冲刺、3 个月休整。"); }); }
+  if (reset) { reset.addEventListener("click", function () { st = DEF.slice(); paint(true); tell(tip, "已重置为全年正常。"); }); }
+  paint(false);
+})();
+
+/* ---------- 05 日节奏设计器 ---------- */
+(function () {
+  var grid = $("tk-day-grid");
+  if (!grid) { return; }
+  var sels = all("select", grid), segs = all(".dayseg", grid);
+  var OPTS = [["deep", "深工"], ["shallow", "浅工"], ["meet", "会议"], ["rest", "恢复"], ["life", "生活"]];
+  var TYPES = { deep: 1, shallow: 1, meet: 1, rest: 1, life: 1 };
+  var DEF = ["shallow", "meet", "deep", "meet", "shallow", "life"];
+  var stt = $("tk-day-status"), dg = $("tk-day-diag"), tipEl = $("tk-day-tip"), tip = $("tk-day-say");
+  var deepEl = $("tk-day-deep"), meetEl = $("tk-day-meet"), restEl = $("tk-day-rest"), lifeEl = $("tk-day-life");
+  var reset = $("tk-day-reset");
+  sels.forEach(function (sel) {
+    OPTS.forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0];
+      op.textContent = o[1];
+      sel.appendChild(op);
+    });
+  });
+  var st = get("slow-day", null);
+  if (!Array.isArray(st) || st.length !== 6) { st = DEF.slice(); }
+  st = st.map(function (v) { return TYPES[v] ? v : "shallow"; });
+  function paint(save) {
+    var k, cnt = { deep: 0, shallow: 0, meet: 0, rest: 0, life: 0 }, parts = [], sg, idx = [];
+    for (k = 0; k < 6; k++) {
+      sels[k].value = st[k];
+      segs[k].setAttribute("data-t", st[k]);
+      cnt[st[k]]++;
+      if (st[k] === "deep") { idx.push(k); }
+    }
+    var deepH = cnt.deep * 2, meetH = cnt.meet * 2, shallowH = cnt.shallow * 2;
+    deepEl.textContent = deepH; meetEl.textContent = meetH;
+    restEl.textContent = cnt.rest; lifeEl.textContent = cnt.life;
+    stt.textContent = "深工 " + deepH + " 小时 · 会议 " + meetH + " 小时";
+    var contiguous = idx.length === 0 || (idx[idx.length - 1] - idx[0] === idx.length - 1);
+    if (deepH === 0) { parts.push("<b>没有深工块。</b>这一天被浅层工作填满，容易有「忙了一天却没做成事」的空落。"); }
+    else if (deepH < 3) { parts.push("<b>深工只有 " + deepH + " 小时，偏少。</b>教学量级是每天 3–5 小时——再加一块比拉长时间有用。"); }
+    else if (deepH <= 5) { parts.push("<b>深工 " + deepH + " 小时，量级合适。</b>接着看它有没有被切碎、有没有恢复接住。"); }
+    else { parts.push("<b>深工 " + deepH + " 小时偏多。</b>超过 5 小时后注意力质量下降，多出来的时间给恢复。"); }
+    if (deepH > 0 && !contiguous) { parts.push("深工块被切开了：每切一次就多付一次切换成本。"); }
+    if (meetH > 4) { parts.push("会议 " + meetH + " 小时：超过四小时会议，基本没有深工空间。"); }
+    if (cnt.rest === 0) { parts.push("没有恢复块：把 17–19 或 20–22 中的一块改成恢复。"); }
+    if (cnt.life === 0) { parts.push("没有生活块：留一段不属于工作的时间，是可持续的一部分。"); }
+    dg.innerHTML = parts.join(" ");
+    if (deepH < 3) { sg = "<b>改进建议：</b>把 08–10 改成深工，并把消息静音到中午。"; }
+    else if (!contiguous) { sg = "<b>改进建议：</b>把两块深工并到一起，中间不要夹会议。"; }
+    else if (meetH > 4 || shallowH > 4) { sg = "<b>改进建议：</b>把会议与杂项集中到下午，让上午留给深工。"; }
+    else if (cnt.rest === 0) { sg = "<b>改进建议：</b>把 17–19 改成恢复：离开屏幕，不再接消息。"; }
+    else { sg = "<b>改进建议：</b>骨架成立，守住两件事：深工不接会，恢复不加班。"; }
+    tipEl.innerHTML = sg;
+    if (save) { set("slow-day", st); }
+  }
+  sels.forEach(function (sel, k) {
+    sel.addEventListener("change", function () {
+      st[k] = TYPES[sel.value] ? sel.value : "shallow";
+      paint(true);
+      tell(tip, OK + " · slow-day", "ok");
+    });
+  });
+  if (reset) { reset.addEventListener("click", function () { st = DEF.slice(); paint(true); tell(tip, "已重置为默认课表（被切碎的一天）。"); }); }
+  paint(false);
+})();
+
+/* ---------- 06 质量复利模拟器 ---------- */
+(function () {
+  var inN = $("tk-qual-n");
+  if (!inN) { return; }
+  var inS = $("tk-qual-s"), outN = $("tk-qual-n-out"), outS = $("tk-qual-s-out");
+  var stt = $("tk-qual-status"), dg = $("tk-qual-diag"), tipEl = $("tk-qual-tip"), tip = $("tk-qual-say");
+  var scEl = $("tk-qual-score"), repEl = $("tk-qual-rep"), oppEl = $("tk-qual-opp"), riskEl = $("tk-qual-risk");
+  var pq = $("tk-qual-pq"), pr = $("tk-qual-pr");
+  var reset = $("tk-qual-reset"), DEF = { n: 4, s: 1 };
+  var st = get("slow-quality", null);
+  if (!st || typeof st !== "object") { st = { n: DEF.n, s: DEF.s }; }
+  st.n = cl(Math.round(Number(st.n) || DEF.n), 2, 12);
+  st.s = cl(Math.round((Number(st.s) || DEF.s) * 10) / 10, 0.6, 2);
+  function model(n, s) {
+    var q = Math.round(cl(30 + 45 * s - 3 * (n - 2), 10, 98));
+    var rows = [], r = 30, cum = 0, y, opp;
+    for (y = 1; y <= 5; y++) {
+      r = r + (q - r) * 0.4;
+      opp = Math.max(1, Math.round(2 + r * 0.12));
+      cum += opp;
+      rows.push({ q: q, r: r });
+    }
+    return { q: q, r: r, rows: rows, cum: cum, risk: Math.round(cl((n * s - 4) * 8 + 25, 5, 95)) };
+  }
+  function draw(m) {
+    var L = 34, R2 = 322, T = 14, B = 118, dq = "", dr = "";
+    m.rows.forEach(function (row, k) {
+      var x = (L + (R2 - L) * k / 4).toFixed(1);
+      var yq = (B - (B - T) * cl(row.q, 0, 100) / 100).toFixed(1);
+      var yr = (B - (B - T) * cl(row.r, 0, 100) / 100).toFixed(1);
+      dq += (k ? " L" : "M") + x + " " + yq;
+      dr += (k ? " L" : "M") + x + " " + yr;
+    });
+    pq.setAttribute("d", dq);
+    pr.setAttribute("d", dr);
+  }
+  function paint(save) {
+    var n = st.n, s = st.s, m = model(n, s), html, sg;
+    inN.value = n; inS.value = s;
+    outN.textContent = n + " 个"; outS.textContent = s.toFixed(1) + " 倍";
+    scEl.textContent = m.q;
+    repEl.textContent = Math.round(m.r);
+    oppEl.textContent = m.cum;
+    riskEl.textContent = m.risk;
+    draw(m);
+    stt.textContent = "质量 " + m.q + " 分 · 倦怠 " + m.risk + " 分";
+    if (n >= 8 && s >= 1.5) {
+      html = "<b>最坏的组合：</b>一年 " + n + " 件还要每件 " + s.toFixed(1) + " 倍投入，倦怠 " + m.risk + " 分。这不是努力，是把透支当产能。";
+    } else if (m.risk >= 70) {
+      html = "<b>倦怠风险 " + m.risk + " 分：</b>负荷越过可持续区：质量分再好看，明年也会被透支拖下来。";
+    } else if (m.q >= 85 && m.risk < 50) {
+      html = "<b>少而深：</b>质量分 " + m.q + "，五年累计机会约 " + m.cum + " 个。代价是短期曝光，回报在第三年之后。";
+    } else if (m.q < 55) {
+      html = "<b>多而浅：</b>质量分只有 " + m.q + "。数量不会自动转化成机会——机会跟声誉走。";
+    } else if (s < 0.8) {
+      html = "<b>投入偏浅：</b>质量分 " + m.q + "，五年机会 " + m.cum + " 个。减少项目、提高强度，或接受它只是稳定产出。";
+    } else {
+      html = "<b>中间区：</b>质量分 " + m.q + "、倦怠风险 " + m.risk + " 分。往上走只有一个动作：少做一件，做深一层。";
+    }
+    dg.innerHTML = html;
+    if (n > 3) { sg = "<b>改进建议：</b>把项目数降到 3、强度提到 1.6，看曲线怎么变。"; }
+    else if (s < 1.2) { sg = "<b>改进建议：</b>件数不变，把强度提到 1.5——质量与声誉都上移。"; }
+    else { sg = "<b>改进建议：</b>已接近甜蜜区；剩下的问题是你愿不愿意拒绝一两件事。"; }
+    tipEl.innerHTML = sg;
+    if (save) { set("slow-quality", st); }
+  }
+  inN.addEventListener("input", function () { st.n = cl(Math.round(Number(inN.value)), 2, 12); paint(true); tell(tip, OK + " · slow-quality", "ok"); });
+  inS.addEventListener("input", function () { st.s = cl(Math.round(Number(inS.value) * 10) / 10, 0.6, 2); paint(true); tell(tip, OK + " · slow-quality", "ok"); });
+  if (reset) { reset.addEventListener("click", function () { st = { n: DEF.n, s: DEF.s }; paint(true); tell(tip, "已重置为教学起点：一年 4 件、强度 1.0 倍。"); }); }
+  paint(false);
+})();
+
+})();
+</script>
+</body>
+</html>
+
+

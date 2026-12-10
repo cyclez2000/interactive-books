@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 站 · 五洲走查：框架的边界 — 《枪炮、病菌与钢铁》终极因勘测局</title>
+<meta name="description" content="把戴蒙德的框架搬到新几内亚与澳洲、中国、波利尼西亚、美洲、非洲五个案例上：每个案例分配四个因素的权重，找出解释重点与异常点，再判断哪个案例最支持、哪个最挑战这本书。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 站私有样式 c07- ===== */
+.c07-off { display: none; }
+.c07-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 14px; }
+.c07-pick { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); text-align: left; padding: 8px 9px; font-family: var(--kai); line-height: 1.45; transition: border-color 0.15s ease, background 0.15s ease; }
+.c07-pick:hover { border-color: var(--zhu); background: var(--paper-2); }
+.c07-pick .n { display: block; font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.c07-pick .s { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.c07-pick.active { background: var(--panel); border-color: var(--panel); }
+.c07-pick.active .n { color: var(--panel-ink); }
+.c07-pick.active .s { color: color-mix(in srgb, var(--panel-ink) 62%, transparent); }
+.c07-pick.done { border-color: var(--dian); }
+.c07-pick.done .s { color: var(--dian); }
+.c07-pick.active.done { border-color: var(--dian); background: var(--panel); }
+.c07-pick.active.done .s { color: var(--dian); }
+.c07-case { margin: 0 0 14px; }
+.c07-case .case-meta { margin-bottom: 10px; }
+.c07-case .quote { font-size: 16px; }
+.c07-case > p:last-child { font-size: 14px; line-height: 1.8; color: var(--ink-2); margin-bottom: 0; }
+.c07-weights h4, .c07-top-wrap h4 { font-size: 15px; margin: 16px 0 4px; }
+.c07-weights .slider-row { margin: 8px 0; grid-template-columns: 130px 1fr 52px; }
+.c07-weights .slider-row .readout { font-size: 13.5px; }
+.c07-sum { font-family: var(--kai); font-size: 13.5px; color: var(--ink-2); margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.c07-sum b { font-family: var(--serif); font-size: 20px; line-height: 1; color: var(--zhu); }
+.c07-top-wrap { margin-top: 12px; }
+.c07-top-wrap .chips { margin-top: 6px; }
+.c07-top-wrap .chip { font-size: 12.5px; padding: 5px 11px; }
+.c07-synth { margin: 20px 0 0; padding: 16px 18px 6px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--dian-soft) 45%, var(--card)); }
+.c07-synth h4 { font-size: 16px; margin: 0 0 8px; }
+.c07-synth-row { display: grid; grid-template-columns: 132px 1fr; gap: 10px; align-items: start; margin: 10px 0; }
+.c07-synth-label { font-family: var(--kai); font-size: 13.5px; color: var(--ink-2); padding-top: 4px; }
+.c07-synth-row .chip { font-size: 12px; padding: 4px 9px; }
+.c07-why { width: 100%; margin: 12px 0 0; min-height: 96px; font-size: 14px; }
+.c07-synth .wb-foot { padding: 12px 0 8px; margin-top: 10px; }
+.c07-synth .wb-feedback { margin: 10px 0 8px; }
+.c07-bars { display: grid; gap: 4px; margin: 10px 0 8px; }
+.c07-bar-row { display: grid; grid-template-columns: 158px 1fr 34px; gap: 8px; align-items: center; }
+.c07-bar-name { font-family: var(--kai); font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.c07-bar-name em { font-family: var(--mono); font-size: 9px; font-style: normal; letter-spacing: 0.04em; color: var(--zhu); border: 1px solid var(--line); padding: 0 4px; margin-left: 4px; white-space: nowrap; }
+.c07-track { display: block; height: 9px; background: var(--paper-3); border: 1px solid var(--line); overflow: hidden; }
+.c07-track i { display: block; height: 100%; background: linear-gradient(90deg, var(--dian-2), var(--dian)); }
+.c07-bar-val { font-family: var(--mono); font-size: 12px; text-align: right; color: var(--ink-2); }
+.c07-sync { font-size: 13px; line-height: 1.8; margin: 6px 0 8px; padding: 8px 11px; border-left: 3px solid var(--jin); background: var(--jin-soft); color: var(--ink-2); }
+.c07-sync.ok { border-left-color: var(--dian); background: var(--dian-soft); }
+.c07-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+.c07-two > div { border: 1px solid var(--line); background: var(--paper-2); padding: 10px 12px 9px; }
+.c07-two h5 { font-family: var(--serif); font-size: 14px; margin: 0 0 5px; color: var(--zhu); }
+.c07-two p { font-size: 13px; line-height: 1.8; color: var(--ink-2); margin: 0; }
+.c07-conclusion { margin: 22px 0 0; padding: 16px 20px 8px; border: 1px solid var(--line-strong); border-left: 4px solid var(--zhu); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c07-conclusion h4 { margin: 0 0 9px; font-size: 16px; }
+.c07-conclusion p { margin: 0 0 9px; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+.c07-conclusion b { color: var(--ink); }
+.c07-fb-list { margin: 8px 0 4px; padding-left: 1.2em; }
+.c07-fb-list li { margin: 0.4em 0; }
+@media (max-width: 900px) {
+  .c07-picker { grid-template-columns: repeat(3, 1fr); }
+  .c07-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .c07-picker { grid-template-columns: 1fr 1fr; }
+  .c07-weights .slider-row { grid-template-columns: 1fr 52px; }
+  .c07-weights .slider-row label { grid-column: 1 / -1; margin-bottom: -6px; }
+  .c07-bar-row { grid-template-columns: 1fr 34px; }
+  .c07-bar-name { grid-column: 1 / -1; }
+  .c07-synth-row { grid-template-columns: 1fr; gap: 4px; }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">因</span><span><span class="bt">枪炮、病菌与钢铁</span> <span class="bs">终极因勘测局</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SITE 07 / 08 · PART IV</span>
+<span class="tb-title">五洲走查：框架的边界</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">SITE 07 · AROUND THE WORLD</p>
+<p class="chapno">第 <b>07</b> / 08 站 · PART IV · 检验 · <span class="coords">约 30 分钟</span></p>
+<h1>五洲走查：框架的边界</h1>
+<p class="lede">一套解释全球历史的理论，最容易死在它最爱的案例之外。新几内亚的高地农业没有长出国家，中国从领先者变成被反超者，美洲的帝国在病菌与刀剑下崩溃，非洲大陆内部差异大到难以当作一个整体。戴蒙德把这些案例一章一章走完，有的地方解释得漂亮，有的地方明显吃力。这一站你来当检验员：给五个案例各分一次权重，找出戴蒙德的解释重点与每个案例的异常点，最后判断哪个案例最支持这本书、哪个最挑战它。</p>
+<p class="bookmap">原书对应：<b>第 15–19 章「逐洲检验」</b> · 新几内亚与澳洲 · 中国反转 · 波利尼西亚 · 美洲与非洲 · 框架的适用范围</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">勘测台 07</span>
+<h2>案例对照台</h2>
+<span class="station-sub">CASE CONTROL · FIVE CONTINENTS</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>五个案例，一张权重表</h3>
+<p class="mini">每个案例给四个因素分配 10 个权重（可驯化资源 / 轴线与传播 / 病菌 / 组织与技术），再选一个「最关键差异」，然后封存、对照戴蒙德的解释重点与本案异常点。权重是你的判断，没有标准答案；这是一台教学示意仪器，不是史学定量。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>案卷 · 五洲走查</span><span>EXHIBIT 07 · 教学转述</span></div>
+<p class="quote">从新几内亚的高地到印加的驿道，从中国的东南沿海到马达加斯加的稻田——同一套解释，要在五个大陆上分别接受检验。</p>
+<p>一个理论能解释它最爱的案例，不算本事；能在不听话的案例上说出「这里我解释得吃力」，才算诚实。这台仪器让你先给每个案例分配因果权重，再对照戴蒙德的说法，找出他解释得最顺和最不顺的地方。</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">五案权重 · 一案一判</span>
+<span class="wb-status" id="c07-status" aria-live="polite">已封存 0 / 5 · 综合判断未开始</span>
+</div>
+<div class="wb-body">
+<p class="small" style="margin-top:0">先选一个案例，分权重并选出「最关键的差异」，点「封存判断」查看对照。五个案例都封存后，底部会出现综合问题。</p>
+<div class="c07-picker" id="c07-picker"></div>
+
+<div class="case c07-case" id="c07-case">
+<div class="case-meta"><span id="c07-case-meta">案卷 · 新几内亚 / 澳洲</span><span id="c07-case-en">EXHIBIT 07-A · PARADOX</span></div>
+<p class="quote" id="c07-case-quote"></p>
+<p id="c07-case-desc"></p>
+</div>
+
+<div class="c07-weights" id="c07-weights">
+<h4>为本案的四个因素分配权重</h4>
+<p class="small">每个滑杆 0–10，总和必须是 10。权重代表你认为各因素在本案解释中的分量，不是戴蒙德给你的分数。</p>
+<div class="slider-row"><label for="c07-w0">可驯化资源</label><input class="range" type="range" id="c07-w0" data-w="0" min="0" max="10" step="1" value="0" aria-label="可驯化资源权重，0 到 10"><span class="readout" id="c07-w0v">0</span></div>
+<div class="slider-row"><label for="c07-w1">轴线与传播</label><input class="range" type="range" id="c07-w1" data-w="1" min="0" max="10" step="1" value="0" aria-label="轴线与传播权重，0 到 10"><span class="readout" id="c07-w1v">0</span></div>
+<div class="slider-row"><label for="c07-w2">病菌</label><input class="range" type="range" id="c07-w2" data-w="2" min="0" max="10" step="1" value="0" aria-label="病菌权重，0 到 10"><span class="readout" id="c07-w2v">0</span></div>
+<div class="slider-row"><label for="c07-w3">组织与技术</label><input class="range" type="range" id="c07-w3" data-w="3" min="0" max="10" step="1" value="0" aria-label="组织与技术权重，0 到 10"><span class="readout" id="c07-w3v">0</span></div>
+</div>
+
+<p class="c07-sum">已分配 <b id="c07-sum">0</b> / 10 <span class="hint" id="c07-sumhint">把 10 个权重分完。</span></p>
+
+<div class="c07-top-wrap">
+<h4>选一个「最关键的差异」</h4>
+<div class="chips" id="c07-top"></div>
+</div>
+
+<div class="wb-foot">
+<button class="btn solid small" id="c07-submit" type="button" disabled>封存判断 · 揭示对照</button>
+<button class="btn ghost small" id="c07-reset" type="button">重判本案</button>
+<button class="btn ghost small" id="c07-reset-all" type="button">重置全部</button>
+<span class="hint" id="c07-hint">先分权重，再选最关键差异。</span>
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+
+<div class="c07-synth c07-off" id="c07-synth">
+<h4>综合判断 · 最支持与最挑战</h4>
+<p class="small">五个案例都封存后，回答最后一个问题：哪个案例最支持这本书的框架？哪个案例最挑战它？没有标准答案，但要给出可辩护的理由——指出哪一条机制被支持、被削弱。</p>
+<div class="c07-synth-row"><span class="c07-synth-label">最支持本书的案例</span><div class="chips" id="c07-sup"></div></div>
+<div class="c07-synth-row"><span class="c07-synth-label">最挑战本书的案例</span><div class="chips" id="c07-cha"></div></div>
+<textarea class="memo c07-why" id="c07-why" rows="4" placeholder="理由：这个案例支持（或挑战）的是哪一条机制？如果框架错了，我们应该看到什么反证？"></textarea>
+<div class="wb-foot">
+<button class="btn solid small" id="c07-synth-submit" type="button" disabled>封存综合判断</button>
+<button class="btn ghost small" id="c07-synth-clear" type="button">清空</button>
+<span class="hint" id="c07-synth-hint">选两个案例，各写一两句理由。</span>
+</div>
+<div class="wb-feedback" id="c07-synth-feedback" aria-live="polite"></div>
+</div>
+
+</div>
+</div>
+
+<div class="c07-conclusion c07-off" id="c07-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>五个案例走完，你会发现框架的表现并不均匀：<b>波利尼西亚</b>几乎像为它定制的对照实验，<b>新几内亚与澳洲</b>逼它承认「农业不等于国家」，<b>中国</b>贡献了全书最受争议的推论，<b>美洲</b>让「病菌决定论」显出代价，<b>非洲</b>则提醒你分析单位本身就可能选错。</p>
+<p>一个可辩护的综合判断不该是「哪个洲赢了」，而是：这套框架在解释<b>大尺度、长时段、跨大陆的差异</b>时最强，在解释<b>具体事件、具体制度、具体时间点</b>时明显变弱。异常点不是噪点，而是地图上的断线——它标出了理论的边界。</p>
+<p><b>边界：</b>把终极因当唯一因，它会变成地理决定论；把它当成概率与约束，它仍然是一张有用的地图。你写下的理由，比选择的案例更能说明你是否读懂了这本书。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「反例」不等于「否证」。一个案例解释得吃力，可能说明理论的边界，也可能只是数据不足。判断的标准是：这个异常点是否系统性地出现在多个案例里，以及理论能否事先预测它。</p>
+
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>用案例检验：反例是测谎仪</h2>
+<p>一套大理论最怕的不是反对意见，而是「怎么解释都行」。要检验它，就得把它搬到具体案例上，看它能否在细节上做出可被反驳的判断——尤其是那些看起来不听话的案例。戴蒙德在全书后半部逐洲走查：新几内亚与澳洲、中国、波利尼西亚、美洲、非洲，每一章既是应用，也是自我修正。</p>
+<p>读这一站，每个案例都问三件事：戴蒙德最看重哪条机制？哪个事实让他解释起来最吃力？这个异常点是推翻框架，还是标出边界？把异常点当判决书，会把一个还站得住的理论过早扔掉；把异常点当噪声，又会把一个有裂缝的框架供起来。</p>
+<p>比较方法的代价也要算进来：案例是挑出来的，变量无法控制，历史不能重做。戴蒙德的诚实之处，是他常常承认自己解释得吃力；不诚实之处，是宏大的叙事容易把「吃力」写成「还行」。</p>
+<div class="callout tip"><span class="tag">读法</span><p>检验理论的三问：它对案例做出了什么可检验的预测？这些案例是成功预测，还是事后叙述？异常点是噪声、测量问题，还是理论的边界？把这三个问题写下来，比记住任何一个案例的结论都有用。</p></div>
+
+<h2><span class="h2no">7.2</span>新几内亚与澳洲：农业不等于国家</h2>
+<p>新几内亚高地有早期农业：芋头、香蕉、薯蓣等作物被栽培，部分区域还有排水与轮作。但直到 20 世纪，这里没有国家、没有文字。猪是后来从亚洲传入的，本地没有大型可驯化哺乳动物；地形破碎、人群分散，战争频繁但规模有限。社会以氏族与「大人物」为中心，靠声望、交换与仪式维持秩序。</p>
+<p>戴蒙德的解释是「牌面不够」：可驯化的大型动物缺席，作物组合的潜力有限，人口规模与整合程度被地理压低；条件不足以让再分配、科层制与常备军长出来。这个案例既支持他又拉扯他：支持在于可驯化资源的差异确实对应社会规模的差异；拉扯在于同样的高地农业，几千年也没有长成国家。</p>
+<p>澳洲是另一种极端：原住民在澳洲大陆持续存在四万年以上，用火耕、轮休与季节性迁移管理土地。那套知识体系相当复杂，但它没有走向农业国家——不是因为「不会」，而是因为可驯化的物种组合与生态条件不同。「没有农业」不等于「没有复杂社会」，「有农业」也不等于「必然出现国家」。</p>
+<p>塔斯马尼亚的技术是否「退化」，学界有争论，不宜当作定论。这一案最值得带走的判断是：农业是复杂社会的重要背景，但不是自动触发器；中间还隔着人口密度、地理整合与竞争。</p>
+
+<h2><span class="h2no">7.3</span>中国：领先者的反转，还是事后拼装？</h2>
+<p>中国在早期确实领先：水稻在长江流域、粟在黄河流域被驯化，猪、鸡、蚕提供了肉食与纤维；甲骨文约在公元前 1300 年出现；青铜与铁器的使用也不晚。东西轴线让作物与技术沿着相似纬度扩散，人口与国家的规模很早便达到很高水平。</p>
+<p>然后是一个著名的对照：1405–1433 年，郑和的船队七下西洋；1492 年，哥伦布横渡大西洋。规模、技术与组织能力上，前者都不逊色，甚至更强。此后中国的远洋航行收缩，欧洲的扩张却开始了。</p>
+<p>戴蒙德的解释是「统一 vs 分裂」：中国地理连通、长期统一，朝廷的一个决定可以终止远洋航行与某些技术方向；欧洲地形破碎、政治分裂，竞争使任何一国放弃某项技术都可能被邻国甩开。这个解释在书里被写成因果推论，但它是全书最受争议的推论之一。</p>
+<p>为什么争议大？它是事后解释：先知道结果，再回头找原因。它难以解释宋代已有火药、活字、指南针却没有工业革命，也难以解释欧洲内部的长久停滞。制度、财政、市场、思想与偶然事件都可能是关键。中国历史上并非总是统一，分裂时期同样有创新。更稳的读法是：大一统改变了技术采纳与竞争的条件，但具体结果取决于制度与历史情境。</p>
+<p>这一段最危险的地方，是它容易被读成「统一必然导致落后」。戴蒙德自己并没有下这个判决；他只是把「政治分裂带来的竞争」当作欧洲扩张的一个条件。把推论写成宿命，是读者对书的二次简化。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>中国的反转是全书最该被小心对待的段落：它不是已证实的因果结论，而是戴蒙德从大尺度比较中提出的推论。读它时要同时看见两件事——统一确实会改变竞争与技术采纳的条件；但把近代中国的落后全部归因于「统一」，既解释不了内部的起伏，也绕过了制度、财政与全球环境的变化。</p></div>
+
+<h2><span class="h2no">7.4</span>波利尼西亚与美洲：一个漂亮，一个血腥</h2>
+<p>波利尼西亚是戴蒙德方法论最漂亮的样板：同一批祖先、同一套语言，散布在上千座岛上，面积、隔离、气候与资源不同，社会就从部落长到原始国家。它几乎像一次自然实验，支持「环境塑造社会」的强主张。</p>
+<p>但自然实验不是受控实验：岛屿历史短、样本小，变量并不真的被控制。毛利人与莫里奥里人的结局包含暴力征服，不能把「环境塑造社会」读成「环境决定个人」，更不能为 1835 年查塔姆群岛的屠杀开脱。</p>
+<p>美洲是更血腥、也更复杂的案例：印加与阿兹特克有国家、城市、道路与市场，独立驯化了玉米、豆类、马铃薯；但缺少大型役畜，没有铁器与轮式运输，南北轴线让作物与技术的传播更慢。第一次接触时，病菌造成灾难性的人口崩溃。</p>
+<p>这里必须谨慎：美洲人口崩溃的估计争议很大，接触前人口、死亡比例与时间跨度都没有定论，「95% 死亡」之类的说法要打折扣。而且美洲不是无人的荒野——接触前有改造过的景观与复杂社会（Charles Mann《1491》有通俗而有力的综述）。征服也不是「病菌决定」：战争、奴役、饥荒、联盟与政治崩溃共同作用。</p>
+<p>这一组的对照很有意思：波利尼西亚让框架显得优雅，美洲让它显出代价。同一个「环境 → 社会」的机制，在岛屿上是干净的对照，在大陆上却总被历史、暴力与偶然性搅浑。</p>
+
+<h2><span class="h2no">7.5</span>非洲与框架的边界</h2>
+<p>非洲不能当作一个整体。北非、萨赫勒、西非草原、东非高原、刚果雨林、南部非洲各有轨迹。戴蒙德强调南北轴线与生态屏障（撒哈拉、雨林、采采蝇与疟疾带）如何拖慢作物、家畜、技术与政治组织的传播；班图语族从西非中部向南北扩张，把农业与铁器带到更广的地区；马达加斯加的南岛语族来源，说明非洲与印度洋世界的联系。</p>
+<p>但用一个「非洲案例」检验理论，等于先把差异抹平。殖民前的非洲有王国、城市与远距离贸易；把非洲整体写成「落后」，是十九世纪以来欧洲中心叙事的一部分，也是这部书最容易被误用的地方之一。</p>
+<p>框架的边界因此清楚了：它长于解释大尺度模式——为什么是欧亚人扩张，为什么技术包更大；短于解释具体事件——为什么是西班牙而不是葡萄牙，为什么在 1532 年而不是别的年份。把终极因当成唯一因，它就会变成地理决定论；把它当成概率与约束，它仍然有用。</p>
+<blockquote class="quote-block">戴蒙德在逐洲走查里反复表达的大意是：地理与生物地理解释的是「概率与方向」，不是每一个具体结局。<span class="src">—— 原书第 15–19 章大意（非逐字引文）</span></blockquote>
+<p>所以，这一站最值得带走的不是「哪个洲赢了」，而是一种读法：把框架当地图用。地图告诉你哪里可能有河、哪里可能是悬崖；它不替你走路，但能让你在遇到反例时，知道该重新画哪一段。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把事实钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">戴蒙德用「长期统一」解释中国后来为何落后。对这一推论最准确的评价是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>这是史学共识，已被普遍接受，不需要再讨论</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>完全错误：中国在近代之前从未领先过</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>这是戴蒙德的推论，争议很大：它难以解释中国内部的技术起伏，也容易忽略制度与偶然因素</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它证明统一必然导致技术停滞，因此所有统一国家都会落后</span></button>
+<p class="explain">C 项给出了应有的分寸：把「统一 vs 分裂」标成戴蒙德的推论，而不是史实。A 项把推论当共识；B 项与早期作物、文字、青铜等领先事实冲突；D 项把事后解释升级成必然规律，既过度概括，也无法解释中国历史上的技术创新与欧洲的停滞期。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">新几内亚高地有早期农业，却没有国家与文字。最合适的解读是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>农业是复杂社会的重要背景，但不是充分条件；人口密度、可驯化动物、地理整合与竞争等因素共同作用</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>这说明高地的农业其实是后人虚构的</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>这说明没有国家的地方一定没有农业</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>这说明只要出现农业，国家就必然很快出现</span></button>
+<p class="explain">A 项符合戴蒙德的「条件—概率」逻辑：农业抬高上限，但不签发必然性。B 项与考古证据不符；C 项把「没有国家」与「没有农业」混为一谈；D 项与实际历史相反——高地的农业持续了数千年，国家始终没有出现，说明中间还有别的条件。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">美洲与非洲的作物、牲畜与技术传播都相对较慢，戴蒙德会强调的共同因素是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>两地都没有发展出农业</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>两地都没有出现过国家</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>两地都完全没有铁器</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>南北轴线与生态屏障（气候带、雨林、沙漠、疾病带）让扩散更慢</span></button>
+<p class="explain">D 项是戴蒙德的轴线与屏障论证：南北跨度要求作物与技术反复适应不同气候带，而撒哈拉、雨林与采采蝇带又增加了阻隔。A 项与美洲、非洲都有独立农业的事实冲突；B 项与印加、阿兹特克及非洲诸王国的存在冲突；C 项也不准确——非洲很早就有了冶铁，美洲则确实缺少铁器，两地不能一概而论。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">档案笔记</span>
+<span class="wb-title">你的勘测记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个案例，写出「框架解释得最好的一点」和「最难解释的一点」，再用一句话说明：这个异常点该被看作噪声、测量问题，还是理论的边界？</p>
+<textarea class="memo" data-note="ch07-note" rows="6" placeholder="我选的案例是：……&#10;框架解释得最好的一点：……&#10;最难解释的一点（异常点）：……&#10;我判断它是：噪声 / 测量问题 / 理论边界，因为……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本站完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-writing-state.html"><span class="dir">← 上一站</span><span class="t">文字、技术与国家</span></a>
+<a class="next" href="ch08-tribunal.html"><span class="dir">下一站 →</span><span class="t">异议法庭与结业报告</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+/* ============================================================
+   工作台 07：案例对照台——五案权重分配 + 戴蒙德重点 / 异常点
+   ============================================================ */
+var FACTORS = ["可驯化资源", "轴线与传播", "病菌", "组织与技术"];
+
+var CASES = [
+  {
+    id: "ng", name: "新几内亚 / 澳洲", en: "NEW GUINEA · AUSTRALIA", code: "07-A", tag: "PARADOX",
+    quote: "新几内亚高地有早期农业，却没有国家与文字；澳洲原住民在澳洲大陆持续存在四万年以上，用火耕管理土地，也没有发展出农业国家。",
+    desc: "这里是戴蒙德最熟悉的田野，也是最难被简单框架安放的地方：同一套人类能力，在不同的生物地理条件下长出了不同的社会形态。",
+    diamond: "戴蒙德强调两地缺少可驯化的大型哺乳动物（新几内亚的猪是后来从亚洲传入的）、可驯化植物组合有限，以及地形破碎、人口规模受限。澳洲的干旱与贫瘠土壤进一步压低了农业与人口密度的上限。",
+    anomaly: "早期农业并不自动带来国家与文字：这里有农业、有战争、有交换，却没有科层制国家。反过来，「没有农业」也不等于「没有复杂社会」：澳洲原住民的火耕与土地管理是一套复杂的技术—生态知识体系。塔斯马尼亚技术是否「退化」，学界有争论，不宜当作定论。",
+    emphasis: [0, 3],
+    support: "它支持「可驯化资源决定起跑线」：同一套人类能力，缺了大型家畜与高产作物组合，社会规模的上限就被压低。",
+    challenge: "它挑战「农业 → 剩余 → 国家」的线性叙事：农业存在了数千年，国家却没有出现，说明中间还隔着人口密度、地理整合与竞争等条件。"
+  },
+  {
+    id: "china", name: "中国", en: "CHINA", code: "07-B", tag: "REVERSAL",
+    quote: "1405–1433 年，郑和的船队七下西洋；1492 年，哥伦布的船队横渡大西洋。此后中国的远洋航行收缩，欧洲的扩张开始。",
+    desc: "中国在作物、家畜、文字、青铜与铁器上起步很早，却在近代被欧洲反超。戴蒙德在这里给出全书最大胆、也最受争议的推论之一。",
+    diamond: "戴蒙德承认中国早期的领先；他重点解释的是「为什么领先者后来落后」：中国是东西轴线、地理连通、长期统一的大陆，统一使朝廷的一个决定可以终止远洋航行与某些技术方向；欧洲地形破碎、政治分裂，竞争使任何一国放弃某项技术都可能被邻国甩开。",
+    anomaly: "注意：这是戴蒙德的推论，不是史学共识。为什么宋代有火药、活字、指南针却没有工业革命？「统一 vs 分裂」是事后解释，难以说明中国内部的技术起伏，也难解释欧洲内部的停滞时期；制度、财政、市场、思想与偶然事件都可能是关键。中国历史上也并非总是统一，分裂时期同样有创新。",
+    emphasis: [1, 3],
+    support: "它支持「传播与竞争」机制：政治分裂带来的竞争会加速技术采用，欧洲的分裂与中国的统一形成对照。",
+    challenge: "它挑战把「统一 / 分裂」当成命运：这个解释是事后拼装的，无法解释中国内部的技术起伏与欧洲内部的停滞。"
+  },
+  {
+    id: "poly", name: "波利尼西亚", en: "POLYNESIA", code: "07-C", tag: "NATURAL EXPERIMENT",
+    quote: "同一批祖先、同一套语言，在几百年到上千年的时间里，把上千座岛屿变成了从部落到原始国家的不同社会。",
+    desc: "这是戴蒙德最爱用的「自然实验」：同源人群、不同环境、不同结果，变量看起来被控制得很干净。",
+    diamond: "戴蒙德把波利尼西亚当作方法论样板：岛屿的面积、隔离程度、气候与资源不同，社会就分化出不同的农业强度、人口规模与分层程度。环境差异塑造了社会差异，而不是人群本身有优劣。",
+    anomaly: "这是框架最漂亮的应用，也提醒我们「自然实验」不是受控实验：岛屿历史短、样本少，变量并不真的被控制。毛利人与莫里奥里人的结局包含暴力征服，不能把「环境塑造社会」读成「环境决定个人」，更不能为 1835 年查塔姆群岛的屠杀开脱。",
+    emphasis: [0, 1],
+    support: "它最接近受控对照：同源人群、不同环境、不同社会结果——这是戴蒙德方法论的核心样板。",
+    challenge: "它挑战「框架能简单外推」：岛屿尺度小、时间短、变量少，放大到大陆尺度时，历史路径与制度差异会变得更难排除。"
+  },
+  {
+    id: "americas", name: "美洲", en: "THE AMERICAS", code: "07-D", tag: "COLLISION",
+    quote: "印加与阿兹特克有国家、城市、道路与市场，却没有大型役畜、没有铁器、没有轮式运输；欧洲人带来的病菌，比他们的刀剑杀死了更多人。",
+    desc: "美洲既有独立的农业与帝国，也有令人心碎的崩溃。这里最容易被「病菌决定论」讲成一个过于干净的故事。",
+    diamond: "戴蒙德强调美洲的「牌面」：独立驯化了玉米、豆类、马铃薯等，但缺少可驯化的大型哺乳动物（只有羊驼、驼马），因此没有犁、没有骑乘、也没有欧亚式的人群病；南北轴线使作物与技术跨越气候带传播缓慢；病菌在第一次接触时造成灾难性的人口崩溃。",
+    anomaly: "美洲人口崩溃的幅度与时间仍有争议：「95% 死亡」之类的数字依赖很粗略的估计。而且「美洲不是无人的荒野」：接触之前，美洲有高度改造过的景观与复杂社会（Charles Mann《1491》对此有通俗而有力的综述）。征服也不是纯粹的病菌决定：战争、奴役、饥荒、联盟与政治崩溃共同作用。",
+    emphasis: [0, 2, 1],
+    support: "它支持「病菌 + 缺乏大型家畜 + 南北轴线」的组合解释：为什么美洲的帝国在第一次接触后迅速瓦解。",
+    challenge: "它挑战「病菌决定论」：人口崩溃是病菌、战争、奴役、饥荒与制度崩溃的合力；把结果全归给病菌，会掩盖征服的暴力与史料估计的争议。"
+  },
+  {
+    id: "africa", name: "非洲", en: "AFRICA", code: "07-E", tag: "NOT ONE PLACE",
+    quote: "班图语族从西非中部向南北扩张，铁器与农业一起传播；撒哈拉与热带雨林、采采蝇与疟疾带把大陆切成几块；马达加斯加的语言来自东南亚。",
+    desc: "把「非洲」当成一个整体，是检验这套框架时最容易犯的错误：它的内部差异，可能比它与其他大洲的差异还大。",
+    diamond: "戴蒙德强调非洲的南北轴线与生态屏障（撒哈拉、热带雨林、采采蝇与疟疾带）如何拖慢作物、家畜、技术与政治组织的传播；采采蝇与疟疾限制了部分地区的牲畜与人口；班图扩张则展示了「农业 + 铁器」组合的传播力量。",
+    anomaly: "非洲不是一个案例。北非、萨赫勒、西非草原、东非高原、刚果雨林、南部非洲各有轨迹；马达加斯加的南岛语族来源说明非洲与印度洋世界的联系。殖民前的非洲有王国、城市与远距离贸易，「非洲落后」的叙事本身需要警惕。用一个「非洲案例」检验理论，等于先把差异抹平。",
+    emphasis: [1, 2, 3],
+    support: "它支持「屏障与轴线」的传播解释：同样的作物包与铁器，面对撒哈拉、雨林与疾病带时传播速度不同。",
+    challenge: "它挑战「单一大陆」的分析单位：非洲内部差异太大，用一个「非洲案例」检验理论，本身就在掩盖差异。"
+  }
+];
+
+var active = "ng";
+var st = {};
+CASES.forEach(function (c) { st[c.id] = { w: [0, 0, 0, 0], top: -1, sealed: false }; });
+var synth = { sup: -1, cha: -1, sealed: false };
+
+var statusEl = document.getElementById("c07-status");
+var pickerEl = document.getElementById("c07-picker");
+var feedbackEl = document.getElementById("c07-feedback");
+var submitEl = document.getElementById("c07-submit");
+var hintEl = document.getElementById("c07-hint");
+var sumEl = document.getElementById("c07-sum");
+var sumHintEl = document.getElementById("c07-sumhint");
+var topEl = document.getElementById("c07-top");
+var wEls = [], wOuts = [];
+[0, 1, 2, 3].forEach(function (i) {
+  wEls.push(document.getElementById("c07-w" + i));
+  wOuts.push(document.getElementById("c07-w" + i + "v"));
+});
+var synthEl = document.getElementById("c07-synth");
+var supEl = document.getElementById("c07-sup");
+var chaEl = document.getElementById("c07-cha");
+var whyEl = document.getElementById("c07-why");
+var synthSubmit = document.getElementById("c07-synth-submit");
+var synthFb = document.getElementById("c07-synth-feedback");
+var synthHint = document.getElementById("c07-synth-hint");
+var conclusion = document.getElementById("c07-conclusion");
+
+function byId(id) {
+  for (var i = 0; i < CASES.length; i++) if (CASES[i].id === id) return CASES[i];
+  return null;
+}
+function sumOf(arr) {
+  var s = 0;
+  for (var i = 0; i < arr.length; i++) s += arr[i];
+  return s;
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function updateStatus() {
+  var n = CASES.filter(function (c) { return st[c.id].sealed; }).length;
+  statusEl.textContent = "已封存 " + n + " / 5" + (synth.sealed ? " · 综合判断已封存" : " · 综合判断未开始");
+}
+
+/* ---------- 案例选择 ---------- */
+function buildPicker() {
+  pickerEl.innerHTML = CASES.map(function (c) {
+    return '<button type="button" class="c07-pick" data-id="' + c.id + '"><span class="n">' + c.name + '</span><span class="s"></span></button>';
+  }).join("");
+  Array.prototype.forEach.call(pickerEl.querySelectorAll(".c07-pick"), function (btn) {
+    btn.addEventListener("click", function () {
+      active = btn.getAttribute("data-id");
+      renderCase();
+      paintPicker();
+    });
+  });
+}
+function paintPicker() {
+  Array.prototype.forEach.call(pickerEl.querySelectorAll(".c07-pick"), function (btn) {
+    var c = byId(btn.getAttribute("data-id"));
+    var s = st[c.id];
+    btn.classList.toggle("active", c.id === active);
+    btn.classList.toggle("done", s.sealed);
+    btn.querySelector(".s").textContent = c.en + " · " + (s.sealed ? "✓ 已封存" : c.tag);
+  });
+}
+
+/* ---------- 本案视图 ---------- */
+function renderCase() {
+  var c = byId(active);
+  var s = st[active];
+  document.getElementById("c07-case-meta").textContent = "案卷 · " + c.name;
+  document.getElementById("c07-case-en").textContent = "EXHIBIT " + c.code + " · " + c.tag;
+  document.getElementById("c07-case-quote").textContent = c.quote;
+  document.getElementById("c07-case-desc").textContent = c.desc;
+  wEls.forEach(function (el, i) {
+    el.value = s.w[i];
+    el.disabled = s.sealed;
+    wOuts[i].textContent = s.w[i];
+  });
+  paintTop();
+  paintSum();
+  renderFeedback();
+  paintSubmit();
+}
+function paintTop() {
+  var s = st[active];
+  topEl.innerHTML = FACTORS.map(function (f, i) {
+    return '<button type="button" class="chip" data-i="' + i + '" aria-pressed="' + (s.top === i ? "true" : "false") + '">' + f + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(topEl.querySelectorAll(".chip"), function (btn) {
+    var i = Number(btn.getAttribute("data-i"));
+    btn.classList.toggle("active", st[active].top === i);
+    btn.disabled = st[active].sealed;
+  });
+}
+function paintSum() {
+  var s = st[active];
+  var sum = sumOf(s.w);
+  sumEl.textContent = sum;
+  if (s.sealed) sumHintEl.textContent = "本案已封存，可点「重判本案」重新分配。";
+  else if (sum === 10) sumHintEl.textContent = s.top < 0 ? "权重分完了，再选一个「最关键的差异」。" : "可以封存，查看戴蒙德的对照。";
+  else if (sum < 10) sumHintEl.textContent = "还差 " + (10 - sum) + " 个权重。";
+  else sumHintEl.textContent = "超出 " + (sum - 10) + " 个权重，请调低。";
+}
+function paintSubmit() {
+  var s = st[active];
+  var sum = sumOf(s.w);
+  submitEl.disabled = s.sealed || sum !== 10 || s.top < 0;
+  if (s.sealed) hintEl.textContent = "本案已封存。切到下一个案例，或点「重判本案」。";
+  else if (sum !== 10) hintEl.textContent = "先把 10 个权重分完（现在 " + sum + "）。";
+  else if (s.top < 0) hintEl.textContent = "权重已满，再选一个「最关键的差异」。";
+  else hintEl.textContent = "可以封存，查看戴蒙德的解释重点与本案异常点。";
+}
+function renderFeedback() {
+  var c = byId(active);
+  var s = st[active];
+  if (!s.sealed) {
+    feedbackEl.className = "wb-feedback";
+    feedbackEl.innerHTML = "";
+    return;
+  }
+  feedbackEl.className = "wb-feedback show";
+  feedbackEl.innerHTML = sealedHtml(c, s);
+}
+function sealedHtml(c, s) {
+  var topName = FACTORS[s.top];
+  var matches = c.emphasis.indexOf(s.top) >= 0;
+  var emphNames = c.emphasis.map(function (i) { return FACTORS[i]; }).join("、");
+  var html = "<b>「" + c.name + "」已封存。</b>";
+  html += '<div class="c07-bars">' + FACTORS.map(function (f, i) {
+    var tag = c.emphasis.indexOf(i) >= 0 ? " <em>戴蒙德重点</em>" : "";
+    return '<div class="c07-bar-row"><span class="c07-bar-name">' + f + tag + '</span><span class="c07-track"><i style="width:' + (s.w[i] * 10) + '%"></i></span><span class="c07-bar-val">' + s.w[i] + "</span></div>";
+  }).join("") + "</div>";
+  html += '<p class="c07-sync ' + (matches ? "ok" : "") + '">' + (matches
+    ? "你选的「" + topName + "」与戴蒙德在这一案的重点同向。"
+    : "你把「" + topName + "」放在首位；戴蒙德在这一案更强调「" + emphNames + "」。这不是错，但值得在理由里说明你的依据。") + "</p>";
+  html += '<div class="c07-two"><div><h5>戴蒙德的解释重点</h5><p>' + c.diamond + "</p></div>" +
+    '<div><h5>本案的异常点</h5><p>' + c.anomaly + "</p></div></div>";
+  html += '<p class="small">权重是你的判断，没有标准答案；对照只提示戴蒙德在这一案强调什么。异常点的意义，在于它可能标出框架的边界。</p>';
+  return html;
+}
+
+/* ---------- 权重与选择 ---------- */
+document.getElementById("c07-weights").addEventListener("input", function (e) {
+  var el = e.target;
+  if (!el || !el.hasAttribute("data-w")) return;
+  var s = st[active];
+  if (s.sealed) return;
+  var idx = Number(el.getAttribute("data-w"));
+  var others = sumOf(s.w) - s.w[idx];
+  var v = Number(el.value);
+  if (others + v > 10) v = 10 - others;
+  if (v < 0) v = 0;
+  el.value = v;
+  s.w[idx] = v;
+  wOuts[idx].textContent = v;
+  paintSum();
+  paintSubmit();
+});
+topEl.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button.chip") : null;
+  if (!b) return;
+  var s = st[active];
+  if (s.sealed) return;
+  s.top = Number(b.getAttribute("data-i"));
+  paintTop();
+  paintSum();
+  paintSubmit();
+});
+submitEl.addEventListener("click", function () {
+  var s = st[active];
+  if (s.sealed || sumOf(s.w) !== 10 || s.top < 0) return;
+  s.sealed = true;
+  renderCase();
+  paintPicker();
+  updateStatus();
+  if (CASES.every(function (c) { return st[c.id].sealed; })) unlockSynth();
+});
+document.getElementById("c07-reset").addEventListener("click", function () {
+  st[active] = { w: [0, 0, 0, 0], top: -1, sealed: false };
+  resetSynth();
+  renderCase();
+  paintPicker();
+  updateStatus();
+  synthEl.classList.add("c07-off");
+});
+document.getElementById("c07-reset-all").addEventListener("click", function () {
+  CASES.forEach(function (c) { st[c.id] = { w: [0, 0, 0, 0], top: -1, sealed: false }; });
+  active = CASES[0].id;
+  resetSynth();
+  feedbackEl.className = "wb-feedback";
+  feedbackEl.innerHTML = "";
+  synthEl.classList.add("c07-off");
+  conclusion.classList.add("c07-off");
+  renderCase();
+  paintPicker();
+  updateStatus();
+});
+
+/* ---------- 综合判断 ---------- */
+function resetSynth() {
+  synth = { sup: -1, cha: -1, sealed: false };
+  whyEl.value = "";
+  synthFb.className = "wb-feedback";
+  synthFb.innerHTML = "";
+  paintSynth();
+}
+function unlockSynth() {
+  synthEl.classList.remove("c07-off");
+  paintSynth();
+}
+function buildSynthChoices() {
+  var html = CASES.map(function (c, i) {
+    return '<button type="button" class="chip" data-i="' + i + '">' + c.name + "</button>";
+  }).join("");
+  supEl.innerHTML = html;
+  chaEl.innerHTML = html;
+  [supEl, chaEl].forEach(function (host) {
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button.chip") : null;
+      if (!b || synth.sealed) return;
+      var i = Number(b.getAttribute("data-i"));
+      if (host === supEl) synth.sup = i; else synth.cha = i;
+      paintSynth();
+    });
+  });
+}
+function paintSynth() {
+  [[supEl, synth.sup], [chaEl, synth.cha]].forEach(function (pair) {
+    Array.prototype.forEach.call(pair[0].querySelectorAll(".chip"), function (btn) {
+      var i = Number(btn.getAttribute("data-i"));
+      btn.classList.toggle("active", pair[1] === i);
+      btn.setAttribute("aria-pressed", pair[1] === i ? "true" : "false");
+      btn.disabled = synth.sealed;
+    });
+  });
+  var reasonOk = whyEl.value.trim().length >= 10;
+  synthSubmit.disabled = synth.sealed || synth.sup < 0 || synth.cha < 0 || !reasonOk;
+  if (synth.sealed) synthHint.textContent = "综合判断已封存。可点「清空」重写。";
+  else if (synth.sup < 0 || synth.cha < 0) synthHint.textContent = "各选一个案例（可以是同一案，但要说明理由）。";
+  else if (!reasonOk) synthHint.textContent = "理由至少写一两句（10 个字以上）。";
+  else synthHint.textContent = "可以封存综合判断。";
+}
+whyEl.addEventListener("input", paintSynth);
+synthSubmit.addEventListener("click", function () {
+  if (synth.sealed || synth.sup < 0 || synth.cha < 0 || whyEl.value.trim().length < 10) return;
+  synth.sealed = true;
+  var sc = CASES[synth.sup];
+  var cc = CASES[synth.cha];
+  var html = "<b>综合判断已封存。</b>";
+  if (synth.sup === synth.cha) {
+    html += "<p>你把「" + sc.name + "」同时选为最支持与最挑战。这可以成立——同一个案例可以支持一部分机制、挑战另一部分；理由里要写清是哪一部分。</p>";
+    html += "<p><b>支持：</b>" + sc.support + "</p><p><b>挑战：</b>" + cc.challenge + "</p>";
+  } else {
+    html += "<p><b>最支持：" + sc.name + "</b> —— " + sc.support + "</p>";
+    html += "<p><b>最挑战：" + cc.name + "</b> —— " + cc.challenge + "</p>";
+  }
+  html += "<p>没有标准答案。可辩护的理由要具体：点出哪一条机制被支持或被削弱；再写一句「如果框架错了，我们会看到什么反证」，你的判断就成了一根可检验的标尺。</p>";
+  synthFb.className = "wb-feedback show";
+  synthFb.innerHTML = html;
+  paintSynth();
+  updateStatus();
+  conclusion.classList.remove("c07-off");
+});
+document.getElementById("c07-synth-clear").addEventListener("click", function () {
+  resetSynth();
+  synthEl.classList.remove("c07-off");
+});
+
+buildPicker();
+buildSynthChoices();
+renderCase();
+paintPicker();
+paintSynth();
+updateStatus();
+})();</script>
+</body>
+</html>

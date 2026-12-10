@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课 · 三大燃料：技能、经验、关系 — 《远见》长航线</title>
+<meta name="description" content="《远见》第三课：为什么简历漂亮却换不动赛道？把 12 张资产卡分进三大燃料桶，认出技能、经验、关系里的「假燃料」，再给最薄的一类挑一个 30 天动作。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 03 课私有样式 c03-（全部使用共享变量，不写死颜色） ===== */
+.c03-intro { margin: 0 0 14px; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+.c03-intro b { color: var(--ink); }
+.c03-bank-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin: 0 0 6px; }
+.c03-bank { margin: 0 0 16px; }
+.c03-card { flex: none; min-width: 0; text-align: left; cursor: pointer; }
+.c03-bank .c03-card { flex: 1 1 236px; }
+.c03-card[disabled] { opacity: 1; cursor: default; }
+.c03-card.right::before { content: "✓ "; color: var(--dian); font-weight: 700; }
+.c03-card.wrong::before { content: "✗ "; color: var(--zhu); font-weight: 700; }
+.c03-buckets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.c03-bucket { display: flex; flex-direction: column; }
+.c03-bucket .bucket-list { flex: 1 1 auto; }
+.c03-bucket-fake { border-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 26%, var(--card)); }
+.c03-bucket-fake h4 { color: var(--zhu-2); }
+.c03-drop {
+  display: block; width: 100%; margin: 9px 0 0;
+  border: 1px dashed var(--line-strong); background: transparent;
+  color: var(--ink-3); padding: 8px 9px; text-align: center;
+  font-family: var(--sans); font-size: 11.5px; line-height: 1.5;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.c03-drop b { display: block; font-weight: 700; font-size: 12px; }
+.c03-drop .c03-drop-s { display: block; font-family: var(--kai); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.c03-drop:hover { border-color: var(--zhu); color: var(--ink); }
+.c03-drop.c03-ready { border-color: var(--dian); color: var(--dian-2); background: color-mix(in srgb, var(--dian-soft) 55%, transparent); }
+.c03-drop[disabled] { opacity: 0.55; cursor: default; }
+.c03-rows { display: none; margin: 18px 0 0; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+.c03-rows.on { display: block; }
+.c03-rows h4 { font-size: 13.5px; margin: 0 0 4px; }
+.c03-rows-s { margin: 0 0 8px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c03-thin { margin: 11px 0 0; padding: 9px 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--jin-soft) 38%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c03-thin b { color: var(--zhu); }
+.c03-step2 { display: none; margin: 20px 0 0; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
+.c03-step2.on { display: block; }
+.c03-step2-q { font-family: var(--serif); font-weight: 700; font-size: 15px; margin: 0 0 4px; color: var(--ink); }
+.c03-step2-s { font-size: 12px; line-height: 1.75; color: var(--ink-3); margin: 0 0 11px; }
+.c03-actions { display: grid; gap: 8px; margin: 0 0 12px; }
+.c03-actions .choice { font-size: 13px; }
+.c03-fb { margin: 12px 0 0; }
+.c03-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c03-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c03-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c03-conclusion p:last-child { margin-bottom: 0; }
+.c03-off { display: none !important; }
+.c03-foot-note { margin: 14px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+@media (max-width: 980px) { .c03-buckets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .c03-buckets { grid-template-columns: 1fr; } .c03-bank .c03-card { flex: 1 1 100%; } }
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">远见</span> <span class="bs">长航线</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 03 / 08 · PART II</span>
+<span class="tb-title">三大燃料</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 03 · CAREER FUEL</p>
+<p class="chapno">第 <b>03</b> / 08 课 · PART II · 储备与盘点 · <span class="coords">约 30 分钟</span></p>
+<h1>三大燃料：<br>技能、经验、关系</h1>
+<p class="lede">三十二岁的周牧（教学示例）履历漂亮：两个大厂、一次晋升、七八张证书，微信好友三千多。可上个月他去面试一个跨行业岗位，对方只问了一句「离开你现在这家公司，你还能做什么」，他卡住了。不是他不够努力，而是他很少问自己：手里这些东西，哪些换一家公司、换一个行业还带得走？这一课不教你写简历，也不劝你辞职，只做一件事：把「你以为的资产」摆上台子，分清哪些是燃料、哪些只是燃料的包装，然后找出最薄的那一类，给它一个三十天内能开始的补法。</p>
+<p class="bookmap">原书对应：<b>第 03 章「储备 3 大职场燃料」</b> · 可迁移技能 · 有意义的经验 · 持久的关系</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 03</span>
+<h2>燃料盘点台</h2>
+<span class="station-sub">THE FUEL INVENTORY</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先分清燃料与燃料的替身</h3>
+<p class="mini">这张台子只做一件事：把 12 张常见的「资产说法」分进三个燃料桶，并认出其中三张「看着像燃料、其实不是」的假卡。三大燃料（可迁移技能 / 有意义的经验 / 持久的关系）是原书框架；「假燃料」的判定标准与这 12 张卡片，是本教程的教学概括，不是费瑟斯通豪的原文。判别口诀只有一句：能不能带走、长没长在你身上。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一次面试复盘</span><span>EXHIBIT 03 · 教学示例</span></div>
+<p class="quote">「我今年三十二，履历上两个大厂、一次晋升、七八张证书，微信好友三千多。可上个月面试一个跨行业岗位，对方只问了一句：『离开你现在这家公司，你还能做什么？』我卡住了。」——一位运营经理在一次职业咨询里这样说（教学示例）。</p>
+<p>这句话里没有懒，也没有笨。他缺的是一张清单：把「在本公司有效的东西」和「带得走的东西」分开。这张清单就是本课的盘点台。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">燃料盘点台 · 12 张资产卡分拣 + 为最薄的燃料选一个 30 天动作</span>
+<span class="wb-status" id="c03-status" aria-live="polite">先选中一张卡，再点桶底部「放入」按钮</span>
+</div>
+<div class="wb-body">
+
+<p class="c03-intro">操作：先点一张卡选中，再点它要去的桶底部的「放入」按钮；点桶里已放入的卡可以取回重放。三个燃料桶之外还有一个 <b>0 号桶 · 假燃料</b>——每类燃料的 4 张候选卡里各混着 1 张「看着像、其实不是」的假燃料，别让它们混进燃料桶。12 张卡全部是教学示例。</p>
+
+<p class="c03-bank-label">资产卡池 · 点一张卡选中</p>
+<div class="sort-bank c03-bank" id="c03-bank" aria-label="资产卡池"></div>
+
+<div class="c03-buckets">
+<div class="bucket c03-bucket">
+<h4>1 号 · 可迁移技能 <span class="cnt" id="c03-cnt1">0</span></h4>
+<span class="hint">换公司、换岗位、换行业都带得走的做事能力。</span>
+<div class="bucket-list" id="c03-list1"></div>
+<button class="c03-drop" type="button" data-b="1"><b>放入 1 号桶</b><span class="c03-drop-s" data-role="sub">先选中上方一张卡</span></button>
+</div>
+<div class="bucket c03-bucket">
+<h4>2 号 · 有意义的经验 <span class="cnt" id="c03-cnt2">0</span></h4>
+<span class="hint">离开舒适圈、让你长出新手艺的经历。</span>
+<div class="bucket-list" id="c03-list2"></div>
+<button class="c03-drop" type="button" data-b="2"><b>放入 2 号桶</b><span class="c03-drop-s" data-role="sub">先选中上方一张卡</span></button>
+</div>
+<div class="bucket c03-bucket">
+<h4>3 号 · 持久的关系 <span class="cnt" id="c03-cnt3">0</span></h4>
+<span class="hint">会替你说话、互相帮得上忙的人。</span>
+<div class="bucket-list" id="c03-list3"></div>
+<button class="c03-drop" type="button" data-b="3"><b>放入 3 号桶</b><span class="c03-drop-s" data-role="sub">先选中上方一张卡</span></button>
+</div>
+<div class="bucket c03-bucket c03-bucket-fake">
+<h4>0 号 · 假燃料 <span class="cnt" id="c03-cnt0">0</span></h4>
+<span class="hint">看得像，其实不是；混进燃料桶就错了。</span>
+<div class="bucket-list" id="c03-list0"></div>
+<button class="c03-drop" type="button" data-b="0"><b>放入 0 号桶</b><span class="c03-drop-s" data-role="sub">先选中上方一张卡</span></button>
+</div>
+</div>
+
+<div class="c03-rows" id="c03-rows">
+<h4>你的辨识分布</h4>
+<p class="c03-rows-s">每条统计该类 4 张候选卡（3 张真燃料 + 1 张假燃料）的判定结果；这是「辨识分」，不是你的真实存量。</p>
+<div class="fuelrow fuel-1" id="c03-row1"><span class="fuel-name">1 号 · 可迁移技能</span><span class="fuel-track"><i></i></span><span class="fuel-val">0 / 4</span></div>
+<div class="fuelrow fuel-2" id="c03-row2"><span class="fuel-name">2 号 · 有意义的经验</span><span class="fuel-track"><i></i></span><span class="fuel-val">0 / 4</span></div>
+<div class="fuelrow fuel-3" id="c03-row3"><span class="fuel-name">3 号 · 持久的关系</span><span class="fuel-track"><i></i></span><span class="fuel-val">0 / 4</span></div>
+<p class="c03-thin" id="c03-thin"></p>
+</div>
+
+<div class="c03-step2" id="c03-step2">
+<p class="c03-step2-q">第二步 · 为最薄的那一类燃料，选一个 30 天内能开始的补充动作</p>
+<p class="c03-step2-s" id="c03-thin2">三条动作各补一种燃料；选一条与「最薄」匹配的。</p>
+<div class="c03-actions" id="c03-actions">
+<button class="choice" type="button" data-k="a"><span class="k">A</span><span>每周挑一件真实工作任务，事后写一张「可复用方法卡」：情境、判断点、反例各一行；30 天攒 4 张，并在部门里讲一次。</span></button>
+<button class="choice" type="button" data-k="b"><span class="k">B</span><span>主动认领一个你没做过、有失败风险的小任务（跨部门项目、新客户、新工具上线），开工前就和上司约好复盘时间。</span></button>
+<button class="choice" type="button" data-k="c"><span class="k">C</span><span>单独约 3 位支持者或前同事喝咖啡，不谈索取，先问「我最近能帮你什么」，并带上一条对对方有用的信息。</span></button>
+</div>
+<button class="btn solid small" id="c03-check2" type="button">检查这条动作</button>
+<div class="wb-feedback c03-fb" id="c03-feedback2" aria-live="polite"></div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c03-submit" type="button">提交盘点</button>
+<button class="btn ghost small" id="c03-reset" type="button">重置</button>
+<span class="hint" id="c03-hint">点卡选中 → 点桶底部「放入」按钮；点已放入的卡可取出。</span>
+</div>
+</div>
+
+<div class="c03-conclusion c03-off" id="c03-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>盘点燃料不是做一张好看的清单，而是回答一个问题：<b>如果明天公司没了、行业换了，我还能带走什么？</b>技能长在你身上，经验改变你做事的方式，关系会在你不在场时替你说话——三样东西的共同点，是它们都跟着人走。答案越具体，你在下一个岔路口的选择权就越大。</p>
+<p>边界也要说清楚：分拣的对错只说明你认不认得「燃料的替身」，不说明你的真实存量。三类燃料也不是越多越好，要和你想去的方向匹配；处在现金流紧张、需要先活下来的阶段，先照顾好健康与收入，别用「攒燃料」绑架自己。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「认识很多人」与「有持久的关系」差在一个动作上——你有没有先为对方做过什么，以及对方是否愿意在背后替你说好话。联系人是原料，支持者才是燃料；三千个好友，不等于有一个人替你背书。</p>
+<p class="c03-foot-note">本页 12 张资产卡与「假燃料」判定为教学示例与教学概括，不针对任何具体个人；三大燃料的具体口径见正文。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>「带得走」的才算燃料</h2>
+<p>「离开这家公司，你还能做什么？」面试官问这句话，不是在试探你的忠诚，而是在看你的资产结构。头衔、工位、内部流程、只有本公司认得的资历，在你递出辞呈的那天就开始贬值；而另一些东西会跟着你走进下一家公司、下一个行业：你做事的方法、你处理过的局面、愿意替你说话的人。费瑟斯通豪把后一类东西叫作职场燃料（career fuel），大意是：职业生涯的基础由你储备的燃料决定，而燃料有三个来源——可迁移技能（transferable skills）、有意义的经验（meaningful experiences）、持久的关系（enduring relationships）。</p>
+<p>判别一样东西算不算燃料，可以问两个问题。第一，换一家公司、换一个行业，它还在吗？第二，它是长在你身上的，还是挂在这家公司墙上的？两个都答「是」，才勉强算数。这不是文字游戏：同样一段五年经历，有人带走了一套判断方法，有人只带走了一个工龄。</p>
+<p>燃料的用处，说到底是选择权与自主性（optionality）。手里燃料厚的人，不必接受眼前唯一的选择；燃料薄的人，往往只能在「忍」和「走」之间二选一。书里还提醒过一层意思，大意是：燃料会增值，也会折旧——技能长期刻意练习才涨，只在重复里用会钝；经验不更新会变成固执；关系很久不联系，会慢慢退回联系人。</p>
+
+<h2><span class="h2no">3.2</span>1 号燃料：可迁移技能</h2>
+<p>1 号燃料是那些换工作、换公司、甚至换行业都还能依靠的能力。书里列了九项，大意包括：解决问题、说服式沟通、完成任务、人才引力、帮助与求助、情商，以及如何检索信息、如何进行眼神交流与握手、如何管理压力这类常被当成小事的软技能。九项不必样样精通，更实际的做法是挑两三项，练到「别人遇到这个问题会来问你」的程度——那才是你带得走的看家本领。</p>
+<p>要小心的是，技能很容易被包装顶替。证书、课程报名记录、职位名称、汇报里漂亮的动词，都只是技能的外壳；技能的本体是「你能重复交付的结果」。一个人说自己「擅长沟通」，和一个人能在三十分钟内让两个互相不买账的部门就下一步达成一致，是两种完全不同的资产。</p>
+<p>怎么判断自己有没有？给它写一句证据句：在什么情况下，我用了什么方法，交付了什么结果，别人可以怎么验证。比如「客户续约率掉了八个百分点时，我用分层回访加每周复盘，三个月把续约率拉回原来的水平，团队里另外两个人照这套方法也做到了」——这句话里有情境、有方法、有结果、有第三方复现，面试官一听就知道不是编的。</p>
+
+<div class="callout tip"><span class="tag">做法</span><p>今晚花二十分钟，把简历上「精通沟通」「擅长跨部门协作」这类形容词划掉，换成三句证据句，每句控制在五十字内，写清情境、方法、结果、验证方式。哪项技能写不出证据句，先别把它写在简历上——它还没成为燃料，只是你希望自己有。</p></div>
+
+<h2><span class="h2no">3.3</span>2 号燃料：有意义的经验</h2>
+<p>2 号燃料是有意义的经验。定义可以很短：新的经验会让你离开舒适圈，逼你建立新的职业技能（大意）。书里点过名的类型包括：在大公司和创业公司各待一段；去国外或至少几个不同的城市工作；发起一个新项目；处理一次危机；在明显有失败风险的条件下筹办大型活动；创业、学第二语言、做志愿者、公开演讲或写作、教学与咨询；以及工作之外真正投入过的热情。作者还有一个说法，大意是：多种环境里待过的「职场杂种」，往往比一路顺风顺水的「职场纯种」更有优势。</p>
+<p>经验与经历的分界，同样在「有没有长在你身上」。待过一家知名公司、参与过一个明星项目，这些是经历；经历要变成经验，得能回答：这段经历让你在新的情境里做出了以前做不出的判断吗？如果答案是不能，它可能只是一段好看的背景。</p>
+
+<div class="callout crit"><span class="tag">别急着下结论</span><p>每天加班到十点，不等于在积累经验。连续几年用同一套办法处理越来越大的量，效率会很高，人也会越来越熟练——但这正是书里提醒的「有效率但脆弱」：环境一变，熟练就归零。检验方法很朴素：过去一年，你有没有做过一件「第一次做、可能做砸」的事？如果一件都没有，你大概率在用忙碌代替成长。</p></div>
+
+<p>所以经验要靠主动争取：认领一个没做过的项目，换一个不熟的环境，去做一次公开分享，把爱好做成看得见的输出。作者特别建议在职业生涯里安排一段与电商有关的经历（大意），因为那类工作会同时压到产品、供应链、营销、客服、品牌与数据分析。当然，折腾也要有方向：为了「有经验」而不停换地方，最后可能只攒下一堆搬家记录。</p>
+
+<h2><span class="h2no">3.4</span>3 号燃料：持久的关系</h2>
+<p>3 号燃料是持久的关系，书里给它一个更大的名字：职业生态系统（career ecosystem）。它不是一张通讯录，而是一圈由近及远的人，大致分四层。最外层是联系人——社交平台上的好友、校友、前同事，书里说这是「未经改良的原料」，数量没有意义；往里是专家团，拥有你缺的知识和权力的那批人，靠你持续提供帮助来「招募和培养」；再往里是关键同事——在现在的公司里对你的发展有决定性影响的五到十个人，排在第一位的通常是你的上司；最里面是支持者，不到五个人，他们会替你提建议、在背后说你好话、把你推荐给别人。书中反复出现的人数框架是：真正的支持者只有三到五位。</p>
+<p>支持者之外，还有导师。书里引用一位公司 CEO 的分类，把导师分成三类：明星，是成功的行为榜样，让你看见「成功长什么样」；贤者，像苏格拉底，不直接给答案，而是教你怎么想；策动者，会在关键时刻激励、鞭策你，甚至逼你迈出那一步。不同阶段需要不同的导师，不必强求一个人集齐三种角色。</p>
+<p>维护关系没有捷径，但有一个方向：先帮别人。人脉网（networking）是交易性的——我需要你时才找你；人际关系是先把对方的事当回事。书里建议每年至少盘点一次自己的职业生态系统（大意）：支持者还剩几位？关键同事里有没有已经变得陌生的人？这一层层的名字，比微信好友总数有用得多。</p>
+
+<h2><span class="h2no">3.5</span>三种燃料怎么用：分阶段的账</h2>
+<p>三种燃料在职业生涯的三个阶段，用法不同。作者的说法大意是：第一阶段，你需要积累它；第二阶段，你需要利用它；第三阶段，你需要更新和维护它。第一阶段刚起步，最该做的是带着问题广撒网：多试几个岗位、多见几种人、多犯几次能恢复的错；第二阶段要利用已有燃料去创造真正的差异，把技能和关系投到你的长板上；到了第三阶段，经验与关系要往「传」的方向走——带人、做顾问、教学、做继任计划，让燃料换一种方式继续有用。</p>
+<p>燃料也不是越多越好。它要和你的方向匹配：一堆与你想去的地方无关的证书，只是昂贵的收藏；一段和长板完全无关的经历，可能只换来简历上的一行字。第一阶段可以探索，但探索要带着问题去；第二阶段要敢于放弃「什么都想攒一点」的贪心，选一两种重点加厚。</p>
+
+<blockquote class="quote-block">大意是：职场燃料真正的回报，是让你在每一个岔路口拥有选择权，而不是被下一个安排推着走；第一阶段积累它，第二阶段利用它，第三阶段更新与维护它。<span class="src">——费瑟斯通豪论三大职场燃料的用法（大意，见中译本第 03 章）</span></blockquote>
+
+<div class="callout crit"><span class="tag">别急着下结论</span><p>把通讯录当人脉、把忙碌当经验、把证书当技能，是同一种错误的三张脸：拿「记录」冒充「资产」。通讯录可以转成关系，忙碌里可能藏着真经验，证书也能帮你敲开第一扇门——它们的错不在没用，而在被当成了存量本身。判别方法还是那两个问题：换一个环境它还在吗？它长在你身上，还是只留在记录里？</p></div>
+
+<p>还要承认边界。燃料不能保证你赢：行业周期、家庭条件、健康状况、运气，都会改写结果；燃料能做的，是提高你接住机会的概率。处在现金流紧张、需要先活下来的阶段，优先照顾好健康与收入，别用「攒燃料」绑架自己。同样，不要拿二十几岁该探索的标准去要求四十岁的自己，也不要用「我没背景」解释一切——三种燃料里最公平的一项是技能，它只认你练了多少。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">下面哪一项最接近「2 号有意义的经验」，而不是「1 号可迁移技能」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>能在一小时内把一份复杂报表讲清楚，让不做业务的同事也听懂结论。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>收藏了二十门数据分析课，报名了五个训练营，都只看了前两节。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>被派去一个陌生城市，从零把当地市场做到盈亏平衡。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>微信好友三千人，行业群里见人就加，逢年过节群发祝福。</span></button>
+<p class="explain">选 C。判据是「离开舒适圈、长出新的做事方式」：陌生城市、从零起步、把市场做到盈亏平衡，这段经历会改变你判断问题的方式。A 是典型的可迁移技能（说服式沟通与结构化表达），换公司也带得走；B 是收藏与报名，不是技能，也没变成经验；D 是联系人数量，接近关系燃料的替身，同样不算经验。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">「可迁移技能」最关键的特征是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只有在现在的公司里做到高层，才有资格谈可迁移技能。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>有证书、有学历、有培训记录，就说明技能已经迁移过来了。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只在当前岗位和当前行业里有效，换了公司就要重新学。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>换工作、换公司、甚至换行业时，仍然能依靠的做事能力。</span></button>
+<p class="explain">选 D。「可迁移」三个字说的就是跨岗位、跨公司、跨行业仍然有效。A 把技能和职位混在一起，事实上很多一线岗位也能练出可迁移技能；B 把外壳当本体，证书只证明你上过课，技能要能被演示、被复用；C 恰好说反了，那是不可迁移的技能，换个环境就失灵。判断标准是「你离开现在的岗位，还能不能把它再做一遍」。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">下面哪一种做法最接近「维护持久的关系」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只在需要内推或咨询时才联系老同事，平时互不打扰以免尴尬。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>定期和少数支持者交换近况，先问自己能为对方做什么。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>加满行业群、多存名片，人脉越广，以后的路就越好走。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每月给所有微信好友群发一次行业资讯，保持存在感。</span></button>
+<p class="explain">选 B。持久关系的核心是互信与先付出：定期联系、先帮对方，支持者才会在你需要时替你说话。A 是交易性人脉，只在索取时出现，关系会退回联系人；C 攒的是联系人的数量，书里说联系人只是「未经改良的原料」；D 的群发看似勤奋，实则没有针对任何一个人，很难变成真正的支持者。人数不是指标，深度才是。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">航海日志</span>
+<span class="wb-title">你的职业航海日志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">三种燃料各写一项你此刻真实拥有的（技能写证据句，经验写它改变了你什么判断，关系写对方最近一次帮你的方式），再标出最薄的一类，并写下一个 30 天内能开始的动作。最后补一句：刚才 12 张卡里，你放错了哪一张，错在把什么当成了燃料？（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch03-note" rows="6" aria-label="航海日志：三类燃料各写一项、最薄的一类与 30 天动作" placeholder="例如：技能——客户续约率下滑时，我用分层回访和每周复盘把续约率拉回来，团队另两人也能复现。经验——主动接了一次跨部门上线，第一次负责排期和协调，学会先对齐目标再谈方案。关系——前上司每年约饭，愿意帮我推荐。最薄的是关系，30 天内约两位支持者吃饭，先问能帮上什么；分拣时我把「带了新人」放进了 3 号桶，其实那是技能……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-sanjieduan.html"><span class="dir">← 上一课</span><span class="t">三大阶段：开局、聚焦、影响</span></a>
+<a class="next" href="ch04-shuzi.html"><span class="dir">下一课 →</span><span class="t">五个数字：算清你的职场本金</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+/* 卡片数据：trap 表示这张卡属于哪一类燃料的候选卡；want 表示正确桶（0 = 假燃料）。
+   12 张卡均为教学示例；判定标准是本教程的教学概括，不是原书原文。 */
+var CARDS = [
+  { id: "s1", trap: 1, want: 1,
+    text: "部门扯皮时，能先让大家把问题写成一句话，再拆成三步推进",
+    why: "它描述的是你本人「怎么把事做成」，换公司、换行业都带得走，属于解决问题与说服式沟通。" },
+  { id: "r1", trap: 3, want: 3,
+    text: "前上司跳槽两次，仍每年约你吃饭，愿意把你推荐给他现在的老板",
+    why: "会为你背书、把你推荐给别人的人，是「支持者」最典型的样子，属于持久的关系。" },
+  { id: "x1", trap: 2, want: 0,
+    text: "同一套报表流程做了五年，闭着眼都不会错，但从没换过方法",
+    why: "熟练不等于经验。五年重复同一套动作，是「有效率但脆弱」：环境一变，熟练就归零。" },
+  { id: "x2", trap: 1, want: 0,
+    text: "收藏了 20 门课、报名 5 个训练营，都只看了前两节",
+    why: "收藏与报名是消费行为，不是技能。技能要被演示、被复用；没练过就不算。" },
+  { id: "e1", trap: 2, want: 2,
+    text: "主动申请去一个陌生城市，从零把当地市场做到盈亏平衡",
+    why: "离开舒适圈、在新环境里重建方法，是书里点名的经验类型。" },
+  { id: "x3", trap: 3, want: 0,
+    text: "微信好友 3000 人，行业群里见人就加，过年群发祝福",
+    why: "联系人是「未经改良的原料」。没有互信与互相帮助，3000 个好友也换不来一次推荐。" },
+  { id: "s2", trap: 1, want: 1,
+    text: "把三十页的年终汇报压到五页，让不懂业务的人也能听懂结论",
+    why: "说服式沟通与信息呈现：换一个汇报对象、换一个行业，这套能力还在你身上。" },
+  { id: "e2", trap: 2, want: 2,
+    text: "公司现金流最紧的三个月，你接手了最难缠的客户投诉",
+    why: "危机处理是书里点名的经验类型；它在压力下逼你长出新的判断。" },
+  { id: "r2", trap: 3, want: 3,
+    text: "你带过的两个后辈，遇到选择会来问你；有合适的机会你也会先想到他们",
+    why: "先帮别人、互相惦记，是持久关系的特征；它是关系，不是技能。" },
+  { id: "e3", trap: 2, want: 2,
+    text: "业余在公益组织做志愿者，第一次对着两百人做公开演讲",
+    why: "志愿项目与公开演讲都属于离开舒适圈的经验，会改变你对自己的判断。" },
+  { id: "s3", trap: 1, want: 1,
+    text: "带过一个新人，半年后他能独立负责一条产品线",
+    why: "培养人是可迁移技能（人才引力）；而「你和这个人的交情」本身才算 3 号燃料。" },
+  { id: "r3", trap: 3, want: 3,
+    text: "行业里一位前辈只见过两面，你定期寄去自己整理的研究，他也会回你几句判断",
+    why: "专家团靠持续提供价值来培养，而不是靠名片数量；这是持久关系的早期形态。" }
+];
+
+var NAMES = {
+  "0": "0 号桶 · 假燃料",
+  "1": "1 号桶 · 可迁移技能",
+  "2": "2 号桶 · 有意义的经验",
+  "3": "3 号桶 · 持久的关系"
+};
+var FUEL_NAME = { 1: "1 号可迁移技能", 2: "2 号有意义的经验", 3: "3 号持久的关系" };
+var ACTION_FUEL = { a: 1, b: 2, c: 3 };
+var OK_TEXT = {
+  1: "把散落在日常里的经验压成可复用的方法卡，并在 30 天内讲给同事听——技能只有被演示、被复用才算数。别写成日记：每张卡都要有情境、判断点和反例，四张之后你会看到自己的方法开始重复，那正是可迁移的部分。",
+  2: "主动选一件「没做过、可能做不好」的事，并提前约好复盘——这一步的意义不是成功，而是离开舒适圈之后能带回什么新判断。风险要可控：选三个月内能见结果的小项目，别拿家里的现金流去赌。",
+  3: "约人、先帮、再谈自己的事，是这个顺序。三个月约三位，比加三百个好友有用；每次见面带一条对对方有用的信息，关系才不会只剩寒暄。"
+};
+var NONFIT_TEXT = {
+  1: "写方法卡是补技能的动作。",
+  2: "接新任务是补经验的动作。",
+  3: "约人先帮是补关系的动作。"
+};
+
+var bank = document.getElementById("c03-bank");
+var lists = {
+  "0": document.getElementById("c03-list0"),
+  "1": document.getElementById("c03-list1"),
+  "2": document.getElementById("c03-list2"),
+  "3": document.getElementById("c03-list3")
+};
+var cnts = {
+  "0": document.getElementById("c03-cnt0"),
+  "1": document.getElementById("c03-cnt1"),
+  "2": document.getElementById("c03-cnt2"),
+  "3": document.getElementById("c03-cnt3")
+};
+var drops = Array.prototype.slice.call(document.querySelectorAll(".c03-drop"));
+var statusEl = document.getElementById("c03-status");
+var feedback = document.getElementById("c03-feedback");
+var feedback2 = document.getElementById("c03-feedback2");
+var submit = document.getElementById("c03-submit");
+var reset = document.getElementById("c03-reset");
+var hint = document.getElementById("c03-hint");
+var rows = document.getElementById("c03-rows");
+var thinEl = document.getElementById("c03-thin");
+var step2 = document.getElementById("c03-step2");
+var thin2 = document.getElementById("c03-thin2");
+var actions = document.getElementById("c03-actions");
+var check2 = document.getElementById("c03-check2");
+var conclusion = document.getElementById("c03-conclusion");
+var actionBtns = Array.prototype.slice.call(actions.querySelectorAll(".choice"));
+
+var place = {};
+var sel = null;
+var submitted = false;
+var action = null;
+var thinSet = [1, 2, 3];
+var thinMin = 0;
+
+function updateDrops() {
+  drops.forEach(function (d) {
+    d.classList.toggle("c03-ready", !!sel && !submitted);
+    d.disabled = submitted;
+    var sub = d.querySelector('[data-role="sub"]');
+    if (sub) sub.textContent = submitted ? "本轮已提交" : (sel ? "放入选中的卡" : "先选中上方一张卡");
+  });
+}
+
+function render(focusId) {
+  bank.textContent = "";
+  Object.keys(lists).forEach(function (k) { lists[k].textContent = ""; });
+  CARDS.forEach(function (c) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sort-item c03-card";
+    btn.setAttribute("data-id", c.id);
+    btn.textContent = c.text;
+    btn.setAttribute("aria-pressed", sel === c.id ? "true" : "false");
+    if (sel === c.id) btn.classList.add("picked");
+    var dest = place[c.id];
+    if (dest === undefined) bank.appendChild(btn); else lists[dest].appendChild(btn);
+    btn.addEventListener("click", onCardClick);
+    if (submitted) btn.disabled = true;
+  });
+  Object.keys(cnts).forEach(function (k) {
+    var n = 0;
+    CARDS.forEach(function (c) { if (place[c.id] === k) n++; });
+    cnts[k].textContent = n;
+  });
+  updateDrops();
+  if (focusId) {
+    var fe = document.querySelector('.c03-card[data-id="' + focusId + '"]');
+    if (fe && !fe.disabled) { try { fe.focus(); } catch (e) { } }
+  }
+}
+
+function onCardClick(e) {
+  if (submitted) return;
+  var id = e.currentTarget.getAttribute("data-id");
+  if (place[id] !== undefined) {
+    delete place[id];
+    sel = null;
+    statusEl.textContent = "已取回一张卡 · 重新选一张再放入";
+    render(id);
+    return;
+  }
+  sel = (sel === id) ? null : id;
+  statusEl.textContent = sel ? "已选中一张卡 · 点它要去的桶" : "先选中一张卡，再点桶底部「放入」按钮";
+  render(id);
+}
+
+drops.forEach(function (d) {
+  d.addEventListener("click", function () {
+    if (submitted) return;
+    if (!sel) { statusEl.textContent = "先在卡池里点一张卡选中"; return; }
+    var b = d.getAttribute("data-b");
+    var movedId = sel;
+    place[sel] = b;
+    sel = null;
+    statusEl.textContent = "已放入「" + NAMES[b] + "」";
+    try { d.focus(); } catch (e) { }
+    render(movedId);
+  });
+});
+
+submit.addEventListener("click", function () {
+  if (submitted) return;
+  var missing = 0;
+  CARDS.forEach(function (c) { if (place[c.id] === undefined) missing++; });
+  if (missing > 0) {
+    feedback.innerHTML = "<b>还差 " + missing + " 张卡。</b>把 12 张都分进桶里再提交。放错了也没关系：提交后会逐张告诉你该放哪儿。";
+    feedback.className = "wb-feedback show no";
+    statusEl.textContent = "还有 " + missing + " 张卡没分拣";
+    return;
+  }
+  judge();
+});
+
+function judge() {
+  submitted = true;
+  var okCount = 0;
+  var wrong = [];
+  var per = { 1: { ok: 0 }, 2: { ok: 0 }, 3: { ok: 0 } };
+  CARDS.forEach(function (c) {
+    var isOk = place[c.id] === String(c.want);
+    if (isOk) okCount++; else wrong.push(c);
+    if (isOk) per[c.trap].ok++;
+    var el = document.querySelector('.c03-card[data-id="' + c.id + '"]');
+    if (el) {
+      el.classList.add(isOk ? "right" : "wrong");
+      el.disabled = true;
+      el.setAttribute("aria-pressed", "false");
+    }
+  });
+
+  [1, 2, 3].forEach(function (f) {
+    var row = document.getElementById("c03-row" + f);
+    row.querySelector(".fuel-track i").style.width = (per[f].ok / 4 * 100) + "%";
+    row.querySelector(".fuel-val").textContent = per[f].ok + " / 4";
+  });
+  rows.classList.add("on");
+
+  var min = Math.min(per[1].ok, per[2].ok, per[3].ok);
+  thinMin = min;
+  thinSet = [1, 2, 3].filter(function (f) { return per[f].ok === min; });
+  var thinText;
+  if (thinSet.length === 3) {
+    if (min === 4) {
+      thinText = "三类都判对了（4 / 4）。这不等于「你的燃料很厚」，只说明你认得出燃料与替身；分拣是辨识测验，不是存量盘点。按多数职场人的实际情况，2 号「有意义的经验」最先变薄——下面的动作，选你真实情况里最薄的一类。";
+    } else {
+      thinText = "三类并列最薄（各判对 " + min + " / 4）。分拣还没帮你拉开差距，下面的动作选你真实情况里最薄的一类。";
+    }
+  } else if (thinSet.length === 2) {
+    thinText = "并列最薄：" + FUEL_NAME[thinSet[0]] + " 与 " + FUEL_NAME[thinSet[1]] + "（各判对 " + min + " / 4）。";
+  } else {
+    thinText = "盘点提示：当前最薄的是 <b>" + FUEL_NAME[thinSet[0]] + "</b>（4 张候选卡判对 " + min + " 张）。";
+  }
+  thinEl.innerHTML = thinText;
+
+  var fb = "<b>盘点完成：12 张里判对 " + okCount + " 张。</b> ";
+  if (wrong.length === 0) {
+    fb += "三种真燃料都进了对桶，三张「替身」也都被拦住了。但要记住：分拣判断对，不等于你手里真有这些燃料，真实存量要回到你的经历去数。";
+  } else {
+    fb += "下面 " + wrong.length + " 张需要再看一眼——这些多半不是粗心，而是「燃料的替身」在起作用：";
+    fb += "<ul>";
+    wrong.forEach(function (c) {
+      fb += "<li><b>「" + c.text + "」</b>应放进「" + NAMES[String(c.want)] + "」——" + c.why + "</li>";
+    });
+    fb += "</ul>";
+  }
+  fb += "<p>三条燃料条统计的是「每类 4 张候选卡（3 张真 + 1 张假）」的判定结果；分数低只说明辨识还不稳，不等于你的真实存量。</p>";
+  feedback.innerHTML = fb;
+  feedback.className = "wb-feedback show " + (wrong.length === 0 ? "ok" : "no");
+  statusEl.textContent = wrong.length === 0 ? "12 / 12 · 盘点完成" : okCount + " / 12 · 看反馈，可重置重排";
+  hint.textContent = "第二步在下方：为最薄的燃料选一条 30 天动作。想重排，点「重置」。";
+  submit.disabled = true;
+  conclusion.classList.remove("c03-off");
+  step2.classList.add("on");
+  updateDrops();
+  thin2.textContent = (thinSet.length === 1)
+    ? "盘点提示：最薄的是 " + FUEL_NAME[thinSet[0]] + "。三条动作各补一种燃料，选一条与它匹配的。"
+    : (thinSet.length === 2
+      ? "盘点提示：" + FUEL_NAME[thinSet[0]] + " 与 " + FUEL_NAME[thinSet[1]] + " 并列最薄。三条动作各补一种燃料，选一条与它们匹配的。"
+      : "盘点显示三类并列，没有唯一的最薄。三条动作各补一种燃料，选一条补你实际的薄弱处。");
+}
+
+actionBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    if (!submitted) {
+      statusEl.textContent = "先提交盘点，再做第二步";
+      return;
+    }
+    action = b.getAttribute("data-k");
+    actionBtns.forEach(function (x) { x.classList.remove("active", "right", "wrong"); });
+    b.classList.add("active");
+    feedback2.className = "wb-feedback c03-fb";
+    feedback2.innerHTML = "";
+    statusEl.textContent = "已选动作 " + action.toUpperCase() + " · 点「检查这条动作」";
+  });
+});
+
+check2.addEventListener("click", function () {
+  if (!submitted) return;
+  if (!action) {
+    feedback2.innerHTML = "<b>还没选动作。</b>先在 A / B / C 里点一条，再点「检查这条动作」。";
+    feedback2.className = "wb-feedback c03-fb show no";
+    return;
+  }
+  var f = ACTION_FUEL[action];
+  var ok = thinSet.indexOf(f) !== -1;
+  var fb;
+  if (ok) {
+    var okLead = (thinMin === 4)
+      ? "，三类辨识都过了，盘点没有给出唯一的最薄处；这条动作与它补的燃料对得上，可以作为你 30 天的起步动作。"
+      : (thinSet.length === 3 ? "，它在你这次的盘点里属于最需要注意的一档。" : "，正落在当前最薄的一处。");
+    fb = "<b>对上了。</b>你选的这条补的是 " + FUEL_NAME[f] + okLead +
+      OK_TEXT[f] + " 记住：30 天只是启动成本，别把它做成打卡任务。";
+    feedback2.className = "wb-feedback c03-fb show ok";
+    statusEl.textContent = "动作与最薄燃料匹配";
+  } else {
+    var thinNames = thinSet.map(function (x) { return FUEL_NAME[x]; }).join(" 与 ");
+    fb = "<b>方向偏了半格。</b>你选的这条补的是 " + FUEL_NAME[f] + "，而盘点显示当前最薄的是 " + thinNames +
+      "。" + NONFIT_TEXT[f] + " 动作本身不算错，只是顺序问题：先补最薄的一类，边际收益更大。" +
+      " 当然，分拣分数只是辨识测验；如果按你真实的存量，最薄的确实是 " + FUEL_NAME[f] +
+      "，那就把理由写进航海日志，照这条动作去做。";
+    feedback2.className = "wb-feedback c03-fb show no";
+    statusEl.textContent = "动作与最薄燃料不匹配 · 可重选";
+  }
+  feedback2.innerHTML = fb;
+  actionBtns.forEach(function (b) {
+    var k = b.getAttribute("data-k");
+    b.classList.remove("right", "wrong");
+    if (thinSet.indexOf(ACTION_FUEL[k]) !== -1) b.classList.add("right");
+    if (k === action && !ok) b.classList.add("wrong");
+  });
+});
+
+reset.addEventListener("click", function () {
+  place = {};
+  sel = null;
+  submitted = false;
+  action = null;
+  thinSet = [1, 2, 3];
+  thinMin = 0;
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  feedback2.className = "wb-feedback c03-fb";
+  feedback2.innerHTML = "";
+  rows.classList.remove("on");
+  [1, 2, 3].forEach(function (f) {
+    var row = document.getElementById("c03-row" + f);
+    row.querySelector(".fuel-track i").style.width = "0%";
+    row.querySelector(".fuel-val").textContent = "0 / 4";
+  });
+  thinEl.textContent = "";
+  step2.classList.remove("on");
+  conclusion.classList.add("c03-off");
+  submit.disabled = false;
+  actionBtns.forEach(function (b) { b.classList.remove("active", "right", "wrong"); });
+  statusEl.textContent = "先选中一张卡，再点桶底部「放入」按钮";
+  hint.textContent = "点卡选中 → 点桶底部「放入」按钮；点已放入的卡可取出。";
+  render();
+});
+
+render();
+})();</script>
+</body>
+</html>

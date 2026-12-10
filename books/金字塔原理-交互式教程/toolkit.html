@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一页纸工具间 · 体检表 / 电梯稿 / SCQA / 一页纸 — 《金字塔原理》表达工坊</title>
+<meta name="description" content="《金字塔原理》表达工坊工具间：八项体检表、30 秒电梯稿生成器、SCQA 开场模板、一页纸大纲、六张速查表与汇报检查清单，全部可保存、可复制、可打印。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.tk-sec{scroll-margin-top:76px}
+.tk-intro{font-size:15.5px;line-height:1.9;color:var(--ink-2);margin:0 0 18px;max-width:820px}
+.tk-jump{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.tk-jump a{text-decoration:none;font-family:var(--kai)}
+.tk-jump a:hover{background:var(--paper-2);border-color:var(--qing);color:var(--ink)}
+.tk-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+.tk-say{margin-left:auto}
+.tk-ok{color:var(--dian)}
+.tk-warn{color:var(--zhu)}
+.tk-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tk-check{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);background:var(--card);padding:11px 13px;cursor:pointer;transition:border-color .15s,background .15s}
+.tk-check:hover{border-color:var(--ink-3);background:var(--paper-2)}
+.tk-check input{width:17px;height:17px;margin:3px 0 0;accent-color:var(--dian);cursor:pointer}
+.tk-check-t{font-size:14px;line-height:1.65;color:var(--ink-2);min-width:0}
+.tk-check-t b{display:block;font-family:var(--serif);font-size:14.5px;color:var(--ink);margin-bottom:2px}
+.tk-check-t small{display:block;font-size:12.5px;line-height:1.65;color:var(--ink-3)}
+.tk-check.is-on{border-color:var(--dian);background:var(--dian-soft)}
+.tk-check:focus-within{border-color:var(--qing);box-shadow:0 0 0 2px var(--qing-soft)}
+.tk-audit-result{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding:14px 16px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--paper-2) 55%,var(--card))}
+.tk-score{display:flex;align-items:baseline;gap:5px;font-family:var(--serif)}
+.tk-score b{font-size:40px;line-height:1;color:var(--ink)}
+.tk-score span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tk-diag{margin:0;font-family:var(--kai);font-size:14px;line-height:1.8;color:var(--ink-2)}
+.tk-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tk-field{min-width:0}
+.tk-field label{display:block;margin:0 0 5px;font-family:var(--kai);font-size:13.5px;letter-spacing:.04em;color:var(--ink)}
+.tk-field label small{margin-left:6px;font-family:var(--sans);font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.tk-field input,.tk-field textarea{display:block;width:100%;padding:9px 11px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink-2);font-family:var(--sans);font-size:14px;line-height:1.7;resize:vertical}
+.tk-field textarea{min-height:64px}
+.tk-field input::placeholder,.tk-field textarea::placeholder{color:color-mix(in srgb,var(--muted) 82%,transparent)}
+.tk-field input:focus,.tk-field textarea:focus{outline:none;border-color:var(--qing);box-shadow:0 0 0 2px var(--qing-soft)}
+.tk-field-wide{grid-column:1/-1}
+.tk-out{margin-top:16px;border:1px solid var(--line-strong);background:var(--paper-2);padding:14px 16px}
+.tk-out[hidden]{display:none}
+.tk-out-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.tk-out-k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--jin-2)}
+.tk-out-meta{font-family:var(--kai);font-size:12px;color:var(--muted)}
+.tk-draft{margin:12px 0 0;font-family:var(--kai);font-size:16.5px;line-height:1.95;color:var(--ink);overflow-wrap:anywhere}
+.tk-structure{display:grid;gap:1px;margin:14px 0 0;border:1px solid var(--line);background:var(--line)}
+.tk-structure-row{display:grid;grid-template-columns:92px minmax(0,1fr);background:var(--card)}
+.tk-structure-k{display:flex;align-items:center;padding:7px 10px;background:var(--paper-2);border-right:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--jin-2)}
+.tk-structure-v{padding:7px 12px;font-family:var(--kai);font-size:13.5px;line-height:1.7;color:var(--ink-2);overflow-wrap:anywhere}
+.tk-pyr{margin:14px 0 2px}
+.tk-md{margin:12px 0 0;padding:13px 15px;max-height:440px;overflow:auto;border:1px solid var(--line);background:var(--card);font-family:var(--mono);font-size:12.5px;line-height:1.8;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.tk-ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.tk-ref-card{border:1px solid var(--line-strong);background:var(--card);padding:16px 18px 12px;box-shadow:var(--shadow-soft)}
+.tk-ref-k{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--zhu);margin-bottom:4px}
+.tk-ref-card h3{font-size:17px;margin:0 0 4px}
+.tk-ref-card .table-wrap{margin:10px 0 4px}
+.tk-ref-card table.tbl{font-size:13px}
+.tk-ref-card table.tbl th,.tk-ref-card table.tbl td{padding:7px 9px}
+.tk-ref-card table.tbl th{white-space:normal}
+.tk-mini-list{margin:8px 0 4px;padding-left:1.15em}
+.tk-mini-list li{margin:6px 0;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+.tk-mini-list b{color:var(--ink)}
+.tk-mini-note{margin:8px 0 2px;font-size:12.5px;line-height:1.75;color:var(--ink-3)}
+.tk-formula-line{margin:10px 0 8px;padding:9px 12px;border-left:3px solid var(--jin);background:var(--jin-soft);font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.8;color:var(--ink)}
+.tk-brief-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tk-brief-card{border:1px solid var(--line-strong);background:var(--card);padding:18px 20px 14px;box-shadow:var(--shadow-soft)}
+.tk-brief-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--jin-2)}
+.tk-brief-card h3{font-size:19px;margin:4px 0 2px}
+.tk-brief-sub{margin:0 0 10px;font-family:var(--kai);font-size:12.5px;color:var(--muted)}
+.tk-brief-card ol{margin:0;padding-left:1.25em}
+.tk-brief-card li{margin:7px 0;font-size:14px;line-height:1.85;color:var(--ink-2)}
+.tk-brief-card li b{color:var(--ink)}
+.tk-return-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tk-return{display:block;padding:16px 18px;border:1px solid var(--line);background:var(--card);text-decoration:none;box-shadow:var(--shadow-soft);transition:border-color .15s,transform .15s}
+.tk-return:hover{border-color:var(--qing);transform:translateY(-2px)}
+.tk-return-k{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--qing-2);margin-bottom:5px}
+.tk-return b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink);margin-bottom:4px}
+.tk-return-d{display:block;font-size:13px;line-height:1.7;color:var(--ink-3)}
+.tk-copybox{margin:28px 0 0;padding:12px 14px;border:1px dashed var(--zhu);background:var(--zhu-soft)}
+.tk-copybox[hidden]{display:none}
+.tk-copybox label{display:block;margin-bottom:6px;font-family:var(--kai);font-size:13px;color:var(--zhu)}
+.tk-copybox textarea{display:block;width:100%;padding:8px 10px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink-2);font-family:var(--mono);font-size:12.5px;line-height:1.7;resize:vertical}
+@media(max-width:860px){.tk-brief-grid,.tk-return-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.tk-ref-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.tk-audit-grid,.tk-form{grid-template-columns:1fr}.tk-audit-result{grid-template-columns:1fr;gap:10px}.tk-structure-row{grid-template-columns:78px minmax(0,1fr)}}
+@media(max-width:620px){.tk-say{margin-left:0;width:100%}.tk-score b{font-size:34px}.tk-structure-row{grid-template-columns:1fr}.tk-structure-k{border-right:0;border-bottom:1px solid var(--line)}}
+@media print{.tk-noprint,.tk-jump,.tk-actions,.tk-say,.tk-copybox,.topbar,.scroll-line,.tb-theme{display:none!important}.tk-sec{margin-top:24px;scroll-margin-top:0}.tk-ref-grid,.tk-brief-grid{display:block}.tk-ref-card,.tk-brief-card{break-inside:avoid;margin:0 0 12px;box-shadow:none}}
+</style>
+</head>
+<body data-page="toolkit">
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">△</span><span><span class="bt">金字塔</span> <span class="bs">表达工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 一页纸工具间</span>
+<span class="tb-title">工具间</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+<main class="wrap">
+<header class="opener" id="tk-top">
+<p class="kicker">TOOLKIT · THE ONE-PAGE WORKBENCH</p>
+<p class="chapno">表达工坊 · 工具间 · <span class="coords">随时取用 · 不必按课序</span></p>
+<h1>一页纸工具间</h1>
+<p class="lede">明天上午九点汇报，今天下午五点，你手里还有一份四十页的材料、一段没想好的开场和一个不敢确认的结论。这个页面不讲新概念，只放六件当天能用的工具：先给稿子做体检，再把结论压成三十秒电梯稿，用 SCQA 把读者请进门，最后落成一页纸大纲。结果可以复制带走，草稿只留在本机浏览器里。工具是脚手架，判断仍要你自己下。</p>
+<nav class="tk-jump" aria-label="本页工具目录">
+<a class="chip" href="#audit">01 体检表</a>
+<a class="chip" href="#elevator">02 电梯稿</a>
+<a class="chip" href="#scqa">03 SCQA</a>
+<a class="chip" href="#onepager">04 一页纸</a>
+<a class="chip" href="#cheatsheet">05 速查表</a>
+<a class="chip" href="#brief">06 检查清单</a>
+<a class="chip" href="#links">07 继续去哪</a>
+</nav>
+<div class="callout note"><span class="tag">使用说明</span><p><b>本页的体检项、句式模板、评分与示例，都是本教程为了让练习可操作而做的教学简化，不是明托原书原文，也不代表唯一写法。</b>明托讲的是结构关系——纵向的疑问与回答、横向的演绎或归纳；落到中文里，句子要按读者与场合调整。SCQA、MECE 等术语首次出现附英文，方便回原书核对；模板可以照用，判断不能外包。</p></div>
+</header>
+
+<section class="tk-sec tk-noprint" id="audit">
+<div class="section-head"><span class="no">工具 01</span><h2>金字塔体检表</h2><span class="hint">八问自检 · 先量再改</span></div>
+<p class="tk-intro">拿一份你最近真要交的稿子——周报、方案、评审材料都行——对着八问逐条打勾。前三问管「想清楚」，后五问管「说明白」。勾选会实时换成得分与一句诊断；结果存在本机浏览器，下次打开还在，换电脑不会同步。</p>
+<div class="workbench" id="tk-audit">
+<div class="wb-head"><span class="wb-label">CHECK-UP</span><span class="wb-title">八问体检 · 给一份真实稿子打分</span><span class="wb-status" id="tk-audit-status" aria-live="polite">0 / 8 · 待体检</span></div>
+<div class="wb-body">
+<div class="tk-audit-grid" id="tk-audit-list">
+<label class="tk-check"><input type="checkbox" value="a1" data-title="结论在第一句"><span class="tk-check-t"><b>结论在第一句</b><small>第一句就是覆盖全篇的判断，而不是「本周做了……」的过程复述。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a2" data-title="上层概括下层"><span class="tk-check-t"><b>上层概括下层</b><small>下一层回答上一层引出的疑问：为什么、如何、何以见得。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a3" data-title="同组 MECE"><span class="tk-check-t"><b>同组 MECE</b><small>同一组属于同一逻辑范畴：相互独立、不重叠，也不明显遗漏。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a4" data-title="顺序唯一"><span class="tk-check-t"><b>顺序唯一</b><small>组内只用一种顺序：时间、结构、重要性或演绎，不混着排。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a5" data-title="概括句有思想"><span class="tk-check-t"><b>概括句有思想</b><small>概括句说的是判断，不是「三点建议」「几个方面」这类标签。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a6" data-title="推理不混用"><span class="tk-check-t"><b>推理不混用</b><small>同一层要么归纳、要么演绎，不把两种推理串成一条暗链。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a7" data-title="序言讲已知"><span class="tk-check-t"><b>序言讲已知</b><small>开头只讲读者已经知道、会同意的背景，再用冲突引出疑问。</small></span></label>
+<label class="tk-check"><input type="checkbox" value="a8" data-title="有下一步"><span class="tk-check-t"><b>有下一步</b><small>结尾写清谁、在什么时间、做什么；没有下一步的结论只是感想。</small></span></label>
+</div>
+<div class="tk-audit-result">
+<div class="tk-score"><b id="tk-audit-score">0</b><span>/ 8</span></div>
+<div><div class="meter-track" aria-hidden="true"><i id="tk-audit-bar"></i></div><p class="tk-diag" id="tk-audit-diag">0 / 8：先把稿子读给一个不知情的人听——如果他在第一句之后就不知道你要什么，从「结论在第一句」这一格开始补。</p></div>
+</div>
+</div>
+<div class="wb-foot"><button class="btn solid small" id="tk-audit-copy" type="button">复制体检结果</button><button class="btn ghost small" id="tk-audit-clear" type="button">清空重来</button><span class="hint tk-say" id="tk-audit-say" aria-live="polite">勾选即自动保存到本机，不上传网络。</span></div>
+</div>
+<div class="callout tip"><span class="tag">怎么用</span><p>① 把八问当成「读者视角」的检查，不是给自己打分；② 任何一项没勾，先别润色文字，回到材料里找缺失的那一层；③ 六分以下建议重搭结构，不要在原稿上逐句缝补。</p></div>
+</section>
+
+<section class="tk-sec tk-noprint" id="elevator">
+<div class="section-head"><span class="no">工具 02</span><h2>30 秒电梯稿生成器</h2><span class="hint">四个格子 · 一句话出门</span></div>
+<p class="tk-intro">三十秒电梯稿不是把汇报背快，而是逼你先决定：哪一句必须被记住。四个格子对应四个动作——结论（我建议什么）、理由一与理由二（为什么）、下一步（请谁做什么）。生成后按中文口播估算：约 4.5 字一秒，三十秒约一百四十字，超了就删。</p>
+<div class="workbench" id="tk-el">
+<div class="wb-head"><span class="wb-label">ELEVATOR</span><span class="wb-title">三十秒电梯稿 · 从四个格子到一段话</span><span class="wb-status" id="tk-el-status" aria-live="polite">未生成</span></div>
+<div class="wb-body">
+<div class="tk-form">
+<div class="tk-field tk-field-wide"><label for="tk-el-ans">结论 <small>第一句，带判断</small></label><textarea id="tk-el-ans" rows="2" placeholder="例：我建议把 Q4 的拉新预算挪三成到复购运营。"></textarea></div>
+<div class="tk-field"><label for="tk-el-r1">理由一 <small>为什么成立</small></label><textarea id="tk-el-r1" rows="2" placeholder="例：复购用户的获客成本只有拉新的五分之一。"></textarea></div>
+<div class="tk-field"><label for="tk-el-r2">理由二 <small>另一条独立理由</small></label><textarea id="tk-el-r2" rows="2" placeholder="例：上季度复购率已连续提升六个月。"></textarea></div>
+<div class="tk-field tk-field-wide"><label for="tk-el-next">下一步 <small>谁、何时、做什么</small></label><textarea id="tk-el-next" rows="2" placeholder="例：请市场部周三前给出复购活动的排期。"></textarea></div>
+</div>
+<div class="tk-out" id="tk-el-out" hidden><div class="tk-out-head"><span class="tk-out-k">DRAFT · 电梯稿</span><span class="tk-out-meta" id="tk-el-meta"></span></div><p class="tk-draft" id="tk-el-draft"></p></div>
+</div>
+<div class="wb-foot"><button class="btn solid small" id="tk-el-gen" type="button">生成电梯稿</button><button class="btn small" id="tk-el-copy" type="button" disabled>复制</button><button class="btn ghost small" id="tk-el-save" type="button" disabled>保存草稿</button><button class="btn ghost small" id="tk-el-clear" type="button">清空</button><span class="hint tk-say" id="tk-el-say" aria-live="polite">结论必填，其余三格可以后补。</span></div>
+</div>
+</section>
+
+<section class="tk-sec tk-noprint" id="scqa">
+<div class="section-head"><span class="no">工具 03</span><h2>SCQA 开场模板</h2><span class="hint">四格序言 · 把读者请进门</span></div>
+<p class="tk-intro">SCQA 是序言的结构：先讲读者已经知道、会同意的事（S 情境），再说打破平衡的变化（C 冲突），让它自然引出一个疑问（Q），最后用结论回答（A）。四格填完再生成——缺一格，序言就不成立。SCQA 只用于开头，正文仍要回到结论与支撑。</p>
+<div class="workbench" id="tk-sc">
+<div class="wb-head"><span class="wb-label">PREAMBLE</span><span class="wb-title">序言拼装 · 四格生成一段开场白</span><span class="wb-status" id="tk-sc-status" aria-live="polite">未生成</span></div>
+<div class="wb-body">
+<div class="tk-form">
+<div class="tk-field"><label for="tk-sc-s">S · 情境 <small>读者已知、会点头的背景</small></label><textarea id="tk-sc-s" rows="2" placeholder="例：团队今年把客服人数从 20 人扩到 35 人。"></textarea></div>
+<div class="tk-field"><label for="tk-sc-c">C · 冲突 <small>打破平衡的变化</small></label><textarea id="tk-sc-c" rows="2" placeholder="例：扩编三个月后，平均响应时间反而从 6 分钟升到 11 分钟。"></textarea></div>
+<div class="tk-field"><label for="tk-sc-q">Q · 疑问 <small>由冲突自然引出</small></label><textarea id="tk-sc-q" rows="2" placeholder="例：为什么增加了人手，响应反而更慢"></textarea></div>
+<div class="tk-field"><label for="tk-sc-a">A · 答案 <small>你的结论，正文由它展开</small></label><textarea id="tk-sc-a" rows="2" placeholder="例：问题不在人数，而在排班与工单分流。"></textarea></div>
+</div>
+<div class="tk-out" id="tk-sc-out" hidden><div class="tk-out-head"><span class="tk-out-k">OPENING · 开场白</span><span class="tk-out-meta" id="tk-sc-meta"></span></div><p class="tk-draft" id="tk-sc-draft"></p><div class="tk-structure" id="tk-sc-struct"></div></div>
+</div>
+<div class="wb-foot"><button class="btn solid small" id="tk-sc-gen" type="button">生成开场白</button><button class="btn small" id="tk-sc-copy" type="button" disabled>复制</button><button class="btn ghost small" id="tk-sc-save" type="button" disabled>保存草稿</button><button class="btn ghost small" id="tk-sc-clear" type="button">清空</button><span class="hint tk-say" id="tk-sc-say" aria-live="polite">S / C / Q / A 四格都填完再生成。</span></div>
+</div>
+<div class="callout note"><span class="tag">边界</span><p>序言里只放读者已经知道、会同意的内容，论证留给正文。对方比你更了解背景、需要报坏消息时，序言要更短。四种开场变体（标准式、突出忧虑式、突出信心式、开门见山）是教学概括，原书表述请以原书为准。</p></div>
+</section>
+
+<section class="tk-sec tk-noprint" id="onepager">
+<div class="section-head"><span class="no">工具 04</span><h2>一页纸大纲</h2><span class="hint">结论 + 三论点 + 三证据</span></div>
+<p class="tk-intro">一页纸不是把十页纸缩小，而是把金字塔压到「结论 + 三个论点 + 每条证据 + 下一步」。七格必填、一格可选；生成的 Markdown 可粘进笔记软件，也可下载成 .md。三个论点最好来自同一分组标准。</p>
+<div class="workbench" id="tk-op">
+<div class="wb-head"><span class="wb-label">ONE-PAGER</span><span class="wb-title">一页纸搭建 · 从结论到可下载的大纲</span><span class="wb-status" id="tk-op-status" aria-live="polite">未生成</span></div>
+<div class="wb-body">
+<div class="tk-form">
+<div class="tk-field tk-field-wide"><label for="tk-op-c">结论 <small>覆盖全篇的一句话，带判断</small></label><textarea id="tk-op-c" rows="2" placeholder="例：我建议把 Q4 的增长重心从拉新转到复购。"></textarea></div>
+<div class="tk-field"><label for="tk-op-p1">论点一</label><input id="tk-op-p1" type="text" placeholder="例：复购的获客成本只有拉新的五分之一。"></div>
+<div class="tk-field"><label for="tk-op-e1">证据一 <small>能拿出来给人看的事实</small></label><textarea id="tk-op-e1" rows="2" placeholder="例：上季度复购渠道获客成本 42 元，拉新 210 元（教学示例）。"></textarea></div>
+<div class="tk-field"><label for="tk-op-p2">论点二</label><input id="tk-op-p2" type="text" placeholder="例：现有用户的复购意愿连续两个季度上升。"></div>
+<div class="tk-field"><label for="tk-op-e2">证据二</label><textarea id="tk-op-e2" rows="2" placeholder="例：复购率从 31% 升到 37%（教学示例）。"></textarea></div>
+<div class="tk-field"><label for="tk-op-p3">论点三</label><input id="tk-op-p3" type="text" placeholder="例：挪三成预算不会影响本季度拉新目标。"></div>
+<div class="tk-field"><label for="tk-op-e3">证据三</label><textarea id="tk-op-e3" rows="2" placeholder="例：按现有渠道效率仍能完成 90% 的拉新目标（教学示例）。"></textarea></div>
+<div class="tk-field tk-field-wide"><label for="tk-op-next">下一步 <small>可选：谁、何时、做什么</small></label><input id="tk-op-next" type="text" placeholder="例：请市场部周三前给出复购活动排期。"></div>
+</div>
+<div class="tk-out" id="tk-op-out" hidden><div class="tk-out-head"><span class="tk-out-k">ONE-PAGER · 一页纸大纲</span><span class="tk-out-meta" id="tk-op-meta">Markdown · 可复制 / 下载</span></div><div class="tk-pyr" id="tk-op-pyr"></div><pre class="tk-md" id="tk-op-md"></pre></div>
+</div>
+<div class="wb-foot"><button class="btn solid small" id="tk-op-gen" type="button">生成一页纸</button><button class="btn small" id="tk-op-copy" type="button" disabled>复制 Markdown</button><button class="btn ghost small" id="tk-op-dl" type="button" disabled>下载 .md</button><button class="btn ghost small" id="tk-op-clear" type="button">清空</button><span class="hint tk-say" id="tk-op-say" aria-live="polite">七格必填：结论、三条论点与三条证据。</span></div>
+</div>
+<div class="callout crit"><span class="tag">别用错</span><p>一页纸不是把十页材料缩小字号塞进一张纸，而是删到只剩「一个结论、三条支撑、一条行动」。论点撑不住结论时，问题在结构不在排版——回工具 01 重来。本模板是教学简化，不是原书固定格式；对上级汇报时，记得在下一步里留出决策选项。</p></div>
+</section>
+
+<section class="tk-sec" id="cheatsheet">
+<div class="section-head"><span class="no">工具 05</span><h2>速查表</h2><span class="hint">六张卡 · 带进会议室</span></div>
+<p class="tk-intro">六张卡片，把前七课压成一眼能扫完的判断。每一条都是教学概括，遇到与原书不一致处，以原书为准。可以复制纯文本带走，也可以直接打印本页。</p>
+<div class="tk-ref-grid">
+<div class="tk-ref-card"><span class="tk-ref-k">FOUR PRINCIPLES · 四原则</span><h3>四原则</h3><ul class="tk-mini-list">
+<li><b>结论先行</b>（answer first）：第一句给主张，读者三十秒内知道你要什么。</li>
+<li><b>以上统下</b>（summary and support）：上一层概括下一层，下一层回答上一层引出的疑问。</li>
+<li><b>归类分组</b>（grouping）：同组同一逻辑范畴，相互独立、完全穷尽。</li>
+<li><b>逻辑递进</b>（logical order）：组内顺序唯一——时间、结构、重要性或演绎，选一种。</li>
+</ul></div>
+<div class="tk-ref-card"><span class="tk-ref-k">FOUR ORDERS · 四种顺序</span><h3>四种逻辑顺序</h3><ul class="tk-mini-list">
+<li><b>时间顺序</b>：步骤、流程、因果链——按发生先后排，别倒叙。</li>
+<li><b>结构顺序</b>：空间、组织、组成——按整体到部分排，不跳层。</li>
+<li><b>重要性顺序</b>：优先级、程度——先定一个标准，再排序。</li>
+<li><b>演绎顺序</b>：大前提 → 小前提 → 结论。</li>
+</ul><p class="tk-mini-note">顺序必须和分组标准一致；为凑「三点」硬拆，是最常见的塌方点。</p></div>
+<div class="tk-ref-card"><span class="tk-ref-k">SCQA · 序言</span><h3>SCQA 四格</h3><ul class="tk-mini-list">
+<li><b>S 情境</b>（Situation）：读者已经知道、会点头的背景。</li>
+<li><b>C 冲突</b>（Complication）：打破平衡的变化，让疑问出现。</li>
+<li><b>Q 疑问</b>（Question）：由冲突自然引出的那个问题。</li>
+<li><b>A 答案</b>（Answer）：你的结论，正文从它展开。</li>
+</ul><p class="tk-mini-note">四种开场变体（教学概括）：标准式、突出忧虑式、突出信心式、开门见山。SCQA 只用于序言，不是正文结构。</p></div>
+<div class="tk-ref-card"><span class="tk-ref-k">MECE CHECK · 分组</span><h3>MECE 检查</h3><p class="tk-mini-note">拿到一组「三点」，先问三句：</p><ol class="tk-mini-list">
+<li>这一层是不是只用了一个划分标准？</li>
+<li>任意两组之间有没有重叠？</li>
+<li>有没有一类明显的东西被漏掉？</li>
+</ol><p class="tk-mini-note">MECE 的中文是「相互独立、完全穷尽」，是思考纪律，不是数学证明。真实问题允许「暂未归类」，但要把这块显式写出来。</p></div>
+<div class="tk-ref-card"><span class="tk-ref-k">REASONING · 推理</span><h3>演绎 vs 归纳</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>对比</th><th>演绎</th><th>归纳</th></tr></thead><tbody>
+<tr><td>走向</td><td>前提 → 结论，线性</td><td>一组同类事实 → 概括</td></tr>
+<tr><td>读者负担</td><td>每一步都要接受前提</td><td>判断这组是否同类、够不够</td></tr>
+<tr><td>更适合</td><td>前提已被接受、要说服</td><td>写作与汇报的横向关系</td></tr>
+<tr><td>风险</td><td>链条太长、跳步、隐含前提</td><td>以偏概全、样本不同层</td></tr>
+</tbody></table></div><p class="tk-mini-note">同一组不要混用两种推理。</p></div>
+<div class="tk-ref-card"><span class="tk-ref-k">PROBLEM · 界定问题</span><h3>问题陈述模版</h3><p class="tk-formula-line">谁 + 现状 R1 + 目标 R2 + 差距 + 一个可回答的疑问</p>
+<p>例（教学示例）：某 SaaS 公司 30 日留存现状 R1 为 38%，目标 R2 为 50%，差距 12 个百分点。可回答的问题：哪一类用户在哪个环节流失最多？</p>
+<p class="tk-mini-note">先写问题，再找方案；从解决方案倒推问题，几乎一定会解错题。</p></div>
+</div>
+<div class="tk-actions"><button class="btn solid small" id="tk-ref-copy" type="button">复制速查表（纯文本）</button><span class="hint tk-say" id="tk-ref-say" aria-live="polite">纯文本，粘进笔记软件即可。</span></div>
+</section>
+
+<section class="tk-sec" id="brief">
+<div class="section-head"><span class="no">工具 06</span><h2>汇报检查清单</h2><span class="hint">会前 5 问 · 现场 3 句 · 会后 1 句</span></div>
+<p class="tk-intro">这不是知识，是动作。会前五分钟把五问答完，现场按三句话的顺序说，会后当天补一句话收口。打印出来，放在电脑旁边；下一次汇报前，先看它，再看材料。</p>
+<div class="tk-brief-grid">
+<div class="tk-brief-card"><span class="tk-brief-k">BEFORE · 会前</span><h3>会前五问</h3><p class="tk-brief-sub">答不出第一问，就先别做材料。</p><ol>
+<li>这次汇报要对方做的<b>决定</b>是什么？用一句话写出来。</li>
+<li>我的一句话结论，是否<b>覆盖</b>了全部材料，而不只是最刺激的一件？</li>
+<li>对方最可能追问的三个「为什么」，我有没有<b>证据</b>？</li>
+<li>一页纸能不能独立读懂？<b>标题</b>写的是结论还是话题？</li>
+<li>如果只给三十秒，我砍掉哪三页？</li>
+</ol></div>
+<div class="tk-brief-card"><span class="tk-brief-k">ON STAGE · 现场</span><h3>现场三句</h3><p class="tk-brief-sub">开头三句定结构，别用「我先简单说两句」。</p><ol>
+<li><b>结论句</b>：我建议什么、为什么、需要您做什么。</li>
+<li><b>理由句</b>：第一……第二……第三……（顺序词服务于结构，不堆连接词）。</li>
+<li><b>下一步句</b>：谁、在什么时间、做什么；把决策选项留在桌上。</li>
+</ol></div>
+<div class="tk-brief-card"><span class="tk-brief-k">AFTER · 会后</span><h3>会后一句</h3><p class="tk-brief-sub">当天发出去，比记得更牢。</p><ol>
+<li>把<b>结论、负责人、截止时间</b>写成一句话，会后当天发给相关人；没有这一句，会议等于没开。</li>
+</ol></div>
+</div>
+<div class="tk-actions"><button class="btn solid small" id="tk-brief-print" type="button">打印这份清单</button><span class="hint tk-say" id="tk-brief-say" aria-live="polite">打印时自动隐藏交互区，留下速查表与检查清单。</span></div>
+</section>
+
+<section class="tk-sec tk-noprint" id="links">
+<div class="section-head"><span class="no">继续</span><h2>带上工具，回到课程</h2><span class="hint">三条路 · 随时往返</span></div>
+<div class="tk-return-grid">
+<a class="tk-return" href="index.html"><span class="tk-return-k">HOME · 课程目录</span><b>回到首页</b><span class="tk-return-d">八课目录、练习进度与三条练习路线。</span></a>
+<a class="tk-return" href="glossary.html"><span class="tk-return-k">REFERENCE · 参考室</span><b>翻术语与总测验</b><span class="tk-return-d">术语表、十组错误对照、十题总测验，以及全部札记的归档。</span></a>
+<a class="tk-return" href="chapters/ch08-jiaofu.html"><span class="tk-return-k">LESSON 08 · 交付</span><b>第 08 课 · 一页纸与一场汇报</b><span class="tk-return-d">把生成的一页纸改成真实项目的那一页，并写出下一步要谁做什么。</span></a>
+</div>
+</section>
+
+<div class="tk-copybox tk-noprint" id="tk-copybox" hidden><label for="tk-copytext">自动复制不可用：文本已放进下面的文本框并选中，请按 Ctrl / ⌘ + C 复制，或手动选取。</label><textarea id="tk-copytext" rows="5" readonly></textarea></div>
+
+<footer class="pagefoot">
+<div class="foot">
+<p><b>免责声明：</b>本页是《金字塔原理》表达工坊的教学工具页。体检表、句式模板、评分与示例均为本教程的教学简化，不是芭芭拉·明托原书原文，也不构成唯一正确写法；案例与数字均为教学示例。原书：芭芭拉·明托《金字塔原理》（The Minto Pyramid Principle）。</p>
+<p><b>隐私与离线：</b>本页不联网、不加载外部字体或脚本。你填写的内容只写入本机浏览器 localStorage，键名分别是 pyramid-audit、pyramid-elevator、pyramid-scqa、pyramid-outline；清除浏览器数据会一并删除，换设备不同步。</p>
+<p><a href="#tk-top">↑ 回到顶部</a> · <a href="index.html">课程目录</a> · <a href="glossary.html">参考室</a> · <a href="chapters/ch08-jiaofu.html">第 08 课</a></p>
+</div>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function(){
+"use strict";
+var K={audit:"pyramid-audit",elevator:"pyramid-elevator",scqa:"pyramid-scqa",outline:"pyramid-outline"};
+var reduced=!!(window.PYRAMID&&window.PYRAMID.reduced);
+function $(id){return document.getElementById(id);}
+function all(s,r){return [].slice.call((r||document).querySelectorAll(s));}
+function pad2(n){return n<10?"0"+n:""+n;}
+function clock(d){d=d instanceof Date&&!isNaN(d.getTime())?d:new Date();return pad2(d.getMonth()+1)+"/"+pad2(d.getDate())+" "+pad2(d.getHours())+":"+pad2(d.getMinutes());}
+function stamp(iso){var d=iso?new Date(iso):null;return d&&!isNaN(d.getTime())?clock(d):"刚刚";}
+function get(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function del(k){try{localStorage.removeItem(k);}catch(e){}}
+function clean(s){return String(s==null?"":s).replace(/[\s\u3000]+$/g,"").replace(/[。．.！!？?；;，,、：:]+$/g,"");}
+function lead(s,ws){s=String(s==null?"":s);for(var i=0;i<ws.length;i++){var w=ws[i];if(w&&s.indexOf(w)===0)return s.slice(w.length).replace(/^[·：:，,\s\u3000]+/,"");}return s;}
+function tag(s){return String(s==null?"":s).replace(/^[SCQA]\s*[·:：,，\-]\s*/i,"").replace(/^(情境|冲突|疑问|答案)\s*[·:：,，\-]?\s*/,"");}
+function slen(s){return String(s==null?"":s).replace(/[\s\u3000]/g,"").length;}
+function secs(s){return Math.max(1,Math.round(slen(s)/4.5));}
+function say(el,msg,kind){if(!el)return;el.textContent=msg;el.classList.remove("tk-ok","tk-warn");if(kind)el.classList.add("tk-"+kind);}
+var box=$("tk-copybox"),area=$("tk-copytext");
+function execCopy(t){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:-2000px;left:-2000px";document.body.appendChild(a);var ok=false;try{a.select();ok=document.execCommand("copy");}catch(e){ok=false;}document.body.removeChild(a);return ok;}
+function fallbackCopy(t){if(!box||!area)return;area.value=t;box.hidden=false;try{area.focus();area.select();if(box.scrollIntoView)box.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});}catch(e){}}
+function copyText(t,done){if(!t)return;function fin(ok){if(ok){box.hidden=true;done(true,"✓ 已复制到剪贴板。");}else{fallbackCopy(t);done(false,"自动复制被浏览器拦下：文本已放进下方文本框并选中，请按 Ctrl / ⌘ + C 复制。");}}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){fin(true);},function(){fin(execCopy(t));});}else fin(execCopy(t));}
+
+/* ---------- 01 体检表 ---------- */
+var ab=all("#tk-audit-list input[type=checkbox]"),aScore=$("tk-audit-score"),aBar=$("tk-audit-bar"),aDiag=$("tk-audit-diag"),aStat=$("tk-audit-status"),aSay=$("tk-audit-say");
+function aTitle(b){return b.getAttribute("data-title")||"";}
+function aChecked(){return ab.filter(function(b){return b.checked;});}
+function aDiagText(n,miss){
+if(n===8)return "8 / 8：八个动作都到位。找一个不了解背景的同事，看他能否用一句话复述你的结论。";
+if(n===7)return "7 / 8：只差「"+miss[0]+"」；改完这一项就收手，别在措辞上过度打磨。";
+if(n>=5)return n+" / 8：已经能拿去讲，剩下的「"+miss[0]+"」决定它是「清楚」还是「有说服力」。";
+if(n>=3)return n+" / 8：方向有了，但「"+miss[0]+"」还空着，读者多半会卡在这里。";
+if(n>=1)return n+" / 8：骨架还没立起来，先处理「"+miss[0]+"」，其余先别逐字改。";
+return "0 / 8：先把稿子读给一个不知情的人听——如果他在第一句之后就不知道你要什么，从「结论在第一句」这一格开始补。";
+}
+function aPaint(save){
+var ch=aChecked(),n=ch.length,miss=ab.filter(function(b){return !b.checked;}).map(aTitle);
+ab.forEach(function(b){if(b.parentNode)b.parentNode.classList.toggle("is-on",b.checked);});
+aScore.textContent=n;
+aBar.style.width=n/8*100+"%";
+aBar.className=n>=7?"":(n>=4?"warn":"danger");
+aDiag.textContent=aDiagText(n,miss);
+aStat.textContent=n+" / 8 · "+(n===8?"全部通过":n===0?"待体检":"还差 "+(8-n)+" 项");
+if(save!==false){var ok=set(K.audit,{checked:ch.map(function(b){return b.value;}),score:n,savedAt:new Date().toISOString()});say(aSay,ok?"✓ 已自动保存到本机 · "+clock():"本机存储不可用（可能是隐私模式），本次结果不会保留。",ok?"ok":"warn");}
+}
+ab.forEach(function(b){b.addEventListener("change",function(){aPaint(true);});});
+var aSaved=get(K.audit,null);
+if(aSaved&&aSaved.checked&&typeof aSaved.checked.length==="number"){
+ab.forEach(function(b){b.checked=aSaved.checked.indexOf(b.value)>=0;});
+aPaint(false);say(aSay,"已载入上次体检（"+stamp(aSaved.savedAt)+"）。","ok");
+}else aPaint(false);
+$("tk-audit-copy").addEventListener("click",function(){
+var ch=aChecked(),lines=["《金字塔原理》表达工坊 · 金字塔体检表","得分："+ch.length+" / 8",""];
+ab.forEach(function(b){lines.push((b.checked?"✓ ":"✗ ")+aTitle(b));});
+lines.push("","诊断："+aDiag.textContent,"","（教学检查表 · 先补未勾项，再改措辞）");
+copyText(lines.join("\n"),function(ok,msg){say(aSay,msg,ok?"ok":"warn");});
+});
+$("tk-audit-clear").addEventListener("click",function(){ab.forEach(function(b){b.checked=false;});del(K.audit);aPaint(false);say(aSay,"已清空勾选与本机存档。");});
+
+/* ---------- 生成器通用骨架 ---------- */
+function makeTool(o){
+var out=$(o.out),st=$(o.status),sy=$(o.say),state={text:""};
+function enable(on){[o.copy,o.save].concat(o.more||[]).forEach(function(id){if(!id)return;var b=$(id);if(b)b.disabled=!on;});}
+function payload(){var p={savedAt:new Date().toISOString(),draft:state.text};o.fields.forEach(function(f){p[f[0]]=f[1].value;});return p;}
+function render(r,loaded){
+state.text=r.text;o.render(r);out.hidden=false;enable(true);st.textContent=o.statusText(r);
+if(loaded)return;
+var ok=set(o.key,payload());
+say(sy,ok?"✓ 已保存到本机 · "+clock():"本机存储不可用，草稿只在本次打开期间有效。",ok?"ok":"warn");
+}
+$(o.gen).addEventListener("click",function(){
+var r=o.build();
+if(r.error){say(sy,r.error,"warn");try{r.focus.focus();}catch(e){}return;}
+render(r,false);
+});
+$(o.copy).addEventListener("click",function(){if(state.text)copyText(state.text,function(ok,msg){say(sy,msg,ok?"ok":"warn");});});
+if(o.save)$(o.save).addEventListener("click",function(){
+if(!state.text)return;
+var ok=set(o.key,payload());say(sy,ok?"✓ 草稿已保存，下次打开自动载入。":"本机存储不可用，无法保存。",ok?"ok":"warn");
+});
+$(o.clear).addEventListener("click",function(){
+o.fields.forEach(function(f){f[1].value="";});
+state.text="";out.hidden=true;enable(false);st.textContent="未生成";del(o.key);
+if(o.reset)o.reset();
+say(sy,"已清空输入与本机草稿。");
+try{o.fields[0][1].focus();}catch(e){}
+});
+enable(false);
+var saved=get(o.key,null);
+if(saved){
+o.fields.forEach(function(f){if(saved[f[0]])f[1].value=saved[f[0]];});
+var r=o.build();
+if(!r.error){render(r,true);say(sy,"已载入上次草稿（"+stamp(saved.savedAt)+"）。","ok");}
+}
+return state;
+}
+
+/* ---------- 02 电梯稿 ---------- */
+var elFields=[["ans",$("tk-el-ans")],["r1",$("tk-el-r1")],["r2",$("tk-el-r2")],["next",$("tk-el-next")]];
+function elBuild(){
+var v={};elFields.forEach(function(f){v[f[0]]=f[1].value;});
+var ans=clean(v.ans);
+if(!ans)return {error:"先把结论填上——第一句没有判断，后面的理由就无处可挂。",focus:elFields[0][1]};
+var rs=[lead(clean(v.r1),["理由一","理由","第一","其一","首先"]),lead(clean(v.r2),["理由二","理由","第二","其二","其次"])].filter(function(s){return !!s;});
+var nx=lead(clean(v.next),["下一步","接下来","行动"]);
+var parts=[ans+"。"];
+if(rs.length===1)parts.push("理由有一条："+rs[0]+"。");
+if(rs.length===2)parts.push("理由有两条：第一，"+rs[0]+"；第二，"+(rs[1])+"。");
+if(nx)parts.push("下一步，"+nx+"。");
+var text=parts.join(""),miss=[];
+if(!rs.length)miss.push("两条理由");else{if(!clean(v.r1))miss.push("理由一");if(!clean(v.r2))miss.push("理由二");}
+if(!nx)miss.push("下一步");
+return {text:text,miss:miss,sec:secs(text)};
+}
+makeTool({
+key:K.elevator,gen:"tk-el-gen",copy:"tk-el-copy",save:"tk-el-save",clear:"tk-el-clear",out:"tk-el-out",status:"tk-el-status",say:"tk-el-say",fields:elFields,build:elBuild,
+render:function(r){
+$("tk-el-draft").textContent=r.text;
+var m="约 "+slen(r.text)+" 字 · 口播约 "+r.sec+" 秒"+(r.miss.length?" · 还空着："+r.miss.join("、"):"");
+var meta=$("tk-el-meta");meta.textContent=m;meta.classList.toggle("tk-warn",r.sec>32);
+},
+statusText:function(r){return "已生成 · 约 "+r.sec+" 秒";}
+});
+
+/* ---------- 03 SCQA ---------- */
+var scFields=[["s",$("tk-sc-s")],["c",$("tk-sc-c")],["q",$("tk-sc-q")],["a",$("tk-sc-a")]];
+var SC_ROWS=[["s","S · 情境"],["c","C · 冲突"],["q","Q · 疑问"],["a","A · 答案"]];
+function scBuild(){
+var vals={},miss=[],first=null,labels={s:"S 情境",c:"C 冲突",q:"Q 疑问",a:"A 答案"};
+scFields.forEach(function(f){var v=clean(tag(f[1].value));vals[f[0]]=v;if(!v){miss.push(labels[f[0]]);if(!first)first=f[1];}});
+if(miss.length)return {error:"还缺 "+miss.join("、")+"：SCQA 四格必须齐全，缺一格序言就不成立。",focus:first};
+var c=vals.c.replace(/^(但是|但|然而|不过)\s*/,""),q=vals.q.replace(/[？?]+$/,"");
+var text=vals.s+"。但"+c+"。于是问题来了："+q+"？我的回答是："+vals.a+"。";
+return {text:text,vals:vals,sec:secs(text)};
+}
+makeTool({
+key:K.scqa,gen:"tk-sc-gen",copy:"tk-sc-copy",save:"tk-sc-save",clear:"tk-sc-clear",out:"tk-sc-out",status:"tk-sc-status",say:"tk-sc-say",fields:scFields,build:scBuild,
+render:function(r){
+$("tk-sc-draft").textContent=r.text;
+$("tk-sc-meta").textContent="约 "+slen(r.text)+" 字 · 口播约 "+r.sec+" 秒";
+var host=$("tk-sc-struct");host.textContent="";
+SC_ROWS.forEach(function(row){
+var line=document.createElement("div");line.className="tk-structure-row";
+var k=document.createElement("div");k.className="tk-structure-k";k.textContent=row[1];
+var v=document.createElement("div");v.className="tk-structure-v";v.textContent=r.vals[row[0]]||"";
+line.appendChild(k);line.appendChild(v);host.appendChild(line);
+});
+},
+statusText:function(r){return "已生成 · 序言约 "+r.sec+" 秒";}
+});
+
+/* ---------- 04 一页纸 ---------- */
+var opFields=[["c",$("tk-op-c")],["p1",$("tk-op-p1")],["e1",$("tk-op-e1")],["p2",$("tk-op-p2")],["e2",$("tk-op-e2")],["p3",$("tk-op-p3")],["e3",$("tk-op-e3")],["next",$("tk-op-next")]];
+var OP_LABELS={c:"结论",p1:"论点一",e1:"证据一",p2:"论点二",e2:"证据二",p3:"论点三",e3:"证据三"};
+function opBuild(){
+var vals={},miss=[],first=null;
+["c","p1","e1","p2","e2","p3","e3"].forEach(function(key){
+var el=null;opFields.forEach(function(f){if(f[0]===key)el=f[1];});
+var v=clean(el.value);vals[key]=v;
+if(!v){miss.push(OP_LABELS[key]);if(!first)first=el;}
+});
+if(miss.length)return {error:"还缺 "+miss.join("、")+"：结论、三条论点与三条证据是生成一页纸的最低配置。",focus:first};
+var nx=clean(opFields[7][1].value);
+var md="# 一页纸大纲\n\n> 结论先行："+vals.c+"\n\n## 一、"+vals.p1+"\n\n- 证据："+vals.e1+"\n\n## 二、"+vals.p2+"\n\n- 证据："+vals.e2+"\n\n## 三、"+vals.p3+"\n\n- 证据："+vals.e3+"\n\n## 下一步\n\n"+(nx?"- "+nx:"- 谁、在什么时间、做什么（三要素写全后再发出）")+"\n\n---\n\n> 由《金字塔原理》表达工坊 · 工具间生成（教学模板，非原书原文）。\n";
+return {text:md,md:md,vals:vals};
+}
+function opPyramid(vals){
+var host=$("tk-op-pyr");if(!host)return;
+host.textContent="";
+var pyr=document.createElement("div");pyr.className="pyr";
+var lv1=document.createElement("div");lv1.className="pyr-lv";
+var top=document.createElement("div");top.className="pyr-node is-top";top.textContent=vals.c;
+lv1.appendChild(top);pyr.appendChild(lv1);
+var lv2=document.createElement("div");lv2.className="pyr-lv";
+[vals.p1,vals.p2,vals.p3].forEach(function(p){var n=document.createElement("div");n.className="pyr-node";n.textContent=p;lv2.appendChild(n);});
+pyr.appendChild(lv2);host.appendChild(pyr);
+var note=document.createElement("p");note.className="pyr-note";note.textContent="金字塔预览：结论在上，三个论点在下；每条证据写进下方 Markdown。";host.appendChild(note);
+}
+var opTool=makeTool({
+key:K.outline,gen:"tk-op-gen",copy:"tk-op-copy",clear:"tk-op-clear",more:["tk-op-dl"],out:"tk-op-out",status:"tk-op-status",say:"tk-op-say",fields:opFields,build:opBuild,
+render:function(r){
+$("tk-op-md").textContent=r.md;
+$("tk-op-meta").textContent="Markdown · "+slen(r.md)+" 字 · 可复制 / 下载";
+opPyramid(r.vals);
+},
+statusText:function(){return "已生成 · 一页纸大纲";}
+});
+$("tk-op-dl").addEventListener("click",function(){
+if(!opTool.text)return;
+try{
+var blob=new Blob([opTool.text],{type:"text/markdown;charset=utf-8"});
+var url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="一页纸大纲.md";a.style.display="none";
+document.body.appendChild(a);a.click();document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(url);},1500);
+say($("tk-op-say"),"✓ 已下载「一页纸大纲.md」到你的下载文件夹。","ok");
+}catch(e){say($("tk-op-say"),"下载被浏览器拦下：改用「复制 Markdown」，粘进笔记软件即可。","warn");}
+});
+
+/* ---------- 05 速查表复制 ---------- */
+var REF=["《金字塔原理》表达工坊 · 速查表（教学概括，非原书原文）","","【四原则】","结论先行：第一句给主张，读者三十秒内知道你要什么。","以上统下：上一层概括下一层，下一层回答上一层引出的疑问。","归类分组：同组同一逻辑范畴，相互独立、完全穷尽。","逻辑递进：组内顺序唯一——时间 / 结构 / 重要性 / 演绎，选一种。","","【四种逻辑顺序】","时间顺序：步骤、流程、因果链，按发生先后排。","结构顺序：空间、组织、组成，按整体到部分排。","重要性顺序：优先级、程度，先定标准再排。","演绎顺序：大前提 → 小前提 → 结论。","","【SCQA 序言】","S 情境：读者已知且会同意的背景。C 冲突：打破平衡的变化。","Q 疑问：由冲突自然引出的问题。A 答案：你的结论。","SCQA 只用于序言，不是正文结构。","","【MECE 检查】","1. 这一层只用了一个划分标准吗？","2. 任意两组是否重叠？","3. 是否有一类明显遗漏？","MECE 是思考纪律，不是数学证明；允许「暂未归类」，但要显式说明。","","【演绎 vs 归纳】","演绎：前提 → 结论，线性；读者必须逐步接受前提，适合说服与前提已获接受的场合。","归纳：一组同类事实 → 概括；读者判断这组是否同类、是否够多，适合写作与汇报的横向关系。","同一组不要混用两种推理。","","【问题陈述模版】","谁 + 现状 R1 + 目标 R2 + 差距 + 一个可回答的疑问。","","—— 仅供练习，模板是教学简化；引用原书请以原书为准。"].join("\n");
+$("tk-ref-copy").addEventListener("click",function(){copyText(REF,function(ok,msg){say($("tk-ref-say"),msg,ok?"ok":"warn");});});
+
+/* ---------- 06 打印 ---------- */
+$("tk-brief-print").addEventListener("click",function(){
+say($("tk-brief-say"),"正在调起打印：选择「另存为 PDF」即可留存。","ok");
+setTimeout(function(){window.print();},80);
+});
+})();</script>
+</body>
+</html>

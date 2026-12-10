@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 站 · 成本：唯一确定的敌人 — 《漫步华尔街》漫步者手册</title>
+<meta name="description" content="《漫步华尔街》第 08 站：拨动费率、顾问费与税负，看两条净值曲线在三十年里分开；先押「1% 的费率差会让终值少多少」，再对答案。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 08 站私有样式 c08- ===== */
+.c08-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c08-presets .chip { font-size: 12px; }
+.c08-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 2.4em; }
+.c08-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c08-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu-2); text-transform: uppercase; }
+.c08-predict .chip { font-size: 12px; }
+.c08-pnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c08-sub { margin: 4px 0 9px; padding-bottom: 4px; border-bottom: 1px dashed var(--line-strong); font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--jin-2); text-transform: uppercase; }
+.c08-sub + .slider-row { margin-top: 0; }
+.c08-total { margin: 4px 0 0; padding: 8px 10px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 26%, var(--card)); font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+.c08-total b { font-family: var(--mono); font-size: 13px; color: var(--zhu); }
+.c08-stats { grid-template-columns: repeat(2, 1fr); }
+.c08-stats .stat-num { font-size: 20px; }
+.c08-chart { margin: 12px 0 0; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); padding: 10px 12px 8px; }
+.c08-chart-head { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.c08-chart-head span:last-child { color: var(--zhu-2); text-align: right; }
+.c08-svg { display: block; width: 100%; height: auto; min-height: 168px; }
+.c08-svg .c08-grid { stroke: var(--line); stroke-width: 1; }
+.c08-svg .c08-fill { fill: var(--zhu-soft); opacity: 0.55; }
+.c08-svg .c08-low { fill: none; stroke: var(--dian); stroke-width: 2; }
+.c08-svg .c08-high { fill: none; stroke: var(--zhu); stroke-width: 2; }
+.c08-svg .c08-bracket { stroke: var(--zhu); stroke-width: 1.4; }
+.c08-svg .c08-txt { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.c08-svg .c08-txt-gap { fill: var(--zhu); font-family: var(--mono); font-size: 11.5px; }
+.c08-svg .c08-empty { fill: var(--muted); font-family: var(--kai); font-size: 13px; }
+.c08-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; font-size: 11px; color: var(--ink-3); }
+.c08-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.c08-legend i { display: inline-block; width: 13px; height: 3px; }
+.c08-legend .c08-lg-low { background: var(--dian); }
+.c08-legend .c08-lg-high { background: var(--zhu); }
+.c08-legend .c08-lg-gap { height: 8px; background: var(--zhu-soft); border: 1px solid var(--zhu); }
+.c08-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+.c08-actions .hint { margin: 0; }
+.c08-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c08-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c08-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c08-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c08-grid { grid-template-columns: 1fr; }
+  .c08-stats { grid-template-columns: 1fr 1fr; }
+  .c08-chart { padding: 9px 9px 6px; }
+  .c08-svg { min-height: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c08-svg * { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">漫</span><span><span class="bt">漫步华尔街</span> <span class="bs">漫步者手册</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">STOP 08 / 09 · PART III</span>
+<span class="tb-title">确定的敌人</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜航</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">STOP 08 · THE CERTAIN ENEMY</p>
+<p class="chapno">第 <b>08</b> / 09 站 · PART III · 组合与成本 · <span class="coords">约 25 分钟</span></p>
+<h1>成本：<br>唯一确定的敌人</h1>
+<p class="lede">先算一笔不需要任何判断的账。同样一只指数、同样的市场、同样的年份，一个人每年付 0.05%，另一个人每年付 1.2%。三十年后，两个人的对账单会差多少？这个答案不依赖你猜对方向，也不依赖运气，只依赖减法与复利。多数人把费率当成小数点后面的噪音，直到它长成一笔首付；也有很多人盯着收益率的小数点，却从没算过自己每年被拿走多少。这一站把费率、顾问费与税负放进同一张台子：你先押一个数字，再看两条净值曲线怎样在几十年里慢慢分开，最后看清哪一部分是你可以动手改的。</p>
+<p class="bookmap">原书对应：<b>关于指数基金、主动管理与投资成本的讨论</b> · 关键词：费率、换手、税、复利（大意）</p>
+</header>
+
+<!-- ================= 第 08 站 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">第 08 站</span>
+<h2>成本复利台</h2>
+<span class="station-sub">FEE COMPOUNDER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先押一个数，再看两条曲线分开</h3>
+<p class="mini">这件工具站在五步走法的第四步「费」：它把基金费率、顾问费与税负拖累折成一条年成本，用 8% 的毛收益做教学假设，画出低成本与高成本两条净值曲线。所有读数都是教学示意，不是任何真实产品的业绩，也不是对未来收益的估计。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本站材料</span><span>EXHIBIT 08 · 原书命题 / 公开史实 / 教学模型</span></div>
+<p class="quote">马尔基尔在书里反复讲的一件事，大意是：投资者拿到的是市场收益减去成本之后的净收益；在这条等式里，收益不由你决定，成本却可以由你决定。（大意）</p>
+<p>这句话听起来像常识，却很难被真正执行。因为成本是逐年、小额、无声地被扣走的，而它造成的差距要几十年后才显形。</p>
+</div>
+
+<div class="workbench" id="c08-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">成本复利台 · 两条曲线，一笔确定的支出</span>
+<span class="wb-status" id="c08-status" aria-live="polite">已载入「主动 · 1.2%」· 先押一个数字</span>
+</div>
+<div class="wb-body">
+
+<div class="c08-presets" role="group" aria-label="预置费率">
+<button class="chip" type="button" data-preset="index">指数 · 0.05%</button>
+<button class="chip active" type="button" data-preset="active">主动 · 1.2%</button>
+<button class="chip" type="button" data-preset="advised">顾问 + 主动 · 2.2%</button>
+</div>
+<p class="c08-note" id="c08-case-note">主动基金：费率 1.2%。这个数字通常只包含管理费，申购费、买卖价差与换手带来的税还没有算进去。</p>
+
+<div class="c08-predict" role="group" aria-label="跑之前先押一个数">
+<span class="c08-plabel">跑之前先押：</span>
+<button class="chip" type="button" data-predict="p5">少 5%</button>
+<button class="chip" type="button" data-predict="p15">少 15%</button>
+<button class="chip" type="button" data-predict="p25">少 25%</button>
+<button class="chip" type="button" data-predict="p35">少 35%</button>
+<p class="c08-pnote">同一笔钱，毛收益 8%，一只每年收 1%、一只收 0，放 30 年。押一个你最接近的答案，再看下面两条曲线。</p>
+</div>
+
+<div class="wb-grid c08-grid">
+<div class="wb-panel">
+<h4>六组参数</h4>
+<p class="c08-sub">资金与时间</p>
+<div class="slider-row">
+<label for="c08-initial">初始资金：一次投入的本金 <span class="readout" id="c08-initial-out">10 万</span></label>
+<input class="range" type="range" id="c08-initial" min="1" max="100" step="1" value="10">
+<span class="scale-ends"><span>1 万</span><span>100 万</span></span>
+</div>
+<div class="slider-row">
+<label for="c08-monthly">每月投入：这几年里持续追加 <span class="readout" id="c08-monthly-out">1,000 元</span></label>
+<input class="range" type="range" id="c08-monthly" min="0" max="5000" step="100" value="1000">
+<span class="scale-ends"><span>0 · 不再追加</span><span>5,000 元 / 月</span></span>
+</div>
+<div class="slider-row">
+<label for="c08-years">年限：这笔钱放多久 <span class="readout" id="c08-years-out">30 年</span></label>
+<input class="range" type="range" id="c08-years" min="10" max="40" step="1" value="30">
+<span class="scale-ends"><span>10 年</span><span>40 年</span></span>
+</div>
+<p class="c08-sub">成本的三段</p>
+<div class="slider-row">
+<label for="c08-fee">基金费率：每年按资产比例扣 <span class="readout" id="c08-fee-out">1.20%</span></label>
+<input class="range" type="range" id="c08-fee" min="0.03" max="2.5" step="0.01" value="1.2">
+<span class="scale-ends"><span>0.03% · 指数区间</span><span>2.5%</span></span>
+</div>
+<div class="slider-row">
+<label for="c08-adv">顾问费：请人做规划与拦手的价格 <span class="readout" id="c08-adv-out">0.00%</span></label>
+<input class="range" type="range" id="c08-adv" min="0" max="1.5" step="0.05" value="0">
+<span class="scale-ends"><span>0 · 自己管</span><span>1.5%</span></span>
+</div>
+<div class="slider-row">
+<label for="c08-tax">税负拖累：换手与兑现带来的年度损耗 <span class="readout" id="c08-tax-out">0.00%</span></label>
+<input class="range" type="range" id="c08-tax" min="0" max="1" step="0.05" value="0">
+<span class="scale-ends"><span>0 · 递延账户</span><span>1%</span></span>
+</div>
+<p class="c08-total" id="c08-total">当前年成本合计 <b>1.20%</b></p>
+</div>
+
+<div class="wb-panel">
+<h4>读数</h4>
+<div class="stats c08-stats">
+<div class="stat"><span class="stat-num" id="c08-stat-low">—</span><span class="stat-label">低成本组合期末</span></div>
+<div class="stat"><span class="stat-num" id="c08-stat-high">—</span><span class="stat-label">高成本组合期末</span></div>
+<div class="stat"><span class="stat-num" id="c08-stat-gap">—</span><span class="stat-label">累计费用差额</span></div>
+<div class="stat"><span class="stat-num" id="c08-stat-ratio">—</span><span class="stat-label">费用占终值</span></div>
+</div>
+<div class="c08-chart">
+<div class="c08-chart-head"><span>两条净值曲线 · 同一笔投入</span><span id="c08-chart-cap">待运行</span></div>
+<div id="c08-chart" role="img" aria-label="尚未运行成本模拟">
+<svg class="c08-svg" viewBox="0 0 600 264" aria-hidden="true">
+<line class="c08-grid" x1="58" y1="230" x2="504" y2="230"></line>
+<line class="c08-grid" x1="58" y1="130" x2="504" y2="130"></line>
+<line class="c08-grid" x1="58" y1="30" x2="504" y2="30"></line>
+<text class="c08-empty" x="300" y="132" text-anchor="middle">按下面按钮，跑一遍成本</text>
+</svg>
+</div>
+<div class="c08-legend">
+<span><i class="c08-lg-low"></i>低成本 0.05%</span>
+<span><i class="c08-lg-high"></i>高成本（你设定的组合）</span>
+<span><i class="c08-lg-gap"></i>两条曲线的差额</span>
+</div>
+</div>
+</div>
+</div>
+
+<p class="small" style="margin:12px 0 0">模型：8% 年化毛收益、按月复利、月末投入；低成本组合按 0.05% 费率计，高成本组合按你设定的「基金费率 + 顾问费 + 税负拖累」计。不含申购费、买卖价差与通胀，真实世界更复杂。</p>
+
+<div class="c08-actions">
+<button class="btn primary" id="c08-run" type="button">跑一遍 · 给判词 →</button>
+<span class="hint" id="c08-hint">先押一个数字，再按按钮；改参数后需要重跑。</span>
+</div>
+
+</div>
+<div class="wb-feedback" id="c08-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c08-reset" type="button">重置</button>
+<span class="hint">重置回到「主动 · 1.2% / 30 年」，押注与结果都清空。</span>
+</div>
+</div>
+
+<div class="c08-conclusion" id="c08-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它把一件抽象的事变成了两次减法：先算每年被拿走多少，再算这些年费本来可以长成多少。差额之所以让人意外，是因为它不来自某一次错误决定，而来自一个每年都发生、每次都很小的动作。收益不可控，成本可控，这是整本书里最不浪漫、也最实用的一句。</p>
+<p>边界：这是一个固定毛收益的模型，不含通胀、税制细节与真实市场的肥瘦年份。它证明的是「成本会累积」，不是「低成本一定赚钱」。你仍然可能买错配置、选错市场、在错误的年份入场。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>费用与收益是两件事。收益是一个分布，取决于市场、估值与运气；费用是一个数字，写在合同与对账单里。另一对容易混淆的是低成本与好配置：低成本只是让同样的配置少漏一点，它不能把一个错误的配置变正确。先问配置对不对，再问成本低不低。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">8.1</span>一张对账单上的六笔钱</h2>
+<p>先看一张对账单上会出现的东西。<b>费率</b>，是基金每年按资产规模收取的管理费，以百分比表示，直接从净值里扣，你不需要另付一笔现金。<b>申购费</b>，是买入时一次性付的「入口费」；有的份额不收，但省下的部分常常在别处补回来。<b>12b-1 费用</b>，是一种用于分销与营销的年度费用，名字来自一条监管规则；它不会让基金更会选股，只会让你的持有成本更高。</p>
+<p>还有几笔不出现在费率表里的钱。<b>换手率</b>高的组合，买卖频繁，付出的<b>买卖价差</b>与交易佣金更多，这些成本被悄悄计入净值。<b>税</b>，在卖出与分红时发生；换手会把浮盈变成已实现的资本利得，税单年底才到，钱已经付了。<b>顾问费</b>，按资产规模每年收取，买的是规划、选品与「拦着你别在低点卖」的服务。</p>
+<p>把这些加起来，才是一条完整的成本线。费率只是其中最显眼、也最容易被当成全部的一段。一个只盯着费率的投资者，可能在一只 0.1% 的基金上，付出 1% 的交易与税务代价。</p>
+<p>成本之所以难被看见，还有一个结构上的原因：它不写在账单上，而是从净值里扣。你看不到一笔支出，只看到一条比同类低一点的曲线。等到差距足够大时，它已经发生了很多年。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.2</span>复利也在成本这一侧工作</h2>
+<p>很多人对收益率的小数点很敏感，对费率的小数点却没有感觉。原因不复杂：收益是不确定的，值得反复讨论；成本是确定的，容易被当成背景。</p>
+<p>做一道干净的算术。同样一笔钱，毛收益 8%。一只基金每年收 1%，另一只收 0。三十年后的比值，是 1.07 的 30 次方除以 1.08 的 30 次方，约等于 0.76。也就是说，高成本那只的终值只有低成本的约四分之三。四十年，这个比值降到约 0.69；十年，还有 0.91。同一道减法，拉长之后越来越不像减法。</p>
+<p>更值得记住的是，费用的伤害不止于费用。每年被拿走的钱，本来可以在之后的每一年继续复利；所以终值的差额，总是大于你实际付出的费用总额。你在对账单上看到的那笔费用只是账单，真正的代价是它没能长成的那部分。</p>
+<p>这也是成本与收益最不对称的地方：收益需要运气配合，成本只需要你签字。把两个方向放在一起看，收益的不确定性让你焦虑，成本的不确定性几乎为零——它唯一的不确定，是你会不会去看它。</p>
+<blockquote class="quote-block">马尔基尔在书里反复讲的一件事，大意是：投资者拿到的是市场收益减去成本之后的净收益；在这条等式里，成本是少数可以由投资者自己决定的变量。<span class="src">——《漫步华尔街》相关讨论，大意 / 教学概括</span></blockquote>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.3</span>夏普的算术，与一份年复一年的报告</h2>
+<p>威廉·夏普写过一篇很短的论文，题目叫「主动管理的算术」。论证可以压成一句话：所有投资者合起来就是市场；在扣除成本之前，主动与被动的加权平均必然等于市场平均；那么扣除成本之后，主动管理整体必然落后于市场，落后的幅度等于它多付的成本。（大意）</p>
+<p>这个论证不依赖谁更聪明，也不依赖市场是否有效，只依赖加法。有人买入，就有人卖出；所有人的持仓加总，就是市场。它像一面镜子：如果一个群体的平均就是市场，这个群体里不可能人人跑赢市场；扣掉费用之后，更不可能。</p>
+<p>标普道琼斯指数公司的 SPIVA 报告，年复一年地统计主动基金跑赢基准的比例。方向性结论很稳定：时间越长，跑赢的比例越低；把已经清盘、被合并的基金算进去，情况更差。这里不写具体百分比，因为市场、类别与年份不同，数字差异很大；但方向足够清楚。</p>
+<p>1976 年，先锋集团推出了第一只面向个人的指数共同基金，跟踪标普 500。它刚出现时被看作「平庸者的选择」，几十年后，低成本指数化成了许多市场里默认的起点。<b>ETF</b> 是这条路上的另一个产物：在交易所交易，费率通常更低，随时可以买卖；但买卖价差、折溢价，以及「随时可以卖」带来的交易冲动，也是成本。</p>
+<p>这里还有一层需要读者自己判断。马尔基尔长期与先锋集团有渊源（常见记述），而先锋正是指数基金的主要推动者之一。这不是说他的论证有问题——夏普的算术不依赖任何人的立场——而是说，读任何一本劝你买某一类产品的书，都该把论证和立场分开看。论证站得住，立场就不重要；论证站不住，立场再正也没用。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.4</span>最便宜不一定最好</h2>
+<p>读到这里，很容易滑向一个结论：把费率压到最低就做对了。这个结论只对了一半。</p>
+<p><b>第一，低成本基金也可能跟得不好。</b>指数基金的任务是复制指数，不是收最低的费用；抽样复制、成分股调整、现金拖累都会造成跟踪误差。一只费率 0.03%、却常年落后指数半个百分点的基金，并不比一只费率 0.2%、跟得很紧的基金便宜。</p>
+<p><b>第二，便宜的产品可能在别处收费。</b>ETF 的费率只是一个数字，买卖价差、折溢价、券商佣金与你的交易频率，都会进入净收益。一个每天看盘的人，用再便宜的 ETF 也可能付出很贵的代价。</p>
+<p><b>第三，税可能比费率更贵。</b>两只基金，一只换手率高、不断把浮盈变成已实现收益，另一只几乎不交易；在应税账户里，前者的税单可能超过它省下的费率。成本要按税后算，不是按宣传页算。</p>
+<p><b>第四，顾问费可能物有所值。</b>有人替你挡住「在最低点卖出」的冲动，帮你把保险与应急金理清楚，在你失业或生病时给出一个不慌的方案。这份价值不写在费率表上。问题不是「要不要付顾问费」，而是「你付的钱买到了什么」；如果答案只是「帮你下单」，那它太贵了。</p>
+<p>最后，低成本也可能买错配置。一只费率极低的行业基金，仍然是一个集中的赌注；一个全由低费率基金组成、比例却失衡的组合，仍然是失衡的组合。成本是乘法里的一个因子，不是全部。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">8.5</span>把成本当成一个可调参数</h2>
+<p>成本之所以值得单独站一站，是因为它落在你的控制范围里。你控制不了明年的市场，控制不了利率，控制不了别人愿意为一家公司付多少倍市盈率；但你可以选择买什么、付多少费、多久交易一次、要不要请人帮忙、把钱放在应税还是递延的账户里。这些选择加起来，就是每年从你的收益里留下或拿走的那一部分。</p>
+<p>一个可操作的做法，是把总持有成本写成一个数字：基金费率、顾问费、税负拖累、平均每年的交易成本，四项相加，看看它是 0.1% 还是 2%。然后问一句：这些钱买到了什么？如果答不上来，它大概率只是被拿走了。</p>
+<p>但话要说完整。省下的费用不等于一定赚到钱。控制成本改善的是「你留下的比例」，不是「结果为正的概率」。市场下跌的年份，低成本组合同样下跌，只是跌得少一点；长期横盘的市场里，低成本也只能让你少输一点。它是确定的改善，不是收益的保证。</p>
+<p>顺序也重要：先有一个分散的、与你目标匹配的配置，再在这个配置里把成本压到合理；而不是反过来，用最低的成本买一个自己都没想清楚的组合。</p>
+<div class="callout tip"><span class="tag">做法</span><p>给自己列一张成本清单，只写四行：基金费率、顾问费、过去一年实际发生的交易次数、税。四行加总，除以你的平均资产，得到属于你自己的「总持有成本」。它不需要精确到小数点后两位，能让你在两只产品之间做比较就够了。算完再问一句：哪一项是我可以立刻改的？答案通常不是收益，而是交易频率。</p></div>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不要把「费率最低」当成投资目标。费率是成本里最容易比较的一项，所以最容易被当成唯一的一项；跟踪误差、流动性、税与配置错误，都不会印在费率表上。低成本是一个值得追求的条件，不是充分条件。把它当成终点，你会用一个便宜的价钱，买到一个昂贵的错误。</p></div>
+<p>下一站是最后一站。我们把年龄、储蓄与风险承受力放上同一张台，看一条路怎样从随机里被走出来。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">8.Q</span>小测：把这一站的判断钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">两只基金毛收益相同，年费率相差 1 个百分点，持有 30 年。按 8% 与 7% 的复利粗算，高费率那只的终值大约少多少？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>大约 5%</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>大约 15%</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>大约 25%</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>大约 45%</span></button>
+<p class="explain">1.07 的 30 次方除以 1.08 的 30 次方，约等于 0.76，所以高费率那只少了约四分之一。这个差距不来自市场，只来自每年被拿走的部分，以及这部分本来可以继续复利的部分。5% 是低估了复利，45% 是高估了；选 A 的话，可以自己把年限改成 40 年再算一次，看差距怎样继续变大。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">换手率高的基金，除了交易佣金，还可能从哪两个地方悄悄拿走收益？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>管理规模与申购费</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>买卖价差与资本利得税</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>托管费与指数授权费</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>汇率波动与通胀</span></button>
+<p class="explain">换手意味着不断买入卖出：每一次成交都可能付出买卖价差，每一次卖出都可能把浮盈变成已实现的资本利得，从而产生税单。这两项都不在费率表里，却会实实在在地降低净收益。申购费是买入时的一次性费用，与管理规模、托管费、汇率一样，都不是换手直接带来的。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">为什么说成本是「少数你能控制的东西」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为监管会保证费率逐年下降</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为低成本一定带来高收益</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为费率越低，风险一定越小</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为成本写在合同与对账单里，你能决定付多少；收益不能</span></button>
+<p class="explain">收益是一个分布，取决于市场、估值与运气，事前没有人能保证结果；成本是合同里写明的比例、对账单上能算出的金额，你能决定买什么、付多少、多久换一次。控制的含义是「提高你留下的比例」，不是「保证赚钱」。A、B、C 都把可控性偷换成了确定性。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">路书</span>
+<span class="wb-title">你的步行日志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">算一算你手上最大的那笔投资，一年的总持有成本大概是多少个点？把这四项分开写：基金费率、顾问费、交易、税。写完再写一句：这笔钱买到了什么？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch08-note" rows="6" aria-label="第 08 站路书：你的总持有成本" placeholder="例如：我的组合每年约 0.9 个点——基金费率 0.6%，没有顾问费，去年交易 18 次、估计 0.15%，税约 0.15%。我付这 0.9 个点买到的是省心，不是超额。如果明年少交易一半，能省下的部分不多，但我不会再因为一次冲动买卖破坏配置。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本段已走完</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch07-diversify.html"><span class="dir">← 上一站</span><span class="t">分散：唯一的免费午餐</span></a>
+<a class="next" href="ch09-lifecycle.html"><span class="dir">下一站 →</span><span class="t">生命周期：把随机走成一条路</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是读书与思维训练材料，不构成投资建议。所有读数、概率与模拟均为教学示意，不代表真实市场或未来收益。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var GROSS = 0.08;
+var PRESETS = {
+  index: {
+    fee: 0.05, adv: 0, tax: 0, name: "指数 · 0.05%",
+    note: "低成本基准：指数基金费率 0.05%，没有顾问费，也没有额外的税负拖累。它不保证跟得紧，但它站在成本最低的一端。"
+  },
+  active: {
+    fee: 1.2, adv: 0, tax: 0, name: "主动 · 1.2%",
+    note: "主动基金：费率 1.2%。这个数字通常只包含管理费，申购费、买卖价差与换手带来的税还没有算进去。"
+  },
+  advised: {
+    fee: 1.2, adv: 1, tax: 0, name: "顾问 + 主动 · 2.2%",
+    note: "顾问加主动：基金费率 1.2%，顾问费 1.0%，合计 2.2%。顾问服务可能值这个价，也可能不值——这一站只算成本，不评价服务。"
+  }
+};
+var LABELS = { p5: "少 5%", p15: "少 15%", p25: "少 25%", p35: "少 35%" };
+var REF_KEY = "p25";
+var REF_NOTE = "1.08 的 30 次方约 10.06，1.07 的 30 次方约 7.61；后者只有前者的约 76%，少了约 24%，四舍五入就是 25% 那一档。";
+
+var state = {
+  initial: 10, monthly: 1000, years: 30,
+  fee: 1.2, adv: 0, tax: 0,
+  preset: "active", prediction: null, ran: false, low: null, high: null
+};
+
+var el = {
+  initial: document.getElementById("c08-initial"),
+  monthly: document.getElementById("c08-monthly"),
+  years: document.getElementById("c08-years"),
+  fee: document.getElementById("c08-fee"),
+  adv: document.getElementById("c08-adv"),
+  tax: document.getElementById("c08-tax"),
+  initialOut: document.getElementById("c08-initial-out"),
+  monthlyOut: document.getElementById("c08-monthly-out"),
+  yearsOut: document.getElementById("c08-years-out"),
+  feeOut: document.getElementById("c08-fee-out"),
+  advOut: document.getElementById("c08-adv-out"),
+  taxOut: document.getElementById("c08-tax-out"),
+  total: document.getElementById("c08-total"),
+  note: document.getElementById("c08-case-note"),
+  status: document.getElementById("c08-status"),
+  feedback: document.getElementById("c08-feedback"),
+  hint: document.getElementById("c08-hint"),
+  chart: document.getElementById("c08-chart"),
+  chartCap: document.getElementById("c08-chart-cap"),
+  statLow: document.getElementById("c08-stat-low"),
+  statHigh: document.getElementById("c08-stat-high"),
+  statGap: document.getElementById("c08-stat-gap"),
+  statRatio: document.getElementById("c08-stat-ratio"),
+  run: document.getElementById("c08-run")
+};
+
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var predictBtns = Array.prototype.slice.call(document.querySelectorAll("[data-predict]"));
+
+function group(n) {
+  var s = String(Math.abs(Math.round(n))), out = "", i;
+  for (i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 === 0) out += ",";
+    out += s.charAt(i);
+  }
+  return out;
+}
+
+function fmtWan(v) {
+  var w = v / 10000, sign = w < 0 ? "−" : "", body;
+  w = Math.abs(w);
+  if (w >= 100) body = group(w);
+  else if (w >= 10) body = w.toFixed(0);
+  else body = w.toFixed(1);
+  return sign + body + " 万";
+}
+
+function fmtPct(v, d) {
+  return (v * 100).toFixed(d === undefined ? 1 : d) + "%";
+}
+
+function totalCost() {
+  return state.fee + state.adv + state.tax;
+}
+
+function project(costPct) {
+  var months = state.years * 12;
+  var g = Math.pow(1 + GROSS, 1 / 12) - 1;
+  var c = window.RW.clamp(costPct, 0, 5) / 100 / 12;
+  var b = state.initial * 10000;
+  var series = [b], paid = 0, m, cost;
+  for (m = 1; m <= months; m++) {
+    cost = b * c;
+    paid += cost;
+    b = b + b * g - cost + state.monthly;
+    if (m % 12 === 0) series.push(b);
+  }
+  return { terminal: b, series: series, paid: paid };
+}
+
+function linePath(arr, x, y) {
+  var d = "", i;
+  for (i = 0; i < arr.length; i++) {
+    d += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(arr[i]).toFixed(1);
+  }
+  return d;
+}
+
+function svgOpen(W, H, label) {
+  return '<svg class="c08-svg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + label + '">';
+}
+
+function drawEmpty() {
+  var W = Math.max(280, Math.round(el.chart.clientWidth || 600));
+  var H = 264, L = 58, R = 96, T = 18, B = 34;
+  var svg = svgOpen(W, H, "尚未运行成本模拟");
+  var k, gy;
+  for (k = 0; k <= 2; k++) {
+    gy = T + (H - T - B) * k / 2;
+    svg += '<line class="c08-grid" x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '"></line>';
+  }
+  svg += '<line class="c08-grid" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"></line>';
+  svg += '<text class="c08-empty" x="' + ((L + W - R) / 2) + '" y="' + (H / 2) + '" text-anchor="middle">按下面按钮，跑一遍成本</text>';
+  svg += "</svg>";
+  el.chart.innerHTML = svg;
+  el.chart.setAttribute("aria-label", "尚未运行成本模拟");
+}
+
+function drawChart(lowArr, highArr) {
+  var W = Math.max(280, Math.round(el.chart.clientWidth || 600));
+  var H = 264, L = 58, R = 96, T = 18, B = 34;
+  var n = lowArr.length - 1;
+  var maxV = Math.max(lowArr[n], highArr[n], 1);
+  var hi = maxV * 1.06;
+  var plotW = W - L - R, plotH = H - T - B;
+  function x(i) { return L + (n ? (i / n) * plotW : 0); }
+  function y(v) { return T + ((hi - v) / hi) * plotH; }
+
+  var svg = svgOpen(W, H, "两条净值曲线");
+  var k, gy, i;
+  for (k = 0; k <= 2; k++) {
+    gy = T + plotH * k / 2;
+    svg += '<line class="c08-grid" x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '"></line>';
+  }
+
+  var area = linePath(lowArr, x, y);
+  for (i = highArr.length - 1; i >= 0; i--) {
+    area += "L" + x(i).toFixed(1) + " " + y(highArr[i]).toFixed(1);
+  }
+  area += "Z";
+  svg += '<path class="c08-fill" d="' + area + '"></path>';
+  svg += '<path class="c08-low" d="' + linePath(lowArr, x, y) + '"></path>';
+  svg += '<path class="c08-high" d="' + linePath(highArr, x, y) + '"></path>';
+
+  var gap = lowArr[n] - highArr[n];
+  var bx = W - R + 5;
+  var y1 = y(lowArr[n]), y2 = y(highArr[n]), yMid = (y1 + y2) / 2;
+  svg += '<line class="c08-bracket" x1="' + (bx - 5) + '" y1="' + y1.toFixed(1) + '" x2="' + (bx + 5) + '" y2="' + y1.toFixed(1) + '"></line>';
+  svg += '<line class="c08-bracket" x1="' + bx + '" y1="' + y1.toFixed(1) + '" x2="' + bx + '" y2="' + y2.toFixed(1) + '"></line>';
+  svg += '<line class="c08-bracket" x1="' + (bx - 5) + '" y1="' + y2.toFixed(1) + '" x2="' + (bx + 5) + '" y2="' + y2.toFixed(1) + '"></line>';
+  svg += '<text class="c08-txt-gap" x="' + (bx + 8) + '" y="' + (yMid + 4).toFixed(1) + '">差 ' + fmtWan(gap) + "</text>";
+
+  svg += '<text class="c08-txt" x="' + (L - 8) + '" y="' + (y(hi) + 4).toFixed(1) + '" text-anchor="end">' + fmtWan(hi) + "</text>";
+  svg += '<text class="c08-txt" x="' + L + '" y="' + (H - 10) + '">起点</text>';
+  svg += '<text class="c08-txt" x="' + (W - R) + '" y="' + (H - 10) + '" text-anchor="end">第 ' + state.years + " 年</text>";
+  svg += "</svg>";
+
+  el.chart.innerHTML = svg;
+  el.chart.setAttribute("aria-label", "两条净值曲线：低成本 " + fmtWan(lowArr[n]) + "，高成本 " + fmtWan(highArr[n]) + "，差额 " + fmtWan(gap));
+  el.chartCap.textContent = "差额 " + fmtWan(gap);
+}
+
+function paintInputs() {
+  el.initialOut.textContent = state.initial + " 万";
+  el.monthlyOut.textContent = group(state.monthly) + " 元";
+  el.yearsOut.textContent = state.years + " 年";
+  el.feeOut.textContent = state.fee.toFixed(2) + "%";
+  el.advOut.textContent = state.adv.toFixed(2) + "%";
+  el.taxOut.textContent = state.tax.toFixed(2) + "%";
+  el.total.innerHTML = "当前年成本合计 <b>" + totalCost().toFixed(2) + "%</b> · 基金费率 " + state.fee.toFixed(2) + "%，顾问费 " + state.adv.toFixed(2) + "%，税负拖累 " + state.tax.toFixed(2) + "%。";
+}
+
+function paintChips() {
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === state.preset);
+  });
+}
+
+function paintPrediction() {
+  predictBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-predict") === state.prediction);
+  });
+}
+
+function matchPreset() {
+  var keys = ["index", "active", "advised"], i, p;
+  for (i = 0; i < keys.length; i++) {
+    p = PRESETS[keys[i]];
+    if (Math.abs(p.fee - state.fee) < 0.0001 && Math.abs(p.adv - state.adv) < 0.0001 && Math.abs(p.tax - state.tax) < 0.0001) return keys[i];
+  }
+  return "custom";
+}
+
+function clearRun(msg) {
+  state.ran = false;
+  state.low = null;
+  state.high = null;
+  el.statLow.textContent = "—";
+  el.statHigh.textContent = "—";
+  el.statGap.textContent = "—";
+  el.statRatio.textContent = "—";
+  el.chartCap.textContent = "待运行";
+  drawEmpty();
+  el.feedback.className = "wb-feedback";
+  el.feedback.innerHTML = "";
+  el.status.textContent = msg || "参数已改 · 重新跑一遍";
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.fee = p.fee;
+  state.adv = p.adv;
+  state.tax = p.tax;
+  el.fee.value = p.fee;
+  el.adv.value = p.adv;
+  el.tax.value = p.tax;
+  el.note.textContent = p.note;
+  paintChips();
+  paintInputs();
+  clearRun("已载入「" + p.name + "」· 先押一个数字");
+  el.hint.textContent = "先押一个数字，再按按钮；改参数后需要重跑。";
+}
+
+function run() {
+  var low = project(0.05);
+  var high = project(totalCost());
+  var gap = low.terminal - high.terminal;
+  var ratio = low.terminal > 0 ? gap / low.terminal : 0;
+  var tc = totalCost();
+
+  state.ran = true;
+  state.low = low;
+  state.high = high;
+
+  el.statLow.textContent = fmtWan(low.terminal);
+  el.statHigh.textContent = fmtWan(high.terminal);
+  el.statGap.textContent = fmtWan(gap);
+  el.statRatio.textContent = fmtPct(ratio, 1);
+  drawChart(low.series, high.series);
+  el.status.textContent = "已跑 " + state.years + " 年 · 差额 " + fmtWan(gap) + " · 占终值 " + fmtPct(ratio, 1);
+
+  var head = "低成本组合期末 " + fmtWan(low.terminal) + "，你设定的组合 " + fmtWan(high.terminal) + "，累计费用差额 " + fmtWan(gap) + "，相当于低成本终值的 " + fmtPct(ratio, 1) + "。";
+  var cls = "wb-feedback show";
+  var predLine;
+  if (state.prediction) {
+    if (state.prediction === REF_KEY) {
+      predLine = "你押的「" + LABELS[state.prediction] + "」押中了。" + REF_NOTE;
+      cls += " ok";
+    } else {
+      predLine = "你押的是「" + LABELS[state.prediction] + "」，实际约少 24%。" + REF_NOTE;
+      cls += " no";
+    }
+  } else {
+    predLine = "这次没有押注，所以没有对错可谈。直接看数字：" + REF_NOTE;
+  }
+
+  var body;
+  if (tc >= 1.8) {
+    body = "2% 上下的年成本，意味着你每年先欠市场两个百分点。基金要跑平基准，毛收益得先把这笔钱赚回来，再谈超额。";
+  } else if (tc <= 0.15) {
+    body = "0.1% 上下已经在低成本区间。差额的绝对金额不算惊人，但它每年都确定地留在你的账户里，而且会继续复利。";
+  } else {
+    body = "这是主动基金加顾问服务的常见区间。贵不贵不是重点，重点是这笔钱买到了什么；说不清，它就更接近一笔每年自动收取的租金。";
+  }
+
+  var paidLine = "按这个模型，你的组合在这些年里被扣掉的费用合计约 " + fmtWan(high.paid) + "；终值差额比它更大，多出来的是这些钱本来可以继续复利的部分。";
+  var boundary = "模型不含申购费、买卖价差、通胀与税制细节，也不代表任何真实产品的业绩。";
+  var tail = "真实的费率表会变，产品会清盘，税制会改；唯一不变的是：每年被拿走的那一部分，不会再回到你的复利里。";
+
+  el.feedback.className = cls;
+  el.feedback.innerHTML = "<b>" + head + "</b>" + predLine + "<br>" + body + " " + paidLine + "<br>" + boundary + '<br><span class="small">' + tail + "</span>";
+  el.hint.textContent = "换年限或费率，再押一次；看差额在哪一段加速。";
+}
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+predictBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.prediction = b.getAttribute("data-predict");
+    paintPrediction();
+    if (state.ran) clearRun("押注已改 · 重新跑一遍");
+    el.status.textContent = "已押「" + LABELS[state.prediction] + "」· 按按钮看结果";
+    el.feedback.className = "wb-feedback";
+    el.feedback.innerHTML = "";
+  });
+});
+
+[el.initial, el.monthly, el.years, el.fee, el.adv, el.tax].forEach(function (node) {
+  node.addEventListener("input", function () {
+    state.initial = Number(el.initial.value);
+    state.monthly = Number(el.monthly.value);
+    state.years = Number(el.years.value);
+    state.fee = Number(el.fee.value);
+    state.adv = Number(el.adv.value);
+    state.tax = Number(el.tax.value);
+    state.preset = matchPreset();
+    if (state.preset === "custom") {
+      el.note.textContent = "自定义成本结构：基金费率 " + state.fee.toFixed(2) + "%，顾问费 " + state.adv.toFixed(2) + "%，税负拖累 " + state.tax.toFixed(2) + "%。没有标准答案，只有你能不能解释这张图。";
+    } else {
+      el.note.textContent = PRESETS[state.preset].note;
+    }
+    paintChips();
+    paintInputs();
+    clearRun("参数已改 · 重新跑一遍");
+  });
+});
+
+el.run.addEventListener("click", run);
+
+document.getElementById("c08-reset").addEventListener("click", function () {
+  setPreset("active");
+  state.prediction = null;
+  paintPrediction();
+  el.feedback.className = "wb-feedback show";
+  el.feedback.innerHTML = "<b>已重置。</b>回到「主动 · 1.2% / 30 年」，押注与结果都清空了。重置不是回到「正确答案」，而是让你重新押一次，看看自己的直觉偏在哪一边。";
+});
+
+var resizeTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function () {
+    if (state.ran && state.low && state.high) drawChart(state.low.series, state.high.series);
+    else drawEmpty();
+  }, 160);
+});
+
+paintInputs();
+paintChips();
+paintPrediction();
+drawEmpty();
+})();</script>
+</body>
+</html>

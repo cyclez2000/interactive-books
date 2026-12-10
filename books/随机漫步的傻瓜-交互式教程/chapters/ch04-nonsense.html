@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第四章 · 随机性、胡言乱语与科学知识分子 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 04 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">随机性、胡言乱语与科学知识分子</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第四章 · RANDOMNESS, NONSENSE, AND THE SCIENTIFIC INTELLECTUAL</p>
+    <span class="opener-num" aria-hidden="true">04</span>
+    <h1>随机性、胡言乱语与科学知识分子</h1>
+    <p class="lede">如果历史只是随机数的一次抽样，那么每天为它写“原因”的人，到底在做什么？塔勒布给出的答案不太客气：<strong>他们在给噪声配旁白。</strong>更麻烦的是，旁白越流畅、越专业、越像科学，我们就越容易相信。这一章要拆的，是“叙事”与“科学”之间的那条假缝。</p>
+    <p class="bookmap">原书对应：<b>第一部《梭伦的警告》</b>第 4 章「随机性、胡言乱语与科学知识分子」——逆向图灵测试、伪思想之父、蒙特卡洛诗歌</p>
+  </header>
+
+  <!-- ============ 实验 04A：叙事制造机 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 04A · 叙事制造机 — 同一根 K 线，五种互相矛盾的解释</h2>
+      <span class="panel-sub">曲线由零漂移的随机游走生成 · 所有“原因”都是事后配的旁白</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="narrativeChart" aria-label="一条零漂移的随机游走曲线，其中一天被标红或标绿。点击换新闻会为同一天生成不同的因果解释；点击揭穿会显示另外六条同样由随机数生成的历史"></canvas>
+      <div class="news-card" id="newsCard">
+        <span class="news-stamp">纯随机</span>
+        <div class="news-kicker">市场日报 · 头版</div>
+        <h3 class="news-head" id="newsHead">等待一条新闻……</h3>
+        <p class="news-body" id="newsBody">点击下面的「换一条新闻」，看看同一根 K 线能长出多少种互相矛盾的解释。</p>
+        <div class="news-meta"><span id="newsMeta">本报道由叙事机器生成</span><span id="newsConf">可信度：待定</span></div>
+      </div>
+      <p class="figcap">上图这条曲线没有趋势、没有消息、没有基本面——它由<b>零漂移的随机游走</b>生成。被标记的那一天，正好出现了一次较大的波动。点击「换一条新闻」，机器会为同一天生成不同的“原因”：央行、地缘、获利回吐、机构调仓……每一种都说得通，而且互相矛盾。再点「揭穿它」：灰色的六条线，是同一台机器生成的另外六段历史——它们本可以就是你今天看到的那一条。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <button class="chip" type="button" id="nwNews">换一条新闻</button>
+        <button class="chip" type="button" id="nwTruth" aria-pressed="false">揭穿它</button>
+        <button class="chip" type="button" id="nwAgain">换一段历史</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">被解释的那一天<b class="plain" id="nwMove">—</b></span>
+      <span class="stat">已生成解释<b class="amber" id="nwCount">0 条</b></span>
+      <span class="stat">解释的“可信度”<b class="cyan" id="nwConfidence">—</b></span>
+      <span class="stat">真实因果<b class="red" id="nwCause">0 条</b></span>
+    </div>
+    <p class="panel-note">玩法：连续点五次「换一条新闻」，读完五条标题，再问自己——<b>它们能同时为真吗？</b>如果不能，为什么每一条单独看都那么可信？然后点「揭穿它」，看灰色路径。最后换几段历史：<b>你总能为任意一条曲线找到一套解释</b>，这正是叙事谬误的可怕之处——解释的丰富，不代表解释的正确。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>逆向图灵测试</h2>
+    <p>图灵测试问：机器能不能骗过人？塔勒布把它反过来：<strong>人能不能分辨一段文字是随机生成的，还是“有思想”的？</strong>他相信，大多数时候不能。只要句子足够流畅、术语足够专业、结构足够像论文，我们就会自动补上“作者一定想说点什么”的假设。</p>
+    <p>这不是智力问题，而是<em>阅读习惯</em>问题。人类的大脑是一台意义制造机：它宁可从噪声里榨出一个故事，也不愿接受“没有原因”。塔勒布把这种冲动称为“叙事谬误”的燃料——我们不是先有证据再讲故事，而是先有故事，再去找证据。</p>
+
+    <h2><span class="h2no">4.2</span>记者、专家与“为什么”产业</h2>
+    <p>金融市场每天都要为涨跌找一个原因。于是产生了一个庞大的“为什么”产业：记者写、分析师讲、电视评论员演。他们的产品不是预测，而是<strong>事后解释</strong>；而事后解释有一个天然优势——它永远正确，因为它是在结果发生之后写的。</p>
+    <p>塔勒布并不认为这些人都在撒谎。他们可能很聪明、很勤奋，也确实相信自己的解释。问题在于<em>激励结构</em>：解释得越自信，越容易上电视；解释得越模糊，越不容易被打脸。于是市场里最响亮的声音，往往不是最准确的，而是最会讲故事的。</p>
+
+    <h2><span class="h2no">4.3</span>半吊子概率的危险</h2>
+    <p>书里有一句很值得抄下来的话：<strong>“对概率的一知半解，比完全不懂更危险。”</strong>完全不懂的人至少知道自己不懂；半懂的人会用几个术语（正态分布、置信区间、回归）把无知包装成科学，然后做出更自信、更危险的判断。</p>
+    <p>塔勒布把这种人叫“科学知识分子”（scientific intellectual）：他们穿着科学的外衣，却缺少科学最核心的东西——<em>可被证伪</em>。真正的科学不是术语的密度，而是“我可能错，而且我知道怎么知道自己错”。没有这个结构，再漂亮的模型也只是文学的变种。</p>
+
+    <h2><span class="h2no">4.4</span>蒙特卡洛诗歌</h2>
+    <p>书里还有一个好玩的思想实验：让机器随机生成诗句，会不会有人把它当成杰作？答案几乎是肯定的——只要它看起来像诗，读者就会替它寻找意义。塔勒布用这个例子说明：<strong>“看起来有意义”是一种很弱的证据</strong>，它既不能证明作者有意图，也不能证明文本有价值。</p>
+    <p>把这件事搬到市场、新闻、学术和人生建议上，结论是一样的：流畅、专业、自洽，都是<em>形式特征</em>；它们可以来自真知，也可以来自随机数。要区分二者，不能只看文本，要看它有没有经过真实的检验、有没有人为此承担代价。</p>
+    <div class="quote">
+      “对概率的一知半解，比完全不懂更危险。”
+      <cite>塔勒布论“半吊子概率” · 原书第 4 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验里的新闻标题是<b>模板拼装</b>的，不是真实报道；曲线也是纯随机数。它想让你体验的不是“新闻都是假的”，而是<b>同一组事实可以被装进完全不同的因果框架</b>。真实世界里，框架还会被利益、立场与截止日期进一步扭曲。</p>
+    </div>
+    <p>下一章把“随机性”推进到生命领域：如果连演化都可能被运气愚弄，那么“活下来的就是最适者”这句话，还剩下多少分量？</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“叙事谬误”最准确的描述是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>人类不擅长讲故事</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>故事一定比数据更准确</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>我们偏爱连贯的因果故事，并因此高估解释力、低估随机性</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>记者都是骗子</span></button>
+    <p class="explain">叙事谬误不是“故事不好”，而是<b>故事太顺手</b>：连贯性让我们产生“理解了”的错觉，从而忽略样本、概率与替代历史。A 说反了；B 把偏好当成真理；D 把结构问题道德化。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么“市场评论员”的解释往往不可靠？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为他们都不懂经济学</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为解释是事后写的，几乎无法被证伪，而且说错的代价很低</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为他们总是故意撒谎</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为市场完全没有规律</span></button>
+    <p class="explain">问题在<b>认识论结构</b>：事后解释可以随结果调整，几乎不可能被证伪；而评论员的收益来自关注度，不来自准确率。B 说对了。A、C 是人身化；D 过头了——市场并非完全没有规律，只是短期噪声极大。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">“蒙特卡洛诗歌”这个思想实验想说明什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>随机生成的文本也可能看起来很有意义；形式上的流畅不能证明背后有真实因果</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>机器终将取代诗人</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>诗歌没有价值</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要文本足够长，就一定是随机生成的</span></button>
+    <p class="explain">塔勒布要拆的是<b>“意义感”与“因果性”的混淆</b>：读者会主动替随机文本补上意义。A 正是这个意思。B、C 是无关延伸；D 是荒谬的绝对化。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>叙事是一种压缩：它把复杂、随机、多因的世界，压成一条因果链。压缩本身没有错，错在<b>把压缩当成完整</b>。下一章，我们去看一个更硬的领域——演化——是否也会被同样的压缩骗到。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch03-history.html"><span class="dir">← 上一章</span><span class="t">从数学角度看历史</span></a>
+      <a class="next" href="ch05-evolution.html"><span class="dir">下一章 →</span><span class="t">最不适者生存</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 04A：叙事制造机
+   一条零漂移随机游走；挑出波动最大的一天，为它生成
+   多种互相矛盾的“原因”。揭穿后显示另外六条随机历史。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("narrativeChart");
+  if (!cv) return;
+  const LW = 960, LH = 360;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", AMBER = "#d9a441", MINT = "#6ecf9b", RED = "#e06a55";
+  const LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+  const N = 120;
+
+  const UP = [
+    { h: "央行释放鸽派信号，风险资产集体反攻", b: "市场将最新表态解读为流动性转向，成长板块领涨，成交量明显放大。" },
+    { h: "强劲财报点燃做多情绪，资金加速入场", b: "多家权重公司业绩超预期，机构上调目标价，北向资金转为净流入。" },
+    { h: "地缘风险缓和，避险资金回流股市", b: "谈判取得进展的消息缓解了市场担忧，风险偏好回升，周期股表现活跃。" },
+    { h: "机构调仓换股，板块轮动推动指数上行", b: "季末考核临近，资金从防御板块撤出，转向高弹性方向。" },
+    { h: "技术面突破关键阻力，程序化买盘涌入", b: "指数站上均线密集区，趋势资金跟随，短线情绪迅速升温。" },
+    { h: "通胀数据低于预期，估值压力暂时缓解", b: "数据公布后，市场下调加息押注，债券收益率回落，权益资产受益。" }
+  ];
+  const DOWN = [
+    { h: "央行鹰派表态打压估值，成长股领跌", b: "官员暗示利率将维持更久，市场重新定价流动性，高估值板块承压。" },
+    { h: "地缘紧张升级，资金涌向避险资产", b: "冲突消息推高避险需求，风险资产遭到抛售，波动率指数跳升。" },
+    { h: "获利回吐叠加季末调仓，指数承压回落", b: "前期涨幅较大的板块遭遇兑现，机构降低仓位，成交额放大。" },
+    { h: "财报不及预期，权重股拖累大盘", b: "几家龙头公司下调指引，分析师迅速下调盈利预测，卖盘集中出现。" },
+    { h: "通胀担忧升温，市场押注紧缩延续", b: "核心价格数据高于预期，利率敏感板块走弱，资金转向现金。" },
+    { h: "技术面跌破支撑，止损盘加速出逃", b: "指数失守关键均线，程序化卖单触发，短线资金迅速撤离。" }
+  ];
+
+  let series = [], ghost = [], hi = 0, move = 0, revealed = false, count = 0;
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function makePath() {
+    const a = [1];
+    for (let i = 1; i < N; i++) a.push(a[i - 1] * (1 + 0.015 * gauss()));
+    return a;
+  }
+
+  function simulate() {
+    series = makePath();
+    ghost = [];
+    for (let k = 0; k < 6; k++) ghost.push(makePath());
+    let best = -1;
+    for (let i = N - 45; i < N; i++) {
+      const r = Math.abs(series[i] / series[i - 1] - 1);
+      if (r > best) { best = r; hi = i; }
+    }
+    move = (series[hi] / series[hi - 1] - 1) * 100;
+    revealed = false; count = 0;
+    document.getElementById("newsCard").classList.remove("revealed");
+    document.getElementById("nwTruth").setAttribute("aria-pressed", "false");
+    document.getElementById("nwTruth").textContent = "揭穿它";
+    setNews("等待一条新闻……", "点击下面的「换一条新闻」，看看同一根 K 线能长出多少种互相矛盾的解释。", "本报道由叙事机器生成");
+    document.getElementById("newsConf").textContent = "可信度：待定";
+    paintStats();
+  }
+
+  function setNews(h, b, meta) {
+    document.getElementById("newsHead").textContent = h;
+    document.getElementById("newsBody").textContent = b;
+    document.getElementById("newsMeta").textContent = meta;
+  }
+
+  function nextNews() {
+    const set = move >= 0 ? UP : DOWN;
+    const item = set[Math.floor(Math.random() * set.length)];
+    count++;
+    const dir = move >= 0 ? "上涨" : "下跌";
+    setNews(item.h, item.b, "综合指数当日" + dir + " " + Math.abs(move).toFixed(2) + "% · 第 " + count + " 种解释");
+    const conf = Math.max(12, 92 - count * 13);
+    document.getElementById("nwConfidence").textContent = conf + "%";
+    const nc = document.getElementById("newsConf");
+    if (nc) nc.textContent = "可信度：" + conf + "%";
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("nwMove")) return;
+    $("nwMove").textContent = (move >= 0 ? "+" : "") + move.toFixed(2) + "%";
+    $("nwCount").textContent = count + " 条";
+    $("nwCause").textContent = "0 条";
+    if (count === 0) $("nwConfidence").textContent = "—";
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("综合指数 · 最近 120 个交易日", 28, 30, TXT, "600 12.5px " + MONO);
+    label("零漂移 · 每日波动 1.5% · 没有任何消息面", 28, 48, DIM, "10px " + MONO);
+
+    if (!series.length) return;
+    let lo = Infinity, hiV = -Infinity;
+    const all = revealed ? series.concat.apply(series, ghost) : series;
+    for (let i = 0; i < all.length; i++) {
+      if (all[i] < lo) lo = all[i];
+      if (all[i] > hiV) hiV = all[i];
+    }
+    const pad = (hiV - lo) * 0.15 + 0.01;
+    lo -= pad; hiV += pad;
+
+    const X0 = 62, X1 = 930, Y0 = 78, Y1 = 300;
+    function xOf(i) { return X0 + (X1 - X0) * i / (N - 1); }
+    function yOf(v) { return Y1 - (v - lo) / (hiV - lo) * (Y1 - Y0); }
+
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const y = Y1 - (Y1 - Y0) * g / 4 + 0.5;
+      ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke();
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+    ctx.fillText("1.00", X0 - 6, yOf(1));
+
+    /* 揭穿后的幽灵路径 */
+    if (revealed) {
+      for (let k = 0; k < ghost.length; k++) {
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(125, 145, 134, .28)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < N; i++) {
+          const px = xOf(i), py = yOf(ghost[k][i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+
+    /* 主路径 */
+    ctx.beginPath();
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 2;
+    for (let i = 0; i < N; i++) {
+      const px = xOf(i), py = yOf(series[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    /* 标记被解释的那一天 */
+    const mx = xOf(hi), my = yOf(series[hi]);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = move >= 0 ? MINT : RED;
+    ctx.beginPath(); ctx.moveTo(mx, Y0); ctx.lineTo(mx, Y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = move >= 0 ? MINT : RED;
+    ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2); ctx.fill();
+    label((move >= 0 ? "+" : "") + move.toFixed(2) + "%", mx + 8, my - 10, move >= 0 ? MINT : RED, "10px " + MONO);
+
+    label("第 " + (hi + 1) + " 天", mx, Y1 + 18, DIM, "9.5px " + MONO, "center");
+
+    if (revealed) {
+      label("灰色：同一台随机数机器生成的另外六段“可能历史”", 28, LH - 20, DIM, "10px " + MONO);
+    } else {
+      label("这条曲线没有基本面、没有消息、没有趋势——它只是随机数的一次抽样", 28, LH - 20, DIM, "10px " + MONO);
+    }
+  }
+
+  document.getElementById("nwNews").addEventListener("click", function () { nextNews(); draw(); });
+  document.getElementById("nwTruth").addEventListener("click", function () {
+    revealed = !revealed;
+    const btn = this;
+    btn.setAttribute("aria-pressed", String(revealed));
+    btn.textContent = revealed ? "恢复叙事" : "揭穿它";
+    document.getElementById("newsCard").classList.toggle("revealed", revealed);
+    draw();
+  });
+  document.getElementById("nwAgain").addEventListener("click", function () { simulate(); draw(); });
+
+  simulate();
+  draw();
+  window.addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>
+

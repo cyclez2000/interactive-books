@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 · 游戏与数字：一代表多 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 02 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">游戏与数字：一代表多</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第二章 · GAMES AND NUMBERS</p>
+    <span class="opener-num" aria-hidden="true">02</span>
+    <h1>游戏与数字：一代表多</h1>
+    <p class="lede">写下一个「7」，它不代表哪七只羊，却对一切「七个一组」的东西都成立；在棋盘上写下「马二进三」，几十个字符就指代了整个局面。这一章只做一件事：看清<strong>用一个记号代表无数情形</strong>的把戏——然后拿它去数一数，棋盘的可能性为什么会大到比宇宙的原子还多。</p>
+    <p class="bookmap">原书对应：<b>第 2 章 Games and Numbers</b></p>
+  </header>
+
+  <!-- ============ 实验 02A：组合爆炸计算器 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 02A · 组合爆炸计算器 — 把 b^d 放到对数轴上称一称</h2>
+      <span class="panel-sub">对数纵轴 · 参照线：一秒 / 一年 / 宇宙年龄 / 宇宙原子数（均为教学近似）</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="boom" aria-label="上方是对数纵轴上的 b 的 d 次方生长曲线，标有四条参照线：一秒、一年、宇宙年龄、宇宙原子数；下方是持续滚动的局面计数器与一条对数进度尺"></canvas>
+      <p class="figcap">一台假想中的机器每秒能检查 <b>10⁹（十亿）个局面</b>。曲线画的是 <b>b^d</b>：每走一步，可能性乘以 b——所以在对数轴上，它是一条斜率为 log₁₀b 的直线。四条参考线从上到下依次是：<b>宇宙原子数 ≈10⁸⁰</b>、单机跑到<b>宇宙年龄</b>能数完的量（≈10²⁶·⁶）、<b>一年</b>能数完的量（≈10¹⁶·⁵）、<b>一秒</b>能数完的量（≈10⁹）。所有数字都是<b>教学近似值</b>：局面数、博弈树、剪枝后的实际数量三者可以相差几十个数量级，读数量级就够了。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="选择游戏">
+          <button class="chip" type="button" data-game="tik" aria-pressed="false">井字棋</button>
+          <button class="chip" type="button" data-game="checkers" aria-pressed="false">跳棋</button>
+          <button class="chip" type="button" data-game="chess" aria-pressed="true">象棋</button>
+          <button class="chip" type="button" data-game="go" aria-pressed="false">围棋</button>
+          <button class="chip" type="button" data-game="custom" aria-pressed="false">自定义</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="branch">分支因子 b（每步的选择数，对数滑杆）</label><input id="branch" type="range" min="0" max="1000" step="1" value="556"><output>30</output></div>
+        <div class="ctl"><label for="depth">深度 d（往下走的步数）</label><input id="depth" type="range" min="1" max="120" step="1" value="27"><output>27</output></div>
+        <button class="chip" type="button" id="prune" aria-pressed="false">α-β 剪枝 · 有效 b 减半</button>
+        <button class="chip" type="button" id="recount">计数归零</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">局面数 b^d<b class="cyan" id="stStates">—</b></span>
+      <span class="stat">单机看完所需<b class="amber" id="stTime">—</b></span>
+      <span class="stat">相对宇宙原子数（≈10⁸⁰）<b class="red" id="stAtoms">—</b></span>
+      <span class="stat">剪枝节省<b class="plain" id="stPrune">—</b></span>
+    </div>
+    <p class="panel-note">玩法：把五个游戏芯片按一遍，看曲线从几乎平躺（井字棋）一路变陡到几乎竖直（围棋）——<b>纵向每一格是 ×10</b>，围棋的局面数（≈10¹⁷⁰）比可观测宇宙的原子数（≈10⁸⁰）还多 90 个数量级。拖动 b 与 d，体会「每多一步，就把之前的世界再乘一遍 b」。再打开 <b>α-β 剪枝</b>：有效 b 减半，曲线立刻变缓，省下 2^d 倍——注意围棋剪完枝仍然高达 10¹⁴⁹ 上下：缩减一个常数，救不了指数。最后看下面的<b>枚举机</b>：井字棋每秒被完整数完几十万轮，围棋那边，一秒钟数出的 10⁹ 个局面连它总量的零头都不到（进度尺几乎没动）。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">2.1</span>数字：一个记号代表无数情形</h2>
+    <p>牧羊人曾经这样数羊：出去一只，往口袋里放一颗石子；回来一只，拿走一颗。石子不是羊，也不必像羊——它只要能和羊「对得上」就够了。后来这套办法被压成了一个符号：<strong>7</strong>。它不代表这七只羊、那七天、那七颗石子，而是把无穷多个具体情形里唯一共通的属性——<em>数量</em>——抽出来，单独放到手边。</p>
+    <p>这就是「一代表多」。抽象的全部动作只有一步：<strong>丢掉细节，只留共性</strong>。丢掉「是哪些羊」，才换来「7 只」对一切东西成立；丢掉具体数量，才换来 x、n 这样的记号，让我们能对<em>任意</em>数量下断言。数字是人类最早、也最成功的模型——它小到可以写在一张纸片上，却站在一大片真实情形的位子上。</p>
+    <p>记住这个句式，因为整本书都在重复它：<em>一个廉价的小东西，代表一大片昂贵的现实</em>。棋子会重复它，地图会重复它，模型会重复它。区别只在丢掉的是什么、留下的又是什么。</p>
+    <div class="note tip">
+      <span class="note-t">「一代表多」什么时候骗你</span>
+      <p>用一个数字代表一群人时，丢掉的往往比留下的更关键：把一群人的身高写成一个平均值，你就永远看不到「一半人够不到货架」。那句统计学的老玩笑——「一只脚泡冰水、一只脚泡沸水，平均起来很舒服」——说的正是这件事：<b>抽象丢掉的细节没有消失，只是不在你的记号里了</b>。</p>
+    </div>
+
+    <h2><span class="h2no">2.2</span>棋盘上的同一件事</h2>
+    <p>换一块棋盘，同一套把戏立刻重演，而且不止一次。</p>
+    <p>先看<strong>棋子</strong>。一枚棋子上写着「马」或 ♞，背后是千千万万匹马：各有脾气、速度、年龄。可是棋盘只关心一件事：这类棋子<em>能走到哪里</em>。一枚棋子把一匹马压缩成一份能力清单——棋子是「马」这个类别的代表。</p>
+    <p>再看<strong>坐标</strong>。写下 e2，指的不是这块木头的纹理，也不是此刻盘面上其他东西，而是棋盘上的那个位置。它把一切细节丢掉，只留下「这里」。</p>
+    <p>然后是最大的一次压缩：<strong>局面记号</strong>。一串几十个字符——中文记谱里可能是「炮二平五」，计算机里可能是一行 FEN 串——一写出来，指代的就是<em>整个局面</em>：所有棋子在哪里，轮到谁走。你可以把它抄在纸上寄给远方的对手，也可以在程序里对它逐个尝试。<strong>几十个字符，代表一整个局面状态</strong>；无数盘具体的棋，被折叠成同一个记号。</p>
+    <p>这三层压缩的用途完全一样：把笨重的现实搬到手边，好在这些廉价的记号上做<em>运算</em>。而运算是被规则说了算的。于是问题就不可避免了：棋盘上到底有多少个这样可以被写下来的局面？</p>
+
+    <h2><span class="h2no">2.3</span>组合爆炸：可能性比宇宙还大</h2>
+    <p>先看最小的那个。井字棋：九格，最多九步，合法局面总共约 5 500 个（≈10³）。小孩子玩上十分钟就见过其中相当一部分——穷举它需要的是耐心，不是聪明。</p>
+    <p>把棋盘放大一点：跳棋的合法局面约 10²⁰，象棋约 10⁴⁰，围棋约 10¹⁷⁰。作为对照，可观测宇宙里的原子数大约只有 10⁸⁰ 个。<strong>围棋的局面数，比宇宙的原子数还多出 90 个数量级</strong>——就算给每个局面分配一个原子，原子也远远不够分。</p>
+    <p>这就是<strong>组合爆炸</strong>：写法是 b^d。b 是每一步的选择数，d 是能走多少步。每走一步，可能性不是「多了一点」，而是把之前的世界再乘一遍 b。10⁴⁰ 与 10⁴¹ 之间只差一个数字，却不是多了一成——是差了一个 10⁴⁰。这里的胜负不在加减，而在指数。</p>
+    <p>上面的计算器就是让你亲手摸这一下：竖轴是对数轴，每往上一格是 ×10。井字棋的曲线几乎平躺；跳棋、象棋把它逐渐抬起来；围棋的曲线以近乎竖直的角度冲顶——它的斜率是 log₁₀250，每一步都再乘 250。</p>
+    <div class="note warn">
+      <span class="note-t">数字的口径：别把三种数混起来</span>
+      <p>同一个游戏至少有三种「大数」：<b>局面数</b>（所有能摆出来的局面）、<b>博弈树</b>（从开局出发所有可能的走法序列）、以及<b>剪枝后你实际要检查的数</b>。它们之间可以差几十个数量级——象棋的局面数约 10⁴⁰，但它的博弈树在 10¹²⁰ 上下。本章出现的数全是<b>教学近似值</b>；也正因为这样，衡量它们的正确方式是看数量级，而不是背数字。</p>
+    </div>
+
+    <h2><span class="h2no">2.4</span>规则的两副面孔，与霍兰的游戏实验室</h2>
+    <p>现在，棋盘上还剩一样东西没被解释：<strong>规则</strong>。把全部合法局面铺在一起，这个集合的形状完全由规则决定；而规则同时做着两件方向相反的事。</p>
+    <ul>
+      <li><strong>约束</strong>：它把绝大多数走法关在门外——车不能斜走，卒不能回退。没有约束，任意记号都能连到任意记号，「游戏」无从谈起。</li>
+      <li><strong>生成</strong>：也正是一模一样的约束，把所有合法序列一点点放出来，铺成了 10¹⁷⁰ 个围棋局面。</li>
+    </ul>
+    <p>约束是这本书的第一个关键词：<strong>约束不是消极的围墙，而是一台正面的生成机器</strong>。少写几条规则不会让可能性变多，只会让世界失去形状；规则越具体，可生成的结构反而越丰富。你会在第 3 章（地图与模型）和第 6 章（cgp）里一遍遍撞见这句话。</p>
+    <p>那么，为什么霍兰偏偏拿「游戏」当实验室？因为它们<strong>便宜得不像话</strong>：规则可以精确写下来，局面可以精确数出来，输赢有精确定义——研究一个世界最贵的三样东西（规则、状态、评价），在棋盘上全是免费的。博弈论把这种便宜推到了极简：一个<strong>收益矩阵</strong>（谁选什么、各得几分）就能概括一个游戏；零和（一方所得恰好是另一方所失）与<strong>非零和</strong>（可能双赢，也可能双输）的区别，在矩阵上一眼可见。<strong>囚徒困境</strong>是最有名的那一格：两个囚徒各自做了对自己最有利的选择，叠起来却是两个人共同最差的结果——<em>个体理性 ≠ 集体最优</em>。这不是谁算错了，而是一种典型的生成：几条各自合理的局部规则，生成了一个没有人想要的整体。研究「整体如何从局部规则里长出来」，还有比棋盘更便宜的场地吗？</p>
+    <p>本章你摸到的是规模这一头：少数规则能生成多大一片可能。下一章换到另一头：这些被生成出来的东西如何被<em>描述</em>与<em>使用</em>——地图与模型。真正的实验场（一台会自己变强的跳棋程序）在第 4 章等着；你刚才按过的「剪枝」开关，正是它最趁手的工具。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">2.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">「数字是『一代表多』」——在最准确的意义上，这个「多」指的是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>一个数字可以同时等于好几个值，比如 7 也可以当 8 用</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>一个记号代表无数具体情形中唯一共通的属性（数量），其余细节都被丢掉了</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>同一个数有很多种写法（7、Ⅶ、111₂），所以一个数字代表很多符号</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>数字足够多，可以用来代表所有国家的货币</span></button>
+    <p class="explain">「一代表多」的核心动作是<b>抽象</b>：丢掉细节、只留共性。7 之所以能同时站在七只羊、七天、七颗石子旁边，恰恰因为它不问「是什么」，只问「有多少」。C 描述的是记法的多样性，不是代表关系；A、D 与数字的定义无关。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">跳棋 ≈10²⁰、象棋 ≈10⁴⁰、围棋 ≈10¹⁷⁰，而可观测宇宙的原子数只有 ≈10⁸⁰。这组对比最能说明什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>围棋的规则比象棋复杂得多，所以难度才天差地别</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>说明宇宙里真的存在 10⁸⁰ 个围棋局面</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>规则可以很少，却生成比宇宙原子数还多 90 个数量级的局面——「穷举所有可能」这条路从一开始就断了</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>说明对局难度只由局面数决定</span></button>
+    <p class="explain">围棋的规则比象棋还短——规模来自<b>指数</b>（b 的 d 次方），与规则条数无关，A 错；B 把「局面数」和「原子的数量」混为一谈；D 也错，难度还牵扯人的直觉与评价。C 的推论才是本章的关键：如果连棋盘这种「最便宜的世界」都穷举不动，后面的章节就必须学会<b>不</b>把一切算出来——评价、剪枝、学习，全是被组合爆炸逼出来的技术。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">囚徒困境里，两个囚徒各自做了对自己最有利的选择，结果却一起蹲得更久。最准确的解读是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>一组各自合理的局部规则，可以生成一个没人想要的整体结果——个体理性不等于集体最优</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>说明两个囚徒不够聪明，看不到全局</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>说明博弈论算错了：两个人分开做最优选择，结果不可能同时变差</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>说明只要允许他们沟通，结果就一定能变成双赢</span></button>
+    <p class="explain">A 正是霍兰关心的机制：整体行为从局部规则里被「生成」出来，而且可以完全出乎所有参与者的意图。B 误解了「理性」——在各自的信息与收益下，那两个选择就是理性的；C 违背了矩阵的直接计算；D 也不对：沟通能改善结果，但能不能达成双赢还要看信任与执行机制。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在手里有三个零件：<b>抽象</b>（一个记号代替无数情形）、<b>乘法</b>（规则把可能性按指数铺开）、以及<b>约束与生成是同一件事</b>。下一章把它们装成一台正经的机器——地图与模型：为什么让模型「像」现实，远远不如让模型「能生成」现实。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch01-before.html"><span class="dir">← 上一章</span><span class="t">出发之前：涌现是什么</span></a>
+      <a class="next" href="ch03-maps.html"><span class="dir">下一章 →</span><span class="t">地图与模型：约束生成世界</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 02A：组合爆炸计算器
+   对数纵轴上的 b^d 生长曲线 + 四条参照线（一秒 / 一年 / 宇宙年龄 / 宇宙原子数）；
+   底部是持续滚动的局面计数器（枚举机）与对数进度尺。
+   所有数字均为教学近似值。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("boom");
+  if (!cv) return;
+  const LW = 960, LH = 540;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* —— 仪器屏配色（深色屏，与全站一致，像一台亮着的示波器）—— */
+  const SCREEN = "#0a0e13";     // 屏底
+  const SKY = "#5fc8e8";        // 主结构 / 主曲线 / 主数据
+  const AMBER = "#f0a94c";      // 第二序列 / 彗星 / 关键参照
+  const CORAL = "#ee6a5a";      // 强调 / 告警 / 当前点
+  const MINT = "#5cb6a4";       // 剪枝后（对照组）
+  const LINE = "#1c2632";       // 网格 / 分隔线 / 边框
+  const DASH = "#2c3b47";       // 参照线（暗色系，但深屏上可见）
+  const DIM = "#74889b";        // 刻度、次要标签
+  const TXT = "#cfd6e0";        // 主要标签、标题
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  /* —— 画面布局（逻辑坐标）—— */
+  const GX0 = 92, GX1 = 936, GY0 = 52, GY1 = 356;   // 图表区
+  const DMAX = 120;                                  // 深度轴上限
+  const LOGMAX = 210;                                // 纵轴：10^0 ～ 10^210
+  const RX0 = 576, RX1 = 936, RY = 468;              // 底部进度尺
+
+  /* —— 参照线（全部为教学近似；线身用暗色，标签区分重要度）—— */
+  const REFS = [
+    { lg: 9,     tone: DIM,   dash: [4, 5], text: "10⁹ · 单机一秒",            lx: GX0 + 160 },
+    { lg: 16.5,  tone: DIM,   dash: [4, 5], text: "10¹⁶·⁵ · 单机跑一年",       lx: GX0 + 560 },
+    { lg: 26.64, tone: DIM,   dash: [4, 5], text: "10²⁶·⁶ · 单机跑到宇宙年龄", lx: GX0 + 300 },
+    { lg: 80,    tone: AMBER, dash: [],      text: "10⁸⁰ · 可观测宇宙的原子数", lx: GX1 - 8, right: true },
+  ];
+
+  /* —— 模型与状态 —— */
+  const RATE = 1e9;                                  // 枚举机速度：每秒 10^9 个局面（假想）
+  const YEAR = 3.156e7, DAY = 86400, HOUR = 3600;    // 秒
+  const MINB = 2, MAXB = 260;
+
+  const GAMES = {
+    tik:      { b: 4,   d: 6  },
+    checkers: { b: 8,   d: 22 },
+    chess:    { b: 30,  d: 27 },
+    go:       { b: 250, d: 71 },
+  };
+
+  let b = 30, d = 27;            // 目标值（滑杆）
+  let bD = b, dD = d;            // 显示值（平滑趋近，曲线因此平滑重画）
+  let pruning = false;           // α-β 剪枝开关
+  let seen = 0;                  // 枚举机累计数过的局面数
+  let activeGame = "chess";
+  let cometT = 0;                // 彗星在曲线上的位置 0 → 1
+  let T = 0, acc = 0;            // 时间与统计节流
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  /* —— 格式化 —— */
+  const SUPS = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", ".": "·" };
+  function sup(t) {
+    return String(t).split("").map(function (c) { return SUPS[c] || c; }).join("");
+  }
+  function pow10(e) { return "10" + sup(e); }
+  function sci(logv, dg) {                 // 由 log10 值给出科学计数法：1.8×10¹⁷⁰
+    const g = dg === undefined ? 1 : dg;
+    let e = Math.floor(logv);
+    let m = Math.pow(10, logv - e);
+    let ms = m.toFixed(g);
+    if (parseFloat(ms) >= 10) { e += 1; ms = (1).toFixed(g); }
+    return ms + "×10" + sup(e);
+  }
+  function fmtInt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function fmtTime(states) {               // 以 10^9 局面/秒换算成人能读的时间
+    const secs = states / RATE;
+    if (secs < 1e-3) return (secs * 1e6).toPrecision(2) + " 微秒";
+    if (secs < 1) return (secs * 1e3).toPrecision(2) + " 毫秒";
+    if (secs < 120) return secs.toPrecision(3) + " 秒";
+    if (secs < 2 * HOUR) return (secs / 60).toPrecision(3) + " 分钟";
+    if (secs < 2 * DAY) return (secs / HOUR).toPrecision(2) + " 小时";
+    if (secs < 2 * YEAR) return (secs / DAY).toPrecision(2) + " 天";
+    const yrs = secs / YEAR;
+    if (yrs < 1e6) return fmtInt(yrs) + " 年";
+    return sci(Math.log10(yrs), 1) + " 年";
+  }
+  function logTotal() {                    // 当前口径下 log10(局面数)
+    const be = pruning ? Math.max(1, b / 2) : b;
+    return d * Math.log10(be);
+  }
+  function statesOf(logv) { return Math.pow(10, logv); }
+
+  /* —— 读数 —— */
+  function atomRel(lg) {
+    const x = lg - 80;                     // 与宇宙原子数（10^80）的指数差
+    const ax = Math.abs(x);
+    const pw = ax >= 10 ? pow10(Math.round(ax)) : pow10(ax.toFixed(1));
+    if (x > 0.5) return "是原子数的 " + pw + " 倍";
+    if (x < -0.5) return "只有原子数的 1/" + pw;
+    return "≈ 恰好是原子数量级";
+  }
+  function updateStats() {
+    const lg = logTotal();
+    const N = statesOf(lg);
+    $("stStates").textContent = lg < 5 ? fmtInt(N) : sci(lg, 1);
+    $("stTime").textContent = fmtTime(N);
+    $("stAtoms").textContent = atomRel(lg);
+    $("stPrune").textContent = pruning ? "省 " + (d * Math.log10(2)).toFixed(0) + " 个数量级" : "未剪枝";
+  }
+
+  /* —— 坐标映射 —— */
+  function X(dd) { return GX0 + dd / DMAX * (GX1 - GX0); }
+  function Y(lg) { return GY1 - Math.max(0, Math.min(LOGMAX, lg)) / LOGMAX * (GY1 - GY0); }
+
+  /* —— 带屏底描边的文字（深屏上任何背景都清楚）—— */
+  function label(text, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+
+  /* —— 曲线取点与绘制 —— */
+  function curvePts(be) {
+    const lg = Math.log10(be);
+    const pts = [[0, 0]];
+    if (lg > 1e-6) {
+      const dTop = Math.min(DMAX, LOGMAX / lg);
+      const step = Math.max(0.5, dTop / 60);
+      for (let dd = step; dd < dTop; dd += step) pts.push([dd, dd * lg]);
+      pts.push([dTop, dTop * lg]);
+    } else {
+      pts.push([DMAX, 0]);
+    }
+    return pts;
+  }
+  function drawCurve(be, color, width, dash) {
+    if (!(be > 0)) return;
+    const pts = curvePts(be);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const px = X(pts[i][0]), py = Y(pts[i][1]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* —— 图例（右上角）—— */
+  function drawLegend() {
+    const items = pruning
+      ? [[DIM, [5, 5], "原曲线 b^d"], [MINT, [], "剪枝后 (b/2)^d"]]
+      : [[SKY, [], "b^d（b = " + b + "）"]];
+    ctx.font = "10.5px " + MONO;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    let x = GX1;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      const w = ctx.measureText(it[2]).width;
+      x -= w;
+      ctx.strokeStyle = SCREEN;
+      ctx.lineWidth = 3;
+      ctx.strokeText(it[2], x, 34);
+      ctx.fillStyle = TXT;
+      ctx.fillText(it[2], x, 34);
+      x -= 8;
+      ctx.save();
+      ctx.strokeStyle = it[0];
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash(it[1]);
+      ctx.beginPath(); ctx.moveTo(x - 20, 30); ctx.lineTo(x, 30); ctx.stroke();
+      ctx.restore();
+      x -= 30;
+    }
+  }
+
+  /* —— 渲染 —— */
+  function render() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    /* 标题行 */
+    ctx.font = "600 11px " + MONO;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = TXT;
+    ctx.fillText("局面数（对数纵轴，每格 ×10³⁰）", GX0, 34);
+    drawLegend();
+
+    /* 网格与坐标 */
+    ctx.lineWidth = 1;
+    ctx.font = "10.5px " + MONO;
+    for (let glg = 0; glg <= LOGMAX; glg += 30) {
+      const y = Y(glg) + 0.5;
+      ctx.strokeStyle = LINE;
+      ctx.beginPath(); ctx.moveTo(GX0, y); ctx.lineTo(GX1, y); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(pow10(glg), GX0 - 8, y);
+    }
+    ctx.textBaseline = "top";
+    for (let dd = 0; dd <= DMAX; dd += 20) {
+      const x = X(dd) + 0.5;
+      ctx.strokeStyle = LINE;
+      ctx.beginPath(); ctx.moveTo(x, GY0); ctx.lineTo(x, GY1); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.textAlign = "center";
+      ctx.fillText(String(dd), x, GY1 + 7);
+    }
+    ctx.fillStyle = DIM;
+    ctx.textAlign = "right";
+    ctx.fillText("深度 d（步）→", GX1, GY1 + 24);
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(GX0 + 0.5, GY0 + 0.5, GX1 - GX0 - 1, GY1 - GY0 - 1);
+
+    /* 参照线（线先画，标签等在曲线之后补） */
+    REFS.forEach(function (r) {
+      const y = Y(r.lg) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = DASH;
+      ctx.lineWidth = r.right ? 1.6 : 1;
+      ctx.setLineDash(r.dash);
+      ctx.beginPath(); ctx.moveTo(GX0, y); ctx.lineTo(GX1, y); ctx.stroke();
+      ctx.restore();
+    });
+
+    /* 曲线与当前点（裁剪在图内） */
+    const lgBe = Math.log10(Math.max(1, pruning ? bD / 2 : bD));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(GX0, GY0, GX1 - GX0, GY1 - GY0);
+    ctx.clip();
+
+    if (pruning) {
+      drawCurve(Math.max(1, bD), DIM, 2, [5, 5]);
+      drawCurve(Math.max(1, bD / 2), MINT, 2.5);
+    } else {
+      drawCurve(Math.max(1, bD), SKY, 2.5);
+    }
+
+    /* 彗星：沿曲线向上走，演示「每走一步 ×b」 */
+    if (!CT.reduced && lgBe > 1e-6) {
+      const dTop = Math.min(DMAX, LOGMAX / lgBe);
+      const cd = cometT * dTop;
+      const bEff = Math.round(pruning ? bD / 2 : bD);
+      for (let k = 3; k >= 0; k--) {
+        const dd = cd - k * 5;
+        if (dd < 0) continue;
+        ctx.beginPath();
+        ctx.fillStyle = k === 0 ? AMBER : "rgba(240,169,76," + (0.28 - k * 0.07).toFixed(2) + ")";
+        ctx.arc(X(dd), Y(dd * lgBe), k === 0 ? 3.6 : 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const cx = X(cd), cy = Y(cd * lgBe);
+      const flip = X(dD) > cx || cx > GX0 + (GX1 - GX0) * 0.62;   // 标签永远朝远离当前点／边缘的一侧
+      if (Math.abs(cd - dD) > 13) {          // 彗星经过当前点时让出标签，避免叠字
+        const t = "第 " + Math.round(cd) + " 步 · 每步 ×" + bEff;
+        ctx.font = "10.5px " + MONO;
+        const tw = ctx.measureText(t).width;
+        let lx = cx + (flip ? -10 : 10);
+        lx = flip ? Math.max(lx, GX0 + 6 + tw) : Math.min(lx, GX1 - 6 - tw);   // 不要让标签被图区裁掉
+        label(t, lx,
+          Math.max(GY0 + 14, Math.min(cy - 8, GY1 - 12)),
+          AMBER, "10.5px " + MONO, flip ? "right" : "left");
+      }
+    }
+
+    /* 当前点（用显示值，随滑杆平滑移动） */
+    const my = dD * lgBe;
+    const over = my > LOGMAX;
+    const mx = X(dD), myy = Y(my);
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(238,106,90,.45)";
+    ctx.beginPath(); ctx.moveTo(mx, GY1); ctx.lineTo(mx, myy + 4); ctx.stroke();
+    ctx.strokeStyle = "rgba(238,106,90,.3)";
+    ctx.beginPath(); ctx.moveTo(GX0, myy); ctx.lineTo(mx - 4, myy); ctx.stroke();
+    ctx.restore();
+    if (!CT.reduced) {
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(238,106,90,.2)";
+      ctx.arc(mx, myy, 7 + 2.5 * Math.sin(T * 3.2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.fillStyle = CORAL;
+    ctx.arc(mx, myy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    const mflip = mx > GX1 - 170;
+    label((over ? "↑ 已冲出图顶 · " : "") + sci(my, 1),
+      mx + (mflip ? -9 : 9),
+      Math.max(GY0 + 16, Math.min(myy - 9, GY1 - 16)),
+      CORAL, "600 11px " + MONO, mflip ? "right" : "left");
+    ctx.restore();
+
+    /* 参照线标签（画在曲线之上，屏底描边保证可读） */
+    REFS.forEach(function (r) {
+      label(r.text, r.lx, Y(r.lg) - 6, r.tone, "10.5px " + MONO, r.right ? "right" : "left");
+    });
+
+    /* —— 底部：枚举机 + 对数进度尺 —— */
+    ctx.setLineDash([]);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(GX0, 403.5); ctx.lineTo(GX1, 403.5); ctx.stroke();
+
+    /* 左：持续滚动的局面计数器 */
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.font = "11px " + MONO;
+    ctx.fillStyle = DIM;
+    ctx.fillText("枚举机 · 每秒 10⁹ 个局面（假想速度）", GX0, 428);
+
+    const cnt = fmtInt(Math.floor(seen));
+    ctx.font = "600 26px " + MONO;
+    ctx.fillStyle = SKY;
+    ctx.fillText(cnt, GX0, 468);
+    const cw = ctx.measureText(cnt).width;
+    ctx.font = "11px " + MONO;
+    ctx.fillStyle = DIM;
+    ctx.fillText("个局面", GX0 + cw + 10, 468);
+
+    const lg = logTotal();
+    const N = statesOf(lg);
+    const rounds = lg < 12 ? Math.floor(seen / N) : 0;
+    ctx.fillStyle = TXT;
+    ctx.fillText("单轮用时 " + fmtTime(N) + " · 已完整数完 " + fmtInt(rounds) + " 轮", GX0, 498);
+
+    /* 右：对数进度尺（圆点走到右端 = 数完一轮） */
+    ctx.font = "10.5px " + MONO;
+    ctx.fillStyle = DIM;
+    ctx.textAlign = "left";
+    ctx.fillText("对数进度尺 · 圆点走到右端＝数完一轮", RX0, 428);
+    ctx.textAlign = "right";
+    ctx.fillText("目标 " + (lg > 0 ? sci(lg, 1) : "1") + " 个局面", RX1, 428);
+
+    ctx.strokeStyle = DASH;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(RX0, RY); ctx.lineTo(RX1, RY); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(RX0, RY - 5); ctx.lineTo(RX0, RY + 5);
+    ctx.moveTo(RX1, RY - 5); ctx.lineTo(RX1, RY + 5);
+    ctx.stroke();
+
+    const seenLg = Math.log10(Math.max(1, seen));
+    if (lg > 8) {                                    // 参照刻度（只标注最大的那个）
+      let labTick = null;
+      REFS.forEach(function (r) {
+        if (r.lg >= lg - 0.5) return;
+        const x = RX0 + (r.lg / lg) * (RX1 - RX0);
+        ctx.strokeStyle = DIM;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, RY - 6); ctx.lineTo(x, RY - 1); ctx.stroke();
+        labTick = r;
+      });
+      if (labTick) {
+        const x = RX0 + (labTick.lg / lg) * (RX1 - RX0);
+        label(String(labTick.text).split(" · ")[0], x, RY - 10, labTick.tone, "10px " + MONO, "center");
+      }
+    }
+    ctx.font = "10px " + MONO;
+    ctx.fillStyle = DIM;
+    ctx.textAlign = "left";
+    ctx.fillText("10⁰", RX0, RY + 18);
+    ctx.textAlign = "right";
+    ctx.fillText(lg > 0 ? sci(lg, 1) : "1", RX1, RY + 18);
+
+    const frac = lg > 0 ? Math.min(1, seenLg / lg) : 1;
+    const dx = RX0 + frac * (RX1 - RX0);
+    const done = lg > 0.5 && seen >= N;
+    ctx.beginPath();
+    ctx.fillStyle = SCREEN;
+    ctx.arc(dx, RY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.fillStyle = done ? MINT : SKY;
+    ctx.arc(dx, RY, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = "10.5px " + MONO;
+    ctx.textAlign = "left";
+    ctx.fillStyle = DIM;
+    ctx.fillText("已数到 " + sci(seenLg, 1), RX0, RY + 40);
+    ctx.textAlign = "right";
+    if (done) {
+      ctx.fillStyle = MINT;
+      ctx.fillText("✓ 已数完一轮，从头再来", RX1, RY + 40);
+    } else {
+      const rem = Math.max(0, lg - seenLg);
+      ctx.fillStyle = DIM;
+      ctx.fillText("还差 " + pow10(rem >= 10 ? Math.round(rem) : rem.toFixed(1)) + " 倍", RX1, RY + 40);
+    }
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    T += dt;
+    const k = 1 - Math.exp(-dt * 9);
+    bD += (b - bD) * k;                    // 滑杆值平滑趋近 → 曲线平滑重画
+    dD += (d - dD) * k;
+    if (Math.abs(bD - b) < 0.05) bD = b;
+    if (Math.abs(dD - d) < 0.05) dD = d;
+
+    seen += RATE * dt;                     // 枚举机持续滚动
+
+    if (!CT.reduced) {                     // 彗星循环（尊重减弱动态偏好）
+      cometT += dt / 2.6;
+      if (cometT > 1) cometT -= 1;
+    }
+
+    acc += dt;
+    if (acc >= 0.12) { acc = 0; updateStats(); }
+    render();
+  }, CT.reduced ? 12 : 30);
+
+  /* —— 控件 —— */
+  const V2B = function (v) { return Math.max(MINB, Math.round(MINB * Math.pow(MAXB / MINB, v / 1000))); };
+  const B2V = function (bb) { return Math.round(1000 * Math.log(bb / MINB) / Math.log(MAXB / MINB)); };
+
+  function syncChips(game) {
+    document.querySelectorAll("[data-game]").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(x.dataset.game === game));
+    });
+  }
+
+  document.querySelectorAll("[data-game]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const g = GAMES[btn.dataset.game];
+      if (g) {
+        const be = $("branch"), de = $("depth");
+        be.value = B2V(g.b);
+        de.value = g.d;
+        be.dispatchEvent(new Event("input"));
+        de.dispatchEvent(new Event("input"));
+      }
+      activeGame = btn.dataset.game;       // 覆盖 input 回调里切到的「自定义」
+      syncChips(activeGame);
+      seen = 0;                            // 换游戏，计数从头来过
+    });
+  });
+
+  CT.range("branch", function (v) {
+    b = V2B(v);
+    if (activeGame !== "custom") { activeGame = "custom"; syncChips("custom"); }
+    return String(b);
+  });
+  CT.range("depth", function (v) {
+    d = Math.round(v);
+    if (activeGame !== "custom") { activeGame = "custom"; syncChips("custom"); }
+    return String(d);
+  });
+
+  const pruneBtn = $("prune");
+  pruneBtn.addEventListener("click", function () {
+    pruning = !pruning;
+    pruneBtn.setAttribute("aria-pressed", String(pruning));
+    updateStats();
+  });
+  $("recount").addEventListener("click", function () { seen = 0; });
+
+  /* —— 初始化 —— */
+  activeGame = "chess";
+  syncChips("chess");
+  updateStats();
+  render();
+})();
+</script>
+</body>
+</html>

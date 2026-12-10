@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 章 · 简单线条的秘密：图论与网络神经科学 — 《心智的10大模型》</title>
+<meta name="description" content="《心智的10大模型》第 08 章：从欧拉七桥与 Watts-Strogatz 小世界模型出发，亲手调节长程捷径概率，理解连接组如何平衡信号效率与颅骨布线成本。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 08 章私有样式 c08- ===== */
+.c08-controls { display: grid; gap: 12px; margin-bottom: 16px; }
+.c08-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.c08-presets .c08-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-right: 4px; }
+.c08-viz-box {
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 10px 10px 8px;
+}
+.c08-viz-box svg { display: block; width: 100%; height: auto; }
+.c08-node { cursor: pointer; transition: transform 0.12s ease; }
+.c08-node:focus-visible { outline: 2px solid var(--dian); outline-offset: 2px; }
+.c08-node-info {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-top: 1px dashed var(--line-strong);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+.c08-node-info b { color: var(--ink); font-family: var(--sans); }
+.c08-stats { margin: 0 0 12px; }
+.c08-stats .stat { padding: 9px 10px 8px; }
+.c08-stats .stat .stat-num { font-size: 21px; }
+.c08-stats .c08-subnum { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+.c08-curve-wrap { margin: 0; }
+.c08-curve-cap { margin: 6px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+.c08-sweet-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--dian) 50%, transparent);
+  background: var(--dian-soft);
+  color: var(--dian-2);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  vertical-align: 1px;
+}
+@media (max-width: 760px) {
+  .c08-stats .stat .stat-num { font-size: 18px; }
+}
+</style>
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">MODEL 08 · GRAPH &amp; CONNECTOME</span>
+<span class="tb-title">第 08 章 · 简单线条的秘密</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">PART III · 编码、流形与连接组</p>
+<p class="chapno">第 <b>08</b> 章 · 图论与网络神经科学 · <span class="coords">SCALE 03 · 拓扑与连接组</span></p>
+<h1>简单线条的秘密：<br>图论与网络神经科学</h1>
+<p class="lede">大脑皮层皱褶重重，神经元树突分叉如树冠，但若想看清「全脑如何调度信息」，物理学家和神经科学家选择先扔掉细胞体积、弯曲角度和离子浓度，只留下最朴素的数学抽象：<b>节点</b>与<b>连线</b>。把一张复杂大脑压缩成一张图之后，一个反直觉的秘密浮出水面——既不用全脑直连，也不必慢吞吞邻里接力，只需掺入极少几条长程捷径，整个网络就能同时拥有高度的局部抱团与极短的全局通路。</p>
+<p class="bookmap">对应原书：<b>第 8 章《简单线条的秘密：图论与网络神经科学》</b> · 交互仪器：小世界重构实验台</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 08</span>
+<h2>小世界重构实验台</h2>
+<span class="station-sub">WATTS-STROGATZ TOPOLOGY</span>
+</div>
+<div class="station-body">
+  <div class="toolcard" data-label="工具卡">
+    <h3>把大脑压缩成 16 个节点的圆环：你敢加多少条长途轴突？</h3>
+    <p class="mini">本实验台构建了一个 <strong>16 节点、平均度 k = 4</strong> 的 Watts-Strogatz（瓦茨-斯特罗加茨）小世界<strong>教学示意模型</strong>。默认状态下（<code>p = 0</code>），每个节点只连接左右各 2 个近邻，形成高度扎堆的规则环形晶格。向右拖动重连概率 <code>p</code>，部分近邻短边会被随机改接成跨越圆环的长程捷径。右侧脚本使用广度优先搜索（BFS）实时计算所有节点对的平均最短路径 <code>L(p)</code>、平均聚类系数 <code>C(p)</code> 以及圆周欧氏布线总长度比 <code>W(p)/W(0)</code>。</p>
+  </div>
+
+  <div class="case">
+    <div class="case-meta">
+      <span>CASE 08 · CORTICAL WIRING DILEMMA</span>
+      <span>效率 vs. 颅骨能量账单</span>
+    </div>
+    <p class="quote">「设想你是一位大脑演化总工程师：视觉区在后脑勺，前额叶在额头。如果只允许神经元和近邻牵手，一条视觉警报要倒手十几次才到前额叶；如果干脆让每个神经元都拉一根长轴突直通全脑，白质纤维的体积和代谢功耗会瞬间撑爆颅骨。」</p>
+    <p>实验任务：先点击下方「规则晶格」和「纯随机网络」观察两个极端，再把滑杆调到 <code>p ≈ 0.08–0.14</code>，看看短短几条红色长程捷径如何在几乎不拉高布线账单的情况下，把全局平均路径拉下来。</p>
+  </div>
+
+  <div class="workbench" id="c08-wb">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">小世界重构实验台（N = 16, k = 4 教学示意模型）</span>
+      <span class="wb-status" id="c08-status" aria-live="polite">当前状态：大脑小世界区 · p = 0.10</span>
+    </div>
+    <div class="wb-body">
+      <div class="c08-controls">
+        <div class="slider-row">
+          <label for="c08-p"><span>长程重连概率 p（每条初始边被改接成远距离捷径的概率）</span><span class="readout" id="c08-p-val">p = 0.10</span></label>
+          <input class="range" id="c08-p" type="range" min="0" max="1" step="0.02" value="0.10">
+          <div class="scale-ends"><span>0.00 · 纯局部晶格</span><span>0.10 · 小世界甜蜜区</span><span>1.00 · 纯随机网络</span></div>
+        </div>
+        <div class="c08-presets">
+          <span class="c08-plabel">快捷预设</span>
+          <button class="chip" type="button" data-p="0">规则晶格 (p=0)</button>
+          <button class="chip active" type="button" data-p="0.10">大脑小世界区 (p=0.10)</button>
+          <button class="chip" type="button" data-p="1">纯随机网络 (p=1.00)</button>
+        </div>
+      </div>
+
+      <div class="wb-grid">
+        <div class="wb-panel">
+          <h4>环形拓扑图（点击任意节点查看局部指标）</h4>
+          <div class="c08-viz-box">
+            <svg id="c08-ring-svg" viewBox="0 0 360 330" role="img" aria-label="16 节点 Watts-Strogatz 环形拓扑与长程捷径示意图"></svg>
+          </div>
+          <div class="legend">
+            <span class="lg1">局部近邻连线</span>
+            <span class="lg4">长程重连捷径</span>
+            <span class="lg2">当前选中节点及直连边</span>
+          </div>
+          <div class="c08-node-info" id="c08-node-info">点击圆环上任意编号节点（0–15），查看它的连接度数、局部聚类系数 C<sub>i</sub> 与 BFS 最远步数。</div>
+        </div>
+
+        <div class="wb-panel">
+          <h4>实时图论指标与归一化相变曲线</h4>
+          <div class="stats c08-stats">
+            <div class="stat">
+              <span class="stat-num" id="c08-m-c">0.495</span>
+              <span class="stat-label">平均聚类系数 C(p)<span class="c08-subnum" id="c08-m-cr">0.99×</span></span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="c08-m-l">2.160</span>
+              <span class="stat-label">平均最短路径 L(p)<span class="c08-subnum" id="c08-m-lr">0.90×</span></span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="c08-m-w">1.16×</span>
+              <span class="stat-label">相对物理布线长 W/W<sub>0</sub></span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="c08-m-rew">4 / 32</span>
+              <span class="stat-label">已重连长程捷径边数</span>
+            </div>
+          </div>
+
+          <div class="curvebox c08-curve-wrap">
+            <svg id="c08-curve-svg" viewBox="0 0 380 210" role="img" aria-label="归一化平均聚类系数与平均最短路径随重连概率变化的折线图"></svg>
+            <div class="curve-legend">
+              <span class="lg-r">C(p)/C(0) 局部抱团度</span>
+              <span class="lg-b">L(p)/L(0) 全局路径比</span>
+              <span class="lg-o">W(p)/W(0) ÷ 3 布线成本趋势</span>
+            </div>
+            <p class="c08-curve-cap">横轴采用对数拉伸刻度，刻意放大左侧低概率段 <span class="c08-sweet-badge">p ∈ [0.05, 0.15] 甜蜜区</span>。注意：在 16 节点小环上 L(0)=2.40 已较低，随机极限 L(1)≈1.94（约 0.81×）；若放大到上千节点的真实皮层，L/L<sub>0</sub> 会暴跌至 0.1× 以下。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wb-feedback show" id="c08-feedback" aria-live="polite"></div>
+    <div class="wb-foot">
+      <button class="btn ghost small" id="c08-reset" type="button">重置</button>
+      <span class="hint" id="c08-hint">试试把 p 从 0.00 缓缓推到 0.12：观察 L(p) 先掉下去，还是 C(p) 先掉下去。</span>
+    </div>
+  </div>
+
+  <div class="c-conclusion">
+    <h4>收束 · 为什么大脑卡在 p ≈ 0.05–0.15 的小世界甜蜜区</h4>
+    <p>演化在给大脑布线时，同时被两张账单夹击：一张是<b>时间账单</b>（信息经过太多突触接力会延迟、衰减且易出错），另一张是<b>物理与能量账单</b>（长途有髓鞘轴突既占颅腔体积，又消耗大量 ATP 维持离子泵）。纯规则晶格（<code>p = 0</code>）虽然省线、局部功能模块紧密，却把全局平均路径拉得过长；纯随机网络（<code>p = 1</code>）虽然任意两点几步就到，却彻底摧毁了局部模块，且把物理布线总长推高到近 2.7 倍，根本塞不进有限的头骨。</p>
+    <p>小世界网络的魔力在于<b>非对称的相变速度</b>：只需把约 5%–15% 的连线换成跨区捷径，平均最短路径 <code>L</code> 就已经跌去绝大部分，而局部聚类系数 <code>C</code> 依然保持在 85%–99% 的高位，物理轴突总长的增幅也控制在 15%–25% 左右。这正是从线虫到人类皮层都反复收敛出的折中方案。</p>
+  </div>
+  <p class="station-note"><b>关键区分：</b>图论里的「短路径」按<b>跳数（突触步数）</b>计算，而物理世界里的「成本」按<b>微米/厘米级轴突长度</b>计算。长程捷径用一点点物理长度的增量，换来了拓扑步数的剧减。</p>
+</div>
+</section>
+
+<section class="prose">
+  <h2><span class="h2no">8.1</span>柯尼斯堡的七座桥：从几何形状到连接关系</h2>
+  <p>1736 年，数学家莱昂哈德·欧拉（Leonhard Euler）解决了一个在普鲁士柯尼斯堡流传已久的散步谜题：普雷格尔河把城市分成两岸与两座河心岛，七座桥将这四块陆地连在一起，市民们想知道，能不能找一条路线，每座桥恰好走过一次并最终回到起点？</p>
+  <p>欧拉的破局之道，正是整本书反复强调的「球形奶牛」式抽象。他没有去丈量桥有多长、河道有多宽、岛屿形状是圆还是扁，而是把每块陆地缩成一个没有大小的<b>点（节点）</b>，把每座桥简化成一条没有粗细的<b>线（边）</b>。原本复杂的城市地图瞬间变成了一张只有 4 个节点、7 条边的抽象图形。欧拉一眼看出：除了起点和终点，每经过一座陆地都必须「从一座桥进、从另一座桥出」，因此中间节点的连接数必须是偶数；然而柯尼斯堡四块陆地的连桥数分别是 3、3、3、5——全都是奇数，谜题无解。</p>
+  <p>欧拉由此创立了<b>图论（Graph Theory）</b>。两个多世纪后，神经科学家发现他们面临着极其相似的困境：神经元胞体大小不一，树突和轴突在脑组织里盘根错节，如果非要按真实几何空间去追踪每条曲线的弯折弧度，分析很快就会陷入泥淖。于是图论成了网络神经科学的核心语言——把脑区或单个神经元看作节点，把白质纤维束或突触看作边，只保留「谁和谁相连」的拓扑骨架，大脑的组织原则立刻清晰起来。</p>
+
+  <h2><span class="h2no">8.2</span>六度分隔与小世界：既要扎堆，又要速通</h2>
+  <p>在真实大脑开始算账之前，社会学家先在人群里注意到了图结构的奇特性质。1967 年，斯坦利·米尔格拉姆（Stanley Milgram）做过一个著名实验：他请内布拉斯加州的志愿者寄出一批信件，目标收件人是波士顿的一位陌生股票经纪人，要求每位参与者只能把信转寄给一位「自己认识、且觉得更有可能接近目标」的熟人。结果令人惊讶——成功送达的信件平均只经过了大约五到六次转手，「六度分隔」由此流传开来。</p>
+  <p>熟人网络之所以令人费解，是因为它同时具备两种看似矛盾的属性：一方面，你的朋友之间往往也彼此认识（<b>高聚类</b>）；另一方面，任意两个素昧平生的人之间只隔着寥寥几步（<b>短路径</b>）。在传统图论里，这两种性质似乎水火不容：规规矩矩的网格图虽然邻里抱团紧密，跨城通信却要一格一格慢慢爬；完全随机乱连的图虽然全球几步直达，局部却散沙一盘，根本形不成稳定的功能小组。</p>
+  <p>1998 年，邓肯·瓦茨（Duncan Watts）与史蒂文·斯特罗加茨（Steven Strogatz）用一组极简模拟解开了这个悖论。他们从「每个节点只连左右近邻」的规则圆环出发，按概率 <code>p</code> 随机拆掉一部分本地短边、改接成跨环远边。实验台已经向你证明：<code>L(p)</code> 对长程捷径极其敏感，哪怕只有极少几条随机捷径，全局平均步数就立刻坍缩；而 <code>C(p)</code> 对删边却非常迟钝，绝大多数邻里三角形依然完好。这种兼具「高聚类、短路径」的折中结构，被称为<b>小世界网络（Small-World Network）</b>。</p>
+
+  <div class="formula-box">
+    <span class="f-label">小世界网络核心度量 · CLUSTERING, PATH LENGTH &amp; SMALL-WORLDNESS</span>
+    C<sub>i</sub> = 2e<sub>i</sub> / [ k<sub>i</sub>(k<sub>i</sub> − 1) ] &nbsp;&nbsp;|&nbsp;&nbsp;
+    L = [ 2 / N(N − 1) ] ∑<sub>i&lt;j</sub> d(i, j)<br>
+    σ = ( C / C<sub>rand</sub> ) / ( L / L<sub>rand</sub> ) &nbsp;&nbsp;（当 σ &gt; 1 时，网络呈现典型小世界特征）
+  </div>
+
+  <h2><span class="h2no">8.3</span>从三百零二个神经元到千亿线路：绘制连接组</h2>
+  <p>如果图论真能读懂大脑，前提是我们得先拿到一张足够可信的「脑图」。这份囊括神经系统全部节点与连线的完整清单，被称为<b>连接组（Connectome）</b>。</p>
+  <p>人类历史上第一份完整的动物连接组来自一种体长仅一毫米的线虫——<b>秀丽隐杆线虫（<i>C. elegans</i>）</b>。二十世纪七八十年代，悉尼·布伦纳（Sydney Brenner）和约翰·怀特（John White）带领团队，把线虫切成上万片几十纳米厚的超薄切片，在电子显微镜下逐张拍照、手工描摹并追踪每一根轴突和每一个突触。历时十余年，他们终于在 1986 年拼出这只小虫全部 <b>302 个神经元</b>与约 <b>7000 个突触</b>的完整接线图。即便在这么小的神经系统里，图论分析也立刻发现了小世界特征：感觉神经元在局部高效处理，少量跨区中间神经元充当快速通道，指挥肌肉协调游动。</p>
+
+  <blockquote class="quote-block">
+    （大意）拿到线虫的全部突触接线图并不是研究的终点，而是第一次让神经科学拥有了一份可以逐条对照的「物理电路底稿」：我们终于能追问，哪些环路反复出现、哪些关键节点承担了把感官连向运动的枢纽职责。
+    <span class="src">—— 改写自《心智的10大模型》第 8 章关于线虫连接组工程的讨论</span>
+  </blockquote>
+
+  <p>要把这种「电子显微镜切片重绘」直接搬到人类大脑上，工程难度立刻呈天文数字暴涨：人脑拥有约 860 亿个神经元和上百万亿个突触，全脑纳米级成像的数据量动辄以泽字节（ZB）计。因此，研究人脑通常切换观测焦距：借助扩散磁共振成像（dMRI）追踪水分子沿白质纤维束的扩散方向，绘制出由上百个皮层脑区作为节点、粗大纤维束作为边的<b>宏观连接组</b>（如人类连接组计划 HCP）；与此同时，微观电镜团队也正陆续攻克果蝇全脑与小鼠皮层立方毫米级组织块。</p>
+
+  <div class="callout tip">
+    <span class="tag">观测尺度对照 · 微观 vs. 宏观连接组</span>
+    <p><b>微观连接组（Micro-connectome）</b>：节点是单个神经元，边是真实的化学突触或电突触，分辨率达纳米级，目前已完成秀丽隐杆线虫、果蝇全脑等物种。<br><b>宏观连接组（Macro-connectome）</b>：节点是整个脑区（含数百万神经元），边是磁共振追踪的白质纤维束或功能相关性，用于研究人类全脑大尺度信息路由。</p>
+  </div>
+
+  <h2><span class="h2no">8.4</span>富人俱乐部与颅骨账单：布线成本的硬约束</h2>
+  <p>为什么不论线虫还是人脑，宏观连接组都既不退化成纯粹的局部晶格，也不肯演变成全连接或纯随机网络？十九世纪末，神经解剖学大师拉蒙·伊·卡哈尔（Santiago Ramón y Cajal）就敏锐地提出过「节约布线材料」原则：神经元在演化中必须尽量省空间、省细胞质、省代谢时间。</p>
+  <p>用现代网络神经科学的语言来说，大脑是在<b>最小化物理布线成本</b>与<b>最大化拓扑通信效率</b>之间做多目标优化。每一条跨越半球的胼胝体纤维都需要包裹厚厚的髓鞘以加速传导，这些「长途光缆」占用了惊人的颅骨容积，并让维持膜电位的钠钾泵昼夜不停地消耗葡萄糖与氧气。如果把随机重连率拉高到 <code>p = 1</code>，物理总长度膨胀数倍，生物体根本背不起这笔代谢账单。</p>
+  <p>大脑给出的高明解法，是在小世界框架之上进一步演化出<b>枢纽节点（Hubs）</b>与<b>富人俱乐部（Rich-Club）</b>结构。图论分析表明，皮层里绝大多数脑区只负责和近邻打交道（度数较低），但少数核心联络区（如楔前叶、后扣带回、背外侧前额叶）拥有极高的连接度数。更耐人寻味的是，这些高连接度的「大人物」彼此之间也倾向于密集直连，构成一条全脑高速公路骨干网。局部信号先汇聚到最近的富人俱乐部枢纽，再沿着少数几条昂贵但高效的高速白质干线跨区直达，最后下沉到目标模块——既守住了颅骨预算，又打通了全局整合。</p>
+
+  <h2><span class="h2no">8.5</span>线路图不是运行程序：连接组的局限</h2>
+  <p>连接组工程曾让许多学者产生过一种浪漫幻想：只要把大脑的每一根导线和每一个焊点都扫描清楚，把图存进超级计算机，心智的秘密就会自动水落石出。然而计算神经科学对这种乐观主义泼了一盆清醒的冷水。</p>
+
+  <div class="callout crit">
+    <span class="tag">模型边界与反例 · 结构连接组 ≠ 功能计算</span>
+    <p>知道线路怎么焊死，绝不等于知道电流每毫秒怎么流动。神经科学家伊芙·马尔德（Eve Marder）对<b>龙虾（及螃蟹）口胃神经节（STG）</b>长达数十年的研究给出了最著名的反例：这个微小神经节一共只有大约 <b>30 个神经元</b>，其全部解剖突触早已绘制得一清二楚。然而实验证明，<b>完全同一张固定不变的结构连接图</b>，只要浸泡在不同浓度的神经调质（如多巴胺、血清素或神经肽）中，就会改变各细胞离子通道的电导配比，从而输出截然不同的节律程序——一会儿驱动幽门节律，一会儿切换成胃磨节律，甚至让原本「在图上存在」的突触在功能上暂时静默。</p>
+    <p>简言之，静态图论忽略了突触的<b>兴奋与抑制属性</b>、传导延迟、毫秒级脉冲动力学（第 07 章）以及神经调质的全局调音；结构连接组只是搭建了一座城市的道路网，真正决定早晚高峰如何涌动的，是红绿灯配时、车流规则与实时路况。</p>
+  </div>
+
+  <p>正因如此，连接组更像是一张约束可能性的「地质底图」，而不是可直接执行的「软件源代码」。图论告诉我们大脑如何用极省电的拓扑几何搭建舞台，但舞台上每毫秒究竟上演什么推演与决策，还要留给接下来两章的概率推断与奖赏学习去回答。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2><span class="h2no">8.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">Q1 · WATTS-STROGATZ 相变</span>
+  <p class="q-text">在 Watts-Strogatz 小世界模型中，当长程重连概率 <code>p</code> 从 <code>0</code> 微幅上升到 <code>0.10</code> 时，网络的平均聚类系数 <code>C(p)</code> 和平均最短路径 <code>L(p)</code> 会呈现出什么典型变化？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span><code>C(p)</code> 立刻暴跌接近零，而 <code>L(p)</code> 几乎保持不变</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span><code>L(p)</code> 率先大幅下降，而 <code>C(p)</code> 仍保持接近规则晶格的高水平</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span><code>C(p)</code> 与 <code>L(p)</code> 同时成倍上升</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有当 <code>p &gt; 0.80</code> 时，<code>L(p)</code> 才会开始下降</span></button>
+  <div class="explain"><b>解析：</b>小世界相变的核心就是两条曲线的「非对称下降」。几条跨环捷径就能立刻打通远距离跳数，使 <code>L(p)</code> 迅速降低；与此同时，绝大多数局部三角形尚未被拆散，因此 <code>C(p)</code> 仍然很高。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">Q2 · 颅骨与能量预算</span>
+  <p class="q-text">既然纯随机网络（<code>p = 1.00</code>）的全局平均最短路径比小世界网络还要更短一点，为什么生物大脑却不采用 <code>p = 1.00</code> 的全随机布线？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为纯随机网络在数学上无法存在环路</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为神经元轴突不能穿过脑白质区域</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为纯随机网络会彻底阻断动作电位的发放</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为满布长程白质纤维会大幅推高轴突体积与代谢能耗，同时摧毁局部功能模块化</span></button>
+  <div class="explain"><b>解析：</b>图论里的步数短不等于物理距离短。把大部分短边改成跨越大脑直径的长程轴突，会让白质体积与能量消耗成倍暴增（对应实验台中的 <code>W/W₀</code> 飙升），而且局部聚类 <code>C</code> 塌陷会导致脑区难以形成专门化的微环路。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">Q3 · 连接组的边界</span>
+  <p class="q-text">伊芙·马尔德对龙虾口胃神经节（STG）的研究，对「只要测出全部结构连接组就能完全理解大脑功能」这一观点提出了怎样的反例？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>完全相同的解剖接线图，在不同的神经调质与通道状态调控下可以产生截然不同的节律输出</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>龙虾口胃神经节包含数十亿个神经元，目前技术根本无法画出其结构图</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>线虫和龙虾的神经连接里完全不存在任何长程捷径</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有生物神经突触都是双向对称的，因此无需区分兴奋与抑制</span></button>
+  <div class="explain"><b>解析：</b>龙虾 STG 只有约 30 个神经元且线路图早已明确，但它在不同神经调质作用下可以切换出多种完全不同的运动节律。这说明静态拓扑连接只是约束条件，不能替代电生理动力学、突触极性与调质状态的分析。</div>
+</div>
+
+<div class="workbench">
+  <div class="wb-head">
+    <span class="wb-label">LAB LOG · CH08</span>
+    <span class="wb-title">第 08 章实验日志与反思</span>
+    <span class="wb-status" data-note-status>自动保存在本地浏览器</span>
+  </div>
+  <div class="wb-body">
+    <label class="sr-only" for="c08-memo">第 08 章实验批注</label>
+    <textarea class="memo" id="c08-memo" data-note="ch08-note" rows="5" placeholder="记下你在小世界实验台里的观察：例如当 p 从 0.00 升到 0.10 时，C/C0、L/L0 与物理布线长各自变了多少？为什么说仅有连接组还不足以预测龙虾 STG 的节律？"></textarea>
+  </div>
+  <div class="wb-foot">
+    <button class="btn ghost small" type="button" data-note-clear="ch08-note">清空本页笔记</button>
+    <span class="hint">笔记会自动归档到「概念词典与实验日志」页面，可一键导出为 Markdown。</span>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="章节导航">
+    <a href="ch07-dynamics.html"><span class="dir">← 上一章 · MODEL 07</span><span class="t">在乱糟糟中合并同类项：动力学与低维流形</span></a>
+    <a class="next" href="ch09-bayes.html"><span class="dir">下一章 · MODEL 09 →</span><span class="t">所知所见定策略：概率论与贝叶斯大脑</span></a>
+  </nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MIND;
+  var N = 16;
+  var SEED = 272;
+
+  /* ---------- 1. 使用 window.MIND.mulberry32 确定性构造 Watts-Strogatz 边序列 ---------- */
+  var rng = M.mulberry32(SEED);
+  var baseEdges = [];
+  var d, i, k, j, tmp;
+  for (d = 1; d <= 2; d++) {
+    for (i = 0; i < N; i++) {
+      var u0 = i;
+      var v0 = (i + d) % N;
+      var r0 = rng();
+      var cands = [];
+      for (k = 0; k < N; k++) cands.push(k);
+      for (k = N - 1; k > 0; k--) {
+        j = Math.floor(rng() * (k + 1));
+        tmp = cands[k]; cands[k] = cands[j]; cands[j] = tmp;
+      }
+      baseEdges.push({ u: u0, v: v0, r: r0, cands: cands });
+    }
+  }
+
+  var rewireOrder = [];
+  for (i = 0; i < baseEdges.length; i++) rewireOrder.push(i);
+  rewireOrder.sort(function (a, b) { return baseEdges[a].r - baseEdges[b].r; });
+
+  function ringDist(a, b) {
+    var diff = Math.abs(a - b);
+    return diff > N / 2 ? N - diff : diff;
+  }
+
+  function chordLength(a, b) {
+    return 2 * Math.sin(Math.PI * ringDist(a, b) / N);
+  }
+
+  function isConnected(adj) {
+    var visited = [];
+    for (var x = 0; x < N; x++) visited[x] = false;
+    var queue = [0];
+    visited[0] = true;
+    var head = 0;
+    var count = 1;
+    while (head < queue.length) {
+      var cur = queue[head++];
+      for (var nb = 0; nb < N; nb++) {
+        if (adj[cur][nb] && !visited[nb]) {
+          visited[nb] = true;
+          queue.push(nb);
+          count++;
+        }
+      }
+    }
+    return count === N;
+  }
+
+  /* ---------- 2. 根据重连概率 p 构建图并实时计算 C(p), L(p), W(p) ---------- */
+  function buildGraph(p) {
+    var adj = [];
+    var edges = [];
+    var idx, a, b;
+    for (a = 0; a < N; a++) {
+      adj[a] = [];
+      for (b = 0; b < N; b++) adj[a][b] = false;
+    }
+    for (idx = 0; idx < baseEdges.length; idx++) {
+      var be = baseEdges[idx];
+      adj[be.u][be.v] = true;
+      adj[be.v][be.u] = true;
+      edges.push({ u: be.u, v: be.v, rewired: false });
+    }
+
+    var rewiredCount = 0;
+    for (var oi = 0; oi < rewireOrder.length; oi++) {
+      var ei = rewireOrder[oi];
+      if (baseEdges[ei].r >= p) break;
+      var u = edges[ei].u;
+      var v = edges[ei].v;
+      var cands = baseEdges[ei].cands;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var w = cands[ci];
+        if (w === u || w === v || adj[u][w]) continue;
+        adj[u][v] = false; adj[v][u] = false;
+        adj[u][w] = true; adj[w][u] = true;
+        if (isConnected(adj)) {
+          edges[ei] = { u: u, v: w, rewired: true };
+          rewiredCount++;
+          break;
+        }
+        adj[u][w] = false; adj[w][u] = false;
+        adj[u][v] = true; adj[v][u] = true;
+      }
+    }
+
+    /* 实时计算各节点度、局部聚类系数 C_i 与平均 C(p) */
+    var degrees = [];
+    var localC = [];
+    var cSum = 0;
+    for (a = 0; a < N; a++) {
+      var nbs = [];
+      for (b = 0; b < N; b++) if (adj[a][b]) nbs.push(b);
+      var deg = nbs.length;
+      degrees[a] = deg;
+      if (deg < 2) {
+        localC[a] = 0;
+      } else {
+        var tri = 0;
+        for (var p1 = 0; p1 < deg; p1++) {
+          for (var p2 = p1 + 1; p2 < deg; p2++) {
+            if (adj[nbs[p1]][nbs[p2]]) tri++;
+          }
+        }
+        localC[a] = (2 * tri) / (deg * (deg - 1));
+      }
+      cSum += localC[a];
+    }
+    var C = cSum / N;
+
+    /* 实时 BFS 计算所有节点对最短路径平均 L(p) 与每个节点的偏心距 */
+    var distSum = 0;
+    var pairCount = (N * (N - 1)) / 2;
+    var maxDist = [];
+    var nodeAvgDist = [];
+    for (var s = 0; s < N; s++) {
+      var dist = [];
+      for (b = 0; b < N; b++) dist[b] = -1;
+      dist[s] = 0;
+      var q = [s];
+      var head = 0;
+      var md = 0;
+      var sumFromS = 0;
+      while (head < q.length) {
+        var x = q[head++];
+        for (b = 0; b < N; b++) {
+          if (adj[x][b] && dist[b] === -1) {
+            dist[b] = dist[x] + 1;
+            q.push(b);
+            if (dist[b] > md) md = dist[b];
+            sumFromS += dist[b];
+          }
+        }
+      }
+      maxDist[s] = md;
+      nodeAvgDist[s] = sumFromS / (N - 1);
+      for (var t = s + 1; t < N; t++) distSum += dist[t];
+    }
+    var L = distSum / pairCount;
+
+    /* 物理布线总长度（单位圆弦长之和） */
+    var W = 0;
+    for (idx = 0; idx < edges.length; idx++) {
+      W += chordLength(edges[idx].u, edges[idx].v);
+    }
+
+    return {
+      p: p,
+      adj: adj,
+      edges: edges,
+      rewiredCount: rewiredCount,
+      degrees: degrees,
+      localC: localC,
+      maxDist: maxDist,
+      nodeAvgDist: nodeAvgDist,
+      C: C,
+      L: L,
+      W: W
+    };
+  }
+
+  /* 预先采样 p = 0.00..1.00 (步长 0.02) 的整条实时曲线 */
+  var baseline = buildGraph(0);
+  var C0 = baseline.C;
+  var L0 = baseline.L;
+  var W0 = baseline.W;
+  var curveData = [];
+  for (var step = 0; step <= 50; step++) {
+    var pv = Number((step * 0.02).toFixed(2));
+    var g = buildGraph(pv);
+    curveData.push({
+      p: pv,
+      cRatio: g.C / C0,
+      lRatio: g.L / L0,
+      wRatio: g.W / W0
+    });
+  }
+
+  /* ---------- 3. DOM 绑定与 SVG 渲染 ---------- */
+  var pSlider = document.getElementById("c08-p");
+  var pValEl = document.getElementById("c08-p-val");
+  var statusEl = document.getElementById("c08-status");
+  var ringSvg = document.getElementById("c08-ring-svg");
+  var curveSvg = document.getElementById("c08-curve-svg");
+  var nodeInfoEl = document.getElementById("c08-node-info");
+  var fbEl = document.getElementById("c08-feedback");
+  var resetBtn = document.getElementById("c08-reset");
+  var presetBtns = document.querySelectorAll(".c08-presets .chip");
+
+  var mC = document.getElementById("c08-m-c");
+  var mCR = document.getElementById("c08-m-cr");
+  var mL = document.getElementById("c08-m-l");
+  var mLR = document.getElementById("c08-m-lr");
+  var mW = document.getElementById("c08-m-w");
+  var mRew = document.getElementById("c08-m-rew");
+
+  var selectedNode = null;
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function elSvg(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    for (var key in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, key)) {
+        el.setAttribute(key, attrs[key]);
+      }
+    }
+    return el;
+  }
+
+  function renderRing(g) {
+    while (ringSvg.firstChild) ringSvg.removeChild(ringSvg.firstChild);
+    var cx = 180, cy = 165, R = 122;
+    var coords = [];
+    for (var i = 0; i < N; i++) {
+      var ang = -Math.PI / 2 + (2 * Math.PI * i) / N;
+      coords.push({ x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) });
+    }
+
+    /* 背景引导圆环 */
+    ringSvg.appendChild(elSvg("circle", {
+      cx: cx, cy: cy, r: R,
+      fill: "none", stroke: "var(--line)", "stroke-width": "1", "stroke-dasharray": "3 4"
+    }));
+
+    /* 先画局部近邻边，再画长程重连捷径，最后高亮选中节点的直连边 */
+    var normalEdges = [];
+    var shortcutEdges = [];
+    for (var ei = 0; ei < g.edges.length; ei++) {
+      var e = g.edges[ei];
+      var isShortcut = e.rewired || ringDist(e.u, e.v) > 2;
+      if (isShortcut) shortcutEdges.push(e);
+      else normalEdges.push(e);
+    }
+
+    function drawEdge(e, isShortcut, isFocus) {
+      var p1 = coords[e.u], p2 = coords[e.v];
+      var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      /* 稍微向圆心拉一点弧度，使长程边与相邻弦不重叠 */
+      var pull = isShortcut ? 0.24 : 0.06;
+      var qx = mx + (cx - mx) * pull;
+      var qy = my + (cy - my) * pull;
+      var strokeColor = isFocus ? "var(--jin)" : (isShortcut ? "var(--zhu)" : "var(--dian)");
+      var opacity = isFocus ? "0.95" : (isShortcut ? "0.86" : (selectedNode === null ? "0.42" : "0.18"));
+      var width = isFocus ? "2.6" : (isShortcut ? "2.1" : "1.35");
+      var path = elSvg("path", {
+        d: "M " + p1.x.toFixed(1) + " " + p1.y.toFixed(1) + " Q " + qx.toFixed(1) + " " + qy.toFixed(1) + " " + p2.x.toFixed(1) + " " + p2.y.toFixed(1),
+        fill: "none",
+        stroke: strokeColor,
+        "stroke-width": width,
+        opacity: opacity
+      });
+      if (isShortcut && !isFocus) path.setAttribute("stroke-dasharray", "5 2.5");
+      ringSvg.appendChild(path);
+    }
+
+    for (var a = 0; a < normalEdges.length; a++) {
+      var en = normalEdges[a];
+      var focusN = selectedNode !== null && (en.u === selectedNode || en.v === selectedNode);
+      if (!focusN) drawEdge(en, false, false);
+    }
+    for (var b = 0; b < shortcutEdges.length; b++) {
+      var es = shortcutEdges[b];
+      var focusS = selectedNode !== null && (es.u === selectedNode || es.v === selectedNode);
+      if (!focusS) drawEdge(es, true, false);
+    }
+    if (selectedNode !== null) {
+      for (var c = 0; c < g.edges.length; c++) {
+        var ef = g.edges[c];
+        if (ef.u === selectedNode || ef.v === selectedNode) {
+          drawEdge(ef, ef.rewired || ringDist(ef.u, ef.v) > 2, true);
+        }
+      }
+    }
+
+    /* 绘制 16 个节点 */
+    for (var n = 0; n < N; n++) {
+      var pt = coords[n];
+      var deg = g.degrees[n];
+      var isSel = selectedNode === n;
+      var isNb = selectedNode !== null && g.adj[selectedNode][n];
+      var radius = M.clamp(10 + (deg - 4) * 1.2, 8.5, 15);
+      var fill = isSel ? "var(--jin)" : (isNb ? "var(--dian-soft)" : "var(--card)");
+      var stroke = isSel ? "var(--ink)" : (isNb ? "var(--dian)" : (deg >= 5 ? "var(--zhu)" : "var(--ink-2)"));
+      var grp = elSvg("g", {
+        class: "c08-node",
+        tabindex: "0",
+        role: "button",
+        "aria-label": "节点 " + n + "，连接度 " + deg
+      });
+      grp.appendChild(elSvg("circle", {
+        cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: radius.toFixed(1),
+        fill: fill, stroke: stroke, "stroke-width": isSel ? "2.4" : "1.6"
+      }));
+      var txt = elSvg("text", {
+        x: pt.x.toFixed(1), y: (pt.y + 3.5).toFixed(1),
+        "text-anchor": "middle",
+        "font-family": "var(--mono)",
+        "font-size": "10",
+        "font-weight": isSel ? "700" : "400",
+        fill: isSel ? "var(--on-accent)" : "var(--ink)"
+      });
+      txt.textContent = String(n);
+      grp.appendChild(txt);
+
+      (function (nodeIdx) {
+        grp.addEventListener("click", function () {
+          selectedNode = selectedNode === nodeIdx ? null : nodeIdx;
+          render();
+        });
+        grp.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectedNode = selectedNode === nodeIdx ? null : nodeIdx;
+            render();
+          }
+        });
+      })(n);
+
+      ringSvg.appendChild(grp);
+    }
+
+    /* 环心摘要标签 */
+    var centerText = elSvg("text", {
+      x: cx, y: cy - 4, "text-anchor": "middle",
+      "font-family": "var(--mono)", "font-size": "11", fill: "var(--muted)"
+    });
+    centerText.textContent = "p = " + M.fmt(g.p, 2);
+    ringSvg.appendChild(centerText);
+
+    var centerSub = elSvg("text", {
+      x: cx, y: cy + 14, "text-anchor": "middle",
+      "font-family": "var(--sans)", "font-size": "11", fill: "var(--ink-3)"
+    });
+    centerSub.textContent = g.rewiredCount + " 条长程捷径";
+    ringSvg.appendChild(centerSub);
+  }
+
+  /* 非线性压缩横轴，清晰展开 p ∈ [0.02, 0.15] 经典折中区并自然包含 p = 0 */
+  function mapX(p, x0, w) {
+    return x0 + w * (Math.log(1 + 40 * p) / Math.log(41));
+  }
+
+  function mapY(val, y0, h, maxVal) {
+    var clamped = M.clamp(val, 0, maxVal);
+    return y0 + h - (clamped / maxVal) * h;
+  }
+
+  function renderCurve(currentP, currentG) {
+    while (curveSvg.firstChild) curveSvg.removeChild(curveSvg.firstChild);
+    var x0 = 36, y0 = 14, w = 330, h = 162, maxY = 1.15;
+
+    /* 小世界甜蜜区背景带 p ∈ [0.05, 0.15] */
+    var swLeft = mapX(0.05, x0, w);
+    var swRight = mapX(0.15, x0, w);
+    curveSvg.appendChild(elSvg("rect", {
+      x: swLeft.toFixed(1), y: y0, width: (swRight - swLeft).toFixed(1), height: h,
+      fill: "var(--dian-soft)", opacity: "0.7"
+    }));
+
+    /* 横向参考网格线 */
+    var yTicks = [0.2, 0.4, 0.6, 0.8, 1.0];
+    for (var yi = 0; yi < yTicks.length; yi++) {
+      var yv = yTicks[yi];
+      var yy = mapY(yv, y0, h, maxY);
+      curveSvg.appendChild(elSvg("line", {
+        x1: x0, y1: yy.toFixed(1), x2: x0 + w, y2: yy.toFixed(1),
+        stroke: "var(--line)", "stroke-width": yv === 1.0 ? "1.1" : "0.8",
+        "stroke-dasharray": yv === 1.0 ? "none" : "3 3"
+      }));
+      var ylbl = elSvg("text", {
+        x: x0 - 6, y: (yy + 3.5).toFixed(1), "text-anchor": "end",
+        "font-family": "var(--mono)", "font-size": "9.5", fill: "var(--muted)"
+      });
+      ylbl.textContent = yv.toFixed(1);
+      curveSvg.appendChild(ylbl);
+    }
+
+    /* 坐标轴 */
+    curveSvg.appendChild(elSvg("line", {
+      x1: x0, y1: y0, x2: x0, y2: y0 + h, stroke: "var(--line-strong)", "stroke-width": "1.2"
+    }));
+    curveSvg.appendChild(elSvg("line", {
+      x1: x0, y1: y0 + h, x2: x0 + w, y2: y0 + h, stroke: "var(--line-strong)", "stroke-width": "1.2"
+    }));
+
+    /* 横轴刻度 */
+    var xTicks = [0, 0.04, 0.10, 0.20, 0.50, 1.00];
+    for (var xi = 0; xi < xTicks.length; xi++) {
+      var xv = xTicks[xi];
+      var xx = mapX(xv, x0, w);
+      curveSvg.appendChild(elSvg("line", {
+        x1: xx.toFixed(1), y1: y0 + h, x2: xx.toFixed(1), y2: y0 + h + 4,
+        stroke: "var(--line-strong)", "stroke-width": "1"
+      }));
+      var xlbl = elSvg("text", {
+        x: xx.toFixed(1), y: y0 + h + 16, "text-anchor": "middle",
+        "font-family": "var(--mono)", "font-size": "9.5", fill: "var(--muted)"
+      });
+      xlbl.textContent = xv === 0 ? "0" : xv.toFixed(2);
+      curveSvg.appendChild(xlbl);
+    }
+
+    /* 绘制三条实测曲线：W/W0/3 (虚线), C/C0 (青实线), L/L0 (朱实线) */
+    function buildPolyline(field, scaleDiv) {
+      var pts = [];
+      for (var k = 0; k < curveData.length; k++) {
+        var px = mapX(curveData[k].p, x0, w);
+        var py = mapY(curveData[k][field] / (scaleDiv || 1), y0, h, maxY);
+        pts.push(px.toFixed(1) + "," + py.toFixed(1));
+      }
+      return pts.join(" ");
+    }
+
+    curveSvg.appendChild(elSvg("polyline", {
+      points: buildPolyline("wRatio", 3),
+      fill: "none", stroke: "var(--jin)", "stroke-width": "1.6", "stroke-dasharray": "4 3", opacity: "0.9"
+    }));
+    curveSvg.appendChild(elSvg("polyline", {
+      points: buildPolyline("cRatio", 1),
+      fill: "none", stroke: "var(--dian)", "stroke-width": "2.2"
+    }));
+    curveSvg.appendChild(elSvg("polyline", {
+      points: buildPolyline("lRatio", 1),
+      fill: "none", stroke: "var(--zhu)", "stroke-width": "2.2"
+    }));
+
+    /* 当前 p 位置指示线与实时圆点 */
+    var curX = mapX(currentP, x0, w);
+    var curCY = mapY(currentG.C / C0, y0, h, maxY);
+    var curLY = mapY(currentG.L / L0, y0, h, maxY);
+    curveSvg.appendChild(elSvg("line", {
+      x1: curX.toFixed(1), y1: y0, x2: curX.toFixed(1), y2: y0 + h,
+      stroke: "var(--ink)", "stroke-width": "1.1", "stroke-dasharray": "2 2", opacity: "0.7"
+    }));
+    curveSvg.appendChild(elSvg("circle", {
+      cx: curX.toFixed(1), cy: curCY.toFixed(1), r: "4.2",
+      fill: "var(--dian)", stroke: "var(--card)", "stroke-width": "1.5"
+    }));
+    curveSvg.appendChild(elSvg("circle", {
+      cx: curX.toFixed(1), cy: curLY.toFixed(1), r: "4.2",
+      fill: "var(--zhu)", stroke: "var(--card)", "stroke-width": "1.5"
+    }));
+
+    var zoneLbl = elSvg("text", {
+      x: ((swLeft + swRight) / 2).toFixed(1), y: y0 + 13, "text-anchor": "middle",
+      "font-family": "var(--sans)", "font-size": "9.5", fill: "var(--dian-2)"
+    });
+    zoneLbl.textContent = "小世界甜蜜区";
+    curveSvg.appendChild(zoneLbl);
+  }
+
+  function renderFeedback(p, g) {
+    var cr = g.C / C0;
+    var lr = g.L / L0;
+    var wr = g.W / W0;
+    var zoneName, cls, msg;
+
+    if (p === 0) {
+      zoneName = "规则晶格 (p = 0.00)";
+      cls = "wb-feedback show";
+      msg = "<p><b>纯规则局部晶格：</b>每条轴突都只接在左邻右舍身上，平均聚类系数高达 <code>C = " + M.fmt(g.C, 3) + "</code>（功能模块化极强），物理布线长度最省（<code>1.00×</code>）。但代价是全局信息传送缓慢：从环一端走到对侧最多要跨 4 跳，平均最短路径 <code>L = " + M.fmt(g.L, 3) + "</code>。真实大脑若只有局部连接，视觉信号传到前额叶就会严重延迟。</p>";
+    } else if (p < 0.05) {
+      zoneName = "过渡起始段 (p < 0.05)";
+      cls = "wb-feedback show";
+      msg = "<p><b>刚刚出现少数长程捷径（" + g.rewiredCount + " 条）：</b>物理布线成本仅微增 <code>" + M.fmt((wr - 1) * 100, 0) + "%</code>，局部聚类仍高达 <code>" + M.fmt(cr * 100, 0) + "%</code>，平均最短路径已开始松动（<code>L = " + M.fmt(g.L, 3) + "</code>）。</p>";
+    } else if (p <= 0.15) {
+      zoneName = "大脑小世界甜蜜区 (p ≈ 0.05–0.15)";
+      cls = "wb-feedback show ok";
+      msg = "<p><b>命中生物大脑的小世界甜蜜区！</b>仅重连了 <code>" + g.rewiredCount + " / 32</code> 条边，平均最短路径已跌至 <code>" + M.fmt(g.L, 3) + "</code>（约为基线的 <code>" + M.fmt(lr * 100, 0) + "%</code>），而局部聚类系数仍死死守在 <code>" + M.fmt(cr * 100, 0) + "%</code>！更关键的是，物理轴突总长度仅温和上升到 <code>" + M.fmt(wr, 2) + "×</code>——大脑既不用忍受 <code>p=0</code> 的慢速传递，也不必支付 <code>p=1</code> 的天价白质体积。</p>";
+    } else if (p < 0.50) {
+      zoneName = "过度随机化区 (0.15 < p < 0.50)";
+      cls = "wb-feedback show";
+      msg = "<p><b>捷径开始过剩：</b>已有 <code>" + g.rewiredCount + "</code> 条边改接成远途连接。路径长度几乎降不动了（<code>" + M.fmt(g.L, 3) + "</code>），但局部功能团开始瓦解（聚类跌至 <code>" + M.fmt(cr * 100, 0) + "%</code>），而长程布线成本已涨到 <code>" + M.fmt(wr, 2) + "×</code>，边际收益越来越不划算。</p>";
+    } else {
+      zoneName = "高随机 / 昂贵布线区 (p ≥ 0.50)";
+      cls = "wb-feedback show no";
+      msg = "<p><b>逼近纯随机网络（高能耗警告）：</b>局部聚类的三角形已被拆得七零八落（<code>C(p)</code> 仅剩基线的 <code>" + M.fmt(cr * 100, 0) + "%</code>），而跨越直径的随机长轴突把物理布线总长推高到 <code>" + M.fmt(wr, 2) + "×</code>！生物颅骨空间与 ATP 能量预算根本负担不起满脑子长途白质。</p>";
+    }
+
+    statusEl.textContent = "当前状态：" + zoneName + " · p = " + M.fmt(p, 2);
+    fbEl.className = cls;
+    fbEl.innerHTML = msg;
+  }
+
+  function renderNodeInfo(g) {
+    if (selectedNode === null) {
+      nodeInfoEl.innerHTML = "点击圆环上任意编号节点（0–15），查看它的连接度数、局部聚类系数 C<sub>i</sub> 与 BFS 最远步数。";
+      return;
+    }
+    var n = selectedNode;
+    nodeInfoEl.innerHTML =
+      "<b>已选中节点 #" + n + "</b> · 连接度 k = " + g.degrees[n] +
+      " · 局部聚类 C<sub>" + n + "</sub> = " + M.fmt(g.localC[n], 3) +
+      " · BFS 平均步数 = " + M.fmt(g.nodeAvgDist[n], 2) +
+      " · 最远跳数 = " + g.maxDist[n] + " 步";
+  }
+
+  function render() {
+    var p = Number(pSlider.value);
+    var g = buildGraph(p);
+    pValEl.textContent = "p = " + M.fmt(p, 2);
+
+    presetBtns.forEach(function (btn) {
+      btn.classList.toggle("active", Math.abs(Number(btn.dataset.p) - p) < 0.005);
+    });
+
+    mC.textContent = M.fmt(g.C, 3);
+    mCR.textContent = M.fmt((g.C / C0) * 100, 0) + "%";
+    mL.textContent = M.fmt(g.L, 3);
+    mLR.textContent = M.fmt((g.L / L0) * 100, 0) + "%";
+    mW.textContent = M.fmt(g.W / W0, 2) + "×";
+    mRew.textContent = g.rewiredCount + " / 32";
+
+    renderRing(g);
+    renderCurve(p, g);
+    renderNodeInfo(g);
+    renderFeedback(p, g);
+  }
+
+  pSlider.addEventListener("input", render);
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      pSlider.value = btn.dataset.p;
+      render();
+    });
+  });
+  resetBtn.addEventListener("click", function () {
+    selectedNode = null;
+    pSlider.value = "0.10";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

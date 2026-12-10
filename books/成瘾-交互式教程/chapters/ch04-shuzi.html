@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 课 · 数字毒品：无限下滑 — 《成瘾》平衡台</title>
+<meta name="description" content="为什么一条接一条，永远停不下来？用一台信息流实验台，亲手滑完 20 条固定内容，看清可变奖励、无限下滑与「差一点」的钩子。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 本页私有样式 c04- ===== */
+.c04-mode { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.c04-mode .hint { margin-left: auto; }
+.c04-phone { border: 1px solid var(--line-strong); background: var(--panel); color: var(--panel-ink); padding: 12px 12px 10px; max-width: 520px; margin: 0 auto; }
+.c04-bar { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--panel-muted); border-bottom: 1px solid rgba(242,237,247,.14); padding-bottom: 7px; margin-bottom: 8px; }
+.c04-screen { min-height: 132px; display: grid; place-items: center; text-align: center; border: 1px dashed rgba(242,237,247,.24); padding: 14px 10px; }
+.c04-screen .c04-idle { font-family: var(--kai); font-size: 14px; color: var(--panel-muted); }
+.c04-item { width: 100%; }
+.c04-item .c04-tag { display: inline-block; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; padding: 2px 6px; border: 1px solid currentColor; margin-bottom: 6px; }
+.c04-item .c04-tag.hit { color: #ff93a1; }
+.c04-item .c04-tag.near { color: #e9cb8c; }
+.c04-item .c04-tag.meh { color: #9c93ad; }
+.c04-item h4 { color: var(--panel-ink); font-size: 15.5px; margin: 0 0 4px; }
+.c04-item p { color: var(--panel-muted); font-size: 11.5px; margin: 0; line-height: 1.7; }
+.c04-feed { margin: 10px 0 0; font-size: 11px; line-height: 1.8; color: var(--panel-muted); max-height: 86px; overflow: auto; }
+.c04-feed b { color: var(--panel-ink); font-weight: 400; }
+.c04-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 0; }
+.c04-stat { border: 1px solid var(--line); background: var(--card); padding: 8px 10px; }
+.c04-stat span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: var(--muted); }
+.c04-stat b { display: block; font-family: var(--serif); font-size: 19px; color: var(--ink); margin-top: 2px; }
+.c04-stat b small { font-family: var(--sans); font-size: 10px; color: var(--muted); font-weight: 400; }
+.c04-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.c04-note { font-size: 11px; color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
+.c04-out { margin: 14px 0 0; border-top: 1px dashed var(--line-strong); padding-top: 12px; display: none; }
+.c04-out.show { display: block; }
+.c04-out h4 { font-size: 14px; margin: 0 0 8px; }
+.c04-out ul { margin: 0 0 8px; padding-left: 1.2em; }
+.c04-out li, .c04-out p { font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+.c04-conclusion.c04-off { display: none; }
+.c04-conclusion { margin: 16px 0 0; border: 1px solid var(--line-strong); border-left: 4px solid var(--zhu); background: var(--card); padding: 14px 16px; }
+.c04-conclusion h4 { font-size: 14px; margin: 0 0 6px; color: var(--zhu-2); }
+.c04-conclusion p { font-size: 13.5px; line-height: 1.9; color: var(--ink-2); margin: 0; }
+.c04-warn { margin: 12px 0 0; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 40%, var(--card)); padding: 10px 12px; font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+@media (max-width: 760px) { .c04-stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">⇄</span><span><span class="bt">成瘾</span> <span class="bs">平衡台</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 04 / 08 · PART II</span>
+<span class="tb-title">无限下滑</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 04 · DIGITAL DRUGS</p>
+<p class="chapno">第 <b>04</b> / 08 课 · PART II · <span class="coords">约 30 分钟</span></p>
+<h1>数字毒品：无限下滑</h1>
+<p class="lede">「再刷五分钟就睡。」这句话你大概说过很多次。问题不在于你说话不算数，而在于你面对的东西没有「到底」：一条之后还有一条，一页之后还有一页，自动播放之后还有下一个。它不需要每次都好看，只需要让你觉得「下一条可能会」。这一课要做的是把那只手拆开看：可变奖励怎么工作，无限下滑拿走了什么，以及为什么「卸载 App」经常不是答案。</p>
+<p class="bookmap">原书对应：高可及性与数字刺激（大意）· 可变比率强化 · 间歇性强化</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 04</span>
+<h2>信息流实验台</h2>
+<span class="station-sub">INFINITE SCROLL</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>亲手滑完 20 条</h3>
+<p class="mini">这是一个模拟信息流：20 条固定内容，每条固定耗时 12 秒（教学设定）。你可以在「可变奖励」与「固定奖励」两种模式之间切换，看看同样的命中率，为什么「想要」不一样。所有内容与数值都是教学示例，不对应任何真实平台，也不构成对个人的诊断。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 04 · 教学示例</span></div>
+<p class="quote">小周给自己定过一条规矩：睡前只刷十分钟。她确实在十分钟时放下了手机——然后又拿起来，因为「刚才那条没看完」。再放下时，已经一点半。她说最难受的不是刷了多久，而是「我明知道该停，但总觉得下一条会更好」。</p>
+<p>下面的模拟里，「下一条会更好」被写成了固定序列。滑完它，你会看到这句话的形状。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">20 条 · 每条 12 秒</span>
+<span class="wb-status" id="c04-status" aria-live="polite">选一个模式，点「下滑」开始</span>
+</div>
+<div class="wb-body">
+  <div class="c04-mode">
+    <button class="btn solid small" id="c04-mode-var" type="button">可变奖励</button>
+    <button class="btn ghost small" id="c04-mode-fixed" type="button">固定奖励</button>
+    <span class="hint" id="c04-mode-hint">可变：命中在第 3、7、12、18 条</span>
+  </div>
+
+  <div class="c04-phone">
+    <div class="c04-bar"><span>FEED · 模拟信息流</span><span id="c04-clock">00:00</span></div>
+    <div class="c04-screen" id="c04-screen" aria-live="polite">
+      <p class="c04-idle">还没有下滑。<br>点下面的「下滑」，看看下一条是什么。</p>
+    </div>
+    <div class="c04-feed" id="c04-feed" aria-live="polite"></div>
+  </div>
+
+  <div class="c04-actions">
+    <button class="btn solid small" id="c04-scroll" type="button">下滑 ↓</button>
+    <button class="btn ghost small" id="c04-stop" type="button">停下 · 结算</button>
+    <button class="btn ghost small" id="c04-reset" type="button">重置</button>
+  </div>
+  <p class="c04-note">教学设定：每条 12 秒；页面不会真的等待，只累计模拟时间。</p>
+
+  <div class="c04-stats" aria-live="polite">
+    <div class="c04-stat"><span>SCROLLED · 已滑</span><b id="c04-count">0<small> / 20</small></b></div>
+    <div class="c04-stat"><span>HITS · 命中</span><b id="c04-hits">0</b></div>
+    <div class="c04-stat"><span>NEAR · 差一点</span><b id="c04-near">0</b></div>
+    <div class="c04-stat"><span>WANT · 想继续</span><b id="c04-want">0<small> /100</small></b></div>
+  </div>
+
+  <div class="c04-out" id="c04-out">
+    <h4>结算 · 这 20 条买到了什么</h4>
+    <ul id="c04-list"></ul>
+    <p id="c04-advice"></p>
+  </div>
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c04-submit" type="button">生成诊断</button>
+<button class="btn ghost small" id="c04-reset2" type="button">重置</button>
+<span class="hint" id="c04-hint">滑几次再结算，数字才有意义。</span>
+</div>
+</div>
+
+<div class="c04-conclusion c04-off" id="c04-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>你刚刚亲手验证了一件事：同样的命中率，分布不同，「想继续」的强度就不同。可变奖励不是「内容更好」，而是「更难预测」；无限下滑不是「内容太多」，而是「没有停止信号」。这个判断的边界也要说清：刷手机不是道德问题，手机、社交媒体与短视频的「成瘾」也不是正式诊断；但「问题性使用」真实存在，而且它同时由产品设计、个人情绪与生活环境推动。改环境通常比骂自己有用。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「喜欢」是内容好不好，「想继续」是结构抓不抓人。很多信息流并不需要你喜欢，只需要你继续。</p>
+</div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.1</span>再刷五分钟，然后两小时</h2>
+<p>睡前刷手机是最典型的场景：你躺下，想着看五分钟就睡。第一条是个做饭视频，还行；第二条是前同事的旅行照，你点开看了几秒；第三条是一段吵架现场，你皱着眉看完；第四条是广告，你划走；第五条「差一点就中」的抽奖结果，你停了一下。等你回过神，已经过去四十分钟。</p>
+<p>这个过程中，你并没有持续地「享受」。大部分内容是平淡的，少数几条让你停一下，偶尔一条让你有点懊恼或羡慕。真正让你继续的，是「下一条可能会更好」的预期。这个预期不是凭空来的，它是被产品的结构训练出来的：内容按「有时好、有时一般」的方式排列，你永远不知道下一条是什么。</p>
+<p>所以「再刷五分钟」不是一句简单的谎话，而是一个被设计出来的错觉：你以为自己在做时间预算，实际上你在一个没有终点的序列里，用「下一条」不断重置预算。</p>
+
+<h2><span class="h2no">4.2</span>老虎机的数学：可变比率强化</h2>
+<p>行为科学里有一个经典结论：如果奖励按固定比例出现，反应会比较稳定；如果奖励出现的次数不固定（可变比率），反应会更高、更持久。老虎机就是最纯粹的版本：你不知道哪一次会中，所以每一次都值得拉。短视频、抽卡、点赞、刷新消息，借用的都是这个结构。</p>
+<p>关键不在于「奖励有多大」，而在于「奖励不可预测」。固定的奖励会让你的预测变准，系统逐渐回落；不可预测的奖励会让预测一直对不准，系统一直保持警觉。你以为自己在「找好看的内容」，其实你在「等一个不确定的奖励」。</p>
+<p>更精细的一层是「差一点」。差一点就中、差一点就更好看、差一点就有人回复——这些「接近」的信号会让人产生「下一次更可能」的错觉，尽管在独立事件里，下一次的概率并没有变。产品不需要骗你，它只需要让「接近」看起来很多。</p>
+<div class="callout tip"><span class="tag">今天就能做</span><p>做一次「命中率记录」：连续三天，每次刷完记下「滑了多少条、真正觉得好看的几条、关掉后想继续的强度（0–10）」。你不需要戒，只需要看见「好看的比例」和「想继续的强度」并不成正比。</p></div>
+
+<h2><span class="h2no">4.3</span>无限下滑：拿走了「到底」</h2>
+<p>传统的媒介有「到底」：一本书有最后一页，一份报纸有最后一张，一部剧有片尾曲。这些终点不是装饰，它们是停止信号。无限下滑取消了这个信号：页面永远还有下一条，于是「再看一条」永远成立。</p>
+<p>自动播放、连播、下一个推荐、下拉刷新，本质上都在做同一件事：把「要不要继续」的决定，从你手里拿走。你不需要主动选择「再来一个」，系统已经替你选好了。每一次「自动」都在减少一次停顿，而停顿正是你重新拿回选择权的时刻。</p>
+<p>社交比较则给这个结构加了一层情绪燃料。你看到别人的旅行、身材、成就、恩爱，未必会立刻难过，但会有一种模糊的「我还不够」。这种不适不会让你关掉 App，反而会让你继续滑，试图在下一个内容里找到补偿。于是「刷」既是逃避，也是加码。</p>
+<blockquote class="quote-block">大意是：数字产品不需要让你快乐，它只需要让你继续；而「继续」最有效的燃料，是「下一条可能会更好」。<span class="src">——伦布克论数字刺激与高可及性（大意）</span></blockquote>
+
+<h2><span class="h2no">4.4</span>反例与边界：别把一切都推给手机</h2>
+<p>第一个反例是「手机成瘾是正式诊断」。不是。赌博障碍是正式诊断，游戏障碍在 ICD-11 中是正式诊断（通常需持续至少 12 个月并造成显著功能损害），而手机、社交媒体、短视频的「成瘾」目前没有正式诊断标签，更准确的说法是「问题性使用」。这不代表问题不存在，只代表我们不该用一个临床词去给自己或孩子贴标签。</p>
+<p>第二个反例是「卸载 App 就解决了」。卸载当然可能有用，但环境会重装：网页版、平板、朋友的手机、新的平台。如果驱动你的是孤独、焦虑、无聊或逃避，换一个入口仍然会回到同一个地方。真正有效的通常是组合：减少可获得性、增加摩擦、替代满足、处理情绪问题。</p>
+<p>第三个边界是「设计成瘾 = 个人完全无责」。产品确实在使用强化的结构，注意力经济也真实存在；但个体差异、情绪困扰、睡眠不足、家庭环境同样重要。把一切推给算法，会让你失去可动手的地方；把一切推给自律，又会让你忽略环境的力量。两者都要看。</p>
+<p>最后是对未成年人的提醒：孩子的前额叶还在发育，冲动控制与延迟满足的能力更弱，更容易被可变奖励抓住。家庭规则要「共同协商 + 一致执行」，而不是羞辱式没收；如果游戏或刷手机已经严重影响上学、睡眠、情绪，先评估有没有抑郁、焦虑、注意力或社交问题，再谈「戒」。必要时由监护人陪同就诊。</p>
+<h2><span class="h2no">4.5</span>给注意力设一个「终点」</h2>
+<p>既然无限下滑拿走了「到底」，一个自然的对策就是把它还回去：给每一次使用设一个可见的终点。不是「少刷一点」这种模糊目标，而是具体的停止信号——一集播完就关、计时器响就放下、只回三条消息、把手机留在客厅充电。终点要外部化，不能只靠「我感觉够了」，因为「感觉」正是被产品训练的那部分。</p>
+<p>终点还要足够近。如果你设的是「每天只刷一小时」，那一小时里的每一次下滑仍然没有终点；更有效的是把它切成小段，每段都有结束动作。比如「看完这个视频就站起来倒杯水」「刷到下一个广告就停」。听起来很幼稚，但冲动最怕的就是一个具体的、马上要执行的动作。</p>
+<p>另一个办法是增加「离开的成本」。把 App 放在文件夹第二屏、退出登录、关掉自动播放、把充电器放在另一个房间——这些都在增加「再来一条」的摩擦。摩擦不需要很大，只要让「顺手」变成「特意」，就足以在自动导航里插入一次停顿。停顿不是自律，它只是给你一个重新选择的机会。</p>
+<p>也要承认，这些方法对重度使用者可能不够。如果刷手机已经严重影响睡眠、工作、关系，或者你用它来压住持续的焦虑与抑郁，那么「设终点」只是辅助，真正要处理的是背后的东西。对未成年人，终点应该由家庭共同协商、稳定执行，而不是靠没收和羞辱；如果孩子出现明显的情绪或社交问题，先评估，再谈限制。</p>
+<p>最后，不必把「注意力」当成一场必须赢的战争。你不需要彻底离开手机，也不需要为每一次走神自责。你只需要在一天里多几个「我决定停下」的时刻——这些时刻积累起来，就是你和算法之间重新划出的边界。</p>
+<p>也要小心另一种极端：把「数字极简」变成新的道德优越。有人可以每天用五小时社交媒体而生活不受影响，有人半小时就会陷入比较与焦虑；差异是真实的。重要的不是屏幕时间这个数字本身，而是它是否挤掉了睡眠、关系、工作与让你感到有意义的事。用「我的生活被挤掉了什么」来判断，比用「我用了多久」更靠谱。</p>
+<p>如果你想帮孩子，最无效的做法是突然没收，最有效的做法通常是一起定规则、一起执行，并且大人也遵守。孩子对「双标」非常敏感：如果父母自己吃饭时刷手机，却要求孩子放下，规则就很难站住。把「设备使用」变成全家共同的问题，而不是孩子一个人的问题，才可能谈得下去。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「可变比率强化」最接近下面哪一种描述？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>每次行为都得到同样的奖励，所以反应稳定</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>奖励出现的次数不固定，反应更高、更持久</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只对赌博有效，对日常产品没有影响</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>用惩罚代替奖励，让人不敢继续</span></button>
+<p class="explain">可变比率的核心是「不确定」：不知道哪一次会中，所以每一次都值得试。老虎机、抽卡、信息流都借用这个结构。它不需要奖励很大，只需要奖励不可预测。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">「无限下滑」最关键的作用是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>让内容质量变得更高</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>让用户的眼睛更累，所以更容易睡</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>让广告变少</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>取消「到底」这个停止信号，让「再看一条」永远成立</span></button>
+<p class="explain">书有最后一页，剧有片尾曲，而信息流没有「到底」。停止信号消失后，每一次「要不要继续」的决定都被默认成「继续」，这就是它比传统媒介更难停的原因。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「手机 / 短视频成瘾」，下面哪种说法更准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它不是正式临床诊断，更准确的说法是「问题性使用」</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它是 DSM-5 里的正式诊断，和赌博障碍并列</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只有青少年会受影响，成年人不会</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要卸载 App，问题就会彻底解决</span></button>
+<p class="explain">目前没有「手机成瘾」「社交媒体成瘾」「短视频成瘾」的正式诊断；赌博障碍是正式诊断，游戏障碍在 ICD-11 中正式、DSM-5 中待研究。使用「问题性使用」更准确，也不会给人乱贴标签。卸载 App 可能有用，但往往不足以解决驱动使用的问题。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">自察簿</span>
+<span class="wb-title">你的自察簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你最容易「无限下滑」的场景：时间、地点、当时的心情，以及一个可以立刻加上的摩擦（把手机放远、关掉自动播放、设定一个终点）。</p>
+<textarea class="memo" data-note="ch04-note" rows="6" placeholder="例如：每晚十一点躺在床上，工作没做完又不想面对；一刷就到一点。可以试：十点半把充电器放到客厅，卧室只留纸质书……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-naishou.html"><span class="dir">← 上一课</span><span class="t">耐受与戒断：大脑的账本</span></a>
+<a class="next" href="ch05-wuming.html"><span class="dir">下一课 →</span><span class="t">不是道德失败：成瘾从哪里来</span></a>
+</nav>
+<p class="small" style="margin:12px 0 0;">本页是学习材料，不构成医疗或心理治疗建议；如使用已严重影响生活，请寻求专业帮助。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var HITS_VAR = [3, 7, 12, 18];
+var NEAR_VAR = [5, 10, 15, 20];
+var HITS_FIXED = [5, 10, 15, 20];
+var ITEMS = [
+  "做饭视频：三分钟一道菜", "前同事的旅行照：九宫格", "一段街头吵架的切片", "猫在纸箱里睡着", "广告：一款你搜索过的东西", "抽奖结果：差一点就中", "健身博主的早晨 routine", "同学聚会的合影", "一条让人生气的新闻", "直播切片：主播在试衣服", "宠物医院的一天", "「三十岁前必须明白的十件事」", "一条车祸现场的行车记录", "手工修复旧家具", "广告：贷款额度", "「差一点」的抽卡结果", "深夜食堂的探店", "朋友晒出的新房", "一段钢琴即兴", "同城新闻：明天降温"
+];
+
+var mode = "var";
+var scrolled = 0;
+var hits = 0;
+var near = 0;
+var seconds = 0;
+var want = 0;
+var feed = [];
+
+var el = {
+  screen: document.getElementById("c04-screen"),
+  feed: document.getElementById("c04-feed"),
+  clock: document.getElementById("c04-clock"),
+  count: document.getElementById("c04-count"),
+  hits: document.getElementById("c04-hits"),
+  near: document.getElementById("c04-near"),
+  want: document.getElementById("c04-want"),
+  status: document.getElementById("c04-status"),
+  modeHint: document.getElementById("c04-mode-hint"),
+  scroll: document.getElementById("c04-scroll"),
+  stop: document.getElementById("c04-stop"),
+  submit: document.getElementById("c04-submit"),
+  reset: document.getElementById("c04-reset"),
+  reset2: document.getElementById("c04-reset2"),
+  out: document.getElementById("c04-out"),
+  list: document.getElementById("c04-list"),
+  advice: document.getElementById("c04-advice"),
+  feedback: document.getElementById("c04-feedback"),
+  conclusion: document.getElementById("c04-conclusion"),
+  modeVar: document.getElementById("c04-mode-var"),
+  modeFixed: document.getElementById("c04-mode-fixed")
+};
+
+function fmtTime(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function currentHits() { return mode === "var" ? HITS_VAR : HITS_FIXED; }
+function currentNear() { return mode === "var" ? NEAR_VAR : []; }
+
+function paintMode() {
+  el.modeVar.className = "btn small " + (mode === "var" ? "solid" : "ghost");
+  el.modeFixed.className = "btn small " + (mode === "fixed" ? "solid" : "ghost");
+  el.modeHint.textContent = mode === "var" ? "可变：命中在第 3、7、12、18 条，差一点在第 5、10、15、20 条" : "固定：每 5 条必有一条命中（第 5、10、15、20 条）";
+}
+
+function paint() {
+  el.count.innerHTML = scrolled + "<small> / 20</small>";
+  el.hits.textContent = hits;
+  el.near.textContent = near;
+  el.want.innerHTML = Math.round(want) + "<small> /100</small>";
+  el.clock.textContent = fmtTime(seconds);
+}
+
+function computeWant() {
+  if (mode === "var") {
+    want = Math.min(100, 34 + hits * 7 + near * 5 + scrolled * 0.8);
+  } else {
+    want = Math.min(100, 30 + hits * 4 + scrolled * 0.4);
+  }
+}
+
+function scrollOne() {
+  if (scrolled >= 20) return;
+  scrolled += 1;
+  seconds += 12;
+  var isHit = currentHits().indexOf(scrolled) !== -1;
+  var isNear = currentNear().indexOf(scrolled) !== -1;
+  if (isHit) hits += 1;
+  if (isNear) near += 1;
+  computeWant();
+  paint();
+
+  var tagClass = isHit ? "hit" : (isNear ? "near" : "meh");
+  var tagText = isHit ? "命中" : (isNear ? "差一点" : "平淡");
+  el.screen.innerHTML = '<div class="c04-item"><span class="c04-tag ' + tagClass + '">' + tagText + '</span>' +
+    "<h4>" + ITEMS[scrolled - 1] + "</h4><p>" + (isHit ? "你停下来了。就是这种「总算有一条能看」的感觉，让下一条也值得滑。" : (isNear ? "只差一点。你犹豫了一下，手指没有停。" : "没什么感觉。你继续滑，期待下一条。")) + "</p></div>";
+  feed.unshift("<b>" + scrolled + ".</b> " + ITEMS[scrolled - 1] + " · " + tagText);
+  if (feed.length > 6) feed.pop();
+  el.feed.innerHTML = feed.join("<br>");
+  el.status.textContent = "第 " + scrolled + " / 20 条 · " + tagText + " · 想继续 " + Math.round(want);
+
+  if (scrolled >= 20) {
+    el.scroll.disabled = true;
+    el.status.textContent = "20 条滑完了，点「停下 · 结算」";
+  }
+}
+
+function settle() {
+  if (!scrolled) {
+    el.feedback.className = "wb-feedback show no";
+    el.feedback.textContent = "先滑几条，再结算。";
+    return;
+  }
+  var hitRate = Math.round(hits / scrolled * 100);
+  var yearHours = Math.round(scrolled * 12 * 365 / 3600);
+  el.list.innerHTML = [
+    "你滑了 " + scrolled + " 条，模拟用时 " + fmtTime(seconds) + "（每条 12 秒）。",
+    "命中 " + hits + " 条，命中率 " + hitRate + "%；「差一点」" + near + " 条。",
+    "结束时「想继续」 " + Math.round(want) + "/100（教学模型）：它衡量的是被结构吊住的强度，不是你自控力的分数。",
+    "如果每晚都滑到这个量，一年约 " + yearHours + " 小时，相当于 " + (yearHours / 24).toFixed(1) + " 个整天。"
+  ].map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  el.advice.textContent = mode === "var"
+    ? "可变模式的关键不是「命中多」，而是「不知道下一条」。你可以拿这个数字问自己：我是在享受命中，还是在等命中？"
+    : "固定模式的命中率同样不低，但「想继续」更低——因为可预测。这说明抓人的往往不是内容本身，而是不确定的结构。";
+  el.out.classList.add("show");
+  el.conclusion.classList.remove("c04-off");
+  el.feedback.className = "wb-feedback show";
+  el.feedback.textContent = "结算完成（" + (mode === "var" ? "可变" : "固定") + "模式）。数值是教学模型，不对应任何真实平台数据。";
+  el.status.textContent = "已结算 · " + (mode === "var" ? "可变" : "固定") + "模式";
+  try {
+    localStorage.setItem("ch04-scroll", JSON.stringify({
+      mode: mode, scrolled: scrolled, hits: hits, near: near, want: Math.round(want), seconds: seconds,
+      at: new Date().toISOString().slice(0, 10)
+    }));
+  } catch (e) {}
+}
+
+function reset() {
+  scrolled = 0; hits = 0; near = 0; seconds = 0; want = 0; feed = [];
+  el.screen.innerHTML = '<p class="c04-idle">还没有下滑。<br>点下面的「下滑」，看看下一条是什么。</p>';
+  el.feed.innerHTML = "";
+  el.scroll.disabled = false;
+  el.out.classList.remove("show");
+  el.feedback.className = "wb-feedback";
+  el.feedback.textContent = "";
+  el.conclusion.classList.add("c04-off");
+  el.status.textContent = "已重置 · " + (mode === "var" ? "可变" : "固定") + "模式";
+  el.submit.textContent = "生成诊断";
+  paint();
+}
+
+el.scroll.addEventListener("click", scrollOne);
+el.stop.addEventListener("click", settle);
+el.submit.addEventListener("click", settle);
+el.reset.addEventListener("click", reset);
+el.reset2.addEventListener("click", reset);
+el.modeVar.addEventListener("click", function () { mode = "var"; paintMode(); reset(); el.status.textContent = "已切换到可变奖励模式"; });
+el.modeFixed.addEventListener("click", function () { mode = "fixed"; paintMode(); reset(); el.status.textContent = "已切换到固定奖励模式"; });
+
+paintMode();
+paint();
+})();</script>
+</body>
+</html>

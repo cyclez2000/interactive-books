@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 · DNA——生命密码 — 《生命进化的跃升》交互式教程</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+  <a href="../index.html">← 岩芯</a>
+  <a class="tb-gloss" href="../glossary.html">术语表</a>
+  <span class="tb-mid">INVENTION 02 / 10</span>
+  <span class="tb-title">DNA——生命密码</span>
+  <span class="tb-spacer"></span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜潜</button>
+</nav>
+<div class="corestrip" data-corestrip aria-label="十章岩芯导航"></div>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第二章 · DNA <span style="color:var(--sulfur)">/</span> 生命密码</p>
+    <span class="opener-num" aria-hidden="true">02</span>
+    <h1>DNA<span class="h1sub">生命密码</span></h1>
+    <p class="lede">DNA 的故事通常从双螺旋讲起：两条链，四种碱基，A 配 T、G 配 C。但真正让 DNA 成为“生命的档案”的，不是它的形状，而是它的<strong>保真度</strong>——一套能把几十亿个字母抄对、并且在抄错时改回来的机器。</p>
+    <p class="bookmap">原书对应：<b>第二章「DNA——生命密码」</b><span class="sep">/</span>双螺旋、遗传密码、RNA 世界、复制与校对、错误阈值</p>
+  </header>
+
+  <!-- ============ 实验 02A：错误阈值 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title"><span class="live"></span>实验 02A · 错误阈值</h2>
+      <span class="panel-sub">基因组越长，抄写就必须越准</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="dnaCanvas" aria-label="DNA 基因组条带、错误阈值对数图和信息残留曲线：基因组越长，允许的每碱基突变率越低；超过阈值后信息无法维持"></canvas>
+      <p class="figcap">上方的条带代表一个基因组，<b>红色刻度</b>是这一代复制出现的突变。左下是<b>错误阈值</b>：斜线是 u = 1/L，斜线以下信息可以维持，斜线以上进入“错误灾难”。右下是没有任何选择与修复时的信息残留——它随代数指数衰减。真实细胞当然不是这样裸奔的：DNA 聚合酶有 3′→5′ 校对，错配修复、重组和选择都会把错误压下去。但阈值本身不会消失：<b>基因组越大，复制机器就必须越准。</b></p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="dnaL">基因组长度</label><input id="dnaL" type="range" min="3" max="9" step="0.1" value="6"><output>1.0 Mb</output></div>
+        <div class="ctl"><label for="dnaU">每碱基突变率</label><input id="dnaU" type="range" min="-10" max="-2" step="0.1" value="-6"><output>1.0e-6</output></div>
+        <div class="ctl"><label for="dnaG">复制代数</label><input id="dnaG" type="range" min="1" max="200" step="1" value="100"><output>100 代</output></div>
+        <div class="chips" role="group" aria-label="校对开关">
+          <button class="chip" type="button" id="dnaProof" aria-pressed="true">3′→5′ 校对 · 开</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="预设">
+          <button class="chip" type="button" id="dnaRna">RNA 世界 · 小基因组 / 高突变</button>
+          <button class="chip" type="button" id="dnaModern">现代 DNA · 大基因组 / 低突变</button>
+        </div>
+        <span class="panel-sub">把点推到斜线上方，看看“错误灾难”长什么样。</span>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">每代新突变 U<b class="amber" id="dnaBigU">—</b></span>
+      <span class="stat">阈值 u* = 1/L<b class="cyan" id="dnaThresh">—</b></span>
+      <span class="stat">单代健康度 e<sup>−U</sup><b class="plain" id="dnaHealth">—</b></span>
+      <span class="stat">信息残留<b class="violet" id="dnaResidual">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先保持默认（1 Mb、10⁻⁶、校对开），点正好落在阈值附近。把基因组拉到 1 Gb，再把校对关掉：U 会瞬间越过阈值，条带全红——这不是“突变变多了”，而是<strong>信息已经无法被稳定保存</strong>。反过来，把基因组缩到 10 kb、突变率保持 10⁻⁶，同样的复制机器突然显得足够精确。阈值不是绝对的“好”或“坏”，它取决于基因组的长度。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">2.1</span>双螺旋不是故事的全部</h2>
+    <p>1953 年，沃森和克里克给出了 DNA 的双螺旋结构。两条链反向平行，碱基在内侧配对：A 配 T，G 配 C。这个结构立刻解释了两件事：<strong>遗传信息可以编码在碱基序列里</strong>，以及<strong>复制可以通过碱基配对完成</strong>——一条链可以作为另一条链的模板。</p>
+    <p>但双螺旋只解决了“怎么存”和“怎么抄”，没有解决“怎么抄对”。一个 1 Mb 的基因组有 100 万个字母；如果每个字母抄错的概率是 10⁻⁴，每一代就会有 100 个错误。大多数错误是有害的，积累下去，基因组就会像一份被反复转抄的手稿，最后谁也读不懂。</p>
+    <p>所以 DNA 的发明不是“发现了一种新分子”，而是<strong>建立了一套复制保真度的体系</strong>：DNA 聚合酶的活性位点、3′→5′ 外切酶校对、错配修复、重组修复，以及双链结构本身提供的备份。DNA 的稳定性只是这套体系的一部分。</p>
+
+    <h2><span class="h2no">2.2</span>错误阈值：一条不能越过的线</h2>
+    <p>Manfred Eigen 在 1971 年提出了“错误阈值”的概念：对一个长度为 L 的基因组，如果每碱基、每代的突变率是 u，那么每一代每个基因组平均会出现 <strong>U = u × L</strong> 个新突变。当 U 超过大约 1 时，基因组的信息就无法稳定维持——这就是<strong>错误灾难</strong>（error catastrophe）。</p>
+    <p>阈值线可以写成 <strong>u* ≈ 1/L</strong>。它是一个反比关系：基因组长度每增加十倍，允许的每碱基突变率就要下降十倍。这就是为什么 RNA 病毒（基因组小）可以容忍很高的突变率，而人类（基因组大）必须把突变率压到 10⁻⁹ 左右。不是人类的复制机器“更高级”，而是它<em>必须</em>更高级，否则基因组根本撑不住。</p>
+    <p>当然，真实细胞还有选择。坏突变会被淘汰，所以种群可以在一定程度上承受高于阈值的突变率；但选择不能凭空创造信息，它只能筛选已经存在的信息。超过阈值后，突变的速度快过选择清除的速度，系统仍然会滑向错误灾难。</p>
+
+    <div class="pull">DNA 不是生命的起点，<br>而是生命的档案室。<cite>本章实验的一个概括</cite></div>
+
+    <h2><span class="h2no">2.3</span>从 RNA 世界到 DNA</h2>
+    <p>今天所有的细胞都用 DNA 存信息、用 RNA 做工作和传递信息、用蛋白质做催化。这个分工不是一开始就有的。RNA 既能存信息，又能催化反应（核酶），所以“RNA 世界”是一个很有吸引力的起点：在 DNA 和蛋白质出现之前，RNA 可以同时扮演基因和酶的角色。</p>
+    <p>但 RNA 不稳定，容易水解，复制也更容易出错。DNA 的出现，像是对 RNA 世界的一次“归档”：把信息从易损的 RNA 转移到稳定的 DNA，把催化工作交给蛋白质。这个转变需要新的酶——逆转录酶、DNA 聚合酶、胸腺嘧啶合成酶——每一步都不是小发明。</p>
+    <p>遗传密码本身也像一个冻结的意外：为什么是三联体？为什么是这 20 种氨基酸？为什么有些密码子有冗余？这些问题没有定论。但一旦密码和翻译机器锁定，后来的生命就很难再改——改变密码表会让所有蛋白质同时错乱。这种“锁定”本身就是一种演化上的路径依赖。</p>
+
+    <h2><span class="h2no">2.4</span>复制机器与它的失败</h2>
+    <p>DNA 聚合酶不是一个完美的抄写员。它每秒可以加上几十到上千个碱基，但也会犯错；3′→5′ 外切酶结构域像一块橡皮，把刚抄错的字母擦掉重写。错配修复系统则在复制完成后扫描新链，识别并替换错误。两者叠加，才能把错误率从 10⁻⁵ 压到 10⁻⁹ 甚至更低。</p>
+    <p>这套机器也会失败。癌细胞的基因组常常充满突变和重排，正是因为修复系统出了问题；某些病毒的聚合酶则故意保持低保真度，以便快速逃避免疫。保真度不是越高越好，而是一个<strong>可调的参数</strong>：太低了信息崩溃，太高了演化变慢。生命在两者之间找平衡。</p>
+
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验 02A 用 u = 1/L 的简化阈值和指数衰减来演示“信息残留”。它没有模拟选择、重组、种群规模、突变偏好或修复的分子细节；右下角的曲线是“没有选择、没有修复”的极端情形。真实基因组的维持是一个种群过程，不是一条单链的独白。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">2.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">错误阈值 u* ≈ 1/L 的核心含义是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>基因组越长，突变率就可以越高</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>基因组越长，允许的每碱基突变率越低；当每代每个基因组的新突变超过约 1 个时，信息无法稳定维持</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>所有病毒的突变率都必须低于 10⁻⁹</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>DNA 聚合酶越慢，基因组就越长</span></button>
+    <p class="explain">阈值是<b>反比关系</b>：L 越大，u* 越小。U = u × L 是每代每个基因组的新突变数；U 超过约 1，错误积累快过选择清除，信息就会崩溃。B 正确。A 方向反了；C 把人类的标准套给所有生物；D 把速度与保真度混为一谈。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么大基因组更倾向于使用 DNA，而不是 RNA，来长期保存信息？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为 DNA 的碱基配对比 RNA 更简单</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为 DNA 不能发生突变</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为 DNA 更稳定，双链提供备份，并且可以配合校对与修复系统把错误率压得更低</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为 DNA 可以直接催化代谢反应</span></button>
+    <p class="explain">DNA 的优势是<b>稳定性 + 双链备份 + 可修复</b>，这些特性让大基因组能把突变率压到足够低。C 正确。A 不是关键；B 错得离谱；D 描述的是 RNA/蛋白质的功能，DNA 本身通常不催化。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">DNA 聚合酶的 3′→5′ 外切酶活性起什么作用？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它像校对员一样，把刚加错、没有配对好的碱基切掉，再重新合成</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它负责把 DNA 解成单链</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它把 RNA 翻译成蛋白质</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它让 DNA 复制速度变得更快</span></button>
+    <p class="explain">3′→5′ 外切酶活性是<b>校对</b>：聚合酶加错碱基后，外切酶把错误碱基切除，聚合酶再补上正确的。A 正确。B 是解旋酶的工作；C 是核糖体的工作；D 校对通常会让复制变慢，而不是变快。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>有了稳定的档案，生命还需要一个能把档案变成能量的方法。下一章：光合作用——把阳光、水和 CO₂ 变成整个生物圈的预算。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch01-origin.html"><span class="dir">← 上一章</span><span class="t">生命的起源——来自旋转的地球</span></a>
+      <a class="next" href="ch03-photosynthesis.html"><span class="dir">下一章 →</span><span class="t">光合作用——太阳的召唤</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 02A：错误阈值
+   u* = 1/L，U = u_eff × L
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("dnaCanvas");
+  if (!cv) return;
+
+  const LW = 1000, LH = 580;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const C = {
+    amber: "#e6a24a", mint: "#63d3ad", cyan: "#6cc9d6", red: "#df6a52",
+    dim: "#7d968a", txt: "#d3ded5", line: "#1d332b", violet: "#a78bd6",
+  };
+  const MONO = "'Cascadia Mono', Consolas, monospace";
+
+  let logL = 6, logU = -6, gens = 100, proof = true;
+  let phase = 0;
+
+  function fmtBp(L) {
+    if (L >= 1e9) return (L / 1e9).toFixed(1) + " Gb";
+    if (L >= 1e6) return (L / 1e6).toFixed(1) + " Mb";
+    if (L >= 1e3) return (L / 1e3).toFixed(1) + " kb";
+    return L.toFixed(0) + " bp";
+  }
+  function sci(v) {
+    const e = Math.floor(Math.log10(v));
+    const m = v / Math.pow(10, e);
+    return m.toFixed(1) + "e" + e;
+  }
+  function calc() {
+    const L = Math.pow(10, logL);
+    const rawU = Math.pow(10, logU);
+    const u = rawU / (proof ? 100 : 1);
+    const U = u * L;
+    const thresh = 1 / L;
+    const health = Math.exp(-U);
+    const residual = Math.exp(-U * gens);
+    return { L: L, rawU: rawU, u: u, U: U, thresh: thresh, health: health, residual: residual };
+  }
+
+  function rng(seed) {
+    let x = (seed * 2654435761) >>> 0;
+    return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
+  }
+
+  function drawGenome(m) {
+    const x = 40, y = 92, w = 570, h = 44;
+    CT.label(ctx, "基因组 / GENOME", x, y - 12, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, fmtBp(m.L) + " · " + (proof ? "校对开" : "校对关"), x + w, y - 12, {
+      font: "9px " + MONO, color: C.dim, align: "right", stroke: false,
+    });
+
+    const rand = rng(Math.round(logL * 100 + logU * 10));
+    const n = 100, tw = w / n;
+    const mut = Math.min(1, m.U);
+    for (let i = 0; i < n; i++) {
+      const hit = rand() < mut;
+      ctx.fillStyle = hit ? "rgba(223, 106, 82, .95)" : "rgba(28, 72, 58, .85)";
+      ctx.fillRect(x + i * tw, y, Math.max(1, tw - 1), h);
+      if (hit) {
+        ctx.fillStyle = "rgba(255, 220, 160, .35)";
+        ctx.fillRect(x + i * tw, y, Math.max(1, tw - 1), 3);
+      }
+    }
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + .5, y + .5, w, h);
+
+    /* 聚合酶 */
+    const px = x + 6 + ((phase * 60) % (w - 38));
+    ctx.save();
+    ctx.fillStyle = "rgba(230, 162, 74, .9)";
+    CT.rr(ctx, px, y - 24, 26, 15, 4);
+    ctx.fill();
+    ctx.restore();
+    CT.label(ctx, "Pol", px + 13, y - 13, { font: "8px " + MONO, color: "#1c1204", align: "center", stroke: false });
+    if (proof) {
+      CT.label(ctx, "✓ 3′→5′ 校对", x + w - 4, y + h + 14, { font: "8px " + MONO, color: C.mint, align: "right", stroke: false });
+    }
+
+    /* 刻度 */
+    CT.label(ctx, "0", x, y + h + 14, { font: "8px " + MONO, color: C.dim, stroke: false });
+    CT.label(ctx, "50%", x + w / 2, y + h + 14, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+  }
+
+  function drawCard(m) {
+    const x = 650, y = 82, w = 320, h = 100;
+    ctx.save();
+    CT.rr(ctx, x, y, w, h, 9);
+    ctx.fillStyle = "rgba(8, 26, 21, .7)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+    ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "每代每个基因组的新突变", x + 14, y + 20, { font: "8.5px " + MONO, color: C.dim, stroke: false });
+    CT.label(ctx, "U = u × L", x + w - 14, y + 20, { font: "8.5px " + MONO, color: C.dim, align: "right", stroke: false });
+    const over = m.U > 1;
+    CT.label(ctx, m.U.toFixed(2), x + 14, y + 55, {
+      font: "600 27px " + MONO, color: over ? C.red : C.mint, stroke: false,
+    });
+    CT.label(ctx, over ? "错误灾难" : "信息可维持", x + 120, y + 52, {
+      font: "600 12px " + MONO, color: over ? C.red : C.mint, stroke: false,
+    });
+    CT.label(ctx, over ? "突变快过选择清除" : "低于阈值线", x + 120, y + 69, {
+      font: "9px " + MONO, color: C.dim, stroke: false,
+    });
+
+    /* 健康度条 */
+    const bw = w - 28, bx = x + 14, by = y + 80;
+    ctx.fillStyle = "rgba(29, 51, 43, .9)";
+    CT.rr(ctx, bx, by, bw, 6, 3); ctx.fill();
+    ctx.fillStyle = over ? C.red : C.mint;
+    CT.rr(ctx, bx, by, Math.max(2, bw * Math.min(1, m.health)), 6, 3); ctx.fill();
+  }
+
+  function drawThreshold(m) {
+    const x = 40, y = 210, w = 558, h = 330;
+    CT.label(ctx, "错误阈值 / ERROR THRESHOLD", x + 12, y + 18, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "斜线：u = 1/L", x + w - 12, y + 18, { font: "9px " + MONO, color: C.dim, align: "right", stroke: false });
+
+    const x0 = x + 66, x1 = x + w - 26, y0 = y + 40, y1 = y + h - 38;
+    const LX0 = 3, LX1 = 9, UY0 = -10, UY1 = -2;
+    const px = function (logLv) { return x0 + (logLv - LX0) / (LX1 - LX0) * (x1 - x0); };
+    const py = function (logUv) { return y1 - (logUv - UY0) / (UY1 - UY0) * (y1 - y0); };
+
+    /* 背景区域 */
+    ctx.save();
+    ctx.fillStyle = "rgba(223, 106, 82, .06)";
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.beginPath();
+    ctx.moveTo(px(3), py(-3));
+    ctx.lineTo(px(9), py(-9));
+    ctx.lineTo(x1, y1);
+    ctx.lineTo(x0, y1);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(99, 211, 173, .075)";
+    ctx.fill();
+    ctx.restore();
+
+    /* 网格 */
+    ctx.strokeStyle = "rgba(125, 150, 138, .12)";
+    ctx.lineWidth = 1;
+    for (let v = 3; v <= 9; v++) {
+      ctx.beginPath(); ctx.moveTo(px(v), y0); ctx.lineTo(px(v), y1); ctx.stroke();
+    }
+    for (let v = -10; v <= -2; v += 2) {
+      ctx.beginPath(); ctx.moveTo(x0, py(v)); ctx.lineTo(x1, py(v)); ctx.stroke();
+    }
+
+    /* 阈值线 */
+    ctx.strokeStyle = C.amber;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px(3), py(-3)); ctx.lineTo(px(9), py(-9)); ctx.stroke();
+
+    /* 轴标签 */
+    for (let v = 3; v <= 9; v += 3) {
+      CT.label(ctx, "10^" + v, px(v), y1 + 15, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    }
+    for (let v = -10; v <= -2; v += 2) {
+      CT.label(ctx, "10^" + v, x0 - 8, py(v) + 3, { font: "8px " + MONO, color: C.dim, align: "right", stroke: false });
+    }
+    CT.label(ctx, "基因组长度 / bp", (x0 + x1) / 2, y1 + 34, { font: "8.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    ctx.save();
+    ctx.translate(x + 16, (y0 + y1) / 2);
+    ctx.rotate(-Math.PI / 2);
+    CT.label(ctx, "每碱基突变率 u", 0, 0, { font: "8.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    ctx.restore();
+
+    /* 区域标签 */
+    CT.label(ctx, "信息可维持", x1 - 14, y1 - 16, { font: "10px " + MONO, color: C.mint, align: "right", stroke: false });
+    CT.label(ctx, "错误灾难", x0 + 14, y0 + 18, { font: "10px " + MONO, color: C.red, stroke: false });
+
+    /* 当前点 */
+    const cx = px(logL), cy = py(Math.log10(m.u));
+    const over = m.U > 1;
+    ctx.save();
+    ctx.shadowColor = over ? "rgba(223, 106, 82, .7)" : "rgba(99, 211, 173, .7)";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = over ? C.red : C.mint;
+    ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = over ? C.red : C.mint;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.stroke();
+    CT.label(ctx, "当前", Math.min(cx + 16, x1 - 28), Math.max(y0 + 12, cy - 10), {
+      font: "9px " + MONO, color: over ? C.red : C.mint, stroke: true,
+    });
+  }
+
+  function drawResidual(m) {
+    const x = 618, y = 210, w = 352, h = 330;
+    CT.label(ctx, "信息残留 / NO SELECTION", x + 12, y + 18, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "log₁₀ (e^−U·t)", x + w - 12, y + 18, { font: "9px " + MONO, color: C.dim, align: "right", stroke: false });
+
+    const x0 = x + 54, x1 = x + w - 22, y0 = y + 44, y1 = y + h - 38;
+    const GX = 200, GY0 = -12, GY1 = 0;
+    const px = function (g) { return x0 + g / GX * (x1 - x0); };
+    const py = function (lv) { return y1 - (lv - GY0) / (GY1 - GY0) * (y1 - y0); };
+
+    ctx.strokeStyle = "rgba(125, 150, 138, .12)";
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 200; g += 50) {
+      ctx.beginPath(); ctx.moveTo(px(g), y0); ctx.lineTo(px(g), y1); ctx.stroke();
+    }
+    for (let lv = -12; lv <= 0; lv += 3) {
+      ctx.beginPath(); ctx.moveTo(x0, py(lv)); ctx.lineTo(x1, py(lv)); ctx.stroke();
+      CT.label(ctx, "10^" + lv, x0 - 8, py(lv) + 3, { font: "8px " + MONO, color: C.dim, align: "right", stroke: false });
+    }
+
+    /* 曲线 */
+    ctx.save();
+    ctx.strokeStyle = C.violet;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    let started = false;
+    for (let g = 0; g <= GX; g += 1) {
+      const lv = -m.U * g / Math.LN10;
+      if (lv < GY0 - 1) { if (!started) { ctx.moveTo(px(g), py(GY0)); started = true; } break; }
+      const xx = px(g), yy = py(Math.max(GY0, lv));
+      if (!started) { ctx.moveTo(xx, yy); started = true; } else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    /* 当前代数 */
+    const gx = px(gens);
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = "rgba(211, 222, 213, .3)";
+    ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx, y1); ctx.stroke();
+    ctx.restore();
+    const lvNow = Math.max(GY0, -m.U * gens / Math.LN10);
+    ctx.fillStyle = C.violet;
+    ctx.beginPath(); ctx.arc(gx, py(lvNow), 5, 0, Math.PI * 2); ctx.fill();
+    CT.label(ctx, "0", x0, y1 + 15, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, "200", x1, y1 + 15, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, gens + " 代", gx, y1 + 15, { font: "8px " + MONO, color: C.violet, align: "center", stroke: true });
+    CT.label(ctx, "10^" + lvNow.toFixed(1), Math.min(gx + 8, x1 - 36), Math.max(y0 + 14, py(lvNow) - 8), {
+      font: "8.5px " + MONO, color: C.violet, stroke: true,
+    });
+
+    CT.label(ctx, "代数", (x0 + x1) / 2, y1 + 32, { font: "8.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    if (m.U > 0.2) {
+      CT.label(ctx, "注意：这是没有选择、没有修复的极端曲线", x + 12, y + h - 12, {
+        font: "8px " + MONO, color: C.dim, stroke: false,
+      });
+    }
+  }
+
+  function paintStats(m) {
+    const el = document.getElementById("dnaBigU");
+    if (!el) return;
+    el.textContent = m.U.toFixed(2);
+    el.style.color = m.U > 1 ? "#df6a52" : "#e6a24a";
+    document.getElementById("dnaThresh").textContent = sci(m.thresh);
+    document.getElementById("dnaHealth").textContent = m.health < .001 ? m.health.toExponential(1) : m.health.toFixed(3);
+    document.getElementById("dnaResidual").textContent = m.residual < .001 ? m.residual.toExponential(1) : m.residual.toFixed(3);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    CT.bg(ctx, LW, LH, true);
+    CT.label(ctx, "DNA 复制台 / DNA REPLICATION", 26, 28, { font: "600 11px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "u_eff = u / 100（校对开） · U = u_eff × L", 26, 45, {
+      font: "9px " + MONO, color: C.dim, stroke: false,
+    });
+    const m = calc();
+    CT.label(ctx, proof ? "PROOFREADING ON" : "PROOFREADING OFF", 974, 28, {
+      font: "600 10px " + MONO, color: proof ? C.mint : C.red, align: "right", stroke: false,
+    });
+    drawGenome(m);
+    drawCard(m);
+    drawThreshold(m);
+    drawResidual(m);
+    paintStats(m);
+  }
+
+  CT.range("dnaL", function (v) { logL = v; draw(); return fmtBp(Math.pow(10, v)); });
+  CT.range("dnaU", function (v) { logU = v; draw(); return sci(Math.pow(10, v)); });
+  CT.range("dnaG", function (v) { gens = v; draw(); return v + " 代"; });
+
+  const pf = document.getElementById("dnaProof");
+  function setProof(on) {
+    proof = on;
+    pf.setAttribute("aria-pressed", on ? "true" : "false");
+    pf.textContent = on ? "3′→5′ 校对 · 开" : "3′→5′ 校对 · 关";
+    draw();
+  }
+  if (pf) pf.addEventListener("click", function () { setProof(!proof); });
+
+  function preset(type) {
+    const vals = type === "rna"
+      ? { dnaL: 4, dnaU: -3.3, dnaG: 100 }
+      : { dnaL: 9, dnaU: -9, dnaG: 100 };
+    Object.keys(vals).forEach(function (id) {
+      const el = document.getElementById(id);
+      el.value = vals[id];
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    setProof(type !== "rna");
+  }
+  const rna = document.getElementById("dnaRna"), modern = document.getElementById("dnaModern");
+  if (rna) rna.addEventListener("click", function () { preset("rna"); });
+  if (modern) modern.addEventListener("click", function () { preset("modern"); });
+
+  if (!CT.reduced) {
+    CT.ticker(function (dt) { phase += dt; draw(); }, 24);
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
+

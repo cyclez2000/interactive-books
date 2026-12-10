@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第六章 · 约束生成程序：涌现的骨架 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 06 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">约束生成程序：涌现的骨架</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第六章 · CONSTRAINED GENERATING PROCEDURES</p>
+    <span class="opener-num" aria-hidden="true">06</span>
+    <h1>约束生成程序：涌现的骨架</h1>
+    <p class="lede">一台状态机只是一张卡片，上面写着「看到什么 → 变成什么」。把几张这样的卡片接起来——你的输出是我的输入——你就得到了霍兰的骨架工具：<strong>受约束的生成程序（cgp）</strong>。下面这台构造台把四台预置电路摊在纸上：单步跑、连跑、拨动输入，甚至看一台机器动手改写自己的接线。</p>
+    <p class="bookmap">原书对应：<b>第 6 章 Constrained Generating Procedures（cgp 与 cgp-v）</b></p>
+  </header>
+
+  <!-- ============ 实验 06A：cgp 构造台 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 06A · cgp 构造台 — 把一群小状态机接起来，看信号在线上流</h2>
+      <span class="panel-sub">四台预置电路 · 单步或连跑 · 点开关送输入 · 允许改写时机器会改造自己</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="cgp" aria-label="约束生成程序构造台：上半部分是状态机方框、连线与流动的信号点，下方是输出序列与状态表；点「单步」或「连跑」看每一步每台机器看到了什么、变成了什么"></canvas>
+      <p class="figcap">画布分三层。<b>上方</b>是输入（开关或比特流，可直接点击翻转）。<b>中间</b>是电路：每个方框是一台状态机，框里写着它此刻的<b>状态</b>、它<b>看到的</b>输入、以及下一步将<b>变成</b>什么；连线上的亮点是正在流动的信号（琥珀 = 1，灰 = 0），每走一步，新信号会亮着从每台机器的输出出发，流向它要去的输入。框左侧门口的小圆点标着这一步到达该输入口的值。<b>下方</b>左侧是输出序列（每步一格，右端最新），右侧是状态表（这一步每台机器看到了什么、变成了什么）。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="预置电路">
+          <button class="chip" type="button" data-p="0" aria-pressed="true">① 振荡器链</button>
+          <button class="chip" type="button" data-p="1" aria-pressed="false">② 加法器</button>
+          <button class="chip" type="button" data-p="2" aria-pressed="false">③ 序列检测器「110」</button>
+          <button class="chip" type="button" data-p="3" aria-pressed="false">④ 可变结构 cgp-v</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="btnStep">单步 →</button>
+        <button class="btn primary" type="button" id="btnRun">▶ 连跑</button>
+        <button class="btn ghost" type="button" id="btnReset">↺ 重置电路</button>
+        <div class="ctl"><label for="speed">连跑速度</label><input id="speed" type="range" min="50" max="300" step="10" value="100"><output>×1.0</output></div>
+        <button class="chip" type="button" id="rw" aria-pressed="true" style="display:none">允许改写（cgp-v）</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat"><span id="lk0">步数</span><b class="cyan" id="st0">—</b></span>
+      <span class="stat"><span id="lk1">输出</span><b class="plain" id="st1">—</b></span>
+      <span class="stat"><span id="lk2">计数</span><b class="amber" id="st2">—</b></span>
+      <span class="stat"><span id="lk3">状态</span><b class="plain" id="st3">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先在 <b>① 振荡器链</b>按「▶ 连跑」，看一个 1 在环上散步（每 3 步绕一圈）；再用「单步 →」一步步走，每按一次，盯住方框里的「看 → 变成」和连线上跑动的信号点。切到 <b>② 加法器</b>：点击左边的 A / B / Cin 开关翻转比特，看答案一步一格地穿过 5 台机器。切到 <b>③ 检测器</b>：点击比特格改写输入流，看它怎么记住「11」、又怎么在读到 0 时点亮。最后切到 <b>④ cgp-v</b>：改写台数到第二次 B=1 时动剪刀 —— 前后两种节拍，同一批零件。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">6.1</span>一台小机器，一页说明书</h2>
+    <p>自动售货机看起来「知道」你投了几块钱，其实它只是处在一个状态里：<strong>状态 = 它的全部记忆</strong>。投币是一个输入，按按钮是另一个输入；掉货、退币是输出。它没有任何聪明可言——全部行为写在一张表里：在什么状态、看到什么输入，就走到哪个状态、给出什么输出。红绿灯也一样：红 → 绿 → 黄 → 红，它并不「懂」交通，只是有一条规则写着「红灯的下一步是绿灯」。</p>
+    <p>把这张表抽象出来，就是<strong>有限状态机</strong>（finite-state machine）。给它一个初始状态，加一条输入序列，接下来每一步都被唯一确定：查表、换状态、给输出、再查表。请特别注意：机器的全部性格都在那张表里，不在零件里。实验里那台「110」检测器，每个状态只记一件事——最近匹配到了模式的多长一段，除此之外它一无所知，也一无所忆。</p>
+    <p>「有限」这两个字是全部可分析性的来源：状态数不会增长，所以行为可以被列举、被逐条检验。你不会问「它为什么忽然做了什么」——你只需查表。霍兰整本书的机器都造在这块地基上。</p>
+    <div class="note warn">
+      <span class="note-t">有限是特性，也是墙</span>
+      <p>一台机器的「有限」让行为可列举；但一群机器拼起来，<em>组合</em>出来的局面数是按机器数量指数增长的。20 台两态机器就有约 100 万种局面（教学近似值）——这个账本会在 6.4 节和后面第 8 章反复出现。cgp 语言的地基和它最深的墙，是同一个「有限」。</p>
+    </div>
+
+    <h2><span class="h2no">6.2</span>cgp：把一群小机器接起来</h2>
+    <p><strong>cgp</strong>（constrained generating procedure，受约束的生成程序）就是这件事的复数版：一小组状态机 + 一张「谁听谁」的连接表。有的输入来自别的机器的输出，有的来自外部（开关、比特流），有的来自常量。规则只有两条：每台机器按自己的表走；<em>每一步所有机器同时更新</em>。</p>
+    <p>去看实验里的加法器。没有一台机器「会」加法：异或只知道「两个比特不同就输出 1」，与只知道「都是 1 才输出 1」，或只知道「有一个亮就亮」。可是把 5 张小板凳按图接起来，从左边拨入两个比特和进位，三步之内右边就会浮出「和」与「进位」。加法不在任何一台机器里——<strong>它在连接方式里</strong>。这正是「数量引发性质变化」的最干净的一个肉身：零件都会做的事很笨，接线方式会做的事很巧。</p>
+    <p>「受约束」三个字要连着两面读。一面是<strong>砍</strong>：不是每条序列都可能——检测器只对「110」点头，其余一律摇头；加法器只会输出算术上成立的组合。另一面是<strong>生成</strong>：被砍剩下的那片可能性，恰好是你想要的那片——所有合法的和、所有含「110」的流。约束像模具：它限制材料，但形状是它给出来的；没有模具，什么形状都没有。</p>
+    <p>为什么霍兰要专门发明这套语言？因为整本书的核心句子——「少数规则生成大量可能」——需要说得<em>可计算、可执行</em>。cgp 就是这句话的最小机器：规则 = 每台机器的状态表 + 连接图；生成 = 把时间一步一步推下去。第 4 章的跳棋程序、第 5 章的记忆网络，都可以被重新描述成某个 cgp——而第 7 章的滑翔机同样可以，那正是「一个新的层次」的正式含义。</p>
+    <div class="note tip">
+      <span class="note-t">cgp 生成的是「行为空间」</span>
+      <p>给一个 cgp 一条输入序列，就得到一条确定的行为轨迹。把<em>所有</em>输入序列的可能结果铺开，就是这台机器能生成的世界。你在这里要练的不是预测某一条轨迹，而是看清这个世界的形状——像上面检测器那样：「哪些流会点亮它」，这本身就是世界的形状。</p>
+    </div>
+
+    <h2><span class="h2no">6.3</span>cgp-v：会改写自己的机器</h2>
+    <p>后缀 <strong>-v</strong> 来自 variable（可变结构）：<em>连接本身</em>也变成系统的一部分——可以被观察、可以被改写。原来的 cgp 里，「谁听谁」是写死的；cgp-v 里，「改写」也是一台小机器，它盯着某条信号，条件满足时动剪刀。</p>
+    <p>实验 ④ 就是这一幕：三台延时器接成一个环，一个 1 在里面散步（每 3 步绕一圈）。改写台盯着 B——数到第二次 B = 1，它就把 A 的输入从「C 的输出」挪到「B 的输出」。之后值得盯着看：节拍从「1 绕环」（周期 3）变成「两点同步闪」（周期 2）。<strong>一个零件没换，行为换了</strong>——因为被改写的是结构，而行为住在结构里。</p>
+    <p>这就是「会改造自己的机器」的字面含义：不是零件升级，而是<em>接线图变成了变量</em>。霍兰指出，这样的能力足以让 cgp-v 表达通用计算机——任何可计算的过程，都可以被装进一个会改自己接线的装置。一切都从「一条线被拔下来、换个插口」开始。</p>
+    <div class="note warn">
+      <span class="note-t">通用是有代价的</span>
+      <p>cgp-v 能描述通用计算机，但「能描述」不等于「能预测」。一旦系统强到可以模拟任何过程，对它做预测就常常要先把<em>它自己</em>跑起来——计算不可行性的那堵墙（第 8 章还会撞上它）正是从这里开始变高的。你手上这台构造台也一样：它能生成的世界，比它能向你解释的部分大得多。</p>
+    </div>
+
+    <h2><span class="h2no">6.4</span>它的边界：能描述 ≠ 算得动</h2>
+    <p>cgp 的好处是把「生成」说清楚了。但它也带着一本绕不开的账：<strong>状态数按组合爆炸增长</strong>。设每台机器只有 2 种状态：2 台拼起来有 4 种组合局面，10 台约 1000 种，20 台约 10⁶ 种，50 台约 10¹⁵ 种（以上都是教学近似值，就像第 2 章棋盘上的局面计数）。</p>
+    <p>后果是：你无法把所有局面列表读一遍再回答「它会不会……」——预测唯一可靠的办法，往往是顺着时间一步一步跑。cgp 给了我们描述世界的词汇和生成世界的机器，但没有承诺解析世界的捷径。这正是「涌现」现象总显得顽固的原因之一：机制短短几行，账本深不见底。</p>
+    <p>这也是后面几章的路标。第 7 章去看生命游戏：当格子世界里出现一个稳定移动的「滑翔机」，我们能把它<em>重新描述</em>成一个在上层移动的机器——这正是 cgp 的用法。第 8 章问一个更狠的问题：既然下层规则原则上能推出一切，为什么上层规律不能随手约掉？答案里就记着你在构造台上看到的这笔账：<strong>能生成，不等于算得动；算得动，才谈得上约简</strong>。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">一台状态机把它「记得的事情」放在哪里？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>放在它的零件尺寸里：机器越大记得越多</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>放在状态里——状态就是它的全部记忆，「看到什么 → 变成什么」由状态表决定</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>放在输出里：看它最近输出什么就知道它记得什么</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>放在时钟里：走得越久记得越多</span></button>
+    <p class="explain">检测器是现成的例子：S₂ 的全部含义就是「最近两比特是 11，只差一个 0」——它没有地方存放第三个、第四个比特。输出和时钟都不存储任何东西：输出是状态的产物，时钟只是推进表的那只手。所谓「有限状态机」，说的正是记忆的容量有限、且写在一张有限长度的表里。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">cgp 里「受约束」（constrained）三个字，在实验中最贴切的体现是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>连线不能交叉，机器数量被限制在几台以内</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为是教学演示，所以随便接几根线都行</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>规则砍掉了大部分看似可能的序列，只留下被生成的那一小片——比如三位片段里只有「110」能让检测器点亮</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>需要有人先设定时钟频率，所以是「受约束」的</span></button>
+    <p class="explain">约束同时做两件事：<b>排除</b>（8 种三位片段只有「110」让检测器点头；加法器只输出算术上成立的组合）与<b>生成</b>（被留下的那片可能正是你要的）。这正是第 3 章约束生成台的动态版：约束不是自由的敌人，它是形状的来源。机器数量、连线交叉与否，都不是这个概念的重点。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">从 ① 振荡器链到 ④ cgp-v，实验里真正被「改写」的是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>机器的零件：改写台换掉了其中一台机器的内部结构</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>信号值：改写让线上的 1 变成 0</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>结构本身：A 的输入从「听 C」挪成「听 B」，同一批机器的行为随之从周期 3 变成周期 2</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>输出序列的长度：改写把序列截短了</span></button>
+    <p class="explain">零件没有变、状态表没有变、信号也照旧一个比特一个比特地流——变的是「谁听谁」这张连接表。一旦连接进了状态空间，系统就能把「自己的接线」当成对象来操作，这就是 cgp-v 里那个 -v（可变结构）的含义，也是「会改造自己的机器」的字面意思。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在有了这套骨架：<b>状态机</b>（一页说明书）、<b>cgp</b>（说明书接起来，生成行为空间）、<b>cgp-v</b>（结构本身可改写）。下一章走进整片格子：当一群细胞的行为稳定成「滑翔机」——一个会移动、能被认出来的东西——霍兰会带我们做和这一章一样的事：把那个聚合体重新描述成一台机器。用到的眼力，就是你在构造台上刚练熟的：看状态、看连线、看序列。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch05-neuralnets.html"><span class="dir">← 上一章</span><span class="t">神经网络：从噪声里长出的记忆</span></a>
+      <a class="next" href="ch07-life.html"><span class="dir">下一章 →</span><span class="t">生命游戏：滑翔机与持久模式</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 06A：cgp 构造台
+   四台预置电路：① 振荡器链（延时器环）② 加法器（5 台门电路）
+   ③ 序列检测器「110」 ④ 可变结构 cgp-v（改写台动剪刀）
+   引擎是通用的：每台机器 = 状态表；每条线 = 别人的输出。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("cgp");
+  if (!cv) return;
+
+  const LW = 960, LH = 800;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* —— 仪器屏配色（深屏，与整站一致，像一台亮着的示波器）—— */
+  const SCREEN = "#0a0e13";         // 屏底
+  const INK = "#cfd6e0", INK2 = "#8b98a8", GREY = "#74889b", LINE = "#1c2632";
+  const SKY = "#5fc8e8", AMBER = "#f0a94c", CORAL = "#ee6a5a", MINT = "#5cb6a4", STCOL = "#a48bff";
+  const WIRE = "#2c3b47";           // 连线本体 / 信号 0 的点
+  const OFFCELL = "#10151c";        // 熄灭 / 空白
+  const ROW2 = "#151a21";           // 表格隔行底色
+  const OFF = "#74889b";            // 0 的数字用色
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  /* —— 小工具 —— */
+  function tx(str, x, y, o) {
+    o = o || {};
+    ctx.font = (o.w ? o.w + " " : "") + (o.s || 12) + "px " + MONO;
+    ctx.fillStyle = o.c || INK2;
+    ctx.textAlign = o.a || "left";
+    ctx.textBaseline = o.b || "middle";
+    ctx.fillText(str, x, y);
+  }
+  function runs(list, x, y) {              // 一行多色文字
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    let xx = x;
+    list.forEach(function (it) {
+      ctx.font = (it[3] ? it[3] + " " : "") + (it[2] || 11) + "px " + MONO;
+      ctx.fillStyle = it[1];
+      ctx.fillText(it[0], xx, y);
+      xx += ctx.measureText(it[0]).width;
+    });
+    return xx;
+  }
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function bitColor(v) { return v ? AMBER : OFF; }
+  function ptsOf(w) { return typeof w.pts === "function" ? w.pts() : w.pts; }
+  function segsOf(w) {
+    const p = ptsOf(w);
+    if (w._p === p && w._segs) return w._segs;
+    const segs = []; let L = 0;
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i - 1], b = p[i];
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 0.01) continue;
+      segs.push({ x: a[0], y: a[1], dx: dx, dy: dy, len: len, at: L });
+      L += len;
+    }
+    w._p = p; w._segs = segs; w._len = L;
+    return segs;
+  }
+  function ptAt(w, t) {
+    const segs = segsOf(w), L = w._len || 0;
+    if (!segs.length) return { x: 0, y: 0 };
+    t = ((t % L) + L) % L;
+    for (let i = 0; i < segs.length; i++) {
+      const sg = segs[i];
+      if (t <= sg.at + sg.len) {
+        const k = sg.len ? (t - sg.at) / sg.len : 0;
+        return { x: sg.x + sg.dx * k, y: sg.y + sg.dy * k };
+      }
+    }
+    const l = segs[segs.length - 1];
+    return { x: l.x + l.dx, y: l.y + l.dy };
+  }
+  function strokeWire(w, upto) {
+    const segs = segsOf(w);
+    if (!segs.length) return;
+    let remain = upto == null ? Infinity : Math.max(0, upto);
+    ctx.beginPath();
+    ctx.moveTo(segs[0].x, segs[0].y);
+    for (let i = 0; i < segs.length; i++) {
+      const sg = segs[i];
+      if (remain >= sg.len) {
+        ctx.lineTo(sg.x + sg.dx, sg.y + sg.dy);
+        remain -= sg.len;
+      } else {
+        const k = sg.len ? remain / sg.len : 0;
+        ctx.lineTo(sg.x + sg.dx * k, sg.y + sg.dy * k);
+        break;
+      }
+    }
+    ctx.stroke();
+  }
+  function arrowHead(w, color) {
+    const segs = segsOf(w);
+    if (!segs.length) return;
+    const l = segs[segs.length - 1], m = Math.hypot(l.dx, l.dy) || 1;
+    const ux = l.dx / m, uy = l.dy / m;
+    const ex = l.x + l.dx, ey = l.y + l.dy;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - ux * 9 - uy * 4.5, ey - uy * 9 + ux * 4.5);
+    ctx.lineTo(ex - ux * 9 + uy * 4.5, ey - uy * 9 - ux * 4.5);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  /* ============================================================
+     状态
+     ============================================================ */
+  let P = null;                      // 当前预设
+  let machines = [], wires = [], inputs = [], tape = null;
+  let steps = 0, strip = [], pulses = [], log = [];
+  let running = false, speed = 1, accStep = 0, T = 0;
+  let allowRewrite = true, rwCount = 0, rewritten = false, rewriteStep = -1;
+  let detCount = 0, lastConsumed = 0, sinceChange = 0;
+  let presetIdx = 0;
+
+  const $ = function (id) { return document.getElementById(id); };
+  const lk = [$("lk0"), $("lk1"), $("lk2"), $("lk3")];
+  const st = [$("st0"), $("st1"), $("st2"), $("st3")];
+
+  function M(o) {
+    o.st = o.init || 0; o.next = o.st; o.flash = 0; o.pop = 0;
+    o.w = o.w || 160; o.h = o.h || 96;
+    return o;
+  }
+  function W(o) {
+    o.alive = o.alive !== false;
+    o.grow = o.alive ? 1 : 0;
+    o.phase = CT.rand(0, 40);
+    return o;
+  }
+
+  /* —— 连线取值 —— */
+  function srcVal(w) {
+    if (w.from.m != null) { const m = machines[w.from.m]; return m.out(m.st); }
+    if (w.from.i != null) return inputs[w.from.i].v;
+    return w.from.c;
+  }
+  function srcTag(w) {
+    if (w.from.m != null) return machines[w.from.m].tag;
+    if (w.from.i != null) return inputs[w.from.i].label;
+    return "常量" + w.from.c;
+  }
+  function liveIns(mi) {
+    const arr = [];
+    wires.forEach(function (w) {
+      if (w.alive && w.to.m === mi) arr[w.to.port] = srcVal(w);
+    });
+    return arr;
+  }
+  function srcLabels(mi) {
+    const arr = [];
+    wires.forEach(function (w) {
+      if (w.alive && w.to.m === mi) arr[w.to.port] = srcTag(w);
+    });
+    return arr;
+  }
+
+  /* ============================================================
+     四台预置电路
+     ============================================================ */
+  function presetOsc() {
+    machines = [
+      M({ id: "t1", tag: "T₁", name: "T₁ 延时器", fname: "延时", sub: "迟一拍", x: 390, y: 118, w: 170, h: 100, init: 1, nIn: 1, op: [0.5, 1],
+          fn: function (stt, ins) { return ins[0] | 0; }, out: function (stt) { return stt; } }),
+      M({ id: "t2", tag: "T₂", name: "T₂ 延时器", fname: "延时", sub: "迟一拍", x: 130, y: 318, w: 170, h: 100, init: 0, nIn: 1, op: [1, 0.5],
+          fn: function (stt, ins) { return ins[0] | 0; }, out: function (stt) { return stt; } }),
+      M({ id: "t3", tag: "T₃", name: "T₃ 延时器", fname: "延时", sub: "迟一拍", x: 660, y: 318, w: 170, h: 100, init: 0, nIn: 1, op: [0.5, 0],
+          fn: function (stt, ins) { return ins[0] | 0; }, out: function (stt) { return stt; } }),
+    ];
+    wires = [
+      W({ from: { m: 0 }, to: { m: 1, port: 0 }, pts: [[475, 218], [475, 268], [215, 268], [215, 318]] }),
+      W({ from: { m: 1 }, to: { m: 2, port: 0 }, pts: [[300, 368], [660, 368]] }),
+      W({ from: { m: 2 }, to: { m: 0, port: 0 }, pts: [[745, 318], [745, 238], [600, 238], [600, 168], [560, 168]] }),
+    ];
+    inputs = [];
+    tape = null;
+    return {
+      title: "① 振荡器链 —— 一个 1 在三台延时器之间接力，每 3 步绕一圈",
+      hint: "点任何一台机器，把它翻个面：扰动会被环吸收，变成另一种稳定节拍",
+      perturb: true,
+      rows: [
+        { label: "T₁", get: function () { return machines[0].out(machines[0].st); } },
+        { label: "T₂", get: function () { return machines[1].out(machines[1].st); } },
+        { label: "T₃", get: function () { return machines[2].out(machines[2].st); } },
+      ],
+      stats: function () {
+        const a = machines.map(function (m) { return m.out(m.st); });
+        const ones = a[0] + a[1] + a[2];
+        return [
+          ["步数", String(steps), "cyan"],
+          ["三台输出 T₁·T₂·T₃", a[0] + " · " + a[1] + " · " + a[2], "plain"],
+          ["已绕圈数", Math.floor(steps / 3) + " 圈", "amber"],
+          ["环上的 1", ones + " 个（扰动会改变它）", "plain"],
+        ];
+      },
+      hint2: function () {
+        return "环上没有任何一台机器知道「整个环在转」——每台只记得邻居上一步的样子。";
+      },
+      extras: null,
+    };
+  }
+
+  function presetAdder() {
+    machines = [
+      M({ tag: "M₁", name: "M₁ 异或 ⊕", fname: "异或", sub: "「不同」→1", x: 210, y: 112, w: 160, h: 96, nIn: 2,
+          fn: function (stt, ins) { return (ins[0] | 0) ^ (ins[1] | 0); }, out: function (stt) { return stt; } }),
+      M({ tag: "M₂", name: "M₂ 与 ∧", fname: "与", sub: "「都 1」→1", x: 210, y: 288, w: 160, h: 96, nIn: 2,
+          fn: function (stt, ins) { return (ins[0] | 0) & (ins[1] | 0); }, out: function (stt) { return stt; } }),
+      M({ tag: "M₃", name: "M₃ 异或 ⊕", fname: "异或", sub: "连进位异或", x: 470, y: 112, w: 160, h: 96, nIn: 2,
+          fn: function (stt, ins) { return (ins[0] | 0) ^ (ins[1] | 0); }, out: function (stt) { return stt; } }),
+      M({ tag: "M₄", name: "M₄ 与 ∧", fname: "与", sub: "异或·进位", x: 470, y: 288, w: 160, h: 96, nIn: 2,
+          fn: function (stt, ins) { return (ins[0] | 0) & (ins[1] | 0); }, out: function (stt) { return stt; } }),
+      M({ tag: "M₅", name: "M₅ 或 ∨", fname: "或", sub: "两个进位选一", x: 720, y: 288, w: 160, h: 96, nIn: 2,
+          fn: function (stt, ins) { return (ins[0] | 0) | (ins[1] | 0); }, out: function (stt) { return stt; } }),
+    ];
+    wires = [
+      W({ from: { i: 0 }, to: { m: 0, port: 0 }, pts: [[132, 142], [170, 142], [170, 144.6], [210, 144.6]] }),
+      W({ from: { i: 0 }, to: { m: 1, port: 0 }, pts: [[132, 142], [170, 142], [170, 320.6], [210, 320.6]] }),
+      W({ from: { i: 1 }, to: { m: 0, port: 1 }, pts: [[132, 224], [150, 224], [150, 177.3], [210, 177.3]] }),
+      W({ from: { i: 1 }, to: { m: 1, port: 1 }, pts: [[132, 224], [150, 224], [150, 353.3], [210, 353.3]] }),
+      W({ from: { i: 2 }, to: { m: 2, port: 1 }, pts: [[132, 316], [156, 316], [156, 444], [464, 444], [464, 177.3], [470, 177.3]] }),
+      W({ from: { i: 2 }, to: { m: 3, port: 1 }, pts: [[132, 316], [156, 316], [156, 444], [464, 444], [464, 353.3], [470, 353.3]] }),
+      W({ from: { m: 0 }, to: { m: 2, port: 0 }, pts: [[370, 160], [425, 160], [425, 144.6], [470, 144.6]] }),
+      W({ from: { m: 0 }, to: { m: 3, port: 0 }, pts: [[370, 160], [398, 160], [398, 268], [455, 268], [455, 320.6], [470, 320.6]] }),
+      W({ from: { m: 1 }, to: { m: 4, port: 0 }, pts: [[370, 336], [404, 336], [404, 244], [700, 244], [700, 320.6], [720, 320.6]] }),
+      W({ from: { m: 3 }, to: { m: 4, port: 1 }, pts: [[630, 336], [690, 336], [690, 353.3], [720, 353.3]] }),
+      W({ from: { m: 2 }, to: { bulb: 0 }, pts: [[630, 160], [646, 160]] }),
+      W({ from: { m: 4 }, to: { bulb: 1 }, pts: [[880, 336], [890, 336]] }),
+    ];
+    inputs = [
+      { label: "A", v: 1, x: 40, y: 118, w: 92, h: 48 },
+      { label: "B", v: 0, x: 40, y: 200, w: 92, h: 48 },
+      { label: "Cin", v: 1, x: 40, y: 292, w: 92, h: 48 },
+    ];
+    tape = null;
+    const F = function (a, b, c) { return { s: a ^ b ^ c, co: (a & b) | (c & (a ^ b)) }; };
+    return {
+      title: "② 加法器 —— 两台异或、两台与、一台或：谁都不会「算加法」",
+      hint: "点左边的 A / B / Cin 开关翻转比特，看答案一步一格穿过 5 台机器",
+      rows: [
+        { label: "A", get: function () { return inputs[0].v; } },
+        { label: "B", get: function () { return inputs[1].v; } },
+        { label: "Cin", get: function () { return inputs[2].v; } },
+        { label: "和", get: function () { return machines[2].out(machines[2].st); } },
+        { label: "进位", get: function () { return machines[4].out(machines[4].st); } },
+      ],
+      stats: function () {
+        const a = inputs[0].v, b = inputs[1].v, c = inputs[2].v;
+        const want = F(a, b, c);
+        const sum = machines[2].out(machines[2].st), co = machines[4].out(machines[4].st);
+        const aligned = sinceChange >= 4 && sum === want.s && co === want.co;
+        return [
+          ["步数", String(steps), "cyan"],
+          ["输入 A·B·Cin", a + " · " + b + " · " + c, "plain"],
+          ["输出 进位·和", co + " · " + sum + " = " + (co * 2 + sum), "amber"],
+          ["对齐检查", aligned ? "✓ 已对齐（答案穿过了流水线）" : "传输中…", aligned ? "plain" : "red"],
+        ];
+      },
+      hint2: function () {
+        const a = inputs[0].v, b = inputs[1].v, c = inputs[2].v;
+        const want = F(a, b, c);
+        const ok = sinceChange >= 4 && machines[2].out(machines[2].st) === want.s && machines[4].out(machines[4].st) === want.co;
+        return ok
+          ? "答案不是任何一台机器算出来的：5 台机器接力传了 2–3 步，才把它抬到右边。"
+          : "注意看：输入变了以后，输出还停留在上一轮答案 —— 答案正在流水线上走（最迟 3 步）。";
+      },
+      postStep: function () { sinceChange++; },
+      extras: function () {
+        inputs.forEach(function (inp) { drawSwitch(inp); });
+        const sum = machines[2].out(machines[2].st);
+        const co = machines[4].out(machines[4].st);
+        drawBulb(668, 160, 22, sum, "和 SUM");
+        drawBulb(912, 336, 22, co, "进位 COUT");
+      },
+    };
+  }
+
+  function presetDetector() {
+    const BITS = [1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0];
+    tape = {
+      bits: BITS.slice(), head: 0, x0: 120, y0: 48, cw: 40, ch: 36,
+      cellCx: function (i) { return this.x0 + i * this.cw + this.cw / 2; },
+    };
+    machines = [
+      M({ tag: "D", name: "D 状态机", fname: "检测器", sub: "「110」检测器", x: 420, y: 168, w: 180, h: 104, nIn: 1, init: 0,
+          disp: function (v) { return "S" + v; },
+          fn: function (stt, ins) {
+            const b = ins[0] | 0;
+            if (stt === 0) return b ? 1 : 0;
+            if (stt === 1) return b ? 2 : 0;
+            if (stt === 2) return b ? 2 : 3;
+            return b ? 1 : 0;
+          },
+          out: function (stt) { return stt === 3 ? 1 : 0; } }),
+    ];
+    inputs = [{ label: "比特流", v: tape.bits[0] }];
+    wires = [
+      W({ from: { i: 0 }, to: { m: 0, port: 0 },
+          pts: function () {
+            const cx = tape.cellCx(tape.head);
+            return [[cx, 100], [cx, 136], [330, 136], [330, 220], [420, 220]];
+          } }),
+    ];
+    const tagTxt = ["记忆：空", "记忆：「1」", "记忆：「11」", "刚点亮 ✓"];
+    const longTxt = [
+      "此刻记忆为空：还没看到任何有用的开头。",
+      "此刻它只记着一件事：上一个比特是「1」。",
+      "此刻它记着：「11」已经就位，只差一个 0。",
+      "此刻它记着：完整的「110」刚刚出现 —— 所以灯泡亮了。",
+    ];
+    return {
+      title: "③ 序列检测器「110」—— 它的全部记忆，只是「匹配到哪一步」这一个数字",
+      hint: "点比特格可以翻转输入流；▼ 指向下一个读入的比特",
+      rows: [
+        { label: "输入", get: function () { return lastConsumed; } },
+        { label: "点亮", get: function () { return machines[0].out(machines[0].st); } },
+      ],
+      stats: function () {
+        const v = machines[0].st;
+        return [
+          ["步数", String(steps), "cyan"],
+          ["已读比特", String(steps), "plain"],
+          ["命中次数", String(detCount), "amber"],
+          ["当前状态", "S" + v + "（" + tagTxt[v].replace("记忆：", "").replace("刚点亮 ✓", "刚点亮") + "）", v === 3 ? "amber" : "plain"],
+        ];
+      },
+      hint2: function () { return longTxt[machines[0].st]; },
+      postStep: function () {
+        lastConsumed = inputs[0].v;
+        if (machines[0].st === 3) detCount++;
+        tape.head = (tape.head + 1) % tape.bits.length;
+        inputs[0].v = tape.bits[tape.head];
+      },
+      extras: function () { drawTape(); drawChain(); drawBulb(690, 220, 26, machines[0].out(machines[0].st), "点亮 = 「110」出现"); },
+    };
+  }
+
+  function presetCgpv() {
+    machines = [
+      M({ tag: "A", name: "A 延时器", fname: "延时", sub: "迟一拍", x: 390, y: 118, w: 170, h: 100, init: 1, nIn: 1, op: [0.5, 1],
+          fn: function (stt, ins) { return ins[0] | 0; }, out: function (stt) { return stt; } }),
+      M({ tag: "B", name: "B 延时器", fname: "延时", sub: "迟一拍", x: 130, y: 318, w: 170, h: 100, init: 0, nIn: 1, op: [1, 0.5],
+          fn: function (stt, ins) { return ins[0] | 0; }, out: function (stt) { return stt; } }),
+      M({ tag: "C", name: "C 延时器", fname: "延时", sub: "迟一拍", x: 660, y: 318, w: 170, h: 100, init: 0, nIn: 1, op: [0.5, 0],
+          fn: function (stt, ins) { return ins[0] | 0; }, out: function (stt) { return stt; } }),
+    ];
+    const wCA = W({ from: { m: 2 }, to: { m: 0, port: 0 }, pts: [[745, 318], [745, 238], [600, 238], [600, 168], [560, 168]], label: "[已断开]" });
+    const wNew = W({ from: { m: 1 }, to: { m: 0, port: 0 }, pts: [[300, 368], [352, 368], [352, 168], [390, 168]], alive: false, mint: true });
+    wires = [
+      W({ from: { m: 0 }, to: { m: 1, port: 0 }, pts: [[475, 218], [475, 268], [215, 268], [215, 318]] }),
+      W({ from: { m: 1 }, to: { m: 2, port: 0 }, pts: [[300, 368], [660, 368]] }),
+      wCA,
+      wNew,
+    ];
+    inputs = [];
+    tape = null;
+    const sense = { pts: [[170, 318], [170, 286], [118, 286], [118, 220]], phase: 0 };
+    return {
+      title: "④ 可变结构 cgp-v —— 一台「改写台」盯着 B，条件一到就剪线换接头",
+      hint: "虚线是改写台的「眼睛」；它数到第二次 B=1，就把 A 的输入从 C 改接到 B",
+      perturb: true,
+      rows: [
+        { label: "A", get: function () { return machines[0].out(machines[0].st); } },
+        { label: "B", get: function () { return machines[1].out(machines[1].st); } },
+        { label: "C", get: function () { return machines[2].out(machines[2].st); } },
+      ],
+      hasEvent: true,
+      stats: function () {
+        return [
+          ["步数", String(steps), "cyan"],
+          ["B=1 计数", rewritten ? "2 / 2（已满）" : rwCount + " / 2", "amber"],
+          ["改写", rewritten ? "第 " + rewriteStep + " 步已改写" : "未发生，继续盯着", rewritten ? "plain" : "red"],
+          ["节拍", rewritten ? "周期 2：两点同步闪" : "周期 3：1 绕环散步", "plain"],
+        ];
+      },
+      hint2: function () {
+        return rewritten
+          ? "结构已变：A 不再听 C，改听 B —— 同一批零件，节拍从周期 3 换成周期 2。"
+          : "还没动手：再等 B 亮一次，改写台就要动剪刀。可以按「单步」看着它数。";
+      },
+      postStep: function () {
+        if (!rewritten && allowRewrite) {
+          if (machines[1].st === 1) {
+            rwCount++;
+            if (rwCount >= 2) {
+              rewritten = true; rewriteStep = steps;
+              wCA.alive = false; wCA.ghost = true;
+              wNew.alive = true; wNew.grow = 0;
+              pulses.push({ w: wNew, t: 0, v: 0 });
+            }
+          }
+        }
+      },
+      extras: function () {
+        drawRewriter();
+        drawSense(sense);
+      },
+    };
+  }
+
+  const PRESETS = [presetOsc, presetAdder, presetDetector, presetCgpv];
+
+  /* ============================================================
+     载入 / 单步 / 读数
+     ============================================================ */
+  function loadPreset(i) {
+    presetIdx = i;
+    P = PRESETS[i]();
+    steps = 0; strip = []; pulses = []; log = [];
+    accStep = 0; sinceChange = 0; detCount = 0; lastConsumed = 0;
+    rwCount = 0; rewritten = false; rewriteStep = -1;
+    document.querySelectorAll("[data-p]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(+b.dataset.p === i));
+    });
+    const rwBtn = $("rw");
+    if (rwBtn) rwBtn.style.display = (i === 3) ? "" : "none";
+    machines.forEach(function (m) { m.next = m.st; });
+    growWires();
+    paintStats();
+  }
+
+  function growWires() {
+    wires.forEach(function (w) { w.v = srcVal(w); });
+    machines.forEach(function (mm, i) {
+      mm.lv = liveIns(i);
+      mm.pv = mm.fn(mm.st, mm.lv.slice());
+    });
+  }
+
+  function stepOnce() {
+    if (!P) return;
+    const insAll = machines.map(function (m, i) { return liveIns(i); });
+    log = machines.map(function (m, i) {
+      const ins = insAll[i];
+      const nx = m.fn(m.st, ins);
+      return { m: m, ins: ins.slice(), srcs: srcLabels(i), prev: m.st, next: nx, out: m.out(nx) };
+    });
+    log.forEach(function (r) {
+      if (r.next !== r.m.st) { r.m.pop = 1; r.m.flash = 1; }
+      r.m.st = r.next;
+    });
+    steps++;
+    wires.forEach(function (w) {
+      if (w.alive && !w.sense) pulses.push({ w: w, t: 0, v: srcVal(w) });
+    });
+    if (pulses.length > 90) pulses.splice(0, pulses.length - 90);
+    if (P.postStep) P.postStep();
+    pushStrip();
+    paintStats();
+  }
+
+  function pushStrip() {
+    if (!P) return;
+    const col = { v: P.rows.map(function (r) { return r.get(); }), ev: (rewritten && rewriteStep === steps) ? 1 : 0 };
+    strip.push(col);
+    if (strip.length > 32) strip.shift();
+  }
+
+  function paintStats() {
+    if (!P) return;
+    const arr = P.stats ? P.stats() : [];
+    for (let i = 0; i < 4; i++) {
+      const it = arr[i] || ["—", "—", ""];
+      lk[i].textContent = it[0];
+      st[i].textContent = it[1];
+      st[i].className = it[2] || "";
+    }
+  }
+
+  /* ============================================================
+     渲染
+     ============================================================ */
+  function frame(dt) {
+    T += dt;
+    if (running) {
+      accStep += dt;
+      const iv = 0.72 / speed;
+      let guard = 0;
+      while (accStep >= iv && guard < 4) { accStep -= iv; stepOnce(); guard++; }
+      if (accStep > iv * 4) accStep = 0;
+    }
+    const travel = Math.max(0.3, 0.62 / speed);
+    pulses.forEach(function (p) { p.t += dt / travel; });
+    pulses = pulses.filter(function (p) { return p.t <= 1.12; });
+    machines.forEach(function (m) {
+      m.flash = Math.max(0, m.flash - dt * 3.4);
+      m.pop = Math.max(0, m.pop - dt * 3.6);
+    });
+    wires.forEach(function (w) { if (w.alive && w.grow < 1) w.grow = Math.min(1, w.grow + dt / 0.7); });
+    growWires();
+    render();
+  }
+
+  function render() {
+    if (!P) return;
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    /* 标题与提示 */
+    tx(P.title, 20, 34, { s: 13, c: INK, w: "600" });
+    tx(P.hint, 20, tape ? 112 : 58, { s: 10.5, c: GREY });
+
+    /* 分隔线（下方读数区） */
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, 496.5); ctx.lineTo(944, 496.5); ctx.stroke();
+
+    /* 连线：先幽灵、再普通、最后新接线 */
+    wires.filter(function (w) { return w.ghost; }).forEach(function (w) { drawWire(w); });
+    wires.filter(function (w) { return w.alive && !w.mint; }).forEach(function (w) { drawWire(w); });
+    wires.filter(function (w) { return w.alive && w.mint; }).forEach(function (w) { drawWire(w); });
+
+    /* 机器 */
+    machines.forEach(function (m) { drawMachine(m); });
+
+    /* 端口小圆点（“到门口的值”） */
+    wires.forEach(function (w) {
+      if (!w.alive || w.sense || w.to.m == null || w.to.bulb != null) return;
+      const p = ptAt(w, Math.max(0, (w._len || 0) - 15));
+      if (p.x == null) return;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = OFFCELL; ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = WIRE; ctx.stroke();
+      tx(String(w.v), p.x, p.y + 0.5, { s: 11, c: bitColor(w.v), w: "700", a: "center" });
+    });
+
+    /* 预设自带装饰 */
+    if (P.extras) P.extras();
+
+    /* 下方：输出序列 + 状态表 */
+    drawStrip();
+    drawTable();
+    ctx.textAlign = "left";
+  }
+
+  function drawWire(w) {
+    ctx.setLineDash([]);
+    if (w.ghost) {
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(44,59,71,0.7)"; ctx.lineWidth = 1.5;
+      strokeWire(w, null);
+      ctx.setLineDash([]);
+      if (w.label) {
+        const p = ptAt(w, (w._len || 0) * 0.42);
+        tx(w.label, p.x + 6, p.y - 10, { s: 10, c: CORAL });
+      }
+      return;
+    }
+    /* 脉冲与信号点 */
+    const segs = segsOf(w);
+    if (!segs.length) return;
+    /* 线体 */
+    if (w.grow < 1) {
+      ctx.strokeStyle = MINT; ctx.lineWidth = 2.2;
+      strokeWire(w, (w._len || 0) * w.grow);
+      return;
+    }
+    ctx.strokeStyle = w.mint ? MINT : WIRE;
+    ctx.lineWidth = w.mint ? 2.2 : 2;
+    strokeWire(w, null);
+    if (w.to.bulb == null) arrowHead(w, w.mint ? MINT : WIRE);
+
+    /* 流动信号点 */
+    const L = w._len || 0;
+    if (L < 20) return;
+    const gap = 30;
+    const n = Math.floor(L / gap);
+    const base = dotPhase % gap;
+    ctx.save();
+    for (let k = 0; k < n; k++) {
+      const sp = (base + k * gap + w.phase) % L;
+      const p = ptAt(w, sp);
+      if (w.v) {
+        if (!CT.reduced) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(240,169,76,0.20)"; ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = AMBER; ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = WIRE; ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    /* 传播脉冲（这一步出发的新信号） */
+    pulses.forEach(function (pl) {
+      if (pl.w !== w) return;
+      const p = ptAt(w, Math.min(pl.t, 1) * L);
+      const a = pl.t > 0.9 ? Math.max(0, 1 - (pl.t - 0.9) / 0.22) : 1;
+      ctx.save();
+      ctx.globalAlpha = a;
+      if (!CT.reduced) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = pl.v ? "rgba(240,169,76,0.28)" : "rgba(116,136,155,0.22)";
+        ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4.4, 0, Math.PI * 2);
+      ctx.fillStyle = pl.v ? AMBER : OFFCELL;
+      ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = pl.v ? "rgba(240,169,76,0.9)" : GREY; ctx.stroke();
+      ctx.restore();
+    });
+  }
+  let dotPhase = 0;
+
+  function drawMachine(m) {
+    const fl = m.flash;
+    rr(m.x, m.y, m.w, m.h, 12);
+    ctx.fillStyle = OFFCELL; ctx.fill();
+    if (fl > 0.02) {
+      ctx.fillStyle = "rgba(240,169,76," + (fl * 0.10) + ")"; ctx.fill();
+    }
+    ctx.lineWidth = 2 + fl * 1.6;
+    ctx.strokeStyle = fl > 0.02 ? AMBER : SKY;
+    ctx.stroke();
+
+    tx(m.name, m.x + 13, m.y + 20, { s: 12, c: INK, w: "600" });
+    tx(m.sub, m.x + m.w - 13, m.y + 20, { s: 9.5, c: GREY, a: "right" });
+
+    /* 看（输入值） */
+    const lv = m.lv || [];
+    const list = [["看 ", GREY, 10]];
+    for (let i = 0; i < lv.length; i++) {
+      if (i) list.push([" · ", GREY, 10]);
+      list.push([String(lv[i] == null ? "?" : lv[i]), bitColor(lv[i]), 13, "700"]);
+    }
+    let wt = 0;
+    list.forEach(function (it) { wt += measure(it[0], it[2], it[3]); });
+    runs(list, m.x + m.w - 13 - wt, m.y + 40);
+
+    /* 变成（下一步预览） */
+    const pv = m.pv == null ? "?" : (m.disp ? m.disp(m.pv) : String(m.pv));
+    tx("→ 变成", m.x + m.w - 13, m.y + 64, { s: 9.5, c: GREY, a: "right" });
+    tx(pv, m.x + m.w - 13, m.y + 82, { s: 15, c: m.disp ? STCOL : bitColor(m.pv), w: "700", a: "right" });
+
+    /* 大状态（数字本身保持亮字；状态为 1 时后面点一盏小灯） */
+    tx("状态", m.x + 13, m.y + 44, { s: 9, c: GREY });
+    const big = m.disp ? m.disp(m.st) : String(m.out(m.st));
+    ctx.save();
+    if (m.out(m.st) && !CT.reduced) {
+      ctx.beginPath();
+      ctx.arc(m.x + 24, m.y + m.h - 24, 17, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(240,169,76,0.16)";
+      ctx.fill();
+    }
+    ctx.font = "700 " + (24 + m.pop * 7) + "px " + MONO;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = m.disp ? STCOL : INK;
+    ctx.fillText(big, m.x + 13, m.y + m.h - 13);
+    ctx.restore();
+
+    /* 检测器：状态的人话解释放在框下 */
+    if (m.disp) {
+      const tags = ["记忆：空 — 从头数起", "记忆：「1」— 等一个 1", "记忆：「11」— 等一个 0", "刚点亮！「110」完成"];
+      tx(tags[m.st], m.x + m.w / 2, m.y + m.h + 18, { s: 10, c: INK2, a: "center" });
+    }
+  }
+  function measure(str, size, weight) {
+    ctx.font = (weight ? weight + " " : "") + (size || 11) + "px " + MONO;
+    return ctx.measureText(str).width;
+  }
+
+  /* —— 输入开关（②）—— */
+  function drawSwitch(inp) {
+    rr(inp.x, inp.y, inp.w, inp.h, 10);
+    ctx.fillStyle = OFFCELL; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = inp.v ? AMBER : WIRE; ctx.stroke();
+    tx(inp.label, inp.x + 11, inp.y + 15, { s: 10, c: GREY });
+    tx(String(inp.v), inp.x + inp.w / 2, inp.y + inp.h / 2 + 6, { s: 22, c: bitColor(inp.v), w: "700", a: "center" });
+    tx("点我翻转", inp.x + inp.w / 2, inp.y + inp.h + 12, { s: 8.5, c: GREY, a: "center" });
+  }
+
+  /* —— 灯泡 —— */
+  function drawBulb(bx, by, r, on, label) {
+    const pulse = on && !CT.reduced ? (0.75 + 0.25 * Math.sin(T * 3.2)) : 1;
+    if (on && !CT.reduced) {
+      const g = ctx.createRadialGradient(bx, by, 2, bx, by, r + 16);
+      g.addColorStop(0, "rgba(240,169,76,0.35)");
+      g.addColorStop(1, "rgba(240,169,76,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(bx, by, r + 16, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(bx, by, r * (on ? pulse : 1), 0, Math.PI * 2);
+    ctx.fillStyle = on ? AMBER : OFFCELL;
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = on ? "rgba(240,169,76,0.9)" : LINE; ctx.stroke();
+    /* 玻璃高光 */
+    ctx.beginPath(); ctx.arc(bx - r * 0.3, by - r * 0.34, r * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fill();
+    tx(on ? "1" : "0", bx, by + 1, { s: 15, c: on ? OFFCELL : OFF, w: "700", a: "center" });
+    tx(label, bx, by + r + 16, { s: 10, c: INK2, a: "center" });
+  }
+
+  /* —— 比特流（③）—— */
+  function drawTape() {
+    const t = tape;
+    for (let i = 0; i < t.bits.length; i++) {
+      const x = t.x0 + i * t.cw;
+      rr(x + 3, t.y0, t.cw - 6, t.ch, 6);
+      ctx.fillStyle = t.bits[i] ? "rgba(240,169,76,0.14)" : OFFCELL;
+      ctx.fill();
+      ctx.lineWidth = i === t.head ? 2 : 1;
+      ctx.strokeStyle = i === t.head ? CORAL : LINE;
+      ctx.stroke();
+      tx(String(t.bits[i]), x + t.cw / 2, t.y0 + t.ch / 2, { s: 15, c: t.bits[i] ? AMBER : OFF, w: "700", a: "center" });
+    }
+    /* 读头 ▼ */
+    const cx = t.cellCx(t.head);
+    const bob = CT.reduced ? 0 : Math.sin(T * 2.4) * 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, t.y0 + t.ch + 3 + bob);
+    ctx.lineTo(cx - 6.5, t.y0 + t.ch + 14 + bob);
+    ctx.lineTo(cx + 6.5, t.y0 + t.ch + 14 + bob);
+    ctx.closePath();
+    ctx.fillStyle = CORAL; ctx.fill();
+    tx("读头", cx + 12, t.y0 + t.ch + 15 + bob, { s: 9, c: CORAL });
+  }
+
+  /* —— 状态链（③）—— */
+  function drawChain() {
+    const cells = [
+      { t: "S₀", s: "还没匹配", cap: "0 → S₀" },
+      { t: "S₁", s: "看到「1」", cap: "0 → S₀" },
+      { t: "S₂", s: "看到「11」", cap: "1 → S₂" },
+      { t: "S₃", s: "检测到「110」", cap: "0 → S₀ · 1 → S₁" },
+    ];
+    const cur = machines[0].st;
+    const y = 330, cw = 108, ch = 50, gap = 50;
+    for (let i = 0; i < 4; i++) {
+      const x = 190 + i * (cw + gap);
+      rr(x, y, cw, ch, 9);
+      if (i === cur) {
+        if (!CT.reduced) {
+          const g = ctx.createRadialGradient(x + cw / 2, y + ch / 2, 4, x + cw / 2, y + ch / 2, cw * 0.8);
+          g.addColorStop(0, "rgba(95,200,232,0.20)");
+          g.addColorStop(1, "rgba(95,200,232,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(x - 30, y - 26, cw + 60, ch + 52);
+        }
+        ctx.fillStyle = "rgba(95,200,232,0.16)"; ctx.fill();
+        ctx.strokeStyle = SKY;
+      } else {
+        ctx.fillStyle = OFFCELL; ctx.fill();
+        ctx.strokeStyle = LINE;
+      }
+      ctx.lineWidth = 2; ctx.stroke();
+      tx(cells[i].t, x + 14, y + 18, { s: 14, c: i === cur ? INK : INK2, w: "700" });
+      tx(cells[i].s, x + 14, y + 37, { s: 9.5, c: i === cur ? "rgba(207,214,224,0.85)" : GREY });
+      tx(cells[i].cap, x + cw / 2, y + ch + 18, { s: 9, c: GREY, a: "center" });
+      if (i < 3) {
+        const ax = x + cw + 6, bx = x + cw + gap - 4, my = y + ch / 2;
+        ctx.beginPath(); ctx.moveTo(ax, my); ctx.lineTo(bx - 7, my); ctx.strokeStyle = SKY; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx, my); ctx.lineTo(bx - 8, my - 4.5); ctx.lineTo(bx - 8, my + 4.5); ctx.closePath();
+        ctx.fillStyle = SKY; ctx.fill();
+        tx(["1", "1", "0"][i], (ax + bx) / 2, my - 12, { s: 11, c: ["1", "1", "0"][i] === "1" ? AMBER : GREY, w: "700", a: "center" });
+      }
+      if (i === cur) {
+        ctx.beginPath();
+        ctx.moveTo(x + cw / 2, y - 9);
+        ctx.lineTo(x + cw / 2 - 6, y - 19);
+        ctx.lineTo(x + cw / 2 + 6, y - 19);
+        ctx.closePath();
+        ctx.fillStyle = SKY; ctx.fill();
+        tx("现在", x + cw / 2 + 14, y - 15, { s: 9, c: SKY });
+      }
+    }
+  }
+
+  /* —— cgp-v：改写台 + 眼睛 —— */
+  function drawRewriter() {
+    rr(60, 110, 150, 110, 12);
+    ctx.fillStyle = OFFCELL; ctx.fill();
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = rewritten ? MINT : WIRE;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    tx("R · 改写台", 73, 130, { s: 12, c: INK, w: "600" });
+    tx("盯住 B 的输出", 73, 152, { s: 9.5, c: GREY });
+    tx("B=1 两次 → 改线", 73, 168, { s: 9.5, c: GREY });
+    if (rewritten) {
+      tx("✓ 已改写", 73, 196, { s: 13, c: MINT, w: "700" });
+    } else {
+      tx("计数 " + rwCount + " / 2", 73, 196, { s: 13, c: CORAL, w: "700" });
+    }
+  }
+  function drawSense(sw) {
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(44,59,71,0.95)"; ctx.lineWidth = 1.4;
+    strokeWire(sw, null);
+    ctx.setLineDash([]);
+    const L = sw._len || 0;
+    if (L > 10) {
+      const ph = CT.reduced ? 0 : (T * 26) % L;
+      const p = ptAt(sw, ph);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = rewritten ? MINT : CORAL;
+      ctx.fill();
+    }
+  }
+
+  /* —— 输出序列 —— */
+  function drawStrip() {
+    tx("输出序列 · 每步一格，右端最新", 20, 516, { s: 10.5, c: INK2, w: "600" });
+    const x0 = 112, cw = 11, maxN = 32, y0 = 533, rh = 24;
+    const nrows = P.rows.length + (P.hasEvent ? 1 : 0);
+    P.rows.forEach(function (r, i) {
+      tx(r.label, 104, y0 + i * rh + rh / 2, { s: 10.5, c: INK2, a: "right" });
+    });
+    if (P.hasEvent) tx("改写", 104, y0 + P.rows.length * rh + rh / 2, { s: 10.5, c: INK2, a: "right" });
+    if (!strip.length) {
+      tx("还没有数据 —— 按「单步 →」或「▶ 连跑」开始", 112, y0 + 30, { s: 11, c: GREY });
+      return;
+    }
+    const n = strip.length;
+    for (let i = 0; i < n; i++) {
+      const colNo = maxN - n + i;
+      const cx = x0 + colNo * cw;
+      const col = strip[i];
+      for (let r = 0; r < P.rows.length; r++) {
+        const v = col.v[r];
+        const yy = y0 + r * rh + 3, hh = rh - 6;
+        const newest = (i === n - 1);
+        rr(cx + 1, yy, cw - 2, hh, 3);
+        ctx.fillStyle = v ? SKY : OFFCELL;
+        ctx.fill();
+        ctx.lineWidth = newest ? 1.6 : 1;
+        ctx.strokeStyle = newest ? MINT : LINE;
+        ctx.stroke();
+      }
+      if (P.hasEvent) {
+        const ey = y0 + P.rows.length * rh + rh / 2;
+        if (col.ev) {
+          ctx.beginPath();
+          ctx.moveTo(cx + cw / 2, ey - 5);
+          ctx.lineTo(cx + cw / 2 + 5, ey);
+          ctx.lineTo(cx + cw / 2, ey + 5);
+          ctx.lineTo(cx + cw / 2 - 5, ey);
+          ctx.closePath();
+          ctx.fillStyle = CORAL; ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(cx + 3, ey); ctx.lineTo(cx + cw - 3, ey);
+          ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.stroke();
+        }
+      }
+    }
+    const nowX = x0 + maxN * cw + 3;
+    ctx.strokeStyle = MINT; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(nowX, y0); ctx.lineTo(nowX, y0 + nrows * rh); ctx.stroke();
+    tx("现在", nowX + 4, y0 - 11, { s: 9, c: MINT });
+  }
+
+  /* —— 状态表 —— */
+  function drawTable() {
+    tx("状态表 · 这一步每台机器「看到了什么 → 变成了什么」", 494, 516, { s: 10.5, c: INK2, w: "600" });
+    const cx = [494, 580, 706, 856];
+    const y0 = 544, rh = 30;
+    tx("机器", cx[0], y0 - 16, { s: 9.5, c: GREY });
+    tx("看到了（输入）", cx[1], y0 - 16, { s: 9.5, c: GREY });
+    tx("变化", cx[2], y0 - 16, { s: 9.5, c: GREY });
+    tx("输出", cx[3], y0 - 16, { s: 9.5, c: GREY });
+
+    const n = log.length + (P.extraRow ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      const y = y0 + i * rh + rh / 2;
+      /* 行底纹（隔行）与网格线 */
+      ctx.fillStyle = i % 2 ? ROW2 : OFFCELL;
+      ctx.fillRect(488, y - rh / 2 + 2, 452, rh - 4);
+      ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(488, y + rh / 2 - 3.5); ctx.lineTo(940, y + rh / 2 - 3.5); ctx.stroke();
+      if (i < log.length) {
+        const r = log[i];
+        tx(r.m.tag + " · " + r.m.fname, cx[0], y, { s: 11.5, c: INK, w: "600" });
+        const list = [];
+        r.ins.forEach(function (v, k) {
+          if (k) list.push([" · ", GREY, 10]);
+          list.push([(r.srcs[k] || "?") + "=", GREY, 10]);
+          list.push([String(v == null ? "?" : v), bitColor(v), 12, "700"]);
+        });
+        if (!list.length) list.push(["（无输入）", GREY, 10]);
+        runs(list, cx[1], y);
+        const isD = !!r.m.disp;
+        const pv = isD ? r.m.disp(r.prev) : String(r.prev);
+        const nv = isD ? r.m.disp(r.next) : String(r.next);
+        const changed = String(r.prev) !== String(r.next);
+        runs([[pv, isD ? INK2 : (changed ? OFF : INK2), 12],
+              [" → ", GREY, 12],
+              [nv, isD ? (changed ? STCOL : INK2) : (changed ? AMBER : INK2), 12, "700"]], cx[2], y);
+        tx(isD ? (r.out ? "点亮" : "—") : String(r.out), cx[3], y, { s: 12, c: r.out ? AMBER : OFF, w: "700" });
+      } else if (P.extraRow) {
+        const ex = P.extraRow();
+        tx(ex.name, cx[0], y, { s: 11.5, c: INK, w: "600" });
+        tx(ex.see, cx[1], y, { s: 11, c: INK2 });
+        tx(ex.chg, cx[2], y, { s: 11, c: ex.hot ? CORAL : MINT });
+        tx(ex.out, cx[3], y, { s: 11, c: INK2 });
+      }
+    }
+    if (!log.length) {
+      tx("—  按「单步 →」走出第一步，这里会记下每台机器看到的与变成的", 494, y0 + 20, { s: 11, c: GREY });
+    }
+    const hy = y0 + n * rh + 16;
+    const hint = P.hint2 ? P.hint2() : "";
+    tx(hint, 494, log.length ? hy : y0 + 52, { s: 10.5, c: INK2 });
+    return;
+  }
+
+  /* ============================================================
+     交互
+     ============================================================ */
+  function hits(pt) {
+    const out = [];
+    if (!P) return out;
+    inputs.forEach(function (inp) {
+      if (inp.x != null) out.push({ r: [inp.x, inp.y, inp.w, inp.h], act: function () { inp.v = inp.v ? 0 : 1; if (P.postStep && presetIdx === 1) sinceChange = 0; } });
+    });
+    if (tape) {
+      tape.bits.forEach(function (b, i) {
+        if (b == null) return;
+        out.push({ r: [tape.x0 + i * tape.cw + 2, tape.y0, tape.cw - 4, tape.ch], act: function () {
+          tape.bits[i] = tape.bits[i] ? 0 : 1;
+          if (i === tape.head) inputs[0].v = tape.bits[i];
+        } });
+      });
+    }
+    if (P.perturb) {
+      machines.forEach(function (m) {
+        out.push({ r: [m.x, m.y, m.w, m.h], act: function () {
+          m.st = m.st ? 0 : 1; m.pop = 1; m.flash = 1;
+        } });
+      });
+    }
+    return out;
+  }
+  function pick(pt) {
+    const hs = hits(pt);
+    for (let i = hs.length - 1; i >= 0; i--) {
+      const r = hs[i].r;
+      if (pt.x >= r[0] && pt.x <= r[0] + r[2] && pt.y >= r[1] && pt.y <= r[1] + r[3]) return hs[i];
+    }
+    return null;
+  }
+  cv.addEventListener("click", function (e) {
+    const h = pick(s.toLocal(e));
+    if (h) { h.act(); growWires(); paintStats(); }
+  });
+  cv.addEventListener("mousemove", function (e) {
+    cv.style.cursor = pick(s.toLocal(e)) ? "pointer" : "default";
+  });
+
+  $("btnStep").addEventListener("click", function () { stepOnce(); });
+  $("btnRun").addEventListener("click", function () {
+    running = !running;
+    accStep = 0;
+    this.textContent = running ? "⏸ 暂停" : "▶ 连跑";
+    this.setAttribute("aria-pressed", String(running));
+  });
+  $("btnReset").addEventListener("click", function () { loadPreset(presetIdx); });
+  document.querySelectorAll("[data-p]").forEach(function (b) {
+    b.addEventListener("click", function () { loadPreset(+b.dataset.p); });
+  });
+  $("rw").addEventListener("click", function () {
+    allowRewrite = !allowRewrite;
+    this.setAttribute("aria-pressed", String(allowRewrite));
+    this.textContent = allowRewrite ? "允许改写（cgp-v）" : "改写已关闭（对照组）";
+  });
+  CT.range("speed", function (v) { speed = v / 100; return "×" + speed.toFixed(1); });
+
+  /* —— 主循环 —— */
+  loadPreset(0);
+  CT.ticker(function (dt) {
+    dotPhase = (dotPhase + dt * (CT.reduced ? 20 : 62)) % 1e6;
+    frame(dt);
+  }, CT.reduced ? 12 : 30);
+})();
+</script>
+</body>
+</html>

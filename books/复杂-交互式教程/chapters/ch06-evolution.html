@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第六章 · 进化与遗传算法 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 06 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">进化与遗传算法</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第六章 · EVOLUTION &amp; GENETIC ALGORITHMS</p>
+    <span class="opener-num" aria-hidden="true">06</span>
+    <h1>进化与遗传算法</h1>
+    <p class="lede">达尔文的机器只需要三样东西：<em>会犯错地复制、择优繁殖、持续足够多代</em>。下面这台仪器上，你可以在几十秒内把这三个零件组装好，然后看着一句乱码"进化"成目标句子。</p>
+    <p class="bookmap">原书对应：<b>第 5 章 Evolution</b> 与 <b>第 9 章 Genetic Algorithms</b></p>
+  </header>
+
+  <!-- ============ 实验：遗传算法 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 06 · 数字进化实验室</h2>
+      <span class="panel-sub">变异 · 交叉 · 选择——把三个旋钮调出声</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="ga" aria-label="遗传算法演化过程：目标字符串、最佳个体与适应度曲线"></canvas>
+      <p class="figcap"><b>绿色</b> = 该位置已与目标一致（适应度 +1）。曲线：<b>琥珀</b> = 每代最佳适应度，<b>青色</b> = 群体平均适应度。第一代只是一堆乱码，此后每一代只做四件事：评估、选优、交叉、变异。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <span class="ctl"><label>目标句</label></span>
+        <div class="chips" role="group" aria-label="选择目标字符串">
+          <button class="chip" type="button" data-target="ch1" aria-pressed="true">物竞天择适者生存</button>
+          <button class="chip" type="button" data-target="ch2">生命因复杂而美丽</button>
+          <button class="chip" type="button" data-target="en">METHINKS IT IS LIKE A WEASEL</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn small primary" type="button" id="gaPlay">▶ 开始进化</button>
+        <button class="btn small ghost" type="button" id="gaReset">重置</button>
+        <div class="ctl"><label for="gaSpeed">速度</label><input id="gaSpeed" type="range" min="2" max="240" step="2" value="30"><output>30 代/秒</output></div>
+        <div class="ctl"><label for="gaMut">突变率</label><input id="gaMut" type="range" min="0.2" max="5" step="0.1" value="1.2"><output>1.2%</output></div>
+        <div class="ctl"><label for="gaPop">种群</label><input id="gaPop" type="range" min="40" max="160" step="40" value="80"><output>80</output></div>
+        <button class="chip" type="button" id="gaCross" aria-pressed="true">交叉：开</button>
+        <button class="chip" type="button" id="gaElite" aria-pressed="true">精英保留：开</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">代数<b class="plain" id="gaGen">0</b></span>
+      <span class="stat">最佳适应度<b class="amber" id="gaBest">0 / 0</b></span>
+      <span class="stat">平均适应度<b class="cyan" id="gaMean">0.0</b></span>
+      <span class="stat">状态<b id="gaState">待机</b></span>
+    </div>
+    <p class="panel-note">试试：关掉<b>交叉</b>（只剩变异+选择）完成同一目标——代数会变多，但依然能到。再把<b>突变率</b>猛拉高：短期探索变快，但已经拼对的位置会被反复打散。<b>突变率与选择压力的平衡，就是进化算法的"温度"。</b></p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">6.1</span>达尔文的算法</h2>
+    <p>1859 年，达尔文在《物种起源》里给出了一个没有设计者的设计原理。抽象成算法，只需要三个条件同时成立：</p>
+    <ul>
+      <li><strong>变异</strong>：复制时会出错，后代与父母不完全相同；</li>
+      <li><strong>遗传</strong>：后代会像父母，使每一代的差异得以累积；</li>
+      <li><strong>选择</strong>：携带有利差异的个体留下更多后代。</li>
+    </ul>
+    <p>就这三条。它没有目标、没有蓝图、没有总设计师——却能解释眼睛、翅膀与人类的出现。1975 年，约翰·霍兰德（John Holland）把这三条翻译成计算机可以跑的循环，命名为<strong>遗传算法</strong>（Genetic Algorithm）：</p>
+    <ol>
+      <li>把一个候选解编码成"基因"（上面实验里是字符串）；</li>
+      <li>定义<strong>适应度函数</strong>（这里是"与目标句有几个字相同"）；</li>
+      <li>按适应度选择父母；</li>
+      <li>父母<strong>交叉</strong>交换片段、子代按概率<strong>变异</strong>；</li>
+      <li>回到第 3 步。</li>
+    </ol>
+    <p>屏幕上发生的一切，就是这段循环。你不妨盯住"最佳适应度"那行字——它偶尔前进一个大格（交叉撞对了组合），偶尔原地抖动（变异打散了碎片），偶尔还后退半步。</p>
+
+    <h2><span class="h2no">6.2</span>韦斯尔程序的争议：这算"真正"的选择吗？</h2>
+    <p>实验里英文目标句 "METHINKS IT IS LIKE A WEASEL" 来自理查德·道金斯 1986 年《盲眼钟表匠》中的著名演示。他用它对抗一种常见的反驳："靠随机拼出一句莎士比亚的台词，概率小得不可能。"道金斯的回答是：关键在<strong>累积选择</strong>——每一代都从"部分正确"的上一代继续走，而不是从零重新掷骰子。</p>
+    <p>但批评者指出：韦斯尔程序每代都把当前最佳结果原样保留（精英保留），这有点像"爬山坡"，而非野外那种没有指定终点、彼此竞争、适应度标准还在不断变化的环境。米歇尔在书中也提示：这类程序<em>演示的是选择的力量，而不是进化的全部</em>。真实的进化还有漂变、性选择、物种协同演化——适应度景观在种群自己脚下不断变形。</p>
+    <div class="note">
+      <span class="note-t">适应度景观</span>
+      <p>把每个可能基因型想象成地图上的一个点，适应度是海拔——这份"地形图"叫<strong>适应度景观</strong>（fitness landscape，赖特 1932 年提出）。进化是整片种群在景观上的爬行：能爬上小山峰，未必能翻到下一条山脉；交叉算子有时能"空投"越大峡谷，有时把你摔下山。景观多峰、崎岖，是进化既能出奇迹、又常陷入局部最优的原因。</p>
+    </div>
+
+    <h2><span class="h2no">6.3</span>屏幕里的数字生命</h2>
+    <p>1991 年，生态学家托马斯·雷（Thomas Ray）放下了他称之为 <strong>Tierra</strong> 的虚拟雨林：里面跑着一段段会自我复制的机器码，每条程序的"天敌"是内存空间与 CPU 时间。几百万个时钟周期之后，Tierra 里出现了谁也没有编写过的东西——<strong>寄生者</strong>（缩短复制逻辑、借用室友的复制器）和<strong>超寄生者</strong>（攻击寄生者）。免疫与攻击，在纯逻辑的世界里重新发明了自己。</p>
+    <p>与此同时，约翰·科扎（John Koza）把遗传算法从"串"推广到"程序树"——<strong>遗传编程</strong>（Genetic Programming）：交叉交换的是代码子树，种群进化出的是能开出专利的设计。你说这是在设计，还是在培育？</p>
+    <p>今天的遗传算法早已离开学术玩具箱：NASA 用进化方法设计过天线，物流公司在用它们排班，制药在用它筛选分子。"选择压力之下，搜索自会找到你没想到的角落"——这是进化留给工程学的礼物。</p>
+
+    <h2><span class="h2no">6.4</span>无免费午餐</h2>
+    <p>进化算法也有一条清醒剂般的定理。1997 年，沃尔珀特与麦克雷迪证明了：<strong>在全部可能问题的平均意义上，没有任何搜索算法比瞎猜更好</strong>——这就是"没有免费的午餐"定理。遗传算法之所以在任何具体问题上好用，正因为它带着"假设"（好的解由好的片段拼成），而你的问题恰好符合这些假设。</p>
+    <p>这条定理的深意超出算法：<em>万能的优化器不存在</em>。要在一类问题上"免费"，就必须在另一类问题上"付费"——这几乎是复杂性科学对一切"终极方法"追问的标准答复。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">遗传算法的最小组成部分是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 神经网络 + 大数据</button>
+    <button class="opt" type="button" data-k="b">B. 梯度 + 反向传播</button>
+    <button class="opt" type="button" data-k="c">C. 编码 + 适应度 + 选择 + 交叉/变异</button>
+    <button class="opt" type="button" data-k="d">D. 目标函数 + 穷举搜索</button>
+    <p class="explain">阅读本页实验的循环：评估适应度、按适应度选择父母、交叉与变异产生子代。没有梯度、没有穷举——只有变异、遗传与选择的循环。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">把突变率调得过高会发生什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 进化必然更快，因为探索更充分</button>
+    <button class="opt" type="button" data-k="b">B. 已拼对的片段会被不断打散，最佳适应度停滞甚至倒退</button>
+    <button class="opt" type="button" data-k="c">C. 什么都不变</button>
+    <button class="opt" type="button" data-k="d">D. 程序会崩溃</button>
+    <p class="explain">变异是探索与破坏的双刃剑：太低，种群早熟收敛；太高，好不易积累的"记忆"（对的位置）不断被打碎。突变率与选择压力的平衡，是进化算法的核心调参。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">"没有免费的午餐"定理对进化算法的含义是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 遗传算法是万能优化器</button>
+    <button class="opt" type="button" data-k="b">B. 进化算法的成功来自其内部的高级智能</button>
+    <button class="opt" type="button" data-k="c">C. 随机搜索永远是最优策略</button>
+    <button class="opt" type="button" data-k="d">D. 任何算法都依赖对问题结构的假设——在平均意义上没有算法优于瞎猜，遗传算法的"免费"是以假设换来的</button>
+    <p class="explain">遗传算法赌的是"好解由好片段构成"。赌对了，它在你的问题上飞快；赌错了，它和瞎猜没有本质区别。理解你的问题结构，永远排在选择算法之前。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>到目前为止，我们的系统都活在一块"黑板"上。下一章给它们接上网线：为什么世界上任意两个人只见六面？为什么有些网络像城市一样长着枢纽？这三种网络模型的差别，会决定病毒、财富和思想如何流动。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch05-life.html"><span class="dir">← 上一章</span><span class="t">生命游戏与人工生命</span></a>
+      <a class="next" href="ch07-networks.html"><span class="dir">下一章 →</span><span class="t">网络：六度与枢纽</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 06：遗传算法
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("ga");
+  if (!cv) return;
+  const LW = 960, LH = 380;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const TARGETS = {
+    ch1: "物竞天择适者生存",
+    ch2: "生命因复杂而美丽",
+    en: "METHINKS IT IS LIKE A WEASEL",
+  };
+  const POOL_CN = "的一是不了人我在有他这为之大来以个中上们到说国和地也子时道出而要于就下得可你年生自会那后能对着事其里所去行过家十用发天如然作方成者多日都三小军二无同么经法当起与好看学进种将还分此心前面又定见只主没公从";
+  const POOL_CN2 = "生命进化选择变异适应复杂系统涌现网络信息计算规则游戏熵混沌自然智能物种环境竞争合作基因遗传数字量子世界";
+  const POOL_EN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+
+  let target = TARGETS.ch1;
+  let pool = [];
+  let pop = [];
+  let gen = 0, bestFit = 0, meanFit = 0;
+  let bestHist = [], meanHist = [];
+  let playing = false, gensPerSec = 30, mutRate = 0.012, popSize = 80;
+  let useCrossover = true, useElite = true;
+  let solved = false;
+  let samples = [];
+
+  function buildPool() {
+    const set = new Set();
+    for (const ch of target) set.add(ch);
+    const extra = /[A-Z ]/.test(target) ? "" : (POOL_CN + POOL_CN2);
+    for (const ch of extra) set.add(ch);
+    pool = Array.from(set);
+  }
+
+  function newGenome() {
+    const g = new Array(target.length);
+    for (let i = 0; i < g.length; i++) g[i] = CT.pick(pool);
+    return g;
+  }
+
+  function fitness(g) {
+    let f = 0;
+    for (let i = 0; i < g.length; i++) if (g[i] === target[i]) f++;
+    return f;
+  }
+
+  function initPop() {
+    pop = [];
+    for (let i = 0; i < popSize; i++) pop.push(newGenome());
+    gen = 0;
+    bestHist = []; meanHist = [];
+    solved = false;
+    bestFit = 0; meanFit = 0;
+    samples = [];
+    evaluate();
+    draw();
+  }
+
+  function tournament(k) {
+    let best = null, bf = -1;
+    for (let i = 0; i < k; i++) {
+      const cand = pop[Math.floor(Math.random() * pop.length)];
+      const f = fitness(cand);
+      if (f > bf) { bf = f; best = cand; }
+    }
+    return best.slice();
+  }
+
+  function breed(a, b) {
+    let child;
+    if (useCrossover && Math.random() < 0.75) {
+      const k = 1 + Math.floor(Math.random() * (a.length - 1));
+      child = a.slice(0, k).concat(b.slice(k));
+    } else {
+      child = a.slice();
+    }
+    if (mutRate > 0) {
+      for (let i = 0; i < child.length; i++) {
+        if (Math.random() < mutRate) child[i] = CT.pick(pool);
+      }
+    }
+    return child;
+  }
+
+  function evaluate() {
+    const scored = pop.map(function (g) { return { g: g, f: fitness(g) }; });
+    scored.sort(function (x, y) { return y.f - x.f; });
+    bestFit = scored[0].f;
+    let sum = 0;
+    for (let i = 0; i < scored.length; i++) sum += scored[i].f;
+    meanFit = sum / scored.length;
+    bestHist.push(bestFit);
+    meanHist.push(meanFit);
+    if (bestHist.length > 2500) { bestHist.shift(); meanHist.shift(); }
+    if (bestFit >= target.length) {
+      solved = true;
+      playing = false;
+      const btn = document.getElementById("gaPlay");
+      btn.textContent = "▶ 再次进化";
+      btn.setAttribute("aria-pressed", "false");
+      stats();
+    }
+    return scored;
+  }
+
+  function tick() {
+    if (solved) return;
+    const scored = evaluate();
+    if (solved) { draw(); return; }
+
+    const next = [];
+    if (useElite) { next.push(scored[0].g.slice()); if (scored.length > 1) next.push(scored[1].g.slice()); }
+    while (next.length < popSize) {
+      const a = tournament(3);
+      const b = tournament(3);
+      next.push(breed(a, b));
+    }
+    pop = next;
+    gen++;
+    // 每 4 代抽样两行展示
+    if (gen % 4 === 0) {
+      samples = [];
+      for (let i = 0; i < 2; i++) samples.push(pop[Math.floor(Math.random() * pop.length)]);
+    }
+  }
+
+  function drawGenome(g, y, label, colored) {
+    const n = g.length;
+    const cw = Math.min(46, Math.floor(900 / n));
+    const x0 = 42;
+    ctx.font = (n > 16 ? "17px" : "22px") + " Consolas, 'Microsoft YaHei', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#74889b";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(label, 8, y);
+    ctx.textAlign = "center";
+    ctx.font = (n > 16 ? "17px" : "22px") + " Consolas, 'Microsoft YaHei', monospace";
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * cw + cw / 2;
+      if (colored) {
+        const ok = g[i] === target[i];
+        ctx.fillStyle = ok ? "#57d98b" : "#f0a94c";
+        if (!ok) {
+          ctx.fillRect(x - cw / 2 + 2, y + 13, cw - 4, 2);
+        }
+      } else {
+        ctx.fillStyle = "#5c6f82";
+      }
+      ctx.fillText(g[i], x, y);
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = "#0a0e13";
+    ctx.fillRect(0, 0, LW, LH);
+
+    drawGenome(target.split(""), 26, "目标", false);
+    const scored = pop.map(function (g) { return { g: g, f: fitness(g) }; });
+    scored.sort(function (x, y) { return y.f - x.f; });
+    if (scored.length) drawGenome(scored[0].g, 62, "最佳", true);
+    samples.forEach(function (g, i) {
+      drawGenome(g, 96 + i * 30, "样本", false);
+    });
+
+    /* 适应度曲线 */
+    const CX = 60, CY = 160, CW = 880, CH = 190;
+    ctx.strokeStyle = "#223040";
+    ctx.strokeRect(CX, CY, CW, CH);
+    const L = target.length;
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillStyle = "#74889b";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let t = 0; t <= 4; t++) {
+      const v = Math.round(L * t / 4);
+      const y = CY + CH - CH * (v / L);
+      ctx.strokeStyle = "rgba(34,48,64,0.55)";
+      ctx.beginPath(); ctx.moveTo(CX, y); ctx.lineTo(CX + CW, y); ctx.stroke();
+      ctx.fillText(String(v), CX - 8, y);
+    }
+    ctx.fillText("适应度", CX - 8, CY - 14);
+    ctx.textAlign = "left";
+    ctx.fillText("代数 →" + (gen > 0 ? "（当前第 " + gen + " 代）" : ""), CX, CY + CH + 14);
+
+    const n = bestHist.length;
+    if (n > 1) {
+      const maxX = Math.max(300, n);
+      function plot(hist, color) {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = CX + (i / (maxX - 1)) * CW;
+          const y = CY + CH - CH * (hist[i] / L);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke(); ctx.lineWidth = 1;
+      }
+      plot(meanHist, "rgba(95,200,232,0.55)");
+      plot(bestHist, "#f0a94c");
+    }
+    stats();
+  }
+
+  function stats() {
+    document.getElementById("gaGen").textContent = gen;
+    document.getElementById("gaBest").textContent = bestFit + " / " + target.length;
+    document.getElementById("gaMean").textContent = meanFit.toFixed(1);
+    const st = document.getElementById("gaState");
+    if (!solved) st.textContent = playing ? "进化中…" : (gen === 0 ? "待机" : "已暂停");
+    else st.textContent = "第 " + gen + " 代达成！";
+  }
+
+  function reset(targetKey) {
+    if (targetKey) target = TARGETS[targetKey];
+    buildPool();
+    initPop();
+    const btn = document.getElementById("gaPlay");
+    btn.textContent = "▶ 开始进化";
+    btn.setAttribute("aria-pressed", "false");
+    playing = false;
+    document.getElementById("gaState").textContent = "待机";
+    draw();
+  }
+
+  /* —— 控件 —— */
+  document.querySelectorAll("[data-target]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-target]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      reset(b.dataset.target);
+    });
+  });
+  const play = document.getElementById("gaPlay");
+  play.addEventListener("click", function () {
+    if (solved) { reset(); }
+    playing = !playing;
+    play.textContent = playing ? "❚❚ 暂停" : "▶ 继续进化";
+    play.setAttribute("aria-pressed", String(playing));
+    stats();
+  });
+  document.getElementById("gaReset").addEventListener("click", function () { reset(); });
+  CT.range("gaSpeed", function (v) { gensPerSec = v; return v + " 代/秒"; });
+  CT.range("gaMut", function (v) { mutRate = v / 100; return v.toFixed(1) + "%"; });
+  CT.range("gaPop", function (v) { popSize = v; reset(); return String(v); });
+  const crossBtn = document.getElementById("gaCross");
+  crossBtn.addEventListener("click", function () {
+    useCrossover = !useCrossover;
+    crossBtn.setAttribute("aria-pressed", String(useCrossover));
+    crossBtn.textContent = "交叉：" + (useCrossover ? "开" : "关");
+  });
+  const eliteBtn = document.getElementById("gaElite");
+  eliteBtn.addEventListener("click", function () {
+    useElite = !useElite;
+    eliteBtn.setAttribute("aria-pressed", String(useElite));
+    eliteBtn.textContent = "精英保留：" + (useElite ? "开" : "关");
+  });
+
+  let acc = 0;
+  CT.ticker(function (dt) {
+    if (!playing || solved) return;
+    acc += dt * gensPerSec;
+    let n = 0;
+    while (acc >= 1 && n < 40) {
+      tick(); acc -= 1; n++;
+      if (solved) break;
+    }
+    if (n > 0) draw();
+  }, 60);
+
+  reset();
+})();
+</script>
+</body>
+</html>

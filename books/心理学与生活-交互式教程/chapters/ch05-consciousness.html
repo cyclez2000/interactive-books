@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章 · 心理、意识和其他状态 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 05 / 16 章 · 第 1 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">心理、意识和其他状态</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.05 · MIND, CONSCIOUSNESS, ALTERNATE STATES</p>
+    <p class="chapno">第 <b>05</b> / 16 章 · 第 1 册 · 行为的生物学基础与感知觉</p>
+    <h1>心理、意识和其他状态</h1>
+    <p class="lede">清醒只是意识的一种状态。它每晚下线一次，还会被咖啡、酒精、梦境和催眠改写成别的样子。这一章，先带你坐一趟 23:00 到 7:00 的夜班车，再测一次你的注意力有多容易漏东西。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 5 章 Mind, Consciousness, and Alternate States</b></p>
+  </header>
+
+  <!-- ============ 实验 05A：睡眠夜班车 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 05A</span>
+      <h2 class="fig-title">睡眠夜班车 — 一夜的四个班次</h2>
+      <span class="fig-sub">HYPNOGRAM · 23:00 → 7:00</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="sleep" aria-label="整夜睡眠曲线图：横轴为 23:00 到 7:00 的钟点，纵轴从上到下是清醒、REM、N1、N2、N3，可点击或拖动定位时间指针" style="cursor:crosshair"></canvas>
+      <div class="callout" id="sleepCard" style="max-width:46em;margin:10px auto 16px">
+        <span class="tag" id="scTag">时间指针 · 点击或拖动上方图表</span>
+        <p style="margin:0 0 6px"><b id="scStage">此刻：—</b></p>
+        <p id="scMeta" style="font-family:var(--font-mono);font-size:12px;color:var(--muted);margin:0">心率示意 —— · 做梦概率 ——</p>
+        <p id="scText" style="margin:8px 0 0">在这一夜的曲线上点一下，看看那一刻你的身体在做什么。</p>
+      </div>
+    </div>
+    <div class="fig-ctl col">
+      <div class="pills" id="sleepRow" role="group" aria-label="选择一夜的预设条件">
+        <button class="pill" type="button" data-c="normal" aria-pressed="true">正常一夜</button>
+        <button class="pill" type="button" data-c="caffeine" aria-pressed="false">睡前咖啡因</button>
+        <button class="pill" type="button" data-c="alcohol" aria-pressed="false">睡前酒精</button>
+        <button class="pill" type="button" data-c="recovery" aria-pressed="false">熬夜后补觉</button>
+      </div>
+      <div class="row">
+        <span class="tb-mid">曲线随时更新：实线是当前这一夜，虚线是对照的「正常一夜」</span>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">深睡时长（N3）</span><span class="v indigo" id="slDeep">—</span></span>
+      <span class="ro"><span class="k">REM 时长</span><span class="v coral" id="slRem">—</span></span>
+      <span class="ro"><span class="k">入睡时刻</span><span class="v" id="slOnset">—</span></span>
+      <span class="ro"><span class="k">夜醒次数</span><span class="v amber" id="slWake">—</span></span>
+    </div>
+    <p class="fig-note">玩法：点或拖动图上任意位置移动<b>时间指针</b>，卡片会告诉你那一刻的阶段、心率示意与做梦概率。再切换四个预设，看曲线怎么变形：<b>咖啡因</b>把入睡推后、压缩深睡；<b>酒精</b>让整夜 REM 总量明显缩水（前半夜尤其少）并在末尾反弹，同时把睡眠打碎；<b>熬夜后补觉</b>的头一晚，深睡与 REM 会先反弹。图中所有数值都是教学用的<b>示意</b>，不是任何人的真实睡眠记录。</p>
+  </figure>
+
+  <!-- ============ 实验 05B：变化盲视台 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 05B</span>
+      <h2 class="fig-title">变化盲视台 — 它会闪，你就是看不见</h2>
+      <span class="fig-sub">CHANGE BLINDNESS · A / B 双帧</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="cblind" aria-label="桌面场景：A、B 两帧每 600 毫秒交替，其中恰好一件物品的颜色不同，点击你发现的那件物品" style="cursor:crosshair"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="cbNew" type="button">换一轮（新场景）</button>
+      <button class="btn ghost" id="cbGive" type="button">我放弃了，揭晓</button>
+      <div class="ctl">
+        <label for="cbSig">变化显著性</label>
+        <input id="cbSig" type="range" min="0" max="100" step="5" value="55">
+        <output>55 / 100</output>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">本轮用时</span><span class="v indigo" id="cbTime">0.0 s</span></span>
+      <span class="ro"><span class="k">尝试次数</span><span class="v amber" id="cbTry">0</span></span>
+      <span class="ro"><span class="k">历史最佳</span><span class="v mint" id="cbBest">—</span></span>
+      <span class="ro"><span class="k">目标物件</span><span class="v small" id="cbObj">？？</span></span>
+    </div>
+    <p class="fig-note">玩法：画面在两帧之间反复闪烁，其中<b>恰好一件</b>物品的颜色在变。找到它，直接点在它身上（点准些，落点要与它相距 60 像素以内）；25 秒没找到会自动揭晓。拖动<b>显著性</b>滑杆会立刻开始新一轮——差异越小越难找。你开启了「减少动态效果」时，这里会改成<b>两幅静图并排</b>。要点：注意资源有限，没被注意到的变化，即使很明显也会漏掉。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">5.1</span>意识的多重含义</h2>
+    <p>意识（consciousness）在心理学里至少有三层用法：主观觉知（「我疼」「我看见红」这种第一人称体验）、对信息的选择性加工（你读这段字时并没意识到手指的触感）、自我监控（「我知道我在想什么」）。本章关心的主要是第二层：什么进入了意识，什么在意识之外被自动处理。</p>
+    <p>注意力像闸门：<strong>控制加工</strong>（controlled processing）慢、费力、一次只做一件，但灵活；<strong>自动加工</strong>（automatic processing）快、省力、可并行，代价是难以干预——熟练之后你才会突然发现「刚才那段路是怎么开过来的」。意识的功能通常被概括为四件事：把分散的信息综合成连贯的图景、在竞争中做出决策、维持连续的自我叙事，以及监控与纠错。</p>
+
+    <h2><span class="h2no">5.2</span>生物钟与睡眠</h2>
+    <p>掌管入睡开关的是昼夜节律（circadian rhythm）：在 24 小时的光暗循环里，身体自带的生物钟略长于一天（约 24.2 小时），由下丘脑的视交叉上核（SCN）掌管。在长期无光照的实验中，人的作息会持续漂移，每天早晨的光负责把它校准回来；褪黑素（melatonin）由松果体在暗光下分泌，是节律信号，不是安眠药。</p>
+    <p>一夜睡眠也不是「关灯」这么简单，它在几个阶段之间循环，每轮约 90 分钟，一夜四到六轮，脑电能清楚地把它们分开：</p>
+    <table>
+      <thead><tr><th>阶段</th><th>脑电特征</th><th>占比示意</th><th>常见现象</th></tr></thead>
+      <tbody>
+        <tr><td>N1</td><td>低振幅混合波、θ 波</td><td>约 5%</td><td>入睡过渡，可能突然一抖</td></tr>
+        <tr><td>N2</td><td>睡眠纺锤波、K 复合波</td><td>约 50%</td><td>对外界反应减弱，占比最大</td></tr>
+        <tr><td>N3</td><td>高振幅 delta 慢波</td><td>约 15–20%</td><td>最不易唤醒；梦游与夜惊多在此发生</td></tr>
+        <tr><td>REM</td><td>低振幅快波、眼球快速转动、肌张力消失</td><td>约 20–25%</td><td>生动的梦；被唤醒时约八成在报告做梦</td></tr>
+      </tbody>
+    </table>
+    <p>一个规律值得记住：前半夜深睡多、后半夜 REM 多——熬到凌晨的人，欠的主要是 REM。睡眠的功能，教科书给出的线索包括恢复与修复、记忆巩固（睡眠与学习后的记忆稳定性关系密切，不同阶段可能偏向不同类型）、能量保存与情绪调节；近年研究还提示睡眠可能促进脑内代谢废物的清除（类淋巴系统），但证据主要来自动物实验，仍在研究中。</p>
+
+    <h2><span class="h2no">5.3</span>梦的三种解释</h2>
+    <p>弗洛伊德（Sigmund Freud）在 1900 年提出：梦是被压抑愿望的伪装满足——显梦（manifest content）是表面故事，隐梦（latent content）才是隐藏含义，手法包括凝缩、置换与象征化。它影响深远，却几乎无法证伪，也缺乏实证支持。</p>
+    <p>更贴近生理学的是激活—合成假说（activation-synthesis hypothesis，Hobson &amp; McCarley，1977）：REM 期间脑干周期性发出随机信号，激活视觉与情绪脑区，而前额叶的整合能力受限，大脑只好给这堆杂乱信号编一个说得通的故事——梦是这次「事后诸葛亮」。第三种观点把梦看作认知与情绪生活的延伸：梦的内容与清醒时的担忧、正在经历的事件高度相关，REM 可能参与情绪记忆的再加工。三者并不互斥。</p>
+
+    <h2><span class="h2no">5.4</span>催眠与其证据边界</h2>
+    <p>催眠（hypnosis）常被误认为睡眠，其实脑电显示被催眠者处于清醒状态。可催眠性（hypnotizability）的个体差异明显：量表测量下约一成左右的人高度可催眠，也有一成左右几乎不被催眠。</p>
+    <p>被催眠者会体验到注意收窄、对暗示反应增强、时间感改变。但边界也清楚：主流教科书认为，人不会仅因一句暗示就做出严重违背自身价值观或伤害自己的事，舞台上的「荒唐举动」多半来自对角色与情境的配合。更稳妥的说法是——催眠会显著改变人对情境的解读，而不是「交出意志」的按钮。证据层面，催眠镇痛有相对可靠的支持，对焦虑与习惯问题的辅助作用则较弱；最需要警惕的是「催眠回溯」：被催眠状态下的记忆报告并不可靠，它可能凭空增加细节。</p>
+
+    <h2><span class="h2no">5.5</span>药物与意识</h2>
+    <p>精神活性物质（psychoactive drugs）是能改变神经传递、进而改变意识状态的化学物质，教科书按主要作用分成几类：抑制剂（酒精、苯二氮卓类、巴比妥类，总体降低神经活动）、兴奋剂（咖啡因、尼古丁、可卡因、安非他命类）、致幻剂（LSD、裸盖菇素等，主要通过 5-HT2A 受体改变感知），此外还有镇痛但成瘾风险极高的阿片类。</p>
+    <p>反复使用会带来<strong>耐受</strong>（tolerance）：同样剂量效果变弱，用量容易越走越高；停用则可能出现<strong>戒断</strong>（withdrawal），症状往往与药物作用相反。依赖不是道德问题——物质使用障碍在当代诊断体系里被视为慢性、可治疗的健康问题，有效治疗通常是药物与心理社会干预的组合。本节不提供任何使用细节：这些物质都有明确的健康与法律风险，青少年的大脑尤其脆弱；如果使用已经困住你或身边的人，找专业帮助比独自硬扛有效得多。</p>
+
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p>补觉醒来那阵「谁都不认识」的懵叫睡眠惰性（sleep inertia）：从深睡中被叫醒时，前额叶还没上线，可能持续十几分钟甚至更久。它和睡眠债是两件事：20 分钟以内的短午睡能避开深睡期、明显缓解困意；而被长期剥夺的深睡与 REM 无法靠一次补觉清零——补偿通常要几个夜晚。还有一项值得注意的证据：在慢性睡眠限制实验里，被试的警觉性表现持续下滑，而自报的困倦感却趋于平稳——你越来越习惯「困」，不代表能力没有下降。</p>
+    </div>
+    <div class="callout warn">
+      <span class="tag">常识提醒 · 不构成医学建议</span>
+      <p>两条关于「助眠」的常识：<b>① 酒精不是助眠剂。</b>它让人更快入睡，却会把整夜的 REM 总量压下去（前半夜尤其少，随后出现反弹），还会制造碎片化觉醒，第二天往往更累。<b>② 助眠药物需要医生评估与处方。</b>不要自行加量、不要与酒精同用、不要长期依赖；突然停用某些药物可能带来反跳性失眠甚至更严重的戒断反应。如果失眠持续、白天功能受损，或伴随明显的情绪问题，请到正规医疗机构就诊。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">5.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">关于 REM 睡眠，下列哪一项描述是正确的？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它主要集中在前半夜，越接近天亮越少</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它的比例在后半夜变长；从这个阶段被唤醒时，报告正在做梦的比例最高</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它的脑电以高振幅慢波为主，属于最深的睡眠</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>眼球静止、肌肉紧张，因此最不容易做梦</span></button>
+    <p class="explain">REM 的招牌是「快波脑电 + 眼球快速转动 + 肌张力消失」，被唤醒时约八成报告在做梦；它的时长在每个睡眠周期里逐渐增加，后半夜最多——这正是熬夜到凌晨会「欠 REM」的原因。高振幅慢波属于 N3 深睡。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">激活—合成假说（Hobson &amp; McCarley）怎样解释梦的来源？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>梦是被压抑的愿望经过伪装后的满足</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>梦是白天记忆的忠实回放，几乎没有改写</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>脑干在 REM 期随机发出激活信号，大脑事后把这些信号「编」成一个说得通的故事</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>梦是大脑清除无用记忆时排出的「垃圾」</span></button>
+    <p class="explain">假说的关键词是「先激活、后合成」：底层的生理信号是随机的，叙事是大脑事后加上去的。A 是弗洛伊德的愿望满足说（缺乏实证支持），B、D 与「梦常常荒诞而跳跃」的事实不符。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在变化盲视的实验里，画面中明明有一处变化，你却可能长时间找不到。最准确的解释是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>注意资源有限：没有被注意到的位置，即使变化明显也可能不被察觉</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>你的眼睛没有接收到那部分光线，视网膜漏掉了它</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>变化太细微，超出了视网膜的分辨能力</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>大脑会主动把变化区域的图像删除，以免干扰</span></button>
+    <p class="explain">变化盲视不是眼睛的故障，而是注意的账单：在没有线索提示时，人往往需要来回扫视很多次才能发现一处明显的变化。它提醒我们，「看见」需要事先把注意力放对地方——这也解释了为什么专注开车时，你可能对路边的异常视而不见。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>你刚刚看到了意识的三个副本：睡眠里的它按周期起伏，梦里的它失去逻辑，被注意限制的它还会漏掉眼前的变化。可它最擅长的事还没出场——被经验改写。下一章进入学习：你会亲手把一次条件反射培养出来，再自己当那只按杠杆的小鼠。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch04-sensation.html"><span class="dir">← 上一章</span><span class="t">感觉与知觉</span></a>
+      <a class="next" href="ch06-learning.html"><span class="dir">下一章 →</span><span class="t">学习与行为分析</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 05A：睡眠夜班车
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+  const cv = el("sleep");
+  const s = PT.screen(cv, 960, 340);
+  const ctx = s.ctx;
+  const W = 960, H = 340;
+  const M = { l: 78, r: 26, t: 36, b: 48 };
+  const BW = W - M.l - M.r;
+  const BH = H - M.t - M.b;
+  const ROWH = BH / 5;
+  const TOTAL = 480;
+
+  /* 从上到下的 5 条轨道 */
+  const ROWS = [
+    { key: "wake", name: "清醒", color: C.amber, hr: 66, dream: 0, kind: "清醒／微醒", text: "翻个身、看一眼时间——这类短暂觉醒一夜可能出现数次，第二天通常想不起来。" },
+    { key: "rem", name: "REM", color: C.violet, hr: 68, dream: 80, kind: "快速眼动／梦境段", text: "眼球快速转动、身体肌张力几乎消失；被唤醒时约八成在报告生动的梦。" },
+    { key: "n1", name: "N1", color: C.sky, hr: 62, dream: 5, kind: "入睡过渡", text: "刚睡着的那几分钟，容易被叫醒，身体可能突然一抖（入睡抽动）。" },
+    { key: "n2", name: "N2", color: C.indigo, hr: 58, dream: 15, kind: "浅睡", text: "一夜里占比最大的阶段，脑电出现纺锤波；身体安静，但声音还能把你叫醒。" },
+    { key: "n3", name: "N3", color: C.mint, hr: 52, dream: 10, kind: "慢波深睡", text: "最难被叫醒的阶段；梦游与夜惊多发生在这里——它们并不是在做梦。" }
+  ];
+  const ROW = {};
+  ROWS.forEach(function (r, i) { ROW[r.key] = i; });
+
+  /* 四个预设之夜（分钟数从 23:00 起算，示意数据） */
+  const NIGHTS = {
+    normal: {
+      name: "正常一夜", latency: 15,
+      cycles: [
+        [["n1", 5], ["n2", 25], ["n3", 30], ["n2", 5], ["rem", 10]],
+        [["n2", 20], ["n3", 25], ["n2", 15], ["rem", 15]],
+        [["n2", 30], ["n3", 15], ["n2", 15], ["rem", 20]],
+        [["n2", 35], ["n3", 10], ["n2", 15], ["rem", 25]],
+        [["n2", 35], ["n3", 5], ["n2", 20], ["rem", 30]],
+        [["n2", 30], ["rem", 25], ["wake", 5]]
+      ]
+    },
+    caffeine: {
+      name: "睡前咖啡因", latency: 45,
+      cycles: [
+        [["n1", 5], ["n2", 28], ["n3", 20], ["n2", 6], ["rem", 9]],
+        [["n2", 24], ["n3", 18], ["n2", 14], ["rem", 12]],
+        [["wake", 4]],
+        [["n2", 32], ["n3", 10], ["n2", 18], ["rem", 17]],
+        [["n2", 36], ["n3", 6], ["n2", 18], ["rem", 22]],
+        [["n2", 38], ["n3", 4], ["n2", 20], ["rem", 26]],
+        [["n2", 34], ["rem", 9], ["wake", 5]]
+      ]
+    },
+    alcohol: {
+      name: "睡前酒精", latency: 8,
+      cycles: [
+        [["n1", 4], ["n2", 22], ["n3", 32], ["n2", 6], ["rem", 3]],
+        [["n2", 20], ["n3", 28], ["n2", 14], ["rem", 5]],
+        [["wake", 6]],
+        [["n2", 30], ["n3", 18], ["n2", 14], ["rem", 8]],
+        [["wake", 5]],
+        [["n2", 34], ["n3", 12], ["n2", 16], ["rem", 14]],
+        [["wake", 4]],
+        [["n2", 38], ["n3", 8], ["n2", 20], ["rem", 20]],
+        [["n2", 50], ["rem", 36], ["wake", 5]]
+      ]
+    },
+    recovery: {
+      name: "熬夜后补觉", latency: 5,
+      cycles: [
+        [["n1", 3], ["n2", 20], ["n3", 42], ["n2", 4], ["rem", 12]],
+        [["n2", 18], ["n3", 36], ["n2", 6], ["rem", 18]],
+        [["n2", 24], ["n3", 25], ["n2", 10], ["rem", 24]],
+        [["n2", 28], ["n3", 10], ["n2", 12], ["rem", 28]],
+        [["n2", 32], ["n3", 4], ["n2", 14], ["rem", 30]],
+        [["n2", 40], ["rem", 30], ["wake", 5]]
+      ]
+    }
+  };
+
+  function buildNight(cfg) {
+    const out = [];
+    let t = 0;
+    if (cfg.latency > 0) { out.push({ a: 0, b: cfg.latency, st: "wake" }); t = cfg.latency; }
+    cfg.cycles.forEach(function (cy) {
+      cy.forEach(function (p) {
+        out.push({ a: t, b: t + p[1], st: p[0] });
+        t += p[1];
+      });
+    });
+    const last = out[out.length - 1];
+    last.b = Math.max(last.a + 1, TOTAL);
+    return out;
+  }
+
+  const nights = {};
+  Object.keys(NIGHTS).forEach(function (k) { nights[k] = buildNight(NIGHTS[k]); });
+
+  let cond = "normal";
+  let segs = nights[cond];
+  let cursor = 0;              /* 时间指针（分钟）：默认 23:00 发车，之后自动推进 */
+  let dragging = false;
+  let hold = 1.6;              /* 自动推进的停靠计时（秒）：发车、松手缓冲、到站停靠共用 */
+  let restart = false;         /* 到站停靠结束后，回到 23:00 再开一夜（回放） */
+  let pulse = 0;               /* 跨过阶段边界时的光环计时（秒） */
+  let curSeg = stageAt(cursor);/* 当前所在的睡眠段，用于检测换班 */
+  let lastMin = cursor;        /* 卡片只在整分钟变化时更新，省 DOM 写入 */
+  const SPEED = PT.reduced ? 3 : 10;  /* 自动推进速度：分钟／秒（减少动态时放慢） */
+  const PULSE_T = 0.6;         /* 换班光环的时长（秒） */
+
+  function clock(m) {
+    m = Math.round(PT.clamp(m, 0, TOTAL));
+    const hh = (23 + Math.floor(m / 60)) % 24;
+    const mm = m % 60;
+    return hh + ":" + (mm < 10 ? "0" + mm : mm);
+  }
+
+  function hm(m) {
+    m = Math.round(m);
+    const mm = m % 60;
+    return Math.floor(m / 60) + "h" + (mm < 10 ? "0" + mm : mm) + "m";
+  }
+
+  function totals(list) {
+    let deep = 0, rem = 0, wakeN = 0;
+    list.forEach(function (sg) {
+      if (sg.st === "n3") deep += sg.b - sg.a;
+      else if (sg.st === "rem") rem += sg.b - sg.a;
+      else if (sg.st === "wake" && sg.a > 0 && sg.b < TOTAL) wakeN++;
+    });
+    return { deep: deep, rem: rem, wakeN: wakeN, latency: list[0].b - list[0].a };
+  }
+
+  function stageAt(m) {
+    for (let i = segs.length - 1; i >= 0; i--) {
+      if (m >= segs[i].a) return segs[i];
+    }
+    return segs[0];
+  }
+
+  function stepPath(g, list, color, dash, lw) {
+    ctx.save();
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    let prev = null;
+    list.forEach(function (sg) {
+      const y = g.Y(4.5 - ROW[sg.st]);
+      const x0 = g.X(sg.a), x1 = g.X(sg.b);
+      if (prev === null) {
+        ctx.moveTo(x0, y);
+      } else {
+        ctx.lineTo(x0, prev);
+        ctx.lineTo(x0, y);
+      }
+      ctx.lineTo(x1, y);
+      prev = y;
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+
+    const g = PT.axis(ctx, {
+      x: M.l, y: M.t, w: BW, h: BH,
+      xmin: 0, xmax: TOTAL, ymin: 0, ymax: 5,
+      xticks: [0, 60, 120, 180, 240, 300, 360, 420, 480],
+      yticks: [0.5, 1.5, 2.5, 3.5, 4.5],
+      xfmt: function (v) { return clock(v); },
+      yfmt: function (v) { return ROWS[Math.round(4.5 - v)].name; },
+      xlabel: "钟点（23:00 → 7:00）"
+    });
+
+    /* 强调 REM 与 N3 两条轨道 */
+    [[1, C.violet, 0.075], [4, C.mint, 0.07]].forEach(function (band) {
+      ctx.fillStyle = PT.alpha(band[1], band[2]);
+      ctx.fillRect(M.l, g.Y(4.5 - band[0]) - ROWH / 2, BW, ROWH);
+    });
+
+    /* 当前所在的那一段：淡淡点亮，指示夜班车正开到哪一个班次 */
+    const sgNow = stageAt(cursor);
+    const yNow = g.Y(4.5 - ROW[sgNow.st]);
+    ctx.fillStyle = PT.alpha(C.coral, 0.09);
+    ctx.fillRect(g.X(sgNow.a), yNow - ROWH / 2, g.X(sgNow.b) - g.X(sgNow.a), ROWH);
+
+    if (cond !== "normal") stepPath(g, nights.normal, PT.alpha(C.muted, 0.9), [6, 5], 1.6);
+
+    /* 没走到的台阶先淡淡透出来，指针走过的部分画实——一夜随指针依次展开 */
+    stepPath(g, segs, PT.alpha(C.indigo, 0.2), [], 2.6);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(M.l, M.t, Math.max(0, g.X(cursor) - M.l), BH);
+    ctx.clip();
+    stepPath(g, segs, C.indigo, [], 2.6);
+    ctx.restore();
+
+    /* 标题与图例 */
+    ctx.font = PT.fnt(12, 700);
+    ctx.fillStyle = C.ink;
+    ctx.textAlign = "left";
+    ctx.fillText(NIGHTS[cond].name, M.l, 18);
+    PT.legend(ctx, M.l + 150, M.t + 18, cond === "normal"
+      ? [{ label: "正常一夜（实线）", color: C.indigo, type: "line" }]
+      : [{ label: "当前：" + NIGHTS[cond].name, color: C.indigo, type: "line" },
+         { label: "对照：正常一夜", color: C.muted, type: "dash" }]);
+
+    /* 时间指针 */
+    const px = g.X(cursor);
+    ctx.strokeStyle = PT.alpha(C.coral, 0.9);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(px, M.t); ctx.lineTo(px, M.t + BH); ctx.stroke();
+    ctx.fillStyle = C.coral;
+    ctx.beginPath();
+    ctx.moveTo(px, M.t - 1);
+    ctx.lineTo(px - 5, M.t - 9);
+    ctx.lineTo(px + 5, M.t - 9);
+    ctx.closePath();
+    ctx.fill();
+    const dotY = g.Y(4.5 - ROW[stageAt(cursor).st]);
+    ctx.beginPath();
+    ctx.arc(px, dotY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = C.paper;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    /* 换班光环：指针刚跨过阶段边界时，轻轻扩散一圈（纯装饰，减少动态时跳过） */
+    if (pulse > 0 && !PT.reduced) {
+      const k = 1 - pulse / PULSE_T;
+      ctx.strokeStyle = PT.alpha(C.coral, 0.55 * (1 - k));
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(px, dotY, 4.5 + k * 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.font = PT.fnt(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.textAlign = "right";
+    ctx.fillText("示意数据：每轮约 90 分钟，一夜 4–6 轮", W - M.r, H - 14);
+  }
+
+  function updateReadouts() {
+    const t = totals(segs);
+    el("slDeep").textContent = hm(t.deep);
+    el("slRem").textContent = hm(t.rem);
+    el("slOnset").textContent = clock(t.latency);
+    el("slWake").textContent = t.wakeN + " 次";
+  }
+
+  function updateCard() {
+    const sg = stageAt(cursor);
+    const r = ROWS[ROW[sg.st]];
+    el("scTag").textContent = "时间指针 · " + clock(cursor) + " · " + NIGHTS[cond].name;
+    el("scStage").textContent = "此刻：" + r.name + "（" + r.kind + "）";
+    el("scMeta").textContent = "心率示意 ≈ " + r.hr + " 次/分 · 做梦概率 ≈ " + r.dream + "%";
+    el("scText").textContent = r.text;
+  }
+
+  function setCursor(m) {
+    cursor = PT.clamp(Math.round(m), 0, TOTAL);
+    lastMin = cursor;
+    updateCard();
+    draw();
+  }
+
+  /* 自动推进：让夜班车沿着 23:00 → 7:00 的时间轴自己往前开 */
+  function step(dt) {
+    if (dragging) return;                 /* 用户按住指针：听用户的 */
+    if (hold > 0) {
+      hold -= dt;                         /* 发车停靠、松手缓冲、到站停靠都在这里走表 */
+      if (hold <= 0 && restart) {
+        restart = false;
+        cursor = 0;
+        curSeg = stageAt(cursor);
+        pulse = 0;
+        lastMin = -1;
+      }
+      return;
+    }
+    cursor = Math.min(TOTAL, cursor + dt * SPEED);
+    if (cursor >= TOTAL) {                /* 7:00 到站：停一下，再从 23:00 重开一夜 */
+      restart = true;
+      hold = 2.4;
+    }
+    const sg = stageAt(cursor);
+    if (sg !== curSeg) {                  /* 跨过阶段边界：点亮一下当前的数据点 */
+      curSeg = sg;
+      if (!PT.reduced) pulse = PULSE_T;
+    }
+  }
+
+  function posFromEvent(e) {
+    const p = s.toLocal(e);
+    const frac = (p.x - M.l) / BW;
+    setCursor(frac * TOTAL);
+  }
+
+  cv.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    hold = 0;                     /* 用户接管：先停住自动推进 */
+    restart = false;
+    if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
+    posFromEvent(e);
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (dragging) posFromEvent(e);
+  });
+  cv.addEventListener("pointerup", function () { dragging = false; hold = 1.2; });
+  cv.addEventListener("pointercancel", function () { dragging = false; hold = 1.2; });
+  cv.style.touchAction = "pan-y";
+
+  document.querySelectorAll("#sleepRow [data-c]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      cond = b.dataset.c;
+      segs = nights[cond];
+      hold = 0;                     /* 换一种夜：从当前时刻继续往前开 */
+      restart = false;
+      document.querySelectorAll("#sleepRow [data-c]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      updateReadouts();
+      updateCard();
+      draw();
+    });
+  });
+
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+
+  /* 夜班车自己开：时间推进 → 台阶展开 → 指针与卡片同步 */
+  PT.ticker(function (dt) {
+    step(dt);
+    if (pulse > 0) pulse -= dt;
+    const m = Math.round(cursor);
+    if (m !== lastMin) { lastMin = m; updateCard(); }
+    draw();
+  }, PT.reduced ? 12 : 30);
+
+  updateReadouts();
+  updateCard();
+  draw();
+})();
+
+/* ============================================================
+   实验 05B：变化盲视台
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+  const cv = el("cblind");
+  const s = PT.screen(cv, 960, 340);
+  const ctx = s.ctx;
+  const W = 960, H = 340;
+
+  const HIT_R = 60;
+  const LIMIT = 25;
+
+  function hex2rgb(h) {
+    const n = parseInt(h.slice(1), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function two(v) {
+    const t = v.toString(16);
+    return t.length < 2 ? "0" + t : t;
+  }
+  function lerpHex(a, b, t) {
+    const A = hex2rgb(a), B = hex2rgb(b);
+    return "#" + two(Math.round(A[0] + (B[0] - A[0]) * t)) +
+      two(Math.round(A[1] + (B[1] - A[1]) * t)) +
+      two(Math.round(A[2] + (B[2] - A[2]) * t));
+  }
+
+  /* 桌面上的 8 件物品 */
+  const OBJS = [
+    {
+      name: "台灯", x: 120, y: 190, base: C.amber, alt: C.violet,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(92, 150); g.lineTo(148, 150); g.lineTo(136, 112); g.lineTo(104, 112);
+        g.closePath(); g.fill();
+        g.strokeStyle = C.ink2; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(120, 150); g.lineTo(120, 250); g.stroke();
+        g.fillStyle = C.ink2;
+        g.beginPath(); g.ellipse(120, 252, 26, 6, 0, 0, Math.PI * 2); g.fill();
+      }
+    },
+    {
+      name: "马克杯", x: 235, y: 224, base: C.sky, alt: C.coral,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(212, 198); g.lineTo(258, 198); g.lineTo(250, 252); g.lineTo(220, 252);
+        g.closePath(); g.fill();
+        g.strokeStyle = col; g.lineWidth = 5;
+        g.beginPath(); g.arc(260, 224, 15, -1.15, 1.15); g.stroke();
+      }
+    },
+    {
+      name: "书", x: 345, y: 234, base: C.indigo, alt: C.amber,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.fillRect(296, 214, 98, 40);
+        g.fillStyle = "rgba(255,255,255,0.9)";
+        g.fillRect(340, 220, 48, 28);
+        g.strokeStyle = "rgba(25,28,38,0.28)"; g.lineWidth = 1.4;
+        for (let i = 0; i < 3; i++) {
+          g.beginPath(); g.moveTo(346, 228 + i * 7); g.lineTo(382, 228 + i * 7); g.stroke();
+        }
+        g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 1.2;
+        g.strokeRect(296, 214, 98, 40);
+      }
+    },
+    {
+      name: "铅笔", x: 455, y: 242, base: C.violet, alt: C.mint,
+      draw: function (g, col) {
+        g.save();
+        g.translate(455, 242);
+        g.rotate(-0.16);
+        g.fillStyle = col;
+        g.fillRect(-50, -6, 92, 12);
+        g.fillStyle = C.amber;
+        g.fillRect(42, -6, 12, 12);
+        g.beginPath(); g.moveTo(-50, -6); g.lineTo(-68, 0); g.lineTo(-50, 6);
+        g.closePath();
+        g.fillStyle = C.ink2;
+        g.fill();
+        g.restore();
+      }
+    },
+    {
+      name: "苹果", x: 560, y: 236, base: C.coral, alt: C.sky,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.beginPath(); g.arc(560, 236, 25, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = C.ink2; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(560, 212); g.lineTo(562, 202); g.stroke();
+        g.fillStyle = C.mint;
+        g.beginPath(); g.ellipse(572, 204, 10, 5, -0.5, 0, Math.PI * 2); g.fill();
+      }
+    },
+    {
+      name: "花瓶", x: 665, y: 220, base: C.mint, alt: C.coral,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(644, 188); g.lineTo(686, 188);
+        g.bezierCurveTo(694, 216, 678, 240, 678, 256);
+        g.lineTo(652, 256);
+        g.bezierCurveTo(652, 240, 636, 216, 644, 188);
+        g.closePath(); g.fill();
+        g.strokeStyle = C.ink2; g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(664, 190); g.lineTo(656, 150);
+        g.moveTo(668, 190); g.lineTo(676, 152);
+        g.stroke();
+        g.fillStyle = C.amber;
+        g.beginPath(); g.arc(656, 146, 7, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(676, 148, 7, 0, Math.PI * 2); g.fill();
+      }
+    },
+    {
+      name: "手机", x: 775, y: 224, base: C.ink2, alt: C.amber,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.fillRect(757, 190, 36, 68);
+        g.fillStyle = PT.alpha(col, 0.22);
+        g.fillRect(762, 196, 26, 56);
+        g.strokeStyle = PT.alpha(col, 0.9); g.lineWidth = 2;
+        g.strokeRect(757, 190, 36, 68);
+      }
+    },
+    {
+      name: "笔记本", x: 880, y: 228, base: C.sky, alt: C.indigo,
+      draw: function (g, col) {
+        g.fillStyle = col;
+        g.fillRect(846, 202, 68, 52);
+        g.fillStyle = "rgba(255,255,255,0.72)";
+        g.fillRect(856, 210, 50, 36);
+        g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 1.6;
+        for (let i = 0; i < 4; i++) {
+          g.beginPath(); g.moveTo(862, 220 + i * 8); g.lineTo(898, 220 + i * 8); g.stroke();
+        }
+        g.fillStyle = C.ink2;
+        for (let i = 0; i < 5; i++) {
+          g.beginPath(); g.arc(846, 210 + i * 10, 2.6, 0, Math.PI * 2); g.fill();
+        }
+      }
+    }
+  ];
+
+  let target = null, roundColor = null;
+  let sig = 55;
+  let showB = false, frameT = 0;
+  let elapsed = 0, attempts = 0, best = null, state = "run", miss = null;
+
+  function layout() {
+    if (PT.reduced) return { stat: true, k: 0.45, ox: 16, oy: 96, ox2: 502 };
+    return { stat: false, k: 1, ox: 0, oy: 0, ox2: 0 };
+  }
+
+  function newRound() {
+    let idx = PT.randInt(0, OBJS.length - 1);
+    if (OBJS.length > 1 && target && OBJS[idx] === target) idx = (idx + 1) % OBJS.length;
+    target = OBJS[idx];
+    roundColor = lerpHex(target.base, target.alt, 0.18 + 0.82 * (sig / 100));
+    elapsed = 0;
+    attempts = 0;
+    miss = null;
+    state = "run";
+    showB = false;
+    frameT = 0;
+    updateReadouts();
+  }
+
+  function reveal(why) {
+    state = why;
+    showB = true;
+    updateReadouts();
+  }
+
+  function updateReadouts() {
+    el("cbTime").textContent = elapsed.toFixed(1) + " s";
+    el("cbTry").textContent = attempts;
+    el("cbBest").textContent = best === null ? "—" : best.toFixed(1) + " s";
+    el("cbObj").textContent = state === "run" ? "？？" : (target ? target.name : "—");
+  }
+
+  function drawScene(ox, oy, k, useB) {
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(k, k);
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fillRect(24, 262, 912, 74);
+    ctx.strokeStyle = C.axis;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(24, 262); ctx.lineTo(936, 262); ctx.stroke();
+    OBJS.forEach(function (o) {
+      o.draw(ctx, (useB && o === target) ? roundColor : o.base);
+    });
+    ctx.restore();
+  }
+
+  function overlay(ox, oy, k, allowReveal) {
+    if (miss) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(k, k);
+      ctx.strokeStyle = C.coral;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(miss.x - 9, miss.y - 9); ctx.lineTo(miss.x + 9, miss.y + 9);
+      ctx.moveTo(miss.x + 9, miss.y - 9); ctx.lineTo(miss.x - 9, miss.y + 9);
+      ctx.stroke();
+      ctx.restore();
+      ctx.font = PT.fnt(10.5);
+      ctx.fillStyle = C.coral;
+      ctx.textAlign = "left";
+      ctx.fillText("不是这里", ox + miss.x * k + 12, oy + miss.y * k);
+    }
+    if (allowReveal && state !== "run" && target) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(k, k);
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = C.coral;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(target.x, target.y, 52, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      const lx = ox + target.x * k;
+      const ly = Math.max(16, oy + (target.y - 68) * k);
+      const tail = state === "found"
+        ? "（用时 " + elapsed.toFixed(1) + " s）"
+        : state === "timeout" ? "（25 秒到，自动揭晓）" : "（已揭晓）";
+      ctx.font = PT.fnt(11.5, 600);
+      ctx.fillStyle = C.coral;
+      ctx.textAlign = "center";
+      ctx.fillText("变化在这里：" + target.name + tail, lx, ly);
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+    const lay = layout();
+    if (lay.stat) {
+      ctx.font = PT.fnt(11.5, 600);
+      ctx.textAlign = "left";
+      ctx.fillStyle = C.ink2;
+      ctx.fillText("画面 A（原始）", lay.ox, 76);
+      ctx.fillText("画面 B（有变化）", lay.ox2, 76);
+      drawScene(lay.ox, lay.oy, lay.k, false);
+      drawScene(lay.ox2, lay.oy, lay.k, true);
+      overlay(lay.ox2, lay.oy, lay.k, true);
+      ctx.font = PT.fnt(11);
+      ctx.fillStyle = C.muted;
+      ctx.fillText("已开启「减少动态效果」：两幅静图并排显示，其中只有一件物品的颜色不同。", 16, 288);
+      ctx.fillText("把它点出来——落点与它相距 60 像素以内即可。", 16, 310);
+    } else {
+      drawScene(0, 0, 1, showB);
+      overlay(0, 0, 1, true);
+      ctx.font = PT.fnt(11.5, 600);
+      ctx.textAlign = "right";
+      ctx.fillStyle = showB ? C.coral : C.muted;
+      ctx.fillText(showB ? "画面 B" : "画面 A", W - 24, 22);
+      ctx.textAlign = "left";
+      ctx.font = PT.fnt(11);
+      ctx.fillStyle = C.muted;
+      ctx.fillText(state === "run" ? "找出颜色在变的那件物品，直接点在它身上" : "已揭晓 —— 点「换一轮」继续", 24, 22);
+    }
+  }
+
+  cv.addEventListener("click", function (e) {
+    if (state !== "run") return;
+    const p = s.toLocal(e);
+    const lay = layout();
+    let sx = p.x, sy = p.y;
+    if (lay.stat) {
+      const useB = p.x >= lay.ox2 - 12;
+      sx = (p.x - (useB ? lay.ox2 : lay.ox)) / lay.k;
+      sy = (p.y - lay.oy) / lay.k;
+    }
+    const dx = sx - target.x, dy = sy - target.y;
+    if (Math.sqrt(dx * dx + dy * dy) < HIT_R) {
+      reveal("found");
+      if (best === null || elapsed < best) best = elapsed;
+      updateReadouts();
+    } else {
+      attempts++;
+      miss = { x: sx, y: sy, t: 1.1 };
+      updateReadouts();
+    }
+  });
+
+  el("cbNew").addEventListener("click", function () { newRound(); });
+  el("cbGive").addEventListener("click", function () {
+    if (state === "run") reveal("giveup");
+  });
+  PT.range("cbSig", function (v) {
+    sig = parseFloat(v);
+    return Math.round(sig) + " / 100";
+  });
+  el("cbSig").addEventListener("change", function () { newRound(); });
+
+  PT.ticker(function (dt) {
+    if (state === "run") {
+      elapsed += dt;
+      if (elapsed >= LIMIT) reveal("timeout");
+      if (!PT.reduced) {
+        frameT += dt;
+        if (frameT >= 0.6) { frameT -= 0.6; showB = !showB; }
+      }
+    } else {
+      showB = true;
+    }
+    if (miss) {
+      miss.t -= dt;
+      if (miss.t <= 0) miss = null;
+    }
+    updateReadouts();
+    draw();
+  }, 30);
+
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  newRound();
+  draw();
+})();
+</script>
+</body>
+</html>

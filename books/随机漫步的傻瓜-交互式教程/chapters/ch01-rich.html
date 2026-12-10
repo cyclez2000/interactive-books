@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第一章 · 你那么有钱，为什么不够聪明？ — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 01 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">你那么有钱，为什么不够聪明？</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第一章 · IF YOU'RE SO RICH, WHY AREN'T YOU SO SMART?</p>
+    <span class="opener-num" aria-hidden="true">01</span>
+    <h1>你那么有钱，为什么不够聪明？</h1>
+    <p class="lede">塔勒布开篇就拆掉了一个默认前提：<strong>有钱，说明做对了什么。</strong>在牙医诊所里，这个前提大致成立；在金融市场上，它经常只是一句事后编出来的故事。因为市场同时生产两种东西——<em>结果</em>，以及<em>关于结果的事后解释</em>。这一章要做的，是把这两样东西重新分开。</p>
+    <p class="bookmap">原书对应：<b>第一部《梭伦的警告》</b>第 1 章「你那么有钱，为什么不够聪明？」——尼禄·郁金香、约翰的高收益账户、牙医很有钱</p>
+  </header>
+
+  <!-- ============ 实验 01A：基金经理年鉴 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 01A · 基金经理年鉴 — 四百个随机数，十年后谁上封面</h2>
+      <span class="panel-sub">所有经理的年度收益都从同一个分布抽取 · 没有任何人拥有技能</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="fundYearbook" aria-label="左侧是十年后排名前十二的基金经理净值柱状图，右侧是全部四百位经理的最终净值分布。榜首远高于中位数，但每一次重新模拟，榜首都会换人"></canvas>
+      <p class="figcap">左边是会被杂志采访的十二个人，右边是其余三百八十八个人。所有柱子都由同一台随机数机器生成：年化漂移相同、波动相同、爆仓概率相同。<b>金色</b>是榜首，<b>薄荷色</b>是其余上榜者，<b>琥珀虚线</b>是牙医的稳定积累。榜首看起来像天才——但按一下「再跑十年」，封面就会换人。右边那条长长的尾巴说明：<b>你看到的不是能力分布，而是极值分布。</b></p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="fyYears">模拟年数</label><input id="fyYears" type="range" min="5" max="30" step="1" value="10"><output>10 年</output></div>
+        <div class="ctl"><label for="fyVol">年化波动率</label><input id="fyVol" type="range" min="10" max="40" step="1" value="18"><output>18%</output></div>
+        <div class="ctl"><label for="fyBlow">每年爆仓概率</label><input id="fyBlow" type="range" min="0" max="50" step="1" value="20"><output>2.0%</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="fyAgain">再跑十年</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">榜首净值<b class="amber" id="fyTop">—</b></span>
+      <span class="stat">中位数经理<b class="plain" id="fyMedian">—</b></span>
+      <span class="stat">牙医（年化 6%）<b class="cyan" id="fyDentist">—</b></span>
+      <span class="stat">跑赢牙医的比例<b id="fyBeat">—</b></span>
+      <span class="stat">十年内爆仓人数<b class="red" id="fyBlowouts">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先把「爆仓概率」拉到 <b>0</b>，按几次「再跑十年」——榜首仍然每次换人，因为收益全是随机的。再把爆仓概率调高：榜单上的人变少了，但活下来的那个依然会被当成英雄。最后看右边的分布——<b>大多数人挤在左边，少数极值把平均值拉高</b>。这就是「牙医很有钱」的算术：牙医的分布窄而稳定，基金经理的分布宽而偏斜；媒体只拍右边那条尾巴。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">1.1</span>结果不是成绩单</h2>
+    <p>塔勒布讲了一个很朴素的困境：在金融业，一个人赚了钱，我们就默认他“看对了”。可一笔交易的结果，至少由两样东西合成——<strong>决策质量</strong>与<strong>运气</strong>。当样本很少、反馈很吵时，这两样东西在账面上长得一模一样。你无法从“他赚了”反推出“他懂”。</p>
+    <p>更麻烦的是，市场会主动奖励这种混淆。一个人可以用一个长期必炸、短期好看的策略连续盈利好几年；在这几年里，他的奖金、名声、自信都在上涨。塔勒布管这类人叫“幸运的傻瓜”：不是骂他笨，而是说<em>他的结果里，运气的成分被误记成了能力的成分</em>。</p>
+
+    <h2><span class="h2no">1.2</span>牙医很有钱，非常有钱</h2>
+    <p>书里有一个反复出现的对照：牙医与交易员。牙医的收入分布很窄：读完了书、开了诊所、按小时收费，收入大致可预测；交易员的收入分布很宽：大多数人平庸，少数人极高，另一些人某一年归零。把两个行业的所有人排在一起，<strong>牙医的中位数收入往往高于交易员的中位数收入</strong>。</p>
+    <p>这不是说牙医更聪明，而是说两个职业的<em>随机性结构</em>不同。牙医的样本是完整的：你看得见几乎所有牙医。交易员的样本是被筛选过的：爆仓的人离开了行业，不再出现在排行榜上；连续几年盈利的人被留下，接受采访。你拿“幸存者中的冠军”去比“全体牙医”，当然会觉得交易员更赚钱。</p>
+
+    <h2><span class="h2no">1.3</span>约翰的高收益账户</h2>
+    <p>书里的约翰·高收益（John the High-Yield）是一个典型的“红火夏天”故事：连续几年跑赢市场，被同行羡慕，被媒体追着问方法。他的策略其实很简单——卖出尾部风险，收取稳定的权利金。平时看起来像一台印钞机，直到某个尾部事件把几年的利润一次收回。</p>
+    <p>塔勒布关心的不是约翰是否聪明，而是：<strong>在爆仓之前，有什么信号能把他和真正有本事的人区分开？</strong>答案往往令人不安——没有。除非你去看他的<em>风险暴露</em>，而不是他的<em>收益曲线</em>。收益曲线只展示已经发生的那一条历史；风险暴露才告诉你，还有多少条没发生的历史在暗处等着。</p>
+
+    <h2><span class="h2no">1.4</span>幸存者偏差的算术</h2>
+    <p>假设一万个基金经理，每人每年靠抛硬币决定输赢，赢家留下、输家淘汰。五年后，仍然会有大约三百人连续跑赢；十年后，还会剩下十个人。媒体会采访其中最有名的那一个，问他“连续十年跑赢的秘诀是什么”。他会认真回答：纪律、模型、对市场的理解。</p>
+    <p>这就是幸存者偏差：<strong>你看到的是被结果筛选后的样本，而筛选标准恰好是你想研究的那个变量。</strong>塔勒布在书里用打字机前的猴子做同一个比喻：只要猴子足够多、时间足够长，总有一只打出《伊利亚特》。但我们不会因此认为它懂荷马。</p>
+    <div class="quote">
+      “牙医很有钱，非常有钱。”
+      <cite>塔勒布对“稳定分布 vs 偏斜分布”的概括 · 原书第 1 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验里的四百位经理是<b>纯随机数</b>：没有技能、没有信息差、没有模型。它想让你看到的是，<b>即使在这种情况下，年鉴依然会生产出“榜首”和“年度人物”</b>。真实的金融业比这复杂，但方向相同：样本越大、分布越偏，极值就越像天才。</p>
+    </div>
+    <p>下一章我们把“结果”拆得更细：同一笔交易，在另外九十九个平行世界里会发生什么？塔勒布管这叫“替代历史”——而我们对它的忽视，正是很多错误决策的源头。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">1.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“牙医比基金经理更有钱”这个说法，最准确的解释是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>牙医的工作更辛苦，所以收入更高</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>两个职业的收入分布不同：牙医窄而稳定，基金经理宽而偏斜；比较中位数时，被幸存者筛选过的基金经理样本会失真</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>基金经理全都不会算账</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>牙医这个职业没有随机性</span></button>
+    <p class="explain">关键不是“谁更聪明”或“谁更辛苦”，而是<b>分布的形状</b>与<b>样本是否完整</b>。基金经理的分布有一条很长的右尾，媒体只拍尾巴；牙医的分布窄，几乎所有人都被统计在内。B 同时说对了这两件事。D 错在绝对化：牙医也有随机性，只是小得多。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">把“连续十年跑赢市场的人”直接当作能力证据，犯了什么错误？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>没有计算他的夏普比率</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>没有比较他的学历</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>忽略了筛选效应：在足够多的人里，纯靠运气也会出现连续赢家；而失败者已经不在样本里</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>忽略了他可能使用了内幕消息</span></button>
+    <p class="explain">这是典型的<b>幸存者偏差</b>：样本被“活下来”这个条件筛选过，而“活下来”本身可能就是运气。夏普比率、学历、内幕消息都可能是故事的一部分，但不是这个推理错误的根源。C 指向的是<b>样本生成机制</b>。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在实验 01A 里，把“爆仓概率”调到 0，反复点击“再跑十年”，最应该观察到什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>榜首每次都会换人：在纯随机收益下，冠军只是这一次抽样里的极值</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>榜首永远是同一个人，因为他的能力最强</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>所有人的净值都会完全相同</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>中位数经理一定会跑赢牙医</span></button>
+    <p class="explain">实验里的所有经理共用同一组参数，没有任何“能力”差异。因此每次重跑，榜首都会换人——这正是<b>极值由抽样产生</b>的直观证据。C 错在把随机性当成均匀性；D 则取决于漂移与波动，不是必然。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>记住两个词：<b>分布</b>与<b>样本</b>。后面每一章都会用不同的方式问同一个问题——你看到的这个结果，是从哪个分布里抽出来的？那些没被看到的结果，又去了哪里？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="../index.html"><span class="dir">← 目录</span><span class="t">返回首页</span></a>
+      <a class="next" href="ch02-accounting.html"><span class="dir">下一章 →</span><span class="t">奇特的结算方法</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 01A：基金经理年鉴
+   400 位经理，年度收益 = 8% 漂移 + 波动率 × 正态噪声；
+   每年有小概率爆仓（净值乘 0.15 并退出）。
+   全部随机，没有任何技能差异。展示：榜首是极值，不是能力。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("fundYearbook");
+  if (!cv) return;
+  const LW = 960, LH = 520;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", AMBER = "#d9a441", GOLD = "#e8c56a";
+  const RED = "#e06a55", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+  const M = 400;
+
+  let years = 10, vol = 0.18, blow = 0.02;
+  let rows = [], reveal = 0, dentist = 1.06;
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function simulate() {
+    rows = [];
+    for (let i = 0; i < M; i++) {
+      let w = 1, blown = false;
+      for (let y = 0; y < years; y++) {
+        if (Math.random() < blow) { w *= 0.15; blown = true; break; }
+        w *= 1 + 0.08 + vol * gauss();
+      }
+      rows.push({ id: i + 1, wealth: w, blown: blown });
+    }
+    rows.sort(function (a, b) { return b.wealth - a.wealth; });
+    reveal = 0;
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("fyTop") || !rows.length) return;
+    const med = rows[Math.floor(M / 2)].wealth;
+    const den = Math.pow(dentist, years);
+    let beat = 0, dead = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].wealth > den) beat++;
+      if (rows[i].blown) dead++;
+    }
+    $("fyTop").textContent = rows[0].wealth.toFixed(1) + "×";
+    $("fyMedian").textContent = med.toFixed(2) + "×";
+    $("fyDentist").textContent = den.toFixed(2) + "×";
+    $("fyBeat").textContent = (beat / M * 100).toFixed(0) + "%";
+    $("fyBlowouts").textContent = dead + " 人";
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("十年后的基金经理年鉴", 28, 32, TXT, "600 13px " + MONO);
+    label("全部由同一组随机参数生成 · 没有任何技能差异", 28, 50, DIM, "10.5px " + MONO);
+
+    if (!rows.length) return;
+    const top = rows.slice(0, 12);
+    const maxTop = top[0].wealth;
+    const med = rows[Math.floor(M / 2)].wealth;
+    const den = Math.pow(dentist, years);
+
+    /* 左：前十二名 */
+    const bx = 120, bw = 470, by = 92, bh = 26, gap = 4;
+    label("排名前 12 的十年净值", bx, 80, TXT, "11px " + MONO);
+    for (let i = 0; i < top.length; i++) {
+      const r = top[i];
+      const y = by + i * (bh + gap);
+      const w = Math.max(2, (r.wealth / maxTop) * bw * reveal);
+      ctx.fillStyle = i < 3 ? GOLD : MINT;
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(bx, y, w, bh);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#15201a";
+      ctx.font = "10px " + MONO;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      if (w > 46) ctx.fillText(r.wealth.toFixed(2) + "×", bx + 8, y + bh / 2);
+      label("经理 " + String(r.id).padStart(3, "0"), bx - 10, y + bh / 2 + 1, DIM, "10px " + MONO, "right", "middle");
+    }
+
+    /* 牙医线（左） */
+    const dx = bx + Math.min(1, den / maxTop) * bw;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(dx, by - 6); ctx.lineTo(dx, by + 12 * (bh + gap) - gap + 4); ctx.stroke();
+    ctx.setLineDash([]);
+    label("牙医", dx + 5, by - 10, AMBER, "10px " + MONO);
+
+    /* 右：全部经理的分布（对数横轴） */
+    const hx = 650, hw = 280, hy = 92, hh = 280;
+    label("全部 400 位经理的最终净值", hx, 80, TXT, "11px " + MONO);
+    label("横轴：净值（对数） · 纵轴：人数", hx, hy + hh + 26, DIM, "9.5px " + MONO);
+
+    const lo = Math.log10(0.05), hi = Math.log10(Math.max(1.2, maxTop * 1.1));
+    const bins = 26;
+    const counts = new Array(bins).fill(0);
+    for (let i = 0; i < rows.length; i++) {
+      let v = Math.log10(Math.max(0.05, rows[i].wealth));
+      let b = Math.floor((v - lo) / (hi - lo) * bins);
+      if (b < 0) b = 0;
+      if (b >= bins) b = bins - 1;
+      counts[b]++;
+    }
+    const cmax = Math.max.apply(null, counts);
+    const bwid = hw / bins;
+    for (let b = 0; b < bins; b++) {
+      const h = counts[b] / cmax * hh * reveal;
+      ctx.fillStyle = b >= bins - 3 ? GOLD : "rgba(110, 207, 155, .55)";
+      ctx.fillRect(hx + b * bwid, hy + hh - h, Math.max(1, bwid - 1), h);
+    }
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.strokeRect(hx + 0.5, hy + 0.5, hw, hh);
+
+    /* 中位数与牙医线（右） */
+    function xOf(v) {
+      const p = (Math.log10(Math.max(0.05, v)) - lo) / (hi - lo);
+      return hx + Math.max(0, Math.min(1, p)) * hw;
+    }
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "rgba(201, 214, 205, .45)";
+    ctx.beginPath(); ctx.moveTo(xOf(med), hy + 4); ctx.lineTo(xOf(med), hy + hh - 4); ctx.stroke();
+    ctx.strokeStyle = AMBER;
+    ctx.beginPath(); ctx.moveTo(xOf(den), hy + 4); ctx.lineTo(xOf(den), hy + hh - 4); ctx.stroke();
+    ctx.setLineDash([]);
+    label("中位数 " + med.toFixed(2) + "×", xOf(med) - 6, hy + hh + 12, "rgba(201, 214, 205, .7)", "9.5px " + MONO, "right");
+    label("牙医 " + den.toFixed(2) + "×", xOf(den) + 6, hy + hh + 12, AMBER, "9.5px " + MONO, "left");
+
+    /* 底部注释 */
+    label("金色 = 榜首三名 · 薄荷 = 其余上榜者 · 右侧长尾越向右，极值越像天才", 28, LH - 22, DIM, "10px " + MONO);
+  }
+
+  CT.range("fyYears", function (v) { years = Math.round(v); simulate(); return years + " 年"; });
+  CT.range("fyVol", function (v) { vol = v / 100; simulate(); return v + "%"; });
+  CT.range("fyBlow", function (v) { blow = v / 1000; simulate(); return (v / 10).toFixed(1) + "%"; });
+  document.getElementById("fyAgain").addEventListener("click", simulate);
+
+  simulate();
+  CT.ticker(function (dt) {
+    if (reveal < 1) reveal = Math.min(1, reveal + dt * 2.4);
+    draw();
+  }, 30);
+})();
+</script>
+</body>
+</html>
+

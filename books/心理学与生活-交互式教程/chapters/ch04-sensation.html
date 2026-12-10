@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章 · 感觉与知觉 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 04 / 16 章 · 第 1 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">感觉与知觉</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.04 · SENSATION AND PERCEPTION</p>
+    <p class="chapno">第 <b>04</b> / 16 章 · 第 1 册 · 行为的生物学基础与感知觉</p>
+    <h1>感觉与知觉</h1>
+    <p class="lede">眼睛把光变成电信号，大脑把它变成「一辆车正在倒过来」。这一章前半段，你会在噪点里做 20 次判断，亲手算一次敏感度与判断标准的差别；后半段，同一双眼睛会被三条线段骗得明明白白。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 4 章 Sensation and Perception</b></p>
+  </header>
+
+  <!-- ============ 实验 04A：信号侦探所 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 04A</span>
+      <h2 class="fig-title">信号侦探所 — 在噪点里判断「有没有」</h2>
+      <span class="fig-sub">SIGNAL DETECTION · 20 TRIALS</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="sdt" aria-label="信号检测任务：一片灰色噪点场，一半的试次在中央某处有一个略亮的圆形信号，由你判断有没有信号"></canvas>
+      <table style="width:100%;max-width:660px;margin:16px auto 4px;border-collapse:collapse;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2)">
+        <thead>
+          <tr>
+            <th style="padding:6px 10px;text-align:left;font-weight:500;color:var(--muted)"></th>
+            <th style="padding:6px 10px;text-align:left;font-weight:500;color:var(--muted)">你答：有信号</th>
+            <th style="padding:6px 10px;text-align:left;font-weight:500;color:var(--muted)">你答：没有信号</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px 10px;border-bottom:1px solid var(--line)">真的有信号</td>
+            <td style="padding:6px 10px;border-bottom:1px solid var(--line)">命中 <b id="cmHit" style="color:var(--mint)">0</b></td>
+            <td style="padding:6px 10px;border-bottom:1px solid var(--line)">漏报 <b id="cmMiss" style="color:var(--coral)">0</b></td>
+          </tr>
+          <tr>
+            <td style="padding:6px 10px">其实没有信号</td>
+            <td style="padding:6px 10px">虚报 <b id="cmFa" style="color:var(--coral)">0</b></td>
+            <td style="padding:6px 10px">正确拒绝 <b id="cmCr" style="color:var(--mint)">0</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="sdtStart" type="button">开始 20 试次</button>
+      <button class="btn" id="sdtYes" type="button" disabled>有信号</button>
+      <button class="btn" id="sdtNo" type="button" disabled>没有信号</button>
+      <div class="ctl">
+        <label for="sdtSnr">信噪比（越大越容易）</label>
+        <input id="sdtSnr" type="range" min="1" max="5" step="1" value="3">
+        <output>3 / 5</output>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">试次进度</span><span class="v" id="sdtTrial">0 / 20</span></span>
+      <span class="ro"><span class="k">命中率</span><span class="v mint" id="sdtHit">—</span></span>
+      <span class="ro"><span class="k">虚报率</span><span class="v coral" id="sdtFa">—</span></span>
+      <span class="ro"><span class="k">敏感度 d′</span><span class="v indigo" id="sdtDp">—</span></span>
+      <span class="ro"><span class="k">判断标准</span><span class="v small" id="sdtCrit">—</span></span>
+    </div>
+    <p class="fig-note">玩法：点「开始 20 试次」。每一题先在噪点场里找那块<b>略亮的圆</b>——找到了点「有信号」，没找到点「没有信号」，答完会立刻给一次边框反馈。<b>信噪比</b>决定信号有多淡；<b>判断标准</b>决定你多愿意说「有信号」：把标准放「宽」，命中与虚报会一起上升，而敏感度 d′ 大致不动——它俩是两件事。读数里的 d′ 用 0.5 修正后的近似 z 值计算，为教学示意。</p>
+  </figure>
+
+  <!-- ============ 实验 04B：错觉检定室 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 04B</span>
+      <h2 class="fig-title">错觉检定室 — 把「看起来一样」量出来</h2>
+      <span class="fig-sub">MÜLLER-LYER · EBBINGHAUS · PONZO · AMES ROOM</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="ill" aria-label="错觉检定画布：可疑的线段与圆，带滑杆调整与测量辅助线"></canvas>
+      <canvas id="ames" style="display:none" aria-label="三维强迫透视房间：两个一模一样高的小人站在房间里，看起来却一大一小；拖动画面或点「揭开真相」换到俯视，就能看到房间其实是歪的"></canvas>
+    </div>
+    <div class="fig-ctl col">
+      <div class="pills" id="illRow" role="group" aria-label="选择一种错觉">
+        <button class="pill" type="button" data-i="muller" aria-pressed="true">缪勒-莱耶</button>
+        <button class="pill" type="button" data-i="ebbing" aria-pressed="false">艾宾浩斯</button>
+        <button class="pill" type="button" data-i="ponzo" aria-pressed="false">庞佐</button>
+        <button class="pill" type="button" data-i="ames" aria-pressed="false">三维透视房间</button>
+      </div>
+      <div class="row">
+        <div class="ctl" id="ctlA">
+          <label for="illA">线段 B 的长度</label>
+          <input id="illA" type="range" min="180" max="340" step="1" value="260">
+          <output>260</output>
+        </div>
+        <div class="ctl" id="ctlB" style="display:none">
+          <label for="illB">右圆的半径</label>
+          <input id="illB" type="range" min="14" max="30" step="1" value="22">
+          <output>22</output>
+        </div>
+        <div class="ctl" id="ctlC" style="display:none">
+          <label for="illC">下面线的长度</label>
+          <input id="illC" type="range" min="150" max="300" step="1" value="220">
+          <output>220</output>
+        </div>
+        <button class="btn solid" id="illReveal" type="button">揭开真相</button>
+        <button class="btn ghost" id="illReset" type="button">再调一次</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">你的调整值</span><span class="v indigo" id="illYours">260 单位</span></span>
+      <span class="ro"><span class="k">真实值</span><span class="v" id="illTrue">？？</span></span>
+      <span class="ro"><span class="k">偏差量</span><span class="v amber" id="illDev">——</span></span>
+      <span class="ro"><span class="k">结论</span><span class="v small" id="illVerdict">——</span></span>
+    </div>
+    <p class="fig-note">玩法：先把可调的那个图形调到<b>看起来</b>与固定的那个一样长／一样大，再点「揭开真相」——辅助线会把真实数值摆到你眼前。三个错觉的偏差方向各不相同：有的要调短，有的要调小，有的要拉长。长度与半径都以画布的<b>逻辑像素</b>为单位，只用于前后对比（示意）。第四站<b>三维透视房间</b>是唯一一个只有立体才做得出来的错觉：两个一模一样高的小人，从观察孔看过去却一大一小——<b>拖动画面</b>（或点「揭开真相」）换到俯视，你会看到这间房根本不是方的。要点：知觉是在用上下文猜，而上下文可以被操纵。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>感觉与知觉的分工</h2>
+    <p>感觉（sensation）是感觉器官把外界能量翻译成神经信号的那一步：视网膜把光变成电信号，耳蜗把振动变成电信号。这个过程叫作<strong>转换</strong>（transduction）——物理世界在这里第一次变成神经系统的语言。知觉（perception）紧接着发生：大脑把信号组织起来、赋予意义，于是一片明暗对比变成「门缝里透进来的光」。</p>
+    <p>一个常被忽略的事实是：被登记的信息远多于被知觉到的信息——眼睛接收的光、皮肤捕捉的形变，绝大部分在抵达意识之前就被筛掉了（下一章的变化盲视会让你亲手体验「漏看」）。</p>
+    <p>所以知觉不是被动收信，而是主动建构，它同时跑两条线：<strong>自下而上</strong>（bottom-up）的加工由数据驱动，从物理特征往上搭；<strong>自上而下</strong>（top-down）的加工由知识驱动，从预期往下填。读懂潦草的字迹、在嘈杂餐厅里听清自己的名字，靠的都是后一条。</p>
+
+    <h2><span class="h2no">4.2</span>阈限与信号检测</h2>
+    <p>十九世纪的心理学家开始量化刺激与感受的关系，这门学问叫心理物理学（psychophysics）。<strong>绝对阈限</strong>（absolute threshold）指有一半次数能被觉察到的刺激强度——「一半次数」说明它不是一个开关，而是一条概率曲线。<strong>差别阈限</strong>（difference threshold，也称最小可觉差 JND）是能被察觉的最小变化量。韦伯（Ernst Weber）发现它与原刺激强度大致成固定比例：ΔI / I ≈ 常数——黑暗里多一支蜡烛容易察觉，正午阳光下多一支则毫无感觉。</p>
+    <p>可「到底有没有听到」并不只取决于耳朵。信号检测论（signal detection theory，SDT）给出了更准确的框架：每一次判断都是在「只有噪声」与「信号加噪声」之间做选择。你的<strong>敏感度</strong> d′ 衡量两种状态在感觉上的分离程度，由感官与噪声条件决定；<strong>判断标准</strong> c 则由动机、期望与代价决定。同一个人、同一双耳朵，只要改变标准，两类错误的比例就会一起改变：把标准放「宽」会同时提高命中率与虚报率，而 d′ 基本不动。实验 04A 算的就是这笔账。</p>
+
+    <h2><span class="h2no">4.3</span>视觉：从光到颜色</h2>
+    <p>光进入眼球：角膜与晶状体把光线折射到视网膜上，瞳孔像光圈一样调节进光量，晶状体改变曲率完成对焦。视网膜上没有图像，只有约 1.2 亿个<strong>视杆细胞</strong>（rods）与约 600 万个<strong>视锥细胞</strong>（cones）的输出。视锥集中在中央凹（fovea），擅长颜色与细节，但需要较强的光；视杆分布在外周，对微弱光极其敏感，却几乎不辨颜色。</p>
+    <p>从亮处走进暗处，眼睛需要 20–30 分钟完成<strong>暗适应</strong>（dark adaptation）：头几分钟由视锥支撑，随后视杆接管。这也是夜里辨认一颗暗星要「用余光」的原因——把视线稍稍移开，让光落到视杆密集的周边视网膜上，反而更清楚。颜色加工比「三种感受器」复杂一步：三色说（Young–Helmholtz）解释了三种视锥的存在，对立过程说（Hering）解释了为什么盯着红色块久了会看到绿色后像。主流答案是二者结合：视锥信号在往后的通路上被重新编码成红—绿、蓝—黄、黑—白三组对立通道。</p>
+
+    <h2><span class="h2no">4.4</span>听觉与其他感觉</h2>
+    <p>声音是空气的疏密波：频率对应音高，振幅对应响度。频率编码有个难题：人能听到 20–20000 Hz（以年轻人计），而神经纤维的放电率跟不上高频。于是出现了两种机制的分工——低频可以用放电的时间模式编码，高频则依靠耳蜗基底膜上「不同位置对频率敏感」这一事实（位置编码，von Békésy 对行波的观察是经典证据）。</p>
+    <p>痛觉并不只是身体在报警。闸门控制理论（gate control theory，Melzack &amp; Wall，1965）提出，脊髓里有一个可以开合的「闸门」：同时到达的触压信号会部分抑制伤害性信号，所以我们撞到桌角后会下意识地揉一揉——触压信号先替痛觉「关小」了一点闸门。</p>
+    <p>其他感觉各司其职：<strong>前庭觉</strong>（vestibular sense）靠内耳的半规管与前庭器官报告头部转动与身体方位；<strong>动觉</strong>（kinesthesis）报告四肢的位置与运动；嗅觉与味觉属于化学感觉，分子要先过一道道「分子门禁」。至于「辣」，它不是味觉——辣椒素激活的是痛觉与温度感受器（TRPV1），大脑读到的是灼痛。</p>
+
+    <h2><span class="h2no">4.5</span>知觉的组织：预测、补全与上当</h2>
+    <p>格式塔（Gestalt）心理学家主张：知觉从整体开始，而不是先拼零件——「整体不等于部分之和」。他们总结的组织原则至今好用：<strong>接近性</strong>（近的归为一组）、<strong>相似性</strong>（像的归为一组）、<strong>连续性</strong>（同方向的连成一条线）、<strong>闭合性</strong>（缺口自动补全）、<strong>共同命运</strong>（一起动的一起归组）。</p>
+    <p>二维的视网膜图像要读出三维世界，靠的是深度线索：遮挡、相对大小、纹理梯度、线性透视与运动视差属于单眼线索；双眼视差与辐合来自两只眼睛的配合。</p>
+    <p>这套建构甚至会主动「覆盖」数据：大小恒常性让我们不会因为人走远就觉得人变小了。而当透视线索与恒常性推算打架时，错觉就出现了——庞佐与艾宾浩斯正是这样骗过你的眼睛。实验 04B 的三个错觉共享同一句原理：<strong>知觉在用上下文猜，而上下文可以被操纵</strong>。</p>
+
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p>深夜关灯刷手机，屏幕为什么显得格外刺眼？因为你的眼睛已经进入暗适应：瞳孔放大、视杆上工，整个视野里只剩下一个高亮度光源，对比被拉到最大。调低亮度会舒服一些，但还有一层更慢的影响：视网膜接收的光会同步到视交叉上核的生物钟，夜里偏亮（尤其偏蓝）的光会推迟褪黑素分泌，让困意来得更晚。想睡得好，与其反复调亮度，不如把屏幕拿远一点、时间提前一点。</p>
+    </div>
+    <div class="callout crit">
+      <span class="tag">生活中的批判性思维</span>
+      <p>「我亲眼看见的」为什么不能直接当结论？错觉不是眼睛坏了，而是知觉高效工作时必然的副产品——它用上下文做最可能的推断，就必会在特殊情境下出错。同样的逻辑延伸到记忆与证词：注意、编码与提取都是建构性的，自信与准确并不成正比。所以心理学对「眼见为实」保持礼貌的怀疑：不是不信任人，而是不信任未经检验的知觉。下次看到惊人的短视频，先别急着转发，先问一句：这个角度、这个剪辑，会不会刚好是那条让人误判的「箭头」？</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">在信号检测论里，一个人把判断标准调得「更宽」（更容易说「有信号」）。最可能同时发生的是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>命中率与虚报率一起上升，而敏感度 d′ 大致不变</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>命中率上升、虚报率下降，敏感度随之提高</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>命中率与虚报率一起下降</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>敏感度下降，因为标准变宽会让人变糊涂</span></button>
+    <p class="explain">标准与敏感度是两个独立的维度：标准由动机、期望与代价决定，它挪动的是「线画在哪里」，于是命中与虚报同向变化；d′ 由感官与噪声条件决定，衡量两种状态分得有多开。实验 04A 里把标准放宽的直观后果，就是命中变多、虚报也变多。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在星光极暗的夜里找一颗很暗的星，为什么用余光（往旁边偏一点）比直视更有效？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>中央凹几乎只有视锥细胞，对微弱光远不如周边视网膜的视杆细胞敏感</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>余光能让瞳孔张得更大，进光量增加</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>眼球移动可以刷新已经疲劳的暗适应</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>视杆细胞集中在中央凹，但需要更长的时间才启动</span></button>
+    <p class="explain">视杆细胞在中央凹几乎缺席，主要集中在周边视网膜，所以把微弱的光「挪」到周边反而更亮。直视时承接光线的是视锥，它们需要更强的光。顺带一提，一旦你「看到」了那颗星、把视线盯上去，它常常又消失了——这正是同一个原因。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">一排圆点里，有两个挨得特别近，你会不自觉地把它们看成「一对」。这体现的格式塔原则是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>相似性</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>接近性</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>闭合性</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>连续性</span></button>
+    <p class="explain">决定分组的是「距离」，所以是接近性（proximity）。相似性靠的是颜色、形状等特征的相同；闭合性是把缺口补全；连续性是把同方向的元素连成线。格式塔原则的共同点是：它们在无意识中就把「哪些东西属于一起」替你决定好了。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>你现在知道了：感觉只是登记，知觉才是解释，而解释永远在猜。那么当这套系统整体改变状态——入睡、做梦、被催眠，或者被一种化学物质改写——会发生什么？下一章的睡眠夜班车，会带你走一趟 90 分钟一个来回的夜路。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch03-bio.html"><span class="dir">← 上一章</span><span class="t">行为的生物学和进化基础</span></a>
+      <a class="next" href="ch05-consciousness.html"><span class="dir">下一章 →</span><span class="t">心理、意识和其他状态</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/three-scene.js"></script>
+<script>
+/* ============================================================
+   实验 04A：信号侦探所
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+  const cv = el("sdt");
+  const s = PT.screen(cv, 960, 320);
+  const ctx = s.ctx;
+  const W = 960, H = 320;
+
+  const N_TRIALS = 20;
+  const CELL = 5;
+  const FIELD = { x: 34, y: 44, w: 892, h: 252 };
+  const SAFE = { x: 250, y: 92, w: 460, h: 130 };
+  const AMP = [20, 30, 40, 50, 60];
+  const SD = [30, 26, 22, 18, 15];
+  const R_SIG = 34;
+
+  let level = 3, phase = "idle", trial = 0, awaiting = false;
+  let cells = null, sig = null, flash = null, timer = 0;
+  let stats = { hit: 0, miss: 0, fa: 0, cr: 0, sigN: 0, noiseN: 0 };
+
+  /* 近似 N(0,1)：三个均匀分布之和，方差已归一 */
+  function gauss1() { return (Math.random() + Math.random() + Math.random() - 1.5) * 2; }
+
+  function makeCells() {
+    const mu = 168, sd = SD[level - 1];
+    const cols = Math.round(FIELD.w / CELL), rows = Math.round(FIELD.h / CELL);
+    const arr = [];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        arr.push({
+          x: FIELD.x + i * CELL,
+          y: FIELD.y + j * CELL,
+          g: PT.clamp(mu + gauss1() * sd, 36, 244)
+        });
+      }
+    }
+    return arr;
+  }
+
+  /* 标准正态分布分位数（Abramowitz & Stegun 26.2.23 近似） */
+  function zInv(p) {
+    if (!(p > 0)) p = 1e-4;
+    if (p > 1) p = 1;
+    if (p > 1 - 1e-4) p = 1 - 1e-4;
+    const t = p < 0.5 ? Math.sqrt(-2 * Math.log(p)) : Math.sqrt(-2 * Math.log(1 - p));
+    const c0 = 2.515517, c1 = 0.802853, c2 = 0.010328;
+    const d1 = 1.432788, d2 = 0.189269, d3 = 0.001308;
+    const z = t - (c0 + c1 * t + c2 * t * t) / (1 + d1 * t + d2 * t * t + d3 * t * t * t);
+    return p < 0.5 ? -z : z;
+  }
+
+  /* 命中率／虚报率做 0.5 修正后再求 d′ 与标准 c */
+  function calc() {
+    if (!stats.sigN || !stats.noiseN) return null;
+    const H = (stats.hit + 0.5) / (stats.sigN + 1);
+    const F = (stats.fa + 0.5) / (stats.noiseN + 1);
+    const zh = zInv(H), zf = zInv(F);
+    return { dp: zh - zf, c: -0.5 * (zh + zf) };
+  }
+
+  function critText(c) {
+    if (c <= -0.35) return "偏宽 · 更愿意说「有信号」";
+    if (c >= 0.35) return "偏紧 · 更愿意说「没有信号」";
+    return "居中 · 说与不说差不多";
+  }
+
+  function updateUI() {
+    const res = calc();
+    el("sdtTrial").textContent = trial + " / " + N_TRIALS;
+    el("sdtHit").textContent = stats.sigN ? Math.round(stats.hit / stats.sigN * 100) + "%" : "—";
+    el("sdtFa").textContent = stats.noiseN ? Math.round(stats.fa / stats.noiseN * 100) + "%" : "—";
+    el("sdtDp").textContent = res ? res.dp.toFixed(2) : "—";
+    el("sdtCrit").textContent = res ? critText(res.c) : "—";
+    el("cmHit").textContent = stats.hit;
+    el("cmMiss").textContent = stats.miss;
+    el("cmFa").textContent = stats.fa;
+    el("cmCr").textContent = stats.cr;
+    el("sdtYes").disabled = !awaiting;
+    el("sdtNo").disabled = !awaiting;
+    el("sdtStart").disabled = phase === "run";
+    el("sdtStart").textContent = phase === "idle" ? "开始 20 试次" : "再来一组";
+  }
+
+  function draw() {
+       ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
+    if (phase === "idle") {
+      ctx.fillStyle = C.ink2;
+      ctx.font = PT.fnt(13, 600);
+      ctx.fillText("点下方「开始 20 试次」，然后在噪点里找那块略亮的圆", W / 2, 122);
+      ctx.fillStyle = C.muted;
+      ctx.font = PT.fnt(11);
+      ctx.fillText("一半试次有信号、一半没有；信号位置每次都变，记住「上次在哪」没有用", W / 2, 156);
+      ctx.fillText("看不出来时也要给一个答案——「拿不准」也是数据的一部分", W / 2, 180);
+      return;
+    }
+    if (phase === "done") { drawSummary(); return; }
+
+    /* 噪点场 */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(FIELD.x, FIELD.y, FIELD.w, FIELD.h);
+    ctx.clip();
+    ctx.fillStyle = "#9aa0ad";
+    ctx.fillRect(FIELD.x, FIELD.y, FIELD.w, FIELD.h);
+    const amp = AMP[level - 1];
+    const grid = cells || [];
+    for (let i = 0; i < grid.length; i++) {
+      const c = grid[i];
+      let g = c.g;
+      if (sig) {
+        const dx = (c.x + CELL / 2) - sig.x;
+        const dy = (c.y + CELL / 2) - sig.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < R_SIG) {
+          g += amp * (d < R_SIG - 9 ? 1 : (R_SIG - d) / 9);
+        }
+      }
+      const v = Math.round(PT.clamp(g, 0, 255));
+      ctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+      ctx.fillRect(c.x, c.y, CELL + 0.5, CELL + 0.5);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = flash ? (flash.ok ? C.mint : C.coral) : C.axis;
+    ctx.lineWidth = flash ? 3 : 1.5;
+    ctx.strokeRect(FIELD.x, FIELD.y, FIELD.w, FIELD.h);
+
+    ctx.font = PT.fnt(11);
+    ctx.fillStyle = C.ink2;
+    ctx.textAlign = "left";
+    ctx.fillText("第 " + (trial + 1) + " / " + N_TRIALS + " 试 · 找出略亮的圆，再做判断", FIELD.x, 24);
+    if (flash) {
+      ctx.textAlign = "right";
+      ctx.font = PT.fnt(11, 600);
+      ctx.fillStyle = flash.ok ? C.mint : C.coral;
+      ctx.fillText(flash.ok ? "✓ 判断正确" : "✗ 这一题" + flash.truth, FIELD.x + FIELD.w, 24);
+    }
+  }
+
+  function drawSummary() {
+    const H0 = stats.sigN ? stats.hit / stats.sigN : 0;
+    const F0 = stats.noiseN ? stats.fa / stats.noiseN : 0;
+    ctx.fillStyle = C.ink;
+    ctx.font = PT.fnt(15, 700);
+    ctx.textAlign = "center";
+    ctx.fillText("这一组 20 试次完成", W / 2, 52);
+    const bars = [
+      { label: "命中率", v: H0, color: C.mint, y: 112 },
+      { label: "虚报率", v: F0, color: C.coral, y: 160 }
+    ];
+    bars.forEach(function (b) {
+      ctx.textAlign = "right";
+      ctx.font = PT.fnt(11.5);
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(b.label, 330, b.y);
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(350, b.y - 11, 380, 22);
+      ctx.fillStyle = b.color;
+      ctx.fillRect(350, b.y - 11, Math.max(2, 380 * b.v), 22);
+      ctx.textAlign = "left";
+      ctx.font = PT.fnt(12, 600);
+      ctx.fillStyle = C.ink;
+      ctx.fillText(Math.round(b.v * 100) + "%", 742, b.y);
+    });
+    const res = calc();
+    ctx.textAlign = "center";
+    ctx.font = PT.fnt(12.5, 600);
+    ctx.fillStyle = C.indigo;
+    if (res) {
+      ctx.fillText("敏感度 d′ = " + res.dp.toFixed(2) + "　｜　判断标准 c = " + res.c.toFixed(2) + "（" + critText(res.c) + "）", W / 2, 214);
+    }
+    ctx.font = PT.fnt(11);
+    ctx.fillStyle = C.muted;
+    ctx.fillText("换一档「信噪比」再点「再来一组」；同一档位多跑两组，看看 d′ 与 c 哪一个更稳定。", W / 2, 252);
+    ctx.fillText("（d′ 与 c 均为教学示意：命中率／虚报率用 0.5 修正后取近似 z 值）", W / 2, 278);
+  }
+
+  /* 单格重画：只在被刷新的格子上补一次，避免整场重绘 */
+  function paintCell(c) {
+    let g = c.g;
+    if (sig) {
+      const amp = AMP[level - 1];
+      const dx = (c.x + CELL / 2) - sig.x;
+      const dy = (c.y + CELL / 2) - sig.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < R_SIG) g += amp * (d < R_SIG - 9 ? 1 : (R_SIG - d) / 9);
+    }
+    const v = Math.round(PT.clamp(g, 0, 255));
+    ctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+    ctx.fillRect(c.x, c.y, CELL + 0.5, CELL + 0.5);
+  }
+  /* 噪声本来就在动 —— 这正是「信号要从噪声里认出来」的关键 */
+  function refreshNoise(frac) {
+    if (!cells) return;
+    const mu = 168, sd = SD[level - 1];
+    const n = Math.round(cells.length * frac);
+    for (let k = 0; k < n; k++) {
+      const c = cells[PT.randInt(0, cells.length - 1)];
+      c.g = PT.clamp(mu + gauss1() * sd, 36, 244);
+      paintCell(c);
+    }
+  }
+
+  function startTrial() {
+    if (trial >= N_TRIALS) {
+      phase = "done";
+      awaiting = false;
+      updateUI();
+      draw();
+      return;
+    }
+    cells = makeCells();
+    if (Math.random() < 0.5) {
+      sig = {
+        x: PT.rand(SAFE.x + R_SIG, SAFE.x + SAFE.w - R_SIG),
+        y: PT.rand(SAFE.y + R_SIG, SAFE.y + SAFE.h - R_SIG)
+      };
+    } else {
+      sig = null;
+    }
+    awaiting = true;
+    updateUI();
+    draw();
+  }
+
+  function answer(saidYes) {
+    if (!awaiting) return;
+    awaiting = false;
+    const truth = !!sig;
+    if (truth) {
+      stats.sigN++;
+      if (saidYes) stats.hit++; else stats.miss++;
+    } else {
+      stats.noiseN++;
+      if (saidYes) stats.fa++; else stats.cr++;
+    }
+    trial++;
+    flash = { ok: saidYes === truth, truth: truth ? "其实有信号" : "其实没有信号" };
+    updateUI();
+    draw();
+    timer = window.setTimeout(function () {
+      flash = null;
+      if (trial >= N_TRIALS) {
+        phase = "done";
+        updateUI();
+        draw();
+      } else {
+        startTrial();
+      }
+    }, PT.reduced ? 300 : 800);
+  }
+
+  el("sdtStart").addEventListener("click", function () {
+    if (phase === "run") return;
+    window.clearTimeout(timer);
+    stats = { hit: 0, miss: 0, fa: 0, cr: 0, sigN: 0, noiseN: 0 };
+    trial = 0;
+    phase = "run";
+    flash = null;
+    startTrial();
+  });
+
+  el("sdtYes").addEventListener("click", function () { answer(true); });
+  el("sdtNo").addEventListener("click", function () { answer(false); });
+
+  PT.range("sdtSnr", function (v) {
+    level = PT.clamp(Math.round(v), 1, 5);
+    if (phase === "run" && awaiting) cells = makeCells();
+    draw();
+    return level + " / 5";
+  });
+
+  /* 噪点刷新循环：只在「等待你作答」时跳动，判断给出后会安静下来 */
+  PT.ticker(function () {
+    if (phase !== "run" || !cells || !awaiting || flash) return;
+    refreshNoise(PT.reduced ? 0.05 : 0.12);
+  }, PT.reduced ? 12 : 30);
+
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  updateUI();
+  draw();
+})();
+
+/* ============================================================
+   实验 04B：错觉检定室
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+  const cv = el("ill");
+  const s = PT.screen(cv, 960, 360);
+  const ctx = s.ctx;
+  const W = 960, H = 360;
+
+  const ILLS = {
+    muller: {
+      slider: "illA", ctl: "ctlA", unit: "单位", truth: 260,
+      low: "偏短", high: "偏长",
+      prompt: "把线段 B 调到「看起来」与线段 A 一样长，再点「揭开真相」",
+      reveal: "外扩的箭头把线段「看长」了：真实等长的两条线，你只能把 B 调短才会觉得一样长。",
+      guide: "虚线＝A 的两端；薄荷空心圈＝B 与 A 等长时应该到的位置。"
+    },
+    ebbing: {
+      slider: "illB", ctl: "ctlB", unit: "单位", truth: 22,
+      low: "偏小", high: "偏大",
+      prompt: "把右圆的半径调到「看起来」与左圆一样大，再点「揭开真相」",
+      reveal: "周围的小圆把右圆「衬」大了：真实等大的两个圆，你只能把它调小才会觉得一样大。",
+      guide: "薄荷虚线圆＝真实半径；虚线比你画的实线大，就说明你被「衬」小了。"
+    },
+    ponzo: {
+      slider: "illC", ctl: "ctlC", unit: "单位", truth: 220,
+      low: "偏短", high: "偏长",
+      prompt: "把下面那条线调到「看起来」与上面的线一样长，再点「揭开真相」",
+      reveal: "上方的线靠近透视的汇聚点，被读成「更远、更大」：真实等长的两条线，你只能把下面那条拉长。",
+      guide: "虚线＝两条线真实的端点位置；薄荷空心圈＝下面那条线的真实两端。"
+    }
+  };
+
+  let tab = "muller";
+  let revealed = false;
+  let touched = false;
+
+  function cur() { return ILLS[tab] || ILLS.muller; }
+  function val() { return parseFloat(el(cur().slider).value); }
+
+  function rrect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function wrapText(str, max) {
+    const out = [];
+    let line = "";
+    for (let i = 0; i < str.length; i++) {
+      line += str.charAt(i);
+      if (line.length >= max) { out.push(line); line = ""; }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  /* —— 缪勒-莱耶 —— */
+  function fins(x, y, dx) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dx, y - 12);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dx, y + 12);
+    ctx.stroke();
+  }
+
+  function drawMuller(v) {
+    const cx = 480, ay = 110, by = 230, A = 260;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(cx - A / 2, ay); ctx.lineTo(cx + A / 2, ay); ctx.stroke();
+    fins(cx - A / 2, ay, 20);
+    fins(cx + A / 2, ay, -20);
+    ctx.strokeStyle = C.indigo;
+    ctx.beginPath(); ctx.moveTo(cx - v / 2, by); ctx.lineTo(cx + v / 2, by); ctx.stroke();
+    fins(cx - v / 2, by, -20);
+    fins(cx + v / 2, by, 20);
+    ctx.font = PT.fnt(11.5, 600);
+    ctx.textAlign = "left";
+    ctx.fillStyle = C.ink2;
+    ctx.fillText("A · 固定", cx - A / 2, ay - 28);
+    ctx.fillStyle = C.indigo;
+    ctx.fillText("B · 你来调", cx - v / 2, by - 28);
+  }
+
+  function revealMuller() {
+    const cx = 480, ay = 110, by = 230, A = 260;
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = PT.alpha(C.indigo, 0.7);
+    [cx - A / 2, cx + A / 2].forEach(function (x) {
+      ctx.beginPath(); ctx.moveTo(x, ay - 22); ctx.lineTo(x, 288); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.strokeStyle = C.mint;
+    ctx.lineWidth = 1.8;
+    [cx - A / 2, cx + A / 2].forEach(function (x) {
+      ctx.beginPath(); ctx.arc(x, by, 7, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  /* —— 艾宾浩斯 —— */
+  function ringSet(cx, cy, rCenter, rSur, dist, color) {
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 - Math.PI / 2;
+      const x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
+      ctx.fillStyle = "rgba(255,255,255,0.10)";
+      ctx.strokeStyle = PT.alpha(C.sky, 0.7);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(x, y, rSur, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = PT.alpha(color, 0.14);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(cx, cy, rCenter, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  function drawEbbing(v) {
+    ringSet(300, 168, 22, 32, 54, C.ink);
+    ringSet(670, 168, v, 11, 42, C.indigo);
+    ctx.font = PT.fnt(11.5, 600);
+    ctx.textAlign = "left";
+    ctx.fillStyle = C.ink2;
+    ctx.fillText("左 · 中心圆固定", 232, 282);
+    ctx.fillStyle = C.indigo;
+    ctx.fillText("右 · 中心圆你来调", 588, 282);
+  }
+
+  function revealEbbing() {
+    const c = { x: 670, y: 168 };
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = C.mint;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(c.x, c.y, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + 22, c.y); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* —— 庞佐 —— */
+  function drawPonzo(v) {
+    ctx.lineCap = "round";
+    ctx.strokeStyle = PT.alpha(C.axis, 0.95);
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(150, 282); ctx.lineTo(430, 52); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(810, 282); ctx.lineTo(530, 52); ctx.stroke();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(370, 116); ctx.lineTo(590, 116); ctx.stroke();
+    ctx.strokeStyle = C.indigo;
+    ctx.beginPath(); ctx.moveTo(480 - v / 2, 246); ctx.lineTo(480 + v / 2, 246); ctx.stroke();
+    ctx.font = PT.fnt(11.5, 600);
+    ctx.textAlign = "center";
+    ctx.fillStyle = C.ink2;
+    ctx.fillText("上面的线 · 固定", 480, 92);
+    ctx.fillStyle = C.indigo;
+    ctx.fillText("下面的线 · 你来调", 480, 222);
+  }
+
+  function revealPonzo() {
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = PT.alpha(C.indigo, 0.7);
+    [370, 590].forEach(function (x) {
+      ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x, 290); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.strokeStyle = C.mint;
+    ctx.lineWidth = 1.8;
+    [370, 590].forEach(function (x) {
+      ctx.beginPath(); ctx.arc(x, 246, 7, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  /* —— 揭晓文字面板 —— */
+  function drawReveal(def) {
+    const v = val();
+    const dev = v - def.truth;
+    const pct = Math.abs(dev / def.truth * 100);
+    const numLine = "真实值 " + def.truth + " " + def.unit + " · 你调到 " + v + " " + def.unit +
+      " · 偏差 " + (dev === 0 ? "0" : (dev > 0 ? "+" : "−") + Math.abs(dev)) + "（" + pct.toFixed(1) + "%）";
+    const lines = [];
+    [def.reveal, def.guide, numLine].forEach(function (p) {
+      wrapText(p, 66).forEach(function (L) { if (lines.length < 3) lines.push(L); });
+    });
+    ctx.save();
+    ctx.fillStyle = PT.alpha(C.indigo, 0.08);
+    rrect(ctx, 44, 296, 872, 56, 10);
+    ctx.fill();
+    ctx.strokeStyle = PT.alpha(C.indigo, 0.35);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.font = PT.fnt(11);
+    ctx.fillStyle = C.ink2;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    lines.forEach(function (L, i) {
+      ctx.fillText(L, 60, 312 + i * 16);
+    });
+    ctx.restore();
+  }
+
+  function draw() {
+    if (tab === "ames") return;              // 三维那一站自己画
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.font = PT.fnt(11.5);
+    ctx.fillStyle = C.muted;
+    ctx.fillText(cur().prompt, 44, 26);
+    const v = val();
+    if (tab === "muller") { drawMuller(v); if (revealed) revealMuller(); }
+    else if (tab === "ebbing") { drawEbbing(v); if (revealed) revealEbbing(); }
+    else { drawPonzo(v); if (revealed) revealPonzo(); }
+    if (revealed) drawReveal(cur());
+  }
+
+  function updateReadouts() {
+    if (tab === "ames") {
+      el("illYours").textContent = "—";
+      el("illTrue").textContent = "—";
+      el("illDev").textContent = "—";
+      el("illVerdict").textContent = amesRevealed ? "骗局已揭穿：两小人同高" : "拖动画面找破绽";
+      el("illReveal").disabled = amesRevealed;
+      return;
+    }
+    const d = cur(), v = val();
+    el("illYours").textContent = v + " " + d.unit;
+    if (!revealed) {
+      el("illTrue").textContent = "？？";
+      el("illDev").textContent = "——";
+      el("illVerdict").textContent = "——";
+    } else {
+      if (!touched) {
+        el("illTrue").textContent = d.truth + " " + d.unit;
+        el("illDev").textContent = "0（0.0%）";
+        el("illVerdict").textContent = "还没调过 · 先凭感觉调一个值再揭晓";
+      } else {
+        const dev = v - d.truth;
+        const pct = Math.abs(dev / d.truth * 100);
+        el("illTrue").textContent = d.truth + " " + d.unit;
+        el("illDev").textContent = (dev === 0 ? "0" : (dev > 0 ? "+" : "−") + Math.abs(dev)) + "（" + pct.toFixed(1) + "%）";
+        el("illVerdict").textContent = (dev < 0 ? d.low : dev > 0 ? d.high : "刚好") +
+          " · " + (pct <= 3 ? "几乎没被带走" : pct <= 12 ? "轻微偏移" : "明显偏移");
+      }
+    }
+    el("illReveal").disabled = revealed;
+  }
+
+  function setTab(t) {
+    tab = t;
+    revealed = false;
+    touched = false;
+    cv.style.display = (t === "ames") ? "none" : "block";
+    cv2.style.display = (t === "ames") ? "block" : "none";
+    if (t === "ames") { amesRevealed = false; amesShow(false); }
+    Object.keys(ILLS).forEach(function (k) {
+      el(ILLS[k].ctl).style.display = (k === t) ? "" : "none";
+    });
+    document.querySelectorAll("#illRow [data-i]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.i === t));
+    });
+    updateReadouts();
+    draw();
+  }
+
+  ["illA", "illB", "illC"].forEach(function (id) {
+    PT.range(id, function (v) {
+      revealed = false;
+      updateReadouts();
+      draw();
+      return Math.round(v);
+    });
+    document.getElementById(id).addEventListener("input", function () { touched = true; });
+  });
+
+  document.querySelectorAll("#illRow [data-i]").forEach(function (b) {
+    b.addEventListener("click", function () { setTab(b.dataset.i); });
+  });
+
+  el("illReveal").addEventListener("click", function () {
+    if (tab === "ames") {
+      amesRevealed = true;
+      amesShow(true);
+      updateReadouts();
+      return;
+    }
+    revealed = true;
+    updateReadouts();
+    draw();
+  });
+
+  el("illReset").addEventListener("click", function () {
+    if (tab === "ames") {
+      amesRevealed = false;
+      amesShow(false);
+      updateReadouts();
+      return;
+    }
+    el(cur().slider).value = cur().truth;
+    revealed = false;
+    touched = false;
+    updateReadouts();
+    draw();
+  });
+
+  /* ============================================================
+     04B-4：三维强迫透视房间（Ames room 的原理）
+
+     两个一模一样高的小人，在房间里却看起来一大一小。
+     原因是这间房根本不是方的：从「观察孔」看过去，它和一间方正的
+     房间投出完全相同的像，但左半边其实被整个拉近、抬高了。
+     拖动画面（或点「揭开真相」）换到俯视，骗局立刻垮掉。
+     ============================================================ */
+  const cv2 = el("ames");
+  let ames = null;                     // { st, eq, labSize, labHint }
+  let amesRevealed = false;            // 三维那一站是否已揭穿
+  let amesCam = null;                  // 镜头动画目标
+
+  function buildAmes() {
+    if (ames) return ames;
+    if (!PT.gl.ready) { PT.gl.fallback(cv2, "三维强迫透视房间需要 WebGL 才能显示"); return null; }
+    const st = PT.gl.stage(cv2, {
+      width: 960, height: 360, ppu: 62, camera: "persp", fov: 29.2,
+      target: [0, 1.5, -1.2], yaw: 0, pitch: 0.02,
+      yawLimit: 1.5, pitchLimit: [-0.05, 1.15], zoomLimit: [0.42, 2.1],
+    });
+    if (!st) return null;
+    const T = st.THREE, G = st.group;
+    const V3 = function (x, y, z) { return new T.Vector3(x, y, z); };
+    /* 观察孔：默认相机就停在这里，房间的假象只对这个位置成立 */
+    const EYE = V3(0, 1.5, 11.18);
+    const pull = function (v, t) { return EYE.clone().lerp(v, t); };
+
+    /* 目视上是一间方正的房间（八个角）；真实房间的后侧四角被沿视线拉近 */
+    const fa = V3(-2.6, 0, 2.0), fb = V3(2.6, 0, 2.0), fc = V3(2.6, 3.2, 2.0), fd = V3(-2.6, 3.2, 2.0);
+    const BA = pull(V3(-2.6, 0, -4.5), 0.60), BD = pull(V3(-2.6, 3.2, -4.5), 0.60);
+    const BB = V3(2.6, 0, -4.5), BC = V3(2.6, 3.2, -4.5);
+
+    function quad(a, b, c, d, color, opacity) {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.BufferAttribute(new Float32Array([
+        a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
+        a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z,
+      ]), 3));
+      geo.computeVertexNormals();
+      const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({
+        color: st.tint(color, 0.92), side: T.DoubleSide,
+        transparent: true, opacity: opacity === undefined ? 1 : opacity,
+      }));
+      mesh.userData.op = opacity === undefined ? 1 : opacity;
+      G.add(mesh);
+      G.add(st.line([[a.x, a.y, a.z], [b.x, b.y, b.z], [b.x, b.y, b.z], [c.x, c.y, c.z],
+        [c.x, c.y, c.z], [d.x, d.y, d.z], [d.x, d.y, d.z], [a.x, a.y, a.z]],
+        { color: C.axis, width: 1.2, opacity: 0.8 }));
+      return mesh;
+    }
+    quad(fa, fb, BB, BA, C.ink2);       // 地板
+    const ceil = quad(fd, fc, BC, BD, C.ink2);   // 天花板（揭晓时让它半透明，好看清房间的形状）
+    quad(BA, BB, BC, BD, C.sky);        // 后墙
+    quad(fa, fd, BD, BA, C.mint);       // 左墙
+    quad(fb, fc, BC, BB, C.amber);      // 右墙
+
+    /* 两个一模一样高的小人（同一套尺寸、同一个颜色，差别只在远近） */
+    const FH = 1.15, FR = 0.2;
+    function figure(p) {
+      const g = new T.Group();
+      const body = new T.Mesh(new T.CapsuleGeometry(FR, FH - FR * 2, 6, 16), st.face(st.tint(C.indigo, 0.5)));
+      body.position.y = FH / 2;
+      const head = new T.Mesh(new T.SphereGeometry(FR * 0.8, 16, 12), st.face(st.tint(C.indigo, 0.36)));
+      head.position.y = FH + FR * 0.62;
+      g.add(body, head);
+      g.position.copy(p);
+      G.add(g);
+      return g;
+    }
+    const posL = fa.clone().lerp(BA, 0.82); posL.x += 0.42;
+    const posR = fb.clone().lerp(BB, 0.82); posR.x -= 0.42;
+    figure(posL);
+    figure(posR);
+
+    /* 揭晓用：连接两个头顶的等高虚线 + 两条竖线 */
+    const hl = posL.clone(); hl.y += FH + FR * 0.62;
+    const hr = posR.clone(); hr.y += FH + FR * 0.62;
+    const eq = st.line([
+      [posL.x, posL.y, posL.z], [posL.x, hl.y, posL.z],
+      [posR.x, posR.y, posR.z], [posR.x, hr.y, posR.z],
+      [hl.x, hl.y, hl.z], [hr.x, hr.y, hr.z],
+    ], { color: C.coral, width: 1.8, dashed: true, dash: 0.16, gap: 0.12, opacity: 0 });
+    const labSize = st.label("两个小人一模一样高（都是 1.75 m）", {
+      at: [0, 1.6, -7.6], color: C.coral, size: 11.5, weight: 700, visible: false,
+    });
+    const labHint = st.label("拖动看看这间房的真相", { at: [0, -1.0, 0.5], color: C.muted, size: 11 });
+    st.label("观察孔视角：它看起来和一间方正的房间一模一样", {
+      at: [0, 3.7, 0], color: C.ink2, size: 11.5, minor: true,
+    });
+
+    /* 镜头动画 */
+    st.frame(function (dt) {
+      if (!amesCam) return;
+      const v = st.view();
+      const k = Math.min(1, dt * 2.4);
+      const ny = v.yaw + (amesCam.yaw - v.yaw) * k;
+      const np = v.pitch + (amesCam.pitch - v.pitch) * k;
+      const nz = v.zoom + (amesCam.zoom - v.zoom) * k;
+      st.setView({ yaw: ny, pitch: np, zoom: nz });
+      if (Math.abs(ny - amesCam.yaw) < 0.012 && Math.abs(np - amesCam.pitch) < 0.012) {
+        st.setView({ yaw: amesCam.yaw, pitch: amesCam.pitch, zoom: amesCam.zoom });
+        amesCam = null;
+      }
+    });
+
+    ames = { st: st, eq: eq, labSize: labSize, labHint: labHint, ceil: ceil, EYE: EYE };
+    return ames;
+  }
+
+  function amesShow(reveal) {
+    const A = buildAmes();
+    if (!A) return;
+    A.eq.material.opacity = reveal ? 1 : 0;
+    A.labSize.show(reveal);
+    A.labHint.text(reveal ? "真相：房间的左半边其实离你近得多，左后角还更高" : "拖动看看这间房的真相");
+    A.labHint.color(reveal ? C.coral : C.muted);
+    A.ceil.material.transparent = reveal;
+    A.ceil.material.opacity = reveal ? 0.22 : A.ceil.userData.op;
+    amesCam = reveal ? { yaw: 0.62, pitch: 0.8, zoom: 0.46 }
+      : { yaw: 0, pitch: 0.02, zoom: 1 };
+  }
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  updateReadouts();
+  draw();
+})();
+</script>
+</body>
+</html>

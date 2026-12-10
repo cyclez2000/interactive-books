@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第八章 · 热血——冲破能量的藩篱 — 《生命进化的跃升》交互式教程</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+  <a href="../index.html">← 岩芯</a>
+  <a class="tb-gloss" href="../glossary.html">术语表</a>
+  <span class="tb-mid">INVENTION 08 / 10</span>
+  <span class="tb-title">热血——冲破能量的藩篱</span>
+  <span class="tb-spacer"></span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜潜</button>
+</nav>
+<div class="corestrip" data-corestrip aria-label="十章岩芯导航"></div>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第八章 · HOT BLOOD <span style="color:var(--sulfur)">/</span> 冲破能量的藩篱</p>
+    <span class="opener-num" aria-hidden="true">08</span>
+    <h1>热血<span class="h1sub">冲破能量的藩篱</span></h1>
+    <p class="lede">热血不是一个温度，而是一笔开销。恒温动物把身体维持在 37°C 左右，代价是持续燃烧食物；回报是可以在夜里、在寒冷里、在追逐中保持速度。热血让哺乳动物和鸟类走向了地球的每一个角落，也让它们成了最饥饿的动物。</p>
+    <p class="bookmap">原书对应：<b>第八章「热血——冲破能量的藩篱」</b><span class="sep">/</span>内温与外温、基础代谢、棕色脂肪、绝缘层、恐龙是否热血、能量的代价</p>
+  </header>
+
+  <!-- ============ 实验 08A：体温账本 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title"><span class="live"></span>实验 08A · 体温账本</h2>
+      <span class="panel-sub">用食物换温度，用代谢换自由</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="hbCanvas" aria-label="左侧是一只恒温动物的体温与散热示意，右侧是内温动物与变温动物的体温随环境温度变化的曲线，下方是产热、散热与食物开销的账本"></canvas>
+      <p class="figcap">左边是一只“行走的火炉”：<b>琥珀色</b>是身体产生的热，<b>青绿色</b>是散失到环境的热。保温层越厚、体型越大，散热越慢；但小型恒温动物的表面积相对更大，每克体重散失的热更多，所以它们必须不停地吃。右边是体温随环境温度的变化：<b>内温动物</b>把体温稳定在 37°C 附近，直到产热能力撑不住；<b>外温动物</b>的体温则跟着环境走。热血的优势是稳定，代价是食物。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="hbM">体重</label><input id="hbM" type="range" min="-3" max="3" step="0.1" value="-1.7"><output>20 g</output></div>
+        <div class="ctl"><label for="hbT">环境温度</label><input id="hbT" type="range" min="-20" max="45" step="1" value="20"><output>20 °C</output></div>
+        <div class="ctl"><label for="hbI">保温层</label><input id="hbI" type="range" min="0" max="100" step="1" value="60"><output>60%</output></div>
+        <div class="ctl"><label for="hbA">活动水平</label><input id="hbA" type="range" min="0" max="100" step="1" value="30"><output>30%</output></div>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="情景预设">
+          <button class="chip" type="button" id="hbMouse">小鼠 · 20 g / 20 °C</button>
+          <button class="chip" type="button" id="hbEle">大象 · 1000 kg / 20 °C</button>
+          <button class="chip" type="button" id="hbArctic">北极 · -20 °C</button>
+        </div>
+        <span class="panel-sub">把体型缩小、环境调冷，看“食物账单”怎么爆炸。</span>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">体温<b class="mint" id="hbTb">—</b></span>
+      <span class="stat">产热 / 散热<b class="amber" id="hbRatio">—</b></span>
+      <span class="stat">散热负荷<b class="cyan" id="hbLoss">—</b></span>
+      <span class="stat">每日食物<b class="violet" id="hbFood">—</b></span>
+      <span class="stat">状态<b class="plain" id="hbStatus">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先保持小鼠预设，把环境温度从 20°C 拉到 -20°C：散热负荷上升，产热/散热比掉到 1 以下，体温开始下降。再换上大象预设：体型大、表面积相对小，同样的环境里它轻松维持 37°C。最后把「保温层」拉到 0%，看小鼠需要多少食物才能不冻僵——热血不是免费的，它把“冷”换成了“饿”。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">8.1</span>一台行走的火炉</h2>
+    <p>恒温动物把体温维持在一个狭窄的范围内，通常在 36–40°C。这个温度不是随便选的：它足够高，让酶促反应快；又足够低，让蛋白质不至于变性。维持它需要持续产热，而产热需要燃料。基础代谢率（BMR）就是动物在静息状态下维持生命的最低能量开销，其中很大一部分用于维持体温。</p>
+    <p>产热的方式有好几种。肌肉颤抖可以在短时间内产生大量热；棕色脂肪（brown adipose tissue）则通过“解偶联”把线粒体的质子梯度直接变成热，而不是 ATP。棕色脂肪在小型哺乳动物和人类婴儿中尤其重要。羽毛、毛发和皮下脂肪则负责保温，减少热量散失。</p>
+
+    <h2><span class="h2no">8.2</span>能量的藩篱</h2>
+    <p>热量的散失与<strong>表面积</strong>成正比，而产热与<strong>体积</strong>（更准确地说，体重）相关。表面积按 r² 增长，体积按 r³ 增长，所以<strong>小型动物每克体重的散热速度更快</strong>。这就是为什么鼩鼱每天要吃下接近自己体重的食物，而大象可以几天不吃东西。</p>
+    <p>保温层可以降低散热，但它的效果有上限。极地动物有厚厚的脂肪和羽毛，热带动物则要面对过热的风险。体型、 insulation、行为和代谢率共同决定了一个动物能在什么环境里生存。热血不是“更高级”，而是一种在特定环境下划算的策略。</p>
+
+    <div class="pull">热血不是一种温度，<br>而是一笔开销。<cite>本章实验的一个概括</cite></div>
+
+    <h2><span class="h2no">8.3</span>谁发明了热血？</h2>
+    <p>哺乳动物和鸟类各自独立演化出了内温。它们的共同点是高代谢率、四腔心、横膈膜（哺乳动物）或高效的双重呼吸（鸟类），以及保温结构。这些特征不是一夜之间出现的，而是逐步累积的。</p>
+    <p>恐龙是否热血，是一个长期争论的问题。骨骼组织学显示，有些恐龙生长速度快、血管密集，类似恒温动物；同位素分析也提供了一些线索。但恐龙体型跨度极大，可能既有内温、也有外温，还有介于两者之间的“中温”（mesotherm）。今天的生态系统里，我们也看到类似的连续谱：有些鱼能维持局部体温，有些植物甚至能主动产热。</p>
+
+    <h2><span class="h2no">8.4</span>热血的代价</h2>
+    <p>热血让动物可以在夜间、寒冷和高海拔环境中保持活动，也让它们可以长时间追逐猎物或逃避捕食者。但代价是巨大的食物需求。一只蜂鸟每天要吃下超过自己体重一半的花蜜；一只鼩鼱如果几个小时不吃东西，就可能饿死。</p>
+    <p>热血还带来了新的脆弱性：一旦食物短缺、疾病或寒冷超出调节能力，体温就会迅速下降。恒温不是一种静态属性，而是一个不断被维持的动态平衡。它需要神经系统、内分泌系统和代谢系统的协同，也需要行为上的调节——晒太阳、躲进洞穴、抱团取暖。</p>
+
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验 08A 用简化的表面积—体积关系和线性散热模型来估算体温、产热/散热比和食物开销。它没有模拟真实的代谢网络、棕色脂肪、行为调节、昼夜节律或物种差异；“每日食物”是相对值，不是卡路里。它要说明的是一笔结构性的账：<b>体型越小、环境越冷、保温越差，维持体温就越贵。</b></p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">8.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">为什么小型恒温动物每克体重需要更多的食物？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为它们的肌肉更强壮</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为表面积随 r² 增长、体积随 r³ 增长，小动物的表面积/体积比更大，每克体重散热更快</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为它们不产热</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为它们的体温更低</span></button>
+    <p class="explain">关键在<b>表面积/体积比</b>：小动物的比值更大，单位体重散热更快，必须用更多食物来补偿。B 正确。A、C、D 都不是主要原因，且小型恒温动物的体温通常并不低。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">棕色脂肪（brown adipose tissue）产热的机制是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它把光能直接变成热</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它通过肌肉颤抖产热</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它通过解偶联蛋白让质子梯度绕过 ATP 合酶，把能量直接以热的形式释放</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它通过蒸发汗液产热</span></button>
+    <p class="explain">棕色脂肪的线粒体内膜上有解偶联蛋白（UCP1），质子回流时不经过 ATP 合酶，能量直接变成热。C 正确。A 是光合作用；B 是颤抖产热；D 是散热，不是产热。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">“热血不是一种温度，而是一笔开销”是什么意思？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>热血动物不需要食物</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>热血动物永远不会失温</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>热血是一种不需要维持的静态属性</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>维持恒定体温需要持续产热，因此要付出更高的食物和代谢代价；这份代价换来了在寒冷和夜间的活动能力</span></button>
+    <p class="explain">恒温是一个<b>动态平衡</b>，需要不断燃烧食物来抵消散热；优势是环境独立性和持续活动能力。D 正确。A、B、C 都把“维持”说成了“免费”或“绝对”。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>热血让身体可以在寒冷中保持速度。下一章，我们进入最难的领域：几十亿个神经元如何合成一个“我”？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch07-vision.html"><span class="dir">← 上一章</span><span class="t">视觉——来自盲目之地</span></a>
+      <a class="next" href="ch09-consciousness.html"><span class="dir">下一章 →</span><span class="t">意识——人类心智的根源</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 08A：体温账本
+   表面积 ∝ M^(2/3)，产热 ∝ M^(3/4)；线性散热模型
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("hbCanvas");
+  if (!cv) return;
+
+  const LW = 1000, LH = 580;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const C = {
+    amber: "#e6a24a", mint: "#63d3ad", cyan: "#6cc9d6", red: "#df6a52",
+    dim: "#7d968a", txt: "#d3ded5", line: "#1d332b", violet: "#a78bd6",
+  };
+  const MONO = "'Cascadia Mono', Consolas, monospace";
+
+  let logM = -1.7, Ta = 20, ins = .60, activity = .30;
+  let phase = 0;
+
+  function calc() {
+    const M = Math.pow(10, logM);
+    const insul = .20 + .80 * ins;
+    const lossCoef = 30 * Math.pow(M, 2 / 3) / insul;
+    const capacity = 900 * Math.pow(M, .75) * (1 + 1.5 * activity);
+    const required = Math.max(0, lossCoef * (37 - Ta));
+    const ratio = required > 0 ? capacity / required : 9;
+    const can = capacity >= required && Ta < 37;
+    let Tb;
+    let status;
+    if (Ta >= 37) {
+      Tb = 37 + (Ta - 37) * .30;
+      status = "环境过热";
+    } else if (can) {
+      Tb = 37;
+      status = "内温稳定";
+    } else {
+      Tb = Math.max(0, Ta + capacity / lossCoef);
+      status = Tb < 30 ? "失温" : "体温下降";
+    }
+    const food = (required / Math.max(.0001, M)) / 100;
+    return {
+      M: M, insul: insul, lossCoef: lossCoef, capacity: capacity, required: required,
+      ratio: ratio, can: can, Tb: Tb, status: status, food: food,
+    };
+  }
+  function fmtM(M) {
+    return M < 1 ? Math.round(M * 1000) + " g" : (M >= 1000 ? (M / 1000).toFixed(1) + " t" : M.toFixed(1) + " kg");
+  }
+
+  function drawScene(m) {
+    const x0 = 36, y0 = 76, w = 456, h = 400;
+    ctx.save();
+    CT.rr(ctx, x0, y0, w, h, 12);
+    const bg = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    if (Ta < 8) {
+      bg.addColorStop(0, "rgba(20, 44, 58, .55)");
+      bg.addColorStop(1, "rgba(8, 24, 28, .8)");
+    } else if (Ta > 30) {
+      bg.addColorStop(0, "rgba(62, 38, 18, .55)");
+      bg.addColorStop(1, "rgba(30, 20, 10, .8)");
+    } else {
+      bg.addColorStop(0, "rgba(14, 42, 34, .5)");
+      bg.addColorStop(1, "rgba(7, 24, 18, .8)");
+    }
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .85)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    CT.label(ctx, "动物 / BODY", x0 + 14, y0 + 22, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, fmtM(m.M) + " · 环境 " + Ta + "°C · 保温 " + Math.round(ins * 100) + "%", x0 + w - 14, y0 + 22, {
+      font: "8.5px " + MONO, color: C.dim, align: "right", stroke: false,
+    });
+
+    /* 环境 */
+    if (Ta < 8) {
+      for (let i = 0; i < 26; i++) {
+        const sx = x0 + 20 + (i * 53) % (w - 40);
+        const sy = y0 + 50 + (i * 37) % 280;
+        ctx.fillStyle = "rgba(211, 235, 240, " + (.1 + (i % 3) * .08) + ")";
+        ctx.beginPath(); ctx.arc(sx, sy, 1 + (i % 2), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (Ta > 30) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const sg = ctx.createRadialGradient(x0 + w - 60, y0 + 60, 3, x0 + w - 60, y0 + 60, 50);
+      sg.addColorStop(0, "rgba(255, 200, 90, .55)");
+      sg.addColorStop(1, "rgba(255, 200, 90, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(x0 + w - 60, y0 + 60, 50, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 体型 */
+    const cx = 242, cy = 262;
+    const size = 48 + (logM + 3) / 6 * 74;
+    const rx = size * 1.15, ry = size * .72;
+
+    /* 保温层 */
+    ctx.save();
+    ctx.strokeStyle = "rgba(230, 162, 74, " + (.15 + .55 * ins) + ")";
+    ctx.lineWidth = 5 + 13 * ins;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx + 6, ry + 6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    /* 身体 */
+    const bodyG = ctx.createRadialGradient(cx - rx * .3, cy - ry * .4, 8, cx, cy, rx);
+    bodyG.addColorStop(0, "rgba(196, 128, 70, .95)");
+    bodyG.addColorStop(1, "rgba(92, 53, 30, .98)");
+    ctx.fillStyle = bodyG;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+
+    /* 头 */
+    const hx = cx + rx * .82, hy = cy - ry * .48;
+    ctx.fillStyle = "rgba(176, 110, 62, .98)";
+    ctx.beginPath(); ctx.arc(hx, hy, size * .40, 0, Math.PI * 2); ctx.fill();
+    /* 耳朵 */
+    ctx.beginPath(); ctx.arc(hx - size * .18, hy - size * .30, size * .14, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx + size * .16, hy - size * .30, size * .14, 0, Math.PI * 2); ctx.fill();
+    /* 眼睛 */
+    ctx.fillStyle = "rgba(20, 32, 27, .9)";
+    ctx.beginPath(); ctx.arc(hx + size * .14, hy - size * .05, 2.2, 0, Math.PI * 2); ctx.fill();
+    /* 腿 */
+    ctx.strokeStyle = "rgba(150, 92, 52, .95)";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    [-.45, -.12, .22, .55].forEach(function (k) {
+      ctx.beginPath();
+      ctx.moveTo(cx + rx * k, cy + ry * .55);
+      ctx.lineTo(cx + rx * k + 4, cy + ry + 26);
+      ctx.stroke();
+    });
+    /* 尾巴 */
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, cy + ry * .18);
+    ctx.quadraticCurveTo(cx - rx - 34, cy + ry * .1, cx - rx - 28, cy - ry * .35);
+    ctx.stroke();
+
+    /* 毛皮纹理 */
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 220, 170, .16)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.1;
+      const rr = size * (.25 + (i % 5) * .12);
+      const px = cx + Math.cos(a) * rr;
+      const py = cy + Math.sin(a) * rr * .7;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 5, py - 7); ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 热辐射 */
+    const heat = Math.min(1, m.required / 1200);
+    for (let i = 0; i < 6; i++) {
+      const a = -1.2 + i * .48;
+      const len = 16 + 30 * heat;
+      ctx.strokeStyle = "rgba(230, 162, 74, " + (.15 + .35 * heat) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (rx + 12), cy + Math.sin(a) * (ry + 12));
+      ctx.quadraticCurveTo(
+        cx + Math.cos(a) * (rx + 12 + len * .6), cy + Math.sin(a) * (ry + 12 + len * .6) - 5,
+        cx + Math.cos(a) * (rx + 12 + len), cy + Math.sin(a) * (ry + 12 + len)
+      );
+      ctx.stroke();
+    }
+    CT.label(ctx, "散热 " + m.required.toFixed(0) + " u", cx, cy + ry + 52, {
+      font: "8px " + MONO, color: C.cyan, align: "center", stroke: false,
+    });
+
+    /* 体温计 */
+    const tx = 414, ty = 120, tw = 18, th = 238;
+    ctx.save();
+    CT.rr(ctx, tx, ty, tw, th, 9);
+    ctx.fillStyle = "rgba(5, 16, 12, .8)"; ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)"; ctx.stroke();
+    const fill = Math.max(0, Math.min(1, m.Tb / 45));
+    const fh = fill * (th - 16);
+    const tg = ctx.createLinearGradient(0, ty + th, 0, ty);
+    tg.addColorStop(0, "#2c6a7a");
+    tg.addColorStop(.72, "#63d3ad");
+    tg.addColorStop(1, "#df6a52");
+    ctx.fillStyle = tg;
+    CT.rr(ctx, tx + 6, ty + th - 8 - fh, tw - 12, fh, 4); ctx.fill();
+    ctx.restore();
+    for (let k = 0; k <= 3; k++) {
+      const yy = ty + th - 8 - (th - 16) * k / 3;
+      CT.label(ctx, String(k * 15), tx - 6, yy + 3, { font: "7px " + MONO, color: C.dim, align: "right", stroke: false });
+    }
+    CT.label(ctx, m.Tb.toFixed(1) + "°C", tx + tw / 2, ty + th + 24, {
+      font: "600 13px " + MONO, color: m.Tb >= 36.5 ? C.amber : C.red, align: "center", stroke: false,
+    });
+    CT.label(ctx, "核心体温", tx + tw / 2, ty - 10, { font: "7.5px " + MONO, color: C.dim, align: "center", stroke: false });
+
+    /* 食物条 */
+    const fx = 60, fy = 414, fw = 380;
+    CT.label(ctx, "每日食物（相对 / 千克体重）", fx, fy - 6, { font: "7.5px " + MONO, color: C.dim, stroke: false });
+    ctx.fillStyle = "rgba(29, 51, 43, .9)";
+    CT.rr(ctx, fx, fy, fw, 8, 4); ctx.fill();
+    ctx.fillStyle = C.violet;
+    CT.rr(ctx, fx, fy, Math.max(2, Math.min(fw, m.food * 5)), 8, 4); ctx.fill();
+    CT.label(ctx, m.food.toFixed(1) + "×", fx + fw, fy - 6, {
+      font: "600 10px " + MONO, color: C.violet, align: "right", stroke: false,
+    });
+  }
+
+  function drawChart(m) {
+    const x = 520, y = 80, w = 450, h = 372;
+    ctx.save();
+    CT.rr(ctx, x, y, w, h, 10);
+    ctx.fillStyle = "rgba(8, 26, 21, .55)"; ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)"; ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "体温 vs 环境温度 / THERMOREGULATION", x + 12, y + 20, { font: "600 9.5px " + MONO, color: C.amber, stroke: false });
+
+    const x0 = x + 52, x1 = x + w - 18, y0 = y + 42, y1 = y + h - 48;
+    const px = function (t) { return x0 + (t + 20) / 65 * (x1 - x0); };
+    const py = function (t) { return y1 - t / 45 * (y1 - y0); };
+
+    /* 网格 */
+    ctx.strokeStyle = "rgba(125, 150, 138, .12)";
+    ctx.lineWidth = 1;
+    [-20, 0, 20, 40].forEach(function (t) {
+      ctx.beginPath(); ctx.moveTo(px(t), y0); ctx.lineTo(px(t), y1); ctx.stroke();
+      CT.label(ctx, t + "°", px(t), y1 + 14, { font: "7.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    });
+    [0, 15, 30, 45].forEach(function (t) {
+      ctx.beginPath(); ctx.moveTo(x0, py(t)); ctx.lineTo(x1, py(t)); ctx.stroke();
+      CT.label(ctx, t + "°", x0 - 6, py(t) + 3, { font: "7.5px " + MONO, color: C.dim, align: "right", stroke: false });
+    });
+
+    /* 37°C 线 */
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(230, 162, 74, .35)";
+    ctx.beginPath(); ctx.moveTo(x0, py(37)); ctx.lineTo(x1, py(37)); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "37°C", x0 + 4, py(37) - 5, { font: "7.5px " + MONO, color: "rgba(230, 162, 74, .6)", stroke: false });
+
+    /* 外温线 */
+    ctx.save();
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(px(-20), py(0)); ctx.lineTo(px(45), py(45)); ctx.stroke();
+    ctx.restore();
+
+    /* 内温线 */
+    function endoTemp(t) {
+      if (t >= 37) return 37 + (t - 37) * .30;
+      const req = m.lossCoef * (37 - t);
+      if (m.capacity >= req) return 37;
+      return Math.max(0, t + m.capacity / m.lossCoef);
+    }
+    ctx.save();
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let t = -20; t <= 45; t += .5) {
+      const xx = px(t), yy = py(endoTemp(t));
+      if (t === -20) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    /* 当前点 */
+    const cx = px(Ta), cy = py(m.Tb);
+    const good = m.status === "内温稳定";
+    ctx.save();
+    ctx.shadowColor = good ? "rgba(99, 211, 173, .7)" : "rgba(223, 106, 82, .7)";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = good ? C.mint : C.red;
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = good ? C.mint : C.red;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.stroke();
+
+    /* 图例 */
+    ctx.save();
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x + 14, y + h - 22); ctx.lineTo(x + 34, y + h - 22); ctx.stroke();
+    ctx.strokeStyle = C.cyan; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x + 100, y + h - 22); ctx.lineTo(x + 120, y + h - 22); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "内温", x + 40, y + h - 19, { font: "8px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "外温（体温 = 环境）", x + 126, y + h - 19, { font: "8px " + MONO, color: C.cyan, stroke: false });
+
+    /* 轴标签 */
+    ctx.save();
+    ctx.translate(x + 14, (y0 + y1) / 2);
+    ctx.rotate(-Math.PI / 2);
+    CT.label(ctx, "体温 / °C", 0, 0, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    ctx.restore();
+
+    /* 当前读数 */
+    CT.label(ctx, "体温 " + m.Tb.toFixed(1) + "°C", x + w - 14, y + 20, {
+      font: "9px " + MONO, color: good ? C.mint : C.red, align: "right", stroke: false,
+    });
+  }
+
+  function drawLedger(m) {
+    const y = 468, h = 84, w = 296;
+    const cards = [
+      { x: 40, t: "产热能力", v: m.capacity.toFixed(0) + " u", c: C.amber, bar: Math.min(1, m.capacity / 4000) },
+      { x: 352, t: "散热负荷", v: m.required.toFixed(0) + " u", c: C.cyan, bar: Math.min(1, m.required / 4000) },
+      { x: 664, t: "内温余量", v: m.ratio.toFixed(2) + "×", c: m.ratio >= 1 ? C.mint : C.red, bar: Math.min(1, m.ratio / 3) },
+    ];
+    cards.forEach(function (c) {
+      ctx.save();
+      CT.rr(ctx, c.x, y, w, h, 9);
+      ctx.fillStyle = "rgba(8, 26, 21, .55)"; ctx.fill();
+      ctx.strokeStyle = "rgba(29, 51, 43, .9)"; ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, c.t, c.x + 12, y + 20, { font: "600 9px " + MONO, color: c.c, stroke: false });
+      CT.label(ctx, c.v, c.x + 12, y + 46, { font: "600 17px " + MONO, color: c.c, stroke: false });
+      ctx.fillStyle = "rgba(29, 51, 43, .9)";
+      CT.rr(ctx, c.x + 12, y + 62, w - 24, 6, 3); ctx.fill();
+      ctx.fillStyle = c.c;
+      CT.rr(ctx, c.x + 12, y + 62, Math.max(2, (w - 24) * c.bar), 6, 3); ctx.fill();
+    });
+  }
+
+  function paintStats(m) {
+    const el = document.getElementById("hbTb");
+    if (!el) return;
+    el.textContent = m.Tb.toFixed(1) + "°C";
+    el.style.color = m.Tb >= 36.5 ? "#63d3ad" : "#df6a52";
+    document.getElementById("hbRatio").textContent = m.ratio.toFixed(2) + "×";
+    document.getElementById("hbLoss").textContent = m.required.toFixed(0) + " u";
+    document.getElementById("hbFood").textContent = m.food.toFixed(1) + "×";
+    const st = document.getElementById("hbStatus");
+    st.textContent = m.status;
+    st.style.color = m.status === "内温稳定" ? "#63d3ad" : "#df6a52";
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    CT.bg(ctx, LW, LH, true);
+    CT.label(ctx, "体温账本 / THERMAL BUDGET", 26, 28, { font: "600 11px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "内温：用食物买一个稳定的 37°C", 26, 45, { font: "9px " + MONO, color: C.dim, stroke: false });
+    const m = calc();
+    CT.label(ctx, m.status.toUpperCase(), 974, 28, {
+      font: "600 10px " + MONO, color: m.status === "内温稳定" ? C.mint : C.red, align: "right", stroke: false,
+    });
+    drawScene(m);
+    drawChart(m);
+    drawLedger(m);
+    paintStats(m);
+  }
+
+  CT.range("hbM", function (v) { logM = v; draw(); return fmtM(Math.pow(10, v)); });
+  CT.range("hbT", function (v) { Ta = v; draw(); return v + " °C"; });
+  CT.range("hbI", function (v) { ins = v / 100; draw(); return v + "%"; });
+  CT.range("hbA", function (v) { activity = v / 100; draw(); return v + "%"; });
+
+  function preset(type) {
+    const vals = type === "mouse" ? { hbM: -1.7, hbT: 20, hbI: 60, hbA: 30 }
+      : type === "ele" ? { hbM: 3, hbT: 20, hbI: 60, hbA: 30 }
+      : { hbM: 1.3, hbT: -20, hbI: 90, hbA: 50 };
+    Object.keys(vals).forEach(function (id) {
+      const el = document.getElementById(id);
+      el.value = vals[id];
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  const mouse = document.getElementById("hbMouse"), ele = document.getElementById("hbEle"), arctic = document.getElementById("hbArctic");
+  if (mouse) mouse.addEventListener("click", function () { preset("mouse"); });
+  if (ele) ele.addEventListener("click", function () { preset("ele"); });
+  if (arctic) arctic.addEventListener("click", function () { preset("arctic"); });
+
+  if (!CT.reduced) {
+    CT.ticker(function (dt) { phase += dt; draw(); }, 24);
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
+

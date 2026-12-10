@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>舆图志：一地一档，一关一注 — 《透过地理看历史》舆图推演所</title>
+<meta name="description" content="《舆图志》是《透过地理看历史》的参考志：14 个地理单元档案、20 条术语、12 张人物与战役卡、9 张工具卡、10 道总测验，以及九幅批注的汇总归档。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 舆图志私有样式 gl- ===== */
+.gl-sec { scroll-margin-top: 84px; }
+.gl-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.gl-jump a { display: inline-flex; align-items: baseline; gap: 7px; border: 1px solid var(--line); background: var(--card); color: var(--ink-3); text-decoration: none; font-family: var(--kai); font-size: 13px; letter-spacing: 0.05em; padding: 5px 11px; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
+.gl-jump a:hover { border-color: var(--zhu); color: var(--zhu); background: var(--paper-2); }
+.gl-jump a i { font-style: normal; font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.08em; }
+.gl-note { font-size: 14.5px; line-height: 1.92; color: var(--ink-2); margin: 0 0 16px; max-width: 810px; }
+.gl-note b { color: var(--ink); }
+.gl-regions { grid-template-columns: repeat(auto-fit, minmax(246px, 1fr)); }
+.gl-region .tagline { margin: 0 0 7px; }
+.gl-region p b { font-weight: 700; color: var(--dian); white-space: nowrap; }
+.gl-region p b::after { content: "："; color: var(--line-strong); margin-right: 2px; }
+.gl-finder { border: 1px solid var(--line); background: var(--paper-2); padding: 13px 14px 11px; margin: 4px 0 6px; }
+.gl-find { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.gl-find label { font-family: var(--kai); font-size: 13px; letter-spacing: 0.08em; color: var(--ink-2); }
+.gl-input { flex: 1 1 220px; min-width: 0; padding: 7px 11px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-family: var(--kai); font-size: 14px; }
+.gl-input:focus { outline: none; border-color: var(--zhu); box-shadow: 0 0 0 2px var(--zhu-soft); }
+.gl-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.gl-filter .chip { font-size: 13px; padding: 4px 11px; }
+.gl-filter .gl-n { font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-left: 4px; }
+.gl-filter .chip.active .gl-n { color: var(--on-accent); }
+.gl-count { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); margin-left: auto; }
+.gl-term { font-family: var(--serif); font-weight: 700; color: var(--ink); }
+.gl-see { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); white-space: nowrap; }
+.gl-see a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--line-strong); }
+.gl-see a:hover { color: var(--zhu); border-color: var(--zhu); }
+.gl-empty td { font-family: var(--kai); color: var(--muted); text-align: center; padding: 18px 12px; }
+.gl-sub { font-family: var(--serif); font-size: 17px; margin: 24px 0 10px; padding-left: 11px; border-left: 3px solid var(--zhu); }
+.gl-persons { grid-template-columns: repeat(auto-fit, minmax(252px, 1fr)); }
+.gl-persons .person p { line-height: 1.8; }
+.gl-tools { grid-template-columns: repeat(3, 1fr); }
+.gl-tools .mini-card h4 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.gl-tools .mini-card h4 a:hover { color: var(--zhu); border-color: var(--zhu); }
+.gl-archive .arc-h { font-family: var(--serif); font-size: 14.5px; margin: 16px 0 8px; padding-bottom: 5px; border-bottom: 1px dashed var(--line-strong); }
+.gl-archive .arc-h:first-child { margin-top: 0; }
+.gl-archive .arc-item { border-left: 3px solid var(--line-strong); padding: 4px 0 4px 11px; margin: 0 0 10px; }
+.gl-archive .arc-key { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 1px; }
+.gl-archive .arc-text { font-family: var(--kai); font-size: 14px; line-height: 1.85; color: var(--ink-2); margin: 0; }
+.gl-archive .small { margin: 0; }
+@media (max-width: 860px) {
+  .gl-tools { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+@media (max-width: 620px) {
+  .gl-filter .chip { font-size: 12.5px; padding: 4px 9px; }
+  .gl-count { width: 100%; margin-left: 0; }
+  .gl-terms thead { display: none; }
+  .gl-terms, .gl-terms tbody, .gl-terms tr, .gl-terms td { display: block; }
+  .gl-terms tr { padding: 11px 12px 9px; border-bottom: 1px solid var(--line); }
+  .gl-terms tr:last-child { border-bottom: 0; }
+  .gl-terms td { border: 0; padding: 1px 0; }
+  .gl-terms .gl-term { font-size: 15px; line-height: 1.6; }
+  .gl-terms td:nth-child(2) { font-size: 13.5px; line-height: 1.8; color: var(--ink-3); }
+  .gl-terms .gl-see { margin-top: 3px; font-size: 10px; }
+  .gl-terms .gl-see::before { content: "图幅 "; }
+}
+</style>
+</head>
+<body data-chapter="ref">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">舆</span><span><span class="bt">透过地理看历史</span> <span class="bs">舆图推演所</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">REFERENCE · 14 REGIONS</span>
+<span class="tb-title">舆图志</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">REFERENCE · GAZETTEER OF THE NINE SHEETS</p>
+<p class="chapno">参考志 · <b>14</b> 地理单元 · <b>20</b> 术语 · <b>12</b> 人物与战役 · <span class="coords">随查随用</span></p>
+<h1>舆图志：一地一档，一关一注</h1>
+<p class="lede">九幅图走完，你手里应该剩下一些反复出现的词：阶梯、等降水线、关隘、漕运、基本经济区。它们在正文里出现时，你多半是顺着上下文猜过去的；猜得对不对，当时也来不及验。这一页把这些词从叙述里拆出来，一条一条摆平：十四个地理单元，一单元一档，记地形、通道、粮道与历史角色；二十条术语，每条一句准确定义；十二张人物与战役卡，只回答「地理上发生了什么」；九张工具卡，替九台仪器留一份说明书。查法有三种：按编号翻，用下面的检索框搜，或者顺着「图幅」一栏跳回原文。它不是索引的替代品，而是一张随时可以摊开的工作台。</p>
+<p class="bookmap">本书主题：<b>形 · 水 · 塞 · 粮 · 势</b> · 本页内容：地理单元 / 术语 / 人物战役 / 工具 / 测验 / 归档 · 用法：不必从头读，按需查</p>
+<nav class="gl-jump" aria-label="本页索引">
+<a href="#regions"><i>01</i>地理单元</a>
+<a href="#terms"><i>02</i>术语表</a>
+<a href="#figures"><i>03</i>人物与战役</a>
+<a href="#tools"><i>04</i>工具卡</a>
+<a href="#quiz"><i>05</i>总测验</a>
+<a href="#archive"><i>06</i>批注归档</a>
+</nav>
+</header>
+
+<!-- ========== 01 地理单元 ========== -->
+<section class="gl-sec" id="regions">
+<div class="section-head">
+<span class="no">01</span>
+<h2>地理单元档案</h2>
+<span class="hint">FOURTEEN REGIONS · R01–R14</span>
+</div>
+<p class="gl-note">十四块地形，十四种活法。每档四行：<b>地形</b>决定能种什么，<b>关隘</b>决定谁能进来，<b>粮道</b>决定养得起多少人，<b>历史角色</b>是前三条合起来的结果。编号只作检索，与图幅号无关。</p>
+
+<div class="region-grid gl-regions">
+
+<div class="region gl-region">
+<span class="rn">R01 · 渭河平原</span>
+<h4>关中</h4>
+<p class="tagline">四塞之国，一本算不平的账</p>
+<p><b>地形</b>渭河冲积平原，东西三百余公里，南秦岭、北北山、西陇山，东有黄河与崤山。<b>关隘</b>东函谷关（后世由潼关接替）、南武关、西散关、北萧关。<b>粮道</b>郑国渠、白渠引泾灌渭北；关东粮经黄河、渭河逆流而上。<b>角色</b>秦汉唐的政治中心，安全与吃饭长期互相拉扯。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R02 · 黄淮平原</span>
+<h4>中原</h4>
+<p class="tagline">四战之地，谁都想拿</p>
+<p><b>地形</b>黄淮海平原西缘，西接豫西山地，东连华北平原，境内无山可依。<b>关隘</b>荥阳成皋（虎牢关）；西有函谷、潼关，北以黄河为限。<b>粮道</b>汴河、鸿沟通江淮；本地是粮仓，也是养兵的吞粮口。<b>角色</b>得中原者得天下，守中原者被天下拖垮，也最先被战争消耗。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R03 · 汾河谷地</span>
+<h4>山西</h4>
+<p class="tagline">表里山河，一扇朝南的门</p>
+<p><b>地形</b>黄土高原东翼，太行、吕梁夹汾河谷地，北有雁门、偏头诸口。<b>关隘</b>太行八陉中的军都、蒲阴、飞狐、井陉等，雁门关扼北。<b>粮道</b>汾河谷地农耕，潞盐、铁与皮毛；晋商转输南北，票号随之而起。<b>角色</b>李渊起兵之地，也是北方割据与屏障的两副面孔。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R04 · 河北平原</span>
+<h4>河北</h4>
+<p class="tagline">华北平原的北门</p>
+<p><b>地形</b>华北平原北部，西倚太行，北接燕山，东临渤海，南面无险。<b>关隘</b>居庸、紫荆、倒马三关护太行北段，山海关锁辽西走廊。<b>粮道</b>漳水、滹沱河与永济渠；河北粮绢供京师与边军。<b>角色</b>安史之乱起兵地，元明清的京畿腹地，也是北方民族南下的通道。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R05 · 泰沂山地</span>
+<h4>山东</h4>
+<p class="tagline">泰山与黄河之间的富庶</p>
+<p><b>地形</b>泰山、沂蒙山地居中，北为黄河冲积平原，东为胶东半岛，三面环海。<b>关隘</b>齐长城与穆陵关；西经曹濮渡河，北出德州。<b>粮道</b>济水、泗水与运河；鱼盐、丝帛、粮食皆出。<b>角色</b>齐国故地，秦汉帝国的粮赋与兵源之一，也是南北水运的枢纽。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R06 · 淮河两岸</span>
+<h4>江淮</h4>
+<p class="tagline">南北拉锯的缓冲带</p>
+<p><b>地形</b>淮河两岸低洼，洪泽湖与里下河水网密布，无险可守，汛期水患频仍。<b>关隘</b>寿阳、盱眙、淮阴沿淮设防；南渡则采石、京口。<b>粮道</b>邗沟与淮扬运河，盐场、稻米北运。<b>角色</b>南北对峙的前线，淝水之战与宋金淮河防线都在此，守江必守淮。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R07 · 太湖平原</span>
+<h4>江南</h4>
+<p class="tagline">帝国的粮仓与税源</p>
+<p><b>地形</b>长江下游太湖平原，水网、圩田与低山丘陵相间，海拔多在十米以下。<b>关隘</b>无险可守，长江采石、京口为渡口要冲。<b>粮道</b>太湖圩田与运河漕运，稻米、丝棉源源北上。<b>角色</b>三次南迁后的经济重心，「苏湖熟，天下足」；《宋史》说「国家根本，仰给东南」。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R08 · 江汉平原</span>
+<h4>荆楚（湖北）</h4>
+<p class="tagline">长江中游的十字路口</p>
+<p><b>地形</b>江汉平原，湖泊星布，北接南阳盆地，西有巫山，东有幕阜山。<b>关隘</b>襄阳、荆州、夷陵；随枣走廊通南阳，汉水与长江在此交汇。<b>粮道</b>江汉平原稻米，长江与汉水航运；云梦泽淤积，留下湖沼。<b>角色</b>南北与东西的枢纽，兵家必争，也是货物的集散地。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R09 · 两湖盆地</span>
+<h4>湖南江西</h4>
+<p class="tagline">江南背后的第二粮仓</p>
+<p><b>地形</b>洞庭湖、鄱阳湖平原，丘陵广布，南岭与罗霄山把两省分开。<b>关隘</b>南岭通道（大庾、骑田等），鄱阳湖口扼江湖通道。<b>粮道</b>两湖稻米经长江上下；赣江、湘江南接岭南，宋代以后梯田渐多。<b>角色</b>明清「湖广熟，天下足」，移民与山区开发的主场，人口迅速增长。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R10 · 四川盆地</span>
+<h4>四川（巴蜀）</h4>
+<p class="tagline">被山围起来的天府</p>
+<p><b>地形</b>四川盆地，盆底多丘陵，四周秦岭、大巴山、龙门山、巫山合围。<b>关隘</b>北剑门关，东夔门；金牛道、米仓道、阴平道入蜀，多栈道。<b>粮道</b>都江堰灌成都平原；自贡井盐、成都蜀锦，出川靠栈道与长江。<b>角色</b>统一的后方基地，也是割据的温床。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R11 · 珠江流域</span>
+<h4>岭南</h4>
+<p class="tagline">五岭之南的另一个人口世界</p>
+<p><b>地形</b>南岭横亘，珠江三角洲水网密集，沿海丘陵、台地相接。<b>关隘</b>大庾岭梅关、骑田岭；灵渠沟通湘江与漓江。<b>粮道</b>珠江水系；稻米、蔗糖、香药与海外贸易，广州为总汇，海路亦通。<b>角色</b>秦汉纳入版图，唐宋以后的海上门户，近代通商的前沿。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R12 · 走廊绿洲</span>
+<h4>河西走廊</h4>
+<p class="tagline">一千公里的通道</p>
+<p><b>地形</b>祁连山北麓的狭长绿洲带，绿洲如串珠，南北两山夹峙，最窄处数十公里。<b>关隘</b>玉门关、阳关在西，嘉峪关在东，扁都口通青海。<b>粮道</b>祁连山冰雪融水灌绿洲；武威、张掖、酒泉、敦煌四郡。<b>角色</b>中原通西域的咽喉，断河西则西域孤。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R13 · 天山南北</span>
+<h4>西域</h4>
+<p class="tagline">绿洲与草原之间的棋盘</p>
+<p><b>地形</b>天山南北，塔里木与准噶尔两盆地，沙漠、绿洲、草原相间。<b>关隘</b>东入玉门、阳关，西越葱岭；天山南北两道并行。<b>粮道</b>绿洲农业与商队贸易，汉唐屯田轮台、渠犁，龟兹、高昌为枢纽。<b>角色</b>汉唐经营西方的支点，安西四镇驻龟兹等地。</p>
+</div>
+
+<div class="region gl-region">
+<span class="rn">R14 · 松辽平原</span>
+<h4>东北</h4>
+<p class="tagline">白山黑水之间的走廊</p>
+<p><b>地形</b>松嫩平原、辽河平原，三面环山，东长白山，西大兴安岭，南临渤海。<b>关隘</b>山海关与辽西走廊；松花江、辽河为水道。<b>粮道</b>辽河与松嫩平原的粮食、马匹、皮毛、人参。<b>角色</b>辽金清的兴起地，明代的辽东边防，清代的龙兴之地；清末放垦，逐渐成为粮仓。</p>
+</div>
+
+</div>
+</section>
+
+<!-- ========== 02 术语 ========== -->
+<section class="gl-sec" id="terms">
+<div class="section-head">
+<span class="no">02</span>
+<h2>术语表</h2>
+<span class="hint">TWENTY TERMS · 输入即过滤</span>
+</div>
+<p class="gl-note">术语按四类排：地形气候、通道关隘、经济制度、边疆族群。释义只求一句可用，不求百科式的完整；要看出处与争论，回图幅。</p>
+
+<div class="gl-finder">
+<div class="gl-find">
+<label for="gl-q">检索术语</label>
+<input class="gl-input" id="gl-q" type="search" placeholder="输入「漕运」「河西」「四百毫米」…" autocomplete="off">
+<button class="btn ghost small" id="gl-clear" type="button">清空</button>
+</div>
+<div class="gl-filter">
+<div class="chips" id="gl-cats" role="group" aria-label="按类别筛选术语">
+<button class="chip active" type="button" data-cat="all">全部<span class="gl-n">20</span></button>
+<button class="chip" type="button" data-cat="terrain">地形气候<span class="gl-n">5</span></button>
+<button class="chip" type="button" data-cat="pass">通道关隘<span class="gl-n">5</span></button>
+<button class="chip" type="button" data-cat="econ">经济制度<span class="gl-n">4</span></button>
+<button class="chip" type="button" data-cat="frontier">边疆族群<span class="gl-n">6</span></button>
+</div>
+<span class="gl-count" id="gl-count" aria-live="polite">显示 20 / 20 条</span>
+</div>
+</div>
+
+<div class="table-wrap">
+<table class="tbl gl-terms">
+<thead><tr><th>术语</th><th>释义</th><th>图幅</th></tr></thead>
+<tbody>
+<tr data-gl-term data-cat="terrain"><td class="gl-term">三级阶梯</td><td>中国地势西高东低，分三级：青藏高原平均四千米以上，中部高原盆地一千至两千米，东部平原丘陵多在五百米以下。</td><td class="gl-see"><a href="chapters/ch01-terrain.html">01</a></td></tr>
+<tr data-gl-term data-cat="terrain"><td class="gl-term">400 毫米等降水线</td><td>年降水量四百毫米的连线，约从大兴安岭经张家口、兰州到拉萨附近。它大致是农耕与游牧的分界，长城多沿此线以南修筑。</td><td class="gl-see"><a href="chapters/ch01-terrain.html">01</a> / <a href="chapters/ch08-greatwall.html">08</a></td></tr>
+<tr data-gl-term data-cat="terrain"><td class="gl-term">秦岭—淮河线</td><td>中国南北分界：一月零度等温线、八百毫米年等降水量线在此重合，也是水田与旱地、稻作与麦作、亚热带与暖温带的分界。</td><td class="gl-see"><a href="chapters/ch01-terrain.html">01</a> / <a href="chapters/ch06-jiangnan.html">06</a></td></tr>
+<tr data-gl-term data-cat="terrain"><td class="gl-term">胡焕庸线</td><td>1935 年胡焕庸提出的黑河—腾冲连线：东南约 36% 的国土住着约 96% 的人口（今约 94%）。它是人口分布的描述，不是界线。</td><td class="gl-see"><a href="chapters/ch01-terrain.html">01</a></td></tr>
+<tr data-gl-term data-cat="terrain"><td class="gl-term">季风区</td><td>受东亚季风影响、夏季降水集中的区域，大致在大兴安岭—阴山—贺兰山—巴颜喀拉山—冈底斯山一线以东以南。降水年际变化大。</td><td class="gl-see"><a href="chapters/ch01-terrain.html">01</a> / <a href="chapters/ch08-greatwall.html">08</a></td></tr>
+<tr data-gl-term data-cat="pass"><td class="gl-term">关隘</td><td>山脉或河谷中可通行处的设防点。它把宽正面压缩成窄口，放大守军效率，也用来收税、盘查商旅。价值取决于有没有第二条路。</td><td class="gl-see"><a href="chapters/ch03-guanzhong.html">03</a></td></tr>
+<tr data-gl-term data-cat="pass"><td class="gl-term">四塞</td><td>指关中四面关隘：东函谷（后世潼关）、南武关、西散关、北萧关。娄敬说刘邦「秦地被山带河，四塞以为固」，说的是成本，不是保险。</td><td class="gl-see"><a href="chapters/ch03-guanzhong.html">03</a></td></tr>
+<tr data-gl-term data-cat="pass"><td class="gl-term">表里山河</td><td>语出《左传·僖公二十八年》子犯论晋：「表里山河，必无害也。」外有黄河、内有太行，指地势险固、可以自守。</td><td class="gl-see"><a href="chapters/ch05-shanxi-sichuan.html">05</a></td></tr>
+<tr data-gl-term data-cat="pass"><td class="gl-term">太行八陉</td><td>太行山八条横切山谷：轵关、太行、白陉、滏口、井陉、飞狐、蒲阴、军都。它们是山西高原与华北平原之间的孔道。</td><td class="gl-see"><a href="chapters/ch05-shanxi-sichuan.html">05</a></td></tr>
+<tr data-gl-term data-cat="pass"><td class="gl-term">蜀道</td><td>翻秦岭、大巴山入蜀的道路：金牛、米仓、阴平、陈仓、褒斜、傥骆、子午等。李白「蜀道之难，难于上青天」，说的是栈道与补给。</td><td class="gl-see"><a href="chapters/ch05-shanxi-sichuan.html">05</a></td></tr>
+<tr data-gl-term data-cat="econ"><td class="gl-term">圩田</td><td>江南低洼地筑堤挡水、排水成田，太湖与里下河最常见。它把湖滩变成粮田，也缩小了蓄洪面积，围得越多，水患越重。</td><td class="gl-see"><a href="chapters/ch06-jiangnan.html">06</a></td></tr>
+<tr data-gl-term data-cat="econ"><td class="gl-term">漕运</td><td>国家经运河与河道把粮赋运往京师或边镇。隋唐大运河后成为帝国命脉，明清岁额约四百万石；运的是粮，耗的是沿河民力。</td><td class="gl-see"><a href="chapters/ch02-rivers.html">02</a> / <a href="chapters/ch06-jiangnan.html">06</a></td></tr>
+<tr data-gl-term data-cat="econ"><td class="gl-term">经济重心南移</td><td>人口、粮赋、城市与手工业中心从黄河流域移到长江流域。永嘉之乱、安史之乱、靖康之变是三次加速，南宋以后定局。</td><td class="gl-see"><a href="chapters/ch06-jiangnan.html">06</a></td></tr>
+<tr data-gl-term data-cat="econ"><td class="gl-term">基本经济区</td><td>冀朝鼎 1936 年提出的概念：王朝赖以取得粮食与赋税的核心区域。中国历史上它从关中、河内逐步移到江南。</td><td class="gl-see"><a href="chapters/ch06-jiangnan.html">06</a> / <a href="chapters/ch09-synthesis.html">09</a></td></tr>
+<tr data-gl-term data-cat="frontier"><td class="gl-term">农牧分界</td><td>农耕与游牧两种生计的分界，大体沿四百毫米等降水线摆动。它是生态边界，不是国界；气候一变、政策一变，线就移动。</td><td class="gl-see"><a href="chapters/ch08-greatwall.html">08</a></td></tr>
+<tr data-gl-term data-cat="frontier"><td class="gl-term">河西四郡</td><td>汉武帝在河西走廊所置武威、张掖、酒泉、敦煌四郡。设郡之后，走廊由通道变成郡县，丝绸之路的补给点随之固定。</td><td class="gl-see"><a href="chapters/ch07-hexi.html">07</a></td></tr>
+<tr data-gl-term data-cat="frontier"><td class="gl-term">九边</td><td>明在长城沿线所设九处军镇：辽东、蓟州、宣府、大同、太原、延绥、宁夏、固原、甘肃。九边是防线，也是巨大的粮饷开销。</td><td class="gl-see"><a href="chapters/ch08-greatwall.html">08</a></td></tr>
+<tr data-gl-term data-cat="frontier"><td class="gl-term">茶马互市</td><td>中原以茶、绢换西北与西南的马匹，宋代设茶马司，明清沿袭。它既是贸易，也是羁縻：马是军需，茶是边地日用品。</td><td class="gl-see"><a href="chapters/ch08-greatwall.html">08</a></td></tr>
+<tr data-gl-term data-cat="frontier"><td class="gl-term">内亚</td><td>Inner Asia 的译名，通常指蒙古高原、新疆、青藏高原与中亚一带，即草原、绿洲、高原的组合。用法不一，与「中原」相对时最清楚。</td><td class="gl-see"><a href="chapters/ch07-hexi.html">07</a> / <a href="chapters/ch09-synthesis.html">09</a></td></tr>
+<tr data-gl-term data-cat="frontier"><td class="gl-term">边疆</td><td>国家疆域边缘、与中心相对的地带。它既是防线，也是交易、迁徙与融合的接触带；近代国界划定后，含义才逐渐固定。</td><td class="gl-see"><a href="chapters/ch08-greatwall.html">08</a> / <a href="chapters/ch09-synthesis.html">09</a></td></tr>
+<tr class="gl-empty hidden" id="gl-empty"><td colspan="3">没有匹配的条目。试试「关」「水」「边」这样的单字，或换一个类别。</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ========== 03 人物与战役 ========== -->
+<section class="gl-sec" id="figures">
+<div class="section-head">
+<span class="no">03</span>
+<h2>人物与战役</h2>
+<span class="hint">SIX PEOPLE · SIX BATTLES</span>
+</div>
+<p class="gl-note">六个人、六场仗，都只写一件事：地理条件在他们身上起了什么作用。人物按时代排，战役按时间排。</p>
+
+<h3 class="gl-sub">人物 · 六个人与一块地形</h3>
+<div class="grid-cards gl-persons">
+
+<div class="person">
+<div class="person-name">秦始皇<small>嬴政</small></div>
+<p class="person-meta">人物 · 驰道与长城</p>
+<p>修驰道、直道，把咸阳与燕齐、九原连起来；开灵渠通湘漓，连缀燕赵秦旧长城。他用工程压缩距离，也用工程透支民力。</p>
+</div>
+
+<div class="person">
+<div class="person-name">张良<small>留侯</small></div>
+<p class="person-meta">人物 · 关中 · 汉初</p>
+<p>劝刘邦定都关中，引「左崤函，右陇蜀」为据。他算的不是险要，是三面可守省下的兵，和河渭漕运能补的粮。</p>
+</div>
+
+<div class="person">
+<div class="person-name">汉武帝<small>刘彻</small></div>
+<p class="person-meta">人物 · 河西与西域</p>
+<p>遣张骞通西域，置河西四郡，屯田轮台。他把一条走廊变成郡县与驿道，让「通西域」从外交变成常设的交通线。</p>
+</div>
+
+<div class="person">
+<div class="person-name">隋炀帝<small>杨广</small></div>
+<p class="person-meta">人物 · 运河</p>
+<p>开凿通济渠、永济渠、江南河，以洛阳为中心；三征高句丽。运河把江淮粮送到北方，也把徭役压到沿河州县。</p>
+</div>
+
+<div class="person">
+<div class="person-name">于谦<small>明</small></div>
+<p class="person-meta">人物 · 北京</p>
+<p>土木堡之后力主固守北京，反对南迁，抢运通州仓粮入城。北京的安全靠关隘，日子靠运河，两者缺一不可。</p>
+</div>
+
+<div class="person">
+<div class="person-name">顾祖禹<small>明末清初</small></div>
+<p class="person-meta">人物 · 舆图学</p>
+<p>著《读史方舆纪要》一百三十卷，逐省论山川险要、攻守得失。他提醒后人：地利要用兵、粮、人心去兑现。</p>
+</div>
+
+</div>
+
+<h3 class="gl-sub">战役 · 六场仗与一条通道</h3>
+<div class="grid-cards gl-persons">
+
+<div class="person">
+<div class="person-name">巨鹿之战<small>前 207</small></div>
+<p class="person-meta">战役 · 河北 · 漳水</p>
+<p>项羽渡漳水救赵，先绝秦军甬道，再破釜沉舟，于巨鹿击破王离。漳水与大陆泽之间的平原无险，胜负系于粮道。</p>
+</div>
+
+<div class="person">
+<div class="person-name">官渡之战<small>200</small></div>
+<p class="person-meta">战役 · 中原 · 鸿沟</p>
+<p>曹操与袁绍相持于官渡。袁绍粮车自河北经延津而来，曹操奇袭乌巢烧粮，胜负在粮道，不在兵力。</p>
+</div>
+
+<div class="person">
+<div class="person-name">赤壁之战<small>208</small></div>
+<p class="person-meta">战役 · 长江 · 乌林</p>
+<p>曹操南下，水军成短板；孙刘联军以火攻破其连船。长江是一道水战门槛，北方的骑兵优势在此失效。</p>
+</div>
+
+<div class="person">
+<div class="person-name">淝水之战<small>383</small></div>
+<p class="person-meta">战役 · 淮河 · 寿阳</p>
+<p>前秦苻坚南下，东晋以八万兵拒于淝水。苻坚后撤让晋军渡河，阵脚自乱；淮河水网限制了骑兵的展开。</p>
+</div>
+
+<div class="person">
+<div class="person-name">潼关之战<small>756</small></div>
+<p class="person-meta">战役 · 关中 · 崤函</p>
+<p>哥舒翰据潼关，本可拖延；唐玄宗与杨国忠逼其出关，灵宝西原大败，潼关失守，长安随之陷落。</p>
+</div>
+
+<div class="person">
+<div class="person-name">山海关之战<small>1644</small></div>
+<p class="person-meta">战役 · 辽西走廊</p>
+<p>李自成攻山海关，吴三桂引清军入关，一片石一战定局。辽西走廊是关内外最顺的通道，谁控制它谁掌握主动。</p>
+</div>
+
+</div>
+</section>
+
+<!-- ========== 04 工具卡 ========== -->
+<section class="gl-sec" id="tools">
+<div class="section-head">
+<span class="no">04</span>
+<h2>工具卡</h2>
+<span class="hint">NINE INSTRUMENTS · ONE ACTION EACH</span>
+</div>
+<p class="gl-note">九台仪器，一台一个动作。这里不重复操作步骤，只写它训练什么判断；点标题可以回到那一幅的工作台。</p>
+
+<div class="grid-cards gl-tools">
+
+<div class="mini-card">
+<span class="k">TOOL 01 · 图幅 01</span>
+<h4><a href="chapters/ch01-terrain.html">地形剖面仪</a></h4>
+<p>沿一条纬线或经线切开地势，同时读出海拔、降水与人口密度。它训练你把「西高东低」从一句话变成一条能看的曲线。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 02 · 图幅 02</span>
+<h4><a href="chapters/ch02-rivers.html">河流仪</a></h4>
+<p>调节植被、堤防与水量，看含沙量、河床抬升、决口风险与航运能力四项读数。它训练你把治河当成一组互相牵动的变量。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 03 · 图幅 03</span>
+<h4><a href="chapters/ch03-guanzhong.html">关隘闸门</a></h4>
+<p>开关关中的四座关隘，同时算安全账与吃饭账。它训练的动作是：每开一扇门运粮，就同时开了一扇门给敌人。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 04 · 图幅 04</span>
+<h4><a href="chapters/ch04-central-plains.html">防线推演台</a></h4>
+<p>在七乘七的棋盘上布防，从四个方向模拟进攻，比较「据险」与「居中」。它训练你把防线当成一张要分配兵力的网。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 05 · 图幅 05</span>
+<h4><a href="chapters/ch05-shanxi-sichuan.html">封闭度对照台</a></h4>
+<p>调山口数量与通道宽度，比较山西与四川的防御优势、交流成本与割据概率。它训练你分辨同样的封闭、不同的命运。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 06 · 图幅 06</span>
+<h4><a href="chapters/ch06-jiangnan.html">千年推移台</a></h4>
+<p>拖动时间滑杆，看人口、粮赋与城市数量三条读数怎样随朝代变化。它训练的是一千年尺度的耐心，不是一年的涨落。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 07 · 图幅 07</span>
+<h4><a href="chapters/ch07-hexi.html">走廊补给台</a></h4>
+<p>在绿洲链上设驿站、补给点与运输队，算最远投射距离与损耗，再切断一段看两端如何断联。它训练「通道即成本」。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 08 · 图幅 08</span>
+<h4><a href="chapters/ch08-greatwall.html">农牧边界台</a></h4>
+<p>调季风强度与年均温，看四百毫米线南北移动，以及长城与它的重合度。它训练你把气候边界翻译成工程与制度。</p>
+</div>
+
+<div class="mini-card">
+<span class="k">TOOL 09 · 图幅 09</span>
+<h4><a href="chapters/ch09-synthesis.html">因果链构建器</a></h4>
+<p>从六个历史现场里选一个，用地理条件卡排出「地形—通道—粮道—结果」的链。它训练的是检查缺口，而不是背结论。</p>
+</div>
+
+</div>
+</section>
+
+<!-- ========== 05 总测验 ========== -->
+<section class="gl-sec" id="quiz">
+<div class="section-head">
+<span class="no">05</span>
+<h2>总测验</h2>
+<span class="hint">TEN QUESTIONS · 九幅全覆盖</span>
+</div>
+<p class="gl-note">十道题覆盖九幅的核心事实，答案不连续相同。答错不要紧，解析里写的是推理链，不是标准答案。</p>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题 · 三级阶梯</span>
+<p class="q-text">第二级阶梯与第三级阶梯的分界，大致是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>昆仑山—祁连山—横断山</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>大兴安岭—太行山—巫山—雪峰山</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>秦岭—淮河一线</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>长城一线</span></button>
+<p class="explain">第一、二级以昆仑—祁连—横断为界；第二、三级以大兴安岭—太行—巫山—雪峰为界。界线背后是同一件事：向东，海拔骤降，平原、耕地与人口依次聚集，气候也从湿润转向半湿润。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题 · 人口分布</span>
+<p class="q-text">胡焕庸线连接的是哪两座城镇？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>黑河与腾冲</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>瑷珲与漠河</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>张家口与兰州</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>汉中与成都</span></button>
+<p class="explain">1935 年，胡焕庸以黑河（旧称瑷珲）与腾冲连线，指出东南半壁以约 36% 的国土承载约 96% 的人口，今天约为 94%。它是人口分布的描述，不是政策界线，也不是一条不能越过的墙。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题 · 黄河</span>
+<p class="q-text">黄河下游形成「悬河」，最直接的原因是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>流域降水太少</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>泥沙淤积、河床抬高</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>海水倒灌</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>人工改道</span></button>
+<p class="explain">黄河出黄土高原后坡度骤减，泥沙沉在河床，堤防只能跟着加高，河床于是高于两岸。悬河不是单纯的天灾，而是「加高堤防」这套治河策略延续千年的长期结果，代价由下游承担。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 4 题 · 关中</span>
+<p class="q-text">郑国渠引哪一条水灌溉渭北？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>渭水</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>洛水</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>泾水</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>黄河</span></button>
+<p class="explain">郑国渠引泾水入渭北，灌盐碱地四万余顷，关中从此有稳定粮仓。它说明关中的安全不只靠四塞，还靠一条把盐碱地变成水浇地的人工河——险要管打仗，水利管吃饭。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 5 题 · 中原</span>
+<p class="q-text">北宋开封的漕运，主要依靠哪条水道？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>黄河</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>渭河</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>汉水</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>汴河</span></button>
+<p class="explain">汴河连接开封与江淮，漕粮由此入京；黄河只提供水源与威胁。运河一断，开封的粮价立刻吃紧，这也是北宋不惜代价保汴河、把漕运当成国策的原因。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 6 题 · 山西</span>
+<p class="q-text">「表里山河」最初说的是哪个诸侯国？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>秦国</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>晋国</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>齐国</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>楚国</span></button>
+<p class="explain">《左传·僖公二十八年》记子犯语：「表里山河，必无害也。」外有黄河、内有太行，晋国因此敢在城濮与楚国决战。后来这个词就泛指地势险固、可以长期据守的地方。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 7 题 · 江南</span>
+<p class="q-text">「苏湖熟，天下足」中的「苏」「湖」指：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>苏州与湖州</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>苏州与杭州</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>扬州与湖州</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>绍兴与湖州</span></button>
+<p class="explain">苏指苏州，湖指湖州，都在太湖平原。南宋以后这里圩田密布、水利成熟，一地的收成可以左右天下粮价，谚语说的不是江南风景，而是帝国的粮仓与税源。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 8 题 · 河西</span>
+<p class="q-text">河西走廊的绿洲，水主要来自：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>黄河干流</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>天山冰雪融水</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>大气降水</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>祁连山冰雪融水</span></button>
+<p class="explain">走廊南侧的祁连山海拔四五千米，冰雪融水汇成石羊河、黑河、疏勒河，串起武威、张掖、酒泉、敦煌。没有祁连山，就没有这条绿洲链，也没有河西四郡与丝绸之路。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 9 题 · 长城</span>
+<p class="q-text">明长城大体沿哪一条自然界线修筑？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>秦岭—淮河线</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>四百毫米等降水线</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>胡焕庸线</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>一月零度等温线</span></button>
+<p class="explain">四百毫米等降水线大致经大兴安岭、张家口、兰州到拉萨，是农耕与游牧的过渡带。明长城多修在这条线以南，等于把一条气候边界翻译成土木工程，但边界并不笔直。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 10 题 · 方法</span>
+<p class="q-text">同一地形可以支持相反的结果，最合理的解释是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>地理没有作用</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>地理决定一切</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>地理只提供约束与成本，结果还取决于组织与选择</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>史料都不可靠</span></button>
+<p class="explain">关中既能出秦汉唐，也能困住唐玄宗；潼关既能守住，也能被逼出关而葬送。地形决定成本与概率，组织、财政与决策决定结果，这是九幅图反复演示的底线。</p>
+</div>
+</section>
+
+<!-- ========== 06 批注归档 ========== -->
+<section class="gl-sec" id="archive">
+<div class="section-head">
+<span class="no">06</span>
+<h2>批注归档</h2>
+<span class="hint">ARCHIVE · 本机保存</span>
+</div>
+
+<div class="workbench" id="gl-wb">
+<div class="wb-head">
+<span class="wb-label">归档</span>
+<span class="wb-title">九幅批注 · 汇总与导出</span>
+<span class="wb-status" data-archive-status aria-live="polite">读取中</span>
+</div>
+<p class="small">九幅图幅里写下的每一条批注，都会按图幅顺序汇总到这里。你可以整份复制成 Markdown、下载成 .md 文件，或者一次清空。归档只读写本机浏览器，不上传任何地方。</p>
+<div class="wb-body gl-archive" data-archive></div>
+<div class="wb-foot">
+<button class="btn small" type="button" data-archive-copy>复制为 Markdown</button>
+<button class="btn small ghost" type="button" data-archive-download>下载 .md</button>
+<button class="btn small ghost" type="button" data-archive-clear>清空全部</button>
+<span class="hint">当前归档 <b data-archive-count>0</b> 条 · 复制与下载都在本机完成</span>
+</div>
+</div>
+</section>
+
+<footer class="pagefoot">
+<nav class="pager" aria-label="翻页">
+<a href="chapters/ch09-synthesis.html"><span class="dir">← 上一幅</span><span class="t">结业：把地理读成因果</span></a>
+<a class="next" href="index.html"><span class="dir">回到开头 →</span><span class="t">九幅总目录</span></a>
+</nav>
+</footer>
+
+<footer class="foot">
+<p><b>免责声明：</b>本页是《透过地理看历史》舆图推演所的参考志，非官方学习材料。条目是教学提要，不是史学定论；里程、比例、粮额均取量级，用于比较，不用于引用。古籍引文已核对，记不清处标「大意」；区域划分、气候界线与人口数据在不同研究中有出入，已在正文与术语中尽量注明。原书版权归作者与出版方所有。</p>
+<nav style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:12.5px">
+<a href="index.html">九幅总目录</a>
+<a href="chapters/ch01-terrain.html">从第一幅重读</a>
+<a href="chapters/ch09-synthesis.html">结业推演</a>
+</nav>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var input = document.getElementById("gl-q");
+  var rows = Array.prototype.slice.call(document.querySelectorAll("[data-gl-term]"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll("#gl-cats .chip"));
+  var count = document.getElementById("gl-count");
+  var empty = document.getElementById("gl-empty");
+  var clearBtn = document.getElementById("gl-clear");
+  if (!input || !rows.length) return;
+  var cat = "all";
+
+  function apply() {
+    var q = input.value.replace(/\s+/g, "").toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var okCat = cat === "all" || row.getAttribute("data-cat") === cat;
+      var okTxt = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+      var show = okCat && okTxt;
+      row.classList.toggle("hidden", !show);
+      if (show) shown++;
+    });
+    if (empty) empty.classList.toggle("hidden", shown !== 0);
+    if (count) count.textContent = "显示 " + shown + " / " + rows.length + " 条";
+    chips.forEach(function (c) {
+      var on = c.getAttribute("data-cat") === cat;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  input.addEventListener("input", apply);
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      cat = c.getAttribute("data-cat");
+      apply();
+    });
+  });
+  if (clearBtn) clearBtn.addEventListener("click", function () {
+    input.value = "";
+    cat = "all";
+    apply();
+    input.focus();
+  });
+  apply();
+})();</script>
+</body>
+</html>

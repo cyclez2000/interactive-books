@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第八章 · 层次：为什么更多是不同的 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 08 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">层次：为什么更多是不同的</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第八章 · MORE IS DIFFERENT</p>
+    <span class="opener-num" aria-hidden="true">08</span>
+    <h1>层次：为什么更多是不同的</h1>
+    <p class="lede">同一块格子上的图案，站高一层看就是另一门学问：在微观层你得逐格交代，在模式层你可以数出「几个会漂移的东西」，在约简层一句话就够。这台电梯让你在三个描述层之间升降，同时盯着<strong>同一件事的三种说法——以及它们的长度</strong>。</p>
+    <p class="bookmap">原书对应：<b>第 8 章 Levels of Description</b>；延伸：P. W. Anderson，《More Is Different》(1972)</p>
+  </header>
+
+  <!-- ============ 实验 08A：层次电梯 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 08A · 层次电梯 — 一套格子，三种说法</h2>
+      <span class="panel-sub">微观看每一格，模式层数漂移的斑块，约简层只看一句话</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="levels" aria-label="左侧是一维元胞自动机的时空带（280 格宽、40 行高，逐行向下推进）；右侧是三张电梯卡片：微观层、模式层、约简层，以及三条描述长度的对数刻度条"></canvas>
+      <p class="figcap">左侧每一条横线是一次「同时更新」：<b>每个格子下一时刻的状态，只由它自己和左右两个邻居决定</b>（一维元胞自动机，环形边界）。右侧三层读的是<b>同一块时空图</b>：<b>微观层</b>逐格列出（280 格 × 40 行 = 11200 比特）；<b>模式层</b>试着把它读成「重复的背景 + 几个东西」，并给每个东西记位置与漂移；<b>约简层</b>只写生成式——规则编号 + 初值 + 尺寸。右下三条横条用<b>对数刻度</b>画三层的描述长度（1 → 10 → 100 → 1000 比特；所有比特数都是教学用近似，没有做真正的算术编码）。模式层的判据是一条朴素检测器：对整行做「局部重复」检验，重复得最好的那一段算背景，重复不上的连续片断算一个斑块——它不是系统自带的标签，是我们选的一种语言。这条读数会随画面实况跳动：背景干净时它给出一句话，斑块互相撞碎一片以太时它就退回「≈ 微观」。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="rule">规则</label><input id="rule" type="range" min="0" max="3" step="1" value="0"><output>110</output></div>
+        <div class="chips" role="group" aria-label="选择规则">
+          <button class="chip" type="button" data-r="0">110 滑翔机</button>
+          <button class="chip" type="button" data-r="1">90 分形</button>
+          <button class="chip" type="button" data-r="2">30 混沌</button>
+          <button class="chip" type="button" data-r="3">184 车流</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="升降层">
+          <button class="chip" type="button" id="up">↑ 升一层</button>
+          <button class="chip" type="button" id="down">↓ 降一层</button>
+        </div>
+        <button class="chip" type="button" id="reseed">换一局初值</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">当前层<b class="plain" id="stLevel">—</b></span>
+      <span class="stat">微观描述长度（比特）<b class="cyan" id="stMicro">—</b></span>
+      <span class="stat">模式描述长度（比特）<b class="amber" id="stPattern">—</b></span>
+      <span class="stat">约简描述长度（比特）<b class="red" id="stReduced">—</b></span>
+      <span class="stat">模式层数出对象（个）<b class="plain" id="stObjs">—</b></span>
+      <span class="stat">约简 / 微观<b class="plain" id="stRatio">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先停在<b>模式层</b>看规则 110——以太背景每 14 格重复一次，上面漂着几个斑块，方框和轨迹点会跟着它们缓慢左移；切到 30 混沌，同一层的检测会失效（屏幕上只剩一堆只活一步的变化团块），可约简页仍然很短——<em>描述短，不等于能预测</em>。再切 184 车流：模式层能把它读成「整块向右挪一格、十几处移动团块」，这时的模式描述反而比约简更短——因为约简层必须背着 280 比特的随机初值。最后看右下的三条长度条：同一块图，三层说法能差两个数量级。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">8.1</span>多即不同</h2>
+    <p>1972 年，安德森（P. W. Anderson）在《科学》上发了一篇两页短文，标题是《More Is Different》——<em>多即不同</em>。他要反驳的想法很自然：既然物质都由基本粒子组成，那么原则上只要把基本方程解出来，化学、生命、社会都只是「细节」。安德森说不是这样：<strong>在每一个复杂程度上，都会出现新的规律</strong>，它们不是下层规律后面多几位小数，而是需要新概念、新定律的东西。</p>
+    <p class="quote">「把万物还原为基本定律的能力，并不意味着有能力从基本定律出发重建万物。」<cite>P. W. Anderson，More Is Different，1972（中译）</cite></p>
+    <p>这句话里藏着两个常被混在一起的能力。<strong>还原</strong>是把整体拆成零件、找出零件层面的定律；<strong>重建</strong>是从零件出发把整体算出来。前者做得到，不代表后者做得到——中间隔着的正是这一章要处理的词：层次。</p>
+
+    <h2><span class="h2no">8.2</span>什么算一个「层次」</h2>
+    <p>在日常说法里，「层次」指物质的组成阶梯：分子 → 细胞 → 器官 → 个体。霍兰用的不是这个意思。他的用法是操作性的：<strong>一个聚合体算不算一个上层对象，取决于你能不能给它单独写一套规则</strong>——而这套规则只用它自己的状态说话（位置、速度、会合、会碎），不必再提它的零件。</p>
+    <p>拿第七章的滑翔机检验一下。滑翔机合格：它有确定的位置，它以固定速度漂移，两个滑翔机会互相撞坏，它还能被「吃掉」。这些句子里的主语都是「它」，没有一句需要提到那五个细胞。反过来，「滑翔机的第 3 个细胞」不合格：单独跟踪它没有意义，它的行为要靠整块背景才说得清。上面那台电梯就是这条判据的可视化：模式层的方框只框住那些「能被位置和漂移描述的」片断。</p>
+    <div class="note tip">
+      <span class="note-t">一条可以随身带的判据</span>
+      <p>下次听到「某某是一个新层次上的东西」，就问一句：<b>它的上层规则写得出来吗？</b>写得出来，它就是；写不出来，它可能只是我们随口说的一个词。这条判据把「层次」从哲学姿态变成了可以动手检验的问题。</p>
+    </div>
+    <p>还有一点必须说清：层次是<strong>我们加在系统上的描述方式</strong>，不是系统自己贴的标签。同一块格子图，既可以逐格描述，也可以按「背景 + 斑块」描述；两者说的是同一件事，只是换了一层说话。<em>换个高度看，不是看到了别的东西，而是换了看它的方式。</em></p>
+
+    <h2><span class="h2no">8.3</span>约简的收益与代价</h2>
+    <p>往上走一层能换来什么？换来的是一句<strong>能操作的话</strong>。「那个斑块每步向左挪不到一格，再走十步会撞上前面的那个」——这句话可以用来做决定。而「第 137 到 141 格在第 312 步会变成这样」虽然也正确，却没法用。这就是约简（reduced form）的收益：<strong>更短的描述、更少的变量、可以对着它写规则</strong>。电梯右下的三条长度条就是这件事的计量：同一块时空图，微观层要一万多个比特，约简层只要几十到几百个。</p>
+    <p>但收益旁边站着三笔账，都在这台仪器里能摸到：</p>
+    <ul>
+      <li><strong>你得选对语言。</strong>面板里的检测器对规则 110（周期背景 + 漂移斑块）和 184（整块平移）有效；换到规则 90（自相似三角形）与 30（混沌），它顶多把画面读成「几乎空 + 数标记」，或者干脆什么也认不出。这不是检测器「笨」，而是「背景 + 物体」本来就是一种语言，分形和混沌不是这个形状。换一种下层动力学，往往要换上整套上层词汇：密度、自相似、谱、相关长度。</li>
+      <li><strong>你得先拥有下层规则。</strong>约简层之所以短，是因为它把<em>生成过程</em>写进了描述：规则编号 + 初值。这是一条真描述（它确实能重建整块图），但前提是你手上已经有规则和初值。反过来，给你一块已经演化完的图、让你反推它由什么生成，是另一个难题。</li>
+      <li><strong>边界是你划的。</strong>什么算背景、什么算一个物体，没有唯一答案。面板里的判据是「局部是否重复」加一个阈值，阈值一动，数出来的斑块数就变。真实系统里同样如此：把一段股价算作「趋势」还是「噪声」，取决于你选了多长的窗口。</li>
+    </ul>
+    <p>这就是 tiled automata 留下的教训：<strong>知道下层规则时，上层规律常常是一句话；不知道下层规则、只有一堆数据时，上层规律得靠统计去猜</strong>，而猜出来的规律总带着例外。</p>
+
+    <h2><span class="h2no">8.4</span>原则上可还原，但算不动</h2>
+    <p>把面板切到规则 30。它和规则 110 一样，只有八个输出位、一个三格窗口，任何人一分钟就能抄在纸上。你可以说：它的下一步完全被规则决定了——它<em>原则上完全可以还原</em>。</p>
+    <p>可是没有任何已知的捷径能告诉你第 10⁹ 行第 500 格是什么，除了一行一行算下去。Wolfram 把这种情形叫作<strong>计算不可约</strong>（computationally irreducible）：系统的状态无法用「比演化本身更短的计算」得到。于是还原提供了机制，却没有提供答案。</p>
+    <div class="note warn">
+      <span class="note-t">别把「可还原」读成「可预测」</span>
+      <p>两者之间隔着一个工程量：能不能算。规则 30 的约简描述只有几百个比特（规则 + 初值），却是三层里最没用的——它不给宏观规律，也不让你跳过任何一步。反过来，规则 110 的约简描述同样短，还能额外给你「背景周期 14 格、斑块缓慢左移」这种可以拿去做事的句子。<b>短描述有真假之分：有的短描述能替你思考，有的只是把问题换了个说法。</b></p>
+    </div>
+    <p>所以这一章的三层不是「三种精度」，而是三种不同的问法。微观层问「到底发生了什么」，模式层问「这里有没有能被跟踪的东西」，约简层问「有没有一条生成式、一组宏观变量，能替我把它说完」。三层的答案可以同时正确——只是各自能替你走的路不一样。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">8.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">这一章（以及这台电梯）说的「层次」，最接近下面哪一种说法？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>物质成分的阶梯：分子构成细胞，细胞构成器官</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>同一种描述的粗细两档：粗看和细看，本质是精度不同</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>能被单独一套规则操作的模式：它有位置、速度，规则只用它自己的状态说话</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>观察者主观的错觉，对应的东西其实不存在</span></button>
+    <p class="explain">霍兰的定义非常操作化：一个聚合体只有在你<b>能为它单独写规则</b>（而不提它的零件）时，才算一个新层次上的对象。滑翔机能移动、能被撞坏、有速度，所以合格；它的某个细胞不合格。A 是物质层级，不是这里的重点；B 把「换说法」误读成「换分辨率」——三层读的是同一块图，区别在<b>你能对它写什么规则</b>；D 也过头了：层次确实是描述方式，但判据是硬的，写不出规则的「东西」才该被怀疑。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么约简层的描述长度能比微观层小两个数量级（几十到几百比特 vs 一万多比特）？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为它丢掉了细节，所以它是不精确、不可靠的</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为它把「生成过程」也算进了描述：规则 + 初值。代价是你必须先拥有规则和初值，而且要另花功夫把宏观行为读出来</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为它只描述了一小段时间，微观层描述的是全部历史</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为它是人的猜测，微观层才是事实</span></button>
+    <p class="explain">两条描述说的是同一块时空图，约简层甚至覆盖了更长的历史，所以 C 不对；A、D 把「不同」读成了「不精确」。约简之所以短，是因为它换了说法：不列结果，只给<b>生成器</b>。这条短描述是有效的（重建整块图没有问题），但代价清清楚楚：你得先拿到规则和初值，而且——规则 30 就是例子——拥有生成器不等于拥有可用的宏观预测。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">切到规则 30 后，模式层「认不出任何结构」，而约简层仍然很短。这最能说明什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>同一个下层系统在不同层上需要不同语言：有的层会失效，有的层照样能用——「能约简」和「能读出宏观规律」是两件事</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>规则 30 是不可还原的，它没有下层规则</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>模式层没有用，看复杂系统应该只看约简层</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>混沌系统没有规律，只能听天由命</span></button>
+    <p class="explain">规则 30 有明确的规则，可以生成、可以还原，只是没有「背景 + 物体」式的结构，所以模式层这套语言失效；同时它没有可用的宏观捷径，所以约简层的短描述并不提供预测——两件事在这里正好分开。B 把「没有短的宏观规律」说成了「没有规则」；C 太极端：换成滑翔机或车流，模式层立刻变得极有用；D 也不对，「混沌」说的是对初值的敏感和长程不可预测，不是没有法则。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在手里多了一把尺子：同一件事，三层说法各有长度、各有代价。接下来两章都在问「怎么用」。第 9 章问的是<em>什么样的模型才算好</em>——太简单会漏掉现象，太复杂会过拟合噪声，那么该往哪边站？第 10 章把全书的条件摆成一张清单，逐条打开，看一个系统什么时候才会真的「多出东西来」。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch07-life.html"><span class="dir">← 上一章</span><span class="t">生命游戏：滑翔机与持久模式</span></a>
+      <a class="next" href="ch09-models.html"><span class="dir">下一章 →</span><span class="t">什么样的模型才算好</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 08A：层次电梯
+   一维元胞自动机（4 条规则）+ 三层描述：
+   ① 微观：逐格比特串；② 模式：局部重复背景 + 缺陷斑块（含漂移）；
+   ③ 约简：规则 + 初值 + 尺寸（生成式）。
+   所有描述长度都是教学用近似，未做真正的算术编码。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("levels");
+  if (!cv) return;
+  const LW = 960, LH = 600;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* —— 配色：仪器屏是深色的（像一台亮着的示波器）—— */
+  const SCREEN = "#0a0e13";          /* 屏底 */
+  const TEXT = "#cfd6e0";            /* 主要标签 / 标题 */
+  const DIM = "#74889b";             /* 刻度 / 次要标签 */
+  const LINE = "#1c2632";            /* 网格 / 分隔线 / 边框 */
+  const SKY = "#5fc8e8";             /* 主结构 / 主数据（微观层） */
+  const AMBER = "#f0a94c";           /* 第二序列（模式层） */
+  const CORAL = "#ee6a5a";           /* 强调 / 漂移轨迹 */
+  const MINT = "#5cb6a4";            /* 约简层 */
+  const PURPLE = "#a48bff";          /* 层级标注 / 电梯轿厢 */
+  const FONT = '"JetBrains Mono", Consolas, "Microsoft YaHei", "PingFang SC", sans-serif';
+
+  /* —— 版面 —— */
+  const W = 280, ROWS = 41, VIS = 40;   /* 多留一行，从窗口下方滑入 */
+  const CW = 2, RH = 8;
+  const BX = 20, BY = 46, BW = W * CW, BH = VIS * RH;
+  const MICRO_BITS = W * VIS;           /* 11200 比特 */
+  const CARD_X = 596, CARD_W = 306, CARD_H = 88, CARD_Y = [46, 144, 242];
+  const BAR_Y = [358, 384, 410], BAR_X = 664, BAR_W = 206;
+  const ROW_DT = 0.34;                  /* 每 0.34 秒推进一行 */
+
+  /* —— 规则表 —— */
+  const ETHER = [1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0];   /* 规则 110 的以太（周期 14） */
+  const RULES = [
+    { code: 110, name: "110 滑翔机", sub: "周期背景 + 漂移的缺陷",
+      icText: "以太（14 比特）+ 3 段 16 格补丁", icBits: 14 + 3 * (16 + 7),
+      macro: "以太每 14 格重复，斑块沿格子线缓慢左移" },
+    { code: 90, name: "90 分形", sub: "自相似，没有背景也没有物体",
+      icText: "一个种子（位置 + 1 比特）", icBits: 10,
+      macro: "第 n 行是二项式系数按 2 取模：自相似三角形" },
+    { code: 30, name: "30 混沌", sub: "规则一句，生成物不可压缩",
+      icText: "280 个随机比特", icBits: W,
+      macro: "除密度约 1/2 之外，没有可用的宏观规律" },
+    { code: 184, name: "184 车流", sub: "每辆车向右挪一格",
+      icText: "280 个随机比特（密度 30%）", icBits: W,
+      macro: "车数守恒；整块以 1 格/步 向右平移" },
+  ];
+
+  /* —— 状态 —— */
+  let ruleIdx = 0;
+  let tbl = null;                                  /* 8 位规则表 */
+  let cur = new Uint8Array(W), prev = new Uint8Array(W), swapBuf = new Uint8Array(W);
+  const band = new Uint8Array(W * ROWS);           /* 环形带：0 行最旧，ROWS-1 行最新 */
+  const readHist = new Array(ROWS).fill(null);     /* 每行的模式层读法 */
+  const dispRow = new Uint8Array(W);               /* 窗口底部那一行（读数与比特条用它） */
+  let dispM = null, dispK = -1;
+  let rowTimer = 0, scroll = 0;
+  let level = 0, levelA = 0;                       /* 0 微观 / 1 模式 / 2 约简 */
+
+  /* —— 规则表：index = 左*4 + 中*2 + 右，最低位对 000 —— */
+  function buildTable(code) {
+    const T = new Uint8Array(8);
+    for (let i = 0; i < 8; i++) T[i] = (code >> i) & 1;
+    return T;
+  }
+  function advance(a, b) {
+    for (let i = 0; i < W; i++) {
+      const l = a[(i - 1 + W) % W], c = a[i], r = a[(i + 1) % W];
+      b[i] = tbl[(l << 2) | (c << 1) | r];
+    }
+  }
+  function stepOnce() {
+    advance(cur, swapBuf);
+    const t = prev; prev = cur; cur = swapBuf; swapBuf = t;
+  }
+
+  /* —— 初值 —— */
+  function makeIC(idx) {
+    const a = new Uint8Array(W);
+    const code = RULES[idx].code;
+    if (code === 110) {
+      for (let i = 0; i < W; i++) a[i] = ETHER[i % 14];
+      const spots = [20, 113, 206];
+      spots.forEach(function (p) {
+        for (let i = 0; i < 16; i++) a[(p + i) % W] = Math.random() < 0.5 ? 1 : 0;
+      });
+      return { ic: a, warm: 320 };
+    }
+    if (code === 90) { a[140] = 1; return { ic: a, warm: 104 }; }
+    if (code === 184) {
+      for (let i = 0; i < W; i++) a[i] = Math.random() < 0.30 ? 1 : 0;
+      return { ic: a, warm: 40 };
+    }
+    for (let i = 0; i < W; i++) a[i] = Math.random() < 0.5 ? 1 : 0;
+    return { ic: a, warm: 30 };
+  }
+
+  /* ============ 模式层检测器（教学近似） ============ */
+  function clusters(pos, gap) {
+    const out = [];
+    if (!pos.length) return out;
+    let run = [pos[0]];
+    for (let i = 1; i < pos.length; i++) {
+      if (pos[i] - pos[i - 1] <= gap) run.push(pos[i]);
+      else { out.push(run); run = [pos[i]]; }
+    }
+    out.push(run);
+    if (out.length > 1) {
+      const f = out[0], l = out[out.length - 1];
+      if (f[0] + W - l[l.length - 1] <= gap) {
+        const m = l.concat(f.map(function (v) { return v + W; }));
+        out.shift(); out.pop(); out.push(m);
+      }
+    }
+    return out;
+  }
+
+  /* 读一行：密度 / 背景周期 / 缺陷斑块 / 整体平移 / 变化团块 */
+  function readRow(row, prevRow) {
+    const m = { dens: 0, p: 0, bgFrac: 0, objs: [], mode: "none", trans: 0, chg: 0, driftNet: null, mask: null };
+    let ones = 0;
+    for (let i = 0; i < W; i++) ones += row[i];
+    m.dens = ones / W;
+    let chgMask = null, chgObs = [];
+    if (prevRow) {                                 /* 变化团块：与上一行不同的格子 */
+      const pos = [];
+      chgMask = new Uint8Array(W);
+      for (let i = 0; i < W; i++) {
+        if (row[i] !== prevRow[i]) { pos.push(i); chgMask[i] = 1; }
+      }
+      const cl = clusters(pos, 3);
+      m.chg = cl.length;
+      chgObs = cl.map(function (c) { return { x0: c[0], x1: c[c.length - 1], len: c.length }; });
+    }
+    if (m.dens < 0.22) {                           /* 几乎空：这一层只数得出「几处标记」 */
+      const pos = [], mk = new Uint8Array(W);
+      for (let i = 0; i < W; i++) if (row[i] === 1) { pos.push(i); mk[i] = 1; }
+      const cl = clusters(pos, 0);
+      m.mode = "sparse"; m.marks = cl.length;
+      m.objs = cl.map(function (c) { return { x0: c[0], x1: c[c.length - 1], len: c.length }; });
+      m.mask = cl.length ? mk : null;
+      return m;
+    }
+    if (m.dens <= 0.88) {
+      /* 1）先按全局匹配率挑一个周期，再做「局部重复」检验 */
+      let bp = 0, bm = -1;
+      for (let q = 3; q <= 32; q++) {
+        let c = 0;
+        for (let i = 0; i < W; i++) if (row[i] === row[(i + q) % W]) c++;
+        if (c > bm) { bm = c; bp = q; }
+      }
+      const p = bp, ok = new Uint8Array(W);
+      let cnt = 0;
+      for (let i = 0; i < W; i++) {
+        let good = 1;
+        for (let k = 0; k < p; k++) {
+          if (row[(i + k) % W] !== row[(i + k + p) % W]) { good = 0; break; }
+        }
+        ok[i] = good; cnt += good;
+      }
+      m.p = p; m.bgFrac = cnt / W; m.mask = ok;
+      if (cnt / W >= 0.40) {
+        const pos = [];
+        for (let i = 0; i < W; i++) if (!ok[i]) pos.push(i);
+        const cl = clusters(pos, 1);
+        if (cl.length > 24) { m.mode = "messy"; m.mask = null; return m; }
+        m.mode = "bg";
+        m.objs = cl.map(function (c) {
+          return { x0: c[0], x1: c[c.length - 1], len: c.length };
+        });
+        return m;
+      }
+    } else {
+      m.mode = "flat";
+      return m;
+    }
+    if (prevRow) {
+      /* 2）找不到重复背景时，问「整块在平移吗」 */
+      let bd = 0, bm = -1;
+      for (let d = -8; d <= 8; d++) {
+        if (!d) continue;
+        let c = 0;
+        for (let i = 0; i < W; i++) if (row[i] === prevRow[(i - d + W) % W]) c++;
+        if (c > bm) { bm = c; bd = d; }
+      }
+      if (bm / W >= 0.97) {
+        const pos = [];
+        for (let i = 0; i < W; i++) if (row[i] !== prevRow[(i - bd + W) % W]) pos.push(i);
+        if (clusters(pos, 6).length <= 4) { m.mode = "trans"; m.trans = bd; m.mask = chgMask; m.objs = chgObs; return m; }
+      }
+    }
+    m.mask = chgMask;                              /* 读不出结构时，只留「变化处」 */
+    m.objs = chgObs;
+    return m;
+  }
+
+  /* 漂移：拿 24 行前的缺陷掩码做互相关，取净位移（格） */
+  function measureDrift(maskNow, maskOld) {
+    if (!maskNow || !maskOld) return null;
+    let bd = 0, bs = -1;
+    for (let d = -12; d <= 12; d++) {
+      let inter = 0, uni = 0;
+      for (let i = 0; i < W; i++) {
+        const a = maskNow[i], b = maskOld[(i - d + W) % W];
+        if (a || b) { uni++; if (a && b) inter++; }
+      }
+      const sc = uni ? inter / uni : 0;
+      if (sc > bs) { bs = sc; bd = d; }
+    }
+    return bs >= 0.7 ? bd : null;
+  }
+
+  /* —— 推一行 —— */
+  function advanceRow() {
+    stepOnce();
+    band.copyWithin(0, W);
+    band.set(cur, W * (ROWS - 1));
+    readHist.shift(); readHist.push(readRow(cur, prev));
+    const mNew = readHist[ROWS - 2];
+    if (mNew && mNew.mode === "bg" && mNew.objs.length) {
+      const d = measureDrift(mNew.mask, readHist[ROWS - 26].mask);
+      if (d !== null) mNew.driftNet = d;
+    }
+    return mNew;
+  }
+  function pushRow() { advanceRow(); packImg(); }
+
+  /* —— 离屏图像：整块带子 + 「被模式层圈出」的格子 —— */
+  const off = document.createElement("canvas");
+  off.width = W; off.height = ROWS;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(W, ROWS);
+  const off2 = document.createElement("canvas");
+  off2.width = W; off2.height = ROWS;
+  const o2ctx = off2.getContext("2d");
+  const img2 = o2ctx.createImageData(W, ROWS);
+  const CELL_OFF = [16, 21, 28];                 /* 熄灭格 = #10151c */
+  const ON_OLD = [44, 95, 122], ON_NEW = [95, 200, 232];   /* 时间越近越亮：#2c5f7a → #5fc8e8 */
+  const OB_ON = [95, 200, 232], OB_OFF = [28, 42, 54];     /* 被圈出的格子：亮一档 */
+  function packImg() {
+    const d = img.data, e = img2.data;
+    for (let j = 0; j < ROWS; j++) {
+      const t = j / (ROWS - 1);
+      const on = [
+        Math.round(ON_OLD[0] + (ON_NEW[0] - ON_OLD[0]) * t),
+        Math.round(ON_OLD[1] + (ON_NEW[1] - ON_OLD[1]) * t),
+        Math.round(ON_OLD[2] + (ON_NEW[2] - ON_OLD[2]) * t),
+      ];
+      for (let i = 0; i < W; i++) {
+        const k = j * W + i, q = k * 4;
+        const col = band[k] ? on : CELL_OFF;
+        d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = 255;
+      }
+    }
+    for (let j = 0; j < ROWS; j++) {
+      const rec = readHist[j];
+      const mk = rec ? rec.mask : null;
+      for (let i = 0; i < W; i++) {
+        const q = (j * W + i) * 4;
+        if (mk && mk[i]) {
+          const col = band[j * W + i] ? OB_ON : OB_OFF;
+          e[q] = col[0]; e[q + 1] = col[1]; e[q + 2] = col[2]; e[q + 3] = 255;
+        } else {
+          e[q + 3] = 0;
+        }
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    o2ctx.putImageData(img2, 0, 0);
+  }
+
+  /* —— 初始化 / 重开 —— */
+  function reset(idx) {
+    ruleIdx = idx;
+    tbl = buildTable(RULES[idx].code);
+    const built = makeIC(idx);
+    let a = built.ic.slice(), b = new Uint8Array(W);
+    for (let i = 0; i < built.warm; i++) { advance(a, b); const t = a; a = b; b = t; }
+    /* 预热后，再往前铺 ROWS 行填满窗口 */
+    const hist = [a.slice()];
+    let p0 = a.slice(), p1 = new Uint8Array(W);
+    for (let i = 0; i < ROWS - 1; i++) {
+      advance(p0, p1);
+      const t = p0; p0 = p1; p1 = t;
+      hist.push(p0.slice());
+    }
+    band.set(hist[0], 0);
+    for (let i = 1; i < ROWS; i++) band.set(hist[i], i * W);
+    for (let i = 0; i < ROWS; i++) readHist[i] = readRow(hist[i], i ? hist[i - 1] : null);
+    if (readHist[ROWS - 2].mode === "bg" && readHist[ROWS - 2].objs.length) {
+      const d = measureDrift(readHist[ROWS - 2].mask, readHist[ROWS - 26].mask);
+      if (d !== null) readHist[ROWS - 2].driftNet = d;
+    }
+    prev = hist[ROWS - 2].slice();
+    cur = hist[ROWS - 1].slice();
+    /* 开屏那一行如果读不出「背景 / 平移 / 稀疏」，就再多跑几步再开屏 */
+    let guard = 0;
+    while (guard++ < 400) {
+      const m = readHist[ROWS - 2];
+      if (!m || m.mode === "bg" || m.mode === "trans" || m.mode === "sparse") break;
+      advanceRow();
+    }
+    if (readHist[ROWS - 2].mode === "bg" && readHist[ROWS - 2].objs.length) {
+      const d = measureDrift(readHist[ROWS - 2].mask, readHist[ROWS - 26].mask);
+      if (d !== null) readHist[ROWS - 2].driftNet = d;
+    }
+    rowTimer = 0; scroll = 0; dispK = -1;
+    packImg();
+    syncDisplay(true);
+  }
+
+  /* —— 读数对应「窗口底部那一行」 —— */
+  function syncDisplay(force) {
+    const k = scroll > RH * 0.5 ? ROWS - 1 : ROWS - 2;
+    dispRow.set(band.subarray(k * W, k * W + W));
+    dispM = readHist[k];
+    if (force || k !== dispK) { dispK = k; paintStats(); }
+  }
+
+  /* ============ 绘制 ============ */
+  function wrap(text, maxW) {
+    const lines = [];
+    let line = "";
+    for (let i = 0; i < text.length; i++) {
+      const t = line + text[i];
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = text[i]; }
+      else line = t;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* 三层的描述文本与长度 */
+  function levelTexts() {
+    const R = RULES[ruleIdx];
+    const m = dispM || { dens: 0, p: 0, bgFrac: 0, objs: [], mode: "none", trans: 0, chg: 0, driftNet: null };
+    let ones = 0;
+    for (let i = 0; i < W; i++) ones += dispRow[i];
+    const pct = Math.round(m.dens * 100);
+    /* ① 微观 */
+    const micro = {
+      line: "逐格列出这一行：" + ones + " 个 1、 " + (W - ones) + " 个 0",
+      line2: "整块时空图 = " + W + " 格 × " + VIS + " 行",
+      len: MICRO_BITS, ok: true, objs: -1,
+    };
+    /* ② 模式 */
+    let ptxt, plen, pok = true, pobj = 0;
+    if (m.mode === "bg") {
+      pobj = m.objs.length;
+      ptxt = "以太背景（周期 " + m.p + " 格）";
+      if (pobj) {
+        ptxt += " + 斑块 " + pobj + " 个";
+        if (m.driftNet !== null) ptxt += "，24 步净移 " + m.driftNet + " 格";
+        plen = 24 + m.p + 12 * pobj + 12;
+      } else {
+        ptxt += "，此刻没有斑块";
+        plen = 24 + m.p;
+      }
+    } else if (m.mode === "trans") {
+      pobj = m.chg;
+      ptxt = "整块以 " + (m.trans > 0 ? "+" + m.trans : m.trans) + " 格/步 平移，变化团块 " + m.chg + " 处";
+      plen = 24 + 12 * m.chg;
+    } else if (m.mode === "sparse") {
+      pobj = m.marks || 0;
+      ptxt = "几乎空（1 的占比 " + pct + "%）：只有 " + pobj + " 处标记";
+      plen = 24 + 12 * pobj;
+      pok = pobj >= 1 && pobj <= 40;
+    } else if (m.mode === "flat") {
+      ptxt = "整行几乎一种颜色（1 的占比 " + pct + "%）：这一层读不出背景＋物体";
+      plen = MICRO_BITS; pok = false;
+    } else if (m.mode === "messy") {
+      ptxt = "局部重复只剩 " + Math.round(m.bgFrac * 100) + "%，斑块碎成一团团";
+      plen = MICRO_BITS; pok = false;
+    } else if (R.code === 90) {
+      ptxt = "找不到周期背景；变化团块 " + m.chg + " 处——分形不是「背景＋物体」的形状";
+      plen = MICRO_BITS; pok = false; pobj = m.chg;
+    } else if (R.code === 110) {
+      ptxt = "以太正在被撞碎（局部重复只剩 " + Math.round(m.bgFrac * 100) + "%），这一层暂时读不出斑块";
+      plen = MICRO_BITS; pok = false;
+    } else if (R.code === 184) {
+      ptxt = "变化团块 " + m.chg + " 处（每处是一辆车在挪窝）；此刻整块平移还不太整齐";
+      plen = MICRO_BITS; pok = false; pobj = m.chg;
+    } else {
+      ptxt = "找不到周期背景；变化团块 " + m.chg + " 处，多数只活一步";
+      plen = MICRO_BITS; pok = false; pobj = m.chg;
+    }
+    /* ③ 约简 */
+    const reduced = {
+      line: "规则 " + R.code + " ＋ " + R.icText,
+      line2: R.macro,
+      len: 8 + 16 + R.icBits, ok: true, objs: pobj,
+    };
+    const pLine2 = m.mode === "bg" ? "斑块很慢：24 步才挪几格；背景自己每步都在转相位" :
+      m.mode === "sparse" ? "这一层退化成「几乎空 + 数标记」" :
+      m.mode === "trans" ? "整块平移 = 每一行都是上一行挪几格" : "模式层的语言在这里不太管用";
+    return {
+      micro: micro,
+      pattern: { line: ptxt, line2: pLine2, len: plen, ok: pok, objs: pobj },
+      reduced: reduced,
+      ones: ones, m: m,
+    };
+  }
+
+  function drawHeader() {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 13px " + FONT;
+    ctx.fillStyle = TEXT;
+    ctx.fillText("层次电梯", BX, 24);
+    ctx.font = "12px " + FONT;
+    ctx.fillStyle = AMBER;
+    ctx.fillText("· 规则 " + RULES[ruleIdx].code + "（" + RULES[ruleIdx].sub + "）", BX + 74, 24);
+    ctx.textAlign = "right";
+    ctx.fillStyle = DIM;
+    ctx.fillText(W + " 格 × " + VIS + " 行 · 每 " + ROW_DT.toFixed(2) + " 秒推进一行", BX + BW, 24);
+    ctx.textAlign = "left";
+  }
+
+  /* 时空带 + 各层标注 */
+  function drawBand(T) {
+    /* 升层时整块向上抽离一点（视觉升降） */
+    const imgY = BY - scroll - levelA * 8;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(BX, BY, BW, BH); ctx.clip();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, W, ROWS, BX, imgY, BW, ROWS * RH);
+    /* 每 5 行一条细线，便于数行 */
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1;
+    for (let j = 0; j < VIS; j += 5) {
+      const y = imgY + j * RH + 0.5;
+      if (y > BY + 3 && y < BY + BH - 3) {
+        ctx.beginPath(); ctx.moveTo(BX, y); ctx.lineTo(BX + BW, y); ctx.stroke();
+      }
+    }
+    const w0 = Math.max(0, 1 - Math.abs(levelA - 0));
+    const w1 = Math.max(0, 1 - Math.abs(levelA - 1));
+    const w2 = Math.max(0, 1 - Math.abs(levelA - 2));
+    /* ① 微观层：框住窗口底部那一行 */
+    if (w0 > 0.01) {
+      ctx.globalAlpha = w0;
+      const focus0 = dispK < 0 ? ROWS - 2 : dispK;
+      const yb = imgY + focus0 * RH;
+      ctx.strokeStyle = SKY;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(BX - 1, yb - 1, BW + 2, RH + 2);
+      const lab = "这一行：" + W + " 格";
+      ctx.font = "600 10px " + FONT;
+      const lw = ctx.measureText(lab).width;
+      ctx.fillStyle = "#0d1218";
+      ctx.fillRect(BX + 6, yb - 14, lw + 10, 14);
+      ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+      ctx.strokeRect(BX + 6.5, yb - 13.5, lw + 9, 13);
+      ctx.fillStyle = SKY;
+      ctx.fillText(lab, BX + 11, yb - 7);
+      ctx.globalAlpha = 1;
+    }
+    /* ② 模式层：背景压暗，只留被圈出的格子 + 琥珀方框 + 珊瑚轨迹点 */
+    if (w1 > 0.01) {
+      ctx.globalAlpha = w1 * 0.72;
+      ctx.fillStyle = SCREEN;
+      ctx.fillRect(BX, BY, BW, BH);
+      ctx.globalAlpha = w1;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(off2, 0, 0, W, ROWS, BX, imgY, BW, ROWS * RH);
+      const focus = dispK < 0 ? ROWS - 2 : dispK;
+      for (let j = 0; j < ROWS; j++) {
+        const rec = readHist[j];
+        if (!rec || !rec.objs.length) continue;
+        const y = imgY + j * RH;
+        if (y < BY - RH || y > BY + BH) continue;
+        for (let k = 0; k < rec.objs.length; k++) {
+          const o = rec.objs[k];
+          const x0 = BX + o.x0 * CW, x1 = BX + Math.min(o.x1 + 1, W) * CW;
+          if (j === focus) {
+            ctx.strokeStyle = AMBER; ctx.lineWidth = 1.5;
+            ctx.strokeRect(x0 - 0.5, y - 0.5, Math.max(3, x1 - x0 + 1), RH + 1);
+            if (k === 0) {
+              ctx.fillStyle = AMBER;
+              ctx.font = "600 9px " + FONT;
+              ctx.fillText(rec.objs.length > 1 ? "圈出的东西 ×" + rec.objs.length : "圈出的东西", x0 + 3, y - 6);
+            }
+          } else {
+            ctx.fillStyle = "rgba(238,106,90,.9)";     /* 漂移轨迹点：珊瑚 */
+            ctx.fillRect(x0 + (x1 - x0) / 2 - 1.5, y + RH / 2 - 1.5, 3, 3);
+          }
+        }
+      }
+      /* 背景周期：暗琥珀底色带 + 斜纹（宽度 = 一个周期） */
+      if (T.m.mode === "bg" && T.m.p) {
+        const pw = T.m.p * CW, xs = BX + BW - pw;
+        ctx.fillStyle = "rgba(240,169,76,.12)";
+        ctx.fillRect(xs, BY, pw, BH);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(xs, BY, pw, BH); ctx.clip();
+        ctx.strokeStyle = "rgba(240,169,76,.30)";
+        ctx.lineWidth = 1;
+        for (let yy = 0; yy < BH + pw; yy += 9) {
+          ctx.beginPath();
+          ctx.moveTo(xs, BY + yy);
+          ctx.lineTo(xs + pw, BY + yy - pw);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = "rgba(240,169,76,.55)";
+        ctx.beginPath(); ctx.moveTo(xs + 0.5, BY); ctx.lineTo(xs + 0.5, BY + BH); ctx.stroke();
+        ctx.fillStyle = AMBER;
+        ctx.font = "600 10px " + FONT;
+        ctx.textAlign = "right";
+        ctx.fillText("背景周期 " + T.m.p + " 格", xs - 6, BY + 12);
+        ctx.textAlign = "left";
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* ③ 约简层：整块退到后面，只留生成式牌匾 */
+    if (w2 > 0.01) {
+      ctx.globalAlpha = w2 * 0.86;
+      ctx.fillStyle = SCREEN;
+      ctx.fillRect(BX, BY, BW, BH);
+      ctx.globalAlpha = w2;
+      const R = RULES[ruleIdx];
+      const cy = BY + BH / 2;
+      roundRect(BX + 30, cy - 54, BW - 60, 108, 10);
+      ctx.fillStyle = "#101720";
+      ctx.fill();
+      ctx.strokeStyle = PURPLE; ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = PURPLE;
+      ctx.font = "600 11px " + FONT;
+      ctx.fillText("生成式（这一层只说这句）", BX + BW / 2, cy - 36);
+      ctx.fillStyle = TEXT;
+      ctx.font = "600 14px " + FONT;
+      const main = R.code === 90 ? "规则 90：新格 = 左格 ⊕ 右格" :
+        R.code === 184 ? "规则 184：有车且前面空着，就向右挪一格" :
+        "规则 " + R.code + "：新格 = f(左, 中, 右)，8 条输出全定死";
+      ctx.fillText(main, BX + BW / 2, cy - 8);
+      ctx.fillStyle = DIM;
+      ctx.font = "11px " + FONT;
+      ctx.fillText("＋ 初值：" + R.icText, BX + BW / 2, cy + 14);
+      ctx.fillText("＋ 尺寸：" + W + " 格 × " + VIS + " 行", BX + BW / 2, cy + 32);
+      ctx.textAlign = "left";
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.strokeRect(BX + 0.5, BY + 0.5, BW - 1, BH - 1);
+    /* 带子左侧的行数括号（画在裁剪区外） */
+    const w0b = Math.max(0, 1 - Math.abs(levelA - 0));
+    if (w0b > 0.01) {
+      ctx.globalAlpha = w0b;
+      ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(BX - 7, BY + BH);
+      ctx.lineTo(BX - 7, BY + 1);
+      ctx.moveTo(BX - 11, BY + 1); ctx.lineTo(BX - 3, BY + 1);
+      ctx.moveTo(BX - 11, BY + BH); ctx.lineTo(BX - 3, BY + BH);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(BX - 15, BY + BH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = DIM;
+      ctx.font = "10px " + FONT;
+      ctx.fillText(VIS + " 行", 0, 0);
+      ctx.restore();
+      ctx.textAlign = "left";
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* 比特条：窗口底部那一行的前 56 格，逐格写 0/1 */
+  function drawBitStrip() {
+    const N = 56, cwid = BW / N, y = 392, h = 26;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "10px " + FONT;
+    ctx.fillStyle = DIM;
+    ctx.fillText("窗口底部这一行 · 前 " + N + " 格（全行 " + W + " 格）= " + N + " 比特", BX, y - 11);
+    ctx.textAlign = "right";
+    ctx.fillStyle = SKY;
+    ctx.fillText("整块 " + W + " × " + VIS + " = " + MICRO_BITS + " 比特", BX + BW, y - 11);
+    ctx.textAlign = "center";
+    for (let i = 0; i < N; i++) {
+      const x = BX + i * cwid;
+      const on = dispRow[i] === 1;
+      ctx.fillStyle = on ? SKY : "#10151c";
+      ctx.fillRect(x + 0.5, y, cwid - 1, h);
+      ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, cwid - 1, h - 1);
+      ctx.fillStyle = on ? SCREEN : DIM;
+      ctx.font = "10px " + FONT;
+      ctx.fillText(on ? "1" : "0", x + cwid / 2, y + h / 2 + 0.5);
+    }
+    ctx.textAlign = "left";
+  }
+
+  /* 右侧电梯卡片 */
+  function drawCards(T) {
+    const labels = ["① 微观层", "② 模式层", "③ 约简层"];
+    const texts = [
+      [T.micro.line, T.micro.line2],
+      [T.pattern.line, T.pattern.line2],
+      [T.reduced.line, T.reduced.line2],
+    ];
+    const lens = [T.micro.len, T.pattern.len, T.reduced.len];
+    const oks = [true, T.pattern.ok, true];
+    const cols = [SKY, AMBER, MINT];
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < 3; i++) {
+      const y = CARD_Y[i];
+      const active = levelA > i - 0.5 && levelA < i + 0.5;
+      roundRect(CARD_X, y, CARD_W, CARD_H, 9);
+      ctx.fillStyle = active ? "rgba(164,139,255,.13)" : "#0d1218";
+      ctx.fill();
+      ctx.strokeStyle = active ? PURPLE : LINE;
+      ctx.lineWidth = active ? 1.6 : 1;
+      ctx.stroke();
+      if (active) { ctx.fillStyle = PURPLE; ctx.fillRect(CARD_X + 1, y + 9, 3, CARD_H - 18); }
+      ctx.textAlign = "left";
+      ctx.fillStyle = active ? TEXT : DIM;
+      ctx.font = "600 12.5px " + FONT;
+      ctx.fillText(labels[i], CARD_X + 14, y + 18);
+      ctx.textAlign = "right";
+      ctx.font = "600 12px " + FONT;
+      ctx.fillStyle = oks[i] ? cols[i] : DIM;
+      ctx.fillText((oks[i] ? "" : "≈ ") + lens[i] + " 比特", CARD_X + CARD_W - 14, y + 18);
+      ctx.textAlign = "left";
+      ctx.fillStyle = TEXT;
+      ctx.font = "11.5px " + FONT;
+      const l1 = wrap(texts[i][0], CARD_W - 28);
+      ctx.fillText(l1[0] || "", CARD_X + 14, y + 39);
+      if (l1[1]) ctx.fillText(l1[1], CARD_X + 14, y + 54);
+      ctx.fillStyle = DIM;
+      ctx.font = "11px " + FONT;
+      const l2 = wrap(texts[i][1] || "", CARD_W - 28);
+      ctx.fillText((l2[0] || "") + (l2[1] ? "…" : ""), CARD_X + 14, y + 73);
+    }
+    /* 电梯轿厢：在三层之间平滑升降 */
+    const shaftX = CARD_X + CARD_W + 20;
+    const carY = CARD_Y[0] + 44 + levelA * (CARD_Y[1] - CARD_Y[0]);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(shaftX, CARD_Y[0] + 8); ctx.lineTo(shaftX, CARD_Y[2] + CARD_H - 8); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.moveTo(shaftX - 4, CARD_Y[i] + 44); ctx.lineTo(shaftX + 4, CARD_Y[i] + 44); ctx.stroke();
+    }
+    roundRect(shaftX - 14, carY - 16, 28, 32, 7);
+    ctx.fillStyle = PURPLE; ctx.fill();
+    ctx.fillStyle = SCREEN;
+    ctx.font = "600 13px " + FONT;
+    ctx.textAlign = "center";
+    ctx.fillText(String(Math.round(levelA) + 1), shaftX, carY + 1);
+    ctx.textAlign = "left";
+  }
+
+  /* 描述长度对数条 */
+  function drawBars(T) {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "11px " + FONT;
+    ctx.fillStyle = TEXT;
+    ctx.fillText("描述长度（比特，对数刻度）", CARD_X, 342);
+    ctx.textAlign = "right";
+    ctx.fillStyle = DIM;
+    ctx.font = "10.5px " + FONT;
+    ctx.fillText("同一块时空图，三层说法", CARD_X + CARD_W, 342);
+    ctx.textAlign = "left";
+    const items = [
+      ["微观", T.micro.len, SKY, true],
+      ["模式", T.pattern.len, AMBER, T.pattern.ok],
+      ["约简", T.reduced.len, MINT, true],
+    ];
+    const MAXLOG = Math.log(12000);
+    for (let i = 0; i < 3; i++) {
+      const y = BAR_Y[i], h = 18;
+      ctx.textAlign = "right";
+      ctx.fillStyle = TEXT;
+      ctx.font = "600 11px " + FONT;
+      ctx.fillText(items[i][0], BAR_X - 10, y + h / 2);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#10151c";
+      ctx.fillRect(BAR_X, y, BAR_W, h);
+      ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+      ctx.strokeRect(BAR_X + 0.5, y + 0.5, BAR_W - 1, h - 1);
+      const frac = Math.max(0.012, Math.log(Math.max(1, items[i][1])) / MAXLOG);
+      ctx.fillStyle = items[i][3] ? items[i][2] : "#2f3a46";
+      ctx.fillRect(BAR_X, y, BAR_W * frac, h);
+      if (!items[i][3]) {
+        ctx.strokeStyle = items[i][2]; ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(BAR_X + BAR_W * frac - 8, y + 1.5, 8, h - 3);
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = items[i][3] ? TEXT : DIM;
+      ctx.font = "600 11px " + FONT;
+      ctx.fillText((items[i][3] ? "" : "≈ ") + items[i][1], BAR_X + BAR_W * frac + 8, y + h / 2);
+    }
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.fillStyle = DIM;
+    ctx.font = "10px " + FONT;
+    [1, 10, 100, 1000, 10000].forEach(function (t) {
+      const x = BAR_X + BAR_W * (Math.log(t) / MAXLOG);
+      ctx.beginPath(); ctx.moveTo(x + 0.5, BAR_Y[2] + 20); ctx.lineTo(x + 0.5, BAR_Y[2] + 25); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(t >= 1000 ? (t / 1000) + "k" : String(t), x, BAR_Y[2] + 32);
+    });
+    ctx.textAlign = "left";
+    ctx.fillStyle = DIM;
+    ctx.font = "10px " + FONT;
+    ctx.fillText("微观层永远是 11200 比特；模式层只在真读出「背景＋物体」时才便宜。", CARD_X, BAR_Y[2] + 48);
+  }
+
+  /* 底部一句话 */
+  function drawFooterSentence(T) {
+    const y = 470, h = 70;
+    roundRect(BX, y, LW - 2 * BX, h, 10);
+    ctx.fillStyle = "#10151c";
+    ctx.fill();
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.stroke();
+    const names = ["微观层", "模式层", "约简层"];
+    const i = Math.round(level);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = PURPLE;
+    ctx.font = "600 12px " + FONT;
+    ctx.fillText(names[i] + " · 一句话", BX + 16, y + 17);
+    ctx.fillStyle = TEXT;
+    ctx.font = "13px " + FONT;
+    let line;
+    if (i === 0) line = "要完整说出这块图，只能一格一格报下去：这一行 " + T.ones + " 个 1、 " + (W - T.ones) + " 个 0。";
+    else if (i === 1) line = T.pattern.line + "。";
+    else line = "规则 " + RULES[ruleIdx].code + " ＋ 初值 ＋ 尺寸：" + RULES[ruleIdx].macro + "。";
+    const ls = wrap(line, LW - 2 * BX - 32);
+    ctx.fillText(ls[0] || "", BX + 16, y + 38);
+    if (ls[1]) ctx.fillText(ls[1], BX + 16, y + 53);
+  }
+
+  function render() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    const T = levelTexts();
+    drawHeader();
+    drawBand(T);
+    drawBitStrip();
+    drawCards(T);
+    drawBars(T);
+    drawFooterSentence(T);
+  }
+
+  /* ============ HTML 读数 ============ */
+  const $ = function (id) { return document.getElementById(id); };
+  function paintStats() {
+    if (!dispM) return;
+    const T = levelTexts();
+    const names = ["微观层", "模式层", "约简层"];
+    $("stLevel").textContent = names[Math.round(level)];
+    $("stMicro").textContent = String(T.micro.len);
+    $("stPattern").textContent = (T.pattern.ok ? "" : "≈ ") + T.pattern.len;
+    $("stReduced").textContent = String(T.reduced.len);
+    const m = T.m;
+    $("stObjs").textContent = (m.mode === "flat" || m.mode === "messy") ? "读不出" : String(T.pattern.objs);
+    $("stRatio").textContent = "1 / " + Math.max(1, Math.round(T.micro.len / T.reduced.len));
+  }
+
+  /* ============ 主循环 ============ */
+  CT.ticker(function (dt) {
+    rowTimer += dt;
+    if (rowTimer >= ROW_DT) { rowTimer -= ROW_DT; pushRow(); }
+    scroll = Math.min(ROW_DT, rowTimer) / ROW_DT * RH;
+    syncDisplay(false);
+    if (Math.abs(levelA - level) > 0.002) levelA += (level - levelA) * Math.min(1, dt * 9);
+    else levelA = level;
+    render();
+  }, CT.reduced ? 12 : 30);
+
+  /* ============ 交互 ============ */
+  function setLevel(v) {
+    level = Math.max(0, Math.min(2, Math.round(v)));
+    $("up").setAttribute("aria-pressed", String(level < 2));
+    $("down").setAttribute("aria-pressed", String(level > 0));
+    paintStats();
+  }
+  function setRule(v) {
+    v = Math.max(0, Math.min(3, v));
+    document.querySelectorAll("[data-r]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.r) === v));
+    });
+    reset(v);
+    const el = $("rule");
+    if (el && Number(el.value) !== v) {
+      el.value = String(v);
+      el.dispatchEvent(new Event("input"));    /* 让滑杆旁的读数跟着变 */
+    }
+  }
+  $("up").addEventListener("click", function () { setLevel(level + 1); });
+  $("down").addEventListener("click", function () { setLevel(level - 1); });
+  $("reseed").addEventListener("click", function () { reset(ruleIdx); });
+  document.querySelectorAll("[data-r]").forEach(function (b) {
+    b.addEventListener("click", function () { setRule(Number(b.dataset.r)); });
+  });
+  CT.range("rule", function (v) {
+    const i = Math.round(v);
+    if (i !== ruleIdx) setRule(i);
+    return RULES[i].code + " " + RULES[i].name.split(" ")[1];
+  });
+  cv.addEventListener("click", function (e) {
+    const p = s.toLocal(e);
+    if (p.x >= CARD_X && p.x <= CARD_X + CARD_W) {
+      for (let i = 0; i < 3; i++) {
+        if (p.y >= CARD_Y[i] && p.y <= CARD_Y[i] + CARD_H) { setLevel(i); return; }
+      }
+    }
+  });
+
+  /* 启动 */
+  setLevel(0);
+  setRule(0);
+})();
+</script>
+</body>
+</html>

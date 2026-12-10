@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 · 狗群中的狼：谁在合法地拥有你 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 04 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">狗群中的狼：谁在合法地拥有你</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第四章 · HOW TO LEGALLY OWN ANOTHER PERSON</p>
+    <span class="opener-num" aria-hidden="true">04</span>
+    <h1>狗群中的狼：谁在合法地拥有你</h1>
+    <p class="lede">这一章的标题像玩笑，其实是一道会计题：一个人怎样<strong>合法地</strong>拥有另一个人？不是当奴隶主，而是——让他离不开。旧式的主人用铁链，现代的主人用工资、房贷、竞业协议、社保、职级和一群叫他“总监”的人。<em>所有权在账面上消失了，在结构里还在。</em>这一章要造一台天平，称一称：在你和你的雇主（客户、平台、机构）之间，究竟谁握着谁？</p>
+    <p class="bookmap">原书对应：<b>第四卷《狗群中的狼》第 3、4 章</b>「如何合法地控制他人」「别人为你承担风险」</p>
+  </header>
+
+  <!-- ============ 实验 04A：契约天平 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 04A · 契约天平 — 把「谁离不开谁」摆上秤</h2>
+      <span class="panel-sub">四个参数决定你与雇佣方之间的依赖结构 · 天平读数：所有权指针</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="scale" aria-label="一架由两方组成的跷跷板：左边是个人，右边是雇佣方；两人脚下各挂着代表“被绑住程度”的链条；横杆下的指针条显示谁在拥有谁"></canvas>
+      <p class="figcap">天平两端各挂一串链条，长度就是那一方<b>被绑住的程度</b>；横杆的倾斜与下方的指针共同给出“所有权读数”。四个参数：<b>收入依赖度</b>（你的收入有多少来自这一家）、<b>技能可迁移性</b>（离开后技艺在别处值多少）、<b>退出成本</b>（房贷、签证、竞业、习惯——损失厌恶的锚）、<b>对方对你的依赖</b>（你多难被替代）。注意：<b>名义身份不是读数</b>——头衔大的可以是狗，卖鱼的可以是狼。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="情景预设">
+          <button class="chip" type="button" data-case="0" aria-pressed="true">房贷在身的职员</button>
+          <button class="chip" type="button" data-case="1" aria-pressed="false">自由渔民</button>
+          <button class="chip" type="button" data-case="2" aria-pressed="false">金手铐高管</button>
+          <button class="chip" type="button" data-case="3" aria-pressed="false">平台上的司机</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="scR">收入依赖度</label><input id="scR" type="range" min="5" max="100" step="1" value="95"><output>95%</output></div>
+        <div class="ctl"><label for="scT">技能可迁移性</label><input id="scT" type="range" min="5" max="100" step="1" value="40"><output>40%</output></div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="scE">退出成本（房贷 / 竞业 / 习惯）</label><input id="scE" type="range" min="0" max="100" step="1" value="90"><output>90%</output></div>
+        <div class="ctl"><label for="scQ">对方对你的依赖</label><input id="scQ" type="range" min="0" max="100" step="1" value="30"><output>30%</output></div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">所有权指针（正 = 你被拥有）<b class="amber" id="scPtr">—</b></span>
+      <span class="stat">你被绑住的强度<b class="cyan" id="scYou">—</b></span>
+      <span class="stat">对方被你绑住的强度<b class="plain" id="scIt">—</b></span>
+      <span class="stat">收入的波动（自由的价格）<b class="red" id="scVol">—</b></span>
+      <span class="stat">退出期权的价值<b class="plain" id="scOpt">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先按一遍四个情景。<b>房贷职员</b>的收入稳、链条长——他被结构拥有；<b>自由渔民</b>的链条只剩一小截，但请看他头顶那行“收入波动”：自由的账单由他自己付；<b>金手铐高管</b>是互相锁死：他的退出成本高得吓人，而公司也怕他带走一切；<b>平台司机</b>最典型：可迁移的技能不低、依赖也不算深，但“对方对你的依赖”几乎为零——<b>可替换的螺丝钉不需要链子</b>。<b>亲手把「退出成本」从 90 拖到 0</b>，再看一眼期权价值：这段跳升就是书里说的「损失厌误是所有权最好的盟友」。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>从「公司人」到「公司的财产」</h2>
+    <p>塔勒布先讲了一个飞行员的故事，又讲了一个更普通的故事：一个人怎样一步步成了“公司的人”。经济学里，科斯问过一个好问题：既然市场擅长交易，为什么还要有公司？答案是命令比谈判便宜——干脆把人雇进来，内部用指令代替讨价还价。塔勒布顺着往下看：当一个人的收入、日程、社交、身份全部由组织供给时，<strong>命令的边界就变成了他生活的边界</strong>。</p>
+    <p>他总是从“不对称”的角度看旧制度。古代有各种形式的奴役，但他说出一种更奇特的现代版本：<strong>员工手里握着的，其实是一个“随时离开”的看涨期权</strong>——情况好的时候留下分红，情况坏的时候抬腿走人；而公司握着的是义务（要发工资、要维持体面）。按这个算法，长期雇佣里被“套住”的，有时是公司。可现实为什么反着来？因为有一台叫<strong>损失厌误</strong>的机器：人把“失去现有”看得比“获得更好”重得多。当一个人背上了房贷、孩子的学位、习惯了的体面，那个“随时离开”的期权就再也不敢行使了。<em>期权还在，只是睡着了。</em></p>
+
+    <h2><span class="h2no">4.2</span>自由从来不是免费的</h2>
+    <p>书里有一段几乎像散文：古代的“流浪修士”（gyrovagues）在体制之外游荡，靠手艺与施舍过活；他们不服从任何修院、任何大人物，但代价是居无定所、风雨自负。塔勒布把这类人和渔民、工匠放在一起，作为“狼”的样本：<strong>狼不被人拥有，因为狼自己承担挨饿的可能。</strong></p>
+    <p>这就是本章实验里那条“收入波动”的读数：自由的价格要用波动来付。它的推论很扎心——如果有人告诉你“既稳定又自由”，你要么遇到了假话，要么还没看见那张账单被推迟到了将来。<strong>稳定与自主不是赠品，而是买卖。</strong>塔勒布并不鼓吹所有人都去做狼，他只是要求你算清这笔账：你现在的“稳定”，究竟换走了你多少期权？以及，那笔代价是被谁支付的？</p>
+
+    <h2><span class="h2no">4.3</span>隐藏的脆弱性：你的房贷和你的两只猫</h2>
+    <p>第 4 章有个冷峻的开场：一个人有“一笔房贷和两只猫”。为什么要写进书里？因为在一个真正研究风险的人眼里，<strong>你的软肋是可以被精确计算的</strong>——谁在还贷、谁舍不得猫、谁害怕失去职位，谁就“可以被拥有”。塔勒布称之为“寻找隐藏的脆弱性”：它既是自我审查的清单（我身上有哪些别人一碰就见效的地方？），也是所有组织与情报系统的通用技术。</p>
+    <p>反过来，这条工具还可以被用来“给系统装上后果”。书中举了一个争议极大的例子：要威慑自杀式袭击，塔勒布建议的不是加强安检，而是让发动袭击的一方（以及它的资助网络）<strong>付出同等的代价</strong>——把皮肤装回它自己的游戏里。你可以不同意这个方法（它是否符合伦理、是否可行，都有人激烈反对），但要看懂他的逻辑：<em>问题不是“恐怖分子不怕死”，而是只有他不怕死的这一侧在定价</em>；重新对称，是让这笔账两边都有人付。</p>
+
+    <h2><span class="h2no">4.4</span>狗群中的狼</h2>
+    <p>“狗群中的狼”是这一卷的名字，也是塔勒布对社会人的素描。狗被喂养、也被保护：有窝、有食、有身份，代价是脖子上的项圈和一条拴住你的链子；狼自己捕食、自己挨饿，代价是波动，收获是不必向任何主人解释自己。他讨厌的是第三类物种：<strong>装成狼的狗</strong>——那些明明被体制喂养，却到处领“独立”的名声，把风险转嫁给主人的人。</p>
+    <p>于是这一章落到一个不浪漫的结论上：<em>没有中立的站姿</em>。你要么接受“被拥有”的定价（稳定、体面、可预期），要么接受“自主”的定价（波动、淘汰、无人兜底），最好别同时贪图两头的红利——那正是塔勒布眼中最不体面的一种赌注。至于怎么选，他把秤留在了你手里：不是称你的头衔，而是称你的链条。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>天平上的四个参数当然是简化的：真实的依赖关系有几十个维度（股权、期权、人脉、声誉、配偶的事业……）。但请保留这台秤的读数方式——<b>不看名义，看结构</b>：收入从哪来、离开要付什么、谁更难被替换。后面几章会遇到许多“合法地拥有”的变体：媒体拥有读者、平台拥有商户、政客拥有选民——方法都是一样的：先找到那串链条。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“谁在合法地拥有你”最准确的判断依据是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>看头衔和名声：总监、顾问、合伙人听起来就更自主</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>看工资高低：挣得越多越自由</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>看依赖的结构：收入来自谁、离开要付什么代价、双方谁更难被替换</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>看雇佣合同上写的是“全职”还是“外包”</span></button>
+    <p class="explain">塔勒布的整章就是把“所有权”从法律文本里拆出来放回结构里：头衔、合同字样、甚至工资条都可以是伪装；真正的问题是<b>链条的长度</b>——收入来源多集中、退出成本有多高、替代难度有多大。这也是本章实验之所以用四个参数而不是一个“职业标签”的原因。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">以下哪种情况最接近“损失厌误是所有权最好的盟友”？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>公司裁员时先裁掉绩效最差的员工</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>一个人其实握着“随时离开”的期权，但因为怕失去已有的房贷、职级和人脉，从不行使</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>员工主动学习新技能以便跳槽</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>公司给员工加薪以挽留人才</span></button>
+    <p class="explain">塔勒布的说法是：员工结构性上持有“离职的看涨期权”，真正把他拴住的不是合同，而是<b>对失去现有一切的恐惧</b>（损失厌误）——房贷、体面、社交圈。A 是市场机制，C 是增强期权，D 是公司付钱赎回期权，都不是他说的那件事。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在实验里把「退出成本」从 90% 拖到 0，天平的变化应如何解读？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>你被绑住的强度与所有权读数明显下降，退出期权的价值跳升——名义收入一个字没变，变的只是“能不能走”</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>对方的依赖自动降低了，公司变得更强</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>收入变高了，所以更自由</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>没有任何变化，合同才是决定性的</span></button>
+    <p class="explain">退出成本是“损失厌误”在模型里的抓手：它不是收入，却决定你能否兑现手里的期权。把它拖到零，你的结构性地位立刻改善——<b>这正是“所有权”与“合同文本”分家的地方</b>。B 说反了（对方的依赖由 q 决定）；C 混淆了收入与自主；D 是本章要拆掉的错觉。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在会读“结构”了。下一章把这台秤伸向更远的圈子：为什么<em>场外的观察者</em>的话总是更响亮、更自信，而他们的声音为什么反而更容易被放大？在“声音市场”里，耳朵和钱会各自跑向哪里？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch03-minority.html"><span class="dir">← 上一章</span><span class="t">最不宽容者获胜：顽固的少数派</span></a>
+      <a class="next" href="ch05-iyi.html"><span class="dir">下一章 →</span><span class="t">聪明的白痴：场外的观察者</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 04A：契约天平
+   依赖结构 → 所有权指针：
+     depYou = 0.55·r + 0.25·(1−t) + 0.20·e
+     depIt  = q
+     pointer = depYou − depIt  ∈ [−1, 1]（正 = 你被拥有）
+   退出期权 = (1 − e)·(0.35 + 0.65·(1 − r))
+   收入波动 = 0.3 + 0.7·(1 − r)·(0.5 + 0.5·(1 − t))
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("scale");
+  if (!cv) return;
+  const LW = 960, LH = 470;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  let r = 95, tt = 40, e = 90, q = 30;
+  let t = 0;
+  let dispYou = 0.5, dispIt = 0.3;   // 平滑显示
+  let targetTilt = 0, tilt = 0;
+  let touched = false;
+
+  const CASES = [
+    { r: 95, t: 40, e: 90, q: 30 },    // 房贷在身的职员
+    { r: 20, t: 90, e: 15, q: 25 },    // 自由渔民
+    { r: 75, t: 30, e: 85, q: 75 },    // 金手铐高管
+    { r: 85, t: 70, e: 40, q: 8 },     // 平台上的司机
+  ];
+  let caseIdx = 0;
+
+  function depYou() { return 0.55 * (r / 100) + 0.25 * (1 - tt / 100) + 0.20 * (e / 100); }
+  function depIt() { return q / 100; }
+  function pointer() { return depYou() - depIt(); }
+  function vol() { return 0.3 + 0.7 * (1 - r / 100) * (0.5 + 0.5 * (1 - tt / 100)); }
+  function option() { return (1 - e / 100) * (0.35 + 0.65 * (1 - r / 100)); }
+
+  function label(t2, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t2, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t2, x, y);
+  }
+
+  /* —— 小人 & 建筑 —— */
+  function drawPerson(x, y, sc, tone) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = tone;
+    ctx.beginPath(); ctx.arc(0, -22, 9, 0, Math.PI * 2); ctx.fill();      // 头
+    ctx.fillRect(-7, -12, 14, 26);                                        // 身体
+    ctx.fillRect(-7, 14, 5, 16); ctx.fillRect(2, 14, 5, 16);              // 腿
+    ctx.restore();
+  }
+  function drawOrgs(x, y, sc, tone) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = tone;
+    ctx.fillRect(-26, -44, 52, 60);                                       // 楼体
+    ctx.fillStyle = "rgba(10,14,19,.5)";
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+      ctx.fillRect(-19 + i * 15, -36 + j * 17, 9, 10);
+    }
+    ctx.restore();
+  }
+  function drawChain(x, y0, len, tone) {
+    const segs = Math.max(0, Math.round(len / 9));
+    ctx.strokeStyle = tone;
+    ctx.lineWidth = 2.4;
+    for (let i = 0; i < segs; i++) {
+      const yy = y0 + i * 9 + Math.sin(t * 2 + i * 0.8) * 1.2;
+      ctx.beginPath();
+      ctx.ellipse(x, yy, 5.4, 3.4, 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (segs > 0) {
+      ctx.fillStyle = tone;
+      ctx.beginPath();
+      ctx.arc(x, y0 + segs * 9 + 4, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    /* 标题 */
+    label("契约天平：谁在合法地拥有谁", 48, 40, TXT, "600 12px " + MONO);
+    label("链条 = 被绑住的强度", LW - 48, 40, DIM, "10.5px " + MONO, "right");
+
+    /* 天平 */
+    const px2 = 480, py2 = 128;
+    targetTilt = pointer() * 0.30;
+    tilt += (targetTilt - tilt) * 0.08;
+    const L = 300;
+    const lx = px2 - L * Math.cos(tilt), ly = py2 - L * Math.sin(tilt);
+    const rx = px2 + L * Math.cos(tilt), ry = py2 + L * Math.sin(tilt);
+
+    /* 支柱 */
+    ctx.strokeStyle = "#2c3b47";
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(px2, py2 + 118); ctx.stroke();
+    ctx.fillStyle = "#2c3b47";
+    ctx.beginPath(); ctx.moveTo(px2 - 72, py2 + 120); ctx.lineTo(px2 + 72, py2 + 120); ctx.lineTo(px2 + 54, py2 + 132); ctx.lineTo(px2 - 54, py2 + 132); ctx.closePath(); ctx.fill();
+
+    /* 横杆 */
+    ctx.strokeStyle = "#405368";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+    ctx.beginPath(); ctx.arc(px2, py2, 7, 0, Math.PI * 2); ctx.fillStyle = AMBER; ctx.fill();
+
+    /* 两端：左=你，右=机构 */
+    drawPerson(lx, ly, 1.05, SKY);
+    drawOrgs(rx, ry, 1.05, AMBER);
+    label("你", lx, ly + 44, SKY, "600 12px " + MONO, "center", "top");
+    label("雇主 / 客户 / 平台", rx, ry + 44, AMBER, "600 11px " + MONO, "center", "top");
+
+    /* 链条 */
+    dispYou += (depYou() - dispYou) * 0.08;
+    dispIt += (depIt() - dispIt) * 0.08;
+    drawChain(lx, ly + 66, dispYou * 74, SKY);
+    drawChain(rx, ry + 66, dispIt * 74, AMBER);
+
+    /* —— 指针条 —— */
+    const GX = 180, GY = 356, GW = 600;
+    ctx.fillStyle = "#141c26";
+    ctx.fillRect(GX, GY, GW, 18);
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(GX + 0.5, GY + 0.5, GW - 1, 18);
+    /* 分区：左端“它被你拥有”，右端“你被它拥有” */
+    const mid = GX + GW / 2;
+    ctx.fillStyle = "rgba(92,182,164,.14)";
+    ctx.fillRect(GX, GY, GW / 2, 18);
+    ctx.fillStyle = "rgba(240,169,76,.14)";
+    ctx.fillRect(mid, GY, GW / 2, 18);
+    ctx.strokeStyle = "#3b4f66";
+    ctx.beginPath(); ctx.moveTo(mid + 0.5, GY - 4); ctx.lineTo(mid + 0.5, GY + 22); ctx.stroke();
+    const ptr = Math.max(-1, Math.min(1, pointer()));
+    const mx = mid + ptr * (GW / 2);
+    ctx.fillStyle = Math.abs(ptr) > 0.33 ? (ptr > 0 ? AMBER : MINT) : TXT;
+    ctx.beginPath(); ctx.arc(mx, GY + 9, 8, 0, Math.PI * 2); ctx.fill();
+    label("它被你套牢", GX + 6, GY - 8, MINT, "10.5px " + MONO);
+    label("你被拥有", GX + GW - 6, GY - 8, AMBER, "10.5px " + MONO, "right");
+    label("所有权读数 " + (ptr * 100).toFixed(0), mx, GY + 40, ptr > 0 ? AMBER : MINT, "600 12px " + MONO, "center");
+
+    /* 底部注脚 */
+    const note = ptr > 0.3 ? "结构读数：你被这份关系拥有（链条在你脚下）" :
+                 ptr < -0.3 ? "结构读数：对方离不开你（链条在它脚下）" :
+                 "结构读数：互相锁住 / 彼此相对自由";
+    label(note, 48, 442, DIM, "11px " + MONO);
+  }
+
+  /* —— DOM 读数 —— */
+  let paintAcc = 0;
+  function paint() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("scPtr")) return;
+    const ptr = pointer();
+    $("scPtr").textContent = (ptr > 0 ? "+" : "") + (ptr * 100).toFixed(0);
+    $("scPtr").className = ptr > 0.3 ? "amber" : (ptr < -0.3 ? "" : "plain");
+    $("scYou").textContent = (depYou() * 100).toFixed(0) + " / 100";
+    $("scIt").textContent = (depIt() * 100).toFixed(0) + " / 100";
+    const v = vol();
+    $("scVol").textContent = v < 0.5 ? "低" : (v < 0.75 ? "中" : "高");
+    $("scVol").className = v < 0.5 ? "" : (v < 0.75 ? "amber" : "red");
+    $("scOpt").textContent = (option() * 100).toFixed(0) + " / 100";
+  }
+
+  CT.ticker(function (dt) {
+    t += dt;
+    paintAcc += dt;
+    if (paintAcc > 0.2) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  function setR(id, v) { const el = document.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new Event("input")); } }
+  function syncChips() {
+    document.querySelectorAll("[data-case]").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(parseInt(x.dataset.case, 10) === caseIdx));
+    });
+  }
+  CT.range("scR", function (v) { r = v; return r + "%"; });
+  CT.range("scT", function (v) { tt = v; return tt + "%"; });
+  CT.range("scE", function (v) { e = v; return e + "%"; });
+  CT.range("scQ", function (v) { q = v; return q + "%"; });
+  ["scR", "scT", "scE", "scQ"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", function (ev) { if (ev.isTrusted) touched = true; });
+  });
+  function applyCase(i) {
+    caseIdx = i;
+    const c = CASES[i];
+    setR("scR", c.r); setR("scT", c.t); setR("scE", c.e); setR("scQ", c.q);
+    syncChips();
+    paint();
+  }
+  document.querySelectorAll("[data-case]").forEach(function (b) {
+    b.addEventListener("click", function () { touched = true; applyCase(parseInt(b.dataset.case, 10)); });
+  });
+
+  applyCase(0);
+  draw();
+})();
+</script>
+</body>
+</html>

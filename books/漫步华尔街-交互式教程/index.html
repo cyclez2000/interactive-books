@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《漫步华尔街》· 漫步者手册 — 九站交互式教程</title>
+<meta name="description" content="把伯顿·马尔基尔《漫步华尔街》的核心命题拆成九站可以动手的教程：随机漫步、泡沫、技术分析、估值、有效市场、行为偏差、分散、成本与生命周期。不荐股，不承诺收益。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 首页私有样式 home- ===== */
+.home-hero { position: relative; padding: clamp(38px, 6vw, 72px) 0 10px; }
+.home-hero::before { content: ""; position: absolute; inset: 14px 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong), transparent); }
+.home-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em; color: var(--jin-2); text-transform: uppercase; margin: 0 0 14px; }
+.home-hero h1 { font-size: clamp(40px, 6.8vw, 70px); line-height: 1.06; letter-spacing: 0.01em; margin: 0 0 6px; }
+.home-hero h1 .home-sub { display: block; font-size: clamp(15px, 2.4vw, 20px); font-family: var(--kai); font-weight: 400; letter-spacing: 0.24em; color: var(--jin-2); margin-top: 14px; }
+.home-lede { max-width: 780px; font-size: 16.5px; line-height: 2; color: var(--ink-2); margin: 18px 0 0; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+.home-graph { margin: 28px 0 0; border: 1px solid var(--line-strong); background: var(--panel); color: var(--panel-ink); padding: 12px 14px 9px; position: relative; overflow: hidden; }
+.home-graph svg { display: block; width: 100%; height: 118px; }
+.home-graph .hg-grid { stroke: var(--panel-muted); stroke-width: 0.6; opacity: 0.32; }
+.home-graph .hg-line { fill: none; stroke: var(--zhu); stroke-width: 1.8; stroke-linejoin: round; }
+.home-graph .hg-line-2 { fill: none; stroke: var(--jin-on-panel); stroke-width: 0.9; opacity: 0.5; stroke-dasharray: 3 5; }
+.home-graph .hg-dot { fill: var(--jin-on-panel); }
+.home-graph .hg-label { fill: var(--panel-muted); font-family: var(--mono); font-size: 11px; }
+.home-graph .hg-note { fill: var(--jin-on-panel); font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; }
+.home-glabel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--panel-muted); margin-top: 4px; }
+.home-glabel b { color: var(--jin-on-panel); font-family: var(--mono); font-weight: 400; }
+.home-warnbar { margin: 18px 0 0; padding: 11px 14px; border-left: 3px solid var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 46%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.home-warnbar b { color: var(--zhu-2); }
+.home-section { padding: clamp(30px, 4.6vw, 52px) 0 6px; }
+.home-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-bottom: 1px solid var(--line-strong); padding-bottom: 10px; margin: 0 0 20px; }
+.home-sec-head .home-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--jin-2); }
+.home-sec-head h2 { font-size: clamp(22px, 2.6vw, 29px); margin: 0; }
+.home-sec-head p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1 1 300px; text-align: right; }
+.home-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.home-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.home-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.home-test { border: 1px solid var(--line-strong); background: var(--card); padding: 16px 16px 14px; }
+.home-test .home-tq { font-family: var(--serif); font-size: 14.5px; line-height: 1.7; margin: 0 0 4px; }
+.home-test .home-tq b { color: var(--zhu); }
+.home-test .home-tmeta { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--jin-2); }
+.home-test .home-opts { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 0; }
+.home-test .home-opts .btn { justify-content: flex-start; text-align: left; font-size: 12.5px; line-height: 1.6; }
+.home-test .home-opts .btn.right { border-color: var(--dian); background: var(--dian-soft); color: var(--dian-2); font-weight: 700; }
+.home-test .home-opts .btn.wrong { border-color: var(--zhu); background: var(--zhu-soft); color: var(--zhu-2); }
+.home-test .home-opts .btn:disabled { cursor: default; opacity: 0.88; }
+.home-verdict { margin: 11px 0 0; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 40%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); display: none; }
+.home-verdict.show { display: block; }
+.home-verdict b { color: var(--ink); }
+.home-progressbox { border: 1px solid var(--line-strong); background: var(--card); padding: 16px 18px; margin: 26px 0 0; }
+.home-progressbox .small { margin: 8px 0 0; }
+.home-pillar { border: 1px solid var(--line); background: var(--card); padding: 14px 14px 12px; border-top: 4px solid var(--line-strong); }
+.home-pillar.p1 { border-top-color: var(--ph1); }
+.home-pillar.p2 { border-top-color: var(--ph2); }
+.home-pillar.p3 { border-top-color: var(--ph3); }
+.home-pillar.p4 { border-top-color: var(--ph4); }
+.home-pillar.p5 { border-top-color: var(--zhu); }
+.home-pillar .home-pn { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--muted); }
+.home-pillar .home-pword { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.1; color: var(--ink); margin: 4px 0 2px; }
+.home-pillar h3 { font-size: 14px; margin: 0 0 6px; color: var(--jin-2); }
+.home-pillar p { margin: 0; font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+.home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.home-route { border: 1px solid var(--line-strong); background: var(--card); padding: 16px; }
+.home-route .home-rk { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.18em; color: var(--jin-2); }
+.home-route h3 { font-size: 17px; margin: 5px 0 4px; }
+.home-route .home-rd { font-size: 12px; color: var(--zhu-2); font-family: var(--kai); margin: 0 0 9px; }
+.home-route p { font-size: 12.5px; line-height: 1.8; color: var(--ink-3); margin: 0 0 8px; }
+.home-route ol { margin: 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.home-list { border-top: 1px solid var(--line); margin: 0; padding: 0; list-style: none; }
+.home-list li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.home-list li b { color: var(--ink); }
+.home-list li::before { content: "§"; color: var(--jin); font-weight: 700; margin-right: 9px; font-family: var(--serif); }
+.home-disclaimer { margin: 34px 0 0; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 62%, var(--card)); padding: 18px 18px 14px; }
+.home-disclaimer h2 { font-size: 17px; margin: 0 0 10px; }
+.home-disclaimer p, .home-disclaimer li { font-size: 12.5px; line-height: 1.85; color: var(--ink-3); }
+.home-disclaimer ol { margin: 0; padding-left: 1.3em; }
+.home-disclaimer b { color: var(--ink-2); }
+.home-foot { padding: 26px 0 46px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+.home-foot .home-sig { font-family: var(--kai); letter-spacing: 0.2em; color: var(--jin-2); }
+@media (max-width: 980px) {
+  .home-grid-5 { grid-template-columns: repeat(2, 1fr); }
+  .home-grid-3, .home-routes { grid-template-columns: 1fr; }
+  .home-grid-2 { grid-template-columns: 1fr; }
+  .home-sec-head p { text-align: left; }
+}
+@media (max-width: 620px) {
+  .home-grid-5 { grid-template-columns: 1fr; }
+  .home-graph svg { height: 100px; }
+  .home-graph .hg-label, .home-graph .hg-note, .home-glabel { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">漫</span><span><span class="bt">漫步华尔街</span> <span class="bs">漫步者手册</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">OVERVIEW · 九站总览</span>
+<span class="tb-title">漫步者手册</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜航</button>
+</nav>
+
+<main class="wrap">
+
+<header class="home-hero">
+<p class="home-kicker">A RANDOM WALK DOWN WALL STREET · 漫步者手册</p>
+<h1>漫步华尔街<span class="home-sub">九站，把随机走成一条路</span></h1>
+<p class="home-lede">1973 年，普林斯顿的经济学家伯顿·马尔基尔写了一本给普通人看的投资书。他没有给出选股公式，反而说：短期的股价像随机漫步，大多数专业预测不比抛硬币强；你能控制的，是分散、成本、纪律与时间。半个多世纪过去，泡沫换了几副面孔，这句话没有过时。这套教程把书里的核心命题拆成九个停靠点：每一站先动手，再读正文；九站走完，你带走的不是九个结论，而是一套可以反复用的五步走法——随机、故事、证据、成本、配置。</p>
+<div class="home-actions">
+<a class="btn solid" href="chapters/ch01-random.html">从第 01 站开始 →</a>
+<a class="btn ghost" href="#toc">直接看九站目录</a>
+<a class="btn ghost" href="toolkit.html">先看随身仪器</a>
+</div>
+
+<div class="home-graph" aria-hidden="true">
+<svg viewBox="0 0 900 118" preserveAspectRatio="none" role="presentation">
+<g class="hg-grid">
+<path d="M40 92H860"></path>
+<path d="M40 56H860" stroke-dasharray="3 7"></path>
+<path d="M40 22H860" stroke-dasharray="3 7"></path>
+</g>
+<path class="hg-line-2" d="M60 86 L120 70 L190 80 L250 54 L320 66 L390 44 L460 58 L530 38 L600 48 L670 30 L740 42 L820 26 L850 34"></path>
+<path class="hg-line" d="M60 78 L120 62 L190 74 L250 50 L320 64 L390 40 L460 52 L530 30 L600 38 L670 26 L740 36 L820 22 L850 38"></path>
+<g class="hg-dot">
+<circle cx="60" cy="78" r="3"></circle>
+<circle cx="120" cy="62" r="3"></circle>
+<circle cx="190" cy="74" r="3"></circle>
+<circle cx="250" cy="50" r="3"></circle>
+<circle cx="320" cy="64" r="3"></circle>
+<circle cx="390" cy="40" r="3"></circle>
+<circle cx="460" cy="52" r="3"></circle>
+<circle cx="530" cy="30" r="3"></circle>
+<circle cx="600" cy="38" r="3"></circle>
+</g>
+<text class="hg-note" x="60" y="16">九站 · 一条可能的路径（示意）</text>
+<text class="hg-label" x="52" y="108">01</text>
+<text class="hg-label" x="112" y="108">02</text>
+<text class="hg-label" x="182" y="108">03</text>
+<text class="hg-label" x="242" y="108">04</text>
+<text class="hg-label" x="312" y="108">05</text>
+<text class="hg-label" x="382" y="108">06</text>
+<text class="hg-label" x="452" y="108">07</text>
+<text class="hg-label" x="522" y="108">08</text>
+<text class="hg-label" x="592" y="108">09</text>
+</svg>
+<div class="home-glabel"><span>01 随机</span><span>02 故事</span><span>03 图表</span><span>04 估值</span><span>05 有效</span><span>06 行为</span><span>07 分散</span><span>08 成本</span><span><b>09 一生 · 示意图</b></span></div>
+</div>
+
+<div class="home-progressbox">
+<div class="progress">
+<span class="pct" data-progress-pct>0%</span>
+<div class="bar"><i data-progress-bar></i></div>
+<span class="label" data-progress-label>0 / 9 段已走完</span>
+</div>
+<p class="small" data-notes-count>路书还是空的</p>
+<p class="small">进度与路书只存在你自己的浏览器里（localStorage），不会上传到任何地方。右上角可切「☾ 夜航 / ☀ 日间」。</p>
+</div>
+
+<div class="home-warnbar"><b>先说清楚：</b>这是一套读书与思维训练材料，不是投资建议，也不是财务、税务或法律意见。页面里的收益、概率与模拟都是教学示意；真实决策请咨询相应专业人士，并以你手上的原书为准。</div>
+</header>
+
+<!-- ============ 三分钟自测 ============ -->
+<section class="home-section" id="selftest">
+<div class="home-sec-head">
+<span class="home-no">WARM-UP · 三分钟</span>
+<h2>三个判断题：你会先看哪一层？</h2>
+<p>先别查资料，凭直觉选一个，看看你的默认反应。</p>
+</div>
+<div class="home-grid-3">
+
+<div class="home-test">
+<p class="home-tmeta">自测 01 · 五年跑赢</p>
+<p class="home-tq">一只主动基金连续五年跑赢指数。最合理的下一步是？<b>先看什么？</b></p>
+<div class="home-opts">
+<button class="btn ghost small" type="button" data-test="t1" data-k="a">甲：立刻加仓，趋势会延续</button>
+<button class="btn ghost small" type="button" data-test="t1" data-k="b">乙：先看费用、风格暴露与幸存者偏差</button>
+<button class="btn ghost small" type="button" data-test="t1" data-k="c">丙：说明经理有持续选股能力</button>
+</div>
+<div class="home-verdict" data-verdict="t1" aria-live="polite"></div>
+</div>
+
+<div class="home-test">
+<p class="home-tmeta">自测 02 · 模型说便宜</p>
+<p class="home-tq">估值模型算出目标价 120 元，现价 80 元。<b>最该先做什么？</b></p>
+<div class="home-opts">
+<button class="btn ghost small" type="button" data-test="t2" data-k="a">甲：买入，40 元就是安全边际</button>
+<button class="btn ghost small" type="button" data-test="t2" data-k="b">乙：检查假设变化时目标价的敏感度</button>
+<button class="btn ghost small" type="button" data-test="t2" data-k="c">丙：再找三个分析师的目标价取平均</button>
+</div>
+<div class="home-verdict" data-verdict="t2" aria-live="polite"></div>
+</div>
+
+<div class="home-test">
+<p class="home-tmeta">自测 03 · 三十年之后</p>
+<p class="home-tq">你 30 岁，计划 65 岁退休，市场一年跌了 30%。<b>最不该做什么？</b></p>
+<div class="home-opts">
+<button class="btn ghost small" type="button" data-test="t3" data-k="a">甲：检查配置与应急金，别在低点被迫卖</button>
+<button class="btn ghost small" type="button" data-test="t3" data-k="b">乙：全部卖出，等市场回稳再进场</button>
+<button class="btn ghost small" type="button" data-test="t3" data-k="c">丙：按原计划继续定投并再平衡</button>
+</div>
+<div class="home-verdict" data-verdict="t3" aria-live="polite"></div>
+</div>
+
+</div>
+</section>
+
+<!-- ============ 五步走法 ============ -->
+<section class="home-section" id="framework">
+<div class="home-sec-head">
+<span class="home-no">METHOD · 五步走法</span>
+<h2>这套教程只教五个动作</h2>
+<p>不是原书的框架，是本教程为了把九站串成一条路而搭的脚手架；每一站都从其中一步长出来。</p>
+</div>
+<div class="home-grid-5">
+<div class="home-pillar p1">
+<span class="home-pn">01 · RANDOM</span>
+<span class="home-pword">随</span>
+<h3>先承认短期不可知</h3>
+<p>这段涨跌里，有多少是噪音？把方向与幅度分开，把概率与结果分开。</p>
+</div>
+<div class="home-pillar p2">
+<span class="home-pn">02 · STORY</span>
+<span class="home-pword">事</span>
+<h3>再问上涨靠什么叙事</h3>
+<p>是现金流，还是下一个愿意出更高价的人？故事能推高价格，也能在音乐停止时消失。</p>
+</div>
+<div class="home-pillar p3">
+<span class="home-pn">03 · EVIDENCE</span>
+<span class="home-pword">证</span>
+<h3>用可检验的规则替代直觉</h3>
+<p>这个预测能不能被数据推翻？图表、估值、有效市场，都是检验工具，不是信仰。</p>
+</div>
+<div class="home-pillar p4">
+<span class="home-pn">04 · COST</span>
+<span class="home-pword">费</span>
+<h3>把确定要付的钱先扣掉</h3>
+<p>费率、交易、税、顾问费。它们不预测方向，却每年都在拿走一部分结果。</p>
+</div>
+<div class="home-pillar p5">
+<span class="home-pn">05 · ALLOCATION</span>
+<span class="home-pword">配</span>
+<h3>最后才是怎么放</h3>
+<p>这笔钱多久不用？能承受多大回撤？分散、再平衡，把组合搭到能睡着。</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 九站目录 ============ -->
+<section class="home-section" id="toc">
+<div class="home-sec-head">
+<span class="home-no">CURRICULUM · 九个停靠点</span>
+<h2>九站，从一条随机线走到一生</h2>
+<p>建议按顺序走；每站先做观测台，再读正文。进度会自动记住。</p>
+</div>
+<div class="toc-list" data-toc></div>
+</section>
+
+<!-- ============ 三条路线 ============ -->
+<section class="home-section" id="routes">
+<div class="home-sec-head">
+<span class="home-no">ROUTES · 三条路线</span>
+<h2>你没有四个小时，也能拿到最要紧的那部分</h2>
+<p>三条路线，三种投入；每一条都能独立成立。</p>
+</div>
+<div class="home-routes">
+<div class="home-route">
+<span class="home-rk">ROUTE A · 一个下午</span>
+<h3>先拆掉三种幻觉</h3>
+<p class="home-rd">约 1.5 小时 · 适合刚翻开原书的人</p>
+<p>只走三站：图表能预测、模型能估值、跌了就该跑。三种最常见的直觉。</p>
+<ol>
+<li>01 随机漫步：明天的价格，今天知道吗</li>
+<li>03 技术分析：图表会说话吗</li>
+<li>08 成本：唯一确定的敌人</li>
+</ol>
+</div>
+<div class="home-route">
+<span class="home-rk">ROUTE B · 四周</span>
+<h3>系统走完九个停靠点</h3>
+<p class="home-rd">约 4 小时 · 每周 2–3 站，每站做一个动作</p>
+<p>完整走完价格、证据、组合与一生四个部分，最后写一份 300 字的《配置说明》。</p>
+<ol>
+<li>第一周：01 → 02 → 03</li>
+<li>第二周：04 → 05</li>
+<li>第三周：06 → 07 → 08</li>
+<li>第四周：09 + 配置说明</li>
+</ol>
+</div>
+<div class="home-route">
+<span class="home-rk">ROUTE C · 复读</span>
+<h3>三个约束，三种代价</h3>
+<p class="home-rd">约 1 小时 · 适合做过投资、产品或政策的人</p>
+<p>只重做三站：叙事的约束、信息的约束、成本的约束；对比你所在行业的版本。</p>
+<ol>
+<li>02 空中楼阁：故事如何长成价格</li>
+<li>05 有效市场：价格已经知道了吗</li>
+<li>07 分散：唯一的免费午餐</li>
+</ol>
+</div>
+</div>
+</section>
+
+<!-- ============ 读法 ============ -->
+<section class="home-section" id="how">
+<div class="home-sec-head">
+<span class="home-no">HOW TO USE · 读法</span>
+<h2>怎么用这套教程，才不算白读</h2>
+<p>四句话，比任何学习方法都管用。</p>
+</div>
+<div class="home-grid-2">
+<div>
+<ul class="home-list">
+<li><b>先动手，再读正文。</b>观测台不是配图，是每一站的主菜；先做错，再看解析，记得住。</li>
+<li><b>每站只带走一句判断。</b>收束段落那句，能用自己的话说出来，就算学会。</li>
+<li><b>路书写具体的事。</b>写「人性贪婪」不如写「当季度排名压力落在最后一个月时，我会怎么改仓位」。</li>
+<li><b>不追标准答案。</b>九站的模型都是教学示意；你自己的判断比模型重要。</li>
+</ul>
+</div>
+<div>
+<div class="dossier" data-label="你最后会带走什么">
+<h4>三件产出物</h4>
+<p><b>一份路书：</b>九个站点的问题，加上你自己写下的答案，可导出为 Markdown。</p>
+<p><b>一张五步卡：</b>随、事、证、费、配；任何一个投资说法，都可以先过这五步。</p>
+<p><b>一页配置说明：</b>选一个你熟悉的组合，用五步写 300 字，最后写一句「哪一步最容易被我自己破坏」。</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 免责 ============ -->
+<section class="home-disclaimer" id="disclaimer">
+<h2>材料说明与边界</h2>
+<ol>
+<li><b>非官方学习材料。</b>本教程不是《漫步华尔街》的摘要，也不替代阅读原书。原书内容一律以「大意 / 教学概括」转述；不标页码、章节号与版次，中文版的书名、译者、出版社请以你手上的实际版本为准。</li>
+<li><b>不构成投资、财务、税务或法律建议。</b>页面里的收益、概率、费率与模拟数字都是教学示意，不是真实数据，也不能用来做决策。不推荐任何证券、基金、资产类别或交易策略。</li>
+<li><b>历史案例为公开史实或常见记述。</b>郁金香、南海、1929、2000 年互联网泡沫、2008 年房地产危机等只用于说明机制；不同来源在细节与规模上存在差异，本教程不把任何一个数字当成定论。</li>
+<li><b>不承诺结果。</b>读懂随机漫步不等于看穿未来；分散、低成本与长期持有也不能保证盈利。运气、入场时点、税费与个人处境都会影响结果。</li>
+<li><b>数据只在本机。</b>所有进度与路书都存在你自己的浏览器 localStorage 里；清空浏览器数据会一起清空。</li>
+<li><b>版权归原作者与出版方所有。</b>本教程是非商业性质的学习材料；原书观点以概括方式呈现，不复制原文段落。</li>
+</ol>
+</section>
+
+<footer class="home-foot">
+<span class="home-sig">漫步者手册 · 漫步华尔街</span>
+<span><a href="toolkit.html">随身仪器</a> · <a href="glossary.html">路标册</a> · <a href="chapters/ch01-random.html">第 01 站</a></span>
+<span>纯静态页面 · 无需联网 · 无外部字体与图片</span>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+var VERDICTS = {
+  t1: { ok: "b", text: "<b>乙。</b>五年跑赢可能来自技能，也可能来自风格恰好合拍、幸存者偏差或承担了未披露的风险。先看费用、风格暴露与样本，再谈能力；「过去五年」是一个很短的窗口。第 05 站会把这个问题拆成信息、费用与运气三层。" },
+  t2: { ok: "b", text: "<b>乙。</b>估值模型对假设极其敏感：增长率或贴现率动一点点，目标价可以差一倍。先做敏感度，再谈安全边际；三个分析师的平均值不是独立证据，他们可能共享同一套假设。第 04 站会让你亲手拨动这几个参数。" },
+  t3: { ok: "b", text: "<b>乙。</b>在低点全部卖出，把「账面波动」变成了「永久损失」，也放弃了之后的修复。先检查配置与应急金，确保不会被迫卖；再按计划定投与再平衡。第 09 站会把年龄、储蓄与风险承受力放在同一张滑轨上。" }
+};
+
+["t1", "t2", "t3"].forEach(function (id) {
+  var btns = document.querySelectorAll('[data-test="' + id + '"]');
+  var box = document.querySelector('[data-verdict="' + id + '"]');
+  var v = VERDICTS[id];
+  Array.prototype.slice.call(btns).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      Array.prototype.slice.call(btns).forEach(function (b) {
+        b.disabled = true;
+        if (b.getAttribute("data-k") === v.ok) b.classList.add("right");
+      });
+      if (btn.getAttribute("data-k") !== v.ok) btn.classList.add("wrong");
+      box.innerHTML = v.text;
+      box.classList.add("show");
+    });
+  });
+});
+})();</script>
+</body>
+</html>

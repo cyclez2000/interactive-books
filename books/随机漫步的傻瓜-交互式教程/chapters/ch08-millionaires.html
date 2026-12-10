@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第八章 · 隔壁的百万富翁 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 08 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">隔壁的百万富翁</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第八章 · TOO MANY MILLIONAIRES NEXT DOOR</p>
+    <span class="opener-num" aria-hidden="true">08</span>
+    <h1>隔壁的百万富翁</h1>
+    <p class="lede">你搬进一个“成功人士聚集”的街区，发现邻居都比你有钱。于是你得出结论：<strong>这里的人更厉害，我也该更努力。</strong>但塔勒布会先问你一句：这个街区是怎么被选出来的？如果它是从六百个街区里挑出的“平均收入最高”的那一个，那么它的富有，可能只是<em>抽样</em>的结果。</p>
+    <p class="bookmap">原书对应：<b>第二部《打字机前的猴子》</b>第 8 章「隔壁的百万富翁」——双重幸存者偏差、专家、CNBC 午餐、置信水平</p>
+  </header>
+
+  <!-- ============ 实验 08A：街区抽奖 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 08A · 街区抽奖 — 六百个街区，总有一个冠军</h2>
+      <span class="panel-sub">每个街区的居民收入都从同一个分布抽取 · 没有“更努力”的街区</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="blockLottery" aria-label="左侧是六百个街区的平均收入热力图，颜色越亮收入越高，金色边框标出冠军街区；右侧是全部街区平均收入的分布，冠军位于最右端"></canvas>
+      <p class="figcap">左边每一格是一个街区，颜色是它的平均收入；金色边框是六百个街区里的冠军。右边是全部街区的分布——冠军站在最右端，看起来像“最成功的社区”。但所有居民的收入都来自<strong>同一个分布</strong>，街区之间没有任何真实差异。<b>冠军之所以是冠军，只是因为它这一次抽到了更高的样本均值。</b>把每个街区的人数调小，冠军会更耀眼，分布也会更宽——这就是“样本量”的魔术。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="blN">每个街区的居民数</label><input id="blN" type="range" min="5" max="200" step="5" value="30"><output>30 人</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="blAgain">重新抽奖</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">冠军街区平均收入<b class="amber" id="blWinner">—</b></span>
+      <span class="stat">全体平均<b class="plain" id="blMean">—</b></span>
+      <span class="stat">冠军 / 全体<b class="cyan" id="blRatio">—</b></span>
+      <span class="stat">重新抽奖后换冠军<b id="blChurn">—</b></span>
+      <span class="stat">最穷街区<b class="red" id="blWorst">—</b></span>
+    </div>
+    <p class="panel-note">玩法：把「每个街区的居民数」从 200 拖到 5，观察两件事——<b>冠军越来越突出，街区之间的差距越来越大</b>，但全体平均几乎没变。然后连点几次「重新抽奖」：冠军会换人，尽管没有任何一个街区真的变富或变穷。最后想一想：如果媒体只报道冠军街区，你会不会以为“那里的人更成功”？<b>你看到的不是社区差异，而是极值。</b></p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">8.1</span>隔壁的百万富翁，是怎么被选出来的</h2>
+    <p>塔勒布讲了一个很日常的体验：你搬到一个“好街区”，发现邻居都很有钱，于是觉得自己混得差。这个比较看似公平，其实有一个隐藏前提——<strong>你是先选街区，再看收入</strong>。而“好街区”本身就是按收入选出来的：它之所以成为你的参照，是因为它已经是一个被筛选过的样本。</p>
+    <p>这就是“双重幸存者偏差”：第一层，街区因为“平均收入高”被选中；第二层，街区里最富的人因为“最富”被媒体选中。你看到的“隔壁的百万富翁”，是两层筛选之后的结果，而不是随机抽一个邻居。</p>
+
+    <h2><span class="h2no">8.2</span>样本越小，极端越容易出现</h2>
+    <p>统计学家有一个容易被忽略的结论：<strong>样本量越小，样本均值的波动越大。</strong>一个只有 5 个人的街区，平均收入可能因为一个富豪或一个失业者而剧烈变化；一个 200 人的街区，平均值会稳定得多。于是，当你在几百个小街区里找“最高平均收入”时，冠军很可能只是那个<em>抽样波动最大</em>的街区。</p>
+    <p>塔勒布把这种现象叫“小样本的暴政”。媒体喜欢小样本，因为小样本容易产生戏剧性：一个只有几个人的学校、一个只有几笔交易的基金、一个只有几天的实验，都能产出惊人的结果。但惊人的结果，往往只是噪声的极值。</p>
+
+    <h2><span class="h2no">8.3</span>双重幸存者偏差与专家</h2>
+    <p>书里提到“双重幸存者偏差”时，还讲了一个更隐蔽的版本：不仅样本被筛选，<strong>筛选者也被筛选</strong>。比如，能上电视的专家，是“口才好、观点鲜明、不害怕打脸”的那一批；他们的观点是否准确，反而不是筛选标准。于是你看到的“专家共识”，本身就是一个偏差样本。</p>
+    <p>CNBC 午餐时间、财经媒体的“为什么涨/为什么跌”，都是同一台机器：它们从无数可能的故事里，挑出最戏剧化、最符合当下情绪的那一个。你听得越多，越容易把“被报道”当成“更常见”。</p>
+
+    <h2><span class="h2no">8.4</span>如何识别被筛选的样本</h2>
+    <p>塔勒布没有给出复杂的公式，只给了几个很实用的问题：<strong>这个样本是怎么来的？被筛掉了谁？样本量多大？筛选标准和我要研究的结论有关吗？</strong>如果筛选标准恰好是“成功”，那么你看到的成功就是定义出来的，不是发现出来的。</p>
+    <p>对“隔壁的百万富翁”而言，正确的问题不是“他为什么这么富”，而是“这个街区/这份榜单/这所学校，是怎么被选中的”。<em>先把选择机制搞清楚，再谈因果关系。</em></p>
+    <div class="quote">
+      “你看到的成功者，是从一个被筛选过的样本里挑出来的。”
+      <cite>双重幸存者偏差的核心 · 原书第 8 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验里的所有居民收入都来自<b>同一个对数正态分布</b>，街区之间没有真实差异。冠军街区的“优势”完全来自抽样。它想让你看到的是：<b>即使世界完全公平，只要你比较足够多的组，总会有一组看起来像“天选之子”</b>。</p>
+    </div>
+    <p>下一章从“看别人”转向“自己操作”：为什么交易越频繁，越容易亏钱？买卖真的比煎蛋容易吗？</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">8.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">在实验 08A 里，把每个街区的人数从 200 调到 5，最可能发生什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>所有街区的平均收入都下降</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>街区平均值的分布变宽，冠军更突出，但全体平均基本不变</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>冠军一定来自最富的居民</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>街区之间的真实差异变大</span></button>
+    <p class="explain">样本越小，样本均值的<b>抽样波动</b>越大，极值更容易出现；但底层分布没变，所以全体平均基本不变。B 正确。A 不符合期望；C 不必然（冠军是街区平均，不是个人）；D 把抽样差异误当成真实差异。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">“双重幸存者偏差”指的是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>一个人连续两次创业成功</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>两个幸存者互相证明</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>样本先按某个标准被筛选，样本中的极端个体再被筛选一次；两层筛选都围绕你想要研究的变量</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>幸存者比失败者更努力</span></button>
+    <p class="explain">双重偏差的关键是<b>两层选择机制</b>：街区因“平均高”入选，个人因“最富”被报道。C 正确。A、B 是字面联想；D 是道德化解释，没有触及抽样结构。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">看到“某街区/某学校/某基金特别成功”时，最先该问什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它是怎么被选出来的？样本量多大？筛选时排除了谁？</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>他们的成功秘诀是什么？</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>我能不能马上复制？</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>他们是不是运气好？</span></button>
+    <p class="explain">“是不是运气好”是一个太粗的问题，容易变成无法验证的争论。更有用的问题是<b>选择机制与样本量</b>：谁被排除、为什么被选中、样本够不够大。A 是塔勒布式的提问顺序；B、C 直接跳到了结论。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在已经有三把刀：<b>分布、样本、选择机制</b>。下一章用它们切开一个更日常的场景——交易。为什么“买卖比煎蛋容易”，却让那么多人亏钱？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch07-induction.html"><span class="dir">← 上一章</span><span class="t">归纳法的问题</span></a>
+      <a class="next" href="ch09-fry-egg.html"><span class="dir">下一章 →</span><span class="t">买卖比煎蛋容易</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 08A：街区抽奖
+   600 个街区，每个街区 N 位居民；收入 ~ 对数正态(0, 0.8)。
+   所有街区共享同一分布；冠军只是样本均值的极值。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("blockLottery");
+  if (!cv) return;
+  const LW = 960, LH = 520;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", GOLD = "#e8c56a", AMBER = "#d9a441";
+  const RED = "#e06a55", CYAN = "#6fc3b0", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+  const COLS = 40, ROWS = 15, NB = COLS * ROWS;
+
+  let N = 30;
+  let blocks = [], winner = 0, globalMean = 1, churn = 0, lo = 0, hi = 1;
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function blockMean() {
+    let s = 0;
+    for (let i = 0; i < N; i++) s += Math.exp(0.8 * gauss());
+    return s / N;
+  }
+
+  function drawOne() {
+    let sum = 0, max = -1, wi = 0;
+    const arr = new Array(NB);
+    for (let b = 0; b < NB; b++) {
+      const v = blockMean();
+      arr[b] = v; sum += v;
+      if (v > max) { max = v; wi = b; }
+    }
+    return { arr: arr, mean: sum / NB, winner: wi };
+  }
+
+  function simulate() {
+    const first = drawOne();
+    blocks = first.arr;
+    globalMean = first.mean;
+    winner = first.winner;
+
+    /* 重新抽奖 10 次，统计冠军换人的频率 */
+    let changes = 0, prev = winner;
+    for (let t = 0; t < 10; t++) {
+      const next = drawOne();
+      if (next.winner !== prev) changes++;
+      prev = next.winner;
+    }
+    churn = changes / 10;
+
+    lo = Math.min.apply(null, blocks);
+    hi = Math.max.apply(null, blocks);
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("blWinner") || !blocks.length) return;
+    $("blWinner").textContent = blocks[winner].toFixed(2);
+    $("blMean").textContent = globalMean.toFixed(2);
+    $("blRatio").textContent = (blocks[winner] / globalMean).toFixed(2) + "×";
+    $("blChurn").textContent = (churn * 100).toFixed(0) + "%";
+    $("blWorst").textContent = lo.toFixed(2);
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("六百个街区的平均收入", 28, 30, TXT, "600 12.5px " + MONO);
+    label("每一格是一个街区 · 颜色越亮，平均收入越高 · 金色边框 = 冠军", 28, 48, DIM, "10px " + MONO);
+
+    if (!blocks.length) return;
+    const GX = 40, GY = 78, GW = 520, GH = 330;
+    const cw = GW / COLS, chh = GH / ROWS;
+    for (let b = 0; b < NB; b++) {
+      const col = b % COLS, row = Math.floor(b / COLS);
+      const t = (blocks[b] - lo) / Math.max(0.001, hi - lo);
+      const isWin = b === winner;
+      ctx.fillStyle = isWin ? GOLD : "rgba(110, 207, 155," + (0.12 + 0.78 * t) + ")";
+      ctx.fillRect(GX + col * cw + 0.5, GY + row * chh + 0.5, cw - 1, chh - 1);
+    }
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2;
+    const wc = winner % COLS, wr = Math.floor(winner / COLS);
+    ctx.strokeRect(GX + wc * cw - 1, GY + wr * chh - 1, cw + 2, chh + 2);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.strokeRect(GX + 0.5, GY + 0.5, GW, GH);
+    label("冠军：第 " + (winner + 1) + " 号街区 · 平均 " + blocks[winner].toFixed(2) + "（全体 " + globalMean.toFixed(2) + "）", GX, GY + GH + 18, GOLD, "10px " + MONO);
+
+    /* 右：街区平均值的分布 */
+    const HX = 640, HY = 78, HW = 280, HH = 330;
+    label("六百个街区平均值的分布", HX, HY - 12, TXT, "10.5px " + MONO);
+    const bins = 22;
+    const counts = new Array(bins).fill(0);
+    for (let b = 0; b < NB; b++) {
+      let k = Math.floor((blocks[b] - lo) / Math.max(0.001, hi - lo) * bins);
+      if (k >= bins) k = bins - 1;
+      if (k < 0) k = 0;
+      counts[k]++;
+    }
+    const cmax = Math.max.apply(null, counts);
+    const bw = HW / bins;
+    for (let k = 0; k < bins; k++) {
+      const h = counts[k] / cmax * HH;
+      const isLast = k === bins - 1;
+      ctx.fillStyle = isLast ? GOLD : "rgba(110, 207, 155, .55)";
+      ctx.fillRect(HX + k * bw, HY + HH - h, Math.max(1, bw - 1), h);
+    }
+    ctx.strokeStyle = LINE; ctx.strokeRect(HX + 0.5, HY + 0.5, HW, HH);
+
+    /* 全体均值线 */
+    const gx = HX + (globalMean - lo) / Math.max(0.001, hi - lo) * HW;
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = AMBER; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(gx, HY); ctx.lineTo(gx, HY + HH); ctx.stroke();
+    ctx.setLineDash([]);
+    label("全体均值 " + globalMean.toFixed(2), gx + 5, HY + 14, AMBER, "9.5px " + MONO);
+
+    label("横轴：街区平均收入 · 纵轴：街区数量", HX, HY + HH + 18, DIM, "9px " + MONO);
+    label("“冠军”是抽样极值，不是社区优劣", 28, LH - 20, DIM, "10px " + MONO);
+  }
+
+  CT.range("blN", function (v) { N = Math.round(v); simulate(); draw(); return N + " 人"; });
+  document.getElementById("blAgain").addEventListener("click", function () { simulate(); draw(); });
+
+  simulate();
+  draw();
+  window.addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>
+
+

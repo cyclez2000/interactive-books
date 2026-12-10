@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章 · 记忆 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 07 / 16 章 · 第 2 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">记忆</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.07 · MEMORY</p>
+    <p class="chapno">第 <b>07</b> / 16 章 · 第 2 册 · 学习、记忆与认知过程</p>
+    <h1>记忆</h1>
+    <p class="lede">你以为记忆是一段可以回放的录像？先别急着回答。这一章会请你记住 12 个普通的词，然后让一个倒数任务把它们中的一部分抢走——你亲手画出的那条曲线，会告诉你记忆是怎么被拆开、又怎么被重建的。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 7 章 Memory</b></p>
+  </header>
+
+  <!-- ============ 实验 07A：词表记忆实验室 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 07A</span>
+      <h2 class="fig-title">词表记忆实验室 — 画出你自己的序列位置曲线</h2>
+      <span class="fig-sub">SERIAL POSITION · PRIMACY / RECENCY</span>
+    </div>
+    <div class="fig-body">
+      <div id="wmStage" style="min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card-2);border:1px solid var(--line);border-radius:12px;text-align:center;padding:20px 18px">
+        <p id="wmWord" style="margin:0;font-family:var(--font-sans);font-weight:800;font-size:clamp(26px,5vw,42px);letter-spacing:.18em;color:var(--ink);line-height:1.45">准备好了吗？</p>
+        <p id="wmHint" style="margin:0;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);line-height:1.9;max-width:34em">点「开始记忆」：12 个词会逐个出现，每个约 1 秒。</p>
+      </div>
+      <div id="wmRecall" style="display:none;flex-direction:column;gap:8px;padding:14px 0 4px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <input id="wmInput" class="input-num" style="width:min(240px,52vw)" type="text" autocomplete="off" placeholder="写一个词，回车添加">
+          <button class="btn sm" id="wmAdd" type="button">添加</button>
+          <button class="btn sm ghost" id="wmUndo" type="button">撤回上一个</button>
+          <span class="tb-mid">已写 <b id="wmChipN" style="color:var(--indigo)">0</b> 个词</span>
+        </div>
+        <div id="wmChips" style="display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center"></div>
+      </div>
+      <canvas id="wmCurve" aria-label="序列位置曲线：横轴为词的呈现位次 1 到 12，纵轴为正确回忆率；图上有首因区、近因区色带、你的两次回忆数据点与首因加近因的典型示意虚线"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="wmStart" type="button">开始记忆</button>
+      <button class="btn solid" id="wmSubmit" type="button" disabled>提交回忆</button>
+      <button class="btn coral" id="wmCount" type="button" disabled>做 20 秒倒数任务</button>
+      <button class="btn" id="wmAgain" type="button" disabled>再次回忆</button>
+      <button class="btn ghost" id="wmReset" type="button">重来一轮（换词序）</button>
+      <span id="wmCountUI" style="display:none;align-items:center;gap:10px">
+        <span class="kbd" id="wmNum" style="font-size:16px;padding:3px 12px">937</span>
+        <button class="btn sm solid" id="wmMinus" type="button">− 3</button>
+        <span class="tb-mid">倒计时 <b id="wmLeft" style="color:var(--coral)">20</b> s</span>
+      </span>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">当前阶段</span><span class="v small" id="wmStatus">未开始</span></span>
+      <span class="ro"><span class="k">第一次正确</span><span class="v indigo" id="wmFirst">—</span></span>
+      <span class="ro"><span class="k">第二次正确</span><span class="v coral" id="wmSecond">—</span></span>
+      <span class="ro"><span class="k">首因区 前 3 位</span><span class="v" id="wmPri">—</span></span>
+      <span class="ro"><span class="k">近因区 后 3 位</span><span class="v" id="wmRec">—</span></span>
+      <span class="ro"><span class="k">非列表词</span><span class="v small" id="wmIntru">—</span></span>
+    </div>
+    <p class="fig-note">玩法：点「开始记忆」看完 12 个词 → 在输入框写下你记得的词（顺序不限，回车添加）→ 点「提交回忆」。然后做 20 秒<b>倒数任务</b>：它会把你的短时记忆占满 → 再回忆一次。画布上靛蓝是你的第一次回忆，珊瑚是第二次，紫色虚线是「典型曲线」（首因 + 近因双峰，示意）。<b>盯住最后三位</b>：如果它从 3/3 掉成 0/3，你刚刚亲眼看到近因效应的塌陷。单人 12 个词的数据噪声很大，多测几轮再下结论。</p>
+  </figure>
+
+  <!-- ============ 实验 07B：数字广度阶梯 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 07B</span>
+      <h2 class="fig-title">数字广度阶梯 — 你的短时记忆能装几位？</h2>
+      <span class="fig-sub">DIGIT SPAN · MILLER 7±2 · CHUNKING</span>
+    </div>
+    <div class="fig-body">
+      <div id="dgStage" style="min-height:120px;display:flex;align-items:center;justify-content:center;background:var(--card-2);border:1px solid var(--line);border-radius:12px;font-family:var(--font-mono);font-weight:700;font-size:clamp(30px,6vw,52px);letter-spacing:.22em;color:var(--ink)">—</div>
+      <p id="dgHint" style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);line-height:1.9;margin:12px 0 0">选择呈现方式，然后点「开始测试」。数字会闪现，闪完后按顺序输入。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px">
+        <input id="dgInput" class="input-num" style="width:min(240px,52vw)" type="text" inputmode="numeric" autocomplete="off" placeholder="按顺序输入数字" disabled>
+        <button class="btn solid sm" id="dgSubmit" type="button" disabled>提交</button>
+      </div>
+      <canvas id="dgChart" aria-label="条形图：对比逐位呈现与分组呈现两种条件下你最长通过的数字位数，并标出 Miller 七加减二（5 到 9 位）的示意带"></canvas>
+    </div>
+    <div class="fig-ctl col">
+      <div class="pills" id="dgMode" role="group" aria-label="选择数字呈现方式">
+        <button class="pill" type="button" data-m="plain" aria-pressed="true">逐位呈现（普通）</button>
+        <button class="pill" type="button" data-m="chunked" aria-pressed="false">分组呈现（组块）</button>
+      </div>
+      <div class="row">
+        <button class="btn solid" id="dgStart" type="button">开始测试</button>
+        <button class="btn" id="dgRetry" type="button">重测当前条件</button>
+        <button class="btn ghost" id="dgResetAll" type="button">全部重置</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">当前长度</span><span class="v indigo" id="dgLen">4 位</span></span>
+      <span class="ro"><span class="k">本次已通过</span><span class="v" id="dgPass">0 串</span></span>
+      <span class="ro"><span class="k">普通条件最长</span><span class="v" id="dgBestPlain">—</span></span>
+      <span class="ro"><span class="k">分组条件最长</span><span class="v mint" id="dgBestChunk">—</span></span>
+      <span class="ro"><span class="k">当前方式</span><span class="v small" id="dgModeOut">逐位呈现</span></span>
+    </div>
+    <p class="fig-note">玩法：长度从 4 位开始，成功一次就加长一位；同一长度连续失败两次，这个条件就结束。做完全部条件后切到<b>分组呈现</b>再测一次——同样的位数，只是按 2–3 个一组、组间停顿拉长。画布上的紫色带子是 Miller（1956）「7±2」的示意区间。要点：<b>容量是按「组块」算的，不是按「数字个数」算的</b>，所以把一串数字切成几块，能装下的数字就变多了。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">7.1</span>记忆的三个阶段与三种仓库</h2>
+    <p>记忆不是一只抽屉，而是一条流水线：<strong>编码</strong>（encoding）把外界信息转成可以储存的形式，<strong>存储</strong>（storage）把它保留下来，<strong>提取</strong>（retrieval）在需要时把它取出来。任何一次「想不起来」，都可能是这三站里的任意一站出了故障——没进去、没存住，或者取不出来。</p>
+    <p>流水线上有三种容量的仓库。<strong>感觉记忆</strong>（sensory memory）是外界输入的原始副本：容量极大，但保留极短，Sperling 的部分报告法显示视觉后像大约在 0.5 秒内就基本消散，听觉的余音稍长一点。它的价值在于给大脑留出「挑重点」的时间。<strong>短时记忆</strong>（short-term memory）是你此刻正在用的那块白板：不复习的话保持约二三十秒，容量大约 7±2 个「组块」（Miller, 1956）。Baddeley 把它展开成<strong>工作记忆</strong>（working memory）：一个中央执行加上语音回路、视空间画板等子系统，负责一边暂存、一边加工。<strong>长时记忆</strong>（long-term memory）容量近乎无限、保持可达数十年，代价是提取需要线索。</p>
+    <p>实验 07A 就是这套分工的现场版：你刚看完的词还挂在短时／工作记忆里，倒数任务把那块白板占满，于是最后几个词第一个掉下去。</p>
+
+    <h2><span class="h2no">7.2</span>编码与组织：存得多深，决定记得多牢</h2>
+    <p>同样的信息，编码方式决定了它被存进哪一层。Craik 与 Lockhart（1972）提出<strong>加工水平</strong>：只注意字形是浅加工，注意读音算中等，去思考它的含义、并和你自己已有的经验联系起来，才是深加工。深加工之所以牢，是因为它同时在长时记忆里搭了很多条通路——这叫<strong>精细复述</strong>（elaborative rehearsal），与一遍遍默念、只求「别断片」的维持性复述相对。</p>
+    <p>组织也在帮忙：把 12 个词按类别串成几串、或编进一个荒诞的小故事（主观组织），回忆率会明显上升。编码时锁在信息上的<strong>情境</strong>同样会一起被存进去。Godden 与 Baddeley（1975）让潜水员在水下或岸上学习词表、再在水下或岸上回忆：结果总是「在哪学，在哪考」成绩更好，这叫情境依存记忆。Tulving 把它概括成<strong>编码特异性</strong>：提取线索与编码时在场的线索越匹配，提取就越容易成功。</p>
+
+    <h2><span class="h2no">7.3</span>提取与遗忘：信息不是被擦掉，而是取不出来</h2>
+    <p>艾宾浩斯（Ebbinghaus, 1885）拿无意义音节当材料，一遍遍记自己、又一遍遍测自己，画出了那条著名的<strong>遗忘曲线</strong>：最初几小时掉得最快，之后逐渐变缓。但遗忘并不等于「硬盘被格式化」，至少有三类原因在同时工作。</p>
+    <ul>
+      <li><strong>干扰</strong>：<em>前摄抑制</em>是旧信息妨碍新学习（换了新密码，总被旧密码挤出来）；<em>倒摄抑制</em>是新信息倒过来妨碍旧回忆（背完第二单元，第一单元的单词忽然想不起来了）。</li>
+      <li><strong>提取失败</strong>：信息还在，只是缺线索。舌尖现象（话到嘴边）是典型：你确信自己知道，甚至能说出它的大致长度或首字。</li>
+      <li><strong>提取抑制</strong>：回忆其中一部分内容时，与之竞争的其他内容会被暂时压低可及性（提取诱发遗忘）。换句话说，每次提取都在顺手修改一点内容（见 7.4）。</li>
+    </ul>
+    <p>自由回忆一个词表时，开头几个和结尾几个总是记得最好，这就是<strong>系列位置效应</strong>（serial position effect）：开头几位受益于更多的复述时间、更可能进入长时记忆，叫<strong>首因效应</strong>；结尾几位则是因为还留在短时记忆里，叫<strong>近因效应</strong>。既然近因靠的是短时记忆，那么在回忆前插一个倒数任务，最后几位的优势就会消失——这就是你在实验 07A 里做的第二遍。真实实验里（Postman &amp; Phillips, 1965）用的也是这套逻辑。</p>
+
+    <h2><span class="h2no">7.4</span>记忆的建构性：每次回忆都是一次重写</h2>
+    <p>巴特利特（Bartlett, 1932）给英国被试讲了一个北美原住民故事《幽灵之战》，让他们反复复述。故事一路「英国化」：离奇的细节被删掉、断裂的因果被补上，最后剩下的是一份通顺、但并不忠于原文的版本。他由此主张：记忆不是录像回放，而是根据残存线索进行的<strong>重建</strong>。</p>
+    <p>Loftus 的误导信息研究把这件事推向了法庭。看过车祸影片的人，如果被问「两车<em>相撞</em>时的速度是多少」，估计值会高于被问「<em>碰到</em>时的速度」的人；一周后被问「有没有看到碎玻璃」时，被暗示过的人更可能「记得」有——而现场根本没有。措辞、提问方式、他人的说法，都会在事后悄悄写进你的记忆。这也是目击证词格外脆弱的原因：在靠 DNA 平反的错案里，错误的目击指认是最常见的因素之一。</p>
+    <div class="callout crit">
+      <span class="tag">生活中的批判性思维</span>
+      <p>「我记性很好，不会记错」这句话本身就值得怀疑。<b>自信程度与准确率只有很弱的关系</b>——一个讲得眉飞色舞、细节丰富的回忆，也可能大部分是被反复讲述时补上去的。所以遇到重要的事，更可靠的做法是<b>趁早写下、留证据</b>，而不是事后比拼谁的记忆更「清楚」。</p>
+    </div>
+
+    <h2><span class="h2no">7.5</span>让记忆更耐用：把遗忘曲线倒过来用</h2>
+    <p>既然遗忘的规律是可测的，就可以反过来用它。<strong>间隔重复</strong>（spacing effect）说：同样的总时间，分散到多天里比一次灌完记得久得多——因为每次回忆都发生在「快要忘掉」的那一刻，提取本身成了强化。<strong>测试效应</strong>（Roediger &amp; Karpicke, 2006）更反直觉：读四遍材料，不如读一遍、然后合上书自己回忆三遍。提取练习逼你把整段内容从记忆里拉出来，而反复阅读只是在制造「我好像会了」的熟悉感。</p>
+    <p>把这两条原则装进流程，就是 SQ3R：<strong>浏览</strong>（Survey）→ <strong>提问</strong>（Question）→ <strong>阅读</strong>（Read）→ <strong>复述</strong>（Recite）→ <strong>复习</strong>（Review）。每一步都在逼你用「自己的话」讲一遍，而这正是精细复述的手感。另外两个值得记住的现象：一是记忆会随年龄呈现一个「隆起」，人对青春期到成年早期的记忆格外密集（怀旧性记忆上涨），说明「什么时候发生」与「记得多牢」关系密切；二是睡眠与巩固有关，通宵背下来的东西，第二天往往先掉一半。</p>
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p>为什么你背过的单词全忘了？多半是这两个动作造成的：<b>一次性狂背</b>（把间隔重复做成了单次冲刺）和<b>只读不测</b>（把熟悉感当成了掌握）。改法很小：把 60 分钟拆成 3 个 20 分钟，分在三天；每读完一页，合上书复述一句话，再回看漏了什么。你并没有变聪明，只是让提取练习替你完成了记忆最需要的那部分工作。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">7.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">看完 12 个词的词表后，先做 20 秒「从 937 开始连续减 3」的倒数任务，再回忆词表。为什么最后几个词的回忆率会明显下降？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为倒数任务让人紧张，紧张会抑制所有记忆</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为倒数任务让人感到枯燥，注意力转向了别处，长时记忆里的开头几个词也一起受损</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为最后几个词原本靠短时／工作记忆保存，倒数任务占用了这块容量，近因效应因此塌陷</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为倒数任务让「首因效应」变强，相比之下近因区就显得更差</span></button>
+    <p class="explain">近因效应依赖的是最近几个项目还留在短时／工作记忆里；任何占满这块资源的任务（倒数、数数、心算）都会让它们掉出去。首因效应靠的是更充分的复述时间、已经进入长时记忆，所以受影响较小。这也正是实验里两轮曲线的关键差异。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">下面哪一种做法最接近「精细复述」（深加工）？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>把「海马」两个字在心里反复默念 20 遍，确认自己没有忘记</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>想「海马」时联系到「马形海怪」的画面，并回想自己昨天在书上看到它负责记忆巩固</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>把「海马」这个词抄写 50 遍，直到写得很顺手</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>把「海马」标在术语表里，准备考前再看一遍</span></button>
+    <p class="explain">精细复述的关键是「与已有知识建立联系、并加入意义」：B 里既有形象（马形海怪）又有语义联系（负责记忆巩固），编码通路比别人多。A、C 属于维持性复述（重复刺激的外部形式），D 只是把复习推迟了。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">一起车祸后，两名目击者都被问到「两车<em>撞毁</em>时速度有多快」。几周后，他们中有人「想起」现场散落着碎玻璃。最恰当的解释是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>目击者故意撒谎，想在赔偿里多得一份</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>他们的感觉记忆把画面完整录了下来，只是提取时出了错，画面本身是准确的</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>提问者的措辞只影响态度，不会改变记忆内容</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>提问时的用词（「撞毁」而非「碰到」）作为事后信息被整合进了记忆，形成了误导信息效应——记忆是重建的</span></button>
+    <p class="explain">Loftus 的一系列研究显示：事后接收到的措辞、暗示与他人说法，会被整合进原本的记忆痕迹，让人真心「记得」从未发生过的细节。这不是撒谎，也不是录像带播错了位置——而是每次提取都在重建。理解这点，才能理解为什么目击证词必须被谨慎对待。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>你已经知道记忆是「编码—存储—提取」的流水线，也知道它会重建、会漏、会被线索牵着走。下一章换一个方向：被记住的那些东西是怎么被用来思考的——语言、概念、解题、判断，以及你在脑中旋转图形时，大脑究竟在做什么。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch06-learning.html"><span class="dir">← 上一章</span><span class="t">学习与行为分析</span></a>
+      <a class="next" href="ch08-cognition.html"><span class="dir">下一章 →</span><span class="t">认知过程</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 07A：词表记忆实验室
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+
+  const WORDS = ["书包", "路灯", "雨伞", "面包", "山丘", "蜡烛", "钢琴", "河流", "熊猫", "钥匙", "秋天", "风筝"];
+  const N = WORDS.length;
+  const PH = {
+    idle: "未开始", study: "呈现中", recall1: "第一次回忆", between: "等待倒数任务",
+    distract: "倒数任务中", ready2: "准备第二次回忆", recall2: "第二次回忆", done: "两轮完成",
+  };
+
+  let phase = "idle";
+  let order = WORDS.slice();
+  let chips = [];
+  let rec1 = null, rec2 = null;
+  let studyTimer = 0, distractTimer = 0;
+  let distLeft = 0, distNum = 0, distSteps = 0, distEnded = true;
+
+  /* ---------- 画布：序列位置曲线 ---------- */
+  const cv = el("wmCurve");
+  PT.screen(cv, 960, 340);
+  const cx = cv.getContext("2d");
+  const W = 960, H = 340;
+  const M = { l: 62, r: 26, t: 70, b: 52 };
+
+  /* 典型曲线（教学示意）：首因衰减 + 近因衰减 */
+  function typical(p) {
+    const i = p - 1;
+    return Math.min(0.98, 0.18 + 0.78 * Math.exp(-i / 1.5) + 0.72 * Math.exp(-(N - 1 - i) / 1.2));
+  }
+
+  /* 动画状态：t 为秒数；rise[i] 是「现场回忆」第 i+1 位点的上浮进度（0→1） */
+  const anim = { t: 0, rise: new Array(N).fill(0) };
+
+  /* 现场回忆命中：与提交判分同一套匹配（order.indexOf），只用于即时预览 */
+  function liveHits() {
+    const hits = new Array(N).fill(false);
+    if (phase !== "recall1" && phase !== "recall2") return hits;
+    chips.forEach(function (w) {
+      const k = order.indexOf(w);
+      if (k >= 0) hits[k] = true;
+    });
+    return hits;
+  }
+
+  /* 每帧推进：命中点缓缓升到位（reduced 下直接落位） */
+  function stepCurve(dt) {
+    anim.t += dt;
+    const live = liveHits();
+    for (let i = 0; i < N; i++) {
+      const target = live[i] ? 1 : 0;
+      if (PT.reduced) { anim.rise[i] = target; continue; }
+      anim.rise[i] += (target - anim.rise[i]) * Math.min(1, dt * 6);
+      if (Math.abs(target - anim.rise[i]) < 0.01) anim.rise[i] = target;
+    }
+  }
+
+  function drawCurve() {
+    cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    cx.fillStyle = C.paper;
+    cx.fillRect(0, 0, W, H);
+
+    const g = PT.axis(cx, {
+      x: M.l, y: M.t, w: W - M.l - M.r, h: H - M.t - M.b,
+      xmin: 0.5, xmax: N + 0.5, ymin: -0.05, ymax: 1.05,
+      xticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      yticks: [0, 0.25, 0.5, 0.75, 1],
+      yfmt: function (v) { return Math.round(v * 100) + "%"; },
+      xlabel: "词的呈现位次", ylabel: "正确回忆率",
+    });
+
+    // 首因区 / 近因区 色带（缓慢呼吸，两端一起被强调；reduced 下保持静态）
+    const band = function (a, b, color, label) {
+      const pulse = PT.reduced ? 0 : 0.028 * (0.5 + 0.5 * Math.sin(anim.t * Math.PI * 2 / 4));
+      cx.fillStyle = PT.alpha(color, 0.06 + pulse);
+      cx.fillRect(g.X(a), M.t, g.X(b) - g.X(a), H - M.t - M.b);
+      cx.fillStyle = PT.alpha(color, 0.8);
+      cx.font = PT.fnt(10.5, 600);
+      cx.textAlign = "center"; cx.textBaseline = "top";
+      cx.fillText(label, (g.X(a) + g.X(b)) / 2, M.t + 8);
+    };
+    band(0.5, 3.5, C.indigo, "首因区");
+    band(N - 2.5, N + 0.5, C.coral, "近因区");
+
+    // 典型曲线（示意）
+    cx.setLineDash([5, 4]);
+    cx.strokeStyle = PT.alpha(C.violet, 0.85);
+    cx.lineWidth = 2;
+    cx.beginPath();
+    for (let p = 1; p <= N; p += 0.1) {
+      const x = g.X(p), y = g.Y(typical(p));
+      if (p === 1) cx.moveTo(x, y); else cx.lineTo(x, y);
+    }
+    cx.stroke();
+    cx.setLineDash([]);
+
+    // 两次回忆数据
+    const series = function (res, color) {
+      if (!res) return;
+      cx.strokeStyle = PT.alpha(color, 0.22);
+      cx.lineWidth = 2;
+      for (let i = 0; i < N; i++) {
+        const x = g.X(i + 1);
+        cx.beginPath(); cx.moveTo(x, g.Y(0)); cx.lineTo(x, g.Y(res.hits[i] ? 1 : 0.02)); cx.stroke();
+      }
+      cx.strokeStyle = PT.alpha(color, 0.5);
+      cx.lineWidth = 1.6;
+      cx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const x = g.X(i + 1), y = g.Y(res.hits[i] ? 1 : 0.02);
+        if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+      }
+      cx.stroke();
+      for (let i = 0; i < N; i++) {
+        const x = g.X(i + 1), y = g.Y(res.hits[i] ? 1 : 0.02);
+        cx.beginPath(); cx.arc(x, y, res.hits[i] ? 4.6 : 3.6, 0, Math.PI * 2);
+        if (res.hits[i]) { cx.fillStyle = color; cx.fill(); }
+        else { cx.strokeStyle = PT.alpha(color, 0.55); cx.lineWidth = 1.4; cx.stroke(); }
+      }
+    };
+    series(rec1, C.indigo);
+    series(rec2, C.coral);
+
+    // 现场回忆预览：每写下一个命中词，对应位次的点从基线缓缓升起，最新命中的点带呼吸光环
+    if (phase === "recall1" || phase === "recall2") {
+      const pcolor = phase === "recall1" ? C.indigo : C.coral;
+      const newest = chips.length ? order.indexOf(chips[chips.length - 1]) : -1;
+      for (let i = 0; i < N; i++) {
+        const r = anim.rise[i];
+        if (r < 0.03) continue;
+        const x = g.X(i + 1), y = g.Y(r);
+        cx.strokeStyle = PT.alpha(pcolor, 0.18 * r);
+        cx.lineWidth = 2;
+        cx.beginPath(); cx.moveTo(x, g.Y(0)); cx.lineTo(x, y); cx.stroke();
+        cx.beginPath(); cx.arc(x, y, 3.4 + 1.2 * r, 0, Math.PI * 2);
+        cx.fillStyle = PT.alpha(pcolor, 0.35 + 0.55 * r);
+        cx.fill();
+        if (i === newest && !PT.reduced) {
+          const k = 0.5 + 0.5 * Math.sin(anim.t * Math.PI * 2 / 1.6);
+          cx.beginPath(); cx.arc(x, y, 7.5 + 4.5 * k, 0, Math.PI * 2);
+          cx.strokeStyle = PT.alpha(pcolor, 0.06 + 0.28 * (1 - k));
+          cx.lineWidth = 1.6;
+          cx.stroke();
+        }
+      }
+    }
+
+    // 环境动态：一枚琥珀光点沿典型曲线缓慢往返，指出「扫到哪一位、该位的典型回忆率」
+    if (!PT.reduced) {
+      const u = (anim.t % 18) / 18;
+      const tri = u < 0.5 ? u * 2 : 2 - u * 2;
+      const p = 1 + tri * (N - 1);
+      const x = g.X(p), y = g.Y(typical(p));
+      cx.beginPath(); cx.arc(x, y, 10.5, 0, Math.PI * 2);
+      cx.fillStyle = PT.alpha(C.amber, 0.12);
+      cx.fill();
+      cx.beginPath(); cx.arc(x, y, 3.2, 0, Math.PI * 2);
+      cx.fillStyle = PT.alpha(C.amber, 0.9);
+      cx.fill();
+    }
+
+    PT.legend(cx, 68, 20, [
+      { label: "你的第一次回忆", color: C.indigo, type: "line" },
+      { label: "倒数任务后的第二次回忆", color: C.coral, type: "line" },
+      { label: "典型曲线：首因＋近因（示意）", color: PT.alpha(C.violet, 0.85), type: "dash" },
+    ]);
+  }
+
+  /* ---------- 读数与状态 ---------- */
+  function nHits(hits) { let n = 0; for (let i = 0; i < hits.length; i++) if (hits[i]) n++; return n; }
+  function inRange(hits, a, b) { let n = 0; for (let i = a; i <= b; i++) if (hits[i]) n++; return n; }
+
+  function paintReadouts() {
+    el("wmStatus").textContent = PH[phase];
+    el("wmFirst").textContent = rec1 ? nHits(rec1.hits) + " / " + N : "—";
+    el("wmSecond").textContent = rec2 ? nHits(rec2.hits) + " / " + N : "—";
+    const p1 = rec1 ? inRange(rec1.hits, 0, 2) : null;
+    const p2 = rec2 ? inRange(rec2.hits, 0, 2) : null;
+    const r1 = rec1 ? inRange(rec1.hits, N - 3, N - 1) : null;
+    const r2 = rec2 ? inRange(rec2.hits, N - 3, N - 1) : null;
+    el("wmPri").textContent = p1 === null ? "—" : (p2 === null ? p1 + "/3" : p1 + "/3 → " + p2 + "/3");
+    el("wmRec").textContent = r1 === null ? "—" : (r2 === null ? r1 + "/3" : r1 + "/3 → " + r2 + "/3");
+    const intr = (rec1 ? rec1.intru.length : 0) + (rec2 ? rec2.intru.length : 0);
+    el("wmIntru").textContent = (rec1 || rec2) ? intr + " 个" : "—";
+  }
+
+  function setBtns() {
+    el("wmStart").disabled = phase !== "idle";
+    el("wmSubmit").disabled = !(phase === "recall1" || phase === "recall2");
+    el("wmCount").disabled = phase !== "between";
+    el("wmAgain").disabled = phase !== "ready2";
+    const typing = (phase === "recall1" || phase === "recall2");
+    el("wmInput").disabled = !typing;
+    el("wmAdd").disabled = !typing;
+    el("wmUndo").disabled = !typing;
+  }
+
+  function refresh() { setBtns(); paintReadouts(); drawCurve(); }
+
+  /* ---------- 词条输入 ---------- */
+  function renderChips() {
+    const box = el("wmChips");
+    box.innerHTML = "";
+    chips.forEach(function (w) {
+      const sp = document.createElement("span");
+      sp.className = "tagk";
+      sp.style.fontSize = "13px";
+      sp.style.padding = "4px 12px";
+      sp.textContent = w;
+      box.appendChild(sp);
+    });
+    el("wmChipN").textContent = chips.length;
+  }
+
+  function addChip(raw) {
+    const w = String(raw || "").replace(/\s+/g, "");
+    if (!w) return;
+    if (chips.length >= 20) return;
+    chips.push(w.slice(0, 6));
+    renderChips();
+  }
+
+  el("wmInput").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    addChip(this.value);
+    this.value = "";
+  });
+  el("wmAdd").addEventListener("click", function () {
+    addChip(el("wmInput").value);
+    el("wmInput").value = "";
+    el("wmInput").focus();
+  });
+  el("wmUndo").addEventListener("click", function () {
+    if (!chips.length) return;
+    chips.pop();
+    renderChips();
+  });
+
+  /* ---------- 流程 ---------- */
+  function beginRecall() {
+    chips = [];
+    for (let i = 0; i < N; i++) anim.rise[i] = 0;
+    renderChips();
+    el("wmInput").value = "";
+    el("wmRecall").style.display = "flex";
+    window.setTimeout(function () { el("wmInput").focus(); }, 30);
+  }
+
+  el("wmStart").addEventListener("click", function () {
+    if (phase !== "idle") return;
+    order = PT.shuffle(WORDS.slice());
+    rec1 = null; rec2 = null;
+    el("wmRecall").style.display = "none";
+    el("wmWord").textContent = "准备…";
+    el("wmHint").textContent = "12 个词将逐个出现，每个约 1 秒";
+    phase = "study";
+    refresh();
+
+    let i = 0;
+    function tick() {
+      if (phase !== "study") return;
+      if (i >= N) {
+        phase = "recall1";
+        el("wmWord").textContent = "请写下你记得的词";
+        el("wmHint").textContent = "顺序不限；每写一个按回车添加，写完点「提交回忆」";
+        beginRecall();
+        refresh();
+        return;
+      }
+      el("wmWord").textContent = order[i];
+      el("wmHint").textContent = "第 " + (i + 1) + " / " + N + " 个";
+      i++;
+      studyTimer = window.setTimeout(function () {
+        if (phase !== "study") return;
+        el("wmWord").textContent = "";
+        studyTimer = window.setTimeout(tick, 300);
+      }, 800);
+    }
+    tick();
+  });
+
+  el("wmSubmit").addEventListener("click", function () {
+    if (phase !== "recall1" && phase !== "recall2") return;
+    const hits = new Array(N).fill(false);
+    const intru = [];
+    const seen = {};
+    chips.forEach(function (w) {
+      if (seen[w]) return;
+      seen[w] = 1;
+      const k = order.indexOf(w);
+      if (k >= 0) hits[k] = true; else intru.push(w);
+    });
+    if (phase === "recall1") {
+      rec1 = { hits: hits, intru: intru };
+      phase = "between";
+      el("wmWord").textContent = "第一次回忆完成";
+      el("wmHint").textContent = "你写下了 " + nHits(hits) + " 个列表词。现在点「做 20 秒倒数任务」——它会占满你的短时记忆。";
+    } else {
+      rec2 = { hits: hits, intru: intru };
+      phase = "done";
+      const r1 = inRange(rec1.hits, N - 3, N - 1), r2 = inRange(rec2.hits, N - 3, N - 1);
+      const a1 = inRange(rec1.hits, 0, 2), a2 = inRange(rec2.hits, 0, 2);
+      el("wmWord").textContent = "两轮完成";
+      el("wmHint").textContent = "近因区（后 3 位）" + r1 + "/3 → " + r2 + "/3；首因区（前 3 位）" + a1 + "/3 → " + a2 + "/3。" +
+        (r2 < r1 ? "倒数任务吃掉了你的近因优势，而首因区大体守住。"
+          : "这一轮近因端没有明显下降（单人数据噪声很大，可以再来一轮）。");
+    }
+    refresh();
+  });
+
+  el("wmCount").addEventListener("click", function () {
+    if (phase !== "between") return;
+    phase = "distract";
+    distLeft = 20;
+    distSteps = 0;
+    distEnded = false;
+    distNum = PT.randInt(600, 999);
+    el("wmNum").textContent = distNum;
+    el("wmLeft").textContent = distLeft;
+    el("wmCountUI").style.display = "flex";
+    el("wmWord").textContent = "倒数 3";
+    el("wmHint").textContent = "从 " + distNum + " 开始，每点一次「− 3」就减 3。别去想刚才的词——这正是这个任务的目的。";
+    distractTimer = window.setInterval(function () {
+      distLeft--;
+      el("wmLeft").textContent = Math.max(0, distLeft);
+      if (distLeft <= 0) endDistract();
+    }, 1000);
+    refresh();
+  });
+
+  function endDistract() {
+    if (distEnded) return;
+    distEnded = true;
+    window.clearInterval(distractTimer);
+    el("wmCountUI").style.display = "none";
+    phase = "ready2";
+    el("wmWord").textContent = "时间到";
+    el("wmHint").textContent = "你完成了 " + distSteps + " 次减 3。现在点「再次回忆」，写下你还能记住的词。";
+    refresh();
+  }
+
+  el("wmMinus").addEventListener("click", function () {
+    if (phase !== "distract") return;
+    distNum -= 3;
+    distSteps++;
+    if (distNum < 100) distNum = PT.randInt(850, 999);
+    el("wmNum").textContent = distNum;
+  });
+
+  el("wmAgain").addEventListener("click", function () {
+    if (phase !== "ready2") return;
+    phase = "recall2";
+    el("wmWord").textContent = "第二次回忆";
+    el("wmHint").textContent = "写下你还能记住的词（顺序不限），写完点「提交回忆」";
+    beginRecall();
+    refresh();
+  });
+
+  el("wmReset").addEventListener("click", function () {
+    window.clearTimeout(studyTimer);
+    window.clearInterval(distractTimer);
+    phase = "idle";
+    chips = [];
+    rec1 = null; rec2 = null;
+    el("wmCountUI").style.display = "none";
+    el("wmRecall").style.display = "none";
+    el("wmInput").value = "";
+    renderChips();
+    el("wmWord").textContent = "准备好了吗？";
+    el("wmHint").textContent = "点「开始记忆」：12 个词会逐个出现，每个约 1 秒。";
+    refresh();
+  });
+
+  window.addEventListener("resize", function () { setTimeout(drawCurve, 60); });
+  renderChips();
+  refresh();
+  /* 持续动画：回忆点升位、色带呼吸、典型曲线上的扫描光点 */
+  PT.ticker(function (dt) { stepCurve(dt); drawCurve(); }, PT.reduced ? 12 : 30);
+})();
+
+/* ============================================================
+   实验 07B：数字广度阶梯
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+
+  const MINLEN = 4, MAXLEN = 12;
+  let mode = "plain";              // plain | chunked
+  let len = MINLEN, fails = 0, passes = 0;
+  let best = { plain: null, chunked: null };
+  let seq = [];
+  let state = "idle";              // idle | showing | input | done
+  let timer = 0;
+
+  /* ---------- 画布：两种条件的条形对比 ---------- */
+  const cv = el("dgChart");
+  PT.screen(cv, 960, 280);
+  const cx = cv.getContext("2d");
+  const W = 960, H = 280;
+  const M = { l: 168, r: 42, t: 36, b: 56 };
+
+  /* 动画状态：t 为秒数；shown 是条形长度向真实成绩平滑收敛的显示值 */
+  const anim = { t: 0, shown: { plain: null, chunked: null } };
+
+  function stepChart(dt) {
+    anim.t += dt;
+    const k = PT.reduced ? 1 : Math.min(1, dt * 7);
+    ["plain", "chunked"].forEach(function (key) {
+      const target = best[key];
+      if (target === null) { anim.shown[key] = null; return; }
+      if (anim.shown[key] === null) anim.shown[key] = 0;
+      anim.shown[key] += (target - anim.shown[key]) * k;
+      if (Math.abs(target - anim.shown[key]) < 0.01) anim.shown[key] = target;
+    });
+  }
+
+  function drawChart() {
+    cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    cx.fillStyle = C.paper;
+    cx.fillRect(0, 0, W, H);
+
+    const g = PT.axis(cx, {
+      x: M.l, y: M.t, w: W - M.l - M.r, h: H - M.t - M.b,
+      xmin: 0, xmax: 14, ymin: 0, ymax: 1,
+      xticks: [0, 2, 4, 6, 8, 10, 12, 14],
+      yticks: [],
+      xfmt: function (v) { return v + " 位"; },
+      xlabel: "最长通过的数字个数",
+    });
+
+    // Miller 7±2 示意带
+    cx.fillStyle = PT.alpha(C.violet, 0.09);
+    cx.fillRect(g.X(5), M.t, g.X(9) - g.X(5), H - M.t - M.b);
+    cx.setLineDash([4, 4]);
+    cx.strokeStyle = PT.alpha(C.violet, 0.8);
+    cx.lineWidth = 1.4;
+    cx.beginPath(); cx.moveTo(g.X(5), M.t); cx.lineTo(g.X(5), M.t + H - M.t - M.b); cx.stroke();
+    cx.beginPath(); cx.moveTo(g.X(9), M.t); cx.lineTo(g.X(9), M.t + H - M.t - M.b); cx.stroke();
+    cx.setLineDash([]);
+    cx.fillStyle = PT.alpha(C.violet, 0.95);
+    cx.font = PT.fnt(10.5, 600);
+    cx.textAlign = "center"; cx.textBaseline = "top";
+    cx.fillText("Miller 7±2 示意带（5–9 位）", g.X(7), M.t + 8);
+
+    // 两行条形（长度取 anim.shown，成绩更新时平滑长到位）
+    const row = function (y, label, value, shown, color) {
+      cx.fillStyle = C.ink2;
+      cx.font = PT.fnt(11.5);
+      cx.textAlign = "right"; cx.textBaseline = "middle";
+      cx.fillText(label, M.l - 12, y + 14);
+      if (value === null) {
+        cx.setLineDash([4, 4]);
+        cx.strokeStyle = C.axis;
+        cx.strokeRect(g.X(0) + 0.5, y, g.X(14) - g.X(0) - 1, 28);
+        cx.setLineDash([]);
+        cx.fillStyle = C.muted;
+        cx.font = PT.fnt(11);
+        cx.textAlign = "left";
+        cx.fillText("尚未测试", g.X(0) + 10, y + 15);
+        return;
+      }
+      const w = Math.max(0, g.X(shown === null ? 0 : shown) - g.X(0));
+      cx.fillStyle = color;
+      cx.fillRect(g.X(0), y, w, 28);
+      cx.fillStyle = C.ink;
+      cx.font = PT.fnt(12, 600);
+      cx.textAlign = "left"; cx.textBaseline = "middle";
+      cx.fillText(value + " 位", g.X(0) + w + 10, y + 15);
+    };
+    row(M.t + 26, "逐位呈现（普通）", best.plain, anim.shown.plain, C.indigo);
+    row(M.t + 82, "分组呈现（组块）", best.chunked, anim.shown.chunked, C.mint);
+
+    // 当前级数：在横轴上标出这一串的位数，呼吸强调「阶梯开始/停在这一格」（颜色随当前方式）
+    const mx = g.X(len);
+    const glow = PT.reduced ? 0.55 : 0.55 + 0.45 * Math.sin(anim.t * Math.PI * 2 / 2.4);
+    const mcolor = mode === "plain" ? C.indigo : C.mint;
+    cx.save();
+    cx.setLineDash([4, 5]);
+    cx.strokeStyle = PT.alpha(mcolor, 0.22 + 0.3 * glow);
+    cx.lineWidth = 1.6;
+    cx.beginPath(); cx.moveTo(mx, M.t + 4); cx.lineTo(mx, M.t + H - M.t - M.b); cx.stroke();
+    cx.setLineDash([]);
+    cx.beginPath();
+    cx.moveTo(mx - 5, M.t - 9); cx.lineTo(mx + 5, M.t - 9); cx.lineTo(mx, M.t - 1);
+    cx.closePath();
+    cx.fillStyle = PT.alpha(mcolor, 0.3 + 0.55 * glow);
+    cx.fill();
+    cx.beginPath(); cx.arc(mx, M.t + H - M.t - M.b, 2.4 + 1.6 * (glow - 0.55), 0, Math.PI * 2);
+    cx.fillStyle = PT.alpha(mcolor, 0.45 + 0.45 * glow);
+    cx.fill();
+    cx.restore();
+
+    // 图例（加纸面底衬，避免和色带混在一起）
+    cx.fillStyle = C.paper;
+    cx.fillRect(M.l + 8, 158, 330, 60);
+    PT.legend(cx, M.l + 16, 172, [
+      { label: "你的最长通过位数 · 逐位呈现", color: C.indigo, type: "box" },
+      { label: "你的最长通过位数 · 分组呈现", color: C.mint, type: "box" },
+      { label: "Miller 7±2 示意带", color: PT.alpha(C.violet, 0.8), type: "box" },
+    ]);
+  }
+
+  /* ---------- 读数 ---------- */
+  function paint() {
+    el("dgLen").textContent = state === "done" ? "已结束" : len + " 位";
+    el("dgPass").textContent = passes + " 串";
+    el("dgBestPlain").textContent = best.plain === null ? "—" : best.plain + " 位";
+    el("dgBestChunk").textContent = best.chunked === null ? "—" : best.chunked + " 位";
+    el("dgModeOut").textContent = mode === "plain" ? "逐位呈现" : "分组呈现";
+    const typing = state === "input";
+    el("dgInput").disabled = !typing;
+    el("dgSubmit").disabled = !typing;
+    el("dgStart").disabled = state !== "idle";
+    el("dgStart").textContent = state === "done" ? "本条件已结束"
+      : (fails > 0 ? "再试一次（" + len + " 位）" : (passes > 0 ? "开始下一串（" + len + " 位）" : "开始测试（" + len + " 位）"));
+    drawChart();
+  }
+
+  /* ---------- 序列 ---------- */
+  function genSeq(n) {
+    const a = [];
+    let last = -1;
+    for (let i = 0; i < n; i++) {
+      let d = PT.randInt(0, 9);
+      while (d === last) d = PT.randInt(0, 9);
+      if (i === 0 && d === 0) d = PT.randInt(1, 9);
+      a.push(d);
+      last = d;
+    }
+    return a;
+  }
+
+  function chunks(a) {
+    const out = [];
+    let i = 0;
+    while (i < a.length) {
+      const k = Math.min(a.length - i, PT.randInt(2, 3));
+      out.push(a.slice(i, i + k));
+      i += k;
+    }
+    return out;
+  }
+
+  /* ---------- 呈现 ---------- */
+  function present() {
+    if (state !== "idle") return;
+    state = "showing";
+    seq = genSeq(len);
+    el("dgStage").textContent = "准备";
+    el("dgHint").textContent = "集中注意，数字即将闪现";
+    paint();
+
+    const steps = [];
+    if (mode === "plain") {
+      seq.forEach(function (d) { steps.push({ text: String(d), hold: 900, gap: 250 }); });
+    } else {
+      chunks(seq).forEach(function (g) { steps.push({ text: g.join(" "), hold: 650 + g.length * 300, gap: 750 }); });
+    }
+
+    let i = 0;
+    function tick() {
+      if (state !== "showing") return;
+      if (i >= steps.length) {
+        state = "input";
+        el("dgStage").textContent = "？";
+        el("dgHint").textContent = "请按呈现顺序输入这 " + len + " 个数字，然后点「提交」";
+        el("dgInput").value = "";
+        paint();
+        el("dgInput").focus();
+        return;
+      }
+      const st = steps[i];
+      el("dgStage").textContent = st.text;
+      i++;
+      timer = window.setTimeout(function () {
+        if (state !== "showing") return;
+        el("dgStage").textContent = "·";
+        timer = window.setTimeout(tick, st.gap);
+      }, st.hold);
+    }
+    tick();
+  }
+
+  /* ---------- 判分 ---------- */
+  el("dgSubmit").addEventListener("click", function () {
+    if (state !== "input") return;
+    const typed = String(el("dgInput").value).replace(/[^0-9]/g, "");
+    const right = seq.join("");
+    if (typed === right) {
+      best[mode] = Math.max(best[mode] === null ? 0 : best[mode], len);
+      passes++;
+      fails = 0;
+      if (len >= MAXLEN) {
+        state = "done";
+        el("dgStage").textContent = "✓";
+        el("dgHint").textContent = "✓ " + len + " 位通过！本装置上限是 " + MAXLEN + " 位，你摸到天花板了。";
+      } else {
+        len++;
+        state = "idle";
+        el("dgStage").textContent = "✓";
+        el("dgHint").textContent = "✓ 正确（" + right + "）。下一串加长到 " + len + " 位。";
+      }
+    } else {
+      fails++;
+      if (fails >= 2) {
+        state = "done";
+        el("dgStage").textContent = "✗";
+        el("dgHint").textContent = "✗ 两次没通过 " + len + " 位（你输入的是 " + (typed || "空") + "，正确顺序是 " + right + "）。本条件上限：" + len + " 位。换一个呈现方式或重测本条件。";
+      } else {
+        state = "idle";
+        el("dgStage").textContent = "✗";
+        el("dgHint").textContent = "✗ 不对（正确顺序是 " + right + "）。同一个长度再试一次。";
+      }
+    }
+    paint();
+  });
+
+  el("dgInput").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    el("dgSubmit").click();
+  });
+
+  el("dgStart").addEventListener("click", function () {
+    if (state !== "idle") return;
+    present();
+  });
+
+  el("dgRetry").addEventListener("click", function () {
+    if (state === "showing") return;
+    window.clearTimeout(timer);
+    len = MINLEN; fails = 0; passes = 0; seq = [];
+    state = "idle";
+    el("dgStage").textContent = "—";
+    el("dgHint").textContent = "当前条件已重置：从 " + MINLEN + " 位重新开始（已记录的最好成绩保留）。";
+    paint();
+  });
+
+  el("dgResetAll").addEventListener("click", function () {
+    if (state === "showing") return;
+    window.clearTimeout(timer);
+    len = MINLEN; fails = 0; passes = 0; seq = [];
+    best = { plain: null, chunked: null };
+    state = "idle";
+    el("dgStage").textContent = "—";
+    el("dgHint").textContent = "全部重置。选择呈现方式，然后点「开始测试」。";
+    paint();
+  });
+
+  document.querySelectorAll("#dgMode [data-m]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (state === "showing") return;
+      mode = btn.dataset.m;
+      document.querySelectorAll("#dgMode [data-m]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === btn));
+      });
+      len = MINLEN; fails = 0; passes = 0; seq = [];
+      state = "idle";
+      el("dgStage").textContent = "—";
+      el("dgHint").textContent = mode === "chunked"
+        ? "分组呈现：数字按 2–3 个一组整块显示，组与组之间停顿更长。点「开始测试」开始（从 4 位起）。"
+        : "逐位呈现：每个数字显示约 0.9 秒，间隔 0.25 秒。点「开始测试」开始（从 4 位起）。";
+      paint();
+    });
+  });
+
+  window.addEventListener("resize", function () { setTimeout(drawChart, 60); });
+  paint();
+  /* 持续动画：当前级数标记呼吸、成绩条形平滑长到位 */
+  PT.ticker(function (dt) { stepChart(dt); drawChart(); }, PT.reduced ? 12 : 30);
+})();
+</script>
+</body>
+</html>

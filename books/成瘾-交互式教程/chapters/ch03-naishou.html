@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课 · 耐受与戒断：大脑的账本 — 《成瘾》平衡台</title>
+<meta name="description" content="同样的量，为什么越来越不够用？停下来为什么会那么难受？用一台剂量升级模拟器，把耐受、戒断与依赖算成一本可以看的账。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 本页私有样式 c03- ===== */
+.c03-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.c03-panel { border: 1px solid var(--line); background: var(--paper-2); padding: 14px; }
+.c03-panel h4 { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--jin-2); margin: 0 0 10px; font-weight: 400; }
+.c03-ctrl { margin: 0 0 14px; }
+.c03-ctrl label { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13px; color: var(--ink-2); margin: 0 0 4px; }
+.c03-ctrl label b { font-family: var(--mono); font-size: 12.5px; color: var(--zhu-2); font-weight: 400; }
+.c03-ctrl input[type="range"] { width: 100%; accent-color: var(--zhu); }
+.c03-ctrl .hint { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 2px 0 0; }
+.c03-chartbox { border: 1px solid var(--line); background: var(--card); padding: 10px; }
+.c03-chart { display: block; width: 100%; height: auto; }
+.c03-chart text { font-family: var(--mono); font-size: 9px; fill: var(--muted); }
+.c03-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 2px 0; font-size: 11px; color: var(--ink-3); }
+.c03-legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 5px; }
+.c03-legend .c03-l1 { color: var(--zhu); }
+.c03-legend .c03-l2 { color: var(--dian); }
+.c03-legend .c03-l3 { color: var(--qing); }
+.c03-readouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 0; }
+.c03-read { border: 1px solid var(--line); background: var(--card); padding: 9px 10px; }
+.c03-read span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; color: var(--muted); }
+.c03-read b { display: block; font-family: var(--serif); font-size: 20px; line-height: 1.25; color: var(--ink); margin-top: 3px; }
+.c03-read b small { font-size: 10px; font-family: var(--sans); color: var(--muted); font-weight: 400; }
+.c03-read.c03-warn b { color: var(--zhu-2); }
+.c03-diag { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 40%, var(--card)); font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c03-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.c03-out { margin: 14px 0 0; border-top: 1px dashed var(--line-strong); padding-top: 12px; display: none; }
+.c03-out.show { display: block; }
+.c03-out h4 { font-size: 14px; margin: 0 0 8px; }
+.c03-out ul { margin: 0 0 8px; padding-left: 1.2em; }
+.c03-out li, .c03-out p { font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+.c03-safety { margin: 12px 0 0; border: 1px solid var(--zhu); background: var(--zhu-soft); padding: 10px 12px; font-size: 12px; line-height: 1.85; color: var(--ink-2); }
+.c03-safety b { color: var(--zhu-2); }
+.c03-conclusion.c03-off { display: none; }
+.c03-conclusion { margin: 16px 0 0; border: 1px solid var(--line-strong); border-left: 4px solid var(--zhu); background: var(--card); padding: 14px 16px; }
+.c03-conclusion h4 { font-size: 14px; margin: 0 0 6px; color: var(--zhu-2); }
+.c03-conclusion p { font-size: 13.5px; line-height: 1.9; color: var(--ink-2); margin: 0; }
+@media (max-width: 760px) {
+  .c03-grid { grid-template-columns: 1fr; }
+  .c03-readouts { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">⇄</span><span><span class="bt">成瘾</span> <span class="bs">平衡台</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 03 / 08 · PART I</span>
+<span class="tb-title">大脑的账本</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 03 · TOLERANCE AND WITHDRAWAL</p>
+<p class="chapno">第 <b>03</b> / 08 课 · PART I · <span class="coords">约 30 分钟</span></p>
+<h1>耐受与戒断：大脑的账本</h1>
+<p class="lede">老陈年轻时能喝半斤，现在一斤下去也只是「有点感觉」。他把这当成「练出来了」，直到某天早上没喝，手抖得端不住杯子。更让他意外的是，医生告诉他：这不是「酒量好」，而是身体已经改了设置；而他打算「靠自己停掉」的想法，可能有生命危险。耐受与戒断，是成瘾这本账里最容易被误读的两页。这一课要把它们算清楚：为什么同样的量会越来越不够，为什么停下来会那么难受，以及哪些「难受」必须交给医生。</p>
+<p class="bookmap">原书对应：神经适应与快乐-疼痛天平（大意）· 耐受 · 戒断 · 异态</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 03</span>
+<h2>剂量升级模拟器</h2>
+<span class="station-sub">DOSE ESCALATION</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把「越用越多」算成一条线</h3>
+<p class="mini">设定你（或一个教学案例）的初始强度、每天次数与持续周数，点「推演」。页面会用三条教学曲线显示：维持同样效果所需的强度、你的基线快乐、以及停下来时的戒断痛苦。数值是本教程的教学简化，不是临床预测，也不构成诊断。真实戒断风险需要医生评估。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 03 · 教学示例</span></div>
+<p class="quote">老陈，52 岁，销售。应酬多，酒龄二十年。最近半年，他早上起来先喝两口「压一压」，不然手抖、心慌；晚上不喝就睡不着。他觉得自己「只是酒量大了」，从没想过这可能是身体在记账。</p>
+<p>下面把他的模式跑一遍——不是给他下诊断，而是让你看清「加量」是怎么一步步变成「不能停」的。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">调三个参数，推演一本账</span>
+<span class="wb-status" id="c03-status" aria-live="polite">调好参数后点「推演」</span>
+</div>
+<div class="wb-body">
+  <div class="c03-grid">
+    <div class="c03-panel">
+      <h4>INPUT · 使用模式</h4>
+      <div class="c03-ctrl">
+        <label for="c03-intensity">初始强度 <b><span id="c03-intensity-v">5</span> / 10</b></label>
+        <input id="c03-intensity" type="range" min="1" max="10" step="1" value="5">
+        <p class="hint">1 像一杯淡茶，10 像一口烈酒或一次强刺激。</p>
+      </div>
+      <div class="c03-ctrl">
+        <label for="c03-freq">每天次数 <b><span id="c03-freq-v">2</span> 次</b></label>
+        <input id="c03-freq" type="range" min="1" max="8" step="1" value="2">
+        <p class="hint">按「有实质效果」的片段计，不按「拿着杯子」的时间计。</p>
+      </div>
+      <div class="c03-ctrl">
+        <label for="c03-weeks">持续周数 <b><span id="c03-weeks-v">8</span> 周</b></label>
+        <input id="c03-weeks" type="range" min="1" max="52" step="1" value="8">
+        <p class="hint">最近这种模式持续了多久？不是「第一次使用」的时间。</p>
+      </div>
+      <div class="c03-presets">
+        <button class="btn ghost small" type="button" data-preset="light">偶尔用</button>
+        <button class="btn ghost small" type="button" data-preset="daily">每天用</button>
+        <button class="btn ghost small" type="button" data-preset="escalate">加量追效果</button>
+      </div>
+    </div>
+    <div class="c03-chartbox">
+      <h4 style="font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--jin-2);font-weight:400;margin:0 0 6px;">OUTPUT · 教学曲线</h4>
+      <svg class="c03-chart" id="c03-chart" viewBox="0 0 720 280" role="img" aria-label="耐受与戒断教学曲线：所需强度、基线快乐与戒断痛苦随周数变化"></svg>
+      <div class="c03-legend" aria-hidden="true">
+        <span class="c03-l1"><i></i>所需强度</span>
+        <span class="c03-l2"><i></i>基线快乐</span>
+        <span class="c03-l3"><i></i>戒断痛苦</span>
+      </div>
+      <p class="mini" style="margin:8px 2px 0;">教学模型，不是你的身体读数，也不是临床预测。</p>
+    </div>
+  </div>
+
+  <div class="c03-readouts" aria-live="polite">
+    <div class="c03-read c03-warn"><span>NEED · 所需强度</span><b id="c03-need">×1.0</b></div>
+    <div class="c03-read"><span>BASELINE · 基线快乐</span><b id="c03-base">100<small> /100</small></b></div>
+    <div class="c03-read c03-warn"><span>PAIN · 戒断痛苦</span><b id="c03-pain">0<small> /100</small></b></div>
+    <div class="c03-read"><span>RECOVERY · 回基线</span><b id="c03-recovery">—<small> 周</small></b></div>
+  </div>
+
+  <div class="c03-diag" id="c03-diag">先点「推演」，看看这本账的形状。</div>
+
+  <div class="c03-out" id="c03-out">
+    <h4>逐项解读</h4>
+    <ul id="c03-list"></ul>
+    <p id="c03-advice"></p>
+  </div>
+
+  <div class="c03-safety" id="c03-safety"><b>安全边界：</b>酒精、苯二氮䓬类等镇静催眠药、阿片类的戒断可能危及生命或出现严重并发症。<b>不要自行突然停用或自行减量</b>；长期大量饮酒者突然停酒可能出现癫痫、震颤谵妄。请先咨询精神科、成瘾医学科或急诊，在专业指导下处理。</div>
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c03-submit" type="button">推演这本账</button>
+<button class="btn ghost small" id="c03-reset" type="button">重置</button>
+<span class="hint" id="c03-hint">滑杆改变后可重新推演。</span>
+</div>
+</div>
+
+<div class="c03-conclusion c03-off" id="c03-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>你刚刚把「越用越多」换算成三条曲线：需求上升、基线下降、痛苦上升。它想给你的判断是：<strong>耐受不是「变强」，而是系统为了自保把反应调低了；戒断不是「矫情」，而是被压住的反向过程浮上来</strong>。边界必须说清：不同的物质、剂量、时长、身体状况，风险差别很大；有些戒断可以居家处理，有些必须医疗监护。这本账只能帮你看清形状，不能替你决定怎么停——尤其涉及酒精、镇静催眠药与阿片类时，请把医生拉进来。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「依赖」是身体适应了某物，停药会不舒服；「成瘾」是明知有害仍反复使用、失控、优先于生活。两者可以同时存在，也可以只有其一。</p>
+</div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">3.1</span>酒量变大，是变强了吗</h2>
+<p>「我酒量练出来了。」这句话听上去像一种能力，其实更像一种调低。身体长期接触某种物质后，会减少相应的反应，好让自己不被持续冲击；于是同样的量，效果变弱了。你以为是「我能喝」，其实是「我需要更多才能达到原来的感觉」。</p>
+<p>这个过程不只发生在酒上。止痛药越吃越多、安眠药越吃越不管用、游戏要更刺激才觉得有意思、短视频要刷更久才「有感觉」——背后都有同一种逻辑：系统把音量调小了。调小本身是保护机制，但它有一个代价：你会不自觉地加量，而加量又会进一步推动系统调整。</p>
+<p>老陈的「早上两口」是另一个信号。那不是享受，也不是社交，而是身体在说：没有它，我现在的状态撑不住。当使用从「想要」变成「需要」，从「选择」变成「维持正常」，账本的性质就变了。</p>
+<p>这种变化常常是静悄悄的。你不会在某天突然决定「我要依赖它」；你只是在某个加班夜多喝了一杯，在某个失眠夜多吃了一片，在某个无聊的下午多刷了一小时。每一次都「情有可原」，但每一次都在把基线往下推一点。等到你意识到「不喝就难受」时，账本已经翻过好几页了。</p>
+
+<h2><span class="h2no">3.2</span>耐受：系统把音量调小</h2>
+<p>耐受（tolerance）指的是：同样的刺激，反复使用后效果下降，需要更大的剂量或更高的频率，才能达到原来的效果。它是神经适应的一种表现——大脑不是被动接收刺激的容器，它会调整受体、信号与回路，让自己在持续冲击下保持稳定。</p>
+<p>耐受有几个容易被忽略的特点。第一，它不一定均匀：你可能对某一种效果耐受得很快，对另一种效果却没那么快；第二，它会留下「记忆」：停了一段时间再用，耐受可能回来得比第一次更快；第三，它和「剂量」互相推动：耐受让你加量，加量又加速耐受。</p>
+<p>所以「加量」是一个值得警惕的信号。不是因为它「不健康」这么简单，而是因为它说明：原来的量已经不够用了。你可能觉得这是自己在「掌控」，但从账本的角度看，是账本在要求更高的最低还款额。</p>
+<p>神经科学里用「异态（allostasis）」描述这种变化：系统不是简单地回到原来的设定点，而是为了适应反复冲击，把设定点本身挪走了。挪走之后，你需要更多的刺激才能感到「正常」，而「正常」本身已经比从前更低。这也是为什么很多人说「我也没觉得多爽，但不做更难受」——他们追的已经不是快乐，而是回到基线。</p>
+<div class="callout tip"><span class="tag">今天就能做</span><p>给一个你常用的东西做「剂量记录」：连续一周，记下每次使用的量、时间、以及「效果够不够（0–10）」。不要改，只记。一周后你会看到一条很具体的曲线——它是你和「耐受」之间的第一份对账单。</p></div>
+
+<h2><span class="h2no">3.3</span>戒断：停下来时浮上来的东西</h2>
+<p>戒断（withdrawal）是停用或减量后出现的生理与心理反应。轻的包括烦躁、焦虑、失眠、出汗、注意力涣散；重的包括心慌、呕吐、疼痛、幻觉、抽搐，甚至意识混乱。它的机制可以粗略理解为：使用期间，身体用反向的过程来抵消刺激；一旦刺激撤走，反向过程就失去了对手，浮到表面。</p>
+<p>这就解释了一个常见困惑：为什么「停下来」比「继续用」更难受？因为继续用是在暂时压住反向过程，而停下来是让它完整地显现。很多人把这种难受当成「我不适合戒」或「我身体坏了」，其实它更像一笔延迟的账，正在被结算。</p>
+<p>这里必须把「依赖」和「成瘾」分开。依赖（dependence）可以是纯生理的：长期服用某些药物的人，停药会不舒服，但不一定存在失控、渴求与「明知有害仍继续使用」的模式。成瘾（addiction）更强调行为模式：明知有害仍反复使用、控制受损、优先于其他生活目标。两者可以同时存在，也可以只有其一；不要用一个词概括所有人。</p>
+<p>戒断也不总是「几天就过去」。有些人会在停用后经历较长时间的睡眠紊乱、情绪低落、注意力差、对刺激特别敏感；这些残留不是「你不够坚强」，而是系统还在回摆。恢复的速度因人而异，和物质种类、使用时长、支持系统、共病与生活压力都有关。</p>
+<p>更麻烦的是，戒断本身会强化「继续用」的理由。你难受，于是用一点来缓解；缓解之后，账本短暂平整，但下一次停用时反弹可能更强。这个循环不需要你「喜欢」它就能运转——它靠的是负强化：不是为了得到快乐，而是为了摆脱痛苦。很多成瘾后期的人，早已不是为了「爽」，而是为了「不那么难受」。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「戒断就是意志考验，扛过去就好了」是危险的说法。酒精与苯二氮䓬类等镇静催眠药的戒断可能出现癫痫、震颤谵妄、幻觉，严重时可致命；阿片类戒断通常不直接致命，但极度痛苦，且真正的致命风险在复发后——耐受下降后按原来的量使用容易过量。戒断不是「忍一忍」的事，而是一个需要评估风险的医疗问题。</p></div>
+<blockquote class="quote-block">大意是：成瘾的账本不是「用了多少」，而是「为了维持原来的感觉，你愿意付出多少」；当付出开始伤到生活，账本就已经翻页了。<span class="src">——伦布克论耐受与神经适应（大意）</span></blockquote>
+
+<h2><span class="h2no">3.4</span>反例与边界：账本不是判决书</h2>
+<p>第一个反例是「戒了就能回到从前」。耐受与神经适应需要时间回摆，但「回到从前」不一定意味着「恢复到从未使用过的状态」。有人恢复得很快，有人很慢，有人留下长期的睡眠、情绪或注意力问题。把戒断写成「清零重来」，会让很多人在遇到残留症状时以为自己失败了。</p>
+<p>第二个反例是「依赖就是成瘾」。很多长期用药的人需要逐渐减量，这是生理依赖，不是道德问题；反过来，有些人没有明显戒断，却已经无法控制使用。判断要看模式、后果与失控程度，而不是只看「停的时候难不难受」。</p>
+<p>第三个边界是「个体差异」。同样的量，有人几周就出现耐受，有人几年才明显；有人戒断轻微，有人一次就很重。年龄、体重、肝功能、精神共病、使用方式、是否空腹、是否混用，都会影响风险。任何「标准答案」都不该覆盖医生对你个人的评估。</p>
+<p>最后一个边界是「账本不是判决书」。看清耐受与戒断，不是为了证明「你完了」，而是为了知道下一步该找谁：如果只是轻度的烦躁与失眠，也许可以从减量与环境调整开始；如果出现抽搐、幻觉、意识混乱，或你用的是酒精、镇静催眠药、阿片类，那就不是自助的范围了。把专业的人拉进来，不是软弱，是算清了这笔账之后最合理的一步。</p>
+<p>还有一件事值得提前知道：戒断之后，耐受会下降。这意味着如果你在停用一段时间后「按原来的量」再来一次，身体可能承受不住——阿片类尤其危险，复发后过量致死风险会升高。这不是吓唬，而是提醒：恢复期不是「回到旧轨道」，而是重新学习一套更安全的规则。</p>
+<p>如果你正在照顾一个正在戒断的人，也请记住：不要用「你怎么这么没用」来激励他。戒断期间的易怒、失眠、情绪崩溃，很多是生理反应，不是人品问题。你能做的最实际的事，往往是帮他预约、陪他就诊、把家里的触发物收起来，以及在他反复时不说「我早就知道」。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 1 题</span>
+<p class="q-text">「耐受」最准确的意思是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>意志力变强了，所以能控制住</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>身体变好了，代谢变快了</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>停用后出现的出汗、心慌与失眠</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>同样的刺激效果下降，需要更大的量或更高的频率才有原来的感觉</span></button>
+<p class="explain">耐受是神经适应：系统把反应调低，于是你需要加量。C 描述的是戒断；A、B 把生理适应误读成能力或体质，正好会让人忽略「加量」这个警报。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">关于「依赖」与「成瘾」，下面哪种说法更准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>依赖可以是生理适应，不等于成瘾；成瘾更强调失控、渴求与明知有害仍继续</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要停药会难受，就一定是成瘾</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>没有戒断反应，就绝对不可能成瘾</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>依赖和成瘾是同一个词，只是说法不同</span></button>
+<p class="explain">生理依赖与成瘾可以重叠，也可以分离。长期用药的人可能需要减量，但不一定失控；也有人没有明显戒断，却已经无法控制使用。判断看行为模式与后果，不只看停药难不难受。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 3 题</span>
+<p class="q-text">如果家人长期大量饮酒，想停下来，最安全的做法是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>让他靠意志力硬扛，扛过一周就好</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>先把酒藏起来，不告诉他</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>先咨询医生，在专业指导下减量或监护戒断</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>用「多巴胺断食」替代医疗处理</span></button>
+<p class="explain">酒精戒断可能出现癫痫、震颤谵妄，严重时可致命，必须医疗评估与监护。硬扛、藏酒、用流行概念替代医疗都可能造成危险。阿片类与镇静催眠药同理，不要自行突然停用。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">自察簿</span>
+<span class="wb-title">你的自察簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你最想减少的一样东西，以及你最担心停下来的哪个具体反应（睡眠、情绪、身体、社交）。如果涉及酒精或药物，也写下你准备先问谁。</p>
+<textarea class="memo" data-note="ch03-note" rows="6" placeholder="例如：想减少睡前喝酒。最担心的是停酒后整夜睡不着、第二天心慌手抖。准备先挂精神科/成瘾门诊，问医生能不能在门诊减量……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-duoba.html"><span class="dir">← 上一课</span><span class="t">多巴胺：想要，不等于喜欢</span></a>
+<a class="next" href="ch04-shuzi.html"><span class="dir">下一课 →</span><span class="t">数字毒品：无限下滑</span></a>
+</nav>
+<p class="small" style="margin:12px 0 0;">本页是学习材料，不构成医疗建议；戒断与用药请遵医嘱，不要自行突然停用。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var DEFAULTS = { intensity: 5, freq: 2, weeks: 8 };
+var PRESETS = {
+  light: { intensity: 2, freq: 1, weeks: 4 },
+  daily: { intensity: 5, freq: 2, weeks: 26 },
+  escalate: { intensity: 8, freq: 4, weeks: 52 }
+};
+
+var el = {
+  intensity: document.getElementById("c03-intensity"),
+  freq: document.getElementById("c03-freq"),
+  weeks: document.getElementById("c03-weeks"),
+  intensityV: document.getElementById("c03-intensity-v"),
+  freqV: document.getElementById("c03-freq-v"),
+  weeksV: document.getElementById("c03-weeks-v"),
+  chart: document.getElementById("c03-chart"),
+  need: document.getElementById("c03-need"),
+  base: document.getElementById("c03-base"),
+  pain: document.getElementById("c03-pain"),
+  recovery: document.getElementById("c03-recovery"),
+  diag: document.getElementById("c03-diag"),
+  status: document.getElementById("c03-status"),
+  out: document.getElementById("c03-out"),
+  list: document.getElementById("c03-list"),
+  advice: document.getElementById("c03-advice"),
+  feedback: document.getElementById("c03-feedback"),
+  conclusion: document.getElementById("c03-conclusion"),
+  submit: document.getElementById("c03-submit"),
+  reset: document.getElementById("c03-reset")
+};
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function model(intensity, freq, weeks) {
+  var s = intensity / 10;
+  var f = freq / 8;
+  var load = s * (0.4 + 0.6 * f);
+  var need = 1 + 1.9 * load * Math.log(1 + weeks) / Math.log(9);
+  var baseline = clamp(100 - 46 * (1 - Math.exp(-0.075 * load * weeks)), 5, 100);
+  var pain = clamp(100 * (1 - Math.exp(-0.09 * load * weeks)) * (0.55 + 0.45 * s), 0, 100);
+  var recovery = Math.round(clamp(2 + 1.1 * weeks * load, 2, 104));
+  return { load: load, need: need, baseline: baseline, pain: pain, recovery: recovery };
+}
+
+function diagnosis(m) {
+  if (m.need < 1.25 && m.pain < 20) return "按当前设置：账本还比较轻。你可能只需要记录与降频，不必把它当成「病」。";
+  if (m.need < 1.8 && m.pain < 45) return "按当前设置：耐受已经开始，基线在往下走。现在改环境，成本比半年后低。";
+  if (m.need < 2.6) return "按当前设置：需求明显上升、戒断痛苦不低。这不是「加一点就行」的阶段，值得认真评估。";
+  return "按当前设置：账本已经很重。需求翻了几倍，基线被压低，戒断痛苦也高；请把专业支持纳入计划，尤其涉及酒精、镇静催眠药或阿片类时。";
+}
+
+function drawChart(m) {
+  var W = 720, H = 280, padL = 40, padR = 16, padT = 18, padB = 30;
+  var weeks = Number(el.weeks.value);
+  var svg = [];
+  [100, 75, 50, 25, 0].forEach(function (g) {
+    var y = padT + (100 - g) / 100 * (H - padT - padB);
+    svg.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + (g === 50 ? "var(--line-strong)" : "var(--line)") + '" stroke-width="1"/>');
+    svg.push('<text x="4" y="' + (y + 3) + '">' + g + '</text>');
+  });
+  function x(i) { return padL + (W - padL - padR) * (weeks <= 1 ? 0.5 : i / (weeks - 1)); }
+  function y(v) { return padT + (100 - v) / 100 * (H - padT - padB); }
+  var needPts = [], basePts = [], painPts = [];
+  for (var i = 0; i < weeks; i++) {
+    var prog = (1 - Math.exp(-3 * (i + 1) / weeks)) / (1 - Math.exp(-3));
+    var needV = 1 + (m.need - 1) * prog;
+    var baseV = 100 - (100 - m.baseline) * prog;
+    var painV = m.pain * prog;
+    needPts.push(x(i).toFixed(1) + "," + y(clamp((needV - 1) / 3 * 100, 0, 100)).toFixed(1));
+    basePts.push(x(i).toFixed(1) + "," + y(baseV).toFixed(1));
+    painPts.push(x(i).toFixed(1) + "," + y(painV).toFixed(1));
+  }
+  svg.push('<polyline points="' + needPts.join(" ") + '" fill="none" style="stroke:var(--zhu)" stroke-width="2.2"/>');
+  svg.push('<polyline points="' + basePts.join(" ") + '" fill="none" style="stroke:var(--dian)" stroke-width="2.2"/>');
+  svg.push('<polyline points="' + painPts.join(" ") + '" fill="none" style="stroke:var(--qing)" stroke-width="1.8" stroke-dasharray="5 4"/>');
+  svg.push('<text x="' + (W - padR) + '" y="' + (H - 10) + '" text-anchor="end">周数 → 共 ' + weeks + ' 周</text>');
+  svg.push('<text x="' + padL + '" y="' + (H - 10) + '">起点</text>');
+  el.chart.innerHTML = svg.join("");
+}
+
+function paint() {
+  el.intensityV.textContent = el.intensity.value;
+  el.freqV.textContent = el.freq.value;
+  el.weeksV.textContent = el.weeks.value;
+}
+
+function computeAndShow() {
+  var m = model(Number(el.intensity.value), Number(el.freq.value), Number(el.weeks.value));
+  el.need.textContent = "×" + m.need.toFixed(1);
+  el.base.innerHTML = Math.round(m.baseline) + "<small> /100</small>";
+  el.pain.innerHTML = Math.round(m.pain) + "<small> /100</small>";
+  el.recovery.innerHTML = m.recovery + "<small> 周</small>";
+  el.diag.textContent = diagnosis(m);
+  drawChart(m);
+  return m;
+}
+
+el.submit.addEventListener("click", function () {
+  var m = computeAndShow();
+  var items = [
+    "所需强度 ×" + m.need.toFixed(1) + "：这是教学模型里「维持原来效果」所需的倍数，不代表真实剂量。",
+    "基线快乐 " + Math.round(m.baseline) + "/100：没有刺激时的默认底色；越低，越难从日常事物里获得满足。",
+    "戒断痛苦 " + Math.round(m.pain) + "/100：停下来时反向过程浮出的强度；真实风险因物质与个体差异极大。",
+    "回基线约 " + m.recovery + " 周：教学估算，不是承诺；恢复速度受睡眠、支持、共病与物质种类影响。"
+  ];
+  el.list.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  var advice;
+  if (m.pain >= 60 || m.need >= 2.6) {
+    advice = "这个量级不建议靠自己「硬停」。先做两件事：记录使用模式，预约精神科/成瘾医学科评估；如果是酒精、镇静催眠药或阿片类，明确问医生「我需要医疗监护下减量吗」。";
+  } else if (m.pain >= 30) {
+    advice = "可以开始规划减量，但要把「停下来会难受」写进计划：选择压力较小的时段、准备替代活动、告诉一个可信任的人。若出现抽搐、幻觉、意识混乱，立即就医。";
+  } else {
+    advice = "先从「降频 + 记录」开始：每周减少一次，观察睡眠、情绪与渴求。别追求一次到位，账本是一周一周还的。";
+  }
+  el.advice.textContent = advice;
+  el.out.classList.add("show");
+  el.conclusion.classList.remove("c03-off");
+  el.feedback.className = "wb-feedback show";
+  el.feedback.textContent = "推演完成：需求 ×" + m.need.toFixed(1) + "，基线 " + Math.round(m.baseline) + "，戒断痛苦 " + Math.round(m.pain) + "。已保存在本机。";
+  el.status.textContent = "已推演（教学模型）";
+  el.submit.textContent = "重新推演";
+  try {
+    localStorage.setItem("ch03-tolerance", JSON.stringify({
+      intensity: Number(el.intensity.value), freq: Number(el.freq.value), weeks: Number(el.weeks.value),
+      need: Number(m.need.toFixed(1)), baseline: Math.round(m.baseline), pain: Math.round(m.pain),
+      at: new Date().toISOString().slice(0, 10)
+    }));
+  } catch (e) {}
+});
+
+el.reset.addEventListener("click", function () {
+  el.intensity.value = DEFAULTS.intensity;
+  el.freq.value = DEFAULTS.freq;
+  el.weeks.value = DEFAULTS.weeks;
+  paint();
+  el.out.classList.remove("show");
+  el.feedback.className = "wb-feedback";
+  el.feedback.textContent = "";
+  el.conclusion.classList.add("c03-off");
+  el.status.textContent = "已重置为默认值";
+  el.submit.textContent = "推演这本账";
+  computeAndShow();
+});
+
+Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (b) {
+  b.addEventListener("click", function () {
+    var p = PRESETS[b.getAttribute("data-preset")];
+    if (!p) return;
+    el.intensity.value = p.intensity;
+    el.freq.value = p.freq;
+    el.weeks.value = p.weeks;
+    paint();
+    el.status.textContent = "已载入预设，点「推演」查看";
+  });
+});
+
+[el.intensity, el.freq, el.weeks].forEach(function (x) { x.addEventListener("input", paint); });
+paint();
+computeAndShow();
+})();</script>
+</body>
+</html>

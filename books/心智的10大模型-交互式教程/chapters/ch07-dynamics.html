@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 章 在乱糟糟中合并同类项：动力学与低维流形 — 《心智的10大模型》</title>
+<meta name="description" content="《心智的10大模型》第 7 章交互实验：用神经群体降维台体验运动皮层 8 通道杂乱发放如何通过 PCA 折叠成清晰的 jPCA 旋转低维流形。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 章私有样式 c07- ===== */
+.c07-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.c07-ctrl-card {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 48%, var(--card));
+  padding: 12px 13px 10px;
+}
+.c07-ctrl-card .slider-row {
+  margin: 0;
+}
+.c07-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+.c07-dir-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.c07-dir-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.c07-stage {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--panel-ink);
+  padding: 12px 14px 10px;
+  margin-bottom: 14px;
+  position: relative;
+}
+.c07-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--panel-muted);
+}
+.c07-stage-head b {
+  color: var(--jin-on-panel);
+  font-weight: 400;
+}
+.c07-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.c07-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(238, 242, 240, 0.14);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--panel-muted);
+}
+.c07-lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.c07-lg-dot {
+  width: 10px;
+  height: 3px;
+  display: inline-block;
+}
+.c07-scree {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 45%, var(--card));
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+.c07-scree-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.c07-scree-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 54px;
+}
+.c07-scree-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 3px;
+}
+.c07-scree-fill {
+  width: 100%;
+  max-width: 34px;
+  min-height: 2px;
+  background: var(--line-strong);
+  transition: height 0.25s ease, background 0.25s ease;
+}
+.c07-scree-col.c07-top2 .c07-scree-fill {
+  background: var(--dian);
+}
+.c07-scree-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+.c07-scree-pct {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--ink-3);
+}
+.c07-stat-text {
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+}
+@media (max-width: 860px) {
+  .c07-controls {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .c07-scree-bars {
+    gap: 4px;
+  }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">PART III · 编码、流形与连接组</span>
+  <span class="tb-title">第 07 章 · 合并同类项</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+  <p class="kicker">MODEL 07 · DYNAMICS &amp; DIMENSIONALITY REDUCTION</p>
+  <p class="chapno">第 <b>07</b> 章 · 动力学与低维流形 · <span class="coords">模型 07 / 10</span></p>
+  <h1>在乱糟糟中合并同类项：<br>神经群体动力学与低维流形</h1>
+  <p class="lede">把电极插进运动皮层，记录几十上百个神经元的实时脉冲，你会看到一团令人头皮发麻的乱麻：同一只手臂只是朝前方伸出，甲神经元先升后降，乙神经元先沉默再暴涨，丙神经元甚至在半途调转方向。但如果不再盯着单细胞，而是用主成分分析（PCA）在百维神经状态空间里挑出最亮的两张切面，乱麻瞬间折叠成几条绕中心优雅旋转的圆弧。</p>
+  <p class="bookmap">覆盖原书：<b>第 7 章（在乱糟糟中合并同类项：群体活动、降维与动力系统）</b> · 关联工具：<a href="../toolkit.html">抽象度标尺第 4 档</a></p>
+</header>
+
+<section class="station">
+  <div class="station-head">
+    <span class="station-no">实验台 07</span>
+    <h2>神经群体降维台</h2>
+    <span class="station-sub">NEURAL MANIFOLD &amp; jPCA BENCH</span>
+  </div>
+  <div class="station-body">
+    <div class="toolcard" data-label="工具卡">
+      <h3>从 8 通道乱麻到 PC1–PC2 旋转流形（教学示意模型）</h3>
+      <p class="mini">本实验台为<strong>教学示意模型</strong>：底层由一个可调二维阻尼旋转动力学系统驱动 4 个伸手方向（0° 右、90° 上、180° 左、270° 下），经混合投影矩阵映射到 8 个运动皮层神经元的时序发放率，并叠加独立高斯观测噪声（由 <code>window.MIND.mulberry32</code> 生成）。先在「8通道原始发放视图」里看单细胞曲线有多怪异，再切换到「PC1-PC2 低维流形轨迹视图」，亲眼见证 PCA 怎样从高维噪音中合并出低维旋转轨道。</p>
+    </div>
+
+    <div class="case">
+      <div class="case-meta">
+        <span>CASE 07 · 灵长类初级运动皮层 (M1) 伸手任务</span>
+        <span>CHURCHLAND &amp; SHENOY (2012) · jPCA</span>
+      </div>
+      <p class="quote">「如果你把单个运动皮层神经元当成某种肌肉力量的固定温度计，它的时序波形简直不可理喻；但当你把整个神经元群体看作一台被设定好初始状态、随后按内置节拍器自动旋转的动力机器，单细胞的怪异波动就只是旋转投影在坐标轴上的影子。」</p>
+      <p>实验现象：猴子等待“出发”提示时，运动皮层已经进入特定准备状态；提示一响，手尚未明显移动，皮层内上百个神经元已先一步形成类似时钟指针扫过的低维旋转轨道。</p>
+    </div>
+
+    <div class="workbench" id="c07-wb">
+      <div class="wb-head">
+        <span class="wb-label">WORKBENCH</span>
+        <span class="wb-title">神经群体降维台 · 8通道原始发放 ↔ PC1-PC2 流形</span>
+        <span class="wb-status" id="c07-status" aria-live="polite">当前视图：PC1-PC2 低维流形轨迹</span>
+      </div>
+      <div class="wb-body">
+        <div class="c07-toolbar">
+          <div class="seg" role="tablist" aria-label="视图模式切换" id="c07-views">
+            <button class="seg-btn" type="button" data-view="raw" role="tab" aria-selected="false">8通道原始发放视图</button>
+            <button class="seg-btn active" type="button" data-view="pca" role="tab" aria-selected="true">PC1-PC2 低维流形轨迹视图</button>
+          </div>
+          <div class="c07-dir-wrap">
+            <span class="c07-dir-label" id="c07-dir-title">突出显示方向：</span>
+            <div class="chips" id="c07-dirs">
+              <button class="chip active" type="button" data-dir="0">0° 右</button>
+              <button class="chip" type="button" data-dir="1">90° 上</button>
+              <button class="chip" type="button" data-dir="2">180° 左</button>
+              <button class="chip" type="button" data-dir="3">270° 下</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="c07-stage">
+          <div class="c07-stage-head">
+            <span id="c07-stage-cap"><b>PC1–PC2 主成分相平面</b> · 实心圆点 = 准备期起点 (-100 ms) · 箭头 = 执行期终点 (+500 ms)</span>
+            <span id="c07-stage-sub">N = 8 神经元 · 4 个伸手方向 · 实时 Jacobi PCA</span>
+          </div>
+          <svg class="c07-svg" id="c07-svg" viewBox="0 0 760 350" role="img" aria-label="运动皮层神经元原始发放曲线与 PC1-PC2 低维流形轨迹"></svg>
+          <div class="c07-legend" id="c07-legend"></div>
+        </div>
+
+        <div class="c07-controls">
+          <div class="c07-ctrl-card">
+            <div class="slider-row">
+              <label for="c07-rot"><span>潜在旋转耦合强度 ω</span><span class="readout" id="c07-rot-val">0.76</span></label>
+              <input class="range" id="c07-rot" type="range" min="0" max="1" step="0.02" value="0.76">
+              <div class="scale-ends"><span>0.00 纯直线推送</span><span>0.50 弱旋转</span><span>1.00 强旋转弧</span></div>
+            </div>
+          </div>
+          <div class="c07-ctrl-card">
+            <div class="slider-row">
+              <label for="c07-noise"><span>个体独立噪声水平 σ</span><span class="readout" id="c07-noise-val">0.14</span></label>
+              <input class="range" id="c07-noise" type="range" min="0" max="0.65" step="0.01" value="0.14">
+              <div class="scale-ends"><span>0.00 理想无噪</span><span>0.30 中等抖动</span><span>0.65 强单细胞噪声</span></div>
+            </div>
+          </div>
+          <div class="c07-ctrl-card">
+            <div class="slider-row">
+              <label for="c07-mix"><span>神经元异质性混合度 γ</span><span class="readout" id="c07-mix-val">0.60</span></label>
+              <input class="range" id="c07-mix" type="range" min="0" max="1" step="0.02" value="0.60">
+              <div class="scale-ends"><span>0.00 整齐理想投影</span><span>0.60 真实混杂</span><span>1.00 强高维混叠</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-num" id="c07-pc1">—</span>
+            <span class="stat-label">PC1 解释方差比</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="c07-pc2">—</span>
+            <span class="stat-label">PC2 解释方差比</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="c07-cum">—</span>
+            <span class="stat-label">前两维累计解释方差</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num c07-stat-text" id="c07-state">—</span>
+            <span class="stat-label">群体几何状态判词</span>
+          </div>
+        </div>
+
+        <div class="c07-scree" aria-label="8个主成分解释方差谱">
+          <div class="c07-scree-head">
+            <span>主成分方差碎石图（PC1–PC8 占比分布）</span>
+            <span id="c07-scree-note">前两维（青色）越高于右侧残差（PC3–PC8），流形越紧致</span>
+          </div>
+          <div class="c07-scree-bars" id="c07-scree-bars"></div>
+        </div>
+      </div>
+
+      <div class="wb-feedback show" id="c07-feedback" aria-live="polite"></div>
+
+      <div class="wb-foot">
+        <button class="btn ghost small" id="c07-reset" type="button">重置</button>
+        <button class="btn small" id="c07-resample" type="button">重抽噪声试次</button>
+        <span class="hint" id="c07-hint">先在「8通道原始发放视图」里来回切换 4 个方向，再切回「PC1-PC2 低维流形轨迹视图」观察对比。</span>
+      </div>
+    </div>
+
+    <div class="c-conclusion">
+      <h4>收束 · 把上百条波形折成一只指针</h4>
+      <p>单个运动皮层神经元之所以看起来“反复无常”，并不是因为信号杂乱无章，而是因为它在同时收听多个潜变量坐标的线性混合——当二维潜状态在神经空间里绕圆旋转时，它在任何一条单细胞坐标轴上的投影必然呈现升降交替、半途反号的复杂波浪。降维不是把信息丢掉的懒惰妥协，而是沿着神经元彼此协同的方向“合并同类项”，把隐藏在群体合奏里的几何规则端到台面上。</p>
+    </div>
+
+    <p class="station-note"><b>关键区分：</b>降维找出的低维子空间（PC1–PC2）并不要求每个神经元只负责一个概念；恰恰相反，它允许每个神经元高度混杂（mixed selectivity），只在<strong>群体协调</strong>的层面上显现出干净的动力学轨道。</p>
+  </div>
+</section>
+
+<section class="prose">
+  <h2 id="s7-1"><span class="h2no">7.1</span>从“单细胞表征”到“动力学系统观”</h2>
+  <p>长久以来，研究运动皮层的神经科学家像在破译一组密码电报：他们假定每个神经元都在“表征”（represent）某种直观的外部物理量，例如手移动的角度、速度或某块肌肉的拉力。1980 年代，乔治波普洛斯（Apostolos Georgopoulos）提出了著名的<strong>群体向量（population vector）</strong>模型：给猴子记录初级运动皮层（M1）神经元，每个细胞都有一个偏好的伸手方向并呈现光滑的余弦调谐曲线；把所有神经元按当前发放率加权相加，合成的向量箭头就指向手臂即将伸出的方向。</p>
+  <p>这个模型漂亮极了，却在精细的时序实验中碰了壁。一旦把观察窗口从“整段运动的平均发放率”推进到“毫秒级的时间演化”，单个神经元的波形就变得怪异难懂：同一个细胞，在准备伸手的等待期偏向左侧，发令枪响后却突然在向右伸手时冲出尖峰，两百毫秒后又毫无征兆地跌破基线。它根本没有一张固定不变的余弦调谐表，甚至像同时兼职好几套自相矛盾的编码方案。</p>
+  <p>2012 年前后，切尔奇兰德（Mark Churchland）与谢诺伊（Krishna Shenoy）推动了一场深远的范式转移：与其追问单细胞在“表征”什么外部变量，不如把运动皮层重新看作一台<strong>自主演化的动力系统（dynamical system）</strong>。在这套视角下，准备期的神经活动不是在提前彩排动作角度，而是把整片网络的初始状态推到精确起跑线；“出发”信号一到，既定的局部突触连接就接管全局，驱动群体状态按内在微分方程自行滑行，像上好发条的机械钟表般生成后续肌肉节拍。</p>
+  <blockquote class="quote-block">
+    （大意）运动皮层神经元的真实工作，不是忠实汇报手臂此刻在空间中的坐标，而是作为一台生成随时间平滑变化的模式引擎——单细胞曲线的怪异振荡，正是这台群体引擎内部动力旋转的必然投影。
+    <span class="src">—— 据 Churchland 等（2012）与格蕾丝·林赛《心智的10大模型》第 7 章整理</span>
+  </blockquote>
+
+  <h2 id="s7-2"><span class="h2no">7.2</span>主成分分析（PCA）：在百维空间里寻找最大方差之窗</h2>
+  <p>转向动力学视角后，一个非常现实的工程难题立刻浮现：哪怕只同时记录 100 个神经元，每一毫秒的联合发放率也是 100 维空间里的一个点，整段伸手动作则是一条百维轨迹。人类肉眼最多看懂三维几何，怎样才能不靠瞎猜，把百维空间里真正主导全局起伏的几根坐标轴挑出来？答案正是统计学与工程学里经典的“合并同类项”工具——<strong>主成分分析（PCA）</strong>。</p>
+  <p>PCA 的直觉十分朴素：如果上百个神经元彼此完全独立、各唱各的调，点云在空间里就像一只浑圆的刺猬，从哪个角度看都一样乱；但只要群体活动受到少数几个共同潜变量的牵引，点云就会在少数方向上被明显拉长，在其余方向上压扁。PCA 先减去每个神经元的平均基线，计算刻画细胞间协同起伏的协方差矩阵，再顺次找出彼此正交、且投影方差最大的主轴。</p>
+  <div class="formula-box">
+    <span class="f-label">PCA 线性降维与最大方差准则</span>
+    X ≈ Z · W<sup>T</sup> &nbsp;&nbsp;|&nbsp;&nbsp; w<sub>1</sub> = argmax<sub>‖w‖=1</sub> w<sup>T</sup> C w &nbsp;&nbsp;,&nbsp;&nbsp; 累计解释方差比 = (λ<sub>1</sub> + λ<sub>2</sub>) / ∑<sub>k=1..N</sub> λ<sub>k</sub>
+  </div>
+  <p>式中 <em>X</em> 为 <em>N</em> 个神经元的中心化发放率矩阵，<em>C</em> 为 <em>N × N</em> 协方差矩阵，特征值 λ<sub>k</sub> 恰好等于数据投影到第 <em>k</em> 根主成分轴 <em>w<sub>k</sub></em> 上的方差大小。若前两维就吸纳了 80% 以上的总方差，便说明那上百个看似各行其是的神经元，实际上被锁死在一张二维画布上协同起舞，其余维度大多只是单细胞的独立抖动。</p>
+  <div class="callout tip">
+    <span class="tag">几何直觉 · 怎么拍一张自行车轮的证件照</span>
+    <p>想象一只悬在三维房间里的倾斜自行车轮：车轮本身只是一只二维圆环，却占用了 X、Y、Z 三个房间坐标。如果你从轮圈侧面平视，它会缩成一条上下乱跳的直线；PCA 相当于绕着房间走一圈，找到那扇让车轮投影面积最大、轮廓最舒展的拍摄窗户——撑开轮面的两根正交方向，就是 PC1 与 PC2。</p>
+  </div>
+
+  <h2 id="s7-3"><span class="h2no">7.3</span>准备期与执行期的旋转流形：jPCA 为何像时钟指针</h2>
+  <p>回到上方的「神经群体降维台」，把潜在旋转耦合强度推到 0.75 以上，并在两种视图间来回切换，7.1 节留下的单细胞之谜就会迎刃而解。在「8通道原始发放视图」里，哪怕只看「0° 右」这一个方向，8 个神经元也画出彼此打架的曲线：有的先升后降，有的先抑后扬；一旦切换成「90° 上」，同一个神经元的波形又彻底改头换面。</p>
+  <p>然而当你切到「PC1-PC2 低维流形轨迹视图」，刚才的乱麻瞬间顺服下来：4 个伸手方向在准备期各就各位，停在相平面四周的起跑点；发令时刻一过，4 条轨迹便沿着同一方向划出平滑、互不纠缠的旋转弧线。切尔奇兰德与谢诺伊团队还在 PCA 子空间中进一步提取专门刻画旋转项的正交轴（称为 <strong>jPCA</strong>，即把动力学矩阵限制为反对称旋转矩阵）。</p>
+  <p>大脑为什么偏好旋转轨道，而非直线冲向终点？从控制论角度看，稳定旋转的二维向量天然是一台“正弦与余弦振荡发生器”。下游脊髓回路只需用固定突触权重线性读取这个旋转平面，就能毫不费力地拼出“先加速、再制动、再微调”的多相肌肉收缩波形。单细胞看似背离固定余弦调谐的古怪波动，其实是二维旋转指针向单根细胞轴投影时的几何影子。</p>
+
+  <h2 id="s7-4"><span class="h2no">7.4</span>潜变量如何让脑机接口（BCI）解码更稳健</h2>
+  <p>低维流形不只解释了基础科学难题，也直接挽救了临床<strong>脑机接口（BCI）</strong>的工程困境。瘫痪患者大脑运动皮层植入的微电极阵列通常只有数十到上百根通道。免疫胶质包裹、微米级组织蠕动与电极漂移，会让今天清晰记录的神经元过几天突然失声，甚至换成隔壁另一批细胞。</p>
+  <p>如果解码器死死绑定单个电极的原始脉冲，电极稍一晃动，机械臂就会失控，患者不得不频繁耗费精力重新校准；而一旦改为先提取群体发放中的<strong>潜变量（latent variables）</strong>——例如利用卡尔曼滤波潜状态模型把上百通道压缩到低维流形平面，再由潜坐标解码光标速度——稳健性便立刻改观。</p>
+  <p>因为成百上千个神经元共同冗余地采样同一张低维流形，哪怕随机丢失两三成通道，其余细胞仍能把潜空间里的旋转轨迹撑起来；更妙的是，即使数周后电极记录到的单细胞几乎换了一批，只要底层突触回路没变，新通道张成的二维流形几何仍与几周前高度一致。工程师只需做一次简单的线性对齐，把今天的流形平面旋转贴合到历史参考流形上，就能恢复流畅控制。</p>
+
+  <h2 id="s7-5"><span class="h2no">7.5</span>模型的边界：投影看不见什么？流形是工具还是实体？</h2>
+  <p>当一个模型把百维乱麻折成二维圆弧时，它优雅得让人忍不住想宣布“大脑的秘密不过如此”。但格蕾丝·林赛在全书反复提醒我们：每张简洁的数学透镜都有盲区，低维流形至少面临两重不能回避的追问。</p>
+  <div class="callout crit">
+    <span class="tag">模型边界 · 线性降维的盲区与流形本体之争</span>
+    <p><strong>第一，高方差不等于高信息。</strong>PCA 是一套盲目的无监督算法，只追逐总方差最大的方向，从不分辨信号是否决定行为。假如运动皮层里 85% 的方差只是呼吸节律或觉醒波动，而决定手指精细捏取动作的信号虽然精准却只占总方差的 2%，PCA 会毫不留情地把它扫进高维残差垃圾桶。此外，当真实神经轨迹盘绕成弯曲曲面（非线性流形）时，刚性平面切片还会把遥远状态强行叠在一起，必须改用非线性降维或循环神经网络自编码器。</p>
+    <p><strong>第二，流形只是好用的数学工具，还是大脑硬件的真实约束？</strong>有批评者指出：只要任务只有几个方向、波形足够平滑，PCA 切两刀天然像低维流形，这或许只是任务太简单造成的幻觉。为检验这一点，Sadtler 等人让猴子操作脑机接口并人为篡改解码映射：当新映射落在<strong>原有流形平面内</strong>（流形内扰动），猴子几十分钟就能学会；当强迫大脑生成<strong>脱离原有流形</strong>的新奇活动组合（流形外扰动），连练几天也寸步难行。这表明神经流形并非单纯写在论文里的坐标游戏，它确实刻画了局部突触连接施加在神经硬件上的真实动力学边界。</p>
+  </div>
+  <p>归根结底，“合并同类项”教给我们的不是迷信一张二维投影图，而是在看清群体主导几何的同时永远多问一句：被丢进残差里的那部分微小方差，究竟是随机噪音，还是尚未读懂的精细控制。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2 id="s7-q"><span class="h2no">7.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">Q1 / 3 · 范式转移</span>
+  <p class="q-text">在伸手实验中，为什么单个运动皮层（M1）神经元在一次动作中经常出现先升后降、甚至偏好方向中途反转的怪异发放曲线？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>记录微电极在半秒钟的伸手过程中发生了严重的物理滑动，换成了另一个神经元</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>群体状态在低维潜空间里沿旋转轨道推进，单细胞只是该旋转向量在某个混合权重轴上的投影</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>运动皮层神经元只服从布尔逻辑门规则，无法产生连续的时序变化</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>运动皮层其实不参与手臂控制，这些波动全部来自视觉皮层的随机噪声</span></button>
+  <div class="explain"><strong>解析：</strong>正确答案是 <b>B</b>。在动力学系统视角（Churchland &amp; Shenoy）下，二维旋转状态 <i>z</i>(<i>t</i>) 在单个神经元的混合投影轴上必然表现为升降交替的多相波浪，因此单细胞不再呈现静态固定的余弦方向调谐，而群体在 PC1–PC2 平面上却依然保持干净的旋转几何。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">Q2 / 3 · 方法边界</span>
+  <p class="q-text">在分析上百个神经元的合奏数据时，如果只保留 PCA 算出的前两个主成分（PC1 和 PC2），最容易踩中以下哪一个陷阱？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>PCA 必须提前知道动物的伸手方向标签才能算出主成分轴</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>PCA 只能处理二值脉冲序列，无法处理连续发放率曲线</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>PCA 保证能把与行为因果关系最强的信号自动排在 PC1</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>PCA 只按总方差排序而非按功能重要性排序，可能漏掉方差微小却关键的精细信号，且难以拉平非线性弯曲流形</span></button>
+  <div class="explain"><strong>解析：</strong>正确答案是 <b>D</b>。PCA 是无监督线性方法，只追逐“最大方差”。如果全局呼吸、觉醒或大肢体摆动占了主导方差，精细手指控制等微弱信号可能落入高阶主成分而被误删；同时线性超平面也会扭曲本质上是弯曲曲面的非线性流形。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">Q3 / 3 · 流形与硬件约束</span>
+  <p class="q-text">在脑机接口（BCI）的“流形内扰动”与“流形外扰动”学习实验中，哪一项观察支持“神经流形确实反映了突触连接的硬件约束，而不只是数学描述工具”？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>动物在数十分钟内就能学会在原有流形内部重新映射模式，却极难在短时间内学会脱离原有流形的新活动组合</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要经过十几分钟练习，动物就能随意突破原有的协方差结构，在全维空间任意点亮神经元</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要微电极数量超过 8 根，单细胞噪声就会自动归零</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>流形外扰动之所以困难，是因为主成分分析公式无法在实时计算机中运行</span></button>
+  <div class="explain"><strong>解析：</strong>正确答案是 <b>A</b>。Sadtler 等人的经典实验表明，大脑受限于既定的突触连接结构，可以轻松复用已有协方差子空间内的组合（流形内学习），却需要漫长可塑性重塑才能生成流形外活动，这为“低维流形是硬件真实约束”提供了强有力证据。</div>
+</div>
+
+<div class="workbench" style="margin-top:24px;">
+  <div class="wb-head">
+    <span class="wb-label">LAB LOG</span>
+    <span class="wb-title">实验批注 · 记录你对神经流形与降维的判断</span>
+    <span class="wb-status" data-note-status aria-live="polite">自动保存在本机</span>
+  </div>
+  <div class="wb-body">
+    <label for="c07-note" class="small" style="display:block;margin-bottom:8px;">试着用自己的话记下：在实验台把「潜在旋转耦合强度 ω」从 0.00 拉到 0.90 时，8 通道单细胞曲线和 PC1–PC2 平面分别发生了什么变化？如果遇到极微弱却关键的神经信号，为什么不能完全迷信 PC1–PC2？</label>
+    <textarea class="memo" id="c07-note" data-note="ch07-note" rows="5" placeholder="写下你的实验观察与思考，将自动同步到概念词典的日志归档……"></textarea>
+  </div>
+  <div class="wb-foot">
+    <button class="btn ghost small" type="button" data-note-clear="ch07-note">清空本页批注</button>
+    <span class="hint">所有记录仅存储在本地浏览器，可在「概念词典与实验日志」统一导出。</span>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="章节导航">
+    <a href="ch06-coding.html"><span class="dir">← 上一章</span><span class="t">第 06 章 · 降本增效的信号：神经编码与信息论</span></a>
+    <a class="next" href="ch08-connectome.html"><span class="dir">下一章 →</span><span class="t">第 08 章 · 简单线条的秘密：图论与网络神经科学</span></a>
+  </nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var M = window.MIND;
+  var N_NEURONS = 8;
+  var N_DIRS = 4;
+  var N_STEPS = 40;
+  var PREP_SPLIT = 7; /* t < 7 为准备期 (-105..0 ms), t >= 7 为执行期 (0..495 ms) */
+
+  var DIR_META = [
+    { name: "0° 右", color: "#6ec5bc" },
+    { name: "90° 上", color: "#dfc079" },
+    { name: "180° 左", color: "#e07a68" },
+    { name: "270° 下", color: "#8cb2d9" }
+  ];
+
+  var CH_COLORS = [
+    "#6ec5bc", "#dfc079", "#e07a68", "#8cb2d9",
+    "#9ed99c", "#e598c8", "#f0a96b", "#b2a4e8"
+  ];
+
+  /* 使用确定性 PRNG 生成神经元混合权重矩阵与标准正态噪声基底 */
+  var rngBase = M.mulberry32(707);
+  var NEURON_PARAMS = [];
+  var i, c, t;
+  for (i = 0; i < N_NEURONS; i++) {
+    var basePhi = i * (2 * Math.PI / N_NEURONS) + 0.22;
+    var skewPhi = basePhi + (rngBase() - 0.5) * 0.95;
+    NEURON_PARAMS.push({
+      baseW1: Math.cos(basePhi),
+      baseW2: Math.sin(basePhi),
+      heteroW1: (0.72 + 0.85 * rngBase()) * Math.cos(skewPhi),
+      heteroW2: (0.55 + 0.75 * rngBase()) * Math.sin(skewPhi),
+      wCondInv: (rngBase() - 0.5) * 2.2,
+      wHarm: (rngBase() - 0.5) * 2.1,
+      wNonlin: (rngBase() - 0.5) * 2.0,
+      wRipple: (rngBase() - 0.5) * 1.9,
+      baseline: 18 + (rngBase() - 0.5) * 14
+    });
+  }
+
+  var noiseSeed = 10707;
+  var unitNoise = [];
+
+  function buildNoiseTensor(seed) {
+    var rng = M.mulberry32(seed);
+    var out = [];
+    for (c = 0; c < N_DIRS; c++) {
+      var condArr = [];
+      for (i = 0; i < N_NEURONS; i++) {
+        var row = [];
+        for (t = 0; t < N_STEPS; t++) {
+          row.push(M.gaussian(rng, 0, 1));
+        }
+        condArr.push(row);
+      }
+      out.push(condArr);
+    }
+    return out;
+  }
+
+  unitNoise = buildNoiseTensor(noiseSeed);
+
+  var state = {
+    view: "pca",
+    activeDir: 0,
+    rot: 0.76,
+    noise: 0.14,
+    mix: 0.60
+  };
+
+  var viewBtns = document.querySelectorAll("#c07-views .seg-btn");
+  var dirBtns = document.querySelectorAll("#c07-dirs .chip");
+  var dirTitle = document.getElementById("c07-dir-title");
+  var rotEl = document.getElementById("c07-rot");
+  var noiseEl = document.getElementById("c07-noise");
+  var mixEl = document.getElementById("c07-mix");
+  var rotValEl = document.getElementById("c07-rot-val");
+  var noiseValEl = document.getElementById("c07-noise-val");
+  var mixValEl = document.getElementById("c07-mix-val");
+  var statusEl = document.getElementById("c07-status");
+  var stageCap = document.getElementById("c07-stage-cap");
+  var stageSub = document.getElementById("c07-stage-sub");
+  var svgEl = document.getElementById("c07-svg");
+  var legendEl = document.getElementById("c07-legend");
+  var pc1El = document.getElementById("c07-pc1");
+  var pc2El = document.getElementById("c07-pc2");
+  var cumEl = document.getElementById("c07-cum");
+  var stateEl = document.getElementById("c07-state");
+  var screeBarsEl = document.getElementById("c07-scree-bars");
+  var fbEl = document.getElementById("c07-feedback");
+  var resetBtn = document.getElementById("c07-reset");
+  var resampleBtn = document.getElementById("c07-resample");
+
+  function simulateData() {
+    var raw = []; /* [c][i][t] */
+    var latent = []; /* [c][t] -> [z1, z2] */
+    var omega = state.rot * 2.55;
+    var gMix = state.mix;
+    var gNoise = state.noise * 1.45;
+
+    for (c = 0; c < N_DIRS; c++) {
+      var theta0 = c * Math.PI / 2 + 0.36;
+      var latArr = [];
+      for (t = 0; t < N_STEPS; t++) {
+        var u = t <= PREP_SPLIT ? 0 : (t - PREP_SPLIT) / (N_STEPS - 1 - PREP_SPLIT);
+        var prepPulse = t <= PREP_SPLIT ? (0.85 + 0.15 * (t / PREP_SPLIT)) : 1.0;
+        var rad = 1.25 * prepPulse * (1 - 0.68 * u * (1 - 0.42 * state.rot));
+        var ang = theta0 + omega * u;
+        var z1 = rad * Math.cos(ang);
+        var z2 = rad * Math.sin(ang);
+        var zCondInv = (Math.exp(-Math.pow((u - 0.28) / 0.22, 2)) * (u > 0 ? 1 : 0.08) - 0.35) * 2.2;
+        var zHarm = Math.sin(2 * Math.PI * u) * Math.cos(theta0 * 2) * 1.4;
+        var zNonlin = 0.85 * (z1 * z1 - z2 * z2);
+        var zRipple = Math.cos(3 * Math.PI * u) * Math.sin(theta0) * 1.4;
+        latArr.push({ z1: z1, z2: z2, z3: zCondInv, z4: zHarm, z5: zNonlin, z6: zRipple });
+      }
+      latent.push(latArr);
+
+      var chArr = [];
+      for (i = 0; i < N_NEURONS; i++) {
+        var p = NEURON_PARAMS[i];
+        var w1 = (1 - gMix) * p.baseW1 + gMix * p.heteroW1;
+        var w2 = (1 - gMix) * p.baseW2 + gMix * p.heteroW2;
+        var row = [];
+        for (t = 0; t < N_STEPS; t++) {
+          var l = latArr[t];
+          var signal = w1 * l.z1 + w2 * l.z2 +
+            gMix * (0.58 * p.wCondInv * l.z3 + 0.55 * p.wHarm * l.z4 + 0.52 * p.wNonlin * l.z5 + 0.48 * p.wRipple * l.z6);
+          var base = 20 + gMix * (p.baseline - 20);
+          var val = base + 12.5 * signal + gNoise * 12.5 * unitNoise[c][i][t];
+          row.push(val);
+        }
+        chArr.push(row);
+      }
+      raw.push(chArr);
+    }
+    return { raw: raw, latent: latent };
+  }
+
+  /* 8x8 对称协方差矩阵的 Jacobi 特征值分解 */
+  function computePCA(raw) {
+    var Mtotal = N_DIRS * N_STEPS;
+    var means = [];
+    var cIdx, iIdx, jIdx, tIdx;
+
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      var sum = 0;
+      for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+        for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+          sum += raw[cIdx][iIdx][tIdx];
+        }
+      }
+      means.push(sum / Mtotal);
+    }
+
+    var centered = []; /* [N_NEURONS][Mtotal] */
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      var col = [];
+      for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+        for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+          col.push(raw[cIdx][iIdx][tIdx] - means[iIdx]);
+        }
+      }
+      centered.push(col);
+    }
+
+    var A = [];
+    var V = [];
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      var aRow = [];
+      var vRow = [];
+      for (jIdx = 0; jIdx < N_NEURONS; jIdx++) {
+        var dot = 0;
+        for (var k = 0; k < Mtotal; k++) {
+          dot += centered[iIdx][k] * centered[jIdx][k];
+        }
+        aRow.push(dot / Mtotal);
+        vRow.push(iIdx === jIdx ? 1 : 0);
+      }
+      A.push(aRow);
+      V.push(vRow);
+    }
+
+    /* Jacobi 迭代 */
+    var sweep, p, q;
+    for (sweep = 0; sweep < 18; sweep++) {
+      for (p = 0; p < N_NEURONS - 1; p++) {
+        for (q = p + 1; q < N_NEURONS; q++) {
+          var apq = A[p][q];
+          if (Math.abs(apq) < 1e-10) continue;
+          var tau = (A[q][q] - A[p][p]) / (2 * apq);
+          var tVal = tau >= 0
+            ? 1 / (tau + Math.sqrt(1 + tau * tau))
+            : -1 / (-tau + Math.sqrt(1 + tau * tau));
+          var cCos = 1 / Math.sqrt(1 + tVal * tVal);
+          var sSin = tVal * cCos;
+
+          var app = A[p][p];
+          var aqq = A[q][q];
+          A[p][p] = app - tVal * apq;
+          A[q][q] = aqq + tVal * apq;
+          A[p][q] = 0;
+          A[q][p] = 0;
+
+          var r;
+          for (r = 0; r < N_NEURONS; r++) {
+            if (r !== p && r !== q) {
+              var arp = A[r][p];
+              var arq = A[r][q];
+              A[r][p] = cCos * arp - sSin * arq;
+              A[p][r] = A[r][p];
+              A[r][q] = sSin * arp + cCos * arq;
+              A[q][r] = A[r][q];
+            }
+            var vrp = V[r][p];
+            var vrq = V[r][q];
+            V[r][p] = cCos * vrp - sSin * vrq;
+            V[r][q] = sSin * vrp + cCos * vrq;
+          }
+        }
+      }
+    }
+
+    var eig = [];
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      var vec = [];
+      for (jIdx = 0; jIdx < N_NEURONS; jIdx++) vec.push(V[jIdx][iIdx]);
+      eig.push({ val: Math.max(0, A[iIdx][iIdx]), vec: vec });
+    }
+    eig.sort(function (a, b) { return b.val - a.val; });
+
+    var totalVar = 0;
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) totalVar += eig[iIdx].val;
+    if (totalVar < 1e-9) totalVar = 1;
+
+    var ratios = eig.map(function (e) { return e.val / totalVar; });
+
+    /* 投影到 PC1-PC2 并保持方向符号稳定 */
+    var pc1Vec = eig[0].vec.slice();
+    var pc2Vec = eig[1].vec.slice();
+    var ref1 = 0, ref2 = 0;
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      var np = NEURON_PARAMS[iIdx];
+      var tw1 = (1 - state.mix) * np.baseW1 + state.mix * np.heteroW1;
+      var tw2 = (1 - state.mix) * np.baseW2 + state.mix * np.heteroW2;
+      ref1 += pc1Vec[iIdx] * tw1;
+      ref2 += pc2Vec[iIdx] * tw2;
+    }
+    if (ref1 < 0) pc1Vec = pc1Vec.map(function (x) { return -x; });
+    if (ref2 < 0) pc2Vec = pc2Vec.map(function (x) { return -x; });
+
+    var traj = [];
+    for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+      var pts = [];
+      for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+        var idx = cIdx * N_STEPS + tIdx;
+        var x1 = 0, x2 = 0;
+        for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+          x1 += pc1Vec[iIdx] * centered[iIdx][idx];
+          x2 += pc2Vec[iIdx] * centered[iIdx][idx];
+        }
+        pts.push({ x: x1, y: x2 });
+      }
+      traj.push(pts);
+    }
+
+    return { ratios: ratios, traj: traj };
+  }
+
+  function renderRawView(raw) {
+    var dIdx = state.activeDir;
+    var chData = raw[dIdx];
+    var W = 760, H = 350;
+    var padL = 56, padR = 24, padT = 24, padB = 40;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+
+    var minV = Infinity, maxV = -Infinity;
+    var iIdx, tIdx;
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+        if (chData[iIdx][tIdx] < minV) minV = chData[iIdx][tIdx];
+        if (chData[iIdx][tIdx] > maxV) maxV = chData[iIdx][tIdx];
+      }
+    }
+    var margin = Math.max(4, (maxV - minV) * 0.1);
+    minV -= margin;
+    maxV += margin;
+
+    function sx(tStep) { return padL + (tStep / (N_STEPS - 1)) * plotW; }
+    function sy(v) { return padT + plotH - ((v - minV) / (maxV - minV)) * plotH; }
+
+    var html = '';
+    /* 背景网格 */
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + (g / 4) * plotH;
+      var valLbl = (maxV - (g / 4) * (maxV - minV)).toFixed(0);
+      html += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="rgba(238,242,240,0.08)" stroke-width="1" />';
+      html += '<text x="' + (padL - 8) + '" y="' + (gy + 4).toFixed(1) + '" fill="rgba(238,242,240,0.5)" font-family="monospace" font-size="10" text-anchor="end">' + valLbl + '</text>';
+    }
+
+    /* Go cue 竖线 */
+    var goX = sx(PREP_SPLIT);
+    html += '<line x1="' + goX.toFixed(1) + '" y1="' + padT + '" x2="' + goX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#dfc079" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.85" />';
+    html += '<text x="' + (goX + 5).toFixed(1) + '" y="' + (padT + 12) + '" fill="#dfc079" font-family="monospace" font-size="10">Go 时刻 (0 ms)</text>';
+
+    /* 时间轴标签 */
+    var ticks = [0, PREP_SPLIT, 18, 29, N_STEPS - 1];
+    var tickLabels = ["-105 ms", "0 ms", "+165 ms", "+330 ms", "+480 ms"];
+    for (var k = 0; k < ticks.length; k++) {
+      var tx = sx(ticks[k]);
+      html += '<text x="' + tx.toFixed(1) + '" y="' + (H - 14) + '" fill="rgba(238,242,240,0.55)" font-family="monospace" font-size="10" text-anchor="middle">' + tickLabels[k] + '</text>';
+    }
+    html += '<text x="16" y="' + (padT + plotH / 2) + '" fill="rgba(238,242,240,0.55)" font-family="monospace" font-size="10" transform="rotate(-90 16 ' + (padT + plotH / 2) + ')" text-anchor="middle">发放率 (Hz)</text>';
+
+    /* 8 条神经元曲线 */
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      var pts = [];
+      for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+        pts.push(sx(tIdx).toFixed(1) + "," + sy(chData[iIdx][tIdx]).toFixed(1));
+      }
+      html += '<polyline fill="none" stroke="' + CH_COLORS[iIdx] + '" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" opacity="0.92" points="' + pts.join(" ") + '" />';
+      var endX = sx(N_STEPS - 1) + 4;
+      var endY = sy(chData[iIdx][N_STEPS - 1]) + 3;
+      html += '<text x="' + endX.toFixed(1) + '" y="' + endY.toFixed(1) + '" fill="' + CH_COLORS[iIdx] + '" font-family="monospace" font-size="9">N' + (iIdx + 1) + '</text>';
+    }
+
+    svgEl.innerHTML = html;
+    stageCap.innerHTML = '<b>8通道原始发放波形</b> · 当前方向：' + DIR_META[dIdx].name + ' · 单细胞在时序上彼此错杂、非固定余弦调谐';
+    stageSub.textContent = '8 根独立神经通道 (N1–N8) · 试切换右上方向芯片对比';
+
+    var lgHtml = '';
+    for (iIdx = 0; iIdx < N_NEURONS; iIdx++) {
+      lgHtml += '<span class="c07-lg-item"><i class="c07-lg-dot" style="background:' + CH_COLORS[iIdx] + '"></i>神经元 N' + (iIdx + 1) + '</span>';
+    }
+    legendEl.innerHTML = lgHtml;
+  }
+
+  function renderPCAView(pca) {
+    var traj = pca.traj;
+    var W = 760, H = 350;
+    var padX = 76, padY = 34;
+
+    var maxAbs = 8;
+    var cIdx, tIdx;
+    for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+      for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+        var ax = Math.abs(traj[cIdx][tIdx].x);
+        var ay = Math.abs(traj[cIdx][tIdx].y);
+        if (ax > maxAbs) maxAbs = ax;
+        if (ay > maxAbs) maxAbs = ay;
+      }
+    }
+    maxAbs *= 1.16;
+
+    var cx = W / 2, cy = H / 2;
+    var scale = Math.min((W - 2 * padX) / 2, (H - 2 * padY) / 2) / maxAbs;
+
+    function px(x) { return cx + x * scale; }
+    function py(y) { return cy - y * scale; }
+
+    var html = '<defs>';
+    for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+      html += '<marker id="c07-arr-' + cIdx + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+        '<path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="' + DIR_META[cIdx].color + '" /></marker>';
+    }
+    html += '</defs>';
+
+    /* 同心圆参考线与正交主轴 */
+    var r1 = maxAbs * 0.45 * scale;
+    var r2 = maxAbs * 0.85 * scale;
+    html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1.toFixed(1) + '" fill="none" stroke="rgba(238,242,240,0.06)" stroke-dasharray="3 4" />';
+    html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r2.toFixed(1) + '" fill="none" stroke="rgba(238,242,240,0.08)" stroke-dasharray="3 4" />';
+    html += '<line x1="' + padX + '" y1="' + cy + '" x2="' + (W - padX) + '" y2="' + cy + '" stroke="rgba(238,242,240,0.16)" stroke-width="1" />';
+    html += '<line x1="' + cx + '" y1="' + padY + '" x2="' + cx + '" y2="' + (H - padY) + '" stroke="rgba(238,242,240,0.16)" stroke-width="1" />';
+    html += '<text x="' + (W - padX + 8) + '" y="' + (cy + 4) + '" fill="rgba(238,242,240,0.65)" font-family="monospace" font-size="11">PC1</text>';
+    html += '<text x="' + (cx + 8) + '" y="' + (padY + 6) + '" fill="rgba(238,242,240,0.65)" font-family="monospace" font-size="11">PC2</text>';
+
+    /* 4 条轨道 */
+    for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+      var isHi = (cIdx === state.activeDir);
+      var op = isHi ? "1" : "0.62";
+      var sw = isHi ? "3.1" : "2.1";
+      var pts = [];
+      for (tIdx = 0; tIdx < N_STEPS; tIdx++) {
+        pts.push(px(traj[cIdx][tIdx].x).toFixed(1) + "," + py(traj[cIdx][tIdx].y).toFixed(1));
+      }
+      html += '<polyline fill="none" stroke="' + DIR_META[cIdx].color + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round" opacity="' + op + '" marker-end="url(#c07-arr-' + cIdx + ')" points="' + pts.join(" ") + '" />';
+
+      /* 准备期起点与 Go 时刻节点 */
+      var p0 = traj[cIdx][0];
+      var pGo = traj[cIdx][PREP_SPLIT];
+      html += '<circle cx="' + px(p0.x).toFixed(1) + '" cy="' + py(p0.y).toFixed(1) + '" r="' + (isHi ? 5 : 3.8) + '" fill="' + DIR_META[cIdx].color + '" stroke="#121a20" stroke-width="1.5" opacity="' + op + '" />';
+      html += '<circle cx="' + px(pGo.x).toFixed(1) + '" cy="' + py(pGo.y).toFixed(1) + '" r="' + (isHi ? 3.5 : 2.5) + '" fill="#fcfbf7" opacity="' + op + '" />';
+
+      var labelX = px(p0.x) + (p0.x >= 0 ? 9 : -9);
+      var labelY = py(p0.y) + (p0.y >= 0 ? -7 : 14);
+      var anchor = p0.x >= 0 ? "start" : "end";
+      html += '<text x="' + labelX.toFixed(1) + '" y="' + labelY.toFixed(1) + '" fill="' + DIR_META[cIdx].color + '" font-family="monospace" font-size="10.5" text-anchor="' + anchor + '" opacity="' + op + '">' + DIR_META[cIdx].name + '</text>';
+    }
+
+    svgEl.innerHTML = html;
+    stageCap.innerHTML = '<b>PC1–PC2 主成分相平面</b> · 实心大圆 = 准备期起点 · 白点 = Go 时刻 · 箭头 = 执行期终点';
+    stageSub.textContent = '突出高亮：' + DIR_META[state.activeDir].name + ' · 其余 3 方向同场对照';
+
+    var lgHtml = '';
+    for (cIdx = 0; cIdx < N_DIRS; cIdx++) {
+      lgHtml += '<span class="c07-lg-item"><i class="c07-lg-dot" style="background:' + DIR_META[cIdx].color + '"></i>' + DIR_META[cIdx].name + (cIdx === state.activeDir ? '（高亮）' : '') + '</span>';
+    }
+    legendEl.innerHTML = lgHtml;
+  }
+
+  function renderScree(ratios) {
+    var html = '';
+    var maxR = Math.max(0.35, ratios[0]);
+    for (var k = 0; k < N_NEURONS; k++) {
+      var pct = ratios[k] * 100;
+      var hPct = Math.max(4, Math.round((ratios[k] / maxR) * 100));
+      var cls = k < 2 ? "c07-scree-col c07-top2" : "c07-scree-col";
+      html += '<div class="' + cls + '">' +
+        '<span class="c07-scree-pct">' + pct.toFixed(0) + '%</span>' +
+        '<div class="c07-scree-fill" style="height:' + (hPct * 0.34).toFixed(1) + 'px"></div>' +
+        '<span class="c07-scree-lbl">P' + (k + 1) + '</span>' +
+      '</div>';
+    }
+    screeBarsEl.innerHTML = html;
+  }
+
+  function updateFeedback(ratios) {
+    var pc1 = ratios[0] * 100;
+    var pc2 = ratios[1] * 100;
+    var cum = pc1 + pc2;
+
+    pc1El.textContent = pc1.toFixed(1) + "%";
+    pc2El.textContent = pc2.toFixed(1) + "%";
+    cumEl.textContent = cum.toFixed(1) + "%";
+
+    var verdict = "";
+    var fbClass = "wb-feedback show";
+    if (state.noise >= 0.45 && cum < 62) {
+      verdict = "噪声侵蚀流形";
+      fbClass += " no";
+    } else if (state.rot < 0.22) {
+      verdict = "直线推拉主导";
+    } else if (cum >= 72) {
+      verdict = "清晰旋转流形";
+      fbClass += " ok";
+    } else {
+      verdict = "高维混合稀释";
+    }
+    stateEl.textContent = verdict;
+
+    var viewNote = state.view === "raw"
+      ? "你当前正在看<strong>「8通道原始发放视图」（" + DIR_META[state.activeDir].name + "）</strong>：同一时刻 8 个神经元的脉冲率有升有降、相位彼此错开，若强行给每颗细胞套一个固定余弦方向调谐，几乎无法读出一致规律。"
+      : "你当前正在看<strong>「PC1-PC2 低维流形轨迹视图」</strong>：刚才 8 通道里上下打架的曲线，被正交投影到方差最大的前两维平面后，4 个伸手方向立刻折叠成井然有序的二维几何轨道。";
+
+    var dynNote = "";
+    if (state.rot < 0.22) {
+      dynNote = "当前<strong>旋转耦合极弱（ω = " + state.rot.toFixed(2) + "）</strong>：底层潜状态沿径向直线收缩，轨迹退化成 4 条“纯直线推送”射线；此时单细胞波形也较简单，少了经典 M1 神经元那种半途反号的复杂多相波。";
+    } else if (state.rot >= 0.55) {
+      dynNote = "当前<strong>旋转耦合明显（ω = " + state.rot.toFixed(2) + "）</strong>：潜状态绕中心扫出优雅的阻尼圆弧（jPCA 旋转风格）。正因为二维状态自己在转圈，单个神经元对它的线性读出自然变成先涨后跌的“怪异波浪”，把上百个细胞合在一起投影才能看见那只隐形指针。";
+    } else {
+      dynNote = "当前<strong>处于弱旋转过渡态（ω = " + state.rot.toFixed(2) + "）</strong>：轨迹略带弧度，已能看出从纯直线推拉向旋转流形过渡的几何趋势。";
+    }
+
+    var noiseNote = "";
+    if (state.noise >= 0.42) {
+      noiseNote = "在<strong>高单细胞噪声（σ = " + state.noise.toFixed(2) + "）</strong>下，独立随机抖动把部分方差摊薄到了 PC3–PC8（前两维累计降至 " + cum.toFixed(1) + "%），但相比原始 8 通道的剧烈毛刺，PC1–PC2 平面仍通过跨神经元平均显著保住了旋转骨架。";
+    } else if (state.mix >= 0.78) {
+      noiseNote = "在<strong>高异质性混合度（γ = " + state.mix.toFixed(2) + "）</strong>下，单个神经元混入了更多非线性和高维特定节拍，导致一部分真实信号漏进 PC3–PC4（前两维累计 " + cum.toFixed(1) + "%）——这也正是正文中讨论的 PCA 局限。";
+    } else {
+      noiseNote = "前两维累计解释方差达 <strong>" + cum.toFixed(1) + "%</strong>，说明这 8 通道表面的混乱之下，确实受少数几个低维潜在动力学坐标主宰。";
+    }
+
+    fbEl.className = fbClass;
+    fbEl.innerHTML = "<p>" + viewNote + "</p><p>" + dynNote + "</p><p>" + noiseNote + "</p>";
+  }
+
+  function render() {
+    rotValEl.textContent = state.rot.toFixed(2);
+    noiseValEl.textContent = state.noise.toFixed(2);
+    mixValEl.textContent = state.mix.toFixed(2);
+
+    statusEl.textContent = (state.view === "raw" ? "8通道原始视图 · " + DIR_META[state.activeDir].name : "PC1-PC2 流形视图") +
+      " | ω=" + state.rot.toFixed(2);
+    dirTitle.textContent = state.view === "raw" ? "选择观测方向：" : "突出高亮方向：";
+
+    var sim = simulateData();
+    var pca = computePCA(sim.raw);
+
+    if (state.view === "raw") {
+      renderRawView(sim.raw);
+    } else {
+      renderPCAView(pca);
+    }
+    renderScree(pca.ratios);
+    updateFeedback(pca.ratios);
+  }
+
+  viewBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.view = btn.dataset.view;
+      viewBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  dirBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.activeDir = Number(btn.dataset.dir);
+      dirBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+      render();
+    });
+  });
+
+  rotEl.addEventListener("input", function () {
+    state.rot = Number(rotEl.value);
+    render();
+  });
+
+  noiseEl.addEventListener("input", function () {
+    state.noise = Number(noiseEl.value);
+    render();
+  });
+
+  mixEl.addEventListener("input", function () {
+    state.mix = Number(mixEl.value);
+    render();
+  });
+
+  resampleBtn.addEventListener("click", function () {
+    noiseSeed += 131;
+    unitNoise = buildNoiseTensor(noiseSeed);
+    render();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    state.view = "pca";
+    state.activeDir = 0;
+    state.rot = 0.76;
+    state.noise = 0.14;
+    state.mix = 0.60;
+    noiseSeed = 10707;
+    unitNoise = buildNoiseTensor(noiseSeed);
+    rotEl.value = "0.76";
+    noiseEl.value = "0.14";
+    mixEl.value = "0.60";
+    viewBtns.forEach(function (b) {
+      var on = b.dataset.view === "pca";
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    dirBtns.forEach(function (b) {
+      b.classList.toggle("active", Number(b.dataset.dir) === 0);
+    });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

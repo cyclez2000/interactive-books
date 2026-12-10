@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章 · 智力与智力测验 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 09 / 16 章 · 第 2 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">智力与智力测验</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.09 · INTELLIGENCE AND ASSESSMENT</p>
+    <p class="chapno">第 <b>09</b> / 16 章 · 第 2 册 · 学习、记忆与认知过程</p>
+    <h1>智力与智力测验</h1>
+    <p class="lede">「你的 IQ 是多少？」——这个问题难回答，不是因为冒犯，而是因为它含糊：智力是什么还没吵清楚，测验却已经把分数发到了每个人手里。这一章先做一组小测看清分数是怎么被「造」出来的，再亲手把信度和效度拆开。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 9 章 Intelligence and Assessment</b></p>
+  </header>
+
+  <!-- ============ 实验 09A：测量初探 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 09A</span>
+      <h2 class="fig-title">测量初探 — 6 道题的「虚拟常模」</h2>
+      <span class="fig-sub">限时 90 S · 演示装置 · 非标准化测验</span>
+    </div>
+    <div class="fig-body">
+      <div class="callout warn" style="margin:0 0 14px">
+        <span class="tag">⚠ 先读这条 · 显著声明</span>
+        <p><b>这是演示装置，不是标准化智力测验，更不能用来评价任何人。</b>它只借用了智力测验题目的外观，用来演示「原始分如何变成量表分、量表分如何落在人群里」；真实智力测验必须由受训施测者在标准化条件下进行，且只用于其被验证过的目的。</p>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:0 2px 10px;color:var(--muted)">
+        <span id="mtProg">答题进度：未开始</span>
+        <span id="mtClock">倒计时：90 s</span>
+      </div>
+      <p id="mtQno" style="font-family:var(--font-mono);font-size:11.5px;color:var(--indigo);letter-spacing:.06em;margin:0 0 6px">未开始</p>
+      <p id="mtQ" style="font-size:16px;line-height:1.9;margin:0 0 12px">点击下方「开始答题」：6 道题，限时 90 秒，点击选项自动进入下一题。</p>
+      <div id="mtOpts"></div>
+      <div id="mtResult" style="display:none;font-family:var(--font-mono);font-size:12.5px;line-height:2;color:var(--ink-2);padding:4px 0 8px"></div>
+      <canvas id="iqCurve" aria-label="虚拟常模示意曲线：平均100、标准差15的正态曲线，提交后标出你的虚拟分数位置与示意百分位"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="mtStart" type="button">开始答题</button>
+      <button class="btn" id="mtSubmit" type="button" disabled>提交并看结果</button>
+      <button class="btn ghost" id="mtReset" type="button">重新开始</button>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">得分</span><span class="v indigo" id="mtScore">—</span></span>
+      <span class="ro"><span class="k">用时</span><span class="v" id="mtTime">—</span></span>
+      <span class="ro"><span class="k">剩余秒数</span><span class="v coral" id="mtLeft">90</span></span>
+      <span class="ro"><span class="k">虚拟分数（示意）</span><span class="v indigo" id="mtVirt">—</span></span>
+      <span class="ro"><span class="k">示意百分位</span><span class="v amber" id="mtPct">—</span></span>
+    </div>
+    <p class="fig-note">玩法：开始后逐题作答，90 秒到自动提交。虚拟分数算法：<b>60 + 得分 ÷ 6 × 60</b>（得分 0–6 分，全对为 120 分）——这是教学演示用的线性映射，<span class="coral">不是</span>任何真实测验的计分方式。曲线是「虚拟常模（示意）」，平均 100、标准差 15，只帮助理解「分数—位置」的关系。请划重点：<b>这台装置没有资格给任何人下结论。</b></p>
+  </figure>
+
+  <!-- ============ 实验 09B：信度车间 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 09B</span>
+      <h2 class="fig-title">信度车间 — 噪声、人群差异与相关系数</h2>
+      <span class="fig-sub">N = 120 · 真分数 + 独立噪声 · 重测信度的直观含义</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="reliab" aria-label="同一批学生两次测验的散点图与拟合线：测量误差与学生间差异改变相关系数 r"></canvas>
+      <div class="callout warn" id="validCard" style="display:none;margin:14px 0 4px">
+        <span class="tag">效度演示 · 诚实刻度</span>
+        <p><b>测得很稳定（信度高）≠ 测到了智力（效度高）。</b>鞋码可以被非常可靠地测量——今天量、明天量几乎一样——但它和智力测验分数几乎不相关。效度问的正是：这把尺子，量的是你想量的东西吗？</p>
+      </div>
+    </div>
+    <div class="fig-ctl">
+      <div class="ctl">
+        <label for="relErr">测量误差</label>
+        <input id="relErr" type="range" min="0" max="100" step="1" value="55">
+        <output>55</output>
+      </div>
+      <div class="ctl">
+        <label for="relDiff">学生间差异</label>
+        <input id="relDiff" type="range" min="30" max="100" step="1" value="50">
+        <output>50</output>
+      </div>
+      <button class="btn" id="relResample" type="button">重新采样</button>
+      <button class="pill" id="relShoe" type="button" aria-pressed="false">诚实刻度（效度演示）</button>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">重测信度 r</span><span class="v indigo" id="relR">—</span></span>
+      <span class="ro"><span class="k">噪声幅度</span><span class="v coral" id="relNoise">55</span></span>
+      <span class="ro"><span class="k">第二次测验</span><span class="v small" id="relWhich">同型智力测验</span></span>
+      <span class="ro"><span class="k">解读</span><span class="v small" id="relMay">—</span></span>
+    </div>
+    <p class="fig-note">玩法：拖两根滑杆——<b>测量误差</b>越高，点云越像一团雾、r 越低；<b>学生间差异</b>越大，真实差异就把信号顶出来、r 越高。（小提醒：误差为 0 时 r 恒为 1——相关系数只看排序一致，不看分数差多远。）r 在这里就是<b>重测信度</b>的直观含义：同一批人两次测量结果的一致程度。再点「诚实刻度」：第二次测验换成量鞋码，r 会塌到 0 附近——仪器很稳，但它量的不是智力。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">9.1</span>智力怎么定义</h2>
+    <p>智力（intelligence）大概是心理学里最难定义的一个词。日常语境下它指「聪明」：反应快、学得快、考得好。研究者做过调查，请专家和普通人各自列出「智力」的特征——两组人都把抽象推理、问题解决、言语能力放在前排，但普通人更愿意把「善于与人打交道」「有上进心」也算进去。同一个问题，答案取决于你问谁。</p>
+    <p>比奈给出的工作定义是<strong>判断、理解与推理的能力</strong>；现代教科书更倾向于把它描述成<strong>一组适应环境的能力</strong>：学习、推理、解决新问题、从经验中受益。还有一个关键提醒：智力是看不见的<strong>构念</strong>（construct），测验能测到的只是<strong>行为样本</strong>——解题、拼图、答问时的表现。把样本当成能力本身，是所有误用的起点。</p>
+
+    <h2><span class="h2no">9.2</span>测验简史：从实验室到军队</h2>
+    <p>最早的尝试来自高尔顿（Francis Galton）：他相信智力主要是遗传的，在实验室里测反应时、感觉辨别与头围——可这些指标迟迟没能预测学业成就。他后来对优生学的推动更为心理学留下了一段黑暗遗产，也让「测验可能被滥用」这个警告从第一天就成立了。</p>
+    <p>真正可用的测验出现在 1905 年：法国教育部委托比奈与西蒙编制量表，识别需要特殊教育的学童。量表按任务难度分级，用「智力年龄」表达成绩。比奈本人明确反对把分数当标签——用少数题目给一个孩子贴上一辈子的标签，在他看来是荒谬的。</p>
+    <table>
+      <thead><tr><th>时间</th><th>事件</th><th>要点</th></tr></thead>
+      <tbody>
+        <tr><td>约 1884</td><td>高尔顿人体测量实验室</td><td>测反应时与感觉辨别；未能有效预测成就</td></tr>
+        <tr><td>1905</td><td>比奈-西蒙量表</td><td>为识别需特殊教育的学生而编制；引入智力年龄</td></tr>
+        <tr><td>1916</td><td>斯坦福-比奈量表</td><td>引入比率智商：IQ = 智力年龄 ÷ 实足年龄 × 100</td></tr>
+        <tr><td>1917–1918</td><td>军队 Alpha/Beta 测验</td><td>大规模筛查约 170 万人；战后数据被错误用于移民限制与优生政策</td></tr>
+        <tr><td>1939 / 1955</td><td>韦氏量表（WAIS 等）</td><td>改用离差智商：平均 100、标准差 15；提供分测验剖面</td></tr>
+      </tbody>
+    </table>
+    <p>一战时的大规模测验有一个沉重的后续：军队数据被当作「某些群体天生低等」的「证据」，支持了 1924 年美国的移民限制与强制绝育立法——后来连当年的主要研究者也公开撤回了结论。今天回看，这是测验偏差与政治滥用绑在一起的历史教训。至于「智力年龄」为什么到成年后失灵？因为成年人的知识还在增长，智龄却没有意义了。韦克斯勒（David Wechsler）因此改用<strong>离差智商</strong>：把你放进同龄人的分布里比较。</p>
+
+    <h2><span class="h2no">9.3</span>分数怎么读</h2>
+    <p>现代主流智力量表的基本设定：把成绩放到同龄常模里，按正态分布换算，<strong>平均 100、标准差 15</strong>。于是分数天然地携带位置信息：</p>
+    <table>
+      <thead><tr><th>分数</th><th>大致百分位</th><th>读法</th></tr></thead>
+      <tbody>
+        <tr><td>70</td><td>约 2%</td><td>低于约 98% 的同龄人</td></tr>
+        <tr><td>85</td><td>约 16%</td><td>比一个标准差低</td></tr>
+        <tr><td>100</td><td>50%</td><td>常模平均水平</td></tr>
+        <tr><td>115</td><td>约 84%</td><td>比一个标准差高</td></tr>
+        <tr><td>130</td><td>约 98%</td><td>约两个标准差以上</td></tr>
+      </tbody>
+    </table>
+    <p>第二件事更常被忘记：<strong>分数是估计，不是尺寸</strong>。任何测量都带误差，心理测量学用信度与测量标准误描述这种不确定性。105 和 108 的差别可能只是当天的状态与运气；专业报告因此常说「分数落在某个区间」而不是做小数点级的排名。看到任何分数，先问：它的信度多高？它的常模是谁？它打算用来做什么？</p>
+
+    <h2><span class="h2no">9.4</span>智力理论：g 因素与它的对手</h2>
+    <ul>
+      <li><strong>斯皮尔曼的 g 因素</strong>（Spearman, 1904）：各科成绩普遍正相关，暗示背后有一股「一般智力因素」g，加上各科特有的 s。g 至今是智力研究里最结实的发现之一。</li>
+      <li><strong>流体与晶体</strong>（Cattell &amp; Horn）：流体智力（Gf）是速度、抽象推理、面对全新问题的能力；晶体智力（Gc）是词汇、知识、经验判断。两者的年龄曲线不同——流体较早见顶后缓降，晶体常保持甚至上升。</li>
+      <li><strong>加德纳的多元智力</strong>（Gardner, 1983）：言语、逻辑数学、空间、音乐、身体运动、人际、内省，后又加入自然观察。它极大地启发了教育实践，但「这些智力彼此独立」的强主张，证据并不充分。</li>
+      <li><strong>斯滕伯格的三元理论</strong>（Sternberg, 1985）：分析性、创造性、实践性三种智力并重；晚近又提出智慧—智力—创造力综合（WICS），主张聪明不仅要「真」，还要服务于「善」与「美」。</li>
+    </ul>
+    <p>折中的读法是：g 的存在有充分证据，但「智力＝一个数字」过于狭窄——理论之争的实质，是问「你想预测什么、想帮助谁」。</p>
+
+    <h2><span class="h2no">9.5</span>遗传与环境：谁在给分数「打分」</h2>
+    <p>双生子与收养研究给出的图景比口号复杂得多：同卵双胞胎的智商相关高于异卵；被收养儿童的 IQ 在童年期与养父母更相关，进入成年后与亲生父母的相关反而增强。在研究者调查过的许多人群样本里，成年期智商的遗传力估计常在中等偏高的范围（约 0.6–0.8，随样本与年代浮动）。但有两个必须并排写下的限定：<strong>遗传力是群体的统计量，不是个体命运</strong>（不能说「你的智商 70% 由基因决定」）；它也不能外推到没被研究过的环境范围——把营养与教育全部拉平后，差异的图景会完全不同。</p>
+    <p>更能说明环境力量的是<strong>弗林效应</strong>（Flynn effect）：20 世纪许多国家的 IQ 平均分以约每十年 3 分（示意）的速度上升。基因库在几十年里不可能这样变化——营养、教育、城市化与更复杂的信息环境才是候选解释。近年来部分国家的升势放缓甚至回落，同样提醒我们：这不是自然规律，而是环境条件的产物。</p>
+    <p>至于不同群体之间的分数差异：历史已经演示过错误答案的代价。今天的证据更支持把差异放在<strong>环境、机会与测验偏差</strong>的框架里讨论，并警惕<strong>刻板印象威胁</strong>（Steele &amp; Aronson, 1995）：当情境暗示「你这类人不擅长这个」，被提醒者的成绩就会下滑。测验的误用，比测验本身危险得多。</p>
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p><b>IQ 会变吗？会。</b>弗林效应说明整个世代的分数都在漂移；学校里也有「效应曲线」——学期中稳定上学的孩子分数上升，长假后回落（示意）。但这不等于「补课越多越聪明」：真正被反复验证的是<b>持续的学习环境、丰富的语言交流与营养</b>。分数是可塑的，所以也很容易被误当成「潜力的一锤定音」。</p>
+    </div>
+    <div class="callout warn">
+      <span class="tag">测验伦理 · 请记住</span>
+      <p>① <b>不给自己贴标签</b>：一次分数不是身份；② <b>不把分数当命运</b>：它描述此刻的表现，不是上限；③ <b>测验只能用于它被验证的目的</b>：用来帮助人的工具，拿来做排名、贴标签、筛掉谁，就等于把尺子当成了法官。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">9.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">某机构发明了一台「智力测量仪」：对同一批学生连测两天，两次结果几乎完全一致（r = 0.96）。但它其实只测了每个人的食指长度。对该仪器的评价，哪项最准确？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>信度和效度都高——数据都这么一致了</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>信度高、效度低——它稳定地把一个与智力无关的量测得很准</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>信度低、效度高——好歹测出了一个稳定属性</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>信效度都低——两天测量的数据没有意义</span></button>
+    <p class="explain">信度是「测得稳不稳」，效度是「测得对不对」。r = 0.96 只说明两次测量高度一致（信度高）；而食指长度与智力几乎无关（效度低）。这正是实验 09B 里「诚实刻度」演示的陷阱：<strong>稳定地测错东西，依然是错的</strong>。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">一位 65 岁的老编辑：词汇量与文章判断力保持得很好，甚至强于年轻时；但面对全新的图形推理题，速度明显慢于 25 岁的自己。对这一模式最准确的描述是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>晶体智力保持，流体智力下降</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>流体智力保持，晶体智力下降</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>两种智力同步、等速下降</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>说明智力测验对老年人完全无效</span></button>
+    <p class="explain">流体智力（速度、抽象、新问题）的峰值出现较早，成年后缓慢下降；晶体智力（词汇、经验、专业知识）可以保持甚至继续上升。老年人的典型模式正是这种「晶升流降」的剪刀差——所以「老了就笨」和「越老越聪明」都不对。第 10 章会继续追踪这条曲线。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">多项研究发现，20 世纪许多国家的 IQ 平均分以约每十年 3 分的速度上升（弗林效应）。这一现象最直接地说明了什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>人类基因正在快速进化，变得越来越聪明</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>环境的力量很大——营养、教育与环境复杂度可以大幅改变测验表现</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>智力测验完全无效，分数没有意义</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>智商分数在一生中完全稳定，不受环境影响</span></button>
+    <p class="explain">基因库在几十年内不可能发生这样的变化，分数却整体上移——最合理的解释指向环境。弗林效应因此常被用来论证「环境可以大幅改变智力测验的表现」；而近年来部分国家升势放缓甚至回落，更加说明分数不是自然常数。（别忘了它同样提醒：不同年代的人分数不能直接横比。）</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>你刚看到：分数会随环境漂移，能力也会随年龄重排。那么「一个人」究竟是怎样随时间展开的？下一章我们把时钟拨到最长——从出生到老年，看生理、认知与社会性三条线如何拧成一生。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch08-cognition.html"><span class="dir">← 上一章</span><span class="t">认知过程</span></a>
+      <a class="next" href="ch10-development.html"><span class="dir">下一章 →</span><span class="t">人的毕生发展</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 09A：测量初探 —— 6 道题与「虚拟常模（示意）」
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+
+  const QS = [
+    { type: "数字序列", text: "2、4、8、16、（　）下一个数是？", opts: ["24", "30", "32", "36"], ans: 2,
+      why: "每一项是前一项的 2 倍，16×2＝32。" },
+    { type: "数字序列", text: "1、4、9、16、（　）下一个数是？", opts: ["18", "20", "25", "36"], ans: 2,
+      why: "1²、2²、3²、4²……下一个是 5²＝25。" },
+    { type: "语词类比", text: "手 ： 手套 ＝ 脚 ：（　）", opts: ["鞋带", "袜子", "地面", "行走"], ans: 1,
+      why: "手套包裹手，袜子包裹脚。" },
+    { type: "语词类比", text: "鸟 ： 窝 ＝ 蜜蜂 ：（　）", opts: ["蜂蜜", "花朵", "蜂巢", "翅膀"], ans: 2,
+      why: "窝是鸟的居所，蜂巢是蜜蜂的居所。" },
+    { type: "逻辑推理", text: "「所有玫瑰都是花；有些花很快凋谢。」由此能推出「有些玫瑰很快凋谢」吗？", opts: ["能，玫瑰是花的一种", "能，只是不知道是哪几朵", "不能，这些前提推不出这个结论", "不能，因为玫瑰不会凋谢"], ans: 2,
+      why: "「有些花」不一定是玫瑰——三段论里最经典的陷阱。" },
+    { type: "逻辑推理", text: "甲比乙跑得快，乙比丙跑得快。以下哪项一定为真？", opts: ["甲比丙跑得快", "丙比甲跑得快", "甲和丙一样快", "无法判断"], ans: 0,
+      why: "「快于」是可以传递的关系：甲 ＞ 乙 ＞ 丙。" }
+  ];
+
+  const LIMIT = 90;
+  let phase = "idle"; // idle | run | done
+  let qi = 0;
+  let answers = [null, null, null, null, null, null];
+  let t0 = 0, timer = 0, busy = false, lastVirtual = null;
+
+  /* ---------- 画布：虚拟常模（示意） ---------- */
+  const cv = el("iqCurve");
+  const s = PT.screen(cv, 960, 300);
+  const ctx = s.ctx;
+  const W = 960, H = 300;
+  const M = { l: 56, r: 30, t: 54, b: 48 };
+
+  function erf(x) {
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x >= 0 ? y : -y;
+  }
+  function ncdf(x, mu, sd) { return 0.5 * (1 + erf((x - mu) / (sd * Math.SQRT2))); }
+  function percentileOf(v) { return Math.round(ncdf(v, 100, 15) * 1000) / 10; }
+
+  /* ---------- 动态：抽样雨 —— 人群里不断有人被抽到、落进分布；标记缓慢呼吸 ---------- */
+  const IGW = W - M.l - M.r;
+  const IGH = H - M.t - M.b;
+  const IGY = PT.gauss(100, 100, 15) * 1.22;  // 与坐标轴一致的纵轴上限
+  const drops = [];                           // 抽样点：v = 虚拟分数、f = 下落进度、hold = 停留时长
+  let dropAcc = 0, breath = 0, pulse = 0;
+
+  function ix(v) { return M.l + (v - 55) / 90 * IGW; }
+  function iy(y) { return M.t + IGH - y / IGY * IGH; }
+
+  function gaussRand() {
+    // Box–Muller：从公共随机源取一对均匀数，得到标准正态样本
+    const u = Math.max(1e-9, PT.rand(0, 1));
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * PT.rand(0, 1));
+  }
+
+  function stepDrops(dt) {
+    dropAcc = Math.min(4, dropAcc + dt * (PT.reduced ? 7 : 16));
+    while (dropAcc >= 1 && drops.length < 60) {
+      dropAcc -= 1;
+      drops.push({ v: PT.clamp(100 + gaussRand() * 15, 56, 144), f: 0, hold: PT.rand(1.6, 2.6) });
+    }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      if (d.f < 1) d.f = Math.min(1, d.f + dt / 0.34);
+      else {
+        d.hold -= dt;
+        if (d.hold <= 0) drops.splice(i, 1);
+      }
+    }
+  }
+
+  /* 把抽样点落在横轴上：落点密度就是人群的形状 */
+  function drawDrops(gX, gY, a0) {
+    const yLand = gY(0) - 3;
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i];
+      const e = d.f * d.f * (3 - 2 * d.f);                      // 下落缓入缓出
+      const fade = d.f < 1 ? 0.3 + 0.7 * e : Math.min(1, d.hold / 0.7);
+      ctx.fillStyle = PT.alpha(C.indigo, a0 * fade);
+      ctx.beginPath();
+      ctx.arc(gX(d.v), yLand - 30 * (1 - e), 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function frame(dt) {
+    stepDrops(dt);
+    breath += dt;
+    pulse += dt;
+    if (phase === "done" && lastVirtual !== null) drawCurve(lastVirtual);
+    else drawIdle();
+  }
+
+  function drawIdle() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    // 分数轴 + 正在落下的人群：常模是「抽」出来的，不是一个天生就有的曲线
+    ctx.strokeStyle = PT.alpha(C.axis, 0.9);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ix(55), iy(0)); ctx.lineTo(ix(145), iy(0)); ctx.stroke();
+    drawDrops(ix, iy, 0.62);
+
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = C.muted;
+    ctx.font = PT.fnt(12.5);
+    ctx.fillText("提交后，这里会画出「虚拟常模（示意）」：平均 100 · 标准差 15", W / 2, H / 2 - 14);
+    ctx.font = PT.fnt(11);
+    ctx.fillText("你的虚拟分数会作为标记点落在曲线上（示意算法：60 + 得分 ÷ 6 × 60）", W / 2, H / 2 + 14);
+    ctx.fillStyle = C.ink2;
+    ctx.font = PT.fnt(10.5);
+    ctx.fillText("抽样机运行中：每一点 = 从人群里抽到的一个个体（示意）", W / 2, H - 20);
+  }
+
+  function drawCurve(virtual) {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    const maxD = PT.gauss(100, 100, 15);
+    const g = PT.axis(ctx, {
+      x: M.l, y: M.t, w: W - M.l - M.r, h: H - M.t - M.b,
+      xmin: 55, xmax: 145, ymin: 0, ymax: maxD * 1.22,
+      xticks: [55, 70, 85, 100, 115, 130, 145],
+      yticks: [],
+      xfmt: function (v) {
+        const z = (v - 100) / 15;
+        return v + (z === 0 ? "（μ）" : "（" + (z > 0 ? "+" : "−") + Math.abs(z) + "σ）");
+      },
+      xlabel: "虚拟分数（示意）· 平均 100 · 标准差 15",
+      ylabel: "相对人数（示意）"
+    });
+
+    // 曲线下面积
+    ctx.beginPath();
+    ctx.moveTo(g.X(55), g.Y(0));
+    for (let v = 55; v <= 145; v += 0.5) ctx.lineTo(g.X(v), g.Y(PT.gauss(v, 100, 15)));
+    ctx.lineTo(g.X(145), g.Y(0));
+    ctx.closePath();
+    ctx.fillStyle = PT.alpha(C.indigo, 0.10);
+    ctx.fill();
+
+    // 百分位示意区域
+    const v0 = Math.max(55, virtual);
+    ctx.beginPath();
+    ctx.moveTo(g.X(55), g.Y(0));
+    for (let v = 55; v <= v0; v += 0.5) ctx.lineTo(g.X(v), g.Y(PT.gauss(v, 100, 15)));
+    ctx.lineTo(g.X(v0), g.Y(0));
+    ctx.closePath();
+    ctx.fillStyle = PT.alpha(C.amber, 0.22);
+    ctx.fill();
+
+    // 曲线描线
+    ctx.strokeStyle = C.indigo;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    let first = true;
+    for (let v = 55; v <= 145; v += 0.5) {
+      const x = g.X(v), y = g.Y(PT.gauss(v, 100, 15));
+      if (first) { ctx.moveTo(x, y); first = false; } else { ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+
+    // 人群仍在被抽样：常模不是一条天生就有的线，而是这些人堆出来的
+    drawDrops(g.X, g.Y, 0.62);
+
+    // 竖直虚线 + 标记点：标记位置不动（分数落在哪里就是哪里），只是缓慢呼吸 + 脉冲圈
+    const dx = g.X(virtual), dy = g.Y(PT.gauss(virtual, 100, 15));
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = C.coral;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(dx, g.Y(0)); ctx.lineTo(dx, dy); ctx.stroke();
+    ctx.setLineDash([]);
+    if (!PT.reduced) {
+      const p = (pulse % 2.4) / 2.4;
+      ctx.strokeStyle = PT.alpha(C.coral, 0.32 * (1 - p));
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(dx, dy, 5 + p * 15, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(dx, dy, 5 + (PT.reduced ? 0 : 1.1 * Math.sin(breath * 2.1)), 0, Math.PI * 2);
+    ctx.fillStyle = C.coral; ctx.fill();
+    ctx.strokeStyle = C.paper; ctx.lineWidth = 2; ctx.stroke();
+
+    // 页眉字样
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    ctx.font = PT.fnt(12, 600);
+    ctx.fillStyle = C.ink;
+    ctx.fillText("虚拟常模（示意）：只用于理解「分数—位置」的关系", M.l, 10);
+    ctx.font = PT.fnt(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.fillText("演示装置 · 非标准化测验 · 不可用于评价任何人", M.l, 30);
+    ctx.textAlign = "right";
+    ctx.font = PT.fnt(12, 700);
+    ctx.fillStyle = C.coral;
+    ctx.fillText("你：" + virtual + "（示意）", W - M.r, 10);
+    ctx.font = PT.fnt(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.fillText("示意百分位 ≈ " + Math.round(percentileOf(virtual)) + "%", W - M.r, 30);
+
+    PT.legend(ctx, M.l + 14, M.t + 20, [
+      { label: "虚拟常模（示意）· 平均 100 / 标准差 15", color: C.indigo, type: "line" },
+      { label: "你以下的比例（示意）", color: C.amber, type: "box" },
+      { label: "你的虚拟分数", color: C.coral, type: "dash" }
+    ]);
+  }
+
+  /* ---------- 答题流程 ---------- */
+  function renderResult() {
+    let html = "";
+    let n = 0;
+    QS.forEach(function (q, i) {
+      const a = answers[i];
+      const ok = a === q.ans;
+      if (ok) n++;
+      html += '<div style="padding:2px 0">' +
+        '<span style="color:' + (ok ? "var(--mint)" : "var(--coral)") + '">' + (ok ? "✓" : "✗") + '</span> ' +
+        "第 " + (i + 1) + " 题（" + q.type + "）：" +
+        (a === null ? "未作答" : "你选 " + "ABCD"[a]) +
+        (ok ? "" : "；正确为 " + "ABCD"[q.ans] + "——" + q.why) +
+        "</div>";
+    });
+    el("mtResult").innerHTML = html;
+    el("mtResult").style.display = "block";
+    return n;
+  }
+
+  function submit(reason) {
+    if (phase !== "run") return;
+    phase = "done";
+    window.clearInterval(timer);
+    const used = Math.min(LIMIT, Math.round((Date.now() - t0) / 1000));
+    const score = renderResult();
+    const virtual = Math.round(60 + score / 6 * 60);
+    lastVirtual = virtual;
+    el("mtScore").textContent = score + " / 6";
+    el("mtTime").textContent = used + " s";
+    el("mtLeft").textContent = Math.max(0, LIMIT - used);
+    el("mtVirt").textContent = virtual + " 分";
+    el("mtPct").textContent = "约 " + Math.round(percentileOf(virtual)) + "%";
+    el("mtClock").textContent = "倒计时：已结束" + (reason === "time" ? "（时间到，自动提交）" : "");
+    el("mtProg").textContent = "答题进度：已完成";
+    el("mtQno").textContent = "已完成 · 虚拟分数 = 60 + 得分 ÷ 6 × 60（示意算法）";
+    el("mtQ").textContent = "结果与逐题解析见下方；曲线中已标出你的虚拟分数位置——它只是演示装置的输出，不是对你的评价。";
+    el("mtOpts").innerHTML = "";
+    el("mtSubmit").disabled = true;
+    el("mtStart").disabled = true;
+    drawCurve(virtual);
+  }
+
+  function start() {
+    if (phase === "run") return;
+    phase = "run";
+    qi = 0;
+    answers = [null, null, null, null, null, null];
+    t0 = Date.now();
+    window.clearInterval(timer);
+    timer = window.setInterval(tick, 200);
+    el("mtResult").style.display = "none";
+    el("mtResult").innerHTML = "";
+    el("mtSubmit").disabled = false;
+    el("mtStart").disabled = true;
+    el("mtScore").textContent = "—";
+    el("mtTime").textContent = "—";
+    el("mtLeft").textContent = LIMIT;
+    el("mtVirt").textContent = "—";
+    el("mtPct").textContent = "—";
+    el("mtClock").textContent = "倒计时：" + LIMIT + " s";
+    drawIdle();
+    renderQ();
+  }
+
+  function tick() {
+    if (phase !== "run") return;
+    const left = Math.max(0, LIMIT - Math.floor((Date.now() - t0) / 1000));
+    el("mtLeft").textContent = left;
+    el("mtClock").textContent = "倒计时：" + left + " s";
+    if (left <= 0) submit("time");
+  }
+
+  function renderQ() {
+    const q = QS[qi];
+    el("mtQno").textContent = "第 " + (qi + 1) + " / 6 题 · " + q.type;
+    el("mtQ").textContent = q.text;
+    el("mtProg").textContent = "答题进度：第 " + (qi + 1) + " / 6 题";
+    const box = el("mtOpts");
+    box.innerHTML = "";
+    q.opts.forEach(function (t, i) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.innerHTML = '<span class="k">' + "ABCD"[i] + '</span><span></span>';
+      b.lastChild.textContent = t;
+      b.addEventListener("click", function () { pick(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function pick(i) {
+    if (phase !== "run" || busy) return;
+    busy = true;
+    answers[qi] = i;
+    const btns = el("mtOpts").querySelectorAll(".opt");
+    btns.forEach(function (b, k) {
+      if (k === i) b.style.borderColor = "var(--indigo)";
+    });
+    window.setTimeout(function () {
+      busy = false;
+      if (phase !== "run") return;
+      if (qi < QS.length - 1) { qi++; renderQ(); }
+      else { submit("done"); }
+    }, 240);
+  }
+
+  function reset() {
+    phase = "idle";
+    qi = 0;
+    window.clearInterval(timer);
+    answers = [null, null, null, null, null, null];
+    lastVirtual = null;
+    el("mtOpts").innerHTML = "";
+    el("mtResult").style.display = "none";
+    el("mtResult").innerHTML = "";
+    el("mtProg").textContent = "答题进度：未开始";
+    el("mtClock").textContent = "倒计时：90 s";
+    el("mtQno").textContent = "未开始";
+    el("mtQ").textContent = "点击下方「开始答题」：6 道题，限时 90 秒，点击选项自动进入下一题。";
+    el("mtScore").textContent = "—";
+    el("mtTime").textContent = "—";
+    el("mtLeft").textContent = "90";
+    el("mtVirt").textContent = "—";
+    el("mtPct").textContent = "—";
+    el("mtStart").disabled = false;
+    el("mtSubmit").disabled = true;
+    drawIdle();
+  }
+
+  el("mtStart").addEventListener("click", start);
+  el("mtSubmit").addEventListener("click", function () { submit("done"); });
+  el("mtReset").addEventListener("click", reset);
+  window.addEventListener("resize", function () {
+    setTimeout(function () {
+      if (phase === "done" && lastVirtual !== null) drawCurve(lastVirtual);
+      else drawIdle();
+    }, 60);
+  });
+  reset();
+
+  // 持续循环：抽样雨一直在下，提交后标记载加上呼吸与脉冲
+  PT.ticker(frame, PT.reduced ? 12 : 30);
+})();
+
+/* ============================================================
+   实验 09B：信度车间 —— 噪声、人群差异与相关系数
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+
+  const cv = el("reliab");
+  const s = PT.screen(cv, 960, 340);
+  const ctx = s.ctx;
+  const W = 960, H = 340;
+  const NSTUD = 120;
+
+  let shoe = false;
+  let data = [];
+  let xr = null, yr = null;      // 坐标范围：每次重采样时冻结，动画过程中不跳动
+  let sdNoise = 0;               // 当前噪声幅度（与 sample() 同一套公式）
+  let scanX = 0, swept = 0;      // 「重测扫描」的位置与本轮已重新测量的人数
+  let rShown = null, rAcc = 0;   // 读数节流：约 2.5 Hz 刷新，避免数字高频抖动
+
+  function gaussRand() {
+    let u = 0, v = 0;
+    while (u === 0) u = PT.rand(0, 1);
+    while (v === 0) v = PT.rand(0, 1);
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function sample() {
+    const sdT = parseFloat(el("relDiff").value) / 3;        // 学生间差异 → 真分数离散度
+    sdNoise = parseFloat(el("relErr").value) / 100 * 25;    // 测量误差 → 噪声幅度
+    data = [];
+    for (let i = 0; i < NSTUD; i++) {
+      const t = 100 + gaussRand() * sdT;                    // 真分数
+      const a = t + gaussRand() * sdNoise;                  // 第一次测验
+      const b = shoe ? 40 + gaussRand() * 2.2 : t + gaussRand() * sdNoise; // 第二次测验（或鞋码）
+      data.push({ t: t, a: a, b: b, yy: b, flash: 0, swept: false });
+    }
+    xr = niceRange(data.map(function (d) { return d.a; }), 70);
+    yr = niceRange(data.map(function (d) { return d.b; }), shoe ? 40 : 70);
+    scanX = xr.lo;       // 新一批学生：扫描从头开始，逐个人重测
+    swept = 0;
+    rShown = null;       // 让下一次 draw 立刻刷新读数
+  }
+
+  /* 重新测一次：同一个人、同一套模型，只换一组新噪声（第二次测验的分数会抖） */
+  function remeasure(d) {
+    d.b = shoe ? 40 + gaussRand() * 2.2 : d.t + gaussRand() * sdNoise;
+    d.swept = true;
+    d.flash = 1;
+    swept++;
+  }
+
+  /* ---------- 动态：重测扫描 —— 同一批被试被反复测量，点云与 r 随之刷新 ---------- */
+  function step(dt) {
+    if (!xr) return;
+    rAcc += dt;
+    scanX += (xr.hi - xr.lo) / 7 * dt;                      // 约 7 s 扫完一轮
+    if (scanX > xr.hi) {
+      scanX = xr.lo;
+      swept = 0;
+      for (let i = 0; i < data.length; i++) data[i].swept = false;
+    }
+    const k = 1 - Math.exp(-7 * dt);                        // 分数落到新位置的过渡系数
+    for (let i = 0; i < data.length; i++) {
+      const d = data[i];
+      if (!d.swept && d.a <= scanX) remeasure(d);
+      d.yy += (d.b - d.yy) * k;
+      if (d.flash > 0) d.flash = Math.max(0, d.flash - dt / 0.5);
+    }
+  }
+
+  function moments(xs, ys) {
+    const n = xs.length;
+    let mx = 0, my = 0;
+    for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (let i = 0; i < n; i++) {
+      const dx = xs[i] - mx, dy = ys[i] - my;
+      sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+    }
+    return { mx: mx, my: my, sxx: sxx, syy: syy, sxy: sxy };
+  }
+
+  function pearson(xs, ys) {
+    const m = moments(xs, ys);
+    if (m.sxx <= 1e-9 || m.syy <= 1e-9) return 0;
+    return m.sxy / Math.sqrt(m.sxx * m.syy);
+  }
+
+  function niceRange(vals, minSpan) {
+    let lo = Math.min.apply(null, vals);
+    const hi = Math.max.apply(null, vals);
+    lo = Math.floor((lo - 7) / 10) * 10;
+    const span = Math.max(minSpan, Math.ceil((hi + 6 - lo) / 20) * 20);
+    return { lo: lo, hi: lo + span };
+  }
+
+  function ticksFor(lo, hi) {
+    const steps = [10, 20, 40, 60, 100];
+    for (let i = 0; i < steps.length; i++) {
+      const st = steps[i];
+      if ((hi - lo) / st <= 6.5) {
+        const arr = [];
+        for (let v = lo; v <= hi + 1e-9; v += st) arr.push(v);
+        return arr;
+      }
+    }
+    return [lo, hi];
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    const M = { l: 66, r: 28, t: 40, b: 52 };
+    const g = PT.axis(ctx, {
+      x: M.l, y: M.t, w: W - M.l - M.r, h: H - M.t - M.b,
+      xmin: xr.lo, xmax: xr.hi, ymin: yr.lo, ymax: yr.hi,
+      xticks: ticksFor(xr.lo, xr.hi), yticks: ticksFor(yr.lo, yr.hi),
+      xlabel: "第一次测验：同型智力测验（分值示意）",
+      ylabel: shoe ? "第二次测验：鞋码（EU 尺码，示意）" : "第二次测验：同型智力测验（分值示意）"
+    });
+
+    // 散点：每点 = 一名学生最新的一次测量；刚被重测的人闪一圈琥珀色
+    for (let i = 0; i < data.length; i++) {
+      const d = data[i];
+      const px = g.X(d.a), py = g.Y(PT.clamp(d.yy, yr.lo, yr.hi));
+      if (d.flash > 0) {
+        ctx.strokeStyle = PT.alpha(C.amber, 0.6 * d.flash);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(px, py, 3.2 + (1 - d.flash) * 7, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = PT.alpha(C.indigo, 0.55);
+      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 拟合线
+    const xs = data.map(function (d) { return d.a; });
+    const ys = data.map(function (d) { return d.b; });
+    const r = pearson(xs, ys);
+    const m = moments(xs, ys);
+    let xa = Math.max(xr.lo, Math.min.apply(null, xs) - 2);
+    let xb = Math.min(xr.hi, Math.max.apply(null, xs) + 2);
+    if (m.sxx > 1e-9) {
+      const slope = m.sxy / m.sxx;
+      const inter = m.my - slope * m.mx;
+      ctx.strokeStyle = C.coral;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(g.X(xa), g.Y(PT.clamp(inter + slope * xa, yr.lo, yr.hi)));
+      ctx.lineTo(g.X(xb), g.Y(PT.clamp(inter + slope * xb, yr.lo, yr.hi)));
+      ctx.stroke();
+    }
+
+    // 重测扫描线：扫到谁，谁就被重新测量一次
+    const sx = g.X(PT.clamp(scanX, xr.lo, xr.hi));
+    ctx.strokeStyle = PT.alpha(C.amber, 0.5);
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(sx, M.t); ctx.lineTo(sx, M.t + M.h); ctx.stroke();
+    ctx.fillStyle = C.amber;
+    ctx.beginPath(); ctx.arc(sx, M.t, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.font = PT.fnt(10.5);
+    ctx.fillText("重测扫描 · 已重新测量 " + swept + " / " + NSTUD + " 人", W - M.r, 20);
+
+    // 读数节流：数字与解读约 2.5 Hz 刷新一次，避免高频抖动
+    if (rShown === null || rAcc >= 0.4) {
+      rShown = r;
+      rAcc = 0;
+      publish(r);
+    }
+
+    // 图内文字
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.font = PT.fnt(13, 700);
+    ctx.fillStyle = C.ink;
+    ctx.fillText("r = " + PT.fmt(rShown, 2) + (shoe ? "（与智力几乎无关）" : "（重测信度的直观含义）"), M.l + 14, M.t + 12);
+    ctx.font = PT.fnt(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.fillText(shoe ? "第二次测验已换成「鞋码」——测量很稳定，但量的不是同一样东西"
+                      : "n = 120 名学生的两次测验；r 越高，两次结果越一致", M.l + 14, M.t + 32);
+    PT.legend(ctx, M.l + 14, M.t + M.h - 42, [
+      { label: "每名学生（两次测验分数）", color: C.indigo, type: "box" },
+      { label: "最小二乘拟合线", color: C.coral, type: "line" }
+    ]);
+  }
+
+  /* 把当前这次测量的 r 写进读数（仍由同一套 pearson 算出） */
+  function publish(r) {
+    el("relR").textContent = PT.fmt(r, 2);
+    el("relNoise").textContent = el("relErr").value;
+    el("relWhich").textContent = shoe ? "鞋码（效度对照）" : "同型智力测验";
+    el("relMay").textContent = shoe
+      ? "信度高 ≠ 效度高：测的不是智力"
+      : (r >= 0.75 ? "高度一致：信度良好"
+        : r >= 0.5 ? "中等：分数里混着不少噪声"
+        : r >= 0.3 ? "偏弱：同一个人的两次分差可能很大"
+        : "接近无关：噪声把真实差异淹没了");
+    el("validCard").style.display = shoe ? "block" : "none";
+  }
+
+  sample();
+  PT.range("relErr", function (v) { sample(); draw(); return Math.round(v); });
+  PT.range("relDiff", function (v) { sample(); draw(); return Math.round(v); });
+  el("relResample").addEventListener("click", function () { sample(); draw(); });
+  el("relShoe").addEventListener("click", function () {
+    shoe = !shoe;
+    this.setAttribute("aria-pressed", shoe ? "true" : "false");
+    sample();
+    draw();
+  });
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  draw();
+
+  // 持续循环：扫描线一直走，点到哪儿就给哪儿重新测一次，读数随之更新
+  PT.ticker(function (dt) { step(dt); draw(); }, PT.reduced ? 12 : 30);
+})();
+</script>
+</body>
+</html>

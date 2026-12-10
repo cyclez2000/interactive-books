@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章 · 行为的生物学和进化基础 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 03 / 16 章 · 第 1 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">行为的生物学和进化基础</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.03 · THE BIOLOGICAL AND EVOLUTIONARY BASES</p>
+    <p class="chapno">第 <b>03</b> / 16 章 · 第 1 册 · 行为的生物学基础与感知觉</p>
+    <h1>行为的生物学和进化基础</h1>
+    <p class="lede">一个念头，一次心动，一阵恐惧——它们都不是凭空发生的。这一章你会在示波器上给一个神经元通电，在化学池里看一眼神经递质如何被药物改写，最后拿一张脑图当游客把各个区走一遍。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 3 章 The Biological and Evolutionary Bases of Behavior</b></p>
+  </header>
+
+  <!-- ============ 实验 03A：神经元电报台 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 03A</span>
+      <h2 class="fig-title">神经元电报台 — 全或无，以及用频率写成的消息</h2>
+      <span class="fig-sub">ACTION POTENTIAL · THRESHOLD · RATE CODING</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="neuron" aria-label="神经元三维示意：下方是一个神经元，轴突从左端胞体伸向右端末梢；上方是与轴突共用同一条横轴的膜电位纸带，可在 120 毫秒窗口内看到静息线、阈电位线与动作电位，右侧是刺激强度与每秒脉冲数的关系卡片。可拖动旋转"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="stimOnce" type="button">单次刺激</button>
+      <button class="btn" id="stimCont" type="button">连续刺激</button>
+      <button class="btn ghost" id="stimStop" type="button">停止</button>
+      <div class="ctl">
+        <label for="stimRange">刺激强度</label>
+        <input id="stimRange" type="range" min="0" max="100" step="1" value="72">
+        <output>72</output>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">峰值电位</span><span class="v indigo" id="roPeak">—</span></span>
+      <span class="ro"><span class="k">当前脉冲频率</span><span class="v coral" id="roHz">—</span></span>
+      <span class="ro"><span class="k">阈值</span><span class="v mint" id="roThresh">-55 mV</span></span>
+      <span class="ro"><span class="k">刺激强度</span><span class="v amber" id="roStim">72</span></span>
+      <span class="ro"><span class="k">状态</span><span class="v small" id="roState">静息（未刺激）</span></span>
+    </div>
+    <p class="fig-note">玩法：这张图里的横轴就是那根轴突——左端是胞体（120 毫秒前），右端是末梢（此刻），拖动可以绕着它转一圈看个清楚。把强度调到阈值（60）以下按「单次刺激」——只会出现一段越升越高的<b>局部电位</b>，没有任何尖峰；越过 60 再按一次，尖峰出现了，而且振幅总是 +35 mV 左右，与刺激强弱无关（<b>全或无</b>）。换「连续刺激」：刺激越强，同样时间内挤进去的尖峰越多——强度这一信息被编码成<b>频率</b>。真实神经元的绝对不应期只有 1–2 毫秒，随后还有十几毫秒到几十毫秒的相对不应期与超极化恢复期（本仪器把它压缩到便于在 120 ms 窗口内观察的长度），所以单个神经元能达到的最高放电频率是有限的。</p>
+  </figure>
+
+  <!-- ============ 实验 03B：突触化学池 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 03B</span>
+      <h2 class="fig-title">突触化学池 — 让药物把手伸进间隙</h2>
+      <span class="fig-sub">NEUROTRANSMITTER · REUPTAKE · AGONIST / ANTAGONIST</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="synapse" aria-label="突触三维示意：左侧突触前末梢的膜上嵌着囊泡与再摄取转运体，右侧突触后膜上排着 6 个受体；递质粒子在中间的三维间隙里扩散、结合受体或被回收，可拖动旋转，点间隙可手动释放一批"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <div class="pills" id="stimRow" role="group" aria-label="刺激模式">
+        <button class="pill" type="button" data-s="normal" aria-pressed="true">正常释放</button>
+        <button class="pill" type="button" data-s="boost" aria-pressed="false">再加一剂（刺激）</button>
+        <button class="pill" type="button" data-s="rest" aria-pressed="false">静息</button>
+      </div>
+      <div class="pills" id="drugRow" role="group" aria-label="药物开关">
+        <button class="pill" type="button" data-d="none" aria-pressed="true">无药物</button>
+        <button class="pill" type="button" data-d="ssri" aria-pressed="false">SSRI 样</button>
+        <button class="pill" type="button" data-d="agonist" aria-pressed="false">激动剂</button>
+        <button class="pill" type="button" data-d="antagonist" aria-pressed="false">拮抗剂</button>
+      </div>
+      <div class="ctl">
+        <label for="uptakeRange">再摄取速率</label>
+        <input id="uptakeRange" type="range" min="0" max="100" step="1" value="50">
+        <output>50%</output>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">递质浓度（示意）</span><span class="v indigo" id="roConc">0</span></span>
+      <span class="ro"><span class="k">已激活受体</span><span class="v coral" id="roAct">0 / 6</span></span>
+      <span class="ro"><span class="k">被占据受体</span><span class="v amber" id="roOcc">0 / 6</span></span>
+      <span class="ro"><span class="k">当前配置</span><span class="v small" id="roSyn">正常释放</span></span>
+    </div>
+    <p class="fig-note">玩法：先看<b>正常释放</b>——粒子越过间隙、结合受体（闪一下）或被再摄取回收。切到<b>静息</b>，看浓度自己衰减到零（图上的「再摄取」转运体就是清除它的主力）。再打开 <b>SSRI 样</b>：再摄取被抑制，同样的刺激下间隙里的递质明显更多，受体的激活也更持久；换 <b>激动剂</b>——紫色的药片直接飞去占位并激活受体；换 <b>拮抗剂</b>——琥珀色的药片占位却不激活，于是受体被堵住、激活数反而下降。拖一拖「再摄取速率」，你会看到清除速度如何决定信号的强度与持续时间。（拖动画面可以绕着突触转，点中间的间隙则会手动释放一批。）</p>
+  </figure>
+
+  <!-- ============ 实验 03C：脑区导览 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 03C</span>
+      <h2 class="fig-title">脑区导览 — 拿着一张粗糙的地图认路</h2>
+      <span class="fig-sub">LOBES · LIMBIC SYSTEM · BRAINSTEM &amp; CEREBELLUM</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="brain" aria-label="大脑三维示意图，可以拖动旋转：半球皮层分成额叶、顶叶、颞叶、枕叶四块，后下方是小脑、下方是脑干；半透明的皮层里能看到海马、杏仁核、下丘脑三个边缘系统结构，全部可点击"></canvas>
+      <div class="callout" id="brainCard" style="max-width:46em;margin:12px auto 16px">
+        <span class="tag" id="bcTag">额叶 · Frontal Lobe</span>
+        <p style="margin:0 0 8px"><b id="bcFn">主责功能：—</b></p>
+        <p id="bcText" style="margin:0 0 8px">—</p>
+        <p id="bcEg" style="margin:0"><b>生活例子：</b>—</p>
+      </div>
+    </div>
+    <div class="fig-ctl">
+      <div class="pills" id="brainRow" role="group" aria-label="选择脑区">
+        <button class="pill" type="button" data-r="frontal" aria-pressed="true">额叶</button>
+        <button class="pill" type="button" data-r="parietal" aria-pressed="false">顶叶</button>
+        <button class="pill" type="button" data-r="temporal" aria-pressed="false">颞叶</button>
+        <button class="pill" type="button" data-r="occipital" aria-pressed="false">枕叶</button>
+        <button class="pill" type="button" data-r="cerebellum" aria-pressed="false">小脑</button>
+        <button class="pill" type="button" data-r="brainstem" aria-pressed="false">脑干</button>
+        <button class="pill" type="button" data-r="amygdala" aria-pressed="false">杏仁核</button>
+        <button class="pill" type="button" data-r="hippocampus" aria-pressed="false">海马</button>
+        <button class="pill" type="button" data-r="hypothalamus" aria-pressed="false">下丘脑</button>
+      </div>
+      <div class="pills" id="brainMode" role="group" aria-label="皮层显示模式">
+        <button class="pill" type="button" data-x="xray" aria-pressed="true">透视皮层</button>
+        <button class="pill" type="button" data-x="solid" aria-pressed="false">实体皮层</button>
+      </div>
+    </div>
+    <p class="fig-note">玩法：拖动可以绕着大脑转一圈。把鼠标移到皮层上（悬停会先亮一下），点一下下方卡片就会说出它「管什么」和一句生活里的例子；也可以直接点下排的按钮切换。紫色的三个标签是<b>边缘系统</b>的海马、杏仁核与下丘脑——它们在<b>透视皮层</b>下才看得见，而且你会看到它们确实深埋在颞叶内侧；切到<b>实体皮层</b>它们就被盖住了。记住这条免责声明：<b>功能定位是一张粗糙的地图，不是分区而治的孤岛</b>。任何一个「简单动作」都会牵动许多脑区同时工作，脑区之间靠密集的连线互相通话；而且这张立体图完全不成比例，只求好认路。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">3.1</span>神经元与动作电位</h2>
+    <p>神经系统的基本单位是<strong>神经元</strong>（neuron）：它有收集信息的<strong>胞体</strong>与<strong>树突</strong>、负责传出的<strong>轴突</strong>，以及轴突末端与其他细胞相接触的<strong>突触</strong>。许多轴突外面裹着<strong>髓鞘</strong>，让电信号能跳着传导，速度成倍提高。</p>
+    <p>静息时膜内约 −70 mV（<strong>静息电位</strong>）。当来自其他神经元的输入让膜电位去极化到约 −55 mV 的<strong>阈值</strong>时，一次<strong>动作电位</strong>（action potential）就会爆发：钠离子快速内流，电位在 1 毫秒左右冲到 +35 mV 附近，随即钾离子外流把它拉回，并短暂地「过冲」到比静息更负的位置（<strong>超极化</strong>），再慢慢恢复。</p>
+    <p>这里有两条必须记住的规则。第一，<strong>全或无</strong>（all-or-none）：单个神经元的一次动作电位要么不发生，要么振幅固定——刺激更强，尖峰不会更高。第二，<strong>频率编码</strong>（rate coding）：刺激强度被翻译成「每秒发放多少次」；再加上参与反应的神经元数量与类型，共同构成编码方式。</p>
+    <p>把强度调到阈值以下，示波器上仍会看到小幅度的<strong>局部电位</strong>——它随强度增大而变大，但永远不会自己变成尖峰。而刚刚发放过的神经元会暂时失去再发放的能力，这就是<strong>不应期</strong>：绝对不应期只有 1–2 毫秒（再强的刺激也无法引发新冲动），紧随其后的相对不应期与超极化可持续十几毫秒到几十毫秒，它限制了神经元的最大放电频率。</p>
+
+    <h2><span class="h2no">3.2</span>突触、神经递质与药物</h2>
+    <p>神经元之间的交接处是<strong>突触</strong>（synapse）：突触前末梢里的囊泡装着<strong>神经递质</strong>（neurotransmitter），当动作电位抵达时，钙离子内流触发囊泡与膜融合，把递质倒进一个极窄的<strong>突触间隙</strong>（真实宽度约 20–30 纳米）。递质扩散过去，与突触后膜上的<strong>受体</strong>结合，就像钥匙插入锁孔，打开或关闭离子通道，把信号交给下一个细胞。</p>
+    <p>信号的结束同样重要。递质不会一直待在那里，它主要通过三种方式被清场：被突触前膜上的转运体<strong>再摄取</strong>回收、被酶分解、或自行扩散离开。你几乎可以把「再摄取」理解成突触的吸尘器——它决定了信号的强度与持续时间。</p>
+    <p>几种最常被提到的递质：<strong>乙酰胆碱</strong>（ACh）与肌肉收缩、注意和记忆有关，它的神经元退化与阿尔茨海默病相关；<strong>多巴胺</strong>参与运动的发起、动机与奖赏预期，帕金森病涉及产多巴胺神经元的退化；<strong>5-羟色胺</strong>（血清素）调节情绪、睡眠与食欲；<strong>去甲肾上腺素</strong>与唤醒和警觉相关；<strong>谷氨酸</strong>是主要的兴奋性递质，<strong>GABA</strong>是主要的抑制性递质。</p>
+    <p>把递质系统讲成「缺什么补什么」，是一种过度简化。以抗抑郁的 <strong>SSRI</strong>（选择性 5-羟色胺再摄取抑制剂）为例：它确实抑制再摄取、让间隙里的 5-羟色胺变多，这个变化几乎立刻发生，但临床上的改善通常要等好几个星期。机制显然比「补上就好了」复杂得多——所以更准确的表述是：药物<em>改变了</em>这套化学系统的运作方式，然后大脑在这个改变下慢慢重新调整。</p>
+    <p>药物大致分两类：<strong>激动剂</strong>（agonist）模仿递质，让受体被激活；<strong>拮抗剂</strong>（antagonist）占住受体却不激活它，反而挡住真正的递质。所以「拮抗剂」的效果常常是「让兴奋安静下来」，原理不是灭掉递质，而是占着位置不放。</p>
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p><b>咖啡因、多巴胺与刷手机。</b>咖啡因并不是「多巴胺注射器」：它主要作用于<b>腺苷</b>受体，把「困意」这个信号挡住，身体因此显得更清醒。至于刷手机——短视频的问题不在多巴胺本身，而在「<b>想要</b>」与「<b>喜欢</b>」的区别：奖赏回路对「下一屏可能有什么」给出强烈的预测信号，这种<b>想要</b>推着手指继续滑，而滑完之后的<b>喜欢</b>常常比预期低。看清这个区别，对策就变得可行：不是跟意志力较劲，而是<b>把奖励陷阱的开关挪远</b>——手机放客厅充电、App 移出首屏、给自己一个替代行为。你不是在戒掉快乐，你是在给「想要」降一点音量。</p>
+    </div>
+
+    <h2><span class="h2no">3.3</span>神经系统的分区</h2>
+    <p>神经系统先分成两大块：<strong>中枢神经系统</strong>（脑与脊髓）负责汇总与决策；<strong>外周神经系统</strong>把全身连到中枢，它又分为两路——<strong>躯体神经系统</strong>传递来自眼、耳、皮肤、肌肉的感觉信息并指挥骨骼肌的随意运动，<strong>自主神经系统</strong>管理那些你从不用操心的事：心跳、呼吸、消化、出汗。</p>
+    <p>自主神经系统有一对互相拉锯的搭档：<strong>交感神经</strong>负责动员，把身体调到「行动」状态；<strong>副交感神经</strong>负责休整与储能。它们多数时候同时有张力，身体的状态是两股力量平衡出来的结果，而不是谁压倒谁。</p>
+    <table>
+      <thead><tr><th>功能</th><th>交感神经（动员）</th><th>副交感神经（休整）</th></tr></thead>
+      <tbody>
+        <tr><td>心率</td><td>加快、收缩力增强</td><td>减慢</td></tr>
+        <tr><td>瞳孔</td><td>放大（更多进光）</td><td>缩小</td></tr>
+        <tr><td>消化</td><td>抑制（血供转向肌肉）</td><td>促进（利于消化吸收）</td></tr>
+        <tr><td>呼吸</td><td>加快、支气管扩张</td><td>平缓</td></tr>
+        <tr><td>汗腺与毛发</td><td>出汗、起鸡皮疙瘩</td><td>活动减弱</td></tr>
+      </tbody>
+    </table>
+    <p>还要记得：有些反应根本不必等大脑批准。碰到烫的东西，手会在你还来不及「感觉疼」之前缩回来——因为<strong>脊髓反射弧</strong>在脊髓层面就完成了连线，同一时间大脑收到的只是一份抄送件。身体的设计原则是把最快的决定放在离现场最近的地方。</p>
+
+    <h2><span class="h2no">3.4</span>脑的重要结构</h2>
+    <p>大脑皮层左右各一层，中间由<strong>胼胝体</strong>连接，两侧功能有所分工（语言通常更多依赖左半球，但都有例外）。皮层表面最粗的分区是四个<strong>叶</strong>：</p>
+    <table>
+      <thead><tr><th>结构</th><th>主要功能</th><th>一个记忆钩子</th></tr></thead>
+      <tbody>
+        <tr><td>额叶</td><td>计划、决策、抑制冲动、发起运动；左额叶（布洛卡区）与语言产生相关</td><td>「刹车与方向盘」</td></tr>
+        <tr><td>顶叶</td><td>躯体感觉（触、温、痛、位置感）、空间注意、手眼协调</td><td>「身体的地图」</td></tr>
+        <tr><td>颞叶</td><td>听觉加工、语言理解（韦尼克区）、面孔与物体识别；内侧藏着边缘系统</td><td>「听、懂、认出来」</td></tr>
+        <tr><td>枕叶</td><td>视觉皮层所在地，把信号加工成形状、颜色、运动与深度</td><td>「最后的成像台」</td></tr>
+        <tr><td>小脑</td><td>运动协调、平衡与姿势，也参与运动技能的学习与认知调节</td><td>「熟练的手感」</td></tr>
+        <tr><td>脑干</td><td>呼吸、心跳、血压等生命功能，睡眠与觉醒的门户</td><td>「从不下班的部门」</td></tr>
+        <tr><td>丘脑</td><td>除嗅觉外，感觉信息进入皮层前的中继站</td><td>「总机」</td></tr>
+      </tbody>
+    </table>
+    <p>皮层下面还有一组古老而关键的结构，合称<strong>边缘系统</strong>（limbic system）：<strong>海马</strong>（hippocampus）是新记忆的转存站，把「今天发生的事」一点点写进长期记忆；<strong>杏仁核</strong>（amygdala）是情绪雷达，尤其擅长给恐惧与威胁信号加急处理；<strong>下丘脑</strong>（hypothalamus）维持稳态，调节体温、饥饿、口渴、性行为与昼夜节律，并指挥内分泌系统。</p>
+    <p>请把最后这句记牢：<strong>大脑不是分区的孤岛</strong>。「哪块管什么」是研究者用损伤、电刺激与脑成像一点点拼出的粗略地图：绝大多数真实行为都需要许多区域同时在线，同一个脑区也常常兼任好几份工作。而且这张地图是可塑的——练习会改变皮层代表区的大小，经验会重写线路。</p>
+    <div class="callout crit">
+      <span class="tag">生活中的批判性思维</span>
+      <p>「某某脑区亮起来」几乎成了科学新闻的标配，但脑成像的激活图往往是许多人平均之后的结果，天然带着<b>个体差异与统计门槛</b>。两种推论尤其值得警惕：把相关当因果（「杏仁核亮了，所以这个决定是恐惧驱动的」——它也可能只是对刺激的新异性作出反应），以及用解剖结构给复杂行为下断言（「女人更爱说话，因为语言区更大」——解剖差异与行为差异之间的联系几乎从不这么直接）。生物学解释能提供<b>机制的一部分</b>，却很少单独决定一个心理结论。</p>
+    </div>
+
+    <h2><span class="h2no">3.5</span>遗传、进化与行为</h2>
+    <p><strong>基因给的是倾向，不是剧本。</strong>与行为相关的特征大多由许多基因共同影响，每个基因的作用都很小；而基因要发挥作用必须借助环境——<em>基因型</em>（genotype）在特定环境里发育成可观察的<em>表现型</em>（phenotype）。行为遗传学用<strong>遗传力</strong>（heritability）来衡量这种影响：它指<em>在一个特定人群、特定环境的差异中，有多大比例可归因于遗传差异</em>。请避开两个误读：它不是「你的某个特质有百分之几由基因决定」；环境一变，遗传力本身也会变——在营养普遍匮乏的年代，环境才是身高的主导。</p>
+    <p>提供估值工具的通常是双生子与收养研究：同卵双生子共享几乎全部基因，异卵双生子只共享一半；如果某个特质受基因推动，前者一般比后者更相似，甚至分开抚养也仍有显著相似。这些研究给出的结论通常是：几乎每一种心理特质都有中等的遗传基础，但没有一种完全由基因决定。</p>
+    <p>把时间线拉长，就进入<strong>进化</strong>。<strong>自然选择</strong>需要三个条件同时成立：个体间存在变异、变异可以遗传、不同变异带来不同的繁殖成功率。用这个框架看行为，就有了<strong>适应器</strong>的解释：人类对蛇、对高处、对黑暗的警觉学得格外快，这种「有准备的」恐惧很可能因为它在漫长历史里划算。它也能解释那些不那么「自私」的行为——<strong>亲缘选择</strong>指出，帮助亲属等于间接帮助携带自己基因的个体（代价小于收益乘以亲缘系数就划算）；<strong>互惠利他</strong>则说明，在反复交往的关系里，先付出再收回可以是稳定的长期策略。</p>
+    <p>进化心理学把这些思路系统化，它最大的贡献是逼我们追问「这个行为解决了什么生存与繁殖问题」；它最常见的错误也在这里：仅仅因为某个解释听起来合理，就把它当成事实。适应主义的推理需要独立证据，而「远古环境错配」之类的说法证据往往更弱。更要紧的是，进化解释说明的是<strong>倾向从哪里来</strong>，从不回答「所以应该如何」——把「自然」当成「正当」，是它最常被误用的地方。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">3.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">把接线电极贴在同一个神经元的轴突上，刺激强度从 70 一路加到 100：动作电位的峰值与放电频率会怎样变化？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>峰值跟着变高，频率保持不变</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>峰值基本不变（全或无），频率随之提高（频率编码）</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>峰值和频率都不变，神经元对强度不敏感</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>峰值与频率都线性升高</span></button>
+    <p class="explain">全或无指的是：一旦越过阈值，单个神经元每次动作电位的振幅都是固定值，刺激再强也不会让尖峰更高。强度信息被换成了「每秒多少次」——这就是频率编码。选项 D 把两个维度混在了一起：强度变高确实会让放电更频繁，但那是频率变化，不是振幅变化。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">把下面三个结构与最贴切的功能配对：① 海马 ② 杏仁核 ③ 下丘脑。<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>① 情绪特别是恐惧 ② 记忆巩固 ③ 运动协调</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>① 调节体温与饥饿 ② 语言产生 ③ 躯体感觉</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>① 视觉加工 ② 听觉加工 ③ 平衡与姿势</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>① 记忆巩固 ② 情绪特别是恐惧 ③ 稳态（体温、饥饿、昼夜节律）</span></button>
+    <p class="explain">海马负责把新经验转存为长期记忆；杏仁核给情绪（尤其是恐惧与威胁）加急处理；下丘脑维持身体的稳态，并指挥内分泌与昼夜节律。三者都属于边缘系统，而且都深藏在颞叶内侧与皮层下方，所以「记住地点」和「记住情绪」常常是绑在一起的。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">SSRI 类抗抑郁药的作用机制，最准确的描述是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>抑制突触前膜对 5-羟色胺的再摄取，使间隙里的递质更久地作用于受体；但疗效通常要等数周，说明机制远比「补满递质」复杂</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>直接补充大脑缺失的 5-羟色胺，缺多少补多少，因此见效很快</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>作为拮抗剂占住 5-羟色胺受体，把情绪相关的信号关掉</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>直接阻断所有神经递质的释放，让大脑安静下来</span></button>
+    <p class="explain">SSRI 的「S」是选择性、「RI」是再摄取抑制：它阻止转运体把 5-羟色胺收回突触前末梢，于是间隙中的递质停留更久。间隙浓度几乎立刻上升，但情绪改善要过几周才出现——这个时间差本身就说明，起作用的不是「浓度」本身，而是大脑在此期间发生的适应与调整。选项 C 描述的是拮抗剂的作用方式。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>你已经沿着一条完整通路走了一遍：从单个神经元的尖峰，到突触里的化学谈判，再到脑区与进化给的倾向。下一章要问的是：这套硬件到底接收到了什么？——外界的声、光、温度如何被你翻译成「感觉」，又如何在几毫秒内被拼装成「知觉」。顺便，你会亲手验证一次自己的眼睛有多容易被骗。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch02-methods.html"><span class="dir">← 上一章</span><span class="t">心理学的研究方法</span></a>
+      <a class="next" href="ch04-sensation.html"><span class="dir">下一章 →</span><span class="t">感觉与知觉</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/three-scene.js"></script>
+<script>
+/* ============================================================
+   实验 03A：神经元电报台（three.js 版）
+
+   3D 设计：轴突即是时间轴。
+   示波器的横轴与轴突的走向重合 —— 左端是胞体（120 毫秒前），
+   右端是轴突末梢（此刻）。于是「兴奋沿轴突向右传导」和
+   「记录笔在纸带上向右画」变成同一个动作，尖峰的光点与纸带上的
+   峰顶永远在同一条竖线上。拖动可以绕着它转一圈。
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const cv = document.getElementById("neuron");
+  const el = function (id) { return document.getElementById(id); };
+  const REST = -70, TH = -55, SPEED = 0.25, TAU = 10, WIN = 120;
+  const SPIKE = [[0, -55], [0.35, 20], [0.7, 35], [1.2, 15], [1.7, -30], [2.1, -68], [2.6, -78], [5, -76.5], [10, -73.5], [16, -71], [24, -70]];
+
+  if (!PT.gl.ready) { PT.gl.fallback(cv, "神经元电报台需要 WebGL 才能显示"); return; }
+  const st = PT.gl.stage(cv, {
+    width: 960, height: 420, ppu: 56, camera: "persp", fov: 26,
+    pitch: 0.13, yaw: 0,
+    yawLimit: 0.62, pitchLimit: [-0.08, 0.5], zoomLimit: [0.72, 2.2],
+  });
+  if (!st) return;
+  const T = st.THREE, G = st.group;
+  const V = function (x, y, z) { return new T.Vector3(x, y, z || 0); };
+
+  /* —— 版面编号 —— */
+  const X0 = -1.4, X1 = 6.2;              // 轴突 / 时间轴的左端与右端
+  const AX_Y = -0.35;                     // 轴突中心线
+  const RY0 = 0.95, RY1 = 2.75;           // 膜电位 -80 … +50 mV 的纵向范围
+  const N = 480;                          // 采样点：每 0.25 毫秒一个
+  const mV = function (v) { return RY0 + (v + 80) / 130 * (RY1 - RY0); };
+  const xOf = function (ms) { return X0 + ms / WIN * (X1 - X0); };
+
+  /* ============================================================
+     ① 膜电位纸带
+     ============================================================ */
+  const gridPts = [];
+  [0, 20, 40, 60, 80, 100, 120].forEach(function (ms) { gridPts.push([xOf(ms), mV(-80)], [xOf(ms), mV(50)]); });
+  [-80, -60, -40, -20, 0, 20, 40].forEach(function (v) { gridPts.push([X0, mV(v)], [X1, mV(v)]); });
+  G.add(st.line(gridPts, { color: C.axis, width: 1, opacity: 0.55 }));
+  G.add(st.line([
+    [X0, mV(-80)], [X0, mV(50)],
+    [X0, mV(50)], [X1, mV(50)],
+    [X1, mV(50)], [X1, mV(-80)],
+    [X1, mV(-80)], [X0, mV(-80)],
+  ], { color: C.axis, width: 1.3 }));
+  G.add(st.line([[X0, mV(REST)], [X1, mV(REST)]], { color: C.muted, width: 1.2, dashed: true, dash: 0.1, gap: 0.09 }));
+  G.add(st.line([[X0, mV(TH)], [X1, mV(TH)]], { color: C.coral, width: 1.4, dashed: true, dash: 0.3, gap: 0.19 }));
+
+  const tape = st.tape(N, {
+    color: C.indigo, width: 2.2,
+    fill: true, fillColor: C.indigo, fillOpacity: 0.09, base: mV(REST),
+  });
+  G.add(tape.stroke, tape.area);
+
+  /* 持续刺激的琥珀底色 */
+  const band = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+    color: new T.Color(C.amber), transparent: true, opacity: 0.11, depthWrite: false,
+  }));
+  G.add(band);
+
+  /* 单次刺激标记 */
+  const stimBar = new T.Mesh(new T.BoxGeometry(0.06, 0.26, 0.06), st.face(C.amber));
+  stimBar.position.y = mV(-80) - 0.13;
+  G.add(stimBar);
+
+  /* 峰顶与笔尖 */
+  const peakDot = new T.Mesh(new T.SphereGeometry(0.075, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(C.coral) }));
+  const pen = new T.Mesh(new T.SphereGeometry(0.07, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(C.indigo) }));
+  G.add(peakDot, pen);
+
+  /* ============================================================
+     ② 强度 → 频率 卡片：一块立在右下角、稍稍后仰的仪器面板
+     ============================================================ */
+  const CARD = { x: 4.6, y: -2.25, z: -1.25, rot: -0.045, w: 7.7, h: 2.7 };
+  const card = new T.Group();
+  card.position.set(CARD.x, CARD.y, CARD.z);
+  card.rotation.x = CARD.rot;
+  G.add(card);
+
+  const cardBody = new T.Mesh(new T.RoundedBoxGeometry(CARD.w, CARD.h, 0.1, 3, 0.14), st.face(C.paper));
+  card.add(cardBody);
+  card.add(st.hull(cardBody, C.axis, [1.008, 1.024, 1.3], 0.5));
+  const CW = CARD.w, CH = CARD.h;
+  const PX0 = -CW / 2 + 0.66, PX1 = CW / 2 - 0.46;
+  const PY0 = -CH / 2 + 0.78, PY1 = CH / 2 - 0.44;
+  const rx = function (v) { return PX0 + v / 100 * (PX1 - PX0); };
+  const ry = function (v) { return PY0 + v / 70 * (PY1 - PY0); };
+  const CZ = 0.062;
+
+  const cPts = [];
+  [0, 20, 40, 60, 80, 100].forEach(function (v) { cPts.push([rx(v), PY0, CZ], [rx(v), PY1, CZ]); });
+  [0, 20, 40, 60].forEach(function (v) { cPts.push([PX0, ry(v), CZ], [PX1, ry(v), CZ]); });
+  card.add(st.line(cPts, { color: C.axis, width: 1, opacity: 0.55 }));
+  card.add(st.line([[PX0, PY0, CZ], [PX0, PY1, CZ]], { color: C.axis, width: 1.3 }));
+  card.add(st.line([[PX0, PY0, CZ], [PX1, PY0, CZ]], { color: C.axis, width: 1.3 }));
+  card.add(st.line([[rx(60), PY0, CZ], [rx(60), PY1, CZ]], { color: C.coral, width: 1.5, dashed: true, dash: 0.15, gap: 0.12 }));
+
+  const ratePts = [[PX0, ry(0), CZ], [rx(60), ry(0), CZ]];
+  for (let x = 60; x <= 100; x += 1) ratePts.push([rx(x), ry(rateHz(x)), CZ]);
+  card.add(st.polyline(ratePts, { color: C.indigo, width: 2.3 }));
+
+  const liveDot = new T.Mesh(new T.SphereGeometry(0.085, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(C.coral) }));
+  card.add(liveDot);
+
+  /* ============================================================
+     ③ 神经元本体：与纸带共用同一条 x 轴
+     ============================================================ */
+  const NEU = C.indigo;
+  const neuron = new T.Group();
+  neuron.position.set(0, AX_Y, 0);
+  G.add(neuron);
+
+  function put(mesh, color, grow, opacity) {
+    neuron.add(mesh);
+    if (grow) neuron.add(st.hull(mesh, color, grow, opacity === undefined ? 0.9 : opacity));
+    return mesh;
+  }
+  /* 一节圆柱，从 a 指向 b */
+  function seg(a, b, r, color) {
+    const dir = new T.Vector3().subVectors(b, a);
+    const len = dir.length();
+    const m = st.rod(r, r, 1, color);
+    m.scale.set(len, 1, 1);
+    m.position.copy(a).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), dir.normalize());
+    return m;
+  }
+
+  /* 胞体 */
+  const soma = st.ball(0.5, st.tint(NEU, 0.88), { seg: 28 });
+  soma.position.set(-2.75, 0, 0);
+  soma.scale.set(1.3, 1, 0.92);
+  put(soma, NEU, [1.05, 1.07, 1.07], 0.8);
+
+  /* 树突：几根带弧度的细枝 */
+  [
+    [[-3.25, 0.24, 0], [-4.4, 0.9, 0.05], [-5.9, 1.45, 0.16]],
+    [[-3.25, 0.1, 0.1], [-4.8, 0.42, -0.22], [-6.6, 0.36, -0.3]],
+    [[-3.3, -0.1, 0], [-4.8, -0.68, 0.18], [-6.2, -1.05, 0.28]],
+    [[-3.25, -0.2, -0.1], [-4.4, -1.02, -0.15], [-5.4, -1.6, -0.2]],
+    [[-3.15, 0.3, -0.2], [-4.2, 1.08, -0.5], [-4.9, 1.7, -0.62]],
+    [[-3.2, -0.02, -0.18], [-4.2, -0.15, -0.75], [-5.2, -0.3, -1.15]],
+  ].forEach(function (p) {
+    const curve = new T.CatmullRomCurve3([
+      V(p[0][0], p[0][1], p[0][2]), V(p[1][0], p[1][1], p[1][2]), V(p[2][0], p[2][1], p[2][2]),
+    ]);
+    const t = new T.Mesh(new T.TubeGeometry(curve, 14, 0.052, 8, false), st.face(st.tint(NEU, 0.5)));
+    t.userData.color = NEU;
+    neuron.add(t);
+    const tip = st.ball(0.075, st.tint(NEU, 0.4));
+    tip.position.copy(curve.getPoint(1));
+    neuron.add(tip);
+  });
+
+  /* 轴突：极浅的管 + 一条靛蓝芯线 */
+  const axonEnd = X1 + 0.6;
+  put(seg(V(X0 - 0.6, 0, 0), V(axonEnd, 0, 0), 0.075, st.tint(NEU, 0.9)), NEU, [1.0, 1.7, 1.7], 0.75);
+  neuron.add(st.line([[X0 - 0.6, 0, 0], [axonEnd, 0, 0]], { color: st.tint(NEU, 0.15), width: 1.3 }));
+
+  /* 髓鞘：一节节套在轴突上 */
+  const MYELIN = [];
+  for (let i = 0; i < 8; i++) {
+    const cx = X0 + 0.52 + i * 0.92;
+    if (cx > axonEnd - 0.9) break;
+    const m = new T.Mesh(new T.CapsuleGeometry(0.14, 0.6, 8, 18), st.face(st.tint(NEU, 0.76)));
+    m.rotation.z = Math.PI / 2;
+    m.position.set(cx, 0, 0);
+    MYELIN.push(m);
+    put(m, NEU, [1.0, 1.14, 1.14], 0.8);
+  }
+
+  /* 轴突末梢 */
+  [0.36, -0.32, 0.04].forEach(function (dy, i) {
+    const end = V(axonEnd + 0.68 + i * 0.1, dy * 2.2, (i - 1) * 0.24);
+    neuron.add(seg(V(axonEnd - 0.1, 0, 0), end, 0.048, st.tint(NEU, 0.5)));
+    const b = st.ball(0.11, st.tint(C.coral, 0.7));
+    b.position.copy(end);
+    put(b, C.coral, [1.12, 1.12, 1.12], 0.85);
+  });
+
+  /* 兴奋行程：一道珊瑚色的光沿轴突跑 */
+  const pulse = new T.Group();
+  const pulseGlow = new T.Mesh(new T.CapsuleGeometry(0.2, 0.5, 10, 20),
+    st.face(C.coral, { emissive: C.coral, emissiveIntensity: 0.55, opacity: 0.85 }));
+  pulseGlow.material.transparent = true;
+  pulseGlow.rotation.z = Math.PI / 2;
+  const ring1 = new T.Mesh(new T.TorusGeometry(0.3, 0.022, 8, 32),
+    new T.MeshBasicMaterial({ color: new T.Color(C.coral), transparent: true, opacity: 0.6 }));
+  ring1.rotation.y = Math.PI / 2;
+  const ring2 = new T.Mesh(new T.TorusGeometry(0.44, 0.014, 8, 32),
+    new T.MeshBasicMaterial({ color: new T.Color(C.coral), transparent: true, opacity: 0.3 }));
+  ring2.rotation.y = Math.PI / 2;
+  pulse.add(pulseGlow, ring1, ring2);
+  pulse.visible = false;
+  neuron.add(pulse);
+
+  /* ============================================================
+     标签（DOM 投影）
+     ============================================================ */
+  const lab = function (text, x, y, z, o) {
+    return st.label(text, Object.assign({ at: [x, y, z || 0] }, o || {}));
+  };
+  const labc = function (text, lxy, o) {                 // 卡片局部坐标（随卡片一起投影）
+    return st.label(text, Object.assign({ at: lxy, parent: card }, o || {}));
+  };
+
+  /* 纸带 */
+  lab("① 膜电位纸带（时间窗 120 ms · 慢放 0.25×）", (X0 + X1) / 2, RY1 + 0.62, 0, { color: C.ink2, size: 11.5 });
+  lab("膜电位（mV）", X0, (RY0 + RY1) / 2, 0, { color: C.muted, size: 10, rotate: -90, off: [-44, 0], minor: true });
+  [-80, -60, -40, -20, 0, 20, 40].forEach(function (v) {
+    lab(String(v), X0, mV(v), 0, { color: C.muted, size: 10, off: [-16, 0], minor: true });
+  });
+  [0, 20, 40, 60, 80, 100, 120].forEach(function (ms) {
+    lab(ms + " ms", xOf(ms), mV(50) + 0.3, 0, { color: C.muted, size: 10, minor: true });
+  });
+  lab("静息 -70 mV", xOf(16), mV(REST) - 0.26, 0, { color: C.muted, size: 10, minor: true });
+  lab("阈电位 -55 mV", xOf(16), mV(TH) + 0.24, 0, { color: C.coral, size: 10, minor: true });
+  const labPeak = lab("峰顶 +35 mV（总是这么高）", X0, RY1, 0, { color: C.coral, size: 10, visible: false, off: [136, -4] });
+  const labStim = lab("刺激", X0, mV(-80) - 0.34, 0, { color: C.amber, size: 10, visible: false });
+  lab("胞体在 120 毫秒前发出这一次兴奋，它沿轴突向右跑 —— 向右就是时间向前", -4.05, -2.35, 0, { color: C.muted, size: 10, minor: true });
+  lab("（为了让眼睛跟得上，这里把轴突长度当成时间轴；真实的传导只需一两毫秒）", -4.05, -2.68, 0, { color: C.muted, size: 10, minor: true });
+
+  /* 卡片 */
+  labc("② 刺激强度 → 每秒脉冲数", [PX0, CH / 2 - 0.34, CZ], { color: C.ink2, size: 11.5, off: [96, 0] });
+  labc("每秒脉冲数（Hz）", [PX0, (PY0 + PY1) / 2, CZ], { color: C.muted, size: 10, rotate: -90, off: [-42, 0], minor: true });
+  [0, 20, 40, 60].forEach(function (v) {
+    labc(String(v), [PX0, ry(v), CZ], { color: C.muted, size: 10, off: [-15, 0], minor: true });
+  });
+  [0, 20, 40, 60, 80, 100].forEach(function (v) {
+    labc(String(v), [rx(v), PY0 - 0.26, CZ], { color: C.muted, size: 10, minor: true });
+  });
+  labc("刺激强度（0–100）", [(PX0 + PX1) / 2, PY0 - 0.6, CZ], { color: C.muted, size: 10, minor: true });
+  labc("阈值 60", [rx(60), PY1 + 0.22, CZ], { color: C.coral, size: 10, minor: true });
+  labc("阈下：无尖峰", [rx(2), ry(8), CZ], { color: C.muted, size: 10, off: [30, 0], minor: true });
+  labc("阈上：越强越密", [rx(88), ry(52), CZ], { color: C.muted, size: 10, off: [52, 0], minor: true });
+  const labLive = labc("", [rx(60), ry(0), CZ], { color: C.coral, size: 10.5, weight: 700, off: [0, -16] });
+
+  /* 神经元各处 */
+  lab("胞体", -2.75, 0.44, 0, { color: NEU, size: 10.5, weight: 700 });
+  lab("树突", -5.75, 1.32, 0.16, { color: NEU, size: 10.5, weight: 700 });
+  lab("轴突", 1.35, 0.18, 0, { color: NEU, size: 10.5, weight: 700 });
+  lab("髓鞘", 3.45, 0.18, 0, { color: NEU, size: 10.5, weight: 700 });
+  lab("轴突末梢", 7.15, 0.62, 0, { color: C.coral, size: 10.5, weight: 700 });
+
+  /* ============================================================
+     模拟（与原 2D 版逐字一致，行为不变）
+     ============================================================ */
+  let S = 72;
+  let mode = "idle";        // idle | single | cont
+  let running = false;
+  let simT = 0;
+  let pulseT = -1e9;
+  let stimT0 = -1e9;
+  let nextSpikeAt = Infinity;
+  let spikeTimes = [];
+
+  function spikeV(tau) {
+    if (tau <= SPIKE[0][0]) return -55;
+    for (let i = 1; i < SPIKE.length; i++) {
+      if (tau <= SPIKE[i][0]) {
+        const a = SPIKE[i - 1], b = SPIKE[i];
+        return a[1] + (b[1] - a[1]) * (tau - a[0]) / (b[0] - a[0]);
+      }
+    }
+    return REST;
+  }
+  function rateHz(x) { return x < 60 ? 0 : 5 + (x - 60) / 40 * 60; }
+  function isi() { const r = rateHz(S); return r <= 0 ? Infinity : 1000 / r; }
+  function gradedAmp() { return 25.05 * (S / 100); }
+  function lastSpikeBefore(t) {
+    for (let i = spikeTimes.length - 1; i >= 0; i--) { if (spikeTimes[i] <= t) return spikeTimes[i]; }
+    return null;
+  }
+  /* 分级电位（刺激引起的膜电位变化，绝对值） */
+  function drive(t) {
+    if (mode === "single") {
+      const d = t - pulseT;
+      if (d > -2 && d < 90) return REST + gradedAmp() * Math.exp(-Math.pow((d - 11) / TAU, 2));
+      return REST;
+    }
+    if (mode === "cont" && t >= stimT0) {
+      const r = rateHz(S);
+      if (r <= 0) return REST + 0.85 * gradedAmp() + 0.9 * Math.sin(t / 3.1);
+      const isiMs = 1000 / r;
+      const ts = lastSpikeBefore(t);
+      if (ts === null) {
+        const u = PT.clamp((t - stimT0) / isiMs, 0, 1);
+        return REST + 15.2 * (1 - Math.exp(-3.2 * u));
+      }
+      const tau = t - ts;
+      if (tau < 2.8) return -78;
+      return -78 + 23 * (1 - Math.exp(-4 * (tau - 2.8) / Math.max(1, isiMs - 2.8)));
+    }
+    return REST;
+  }
+  function membraneAt(t) {
+    const d = drive(t);
+    const ts = lastSpikeBefore(t);
+    if (ts !== null) {
+      const tau = t - ts;
+      if (tau >= 0 && tau < 24) return Math.max(d, spikeV(tau));
+    }
+    return d;
+  }
+  function advance(dt) {
+    if (!running) return;
+    simT += dt * 1000 * SPEED;
+    if (mode === "single") {
+      if (simT > pulseT + 100) running = false;
+    } else if (mode === "cont") {
+      const iv = isi();
+      if (iv !== Infinity) {
+        while (nextSpikeAt <= simT) { spikeTimes.push(nextSpikeAt); nextSpikeAt += iv; }
+      }
+      const cut = simT - 170;
+      while (spikeTimes.length && spikeTimes[0] < cut) spikeTimes.shift();
+    }
+  }
+
+  /* ============================================================
+     每帧：数据 → 几何
+     ============================================================ */
+  function update() {
+    const t1 = simT, t0 = simT - WIN;
+
+    /* 纸带曲线 */
+    let peak = -1000, peakT = t0;
+    for (let i = 0; i < N; i++) {
+      const t = t0 + i / (N - 1) * WIN;
+      let v = membraneAt(t);
+      /* 静息时膜电位并非一条直线：真实记录里总有微小的自发波动 */
+      v += 0.9 * Math.sin(t * 0.9 + i * 0.03) + 0.5 * Math.sin(t * 2.7 + i * 0.011);
+      if (v > peak) { peak = v; peakT = t; }
+      tape.set(i, xOf(i / (N - 1) * WIN), mV(v), 0);
+    }
+    tape.commit(N);
+    /* 采样可能正好错过尖峰顶点，读数用真实峰顶 */
+    for (let i = 0; i < spikeTimes.length; i++) {
+      const tp = spikeTimes[i] + 0.7;
+      if (tp >= t0 && tp <= t1) { peak = 35; peakT = tp; break; }
+    }
+
+    /* 持续刺激底色 */
+    if (mode === "cont" && stimT0 <= t1) {
+      const xs = xOf(PT.clamp(stimT0 - t0, 0, WIN));
+      band.visible = true;
+      band.position.set((xs + X1) / 2, (mV(-80) + mV(50)) / 2, 0);
+      band.scale.set(Math.max(0.001, X1 - xs), mV(50) - mV(-80), 1);
+    } else {
+      band.visible = false;
+    }
+
+    /* 单次刺激标记 */
+    if (mode === "single" && pulseT >= t0 && pulseT <= t1) {
+      const px = xOf(pulseT - t0);
+      stimBar.visible = true;
+      stimBar.position.x = px;
+      labStim.at(px, mV(-80) - 0.34, 0);
+      labStim.show(true);
+    } else {
+      stimBar.visible = false;
+      labStim.show(false);
+    }
+
+    /* 峰顶 */
+    if (peak > 20 && peak < 40) {
+      const px = xOf(peakT - t0);
+      peakDot.visible = true;
+      peakDot.position.set(px, mV(peak), 0);
+      labPeak.at(px, mV(peak), 0);
+      labPeak.show(true);
+    } else {
+      peakDot.visible = false;
+      labPeak.show(false);
+    }
+
+    /* 笔尖 */
+    pen.position.set(X1, mV(membraneAt(t1)), 0);
+
+    /* 兴奋行程：光点的位置 = 该次尖峰在纸带上的位置 */
+    let fired = null;
+    for (let i = 0; i < spikeTimes.length; i++) {
+      const tp = spikeTimes[i] + 0.7;
+      if (tp >= t0 && tp <= t1) { fired = tp; break; }
+    }
+    if (fired !== null) {
+      const gx = xOf(fired - t0);
+      pulse.visible = true;
+      pulse.position.x = gx;
+      const f = PT.clamp(1 - Math.abs(gx - X1) / 1.6, 0.25, 1);
+      pulseGlow.material.opacity = 0.85 * f;
+      ring1.material.opacity = 0.6 * f;
+      ring2.material.opacity = 0.3 * f;
+      const s = 1 + 0.12 * Math.sin(gx * 4);
+      ring1.scale.set(s, s, 1);
+      ring2.scale.set(s, s, 1);
+    } else {
+      pulse.visible = false;
+    }
+
+    /* 右栏卡片 */
+    const rr = rateHz(S);
+    liveDot.position.set(rx(S), ry(rr), CZ);
+    labLive.text(S + " → " + (rr > 0 ? rr.toFixed(0) + " Hz" : "0 Hz"));
+    labLive.at(rx(S), ry(rr), CZ);
+
+    /* 读数 */
+    el("roPeak").textContent = (peak > -100 ? (peak > 0 ? "+" : "") + peak.toFixed(1) : "-70.0") + " mV";
+    el("roHz").textContent = mode === "cont" ? (rr > 0 ? rr.toFixed(0) + " Hz" : "0 Hz") : "—";
+    el("roStim").textContent = String(S);
+    let state;
+    if (mode === "idle") state = "静息（未刺激）";
+    else if (mode === "single") state = (S >= 60 ? "单次刺激 · 1 个尖峰" : "单次刺激 · 阈下电位");
+    else state = (S >= 60 ? "持续刺激 · 频率编码" : "持续刺激 · 阈下（无尖峰）");
+    if (!running && mode !== "idle") state += "（已停）";
+    el("roState").textContent = state;
+
+    st.invalidate();
+  }
+
+  /* ============================================================
+     交互（与 2D 版一致）
+     ============================================================ */
+  function startSingle() {
+    mode = "single";
+    running = true;
+    spikeTimes = [];
+    nextSpikeAt = Infinity;
+    pulseT = simT + 20;
+    const A = gradedAmp();
+    if (A > 15) {
+      const tc = pulseT + 11 - TAU * Math.sqrt(Math.log(A / 15));
+      spikeTimes.push(tc);
+    }
+    if (PT.reduced) { simT = pulseT + 100; running = false; }
+    update();
+  }
+  function startCont() {
+    if (mode === "cont" && running) return;
+    mode = "cont";
+    running = true;
+    spikeTimes = [];
+    stimT0 = simT + 20;
+    nextSpikeAt = rateHz(S) > 0 ? stimT0 + isi() : Infinity;
+    update();
+  }
+  function stopAll() {
+    running = false;
+    update();
+  }
+
+  el("stimOnce").addEventListener("click", startSingle);
+  el("stimCont").addEventListener("click", startCont);
+  el("stimStop").addEventListener("click", stopAll);
+
+  PT.range("stimRange", function (v) {
+    S = Math.round(v);
+    if (mode === "cont" && running) {
+      nextSpikeAt = Math.max(simT, lastSpikeBefore(simT) === null ? stimT0 : lastSpikeBefore(simT)) + isi();
+      if (rateHz(S) <= 0) nextSpikeAt = Infinity;
+    }
+    update();
+    return String(S);
+  });
+
+  st.frame(function (dt) { advance(dt); update(); });
+  update();
+})();
+
+/* ============================================================
+   实验 03B：突触化学池（three.js 版）
+
+   3D 设计：把突触拆成两块真正的立体结构 —— 左边是突触前末梢
+   （膜上嵌着一排准备融合的囊泡，还有回收递质的转运体），
+   右边是突触后膜的树突，中间留出间隙。递质在间隙里以三维方式
+   扩散、结合受体，或者被转运体抓回去。药物的作用就发生在间隙里：
+   SSRI 堵住转运体，激动剂 / 拮抗剂则直接飞过去占住受体。
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const cv = document.getElementById("synapse");
+  const el = function (id) { return document.getElementById(id); };
+
+  if (!PT.gl.ready) { PT.gl.fallback(cv, "突触化学池需要 WebGL 才能显示"); return; }
+  const st = PT.gl.stage(cv, {
+    width: 960, height: 360, ppu: 56, camera: "persp", fov: 26,
+    yaw: -0.2, pitch: 0.15,
+    yawLimit: 0.45, pitchLimit: [-0.05, 0.45], zoomLimit: [0.75, 2.2],
+  });
+  if (!st) return;
+  const T = st.THREE, G = st.group;
+  const V = function (x, y, z) { return new T.Vector3(x, y, z || 0); };
+
+  /* —— 版面：两块膜夹出一条够宽的间隙，间隙才是主角 —— */
+  const PRE_X = -2.5;                  // 突触前膜（释放面）
+  const POST_X = 2.5;                  // 突触后膜（受体面）
+  const BOX_Y = 1.8, BOX_Z = 1.6;      // 膜块的高与厚（半值）
+  const FACE_Y = 1.7, FACE_Z = 1.4;    // 间隙的上下、前后边界
+  const DOCK_X = POST_X - 0.55;        // 受体伸进间隙的结合位点
+
+  /* ---- 状态（控件会改它） ---- */
+  let stimMode = "normal";     // normal | boost | rest
+  let drug = "none";           // none | ssri | agonist | antagonist
+  let uptake = 50;
+  let releaseT = 1.0;
+  let drugT = 0.5;
+
+  /* ============================================================
+     突触前末梢：末梢本体 + 囊泡 + 转运体
+     ============================================================ */
+  const pre = new T.Mesh(new T.RoundedBoxGeometry(4.6, BOX_Y * 2, BOX_Z * 2, 4, 0.4), st.face(st.tint(C.indigo, 0.93)));
+  pre.position.set(PRE_X - 2.3, 0, 0);
+  G.add(pre, st.hull(pre, C.axis, [1.006, 1.008, 1.008], 0.6));
+
+  /* 囊泡：贴在释放面上、半嵌在膜里的气泡 */
+  const vesicles = [[0.05, 1.25], [0.05, -1.25], [1.4, 0.15], [-1.4, -0.15], [0.5, 0.65], [-0.5, -0.65]]
+    .map(function (p) {
+      const m = new T.Mesh(new T.SphereGeometry(0.32, 20, 14), st.face(st.tint(C.indigo, 0.56)));
+      m.position.set(PRE_X + 0.15, p[0], p[1]);
+      m.scale.set(0.85, 1, 1);
+      m.userData.pulse = 0;
+      G.add(m, st.hull(m, C.indigo, [1.05, 1.07, 1.07], 0.5));
+      return m;
+    });
+  /* 末梢内部再补几个，做出纵深 */
+  [[-1.5, 1.2, -0.8], [-2.7, -0.5, 0.7], [-2.2, 1.3, 0.2], [-1.4, -1.2, -1.0]].forEach(function (p) {
+    const m = new T.Mesh(new T.SphereGeometry(0.28, 18, 12), st.face(st.tint(C.indigo, 0.58)));
+    m.position.set(p[0], p[1], p[2]);
+    G.add(m);
+  });
+
+  /* 再摄取转运体：突触前膜上的小圆筒，SSRI 会让它亮起珊瑚色的盖子 */
+  const TRANS = [[-1.05, -0.8], [-1.05, 0.8], [1.05, -0.8], [1.05, 0.8]].map(function (p) {
+    const m = new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 0.45, 16), st.face(st.tint(C.sky, 0.5)));
+    m.rotation.z = Math.PI / 2;
+    m.position.set(PRE_X + 0.05, p[0], p[1]);
+    const cap = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.07, 12), new T.MeshBasicMaterial({ color: new T.Color(C.coral) }));
+    cap.rotation.z = Math.PI / 2;
+    cap.position.set(PRE_X + 0.3, p[0], p[1]);
+    cap.visible = false;
+    G.add(m, st.hull(m, C.sky, [1.0, 1.1, 1.1], 0.55), cap);
+    return { mesh: m, cap: cap, y: p[0], z: p[1] };
+  });
+
+  /* ============================================================
+     突触间隙 + 突触后神经元（受体）
+     ============================================================ */
+  const cleft = new T.Mesh(new T.BoxGeometry(POST_X - PRE_X, FACE_Y * 2 + 0.4, FACE_Z * 2 + 0.4),
+    new T.MeshBasicMaterial({ color: new T.Color(C.sky), transparent: true, opacity: 0.055, depthWrite: false }));
+  cleft.position.set((PRE_X + POST_X) / 2, 0, 0);
+  cleft.renderOrder = -1;
+  G.add(cleft);
+
+  const post = new T.Mesh(new T.RoundedBoxGeometry(4.6, BOX_Y * 2, BOX_Z * 2, 4, 0.4), st.face(st.tint(C.mint, 0.93)));
+  post.position.set(POST_X + 2.3, 0, 0);
+  G.add(post, st.hull(post, C.axis, [1.006, 1.008, 1.008], 0.6));
+
+  /* 6 个受体：突触后膜上 2 列 × 3 行的格子 */
+  const RGEO = new T.RoundedBoxGeometry(0.66, 0.82, 0.82, 2, 0.22);
+  const GPOS = [];
+  [-1.15, 0, 1.15].forEach(function (y) { [-0.95, 0.95].forEach(function (z) { GPOS.push([y, z]); }); });
+
+  let receptors = [];
+  function initReceptors() {
+    receptors.forEach(function (r) { G.remove(r.mesh, r.ring, r.hull); });
+    receptors = GPOS.map(function (p) {
+      const body = new T.Mesh(RGEO, st.face(st.tint(C.axis, 0.4)));
+      body.position.set(POST_X - 0.3, p[0], p[1]);
+      const hull = st.hull(body, C.axis, [1.06, 1.1, 1.1], 0.85);
+      const ring = new T.Mesh(new T.TorusGeometry(0.74, 0.035, 8, 26),
+        new T.MeshBasicMaterial({ color: new T.Color(C.coral), transparent: true, opacity: 0 }));
+      ring.rotation.y = Math.PI / 2;
+      ring.position.copy(body.position);
+      ring.position.x -= 0.16;
+      G.add(body, hull, ring);
+      return { mesh: body, hull: hull, ring: ring, y: p[0], z: p[1], state: "free", t: 0, flash: 0 };
+    });
+  }
+
+  /* ============================================================
+     粒子
+     ============================================================ */
+  const PGEO = new T.SphereGeometry(0.145, 14, 10);
+  const MATS = {
+    nt: new T.MeshBasicMaterial({ color: new T.Color(C.coral) }),
+    agon: new T.MeshBasicMaterial({ color: new T.Color(C.violet) }),
+    antag: new T.MeshBasicMaterial({ color: new T.Color(C.amber) }),
+  };
+  let particles = [];
+  function spawn(x, y, z, vx, vy, vz, kind) {
+    const m = new T.Mesh(PGEO, MATS[kind]);
+    m.position.set(x, y, z);
+    G.add(m);
+    const p = { mesh: m, vx: vx, vy: vy, vz: vz, kind: kind, fade: 0, up: 0, tx: null };
+    particles.push(p);
+    return p;
+  }
+  function ntCount() {
+    let n = 0;
+    for (let i = 0; i < particles.length; i++) if (particles[i].kind === "nt" && particles[i].fade === 0) n++;
+    return n;
+  }
+  function release(count, kind) {
+    /* 让释放面附近的囊泡闪一下，像刚融合过 */
+    for (let i = 0; i < 2; i++) vesiclePulse(PT.randInt(0, vesicles.length - 1));
+    for (let i = 0; i < count; i++) {
+      if (ntCount() > 240) return;
+      spawn(PRE_X + PT.rand(0, 0.25), PT.rand(-FACE_Y, FACE_Y), PT.rand(-FACE_Z, FACE_Z),
+        PT.rand(2.1, 3.5), PT.rand(-0.55, 0.55), PT.rand(-0.55, 0.55), kind || "nt");
+    }
+  }
+  function vesiclePulse(i) { vesicles[i].userData.pulse = 1; }
+  /* 清除速率（每秒累积的清除进度）：再摄取越快越多，SSRI 样药物把它压低 */
+  function clearance() {
+    if (drug === "ssri") return 0.05 + 0.06;
+    return 0.05 + (uptake / 100) * 0.75;
+  }
+
+  /* ============================================================
+     每帧推进
+     ============================================================ */
+  function step(dt) {
+    /* 释放节奏（与原 2D 版一致） */
+    if (stimMode !== "rest") {
+      releaseT -= dt;
+      if (releaseT <= 0) {
+        release(stimMode === "boost" ? 30 : 10, "nt");
+        releaseT = stimMode === "boost" ? 1.5 : 2.5;
+      }
+    }
+    /* 药物与受体：计时逻辑与原版逐字一致，读数含义不变 */
+    drugT -= dt;
+    if (drugT <= 0) {
+      if (drug === "agonist" || drug === "antagonist") {
+        drugT = 0.45;
+        const free = receptors.filter(function (r) { return r.state === "free"; });
+        if (free.length) {
+          const r = PT.pick(free);
+          r.state = drug === "agonist" ? "agon" : "blocked";
+          r.t = PT.rand(2.4, 4.6);
+          r.flash = 1;
+          /* 让药片从间隙里飞向它占住的那个受体，占位才有来路 */
+          spawn(PT.rand(-0.95, DOCK_X - 0.95), PT.rand(-1.2, 1.2), PT.rand(-1.3, 1.3),
+            1.6, 0, 0, drug === "agonist" ? "agon" : "antag");
+        }
+      } else {
+        drugT = 0.6;
+        const bound = receptors.filter(function (r) { return r.state === "agon" || r.state === "blocked"; });
+        if (bound.length) { const r = PT.pick(bound); r.state = "free"; r.t = 0; }
+      }
+    }
+    const ssri = drug === "ssri";
+    for (let i = 0; i < TRANS.length; i++) TRANS[i].cap.visible = ssri;
+
+    /* 粒子 */
+    const clr = clearance();
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i], m = p.mesh;
+
+      if (p.fade > 0) {                       /* 被回收：朝最近的转运体飘去并缩小 */
+        p.fade -= dt * 1.7;
+        if (!p.rx) {
+          let best = TRANS[0], bd = 1e9;
+          for (let k = 0; k < TRANS.length; k++) {
+            const d = Math.hypot(m.position.y - TRANS[k].y, m.position.z - TRANS[k].z);
+            if (d < bd) { bd = d; best = TRANS[k]; }
+          }
+          p.rx = [PRE_X + 0.05, best.y, best.z];
+        }
+        const d = V(p.rx[0], p.rx[1], p.rx[2]).sub(m.position);
+        const L = d.length() || 1;
+        m.position.addScaledVector(d, Math.min(1, 3.4 * dt / L));
+        const s = Math.max(0.04, p.fade);
+        m.scale.set(s, s, s);
+        if (p.fade <= 0) { G.remove(m); particles.splice(i, 1); }
+        continue;
+      }
+
+      /* 药物粒子：直奔目标受体 */
+      if (p.kind !== "nt") {
+        if (p.tx) {
+          const d = V(p.tx[0], p.tx[1], p.tx[2]).sub(m.position);
+          const L = d.length();
+          if (L < 0.12) { G.remove(m); particles.splice(i, 1); continue; }
+          m.position.addScaledVector(d, 3.2 * dt / L);
+        } else if (m.position.x > DOCK_X) { G.remove(m); particles.splice(i, 1); continue; }
+        continue;
+      }
+
+      m.position.x += p.vx * dt;
+      m.position.y += p.vy * dt;
+      m.position.z += p.vz * dt;
+      p.vy = PT.clamp(p.vy + PT.rand(-1.5, 1.5) * dt, -0.9, 0.9);
+      p.vz = PT.clamp(p.vz + PT.rand(-1.5, 1.5) * dt, -0.9, 0.9);
+      if (m.position.y < -FACE_Y) { m.position.y = -FACE_Y; p.vy = Math.abs(p.vy); }
+      if (m.position.y > FACE_Y) { m.position.y = FACE_Y; p.vy = -Math.abs(p.vy); }
+      if (m.position.z < -FACE_Z) { m.position.z = -FACE_Z; p.vz = Math.abs(p.vz); }
+      if (m.position.z > FACE_Z) { m.position.z = FACE_Z; p.vz = -Math.abs(p.vz); }
+
+      /* 结合受体 */
+      if (m.position.x > DOCK_X - 0.35 && p.vx > 0) {
+        let bound = false;
+        for (let j = 0; j < receptors.length; j++) {
+          const r = receptors[j];
+          if (r.state !== "free") continue;
+          if (Math.abs(m.position.y - r.y) < 0.62 && Math.abs(m.position.z - r.z) < 0.62 && Math.random() < 3.2 * dt) {
+            r.state = "on"; r.t = PT.rand(1.5, 3.4); r.flash = 1;
+            m.position.x = DOCK_X - 0.42;      /* 落在结合位点上 */
+            bound = true;
+            break;
+          }
+        }
+        if (bound) { G.remove(m); particles.splice(i, 1); continue; }
+        m.position.x = Math.min(m.position.x, DOCK_X + 0.12);
+        p.vx = -PT.rand(1.6, 3.0);
+      }
+      if (m.position.x < PRE_X + 0.3 && p.vx < 0) { m.position.x = PRE_X + 0.3; p.vx = PT.rand(2.1, 3.5); }
+      /* 再摄取 */
+      p.up += clr * dt;
+      if (p.up > 1) p.fade = 1;
+    }
+
+    /* 受体计时 */
+    receptors.forEach(function (r) {
+      if (r.flash > 0) r.flash = Math.max(0, r.flash - dt * 1.7);
+      if (r.state !== "free") {
+        r.t -= dt;
+        if (r.t <= 0) { r.state = "free"; r.t = 0; }
+      }
+    });
+    /* 囊泡脉动 */
+    vesicles.forEach(function (v) {
+      if (v.userData.pulse > 0) v.userData.pulse = Math.max(0, v.userData.pulse - dt * 1.6);
+      const s = 1 + 0.45 * v.userData.pulse;
+      v.scale.set(0.85 * s, s, s);
+    });
+    draw();
+  }
+
+  /* 药物粒子瞄向刚被占住的受体 */
+  function aimDrugs() {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (p.kind === "nt" || p.tx) continue;
+      let best = null, bd = 1e9;
+      for (let j = 0; j < receptors.length; j++) {
+        const r = receptors[j];
+        if (r.state === "free") continue;
+        const d = Math.hypot(p.mesh.position.y - r.y, p.mesh.position.z - r.z);
+        if (d < bd) { bd = d; best = r; }
+      }
+      if (best) p.tx = [DOCK_X - 0.16, best.y, best.z];
+    }
+  }
+
+  /* ============================================================
+     标签
+     ============================================================ */
+  const lab = function (text, x, y, z, o) { return st.label(text, Object.assign({ at: [x, y, z || 0] }, o || {})); };
+  lab("突触前神经元", PRE_X - 2.3, 2.8, 0, { color: C.ink2, size: 11, weight: 700 });
+  lab("突触间隙", (PRE_X + POST_X) / 2, 2.8, 0, { color: C.sky, size: 11, weight: 700 });
+  lab("突触后神经元（树突）", POST_X + 2.3, 2.8, 0, { color: C.ink2, size: 11, weight: 700 });
+  lab("点间隙可手动释放一批", (PRE_X + POST_X) / 2, 2.3, 0, { color: C.muted, size: 10, minor: true });
+  lab("（间隙宽度为示意：真实约 20–30 纳米）", (PRE_X + POST_X) / 2, -2.35, 0, { color: C.muted, size: 10, minor: true });
+  const labBottom = lab("", 0, -2.85, 0, { color: C.muted, size: 11, weight: 600 });
+
+  /* 三个部位标签：贴在膜的前表面上，紧挨着它所指的结构 */
+  const FZ = BOX_Z + 0.02;
+  lab("囊泡", PRE_X - 0.95, 1.42, FZ, { color: C.indigo, size: 10 });
+  lab("再摄取转运体", PRE_X - 1.1, -1.0, FZ, { color: C.sky, size: 10 });
+  lab("受体 ×6", POST_X + 1.25, 1.1, FZ, { color: C.ink2, size: 10 });
+
+  /* ============================================================
+     每帧：把状态画出来
+     ============================================================ */
+  function draw() {
+    receptors.forEach(function (r) {
+      const m = r.mesh.material;
+      if (r.state === "on") { m.color.set(C.coral); r.hull.material.color.set(C.coral); }
+      else if (r.state === "agon") { m.color.set(C.violet); r.hull.material.color.set(C.violet); }
+      else if (r.state === "blocked") { m.color.set(C.amber); r.hull.material.color.set(C.amber); }
+      else { m.color.copy(st.tint(C.axis, 0.4)); r.hull.material.color.set(C.axis); }
+      r.ring.material.opacity = 0.6 * r.flash;
+      const s = 1 + 0.55 * (1 - r.flash);
+      r.ring.scale.set(s, s, 1);
+    });
+    aimDrugs();
+
+    /* 读数 */
+    const conc = Math.min(100, Math.round(ntCount() * 100 / 32));
+    const act = receptors.filter(function (r) { return r.state === "on" || r.state === "agon"; }).length;
+    const occ = receptors.filter(function (r) { return r.state !== "free"; }).length;
+    el("roConc").textContent = String(conc);
+    el("roAct").textContent = act + " / 6";
+    el("roOcc").textContent = occ + " / 6";
+    const modeLabel = stimMode === "normal" ? "正常释放" : stimMode === "boost" ? "再加一剂（强刺激）" : "静息";
+    const drugLabel = drug === "none" ? "无"
+      : drug === "ssri" ? "SSRI 样（抑制再摄取）"
+        : drug === "agonist" ? "激动剂（占位并激活）" : "拮抗剂（占位不激活）";
+    el("roSyn").textContent = modeLabel + " · " + drugLabel;
+    labBottom.text("刺激：" + modeLabel + " · 药物：" + drugLabel);
+    labBottom.color(drug === "none" ? C.muted : drug === "ssri" ? C.sky : drug === "agonist" ? C.violet : C.amber);
+
+    st.invalidate();
+  }
+
+  /* ============================================================
+     控件接线（与原 2D 版一致）
+     ============================================================ */
+  document.querySelectorAll("#stimRow [data-s]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stimMode = btn.dataset.s;
+      releaseT = 0.15;
+      document.querySelectorAll("#stimRow [data-s]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === btn));
+      });
+    });
+  });
+  document.querySelectorAll("#drugRow [data-d]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      drug = btn.dataset.d;
+      drugT = 0.4;
+      document.querySelectorAll("#drugRow [data-d]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === btn));
+      });
+    });
+  });
+  PT.range("uptakeRange", function (v) {
+    uptake = Math.round(v);
+    return uptake + "%";
+  });
+
+  /* 点击间隙手动释放一批 */
+  st.onTap(function (ev) {
+    if (st.pick(ev, [cleft])) release(12, "nt");
+  });
+
+  initReceptors();
+  release(10, "nt");
+  st.frame(step);
+  draw();
+})();
+
+/* ============================================================
+   实验 03C：脑区导览（three.js 版）
+
+   3D 设计：皮层由四块球面补丁拼成 —— 额叶、顶叶、颞叶、枕叶各自
+   是一块曲面，之间留出细缝当地图上的界线；小脑与脑干是另外的实体。
+   皮层做成半透明，于是海马、杏仁核、下丘脑这三个边缘系统结构真的
+   「藏在里面」，把鼠标转一圈就能看出它们的位置有多深。
+   拖动旋转 / 滚轮缩放 / 双击复位；点标签或下方按钮也能切换。
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const cv = document.getElementById("brain");
+  const el = function (id) { return document.getElementById(id); };
+
+  const REGIONS = [
+    { id: "frontal", name: "额叶", en: "Frontal Lobe", color: C.indigo, limbic: false,
+      short: "计划、决策、抑制冲动与运动的发起",
+      fn: "负责计划与决策、抑制冲动、发起并组织运动；左侧额叶的布洛卡区还承担语言的产生——说话的组织与表达在这里成形。",
+      eg: "按下「发送」前多看了那封邮件三秒——踩刹车的工作多半发生在这里。" },
+    { id: "parietal", name: "顶叶", en: "Parietal Lobe", color: C.sky, limbic: false,
+      short: "躯体的感觉地图与空间注意",
+      fn: "躯体感觉的高级中枢：接收来自皮肤、肌肉与关节的信息（触压、温度、疼痛与身体位置感），也参与空间注意与手眼协调。",
+      eg: "闭着眼睛也能摸到自己的耳垂，靠的就是顶叶里的那张身体地图。" },
+    { id: "temporal", name: "颞叶", en: "Temporal Lobe", color: C.coral, limbic: false,
+      short: "听觉、语言理解与识别",
+      fn: "听觉信息的加工；左侧颞叶的韦尼克区负责语言理解；面孔与物体的识别也在这里完成。它的内侧藏着海马与杏仁核。",
+      eg: "在人群里一眼认出朋友、听出电话那头是谁——都有颞叶在值班。" },
+    { id: "occipital", name: "枕叶", en: "Occipital Lobe", color: C.mint, limbic: false,
+      short: "视觉的成像台",
+      fn: "视觉皮层所在地：把来自眼睛的信号加工成形状、颜色、运动与深度。",
+      eg: "你以为「看见」发生在眼睛里，其实最后的成像在这里完成。" },
+    { id: "cerebellum", name: "小脑", en: "Cerebellum", color: C.amber, limbic: false,
+      short: "协调、平衡与熟练的手感",
+      fn: "运动的协调、平衡与姿势；也参与运动技能的学习，并被认为对认知与情绪的调节有所贡献。",
+      eg: "骑车、打字、投篮时那种「手自己就知道」的熟练，主要靠它打磨。" },
+    { id: "brainstem", name: "脑干", en: "Brainstem", color: C.ink2, limbic: false,
+      short: "呼吸心跳与觉醒的门户",
+      fn: "呼吸、心跳、血压、吞咽等基本生命功能的调控中枢，也是睡眠与觉醒状态的门户，以及大脑与脊髓之间的信息通道。",
+      eg: "它从不下班：哪怕你在深睡，呼吸也一刻没停。" },
+    { id: "amygdala", name: "杏仁核", en: "Amygdala", color: C.violet, limbic: true,
+      short: "情绪的雷达，尤其怕「危险」",
+      fn: "情绪加工的关键结构，尤其擅长给恐惧与威胁信号加急处理，也参与对情绪事件（尤其是负性与高唤醒事件）的记忆强化。",
+      eg: "深夜听到楼道里一声异响，心跳比你的推理先动——那是它按下的按钮。" },
+    { id: "hippocampus", name: "海马", en: "Hippocampus", color: C.violet, limbic: true,
+      short: "把今天的经历转存成记忆",
+      fn: "新的陈述性记忆（事实与经历）的巩固中心：把当下发生的事慢慢转存成长期记忆，并与空间记忆密切相关。",
+      eg: "「昨天钥匙放哪儿了」——能想起来，多数时候要谢谢它。" },
+    { id: "hypothalamus", name: "下丘脑", en: "Hypothalamus", color: C.violet, limbic: true,
+      short: "身体的恒温器与总调度",
+      fn: "维持稳态：调节体温、饥饿、口渴、性行为与昼夜节律，并指挥内分泌系统（通过垂体）影响全身。",
+      eg: "熬夜之后更饿、更想吃高热量食物，背后就有它对节律与食欲的调节。" },
+  ];
+
+  if (!PT.gl.ready) { PT.gl.fallback(cv, "脑区导览需要 WebGL 才能显示"); return; }
+  const st = PT.gl.stage(cv, {
+    width: 960, height: 400, ppu: 58, camera: "persp", fov: 26,
+    yaw: -0.32, pitch: 0.22,
+    yawLimit: 3.2, pitchLimit: [-0.35, 1.0], zoomLimit: [0.8, 2.4],
+  });
+  if (!st) return;
+  const T = st.THREE, G = st.group;
+
+  let xray = true;                       // 皮层是否半透明
+  let animT = 0;                         // 高亮呼吸的相位
+  let current = "frontal";
+  let hover = null;
+
+  /* ============================================================
+     1. 皮层：把椭球切成四块补丁
+        rotateZ(π/2) 之后极点落在 ±X 上 —— 额叶在 -X（画面左边），
+        θ 是「从前到后」的纬度，φ 绕着前后轴转（φ=π 朝上）。
+     ============================================================ */
+  const R = 2, SCALE = [2.0, 1.42, 1.1];
+  const GAP = 0.035;                     // 补丁之间留出的细缝（当作界线）
+
+  /* 椭球面上的点：θ 是「从前到后」的纬度（0 = 额极），φ 绕前后轴
+     （φ=π 朝上）。先把极点转到 ±X，再按 SCALE 拉成脑形。 */
+  const surf = function (th, ph) {
+    const s = Math.sin(th), c = Math.cos(th);
+    return [-R * c * SCALE[0], -R * Math.cos(ph) * s * SCALE[1], R * Math.sin(ph) * s * SCALE[2]];
+  };
+  /* 把一块补丁的四条边变成线段对，用来画叶与叶之间的界线 */
+  function patchSegs(q) {
+    const out = [], N = 56, M = 20;
+    [q.th0, q.th1].forEach(function (t) {
+      for (let i = 0; i < N; i++) {
+        out.push(surf(t, q.ph0 + q.phLen * i / N), surf(t, q.ph0 + q.phLen * (i + 1) / N));
+      }
+    });
+    if (q.phLen < Math.PI * 2 - 1e-6) {
+      [q.ph0, q.ph0 + q.phLen].forEach(function (ph) {
+        for (let i = 0; i < M; i++) {
+          out.push(surf(q.th0 + (q.th1 - q.th0) * i / M, ph), surf(q.th0 + (q.th1 - q.th0) * (i + 1) / M, ph));
+        }
+      });
+    }
+    return out;
+  }
+
+  const PATCHE = {
+    frontal: { phi: [0, Math.PI * 2], theta: [0, 0.95] },
+    occipital: { phi: [0, Math.PI * 2], theta: [Math.PI - 0.8, Math.PI] },
+    parietal: { phi: [Math.PI / 2, Math.PI], theta: [0.95, Math.PI - 0.8] },
+    temporal: { phi: [Math.PI * 1.5, Math.PI], theta: [0.95, Math.PI - 0.8] },
+  };
+  const brain = new T.Group();
+  brain.position.set(0, 0.45, 0);
+  G.add(brain);
+
+  const parts = {};                      // id -> { mesh, edge, color, ... }
+  Object.keys(PATCHE).forEach(function (id) {
+    const p = PATCHE[id];
+    const q = { ph0: p.phi[0] + GAP, phLen: p.phi[1] - GAP * 2, th0: p.theta[0] + GAP, th1: p.theta[1] - GAP };
+    const geo = new T.SphereGeometry(R, 60, 40, q.ph0, q.phLen, q.th0, Math.max(0.01, q.th1 - q.th0));
+    geo.rotateZ(Math.PI / 2);
+    const reg = REGIONS.filter(function (r) { return r.id === id; })[0];
+    const mat = new T.MeshLambertMaterial({
+      color: st.tint(reg.color, 0.9), transparent: true, opacity: 0.5,
+      depthWrite: false, side: T.DoubleSide,
+    });
+    const mesh = new T.Mesh(geo, mat);
+    mesh.scale.set(SCALE[0], SCALE[1], SCALE[2]);
+    mesh.userData.region = id;
+    mesh.userData.limbic = false;
+    mesh.renderOrder = 3;
+    mesh.name = id;
+    /* 叶的界线：自己按参数方程描一圈边 */
+    const edge = st.line(patchSegs(q), { color: reg.color, width: 1.4, opacity: 0.6 });
+    brain.add(mesh, edge);
+    parts[id] = { mesh: mesh, edge: edge, color: reg.color, base: 0.5, cur: 0.5, curCol: st.tint(reg.color, 0.9) };
+  });
+
+  /* ============================================================
+     2. 小脑与脑干
+     ============================================================ */
+  const cb = new T.Mesh(new T.SphereGeometry(1, 40, 28), st.face(st.tint(C.amber, 0.78)));
+  cb.scale.set(1.15, 0.85, 1.0);
+  cb.position.set(-3.0, -2.05, 0);
+  cb.userData.region = "cerebellum";
+  brain.add(cb, st.hull(cb, C.amber, [1.025, 1.035, 1.035], 0.6));
+  parts.cerebellum = { mesh: cb, color: C.amber, base: 1, cur: 1, curCol: st.tint(C.amber, 0.78), solid: true };
+  /* 小脑的横纹 */
+  [-0.5, 0, 0.5].forEach(function (dx) {
+    const f = Math.sqrt(Math.max(0.04, 1 - Math.pow(dx / 1.15, 2)));
+    const ring = new T.Mesh(new T.TorusGeometry(1, 0.024, 6, 30),
+      new T.MeshBasicMaterial({ color: new T.Color(C.amber) }));
+    ring.rotation.y = Math.PI / 2;
+    ring.scale.set(1, 0.85 * f, 1.0 * f);
+    ring.position.set(-3.0 + dx, -2.05, 0);
+    brain.add(ring);
+  });
+
+  const stem = st.rod(0.34, 0.5, 1, st.tint(C.ink2, 0.5));
+  (function () {
+    const a = new T.Vector3(0.3, -1.5, 0), b = new T.Vector3(0.8, -3.05, 0);
+    const dir = b.clone().sub(a), len = dir.length();
+    stem.scale.set(len, 1, 1);
+    stem.position.copy(a).addScaledVector(dir, 0.5);
+    stem.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), dir.normalize());
+  })();
+  stem.userData.region = "brainstem";
+  brain.add(stem, st.hull(stem, C.ink2, [1.0, 1.2, 1.2], 0.5));
+  parts.brainstem = { mesh: stem, color: C.ink2, base: 1, cur: 1, curCol: st.tint(C.ink2, 0.5), solid: true };
+
+  /* ============================================================
+     3. 边缘系统：藏在颞叶内侧的三个结构
+     ============================================================ */
+  const LIMB = new T.Group();
+  LIMB.renderOrder = 1;
+  brain.add(LIMB);
+
+  /* 海马：一条带弧度的管 */
+  const hipCurve = new T.CatmullRomCurve3([
+    new T.Vector3(1.15, -1.75, 1.05), new T.Vector3(0.1, -2.15, 1.2),
+    new T.Vector3(-1.2, -1.85, 1.15), new T.Vector3(-2.1, -1.2, 1.0),
+  ]);
+  const hip = new T.Mesh(new T.TubeGeometry(hipCurve, 40, 0.2, 10, false), st.face(st.tint(C.violet, 0.45)));
+  hip.userData.region = "hippocampus";
+  hip.userData.limbic = true;
+  hip.userData.center = new T.Vector3(-0.3, -1.8, 1.1);
+  LIMB.add(hip);
+
+  const amy = new T.Mesh(new T.SphereGeometry(0.42, 24, 16), st.face(st.tint(C.violet, 0.45)));
+  amy.scale.set(1.1, 0.95, 0.95);
+  amy.position.set(1.45, -1.7, 1.0);
+  amy.userData.region = "amygdala";
+  amy.userData.limbic = true;
+  amy.userData.center = amy.position.clone();
+  LIMB.add(amy, st.hull(amy, C.violet, 1.06, 0.7));
+
+  const hyp = new T.Mesh(new T.SphereGeometry(0.36, 24, 16), st.face(st.tint(C.violet, 0.45)));
+  hyp.position.set(0.15, -0.95, 0.55);
+  hyp.userData.region = "hypothalamus";
+  hyp.userData.limbic = true;
+  hyp.userData.center = hyp.position.clone();
+  LIMB.add(hyp, st.hull(hyp, C.violet, 1.07, 0.7));
+
+  /* 边缘系统外圈的虚线椭圆，呼应「是不是一个系统」的示意图画法 */
+  const limbRing = [];
+  for (let a = 0; a <= 64; a++) limbRing.push([1.9 * Math.cos(a / 64 * Math.PI * 2) - 0.2, 1.35 * Math.sin(a / 64 * Math.PI * 2) - 1.5, 1.35]);
+  brain.add(st.polyline(limbRing, { color: C.violet, width: 1.2, opacity: 0.45 }));
+
+  /* ============================================================
+     4. 标签
+     ============================================================ */
+  const L = {};
+  function lab(id, text, x, y, z, o) {
+    L[id] = st.label(text, Object.assign({ at: [x, y + 0.45, z || 0], color: C.muted, size: 10.5, weight: 700 }, o || {}));
+    return L[id];
+  }
+  lab("frontal", "额叶", -3.35, 1.95, 0, { color: C.indigo });
+  lab("parietal", "顶叶", -0.6, 2.38, 0, { color: C.sky });
+  lab("occipital", "枕叶", 3.55, 1.6, 0, { color: C.mint });
+  lab("temporal", "颞叶", 3.0, -1.55, 0, { color: C.coral });
+  lab("cerebellum", "小脑", -3.35, -3.0, 0, { color: C.amber });
+  lab("brainstem", "脑干", 1.45, -3.05, 0, { color: C.ink2 });
+  lab("amygdala", "杏仁核", 1.45, -1.7, 1.0, { color: C.violet, kind: "tag", clickable: true, off: [46, 22] });
+  lab("hippocampus", "海马", -0.35, -1.95, 1.15, { color: C.violet, kind: "tag", clickable: true, off: [-6, 34] });
+  lab("hypothalamus", "下丘脑", 0.15, -0.95, 0.55, { color: C.violet, kind: "tag", clickable: true, off: [-34, -20] });
+  const labLimb = st.label("边缘系统", { at: [0.55, -2.55, 1.1], color: C.violet, size: 10, minor: true });
+
+  Object.keys(L).forEach(function (id) {
+    L[id].el.addEventListener("click", function () { select(id); });
+  });
+
+  /* ============================================================
+     5. 高亮与选中
+     ============================================================ */
+  const all = Object.keys(parts).map(function (k) { return parts[k].mesh; }).concat([hip, amy, hyp]);
+
+  function select(id) {
+    current = id;
+    document.querySelectorAll("#brainRow [data-r]").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(x.dataset.r === id));
+    });
+    update();
+  }
+
+  let lastHit = 0;
+  function hitRegion(ev) {
+    const hits = st.pickAll(ev, all);
+    if (!hits.length) return null;
+    if (xray) {
+      /* 边缘系统藏在皮层里，指针停到它附近时优先选它 */
+      const r0 = st.canvas.getBoundingClientRect();
+      const px = ev.clientX - r0.left, py = ev.clientY - r0.top;
+      for (let i = 0; i < hits.length; i++) {
+        const u = hits[i].object.userData;
+        if (!u.limbic) continue;
+        const c = (u.center || hits[i].object.position).clone().add(brain.position);
+        const p = st.project(c);
+        if (!p) continue;
+        if (Math.hypot(p.x - px, p.y - py) < 30) return u.region;
+      }
+    }
+    return hits[0].object.userData.region || null;
+  }
+
+  /* ============================================================
+     6. 每帧：颜色与透明度都往目标值靠
+     ============================================================ */
+  function update() {
+    const sel = REGIONS.filter(function (r) { return r.id === current; })[0];
+
+    Object.keys(parts).forEach(function (id) {
+      const p = parts[id];
+      const active = (id === current), hot = (id === hover);
+      let target = p.base, col = p.curCol;
+      if (p.solid) {
+        if (active) { target = 1; col = st.tint(p.color, 0.42); }
+        else if (hot) { target = 1; col = st.tint(p.color, 0.62); }
+        else { target = 1; col = st.tint(p.color, 0.82); }
+      } else if (active) { target = xray ? 0.95 : 1; col = st.tint(p.color, 0.3); }
+      else if (hot) { target = xray ? 0.85 : 1; col = st.tint(p.color, 0.55); }
+      else { target = xray ? 0.6 : 1; col = st.tint(p.color, 0.74); }
+      if (active && !PT.reduced) target += 0.05 * Math.sin(animT * 1.6);   // 选中的那块轻轻呼吸
+      p.cur += (target - p.cur) * 0.25;
+      p.curCol.lerp(col, 0.25);
+      p.mesh.material.opacity = p.cur;
+      p.mesh.material.color.copy(p.curCol);
+      if (p.edge) {
+        p.edge.material.opacity = (active || hot) ? 0.95 : (xray ? 0.5 : 0.7);
+        p.edge.material.color.set(active || hot ? p.color : p.color);
+      }
+    });
+    /* 边缘系统：透视时露出来，实体皮层时藏起来 */
+    const limbVisible = xray;
+    LIMB.visible = limbVisible;
+    ["amygdala", "hippocampus", "hypothalamus"].forEach(function (id) {
+      L[id].show(limbVisible);
+      const active = (id === current);
+      const hot = (id === hover);
+      const p = parts[id];
+      if (!p) return;
+      const m = (id === "hippocampus" ? hip : id === "amygdala" ? amy : hyp);
+      m.renderOrder = active ? 2 : 1;
+      m.material.color.copy(st.tint(C.violet, active ? 0.25 : hot ? 0.4 : 0.55));
+    });
+    labLimb.show(limbVisible);
+    Object.keys(L).forEach(function (id) {
+      const active = (id === current), hot = (id === hover);
+      if (REGIONS.filter(function (r) { return r.id === id; })[0].limbic) return;
+      L[id].el.style.fontSize = (active ? 12 : hot ? 11 : 10.5) + "px";
+    });
+
+    el("bcTag").textContent = sel.name + " · " + sel.en;
+    el("bcTag").style.color = sel.color;
+    el("bcFn").textContent = "主责功能：" + sel.fn;
+    el("bcText").textContent = sel.limbic ? "它属于边缘系统：" + sel.short + "。" : "";
+    el("bcText").style.display = sel.limbic ? "" : "none";
+    el("bcEg").innerHTML = "<b>生活例子：</b>" + sel.eg;
+    el("brainCard").style.borderLeftColor = sel.color;
+
+    st.invalidate();
+  }
+
+  /* ============================================================
+     7. 交互
+     ============================================================ */
+  st.canvas.addEventListener("pointermove", function (e) {
+    const now = Date.now();
+    if (now - lastHit < 45) return;
+    lastHit = now;
+    const h = hitRegion(e);
+    if (h !== hover) {
+      hover = h;
+      st.canvas.style.cursor = h ? "pointer" : "grab";
+      update();
+    }
+  });
+  st.canvas.addEventListener("pointerleave", function () {
+    if (hover) { hover = null; update(); }
+  });
+  st.onTap(function (ev) {
+    const h = hitRegion(ev);
+    if (h) select(h);
+  });
+
+  document.querySelectorAll("#brainRow [data-r]").forEach(function (btn) {
+    btn.addEventListener("click", function () { select(btn.dataset.r); });
+  });
+  document.querySelectorAll("#brainMode [data-x]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      xray = btn.dataset.x === "xray";
+      document.querySelectorAll("#brainMode [data-x]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === btn));
+      });
+      update();
+    });
+  });
+
+  st.frame(function (dt) { animT += dt; update(); });
+  select("frontal");
+})();
+
+</script>
+</body>
+</html>

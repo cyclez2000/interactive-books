@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《枪炮、病菌与钢铁》· 终极因勘测局 — 8 个交互式勘测站</title>
+<meta name="description" content="把戴蒙德《枪炮、病菌与钢铁》读成一个可检验的论证：13,000 年世界剖面、8 个交互勘测站、五步读法与三条阅读路线，最后写一份自己的解释力评估报告。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ================= 首页私有样式 home- ================= */
+.home-hero { padding: clamp(40px, 6vw, 72px) 0 18px; }
+.home-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+.home-h1 { font-size: clamp(36px, 5.4vw, 64px); line-height: 1.1; letter-spacing: 0.01em; margin: 14px 0 0; }
+.home-h1 .hl { position: relative; white-space: nowrap; }
+.home-h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.05em; height: 0.16em; background: color-mix(in srgb, var(--zhu) 55%, transparent); z-index: -1; }
+.home-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--zhu); text-transform: uppercase; margin: 0 0 4px; }
+.home-lede { margin: 22px 0 0; max-width: 660px; font-size: 16.5px; line-height: 1.95; color: var(--ink-2); }
+.home-lede b { color: var(--ink); }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 16px; }
+.home-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); }
+
+/* 卷宗卡 */
+.home-file { position: relative; border: 1px solid var(--line-strong); background: var(--card); padding: 26px 22px 20px; box-shadow: var(--shadow); }
+.home-file::before { content: ""; position: absolute; inset: 7px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); pointer-events: none; }
+.home-file-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 16px; }
+.home-file-top b { color: var(--zhu); font-weight: 400; }
+.home-qt { font-family: var(--serif); font-size: 19px; line-height: 1.75; color: var(--ink); margin: 0 0 14px; }
+.home-qt::before { content: "「"; color: var(--zhu); }
+.home-qt::after { content: "」"; color: var(--zhu); }
+.home-who { font-size: 12px; color: var(--ink-3); line-height: 1.7; margin: 0 0 16px; }
+.home-who b { color: var(--ink-2); }
+.home-stamp { display: inline-block; transform: rotate(-3deg); border: 2px solid var(--zhu); color: var(--zhu); padding: 3px 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; }
+.home-file-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted); }
+
+/* 剖面仪 */
+.home-profiles { padding: 16px 18px 14px; }
+.home-profile-top { display: grid; grid-template-columns: 168px 1fr 132px; gap: 14px; align-items: center; }
+.home-profile-top label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-3); }
+.home-readout { font-family: var(--mono); font-size: 13px; color: var(--zhu); text-align: right; white-space: nowrap; }
+.home-ticks { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 4px; }
+.home-tick { border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-3); padding: 3px 9px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; cursor: pointer; }
+.home-tick:hover { border-color: var(--ink-3); color: var(--ink); }
+.home-tick.active { background: var(--panel); border-color: var(--panel); color: var(--panel-ink); }
+.home-profile-split { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 16px; margin-top: 14px; align-items: start; }
+.home-event { border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 76%, transparent); padding: 16px 17px; min-height: 252px; }
+.home-event .yr { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--zhu); }
+.home-event h3 { font-size: 21px; line-height: 1.4; margin: 6px 0 10px; }
+.home-event p { font-size: 13.5px; line-height: 1.8; color: var(--ink-2); margin: 0 0 12px; }
+.home-event .more { font-size: 11.5px; }
+.home-conts { border: 1px solid var(--line); }
+.home-cont { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); align-items: start; }
+.home-cont:last-child { border-bottom: 0; }
+.home-cont .nm { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--ink-3); padding-top: 2px; }
+.home-cont .st { font-size: 11.5px; line-height: 1.65; color: var(--ink-2); }
+.home-cont.eurasia .nm { color: var(--zhu); }
+.home-cont.africa .nm { color: var(--jin-2); }
+.home-cont.americas .nm { color: var(--dian); }
+.home-cont.oceania .nm { color: var(--qing); }
+.home-cont.pacific .nm { color: var(--muted); }
+.home-caveat { margin: 10px 0 0; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em; color: var(--muted); line-height: 1.7; }
+
+/* 五步读法 */
+.home-method { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0 0; }
+.home-step { position: relative; border: 1px solid var(--line); background: var(--card); padding: 16px 14px 14px; min-height: 188px; }
+.home-step .zi { font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--zhu); font-weight: 700; }
+.home-step .en { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em; color: var(--muted); margin: 8px 0 8px; }
+.home-step h4 { font-size: 14px; margin: 0 0 6px; }
+.home-step p { font-size: 11.5px; line-height: 1.7; color: var(--ink-3); margin: 0 0 10px; }
+.home-step a { font-size: 11px; font-family: var(--mono); letter-spacing: 0.04em; color: var(--dian); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--dian) 40%, transparent); }
+.home-step a:hover { color: var(--zhu); border-color: var(--zhu); }
+
+/* 路线 */
+.home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.home-route { border: 1px solid var(--line); background: var(--card); padding: 18px 16px; display: flex; flex-direction: column; }
+.home-route .tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--muted); }
+.home-route h3 { font-size: 18px; margin: 6px 0 2px; }
+.home-route .dur { font-family: var(--mono); font-size: 11px; color: var(--zhu); letter-spacing: 0.06em; }
+.home-route p { font-size: 12.5px; line-height: 1.75; color: var(--ink-3); margin: 10px 0 0; }
+.home-route .out { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--ink-3); }
+.home-route .out b { color: var(--ink); font-weight: 400; }
+.home-route:hover { border-color: var(--line-strong); }
+
+/* 承诺 / 能力 */
+.home-pledge { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.home-box { border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 70%, transparent); padding: 18px 18px 14px; }
+.home-box h3 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
+.home-box h3 .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); }
+.home-list { list-style: none; padding: 0; margin: 0; }
+.home-list li { position: relative; padding-left: 20px; font-size: 13px; line-height: 1.8; color: var(--ink-2); margin: 0 0 9px; }
+.home-list li::before { content: "×"; position: absolute; left: 2px; top: 0; color: var(--zhu); font-family: var(--mono); }
+.home-list.ok li::before { content: "→"; color: var(--dian); }
+
+/* 页脚 */
+.home-foot { margin: 54px auto 0; max-width: 800px; border-top: 1px solid var(--line-strong); padding-top: 18px; }
+.home-foot p { font-size: 12px; line-height: 1.8; color: var(--muted); }
+.home-foot-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font-size: 12.5px; }
+.home-foot-nav a { color: var(--ink-3); }
+.home-foot-nav a:hover { color: var(--zhu); }
+
+@media (max-width: 980px) {
+  .home-method { grid-template-columns: repeat(2, 1fr); }
+  .home-grid { grid-template-columns: 1fr; }
+  .home-routes { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .home-method { grid-template-columns: 1fr; }
+  .home-profile-top { grid-template-columns: 1fr; }
+  .home-profile-split { grid-template-columns: 1fr; }
+  .home-pledge { grid-template-columns: 1fr; }
+  .home-step { min-height: 0; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">因</span><span><span class="bt">枪炮、病菌与钢铁</span> <span class="bs">终极因勘测局</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">ULTIMATE CAUSE SURVEY · 13,000 YEARS</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= 开篇 ================= -->
+<header class="home-hero">
+<div class="home-grid">
+<div>
+<p class="home-kicker">A READING LAB FOR JARED DIAMOND'S GUNS, GERMS, AND STEEL</p>
+<h1 class="home-h1">为什么是欧亚人，<br><span class="hl">征服了世界？</span></h1>
+<p class="home-lede">1972 年，新几内亚的一个问题把戴蒙德困了二十多年：为什么白人把那么多货物运到这里，而新几内亚人几乎没有自己的货物？这本书给出的答案不是种族，也不是运气，而是一条从<b>可驯化的动植物</b>出发，经过<b>农业、人口、病菌、文字、技术与国家</b>，最后落在<b>钢刀、马匹与火器</b>上的因果链。这套教程不替你背结论：它把这条链拆成 <b>8 台可以亲手操作的仪器</b>，让你自己检验它哪里结实、哪里松动。</p>
+<div class="home-actions">
+<a class="btn primary" href="chapters/ch01-yali.html">从第 01 站开始 →</a>
+<a class="btn" href="#method">先看五步读法</a>
+<a class="btn ghost" href="reading.html">阅读路线</a>
+<a class="btn ghost" href="glossary.html">参考室</a>
+</div>
+<p class="home-note">全部离线运行 · 双击即开 · 无需安装与联网 · 进度与笔记存在本机浏览器</p>
+</div>
+
+<aside class="home-file" aria-label="卷宗：雅利之问">
+<div class="home-file-top"><span>CASE FILE 00 · 1972</span><b>新几内亚高地</b></div>
+<p class="home-qt">为什么你们白人制造了那么多货物，把它们运到新几内亚来，而我们黑人却几乎没有自己的货物？</p>
+<p class="home-who"><b>雅利（Yali）</b>，当地政治家，向正在研究鸟类的贾雷德·戴蒙德提出。文字为中文大意转述，不是逐字引文。戴蒙德没有把这句话当作抱怨，而是把它当作全书要回答的研究问题。</p>
+<div><span class="home-stamp">不急于回答</span></div>
+<div class="home-file-foot"><span>6°S 145°E · 高地</span><span>问 → 断 → 桥 → 证 → 界</span></div>
+</aside>
+</div>
+</header>
+
+<!-- ================= 勘测台 00：世界剖面 ================= -->
+<div class="section-head" id="profile">
+<span class="no">勘测台 00 / 时间尺度</span>
+<h2>一万三千年，一条可以检验的因果链</h2>
+<span class="hint">拖动游标，或点年份</span>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">OBSERVATORY 00</span>
+<span class="wb-title">世界剖面仪</span>
+<span class="wb-status" id="profStatus">当前：约公元前 13000 年</span>
+</div>
+<div class="home-profiles">
+<div class="home-profile-top">
+<label for="profRange">时间游标（节点间隔不均）</label>
+<input class="range" type="range" id="profRange" min="0" max="5" step="1" value="0" aria-label="选择时间节点">
+<span class="home-readout" id="profReadout">01 / 06</span>
+</div>
+<div class="home-ticks" id="profTicks"></div>
+<div class="home-profile-split">
+<div class="home-event">
+<span class="yr" id="profYear">约公元前 13000 年</span>
+<h3 id="profTitle">冰期结束：所有大陆都还只有狩猎采集者</h3>
+<p id="profText"></p>
+<p class="more" id="profMore"></p>
+</div>
+<div>
+<div class="home-conts" id="profConts"></div>
+<p class="home-caveat">节点取整、间隔不均；各洲状态是高度概括的教学示意，不是精确编年史。这个剖面仪要训练的是「同一时刻，不同大陆处在什么阶段」的尺度感。</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ================= 五步读法 ================= -->
+<div class="section-head" id="method">
+<span class="no">读法 / 五步</span>
+<h2>把一本大书，读成一条论证</h2>
+<span class="hint">每一步都有对应的勘测站</span>
+</div>
+<p class="small" style="max-width:780px;margin:0 0 2px">这本书难读，不是因为它写得不清楚，而是因为它要求你同时做三件事：理解一个宏大主张、检查跨学科的证据、判断它的边界。下面五步是整套教程的骨架——你可以按顺序做，也可以在读完原书后用它们复盘。</p>
+<div class="home-method">
+<div class="home-step"><div class="zi">问</div><div class="en">QUESTION</div><h4>它到底在回答什么？</h4><p>把「欧洲为什么强大」换成一个可以比较的问题：不同大陆的社会为什么走上了不同路径？</p><a href="chapters/ch01-yali.html">第 01 站：雅利之问</a></div>
+<div class="home-step"><div class="zi">断</div><div class="en">CLAIM</div><h4>它的主张是什么？</h4><p>用一句话重述全书主张，并分清「近因」与「终极因」——这是整本书的核心动作。</p><a href="chapters/ch03-domestication.html">第 03 站：驯化筛选</a></div>
+<div class="home-step"><div class="zi">桥</div><div class="en">MECHANISM</div><h4>它怎么搭桥？</h4><p>从地理到枪炮不是一跳，而是一串机制：粮食→人口→病菌/文字/技术/国家→征服。</p><a href="chapters/ch05-germs.html">第 05 站：病菌</a></div>
+<div class="home-step"><div class="zi">证</div><div class="en">EVIDENCE</div><h4>证据撑得住吗？</h4><p>案例是挑出来的还是穷举的？反例怎么处理？把五个大洲放到同一张检验台上。</p><a href="chapters/ch07-world.html">第 07 站：五洲走查</a></div>
+<div class="home-step"><div class="zi">界</div><div class="en">BOUNDARY</div><h4>它的边界在哪？</h4><p>地理决定论、忽视文化、欧洲中心论——六条最严厉的批评，逐一审理，再自己下判断。</p><a href="chapters/ch08-tribunal.html">第 08 站：异议法庭</a></div>
+</div>
+<p class="small" style="margin-top:12px">完整版见 <a href="reading.html">读法页</a>：19+2 章地图、14 天 / 30 天 / 8 周三条路线、三类笔记卡片模板。</p>
+
+<!-- ================= 三条路线 ================= -->
+<div class="section-head" id="routes">
+<span class="no">路线 / 三种节奏</span>
+<h2>按你有多少时间，选一条读法</h2>
+<span class="hint">都不要求按顺序</span>
+</div>
+<div class="home-routes">
+<div class="home-route">
+<span class="tag">ROUTE A · ARGUMENT</span>
+<h3>14 天：论证重建</h3>
+<span class="dur">每天 40–60 分钟 · 约 12 小时</span>
+<p>读 1–2 章原书 + 做 1 个勘测站。不追求读完细节，追求能复述「问题—主张—机制—证据—边界」五步。适合第一次读、想抓大结构的人。</p>
+<div class="out"><b>产出：</b>一份 500–800 字的《解释力评估报告》</div>
+</div>
+<div class="home-route">
+<span class="tag">ROUTE B · FULL TEXT</span>
+<h3>30 天：通读 + 复盘</h3>
+<span class="dur">每天 30–45 分钟 · 约 30 天</span>
+<p>第一遍按原书顺序读完 19 章，允许略过细节；第二遍只做八站、回查标记。适合想完整读一遍、又不想被大论证压垮的人。</p>
+<div class="out"><b>产出：</b>问题卡 / 证据卡 / 反驳卡各一组</div>
+</div>
+<div class="home-route">
+<span class="tag">ROUTE C · READING GROUP</span>
+<h3>8 周：读书会</h3>
+<span class="dur">每周 90 分钟 · 8 次</span>
+<p>每周一个部分 + 一个勘测站 + 一次讨论。把「谁对谁错」的争论变成「证据是什么、边界在哪」的练习。带领者手册见 TEACHING.md。</p>
+<div class="out"><b>产出：</b>结业辩论 + 每人的评估报告</div>
+</div>
+</div>
+
+<!-- ================= 目录 ================= -->
+<div class="section-head" id="stations">
+<span class="no">目录 / 8 站</span>
+<h2>从雅利之问，到异议法庭</h2>
+<span class="hint">建议顺序勘测 · 每站 20–35 分钟</span>
+</div>
+<div class="progress">
+<span class="pct" data-progress-pct>0%</span>
+<span class="bar"><i data-progress-bar></i></span>
+<span class="label" data-progress-label>0 / 8 站已勘测</span>
+</div>
+<div class="toc-list" data-toc><!-- 由 assets/app.js 生成 --></div>
+<p class="small" style="margin-top:12px" data-notes-count>档案笔记还是空的</p>
+
+<!-- ================= 承诺与能力 ================= -->
+<div class="section-head">
+<span class="no">写在动身之前</span>
+<h2>这本书不承诺什么，以及读完你能做什么</h2>
+<span class="hint">把期待放对位置</span>
+</div>
+<div class="home-pledge">
+<div class="home-box">
+<h3><span class="k">NOT THIS</span>它不承诺</h3>
+<ul class="home-list">
+<li>不是一本世界史教材。它对具体事件、人物与文化的处理是粗线条的，细节需要另找专门史补。</li>
+<li>不是「种族优越论」。恰恰相反，它的全部力气都用来把种族从解释里拿掉。</li>
+<li>不是「地理宿命论」。地理解释的是大尺度上的概率与约束，不是每一个具体结局。</li>
+<li>不是终审判决。六条重要批评仍然有效，读它的正确方式是「用批评检验它」，而不是「替它辩护」。</li>
+</ul>
+</div>
+<div class="home-box">
+<h3><span class="k">AFTER THIS</span>你能做到</h3>
+<ul class="home-list ok">
+<li>一眼分辨「近因」与「终极因」，不再把钢刀、马匹、病菌当成完整解释。</li>
+<li>用比较方法看待案例：波利尼西亚、中国、美洲、非洲各自能证明什么、不能证明什么。</li>
+<li>识别一个宏大理论的证据强度与适用边界，而不是只在「信 / 不信」之间选边。</li>
+<li>写出一份有主张、有机制、有证据、有反方、有边界自觉的解释力评估报告。</li>
+</ul>
+</div>
+</div>
+
+<footer class="home-foot">
+<p><b>免责声明：</b>本教程是非官方学习材料，为帮助读者理解和检验《枪炮、病菌与钢铁：人类社会的命运》（贾雷德·戴蒙德著，谢延光译）的论证而作。页面中的时间轴、模拟数值与案例状态均为教学示意，经过简化或取整，不是史学统计或原书原文；人物、年代与史实的争议之处已尽量标注。原书版权归作者与出版方所有。</p>
+<nav class="home-foot-nav" aria-label="页脚导航">
+<a href="chapters/ch01-yali.html">开始勘测</a>
+<a href="reading.html">读法页</a>
+<a href="glossary.html">参考室</a>
+<a href="chapters/ch08-tribunal.html">异议法庭</a>
+</nav>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var STOPS = [
+    {
+      year: "约公元前 13000 年", tick: "前 13000",
+      title: "冰期结束：所有大陆都还只有狩猎采集者",
+      text: "上一次冰期结束，海平面上升，气候变暖。此时人类已经遍布欧亚、非洲、澳洲与新几内亚，并刚刚进入美洲。所有大陆的起点大体相似：狩猎采集、小规模群体、没有农业、没有国家。差别，是后来才长出来的。",
+      more: "这不是「从同一起跑线开始」的严格说法——各洲的动植物资源、面积与气候从一开始就不同。但这正是戴蒙德的比较方法想利用的：起点大致可比，后来的分岔才有解释价值。",
+      link: "chapters/ch01-yali.html", linkLabel: "第 01 站 · 雅利之问",
+      conts: {
+        eurasia: "狩猎采集；部分群体开始定居，陶器与细石器在多地出现",
+        africa: "狩猎采集；撒哈拉比今天湿润，人群分布与后来很不一样",
+        americas: "人类刚抵达不久；大型动物在部分区域开始消失",
+        oceania: "狩猎采集；澳洲原住民已在此生活四万年以上",
+        pacific: "尚未被人类定居（远洋岛屿仍无人）"
+      }
+    },
+    {
+      year: "约公元前 8500 年", tick: "前 8500",
+      title: "新月沃地开始驯化：农业的起跑线",
+      text: "在今天的西亚，人们开始种植二粒小麦、大麦、兵豆与豌豆，驯化绵羊、山羊、猪和牛。农业不是某位天才的发明，而是人与植物、动物长达数千年的共同演化。戴蒙德认为，这一小片地区恰好握有一手好牌：地中海气候、多样地形、大量可驯化的大型食草动物。",
+      more: "中国、中美洲、安第斯、新几内亚等地也各自独立发展出农业，但作物组合与家畜条件不同。第 03 站会把这手「初始牌」一张张摊开。",
+      link: "chapters/ch03-domestication.html", linkLabel: "第 03 站 · 驯化筛选台",
+      conts: {
+        eurasia: "新月沃地出现奠基作物与家畜；农业开始向周边扩散",
+        africa: "尼罗河流域与撒哈拉边缘出现早期农业（范围有限）",
+        americas: "中美洲开始驯化玉米、豆类、南瓜；安第斯驯化马铃薯与羊驼",
+        oceania: "新几内亚高地出现独立的早期农业（但缺大型家畜）",
+        pacific: "仍在远洋定居之前；南岛语族尚未进入太平洋腹地"
+      }
+    },
+    {
+      year: "约公元前 3000 年", tick: "前 3000",
+      title: "文字、国家与最早的城市",
+      text: "美索不达米亚与埃及出现文字、官僚与城市；印度河流域与中国的新石器文化也在发展。文字的用途首先是记账、征税和发号施令，而不是写诗。国家则把成千上万人组织起来修水利、打仗、收税——也把不平等固定下来。",
+      more: "同一时期，中美洲出现大型祭祀中心与复杂社会，安第斯出现早期国家雏形；但它们没有可拉犁的大型家畜，也没有后来旧大陆那种连成一片的传播网络。",
+      link: "chapters/ch06-writing-state.html", linkLabel: "第 06 站 · 发明档案台",
+      conts: {
+        eurasia: "美索不达米亚、埃及与印度河流域出现文字与国家；中国进入良渚、龙山等复杂社会阶段",
+        africa: "埃及国家形成；撒哈拉以南多为农业社区与部落社会",
+        americas: "中美洲出现定居农业与祭祀中心；安第斯出现早期复杂社会",
+        oceania: "新几内亚高地农业社会；澳洲仍以狩猎采集为主",
+        pacific: "南岛语族开始向太平洋扩散（拉皮塔文化之前）"
+      }
+    },
+    {
+      year: "约公元前 1000 年", tick: "前 1000",
+      title: "铁器、马与帝国的时代",
+      text: "铁器改变了农业与战争，马与战车让欧亚草原成为一条高速公路。亚述、波斯、希腊、印度与中国相继出现大规模国家。技术沿东西轴线传播，文字、宗教与制度一起流动。",
+      more: "在美洲与非洲，铁器与大规模国家的节奏不同；这并不是「谁更聪明」，而是可驯化资源、传播速度与人口密度的差异在起作用。第 04 站会专门拆解「轴线」。",
+      link: "chapters/ch04-axes.html", linkLabel: "第 04 站 · 轴线实验室",
+      conts: {
+        eurasia: "铁器、马、战车与帝国；文字与制度沿东西向快速传播",
+        africa: "班图扩张与铁器传播开始重塑撒哈拉以南的人口与语言地图",
+        americas: "奥尔梅克、查文等复杂社会；没有铁器，也没有可骑乘的大型家畜",
+        oceania: "新几内亚与澳洲的路径继续分叉；澳洲没有发展出农业与国家",
+        pacific: "南岛语族持续向东、向南扩散"
+      }
+    },
+    {
+      year: "公元 1000 年", tick: "公元 1000",
+      title: "太平洋上的远航，与欧亚的帝国竞赛",
+      text: "波利尼西亚人已经散布在从夏威夷到复活节岛的辽阔海域，最南抵达新西兰；毛利人约在这一时期到达，查塔姆群岛也被定居。欧亚大陆上，伊斯兰世界、宋朝、拜占庭与西欧在贸易、技术与战争中彼此竞争。",
+      more: "岛屿是最干净的比较实验：同样的祖先、同样的语言、不同的面积、隔离与纬度，长出了不同的社会。第 02 站会让你亲手调这些参数。",
+      link: "chapters/ch02-polynesia.html", linkLabel: "第 02 站 · 岛屿实验台",
+      conts: {
+        eurasia: "伊斯兰世界、宋朝、拜占庭、西欧：贸易、技术、国家竞争密集",
+        africa: "西非帝国与印度洋贸易；马达加斯加已有南岛语族来源的居民",
+        americas: "中美洲与安第斯的大型社会；玛雅古典期已过，托尔特克与印加前身兴起",
+        oceania: "毛利人约此时抵达新西兰；查塔姆群岛稍后被定居",
+        pacific: "波利尼西亚三角成形；夏威夷、复活节岛等社会分化明显"
+      }
+    },
+    {
+      year: "公元 1500 年", tick: "公元 1500",
+      title: "世界连通：「枪炮、病菌与钢铁」的现场",
+      text: "哥伦布之后，大西洋把旧大陆与新大陆连成一张网络，也把旧大陆的病原体带了过去。欧洲的竞争性国家、财政与航海技术，让远征美洲成为可能；而美洲的社会正在被瘟疫、战争与奴役连续重创。",
+      more: "为什么是欧洲人渡过大西洋，而不是印加人渡过大西洋去打欧洲？第 07 站会把五个大洲逐一放到检验台上；第 08 站则审理对这套解释的六条最严厉批评。",
+      link: "chapters/ch07-world.html", linkLabel: "第 07 站 · 五洲走查",
+      conts: {
+        eurasia: "大航海与殖民帝国；欧洲国家竞争、财政与航海技术占优",
+        africa: "跨撒哈拉与跨大西洋奴隶贸易开始重塑人口与政治",
+        americas: "旧大陆病原体、战争与奴役造成人口崩溃；殖民秩序建立",
+        oceania: "欧洲人到来前的最后阶段；殖民冲击即将到来",
+        pacific: "欧洲接触前夜的波利尼西亚社会"
+      }
+    }
+  ];
+  var CONTS = [
+    ["eurasia", "欧亚大陆"],
+    ["africa", "非洲"],
+    ["americas", "美洲"],
+    ["oceania", "澳洲 / 新几内亚"],
+    ["pacific", "太平洋岛屿"]
+  ];
+  var range = document.getElementById("profRange");
+  var ticks = document.getElementById("profTicks");
+  var readout = document.getElementById("profReadout");
+  var statusEl = document.getElementById("profStatus");
+  var yearEl = document.getElementById("profYear");
+  var titleEl = document.getElementById("profTitle");
+  var textEl = document.getElementById("profText");
+  var moreEl = document.getElementById("profMore");
+  var contsEl = document.getElementById("profConts");
+  var tickEls = [];
+
+  function render(i) {
+    var s = STOPS[i];
+    yearEl.textContent = s.year;
+    titleEl.textContent = s.title;
+    textEl.textContent = s.text;
+    moreEl.innerHTML = s.more + ' <a href="' + s.link + '">' + s.linkLabel + " →</a>";
+    readout.textContent = String(i + 1).padStart(2, "0") + " / " + String(STOPS.length).padStart(2, "0");
+    statusEl.textContent = "当前：" + s.year;
+    var html = "";
+    CONTS.forEach(function (c) {
+      html += '<div class="home-cont ' + c[0] + '"><span class="nm">' + c[1] + '</span><span class="st">' + s.conts[c[0]] + "</span></div>";
+    });
+    contsEl.innerHTML = html;
+    tickEls.forEach(function (t, j) { t.classList.toggle("active", j === i); });
+  }
+  STOPS.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "home-tick";
+    b.textContent = s.tick;
+    b.addEventListener("click", function () { range.value = String(i); render(i); });
+    ticks.appendChild(b);
+    tickEls.push(b);
+  });
+  range.addEventListener("input", function () { render(Number(range.value)); });
+  render(0);
+})();</script>
+</body>
+</html>

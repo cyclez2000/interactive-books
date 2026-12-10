@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 课 · 多巴胺：想要，不等于喜欢 — 《成瘾》平衡台</title>
+<meta name="description" content="为什么你明明不那么喜欢，却还是停不下来？用一台奖励预测实验台，拆开「想要」与「喜欢」，看清多巴胺真正做的事。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 本页私有样式 c02- ===== */
+.c02-tabs { margin-top: 6px; }
+.c02-stage { border: 1px solid var(--line); background: var(--paper-2); padding: 14px; }
+.c02-stagehead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
+.c02-stagehead h4 { font-size: 14.5px; margin: 0; color: var(--ink); }
+.c02-stagehead .c02-progress { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.c02-stage p { font-size: 12.5px; line-height: 1.8; color: var(--ink-3); margin: 8px 0 10px; }
+.c02-pullrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.c02-log { margin: 12px 0 0; border-top: 1px dashed var(--line-strong); padding-top: 8px; min-height: 30px; font-size: 12px; line-height: 1.9; color: var(--ink-3); }
+.c02-log b { color: var(--ink); }
+.c02-log .c02-hit { color: var(--dian-2); font-weight: 700; }
+.c02-log .c02-miss { color: var(--muted); }
+.c02-log .c02-near { color: var(--zhu-2); }
+.c02-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 16px 0 0; }
+.c02-meter label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin: 0 0 4px; }
+.c02-meter label b { font-family: var(--mono); font-size: 11px; color: var(--ink); }
+.c02-track { height: 10px; background: var(--paper-3); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.c02-track i { display: block; height: 100%; width: 0; background: var(--zhu); transition: width .35s ease; }
+.c02-track.c02-like i { background: var(--dian); }
+.c02-track.c02-err i { background: var(--jin); }
+.c02-readrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 0; }
+.c02-read { border: 1px solid var(--line); background: var(--card); padding: 8px 10px; }
+.c02-read span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: var(--muted); }
+.c02-read b { display: block; font-family: var(--serif); font-size: 20px; color: var(--ink); margin-top: 2px; }
+.c02-out { margin: 16px 0 0; border-top: 1px dashed var(--line-strong); padding-top: 12px; display: none; }
+.c02-out.show { display: block; }
+.c02-out h4 { font-size: 14px; margin: 0 0 6px; }
+.c02-out p, .c02-out li { font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+.c02-out ul { margin: 0 0 8px; padding-left: 1.2em; }
+.c02-conclusion.c02-off { display: none; }
+.c02-conclusion { margin: 16px 0 0; border: 1px solid var(--line-strong); border-left: 4px solid var(--zhu); background: var(--card); padding: 14px 16px; }
+.c02-conclusion h4 { font-size: 14px; margin: 0 0 6px; color: var(--zhu-2); }
+.c02-conclusion p { font-size: 13.5px; line-height: 1.9; color: var(--ink-2); margin: 0; }
+.c02-pred { display: flex; gap: 8px; margin: 0 0 10px; }
+.c02-pred .btn.active { border-color: var(--qing); background: var(--qing-soft); color: var(--qing-2); font-weight: 700; }
+.c02-safety { margin: 12px 0 0; font-size: 11.5px; line-height: 1.8; color: var(--muted); }
+@media (max-width: 760px) {
+  .c02-readrow { grid-template-columns: repeat(2, 1fr); }
+  .c02-meters { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">⇄</span><span><span class="bt">成瘾</span> <span class="bs">平衡台</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 02 / 08 · PART I</span>
+<span class="tb-title">想要，不等于喜欢</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 02 · WANTING VS LIKING</p>
+<p class="chapno">第 <b>02</b> / 08 课 · PART I · <span class="coords">约 30 分钟</span></p>
+<h1>多巴胺：想要，不等于喜欢</h1>
+<p class="lede">阿岚做内容运营，每天的工作就是研究「什么让人停不下来」。她很清楚那些视频并不好看：套路、拼接、夸张的音效。可下班之后，她还是会一条接一条地滑，滑到眼睛发酸。她形容那种感觉：「不是我在看它，是它在拉我。」这句描述比「我上瘾了」更准确——被拉动的是「想要」，而不是「喜欢」。这一课要做的，是把这两个经常被混为一谈的东西拆开：多巴胺到底在做什么，为什么「想要」会单独失控，以及看清这一点之后，你能多出哪一点选择空间。</p>
+<p class="bookmap">原书对应：多巴胺与奖赏回路、「想要」与「喜欢」（大意）· 预测误差 · 激励显著性</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 02</span>
+<h2>奖励预测实验台</h2>
+<span class="station-sub">REWARD PREDICTION</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先拉十八次，再看「想要」</h3>
+<p class="mini">这台仪器用三种奖励安排，模拟多巴胺系统最擅长的一件事：预测。你会在 A 阶段拿到稳定的奖励，在 B 阶段经历奖励消失，在 C 阶段面对「有时有、有时没有」。每一次拉杆，页面会给出一个教学用的「多巴胺反应」与「预测误差」，并把「想要」和「喜欢」分开记录。所有数值都是教学模型，不是神经测量，也不构成诊断。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 02 · 教学示例</span></div>
+<p class="quote">阿岚给自己做过一次记录：刷短视频的九十分钟里，她真正觉得「好看」的片段不超过五个；但每当她准备放下手机，手指就会自动再滑一下，「万一接下来有呢」。</p>
+<p>「万一有」是预测，不是享受。下面的实验，就是把这句「万一」拆开给你看。</p>
+</div>
+
+<div class="workbench" id="c02-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">三种奖励安排 · 每个阶段拉 6 次</span>
+<span class="wb-status" id="c02-status" aria-live="polite">从 A 阶段开始：每次都有奖励</span>
+</div>
+<div class="wb-body">
+  <div data-tabs class="c02-tabs">
+    <div class="tabs" role="tablist" aria-label="奖励安排阶段">
+      <button class="tab active" type="button" data-tab="c02-panel-a" role="tab" aria-selected="true">A · 稳定奖励</button>
+      <button class="tab" type="button" data-tab="c02-panel-b" role="tab" aria-selected="false">B · 奖励消失</button>
+      <button class="tab" type="button" data-tab="c02-panel-c" role="tab" aria-selected="false">C · 可变奖励</button>
+    </div>
+
+    <div class="tab-panel show c02-stage" id="c02-panel-a">
+      <div class="c02-stagehead"><h4>A 阶段：每次拉杆都有奖励</h4><span class="c02-progress" id="c02-count-a">0 / 6</span></div>
+      <p>想象一台每次都出糖的机器。第一次你会惊喜，第二次开始期待，第三次以后，它变成「应该的」。</p>
+      <div class="c02-pullrow"><button class="btn solid small" id="c02-pull-a" type="button">拉杆</button><span class="hint">观察：反应会不会逐渐变小？</span></div>
+      <div class="c02-log" id="c02-log-a" aria-live="polite">还没有拉杆。</div>
+    </div>
+
+    <div class="tab-panel c02-stage" id="c02-panel-b">
+      <div class="c02-stagehead"><h4>B 阶段：前三次有，后三次没有</h4><span class="c02-progress" id="c02-count-b">0 / 6</span></div>
+      <p>同一台机器，突然不出糖了。你会先加力，再怀疑，然后感到一种说不清的失落——哪怕你并不缺那颗糖。</p>
+      <div class="c02-pullrow"><button class="btn solid small" id="c02-pull-b" type="button">拉杆</button><span class="hint">观察：奖励消失后，「想要」会下降吗？</span></div>
+      <div class="c02-log" id="c02-log-b" aria-live="polite">还没有拉杆。</div>
+    </div>
+
+    <div class="tab-panel c02-stage" id="c02-panel-c">
+      <div class="c02-stagehead"><h4>C 阶段：有时有，有时没有</h4><span class="c02-progress" id="c02-count-c">0 / 6</span></div>
+      <p>每次拉杆前，先猜「这次会不会有」。固定顺序是：有 · 无 · 有 · 无 · 有 · 有。猜完再拉。</p>
+      <div class="c02-pred" role="group" aria-label="预测这一次会不会有奖励">
+        <button class="btn ghost small" type="button" data-pred="1">我猜：有</button>
+        <button class="btn ghost small" type="button" data-pred="0">我猜：没有</button>
+      </div>
+      <div class="c02-pullrow"><button class="btn solid small" id="c02-pull-c" type="button" disabled>拉杆（先猜一次）</button><span class="hint">观察：预测错了，反应有多大？</span></div>
+      <div class="c02-log" id="c02-log-c" aria-live="polite">还没有拉杆。</div>
+    </div>
+  </div>
+
+  <div class="c02-meters">
+    <div class="c02-meter"><label for="c02-dopa">多巴胺反应（教学模型）<b id="c02-dopa-v">0</b></label><div class="c02-track"><i id="c02-dopa"></i></div></div>
+    <div class="c02-meter"><label for="c02-err">预测误差<b id="c02-err-v">0</b></label><div class="c02-track c02-err"><i id="c02-err"></i></div></div>
+    <div class="c02-meter"><label for="c02-want">「想要」<b id="c02-want-v">0</b></label><div class="c02-track"><i id="c02-want"></i></div></div>
+    <div class="c02-meter"><label for="c02-like">「喜欢」<b id="c02-like-v">0</b></label><div class="c02-track c02-like"><i id="c02-like"></i></div></div>
+  </div>
+
+  <div class="c02-readrow" aria-live="polite">
+    <div class="c02-read"><span>STAGE · 当前阶段</span><b id="c02-stage">A</b></div>
+    <div class="c02-read"><span>PULLS · 已拉</span><b id="c02-pulls">0</b></div>
+    <div class="c02-read"><span>WANT · 想要</span><b id="c02-want-num">0</b></div>
+    <div class="c02-read"><span>LIKE · 喜欢</span><b id="c02-like-num">0</b></div>
+  </div>
+
+  <div class="c02-out" id="c02-out">
+    <h4>三阶段对比</h4>
+    <ul id="c02-list"></ul>
+    <p>教学解读：稳定奖励会让反应逐渐回落（预测变准）；奖励消失会制造负向预测误差和「想要却得不到」的拉扯；可变奖励则让「想要」保持在高位，而「喜欢」并不会同步升高。这不是「多巴胺坏掉了」，而是这套系统正在按它的规则工作。</p>
+  </div>
+</div>
+<div class="wb-feedback" id="c02-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c02-submit" type="button">生成对比</button>
+<button class="btn ghost small" id="c02-reset" type="button">重置全部</button>
+<span class="hint" id="c02-hint">三个阶段各拉 6 次后生成对比；也可以只看一阶段。</span>
+</div>
+</div>
+
+<div class="c02-conclusion c02-off" id="c02-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>你刚刚看见：奖励越稳定，反应越平淡；奖励越不可预测，「想要」越容易被吊住。这个判断的用处不是让你恨多巴胺，而是让你在「手又伸过去了」的时候，多问一句：我现在是喜欢，还是只是在等下一个「万一」？边界也要说清：多巴胺不是唯一的递质，想要与喜欢的分离也不是全部解释；情绪困扰、孤独、习惯与处境都在起作用。看清机制，是为了多一个选择，不是为了把责任全推给大脑。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「想要」是冲动的拉力，「喜欢」是享受本身。成瘾相关的问题，常常是想要被放大、喜欢被磨薄，而不是「快乐太多」。</p>
+</div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">2.1</span>刷了两小时，却说不出看了什么</h2>
+<p>很多人都有过这种体验：打开一个 App，本来只想看几分钟，抬头已经过去两小时；可要你说出刚才看了什么，只记得几个模糊的片段。更奇怪的是，你并不觉得自己「享受」了这两小时，反而有点烦躁、空、眼睛疼。</p>
+<p>我们习惯用「快乐」解释这种行为：因为快乐，所以停不下来。但这个解释在这里不成立——如果它真的让你快乐，为什么停下之后更难受？为什么你越刷越挑，越挑越刷？更合理的解释是：驱动你的不是「已经得到的快乐」，而是「还没得到的下一个」。</p>
+<p>这就是本课的核心区分：<strong>想要（wanting）与喜欢（liking）不是一回事</strong>。想要是动机，是「我得去看看」的拉力；喜欢是享受，是「这个真不错」的体验。两者通常一起出现，但在成瘾相关的情境里，它们会分家：想要越来越强，喜欢越来越薄。</p>
+<p>这个区分之所以重要，是因为我们太容易把「想要」误认成「需要」。你觉得「我必须再看一眼」，于是推断「我一定很喜欢」；可如果每次都记录「结束后的满足感」，答案往往相反。想要是向前的、紧绷的、带着「还不够」的；喜欢是当下的、松弛的、可以停下来的。分不清两者，就会一直在追，却不知道自己追的是什么。</p>
+
+<h2><span class="h2no">2.2</span>多巴胺到底在做什么</h2>
+<p>多巴胺是一种神经递质，参与奖赏、动机、学习与注意。过去流行说它是「快乐分子」，但更准确的说法是：它让某件事显得重要、值得追，并帮助我们学习「什么能带来奖励」。美国国家药物滥用研究所（NIDA）的科普口径是：现在认为多巴胺更多与「让我们重复某个行为」有关，而不是直接产生快乐。</p>
+<p>要理解它，可以抓住三条线索。第一条是<strong>奖赏回路</strong>：从腹侧被盖区（VTA）到伏隔核（nucleus accumbens），再连到前额叶皮层。这是教学简化，但足以说明一件事——「什么值得注意」和「要不要行动」由一套古老的系统快速判断，而负责长远规划的前额叶，往往慢半拍。</p>
+<p>第二条是<strong>预测误差</strong>：多巴胺神经元对「意外的好事」反应最强，对「已经预测到的好事」反应变弱，对「预期落空」则会出现低于基线的反应。换句话说，它记录的不是「奖励有多大」，而是「现实比预期好多少」。这解释了为什么第一次吃到的糖最甜，第十次就只是糖；也解释了为什么「差一点就中」比「稳稳得到」更让人上头。</p>
+<p>第三条是<strong>激励显著性</strong>：某些线索会让目标在注意力里「发光」。通知的红点、开屏的声音、熟悉的气味、某个场景，都可能变成这种线索。它们不负责让你快乐，只负责让你「看向那边」。</p>
+<div class="callout tip"><span class="tag">今天就能做</span><p>给一个常用 App 做「想要 / 喜欢」双评分：打开前先记「我现在有多想要（0–10）」，关闭后再记「刚才有多喜欢（0–10）」。连记三天，你会得到一组很诚实的数字——通常想要高、喜欢低，而且差距会随着使用时长变大。</p></div>
+
+<h2><span class="h2no">2.3</span>想要与喜欢，为什么会分家</h2>
+<p>在实验室里，研究者可以把「想要」和「喜欢」拆开：动物可能拼命去按杠杆获取某个刺激，却在真正得到时没有表现出相应的享受；反过来，某些状态下享受还在，追求的动力却下降了。人类当然更复杂，但这个区分依然有用。</p>
+<p>把它放回日常：你打开外卖软件，并不是因为饿，而是因为「选一个」这个动作本身有拉力；你点开购物车，并不是因为需要，而是因为「也许有更合适的」；你刷新消息列表，并不是因为有人找你，而是因为「也许这次有」。这些都是「想要」在空转——它要的是「下一个」，不是「这个」。</p>
+<p>可变奖励把这种空转放大到极致。固定的奖励会让预测变准，反应逐渐回落；而「有时有、有时没有」的安排会让预测始终对不准，于是系统一直保持警觉，一直想要。老虎机、抽卡、信息流、点赞，都借用了这个结构。它们不需要每次都让你爽，只需要让你觉得「下一次可能会」。</p>
+<p>更隐蔽的是线索。你未必真的想刷，只是手机在桌上震动了一下；你未必真的饿，只是路过了那家店的灯光；你未必真的想喝，只是到了那个时间、那个位置。线索本身不产生快乐，它只负责把「想要」点亮。这也是为什么改环境往往比下决心有效：拿掉线索，比在線索面前硬扛容易得多。</p>
+<p>「喜欢」被磨薄，则是另一条线。反复的高刺激会让同样的东西越来越难带来新鲜感，而低强度的事物——散步、做饭、聊天、读完一章书——又够不着被抬高的感受阈值。于是你并不是「越来越快乐」，而是「越来越难被满足」。想要还在，喜欢却变淡，这就是很多人形容的「空」。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「多巴胺排毒」「多巴胺断食」是流行说法，不是医学操作。多巴胺是神经递质，身体有固定的合成、释放、回收与代谢通路，不存在「把它排出去」或「耗尽再重置」这回事。所谓「断食」，实际做的是「减少高强化刺激」——这件事可能有用，但别用伪科学的名字包装它，也别指望几天就「重置大脑」。</p></div>
+<blockquote class="quote-block">大意是：多巴胺不是快乐的开关，而是「再来一次」的指令；它让某件事显得值得追，却不保证追到之后你会喜欢。<span class="src">——伦布克论多巴胺与奖赏（大意）</span></blockquote>
+
+<h2><span class="h2no">2.4</span>反例与边界：别把多巴胺当全部答案</h2>
+<p>第一个反例是「多巴胺越多越好」。多巴胺参与动机，但动机过强并不等于过得好：它可能让你停不下来、无法满足、对低强度的事物失去兴趣。真正的问题往往不是「多巴胺太少」，而是系统的设定点被反复的高刺激挪动了。</p>
+<p>第二个反例是「想要等于喜欢」。如果这两者真是一回事，那「刷到停不下来却并不享受」就无法解释。承认它们会分家，反而给了你一个具体的观察点：当想要很强、喜欢很弱时，你面对的多半不是「需要更多」，而是「需要换一种满足方式」。</p>
+<p>第三个边界是「机制解释不等于个人诊断」。多巴胺、预测误差、激励显著性都是研究层面的概念，不能拿来给某个人贴标签。一个人停不下来，可能和情绪困扰、孤独、创伤、注意力问题、睡眠不足、工作压力都有关；也可能只是环境太容易。把一切归因于「我的多巴胺坏了」，和把一切归因于「我没毅力」一样，都会让你看不见真正能改的地方。</p>
+<p>也要承认证据的层次：多巴胺参与奖赏与动机，是较强的研究共识；「想要与喜欢分离」有实验支持，但具体到每个人的主观体验，仍有很大差异；把某款 App 的机制直接等同于老虎机，是合理的教学类比，不是严格的因果证明。知道哪些是证据、哪些是比喻，能让你既不被术语吓住，也不被术语骗住。</p>
+<p>还有一层：这套系统不是敌人。想要让我们去追求、去学习、去完成难事；喜欢让我们停下来享受关系、食物、音乐和成就。问题不在于有想要，而在于想要被少数高刺激劫持，挤掉了其他值得追的东西。第 03 课会接着算这笔账：为什么同样的刺激会越来越不够，以及停下来时身体会发生什么。</p>
+<p>如果把这一课压缩成一句可带走的话：<strong>当「想要」远大于「喜欢」时，你缺的通常不是更强的自控，而是另一种满足</strong>。自控是在拉力面前硬扛，替代满足则是把拉力接到别处——后者通常更省力，也更持久。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">2.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本课的口径，多巴胺最接近下面哪一种描述？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>快乐本身，多巴胺越多就越幸福</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>一种镇静物质，用来让人放松</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>与「想要、预测、注意」关系更紧，让某件事显得值得追</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>意志力的化学名称，越多越自律</span></button>
+<p class="explain">多巴胺参与奖赏、动机与学习，但研究口径更强调它与「重复行为」「想要」的关系，而不是直接产生快乐。把它叫「快乐分子」会误导：你会以为自己需要更多快感，实际上可能只是「想要」被吊住了。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">「奖励预测误差」说的是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>多巴胺反应取决于「现实比预期好多少」：意外之喜强，预期落空会低于基线</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>奖励越大，多巴胺一定越多，和预期无关</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>多巴胺会被消耗光，所以需要补充</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有药物才会产生预测误差，日常行为不会</span></button>
+<p class="explain">预测误差记录的是「现实与预期的差」，不是奖励的绝对大小。所以已经预测到的好事反应会变弱，而「差一点就中」或「意外的好事」会格外抓人。C 是典型的「多巴胺水池」误读。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">「想要不等于喜欢」这个区分，对普通人最有用的一点是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>想要越强，说明你越幸福</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>你可能强烈想要却并不享受；这个落差本身就是一个可观察的信号</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>「喜欢」不重要，只要追求「想要」就够了</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>想要可以靠意志力直接关掉</span></button>
+<p class="explain">想要与喜欢可以分离，所以「我停不下来」不等于「我很享受」。看见这个落差，才能问出更有用的问题：我真正缺的是刺激，还是别的东西？想要不是开关，靠硬关通常无效，改环境与替代满足更可行。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">自察簿</span>
+<span class="wb-title">你的自察簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下一件你「想要，但其实没那么喜欢」的事，以及你是从哪个信号发现这个落差的（时间、身体、情绪、结束后的感觉）。</p>
+<textarea class="memo" data-note="ch02-note" rows="6" placeholder="例如：每天睡前刷购物直播，想要的是「也许能捡到便宜」，但真下单后并不开心；信号是关掉直播那一刻的空和后悔……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch01-tianping.html"><span class="dir">← 上一课</span><span class="t">快感与痛感：同一根横梁</span></a>
+<a class="next" href="ch03-naishou.html"><span class="dir">下一课 →</span><span class="t">耐受与戒断：大脑的账本</span></a>
+</nav>
+<p class="small" style="margin:12px 0 0;">本页是学习材料，不构成医疗或心理治疗建议；涉及戒断、用药与治疗，请与专业人士讨论。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var PATTERNS = {
+  a: [1, 1, 1, 1, 1, 1],
+  b: [1, 1, 1, 0, 0, 0],
+  c: [1, 0, 1, 0, 1, 1]
+};
+var stage = "a";
+var state = { a: 0, b: 0, c: 0 };
+var pred = null;
+var totals = { want: 0, like: 0, pulls: 0, stagesDone: {} };
+
+var el = {
+  pullA: document.getElementById("c02-pull-a"),
+  pullB: document.getElementById("c02-pull-b"),
+  pullC: document.getElementById("c02-pull-c"),
+  logA: document.getElementById("c02-log-a"),
+  logB: document.getElementById("c02-log-b"),
+  logC: document.getElementById("c02-log-c"),
+  countA: document.getElementById("c02-count-a"),
+  countB: document.getElementById("c02-count-b"),
+  countC: document.getElementById("c02-count-c"),
+  dopa: document.getElementById("c02-dopa"),
+  dopaV: document.getElementById("c02-dopa-v"),
+  err: document.getElementById("c02-err"),
+  errV: document.getElementById("c02-err-v"),
+  want: document.getElementById("c02-want"),
+  wantV: document.getElementById("c02-want-v"),
+  like: document.getElementById("c02-like"),
+  likeV: document.getElementById("c02-like-v"),
+  stage: document.getElementById("c02-stage"),
+  pulls: document.getElementById("c02-pulls"),
+  wantNum: document.getElementById("c02-want-num"),
+  likeNum: document.getElementById("c02-like-num"),
+  status: document.getElementById("c02-status"),
+  out: document.getElementById("c02-out"),
+  list: document.getElementById("c02-list"),
+  feedback: document.getElementById("c02-feedback"),
+  conclusion: document.getElementById("c02-conclusion"),
+  submit: document.getElementById("c02-submit"),
+  reset: document.getElementById("c02-reset")
+};
+
+function setBar(node, v) {
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  node.style.width = v + "%";
+}
+
+function log(stageKey, html) {
+  var box = el["log" + stageKey.toUpperCase()];
+  if (box.textContent === "还没有拉杆。") box.innerHTML = "";
+  box.insertAdjacentHTML("beforeend", "<div>" + html + "</div>");
+}
+
+function stageLabel(k) { return k.toUpperCase(); }
+
+function refreshProgress() {
+  el.countA.textContent = state.a + " / 6";
+  el.countB.textContent = state.b + " / 6";
+  el.countC.textContent = state.c + " / 6";
+  el.stage.textContent = stageLabel(stage);
+  el.pulls.textContent = state[stage];
+  el.wantNum.textContent = Math.round(totals.want);
+  el.likeNum.textContent = Math.round(totals.like);
+}
+
+function resetMeters() {
+  setBar(el.dopa, 0); setBar(el.err, 0); setBar(el.want, totals.want); setBar(el.like, totals.like);
+  el.dopaV.textContent = "0";
+  el.errV.textContent = "0";
+  el.wantV.textContent = String(Math.round(totals.want));
+  el.likeV.textContent = String(Math.round(totals.like));
+}
+
+function doPull(key) {
+  if (state[key] >= 6) return;
+  var idx = state[key];
+  var hit = PATTERNS[key][idx] === 1;
+  var guess = key === "c" ? pred : null;
+  state[key] += 1;
+
+  var dopa, err, want, like, msg;
+  if (key === "a") {
+    dopa = 74 - idx * 6;
+    err = idx === 0 ? 22 : 0;
+    want = 52 + idx * 3;
+    like = 58;
+    msg = "第 " + (idx + 1) + " 次：<b>有奖励</b>。预测越来越准，反应从 " + (dopa + 6) + " 降到 " + dopa + "。";
+    if (idx === 0) msg += " 有点惊喜，所以预测误差为正。";
+  } else if (key === "b") {
+    dopa = hit ? 78 - idx * 4 : 34 - (idx - 3) * 3;
+    err = hit ? (idx === 0 ? 24 : 6) : -22;
+    want = 58 + idx * 5;
+    like = hit ? 55 : 18;
+    msg = hit ? "第 " + (idx + 1) + " 次：<b>有奖励</b>（本来就会给）。" : "第 " + (idx + 1) + " 次：<b>没有奖励</b>。你想要的程度没有下降，反而更高了。";
+    if (!hit) msg += " <span class='c02-miss'>负向预测误差：现实比预期差。</span>";
+  } else {
+    dopa = hit ? (guess === 1 ? 62 : 86) : 26;
+    err = hit ? (guess === 1 ? 4 : 24) : (guess === 1 ? -20 : 0);
+    want = 70 + idx * 3;
+    like = hit ? 48 : 12;
+    if (hit) msg = "第 " + (idx + 1) + " 次：<b>有奖励</b>。" + (guess === 1 ? "你猜中了，反应不大。" : "你没猜到，<span class='c02-hit'>意外之喜，反应最强。</span>");
+    else msg = "第 " + (idx + 1) + " 次：<b>没有奖励</b>。" + (guess === 1 ? "<span class='c02-near'>你以为会有，落空。</span>" : "你猜对了，但「想要」并没有因此熄火。");
+    pred = null;
+    el.pullC.disabled = true;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pred]"), function (b) { b.classList.remove("active"); });
+  }
+
+  totals.want = Math.max(totals.want, want);
+  totals.like = Math.max(totals.like, like);
+  totals.pulls += 1;
+  log(key, msg);
+  setBar(el.dopa, dopa); el.dopaV.textContent = String(Math.round(dopa));
+  setBar(el.err, Math.abs(err) + 20); el.errV.textContent = (err > 0 ? "+" : "") + err;
+  setBar(el.want, want); el.wantV.textContent = String(Math.round(want));
+  setBar(el.like, like); el.likeV.textContent = String(Math.round(like));
+  refreshProgress();
+  el.status.textContent = "第 " + state[key] + " / 6 次 · " + (hit ? "有奖励" : "没有奖励");
+
+  if (state[key] === 6) {
+    totals.stagesDone[key] = true;
+    var summary = key === "a"
+      ? "A 阶段完成：奖励稳定，预测变准，多巴胺反应逐步回落。稳定并不等于无聊，它只是让系统不再紧张。"
+      : key === "b"
+        ? "B 阶段完成：奖励消失后，预测误差转为负值，但「想要」没有跟着下降——这就是「越得不到越想要」的雏形。"
+        : "C 阶段完成：可变奖励让反应忽高忽低，「想要」维持在高位，「喜欢」却没有同步升高。";
+    var fb = el.feedback;
+    fb.className = "wb-feedback show";
+    fb.textContent = summary + " 你可以切到其他阶段，或直接生成对比。";
+  }
+}
+
+function switchStage(key) {
+  stage = key;
+  refreshProgress();
+  resetMeters();
+  el.pullC.disabled = !(key === "c" && pred !== null);
+  var labels = { a: "A 阶段：每次都有奖励", b: "B 阶段：前三次有，后三次没有", c: "C 阶段：有时有，有时没有" };
+  el.status.textContent = labels[key];
+}
+
+Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+  t.addEventListener("click", function () {
+    var key = t.getAttribute("data-tab").replace("c02-panel-", "");
+    switchStage(key);
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-pred]"), function (b) {
+  b.addEventListener("click", function () {
+    if (stage !== "c" || state.c >= 6) return;
+    pred = Number(b.getAttribute("data-pred"));
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pred]"), function (x) { x.classList.remove("active"); });
+    b.classList.add("active");
+    el.pullC.disabled = false;
+    el.status.textContent = "已预测：" + (pred ? "有" : "没有") + "，可以拉杆";
+  });
+});
+el.pullA.addEventListener("click", function () { doPull("a"); });
+el.pullB.addEventListener("click", function () { doPull("b"); });
+el.pullC.addEventListener("click", function () { if (pred === null) return; doPull("c"); });
+
+el.submit.addEventListener("click", function () {
+  var done = Object.keys(totals.stagesDone).length;
+  if (!done) {
+    el.feedback.className = "wb-feedback show no";
+    el.feedback.textContent = "先至少完成一个阶段的 6 次拉杆，再生成对比。";
+    return;
+  }
+  var items = [
+    "A 稳定奖励：反应随预测变准而回落（本次拉到第 " + state.a + " 次）。",
+    "B 奖励消失：负向预测误差出现，「想要」不降反升（本次拉到第 " + state.b + " 次）。",
+    "C 可变奖励：想要高、喜欢低，落差最大（本次拉到第 " + state.c + " 次）。"
+  ];
+  el.list.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  el.out.classList.add("show");
+  el.conclusion.classList.remove("c02-off");
+  el.feedback.className = "wb-feedback show";
+  el.feedback.textContent = "已生成对比（完成 " + done + " / 3 个阶段）。数值是教学模型，不是你的神经活动测量。";
+  try {
+    localStorage.setItem("ch02-prediction", JSON.stringify({
+      a: state.a, b: state.b, c: state.c, want: Math.round(totals.want), like: Math.round(totals.like),
+      at: new Date().toISOString().slice(0, 10)
+    }));
+  } catch (e) {}
+  el.submit.textContent = "重新生成";
+});
+
+el.reset.addEventListener("click", function () {
+  state = { a: 0, b: 0, c: 0 };
+  pred = null;
+  totals = { want: 0, like: 0, pulls: 0, stagesDone: {} };
+  ["a", "b", "c"].forEach(function (k) {
+    el["log" + k.toUpperCase()].textContent = "还没有拉杆。";
+    el["count" + k.toUpperCase()].textContent = "0 / 6";
+  });
+  el.pullC.disabled = true;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pred]"), function (b) { b.classList.remove("active"); });
+  el.out.classList.remove("show");
+  el.feedback.className = "wb-feedback";
+  el.feedback.textContent = "";
+  el.conclusion.classList.add("c02-off");
+  el.submit.textContent = "生成对比";
+  switchStage("a");
+  el.status.textContent = "已重置：从 A 阶段开始";
+});
+
+switchStage("a");
+})();</script>
+</body>
+</html>

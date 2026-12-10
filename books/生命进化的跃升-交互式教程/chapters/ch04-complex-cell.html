@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 · 复杂细胞——命运的邂逅 — 《生命进化的跃升》交互式教程</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a href="../index.html">← 岩芯</a>
+  <a class="tb-gloss" href="../glossary.html">术语表</a>
+  <span class="tb-mid">INVENTION 04 / 10</span>
+  <span class="tb-title">复杂细胞——命运的邂逅</span>
+  <span class="tb-spacer"></span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜潜</button>
+</nav>
+<div class="corestrip" data-corestrip aria-label="十章岩芯导航"></div>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第四章 · THE COMPLEX CELL <span style="color:var(--sulfur)">/</span> 命运的邂逅</p>
+    <span class="opener-num" aria-hidden="true">04</span>
+    <h1>复杂细胞<span class="h1sub">命运的邂逅</span></h1>
+    <p class="lede">真核细胞不是“更大的细菌”。它是一个嵌合体：一个古菌宿主吞下了一个细菌，后者变成了线粒体。这次合并之所以重要，不只是因为多了几个细胞器，而是因为它解决了复杂生命最根本的瓶颈——<strong>每个基因能分到多少能量</strong>。</p>
+    <p class="bookmap">原书对应：<b>第四章「复杂细胞——命运的邂逅」</b><span class="sep">/</span>内共生、线粒体、细胞核、能量上限、复杂性的代价</p>
+  </header>
+
+  <!-- ============ 实验 04A：内共生账本 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title"><span class="live"></span>实验 04A · 内共生账本</h2>
+      <span class="panel-sub">细胞越大，能量从哪里来？</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="ccCanvas" aria-label="左侧是细胞剖面，右侧是每个基因可支配的 ATP 随细胞半径变化的曲线：原核细胞随半径增大而下降，带有线粒体的真核细胞可以把能量供应维持在更高水平"></canvas>
+      <p class="figcap">左边是细胞：没有线粒体时，呼吸链只能铺在<b>质膜</b>上，能量供应随表面积增长；细胞越大，体积增长得比表面积快，每个基因分到的能量就越少。右边是账本：<b>青色虚线</b>是原核细胞，<b>琥珀色实线</b>是带线粒体的真核细胞。线粒体把呼吸膜搬进了细胞内部，让能量供应可以随体积增长——这就是为什么真核细胞能负担起巨大的基因组、细胞核和复杂的细胞骨架。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="ccR">细胞半径</label><input id="ccR" type="range" min="0.5" max="50" step="0.5" value="10"><output>10.0 µm</output></div>
+        <div class="ctl"><label for="ccM">线粒体数量</label><input id="ccM" type="range" min="0" max="1000" step="10" value="400"><output>400</output></div>
+        <div class="ctl"><label for="ccD">每个基因的 ATP 需求</label><input id="ccD" type="range" min="0.2" max="5" step="0.1" value="1"><output>1.0×</output></div>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="ccEndo">发起一次内共生 · +200 线粒体</button>
+        <div class="chips" role="group" aria-label="预设">
+          <button class="chip" type="button" id="ccBact">细菌 · 1 µm / 0</button>
+          <button class="chip" type="button" id="ccEuk">复杂细胞 · 20 µm / 400</button>
+        </div>
+        <span class="panel-sub">把线粒体拉到 0，看曲线怎么掉下去。</span>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">表面积 / 体积<b class="cyan" id="ccSAV">—</b></span>
+      <span class="stat">ATP 产量（相对）<b class="amber" id="ccAtp">—</b></span>
+      <span class="stat">每个基因的 ATP<b class="violet" id="ccPer">—</b></span>
+      <span class="stat">基因组上限（相对）<b class="plain" id="ccCap">—</b></span>
+      <span class="stat">结论<b class="mint" id="ccVerdict">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先点「细菌」预设——半径 1 µm、没有线粒体，曲线在左边的高位。然后把半径拉到 20 µm：原核曲线一路下滑，说明同样的质膜已经养不起更大的基因组。再点「复杂细胞」预设：线粒体把真核曲线抬了起来。最后把「每个基因的 ATP 需求」拉到 5×，看看哪种细胞还能留在维持线以上。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>命运的邂逅</h2>
+    <p>真核细胞的起源，最流行的解释是<strong>内共生</strong>：一个古菌宿主吞下了一个α-变形菌，细菌没有被消化，反而成了宿主的能量工厂。今天所有真核细胞的线粒体都带着自己的环状 DNA、自己的核糖体，甚至自己的双层膜——这些痕迹指向一个曾经自由生活的细菌祖先。</p>
+    <p>这个想法最早由林恩·马古利斯在 1960 年代系统提出，当时遭到强烈抵制。现在，DNA 序列、膜结构和代谢途径都支持它。植物和藻类的叶绿体也来自类似的内共生——一次是蓝细菌被真核细胞吞下，后来独立发生。内共生不是一次偶然的“事故”，而是一种可以被演化反复利用的创新方式。</p>
+
+    <h2><span class="h2no">4.2</span>能量的天花板</h2>
+    <p>为什么细菌没有演化出复杂细胞？一个常见的答案是“它们不需要”或“它们已经足够成功”。莱恩的答案更具体：<strong>能量</strong>。原核细胞的呼吸链铺在质膜上，ATP 产量大致随表面积（r²）增长；而基因组大小、蛋白质合成和细胞体积大致随体积（r³）增长。细胞越大，每个基因能分到的能量就越少——这就是“能量天花板”。</p>
+    <p>线粒体打破了这道天花板。它们把呼吸膜折叠进细胞内部，膜面积可以随体积增长；每个线粒体还带着多个基因组拷贝，突变负荷更低。于是真核细胞可以拥有更大的基因组、更多的调控元件、更复杂的细胞骨架和内膜系统，而不必担心能量供应跟不上。</p>
+    <p>这个论证有争议，但它指出了一个常被忽略的事实：<em>复杂性不是免费的</em>。一个细胞要维持更大的基因组、更多的蛋白质和更复杂的结构，就必须有相应的能量预算。自然选择可以塑造形态，但不能违背热力学。</p>
+
+    <div class="pull">复杂不是更大的细胞，<br>而是更贵的基因组。<cite>本章实验的一个概括</cite></div>
+
+    <h2><span class="h2no">4.3</span>合并之后</h2>
+    <p>内共生之后，宿主和细菌必须学会共处。细菌把自己的大部分基因转移到了宿主细胞核，只保留少量线粒体基因；宿主则演化出蛋白质输入系统，把细胞核编码的蛋白质送进线粒体。这种“基因迁移”至今仍在发生，只是速度很慢。</p>
+    <p>细胞核的出现可能与内共生有关：它把转录和翻译分开，减少了 RNA 剪接错误和病毒入侵的风险；它也为更大的基因组提供了空间。细胞骨架则让细胞可以改变形状、吞噬颗粒、在细胞内运输货物——这些能力为后来的多细胞化铺平了道路。</p>
+    <p>最新的研究把宿主指向了“阿斯加德古菌”（Asgard archaea）：它们拥有一些真核细胞才有的基因，比如细胞骨架相关蛋白。但它们还没有被真正培养出来，内共生的具体顺序仍有争议：是先有线粒体，还是先有细胞核？是吞噬，还是融合？这些问题还没有定论。</p>
+
+    <h2><span class="h2no">4.4</span>复杂性的代价</h2>
+    <p>真核细胞并不“更高级”。细菌在地球上无处不在，数量远超真核细胞；它们可以在极端环境中生存，可以用更少的基因做更多的事。真核细胞的优势在于<strong>规模的复杂性</strong>：更大的基因组、更精细的调控、更多的细胞类型，以及多细胞身体。</p>
+    <p>但复杂性也带来了脆弱性：真核细胞更容易被病毒利用，更依赖氧气和稳定的环境，更难以在极端条件下生存。复杂生命的演化史，是一部不断在“能力”和“代价”之间找平衡的历史。</p>
+
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验 04A 用一个极简的“表面积 vs 体积”模型来表现能量天花板：ATP 产量、基因组规模和“每个基因的 ATP”都是相对值，不是实测数据。它没有模拟线粒体的真实膜面积、基因转移、代谢网络或细胞几何。它要说明的是一个结构性事实：<b>表面积按平方增长，体积按立方增长</b>，而线粒体可以把能量生产搬到体积内部。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">内共生学说认为，真核细胞的线粒体来自什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>宿主细胞膜的内陷</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>一个被宿主吞下、但没有被消化的α-变形菌</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>细胞核分裂后的产物</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>病毒感染的残留物</span></button>
+    <p class="explain">线粒体有自己环状 DNA、核糖体和双层膜，序列上接近α-变形菌。内共生学说认为它是一个被吞下后保留下来的细菌。B 正确。A 是内膜系统的一种来源，但不能解释线粒体的细菌特征；C、D 不符合证据。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么“表面积按平方增长、体积按立方增长”会对原核细胞构成能量限制？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为体积越大，DNA 突变越少</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为表面积越大，细胞越难移动</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为呼吸链铺在质膜上，ATP 产量随表面积增长；而基因组和细胞内容随体积增长，导致每个基因分到的能量下降</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为表面积越大，氧气越难进入</span></button>
+    <p class="explain">关键在<b>比例</b>：能量供应 ∝ r²，基因组/体积 ∝ r³，所以每个基因的能量 ∝ 1/r。C 正确。A、B 不是能量限制的机制；D 方向相反，表面积越大越容易进行气体交换。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">线粒体如何帮助真核细胞突破能量天花板？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它们把呼吸膜折叠进细胞内部，使膜面积可以随细胞体积增长，而不再只受质膜表面积限制</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它们让细胞不再需要氧气</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它们直接把阳光变成 ATP</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它们让基因组自动变小</span></button>
+    <p class="explain">线粒体的内膜（嵴）提供了巨大的呼吸膜面积，而且这套膜在细胞内部，可以随细胞体积扩张。A 正确。B 错误，线粒体有氧呼吸需要氧气；C 是叶绿体的工作；D 与事实相反，真核基因组通常更大。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>有了复杂的细胞，生命还需要一种机制来避免“复制自己”走向停滞。下一章：性——地球上最伟大的彩票。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch03-photosynthesis.html"><span class="dir">← 上一章</span><span class="t">光合作用——太阳的召唤</span></a>
+      <a class="next" href="ch05-sex.html"><span class="dir">下一章 →</span><span class="t">性——地球上最伟大的彩票</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 04A：内共生账本
+   原核：能量 ∝ r²；真核：能量 ∝ r² + 线粒体膜 × r³
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("ccCanvas");
+  if (!cv) return;
+
+  const LW = 1000, LH = 580;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const C = {
+    amber: "#e6a24a", mint: "#63d3ad", cyan: "#6cc9d6", red: "#df6a52",
+    dim: "#7d968a", txt: "#d3ded5", line: "#1d332b", violet: "#a78bd6",
+  };
+  const MONO = "'Cascadia Mono', Consolas, monospace";
+
+  let radius = 10, mito = 400, demand = 1.0;
+  let pulse = 0, phase = 0;
+
+  function calc() {
+    const r = radius, n = mito, d = demand;
+    const atpPro = r * r;
+    const atpEuk = r * r + (n / 1000) * r * r * r;
+    const genes = r * r * r;
+    const perPro = 10 * atpPro / (genes * d);
+    const perEuk = 10 * atpEuk / (genes * d);
+    const capPro = 10 * atpPro / d;
+    const capEuk = 10 * atpEuk / d;
+    return {
+      r: r, n: n, atpPro: atpPro, atpEuk: atpEuk,
+      perPro: perPro, perEuk: perEuk, capPro: capPro, capEuk: capEuk,
+      sav: 3 / r,
+    };
+  }
+
+  function cellRadiusPx(r) {
+    const t = (Math.log10(r) - Math.log10(.5)) / (Math.log10(50) - Math.log10(.5));
+    return 40 + t * 145;
+  }
+
+  function drawCell(m) {
+    const cx = 272, cy = 268;
+    const R = cellRadiusPx(m.r);
+    const eu = m.n > 0;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 32, 26, .35)";
+    CT.rr(ctx, 34, 76, 490, 400, 12); ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .8)";
+    ctx.stroke();
+    ctx.restore();
+
+    CT.label(ctx, "细胞剖面 / CELL", 48, 98, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, (eu ? "真核细胞" : "原核细胞") + " · r = " + m.r.toFixed(1) + " µm", 510, 98, {
+      font: "9px " + MONO, color: eu ? C.amber : C.cyan, align: "right", stroke: false,
+    });
+
+    /* 细胞质 */
+    const cg = ctx.createRadialGradient(cx - R * .3, cy - R * .3, R * .1, cx, cy, R);
+    cg.addColorStop(0, "rgba(18, 60, 48, .9)");
+    cg.addColorStop(1, "rgba(6, 22, 17, .96)");
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+    /* 膜 */
+    ctx.strokeStyle = eu ? "rgba(230, 162, 74, .9)" : "rgba(108, 201, 214, .85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(99, 211, 173, .35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 5, 0, Math.PI * 2); ctx.stroke();
+
+    if (!eu) {
+      /* 原核：拟核 + 质膜褶皱 */
+      ctx.save();
+      ctx.strokeStyle = "rgba(108, 201, 214, .55)";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const a = -0.9 + i * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+        ctx.quadraticCurveTo(cx + Math.cos(a) * R * .55, cy + Math.sin(a) * R * .55, cx + Math.cos(a + .45) * R * .3, cy + Math.sin(a + .45) * R * .3);
+        ctx.stroke();
+      }
+      ctx.restore();
+      CT.label(ctx, "质膜褶皱", cx - R * .55, cy - R * .55, { font: "8px " + MONO, color: C.cyan, stroke: false });
+
+      /* 拟核 */
+      ctx.save();
+      ctx.strokeStyle = "rgba(167, 139, 214, .8)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let px = cx - R * .28, py = cy + R * .05;
+      ctx.moveTo(px, py);
+      for (let i = 0; i < 8; i++) {
+        px += R * .09;
+        py += Math.sin(i * 1.7) * R * .08;
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, "拟核 DNA", cx, cy + R * .36, { font: "8px " + MONO, color: C.violet, align: "center", stroke: false });
+    } else {
+      /* 细胞核 */
+      const nx = cx - R * .24, ny = cy - R * .12, nr = R * .27;
+      const ng = ctx.createRadialGradient(nx - nr * .3, ny - nr * .3, 1, nx, ny, nr);
+      ng.addColorStop(0, "rgba(90, 120, 180, .55)");
+      ng.addColorStop(1, "rgba(30, 45, 80, .8)");
+      ctx.fillStyle = ng;
+      ctx.beginPath(); ctx.arc(nx, ny, nr, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(108, 201, 214, .45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(nx, ny, nr, 0, Math.PI * 2); ctx.stroke();
+      CT.label(ctx, "核", nx, ny + 4, { font: "9px " + MONO, color: "rgba(211, 222, 213, .8)", align: "center", stroke: false });
+
+      /* 线粒体 */
+      const count = Math.min(70, Math.round(m.n / 8));
+      const golden = 2.39996;
+      for (let i = 0; i < count; i++) {
+        const a = i * golden + phase * .05;
+        const rr = R * (.34 + .55 * Math.sqrt((i + .5) / count));
+        const mx = cx + Math.cos(a) * rr;
+        const my = cy + Math.sin(a) * rr * .9;
+        if (Math.hypot(mx - nx, my - ny) < nr + 5) continue;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(a + .5);
+        ctx.fillStyle = "rgba(230, 162, 74, .75)";
+        ctx.beginPath(); ctx.ellipse(0, 0, 6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 220, 160, .55)";
+        ctx.lineWidth = .8;
+        ctx.beginPath(); ctx.moveTo(-3, -1); ctx.lineTo(0, 1); ctx.lineTo(3, -1); ctx.stroke();
+        ctx.restore();
+      }
+      CT.label(ctx, "线粒体 ×" + m.n, cx + R * .38, cy + R * .58, {
+        font: "8px " + MONO, color: C.amber, align: "center", stroke: false,
+      });
+    }
+
+    /* 内共生动画 */
+    if (pulse > 0) {
+      const f = 1 - pulse;
+      const bx = cx + R + 46 - f * (R + 34);
+      const by = cy + R * .18;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.fillStyle = "rgba(99, 211, 173, .9)";
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 5, .3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, .6)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, "内共生", bx, by - 18, { font: "8.5px " + MONO, color: C.mint, align: "center", stroke: false });
+      ctx.strokeStyle = "rgba(99, 211, 173, " + (pulse * .5) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R + (1 - pulse) * 30, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    /* 底部标签 */
+    CT.label(ctx, eu ? "宿主 + 内共生细菌 → 线粒体" : "单层质膜 · 没有细胞核和线粒体", cx, 462, {
+      font: "8.5px " + MONO, color: eu ? "rgba(230, 162, 74, .75)" : "rgba(108, 201, 214, .7)", align: "center", stroke: false,
+    });
+  }
+
+  function drawChart(m) {
+    const x = 548, y = 76, w = 420, h = 400;
+    ctx.save();
+    CT.rr(ctx, x, y, w, h, 10);
+    ctx.fillStyle = "rgba(8, 26, 21, .55)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+    ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "每个基因的 ATP / ENERGY PER GENE", x + 12, y + 20, { font: "600 9.5px " + MONO, color: C.amber, stroke: false });
+
+    const x0 = x + 54, x1 = x + w - 20, y0 = y + 42, y1 = y + h - 40;
+    const LR0 = Math.log10(.5), LR1 = Math.log10(50), LY0 = -2, LY1 = 2;
+    const px = function (r) { return x0 + (Math.log10(r) - LR0) / (LR1 - LR0) * (x1 - x0); };
+    const py = function (v) { return y1 - (Math.log10(Math.max(1e-4, v)) - LY0) / (LY1 - LY0) * (y1 - y0); };
+
+    /* 网格 */
+    ctx.strokeStyle = "rgba(125, 150, 138, .12)";
+    ctx.lineWidth = 1;
+    [0.5, 1, 5, 10, 50].forEach(function (r) {
+      ctx.beginPath(); ctx.moveTo(px(r), y0); ctx.lineTo(px(r), y1); ctx.stroke();
+    });
+    [.01, .1, 1, 10, 100].forEach(function (v) {
+      ctx.beginPath(); ctx.moveTo(x0, py(v)); ctx.lineTo(x1, py(v)); ctx.stroke();
+    });
+
+    /* 维持线 */
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(223, 106, 82, .55)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x0, py(1)); ctx.lineTo(x1, py(1)); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "维持线", x0 + 6, py(1) - 6, { font: "8px " + MONO, color: C.red, stroke: false });
+
+    /* 曲线 */
+    function curve(fn, color, dash) {
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const r = Math.pow(10, LR0 + (LR1 - LR0) * i / 120);
+        const v = fn(r);
+        const xx = px(r), yy = py(v);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    curve(function (r) { return 10 * (r * r) / (r * r * r * demand); }, C.cyan, [5, 4]);
+    curve(function (r) { return 10 * (r * r + (mito / 1000) * r * r * r) / (r * r * r * demand); }, C.amber, null);
+
+    /* 当前点 */
+    const cur = mito > 0 ? m.perEuk : m.perPro;
+    const cx = px(m.r), cy = py(cur);
+    ctx.save();
+    ctx.shadowColor = cur >= 1 ? "rgba(99, 211, 173, .7)" : "rgba(223, 106, 82, .7)";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = cur >= 1 ? C.mint : C.red;
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = cur >= 1 ? C.mint : C.red;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.stroke();
+
+    /* 轴标签 */
+    [0.5, 1, 5, 10, 50].forEach(function (r) {
+      CT.label(ctx, String(r), px(r), y1 + 14, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    });
+    [.01, .1, 1, 10, 100].forEach(function (v) {
+      CT.label(ctx, String(v), x0 - 8, py(v) + 3, { font: "8px " + MONO, color: C.dim, align: "right", stroke: false });
+    });
+    CT.label(ctx, "细胞半径 / µm", (x0 + x1) / 2, y1 + 30, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+
+    /* 图例 */
+    ctx.save();
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x + 14, y + h - 10); ctx.lineTo(x + 34, y + h - 10); ctx.stroke();
+    ctx.strokeStyle = C.amber; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x + 110, y + h - 10); ctx.lineTo(x + 130, y + h - 10); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "原核", x + 40, y + h - 7, { font: "8px " + MONO, color: C.cyan, stroke: false });
+    CT.label(ctx, "真核 + 线粒体", x + 136, y + h - 7, { font: "8px " + MONO, color: C.amber, stroke: false });
+
+    /* 当前读数 */
+    CT.label(ctx, (mito > 0 ? "真核" : "原核") + " · " + cur.toFixed(1) + " ATP/基因", x + w - 14, y + 20, {
+      font: "8.5px " + MONO, color: cur >= 1 ? C.mint : C.red, align: "right", stroke: false,
+    });
+  }
+
+  function paintStats(m) {
+    const el = document.getElementById("ccSAV");
+    if (!el) return;
+    el.textContent = m.sav.toFixed(2) + " µm⁻¹";
+    document.getElementById("ccAtp").textContent = (m.n > 0 ? m.atpEuk : m.atpPro).toFixed(0) + " u";
+    document.getElementById("ccPer").textContent = (m.n > 0 ? m.perEuk : m.perPro).toFixed(1);
+    document.getElementById("ccCap").textContent = (m.n > 0 ? m.capEuk : m.capPro).toFixed(0) + " u";
+    const v = (m.n > 0 ? m.perEuk : m.perPro) >= 1 ? "可行" : "能量不足";
+    const vEl = document.getElementById("ccVerdict");
+    vEl.textContent = v;
+    vEl.style.color = v === "可行" ? "#63d3ad" : "#df6a52";
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    CT.bg(ctx, LW, LH, true);
+    CT.label(ctx, "内共生账本 / ENDOSYMBIOSIS LEDGER", 26, 28, { font: "600 11px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "原核：能量 ∝ r² · 真核：线粒体把呼吸膜搬进体积内部", 26, 45, {
+      font: "9px " + MONO, color: C.dim, stroke: false,
+    });
+    const m = calc();
+    CT.label(ctx, (m.n > 0 ? "EUKARYOTE" : "PROKARYOTE"), 974, 28, {
+      font: "600 10px " + MONO, color: m.n > 0 ? C.amber : C.cyan, align: "right", stroke: false,
+    });
+    drawCell(m);
+    drawChart(m);
+    paintStats(m);
+
+    /* 底部一句话 */
+    ctx.strokeStyle = "rgba(29, 51, 43, .8)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(60, 508); ctx.lineTo(940, 508); ctx.stroke();
+    CT.label(ctx, m.n > 0
+      ? "线粒体让 ATP 供应随体积增长 → 大基因组成为可能"
+      : "所有呼吸膜都在质膜上 → 细胞越大，每个基因分到的能量越少", 500, 534, {
+      font: "10px " + MONO, color: m.n > 0 ? "rgba(230, 162, 74, .85)" : "rgba(108, 201, 214, .85)", align: "center", stroke: false,
+    });
+  }
+
+  CT.range("ccR", function (v) { radius = v; draw(); return v.toFixed(1) + " µm"; });
+  CT.range("ccM", function (v) { mito = v; draw(); return String(v); });
+  CT.range("ccD", function (v) { demand = v; draw(); return v.toFixed(1) + "×"; });
+
+  const endo = document.getElementById("ccEndo");
+  if (endo) endo.addEventListener("click", function () {
+    mito = Math.min(1000, mito + 200);
+    const el = document.getElementById("ccM");
+    el.value = mito;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    pulse = 1;
+    draw();
+  });
+
+  function preset(type) {
+    const vals = type === "bact" ? { ccR: 1, ccM: 0, ccD: 1 } : { ccR: 20, ccM: 400, ccD: 1 };
+    Object.keys(vals).forEach(function (id) {
+      const el = document.getElementById(id);
+      el.value = vals[id];
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  const bact = document.getElementById("ccBact"), euk = document.getElementById("ccEuk");
+  if (bact) bact.addEventListener("click", function () { preset("bact"); });
+  if (euk) euk.addEventListener("click", function () { preset("euk"); });
+
+  if (!CT.reduced) {
+    CT.ticker(function (dt) {
+      phase += dt;
+      if (pulse > 0) pulse = Math.max(0, pulse - dt * .8);
+      draw();
+    }, 24);
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
+

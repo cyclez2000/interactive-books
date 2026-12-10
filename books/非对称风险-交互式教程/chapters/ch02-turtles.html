@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 · 吃掉自己的海龟：不确定性的平等 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 02 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">吃掉自己的海龟：不确定性的平等</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第二章 · WHY EACH ONE SHOULD EAT HIS OWN TURTLES</p>
+    <span class="opener-num" aria-hidden="true">02</span>
+    <h1>吃掉自己的海龟：不确定性的平等</h1>
+    <p class="lede">古罗马有一句谚语：<em>捕到海龟的人，自己得把海龟吃掉</em>。出处是一桩小小的骗局——一群渔夫煮了一大锅海龟，尝过之后自己都不肯下嘴，正好商业之神墨丘利路过，他们便热情地请神来“享用”，被识破后，墨丘利逼着所有人把海龟吃了下去。这句话把整本书的伦理压成了一个动作：<strong>你端给别人的东西，自己得先敢吃。</strong>这一章要看的，是这句话如何变成法律、变成习俗、变成三千八百年前一根石柱上的条文。</p>
+    <p class="bookmap">原书对应：<b>第二卷《初探代理人问题》第 1 章</b>「为什么每个人都必须吃掉自己捕到的海龟」· <b>第一卷</b>「从汉谟拉比到康德」「从康德到胖子托尼」</p>
+  </header>
+
+  <!-- ============ 实验 02A：汉谟拉比建筑公司 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 02A · 汉谟拉比建筑公司 — 把责任装回一座小镇</h2>
+      <span class="panel-sub">一镇十二名建造者 · 三档建筑质量 · 责任强度从「无」到「抵命」可调</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="hammu" aria-label="一座小镇的建造者逐年选择建筑质量：每座塔的颜色代表质量档位，红色是低质、琥珀是中质、薄荷是高质；风暴会横扫小镇并击倒不结实的塔；下方的曲线显示平均质量与塌方率随责任强度的变化"></canvas>
+      <p class="figcap">十二名建造者各占一块地，每年独立选择建塔的质量：<b>低（约 1/3 高度，成本低）· 中 · 高（最贵、最结实）</b>。价格对所有质量一视同仁——反正买家分辨不出来，直到风暴来临。风暴每年以一定概率横扫小镇，强度随机；<b>超过质量档位，塔就塌</b>，住户死亡，建造者按责任强度受罚：轻则赔偿、重则倾家荡产、最重处死（出局换人）。建造者靠自己的盈亏账本学习——被罚得越狠，低质量就越“不划算”。<b>下方两条曲线</b>是平均建筑质量（薄荷）与塌方率（珊瑚）的九十年记录。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="责任强度预设">
+          <button class="chip" type="button" data-lam="0" aria-pressed="false">无责任 · 0</button>
+          <button class="chip" type="button" data-lam="1" aria-pressed="true">赔偿 · 1</button>
+          <button class="chip" type="button" data-lam="3" aria-pressed="false">抵命 · 3</button>
+        </div>
+        <div class="ctl"><label for="hmLam">责任强度 λ</label><input id="hmLam" type="range" min="0" max="3" step="0.25" value="1"><output>赔偿</output></div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="hmStorm">风暴强度</label><input id="hmStorm" type="range" min="50" max="160" step="5" value="100"><output>×1.00</output></div>
+        <button class="chip" type="button" id="hmWind">手动刮一场风</button>
+        <button class="chip" type="button" id="hmSpeed" aria-pressed="false">快进 ×4</button>
+        <button class="chip" type="button" id="hmReset">重建小镇</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">平均建筑质量<b class="cyan" id="hmQ">—</b></span>
+      <span class="stat">累计塌方<b class="amber" id="hmCol">—</b></span>
+      <span class="stat">住户死亡<b class="red" id="hmDead">—</b></span>
+      <span class="stat">建造者出局（破产 / 抵命）<b class="plain" id="hmFire">—</b></span>
+      <span class="stat">建造者平均财富<b class="plain" id="hmW">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先把责任拖回 <b>无责任</b>，跑上几十年——你会看到低质量的塔占满小镇，塌方与死亡数字飞涨：<b>不是建造者更坏了，而是坏选择没人买单</b>。再把责任推向 <b>抵命</b>：塔普遍变高变结实，塌方率掉下来，但注意另一行数字——<b>出局的人变多了</b>：责任越重，行业越频繁地换人。压力测试：把风暴强度拉满，或点「手动刮一场风」；高质量也不是无敌的，它只是<em>相对</em>更可能活下来。<b>汉谟拉比要的从来不是仁慈或严酷，而是让“房子会不会塌”这件事，和建造者的命运连成同一根线。</b></p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">2.1</span>渔夫、墨丘利，与「你不能拿别人的牙齿吃饭」</h2>
+    <p>墨丘利故事的分量，全在最后一句判词里：<strong>你喂给别人什么，自己就得能吃什么</strong>。塔勒布拿它当作全书的伦理原点，因为它同时做了两件事：一是拆穿了“推销”——一群自己都不吃海龟的人，热情地把它端给你，这不叫好意，叫转移；二是给出了检验的办法——别看话，看那个人自己的盘子。</p>
+    <p>他由此划下第一道线：<strong>给建议和卖东西，必须分开</strong>。一个人可以兜售产品——大大方方夸它；但把“我是为你好”当作销售话术，性质就变了。书里说“每天都有新客户出生”，而你遇到的大多数“专业意见”，其实是换了名字的推销。判别方法还是那句：他的海龟在谁的盘子里？</p>
+
+    <h2><span class="h2no">2.2</span>罗得岛的粮食：什么叫「不确定性的平等」</h2>
+    <p>西塞罗在《论义务》里转述过一桩古老的争论。一个商人从亚历山大港运粮到罗得岛，岛上正闹饥荒、粮价高昂。他知道后面还有好几条船载着粮食正在途中——这件事，他要不要告诉罗得岛人？两位斯多葛派哲学家给出了相反的意见：<strong>巴比伦的第欧根尼</strong>说，只说法律要求你说的；<strong>塔尔苏斯的安提帕特</strong>说，凡是买主不知道而你知道的，你都要说。塔勒布明确站在安提帕特一边，理由不是漂亮，而是<em>稳健</em>：这条规则不依赖时间、地点、市场行情、对手是谁——“伦理总是比法律更稳健；时间长了，是法律向伦理收敛，而不是反过来。”</p>
+    <p>为什么一条“多嘴”的规矩值得这么认真？因为塔勒布把整本书的核心概念放在了这里：<strong>不对称</strong>。交易的一大半内容，是“谁掌握确定性、谁承担不确定性”。伊斯兰教法里有一个词叫 <em>gharar</em>，塔勒布把它翻译成<strong>“不确定性的不平等”</strong>：如果一件事的随机结果，一方是确定的（他知道楼会塌、酒已变酸、后面还有运粮船），另一方却还在抽签——这种不对称在教法的判决里已经接近盗窃。对塔勒布来说，gharar 之所以迷人，是因为它不问你合同写没写清楚，它问：<em>同一场风波里，两边是不是站在同一个位置？</em></p>
+    <p>他还描述过自己当交易员时的一条“行规”。在市场上向人推销你明知超出需求的货量（这叫 stuffing），对同行是禁忌，做了要被圈子里的人孤立；但同样的手法用在远方匿名的买主身上，人们却习以为常。同一个人，两套伦理——一个是“关系型”的，一个是“交易型”的，中间隔着一道墙：墙内是“我们”，墙外是“瑞士人”（交易员对匿名买主的戏称）。塔勒布的观察是：这道墙人人都有，重要的不是拆掉它（拆不掉），而是<strong>看清墙在哪里、然后尽量让墙外的事也用墙内的规矩办</strong>。</p>
+
+    <h2><span class="h2no">2.3</span>汉谟拉比：把不确定性掰回对称</h2>
+    <p>如果说 gharar 是诊断，汉谟拉比法典就是人类最早的处方。约三千八百年前，巴比伦的石柱上刻着一条著名的规定：<strong>建造者给人盖房子，若房子因质量不佳倒塌而压死房主，建造者处死</strong>；压死房主的儿子，就处死建造者的儿子；若只是财物损毁，则按价赔偿。塔勒布把它读成一份“风险共担设计”：法律没有规定墙要多厚、地基要多深——它只规定了一件事，让建造者和房主面对同一场风暴。至于墙有多厚，建造者自己会算。</p>
+    <p>这就是本章实验的核心机制：<strong>你不用说服任何人变好，你只需要改变“坏”的代价</strong>。责任强度为零时，低质量最划算，均衡就是满城危楼；责任压到“抵命”，每一块砖的账都算在建塔人自己头上，高质量反而不吃亏——至于这时谁是“好人”，已经不重要了。塔勒布对“傻瓜与骗子”的区分也落在这里：<em>傻瓜是不懂风险的人，他会被系统淘汰，不必担心；骗子（crook）是把风险转嫁给别人的人，他不会被淘汰，所以必须靠对称性来治</em>。汉谟拉比的石柱，就是给骗子准备的地面。</p>
+    <p>他还顺手在石柱与神殿之间做了一次比较。孔子的“己所不欲，勿施于人”与犹太先贤希勒尔的版本，被塔勒布称为<strong>白银法则</strong>；而“你希望别人怎么待你，你就怎么待别人”的<strong>黄金法则</strong>，问题在于：你并不真的知道对别人什么是好——把你的喜好强加于人，常常就是灾难的开始。白银法则是一条减法：不确定什么是善，就把“确定会带来伤害的事”先划掉。康德的普遍法则（只做你愿意让它变成普遍规律的事）离它很近，但塔勒布嫌它过于苛刻、难以执行；更可操作的版本是那台实验里的天平——<strong>愿不愿意让同一件事发生在自己身上</strong>。</p>
+
+    <h2><span class="h2no">2.4</span>对角线、同一条船、以及「咱们」的边界</h2>
+    <p>这一章的末尾，塔勒布摆了三个小道具，你可以拿去当随身尺子。<strong>第一把叫“对角线”</strong>：会场里人人高谈阔论，请找一找谁坐在“说的”与“做的”对上的那条对角线上——他的意见与他的处境是否一致。<strong>第二把是“船”</strong>：海上风暴来了，乘客与船长在同一条船上，这时游说、公关、话术全部失效，只剩共同的不确定性——风浪对乘客和船长一视同仁。<strong>第三把是一句拉丁文</strong>：<em>Non mihi, non tibi, sed nobis</em>——既不为我，也不为你，而是为我们。</p>
+    <p>三把尺子量的是同一件事：<strong>你到底在多大的“我们”里共担风险。</strong>塔勒布从不要求你无条件爱全人类，他要求的是问清边界：对一个集市上的熟人、一个陌生产业链上的买家、一个从未谋面的“瑞士人”，你各自在什么位置下赌注；以及，<strong>你愿意把哪一条规矩，用在“我们”之外</strong>。石柱给出的答案是三百八十个世纪前的事，而问题本身，从来都是新的。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>模型把复杂的建筑行业压缩成了三档质量、一种惩罚、一条风暴强度：它当然不是工程学，也不是法律史。它只想让你看见一条回路——<b>责任改变收益，收益改变选择，选择改变后果</b>。真实的行业里，这条回路上还挂着保险、担保、评级、监管、名誉；但正因为有这么多缓冲，“责任”这根线是否接得通，往往才是那个真正的变量。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">2.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“捕到海龟的人，自己得吃掉海龟”——塔勒布引用这句谚语，最想表达的是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>贩卖海鲜要保证新鲜</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>渔夫应该自己消化库存，不要麻烦别人</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>你端给别人的东西，自己得先敢吃——把“给建议”和“卖东西”分开，销售话术不能冒充善意</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>神话里的神都擅长做生意</span></button>
+    <p class="explain">墨丘利识破的骗局是：渔夫自己不吃的海龟，却热情地端给神。塔勒布由此立下全书的伦理原点——<b>你喂给别人什么，自己就得能吃什么</b>；换成商业语言：兜售可以大方承认，但“我是为你好”的包装如果只是话术，就成了一桩转移。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">关于“不确定性的平等”（gharar），下面哪种理解最接近塔勒布的意思？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>买卖双方必须掌握完全一样的信息，否则交易非法</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>若一方对结果近乎确定、另一方仍在承担不确定性，这种不对称已接近盗窃——目标是让双方面对同一份不确定性</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>“买者自负”（caveat emptor）是唯一稳健的规则</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要合同写清楚了，就不存在伦理问题</span></button>
+    <p class="explain">gharar 关注的不是“信息量相等”（未来对谁都未知，A 太强），而是<b>确定性的分布</b>：货已知有缺陷、酒已知在变酸、粮船已知在途中——一方手里的确定性，另一方没有，这种结构才被判为接近偷窃。塔勒布站安提帕特一边：披露到法律之外，不是因为道德洁癖，而是因为这条规则更稳健——C、D 都只把底线交给法律与文本，恰好是他要绕开的思路。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在实验 02A 中，把责任强度从 0 推到 3，观察到的变化，最准确的解释是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>建造者的品德变好了，他们开始自觉选择高质量</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>风暴变少了，所以塔更容易存活</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>责任改变了收益结构：低质量不再划算，于是“被淘汰的不再是住户而是坏选择”，平均质量是被筛选出来的结果</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>住户提出了更结实的住房要求，倒逼建造者改进</span></button>
+    <p class="explain">实验里没有人变得“更善良”：建造者始终按自己的盈亏学习。变化来自<b>收益结构</b>——罚款进入低质量的账本，坏选择开始亏钱、开始出局；风暴与住户偏好都没有改变。这正是汉谟拉比那条石律的现代读法：与其劝人行善（黄金法则的难处），不如让坏选择自己承担后果（对称性）。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在有了一把尺子：<b>同一场不确定性里，两边的位置是否对称</b>。下一章会把这把尺子反过来用：如果一边站着一个“绝不让步”的极少数派，另一边是“无所谓”的绝大多数——不对称会倒向谁？答案可能出乎你的直觉：人数少的那个。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch01-antaeus.html"><span class="dir">← 上一章</span><span class="t">安泰俄斯之死：离开地面的代价</span></a>
+      <a class="next" href="ch03-minority.html"><span class="dir">下一章 →</span><span class="t">最不宽容者获胜：顽固的少数派</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 02A：汉谟拉比建筑公司
+   每名建造者三档质量（低/中/高）之间用 ε-贪心学习；
+   塔的存亡由“风暴强度 > 质量”决定；塌方按责任强度 λ 罚款，
+   λ 足够大时处死（出局换人，经验清零）。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("hammu");
+  if (!cv) return;
+  const LW = 960, LH = 512;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+  const QCOL = ["#a8552f", "#f0a94c", "#5cb6a4"];
+
+  const NB = 12;
+  const QUAL = [0.35, 0.60, 0.85];
+  const COST = [0.22, 0.45, 0.72];
+  const BASE_STORM = 0.5;
+  const WINDOW = 90;
+
+  let lam = 1.0, stormI = 1.0, speed = 1;
+  let year = 0, acc = 0, tAll = 0;
+  let collapses = 0, deaths = 0, fired = 0;
+  let stormT = 0, stormSev = 0, stormOn = false, forceStorm = false;
+  const hq = [], hc = [];
+
+  function mk() {
+    return { q: 1, wealth: 0, ledger: [{ s: 0, c: 0 }, { s: 0, c: 0 }, { s: 0, c: 0 }], flash: 0 };
+  }
+  const B = [];
+  for (let i = 0; i < NB; i++) B.push(mk());
+
+  function reset() {
+    year = 0; acc = 0; collapses = 0; deaths = 0; fired = 0;
+    stormT = 0; stormSev = 0; stormOn = false; forceStorm = false;
+    hq.length = 0; hc.length = 0;
+    for (let i = 0; i < NB; i++) B[i] = mk();
+    paint();
+  }
+
+  function pickQuality(b) {
+    const fresh = b.ledger[0].c + b.ledger[1].c + b.ledger[2].c < 3;
+    if (fresh || Math.random() < 0.12) return (Math.random() * 3) | 0;
+    let best = 0, bv = -1e9;
+    for (let j = 0; j < 3; j++) {
+      const L = b.ledger[j];
+      if (L.c === 0) { best = j; break; }
+      const v = L.s / L.c;
+      if (v > bv) { bv = v; best = j; }
+    }
+    return best;
+  }
+
+  function stepYear() {
+    year++;
+    stormOn = Math.random() < BASE_STORM || forceStorm;
+    forceStorm = false;
+    stormSev = 0;
+    if (stormOn) {
+      const u = Math.random();
+      stormSev = stormI * (0.15 + 0.75 * u * u);
+      if (Math.random() < 0.06) stormSev *= 1.35;      // 偶发超级风暴
+      stormT = 1;
+    }
+    let qSum = 0, nAlive = 0, col = 0;
+    for (let i = 0; i < NB; i++) {
+      const b = B[i];
+      const q = pickQuality(b);
+      b.q = q;
+      const qv = QUAL[q], c = COST[q];
+      if (!stormOn) {
+        b.wealth += 1 - c;
+        b.ledger[q].s += 1 - c; b.ledger[q].c++;
+        qSum += qv; nAlive++;
+        continue;
+      }
+      if (stormSev > qv) {
+        col++; collapses++; deaths += 2;
+        const pen = 2.0 * lam;
+        const payoff = -c - pen;
+        b.wealth += payoff;
+        b.ledger[q].s += payoff; b.ledger[q].c++;
+        b.flash = 1;
+        const executed = lam >= 2.75;
+        if (executed || b.wealth < -0.5) {
+          fired++;
+          B[i] = mk();                 // 出局换人，行业记忆不清、个人记忆清零
+          continue;
+        }
+      } else {
+        b.wealth += 1 - c;
+        b.ledger[q].s += 1 - c; b.ledger[q].c++;
+      }
+      qSum += qv; nAlive++;
+    }
+    hq.push(nAlive ? qSum / nAlive : 0);
+    hc.push(col / NB);
+    if (hq.length > WINDOW) { hq.shift(); hc.shift(); }
+  }
+
+  /* —— 绘图 —— */
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  /* 小镇布局 */
+  const TX0 = 48, TY0 = 66, PLW = 144, PLH = 104;
+  const CX0 = 64, CX1 = 896, CY0 = 324, CY1 = 452;
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    label("第 " + year + " 年" + (stormOn ? " · 风暴！强度 " + stormSev.toFixed(2) : " · 平静"), TX0, 40, stormOn ? CORAL : TXT, "600 11px " + MONO);
+    /* 质量图例 */
+    for (let j = 0; j < 3; j++) {
+      const lx = 600 + j * 106;
+      ctx.fillStyle = QCOL[j];
+      ctx.fillRect(lx, 30, 12, 12);
+      label(["低质", "中质", "高质"][j] + " · 成本 " + COST[j], lx + 17, 40, DIM, "10px " + MONO);
+    }
+
+    /* 土地与塔 */
+    for (let i = 0; i < NB; i++) {
+      const b = B[i];
+      const c = i % 6, r = (i / 6) | 0;
+      const px = TX0 + c * PLW, py = TY0 + r * PLH;
+      const gx = px + 8, gw = PLW - 16;
+      const groundY = py + PLH - 22;
+      ctx.fillStyle = "#0f151c";
+      ctx.fillRect(gx, py + 6, gw, PLH - 26);
+      ctx.strokeStyle = "#1c2632";
+      ctx.strokeRect(gx + 0.5, py + 6.5, gw - 1, PLH - 27);
+      /* 抖动（风暴时） */
+      const jx = stormOn && stormT > 0 ? Math.sin(tAll * 33 + i * 2.1) * 2.4 * stormT : 0;
+      const bw = 42;
+      const bh = 14 + QUAL[b.q] * 62;
+      const bx = px + 20 + jx, by = groundY - bh;
+      if (b.flash > 0.35) {
+        /* 废墟 */
+        ctx.fillStyle = "#3a2f2a";
+        ctx.fillRect(bx - 3, groundY - 16, bw + 8, 16);
+        ctx.fillStyle = "#5a4436";
+        for (let k = 0; k < 5; k++) {
+          const rx = bx + (k * 9) % (bw + 4);
+          ctx.fillRect(rx, groundY - 10 - ((k * 5) % 8), 6, 8);
+        }
+        ctx.fillStyle = "rgba(238,106,90," + (0.35 * b.flash).toFixed(2) + ")";
+        ctx.fillRect(gx, py + 6, gw, PLH - 26);
+      } else {
+        ctx.fillStyle = QCOL[b.q];
+        ctx.fillRect(bx, by, bw, bh);
+        /* 窗户 */
+        ctx.fillStyle = "rgba(10,14,19,.55)";
+        for (let wy = by + 8; wy < groundY - 8; wy += 12) {
+          ctx.fillRect(bx + 7, wy, 8, 5);
+          ctx.fillRect(bx + 27, wy, 8, 5);
+        }
+        /* 住户两名 */
+        ctx.fillStyle = b.flash > 0 ? CORAL : "#9fb2c4";
+        ctx.beginPath(); ctx.arc(px + 96, groundY - 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + 108, groundY - 8, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      /* 地面线 */
+      ctx.strokeStyle = "#2c3b47";
+      ctx.beginPath(); ctx.moveTo(gx, groundY + 0.5); ctx.lineTo(gx + gw, groundY + 0.5); ctx.stroke();
+    }
+
+    /* 风暴扫过 */
+    if (stormOn && stormT > 0) {
+      const prog = 1 - stormT;
+      const bandX = TX0 + prog * (TX0 + 6 * PLW - TX0);
+      const grad = ctx.createLinearGradient(bandX - 60, 0, bandX + 20, 0);
+      grad.addColorStop(0, "rgba(120,200,255,0)");
+      grad.addColorStop(0.7, "rgba(120,200,255,.16)");
+      grad.addColorStop(1, "rgba(200,235,255,.28)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(bandX - 60, TY0 - 4, 80, 2 * PLH + 8);
+    }
+
+    /* —— 趋势图 —— */
+    label("九十年记录：平均建筑质量（薄荷） · 年度塌方率（珊瑚）", CX0, 308, TXT, "600 11px " + MONO);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 2; g++) {
+      const y = CY1 - (CY1 - CY0) * g / 2 + 0.5;
+      ctx.beginPath(); ctx.moveTo(CX0, y); ctx.lineTo(CX1, y); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "10px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(g === 2 ? "100%" : (g === 1 ? "50%" : "0"), CX0 - 8, y);
+    }
+    ctx.strokeRect(CX0 + 0.5, CY0 + 0.5, CX1 - CX0 - 1, CY1 - CY0 - 1);
+    function line(arr, color, scale) {
+      if (arr.length < 2) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(CX0, CY0, CX1 - CX0, CY1 - CY0); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = CX0 + (i + WINDOW - arr.length) / WINDOW * (CX1 - CX0);
+        const y = CY1 - Math.min(1, Math.max(0, arr[i] * scale)) * (CY1 - CY0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    line(hq, MINT, 1);
+    line(hc, CORAL, 1);
+    /* 最近年份的质量读数 */
+    if (hq.length) {
+      const last = hq[hq.length - 1];
+      const y = CY1 - last * (CY1 - CY0);
+      label("当前质量 " + (last * 100).toFixed(0) + "%", CX1 - 6, y - 6, MINT, "10px " + MONO, "right");
+    }
+  }
+
+  /* —— DOM 读数 —— */
+  const $ = function (id) { return document.getElementById(id); };
+  let paintAcc = 0;
+  function paint() {
+    if (!$("hmQ")) return;
+    let qs = 0, w = 0;
+    for (let i = 0; i < NB; i++) { qs += QUAL[B[i].q]; w += B[i].wealth; }
+    $("hmQ").textContent = (qs / NB * 100).toFixed(0) + " / 100";
+    $("hmQ").className = (qs / NB) > 0.62 ? "" : ((qs / NB) > 0.48 ? "amber" : "red");
+    $("hmCol").textContent = collapses + " 次";
+    $("hmDead").textContent = deaths + " 人";
+    $("hmFire").textContent = fired + " 人";
+    $("hmW").textContent = (w / NB).toFixed(1);
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    tAll += dt;
+    acc += dt * speed;
+    while (acc >= 0.55) { acc -= 0.55; stepYear(); }
+    if (stormT > 0) stormT = Math.max(0, stormT - dt * 0.9);
+    for (let i = 0; i < NB; i++) if (B[i].flash > 0) B[i].flash = Math.max(0, B[i].flash - dt * 0.55);
+    paintAcc += dt;
+    if (paintAcc > 0.15) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  function syncLamChips() {
+    document.querySelectorAll("[data-lam]").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(Math.abs(parseFloat(x.dataset.lam) - lam) < 0.01));
+    });
+  }
+  CT.range("hmLam", function (v) {
+    lam = v;
+    const word = lam >= 2.75 ? "抵命" : (lam >= 1.75 ? "加倍赔偿" : (lam >= 0.75 ? "等额赔偿" : "无责任"));
+    syncLamChips();
+    return word + " λ=" + lam.toFixed(2);
+  });
+  CT.range("hmStorm", function (v) { stormI = v / 100; return "×" + stormI.toFixed(2); });
+  document.querySelectorAll("[data-lam]").forEach(function (x) {
+    x.addEventListener("click", function () {
+      lam = parseFloat(x.dataset.lam);
+      const el = document.getElementById("hmLam");
+      el.value = lam;
+      el.dispatchEvent(new Event("input"));
+    });
+  });
+  document.getElementById("hmWind").addEventListener("click", function () { forceStorm = true; });
+  document.getElementById("hmSpeed").addEventListener("click", function () {
+    speed = speed === 1 ? 4 : 1;
+    this.setAttribute("aria-pressed", String(speed === 4));
+    this.textContent = speed === 4 ? "恢复 ×1" : "快进 ×4";
+  });
+  document.getElementById("hmReset").addEventListener("click", reset);
+
+  reset();
+  draw();
+})();
+</script>
+</body>
+</html>

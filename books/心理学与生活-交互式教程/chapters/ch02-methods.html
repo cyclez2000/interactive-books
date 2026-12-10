@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章 · 心理学的研究方法 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 02 / 16 章 · 第 1 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">心理学的研究方法</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.02 · RESEARCH METHODS IN PSYCHOLOGY</p>
+    <p class="chapno">第 <b>02</b> / 16 章 · 第 1 册 · 行为的生物学基础与感知觉</p>
+    <h1>心理学的研究方法</h1>
+    <p class="lede">「冰淇淋卖得最好的月份，溺水的人也最多。」这句话里没有一个字是假的，但它推不出任何有用的结论。这一章你会亲手抽出一堆样本、画出一条抽样分布，再亲手制造一次假相关——然后把它拆穿。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 2 章 Research Methods in Psychology</b></p>
+  </header>
+
+  <!-- ============ 实验 02A：抽样机 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 02A</span>
+      <h2 class="fig-title">抽样机 — 为什么「样本均值」自己也有分布</h2>
+      <span class="fig-sub">SAMPLING DISTRIBUTION · SE = σ/√n</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="sampler" aria-label="左栏是总体的钟形分布曲线，右栏是重复抽样得到的样本均值直方图与理论抽样分布曲线"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="drawOne" type="button">抽 1 个样本</button>
+      <button class="btn" id="drawFifty" type="button">快速抽 50 个</button>
+      <button class="btn ghost" id="clearPool" type="button">清空</button>
+      <div class="ctl">
+        <label for="nRange">样本量 n</label>
+        <input id="nRange" type="range" min="5" max="200" step="5" value="30">
+        <output>30 个</output>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">样本量 n</span><span class="v" id="roN">30</span></span>
+      <span class="ro"><span class="k">已抽样本数</span><span class="v indigo" id="roK">0</span></span>
+      <span class="ro"><span class="k">最近一次样本均值</span><span class="v amber" id="roMean">—</span></span>
+      <span class="ro"><span class="k">实测样本均值标准差</span><span class="v coral" id="roSd">—</span></span>
+      <span class="ro"><span class="k">理论 SE = σ/√n</span><span class="v mint" id="roSe">2.74</span></span>
+    </div>
+    <p class="fig-note">玩法：连点「抽 1 个样本」，看右栏慢慢堆出一条分布；再把 n 调大，看它如何收窄。<b>样本均值自己就是随机变量</b>——它的波动范围（标准误）等于 σ/√n。要点：n 越大抽样误差越小，但收窄速度是「开根号」的，想让误差减半就要四倍样本。为保证小 n 与大 n 都看得清，直方图分桶宽度会随 n 自动调整（下限 0.2 分）；改变 n 会清空直方图，因为不同 n 的样本均值不能混进同一个分布。</p>
+  </figure>
+
+  <!-- ============ 实验 02B：研究设计沙盘 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 02B</span>
+      <h2 class="fig-title">研究设计沙盘 — 让相关性出现，再让它塌掉</h2>
+      <span class="fig-sub">CORRELATION ≠ CAUSATION · RANDOM ASSIGNMENT</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="sandbox" aria-label="左栏是冰淇淋销量与溺水人数的散点图，点的颜色代表气温；右栏是变量的因果图"></canvas>
+      <div class="callout" id="sandCard" style="max-width:46em;margin:10px auto 16px">
+        <span class="tag" id="scTag">观察性研究 · 相关</span>
+        <p id="scText" style="margin:0">—</p>
+      </div>
+    </div>
+    <div class="fig-ctl">
+      <div class="pills" role="group" aria-label="切换研究设计">
+        <button class="pill" id="randToggle" type="button" aria-pressed="false">随机分配（实验设计）</button>
+      </div>
+      <button class="btn" id="resample" type="button">重采样</button>
+      <div class="ctl">
+        <label for="causeRange">共同原因（气温）强度</label>
+        <input id="causeRange" type="range" min="0" max="100" step="1" value="85">
+        <output>85</output>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">Pearson r</span><span class="v coral" id="rVal">—</span></span>
+      <span class="ro"><span class="k">数据点</span><span class="v" id="roPts">60</span></span>
+      <span class="ro"><span class="k">当前设计</span><span class="v small" id="roMode">观察性研究</span></span>
+      <span class="ro"><span class="k">共同原因强度</span><span class="v amber" id="roCause">85</span></span>
+    </div>
+    <p class="fig-note">玩法：先保持「观察性研究」，拖动<b>气温强度</b>滑杆——气温同时推高冰淇淋与溺水，自己却躲在图里（点的颜色就是它，右栏的因果图也在提示这条路）。再打开<b>随机分配</b>：冰淇淋变成由随机指派决定的变量，它与气温脱钩，r 会一路塌到 0 附近。这就是随机分配的地位：它堵住第三变量的通路，让因果检验成为可能。相关研究能发现关系，但只有实验才能让「谁让谁变」变成可以回答的问题。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">2.1</span>科学方法怎么运转</h2>
+    <p>心理学的研究不是「找证据支持自己的直觉」，而是「让自己的直觉接受被推翻的机会」。这套流程通常被画成一个循环：<strong>理论 → 假设 → 操作化 → 数据 → 修正</strong>。</p>
+    <ul>
+      <li><strong>理论</strong>（theory）：一组组织起来的命题，用来解释与预测一类现象，且要敢做出<em>冒险的预测</em>——冒着被数据否证的风险。</li>
+      <li><strong>假设</strong>（hypothesis）：从理论推出来的、具体且可检验的预测。</li>
+      <li><strong>操作化</strong>（operational definition）：把抽象概念翻译成可测量的程序。比如「攻击性」= 「5 分钟自由游戏中推打玩偶的次数」。</li>
+      <li><strong>数据与修正</strong>：统计告诉你的不是「假设对不对」，而是「数据在多大程度上支持它」；结果不理想时回到理论去修正。</li>
+    </ul>
+    <p>最容易出错、也最容易被跳过的一步是<strong>操作化</strong>：它决定了你到底能看到什么。同一句「他很聪明」，在实验室里可能变成反应时、正确率或老师的评分——三者测到的并不完全是同一样东西。读一篇研究时，先找它的操作化定义，往往比先看结论有用得多。</p>
+
+    <h2><span class="h2no">2.2</span>观察、个案、调查与心理测量</h2>
+    <p>拿到数据的「口味」有好几种，每一种都有自己最容易摔的跟头。</p>
+    <p><strong>自然观察</strong>在真实情境里记录行为，生态效度高，代价是观察者的期待会渗进记录（观察者偏差），被观察者一旦意识到有人在看，行为也会变（反应性）。规范做法是让多名编码者各自独立编码，并报告<strong>编码者间一致性</strong>——如果两个人对同一段录像的判断都难以吻合，这个「测量」本身就不成立。</p>
+    <p><strong>个案研究</strong>把一个个体挖到底，它回答不了「普遍规律」，却很擅长提出假设。20 世纪中叶，一位因手术治疗癫痫而失去海马等结构的患者（H.M.）在之后几十年里记不住新认识的人、新发生的事，却仍能学会新的运动技能——正是这样一个个案，让研究者敢于提出「记忆不是一个整体，而是有好几个系统」。个案的分量在于深度，不在人数。</p>
+    <p><strong>调查法</strong>用问卷或访谈了解一大群人的态度与行为，看起来最「亲民」，坑也最多：样本有没有代表性（下一张提示卡讲两个真实教训）；回应率低与自选样本（愿意填完问卷的人，本来就更有话要说）；措辞效应（同一件事换个问法，答案常常相反）；社会赞许性偏差（人倾向于报告更体面的答案）。</p>
+    <p><strong>心理测量</strong>把「看不见的属性」换算成可以互相比较的分数，因此必须先问两件事：<strong>信度</strong>（reliability，反复测是否稳定）与<strong>效度</strong>（validity，是否真的测到了你想测的东西）。每次都量出 42 厘米的鞋码尺是可信的——但用它测身高，效度为零。这个区分在第 9 章会被拆得更细。</p>
+    <div class="callout crit">
+      <span class="tag">生活中的批判性思维</span>
+      <p><b>「样本无法代表总体」的两个真实教训。</b>其一，1936 年美国总统选举：《文学文摘》寄出上千万份问卷、回收约两百多万份，预测兰登获胜；盖洛普只用约五万人的配额样本，却正确预测了罗斯福。问题不在样本「大不大」，而在它是不是从偏斜的池子里捞出来的——名单偏向较富裕人群，而愿意寄回问卷的人又更「有话要说」。其二，心理学自己的反省：2010 年的一项综述指出，学科里大量结论来自西方、受教育、工业化、富裕、民主（WEIRD）社会的大学生，而这类人群在许多心理指标上恰恰是<strong>世界的少数与异类</strong>。两个教训指向同一句话：<b>先问「这是谁的数据」，再问「数据说了什么」。</b></p>
+    </div>
+
+    <h2><span class="h2no">2.3</span>相关研究：系数与散点</h2>
+    <p>当研究者不去操纵任何变量，只测量两个变量、看它们是否「一起变」，这就是相关研究。结果的摘要是一个数：<strong>皮尔逊相关系数 r</strong>，取值 −1 到 +1。符号表示方向（+1 是完全同步上升，−1 是此消彼长），绝对值表示强度（越接近 0 越无关）。</p>
+    <p>但<strong>只看 r 会漏掉太多东西</strong>，所以正规的报告都要配一张散点图：r 看不见非线性关系（一段漂亮的 U 形曲线，r 可能接近 0），看不见分组，也看不见离群值（一两个极端点足以把 r 拉高或压平）。另外，如果只测了某个受限的区间（比如只调查分数在 90 分以上的学生），相关会被系统性地低估——这叫<strong>取值范围受限</strong>。</p>
+    <p>最要命的问题还是老话：<strong>相关不等于因果</strong>。两个变量一起变，至少有四种可能：A 导致 B；B 导致 A；第三个变量 C 同时推高 A 和 B；或者纯属巧合。上面实验台上的「冰淇淋与溺水」，就是靠一条<strong>第三变量</strong>（气温）撑起了整场假象——而你可以在几秒钟内把它拆掉。</p>
+
+    <h2><span class="h2no">2.4</span>实验的逻辑</h2>
+    <p>实验的力量来自一条简单的策略：<strong>主动改变一件事，看另一件事是否随之改变</strong>。被研究者操纵的变量叫<strong>自变量</strong>（independent variable），被测量的结果叫<strong>因变量</strong>（dependent variable）；为了确定「改变的确实是自变量带来的」，实验里还有两个装置：<strong>控制条件</strong>（用作比较的基线组）与<strong>随机分配</strong>（random assignment，把每个被试随机分到各条件）。随机分配的关键是：它不保证各组在每一项上都相等，但让分组与<em>任何</em>变量都无关——包括那些你没想到、没测量、甚至不知道存在的变量。于是组间差异只剩下一个可能的来源：你操纵的那个变量。</p>
+    <p>请把两件常被混淆的事分开：<strong>随机抽样</strong>决定「结果能不能推广到总体」，<strong>随机分配</strong>决定「能不能做因果推论」。用随机分配招来的志愿者做实验，因果推理成立但结果未必能推广；用全国随机样本做调查，能推广却不能推因果。</p>
+    <p>实验还要防备「人」的干扰：<strong>安慰剂效应</strong>（仅仅因为相信自己被治疗就真的好转）要求设置安慰剂控制组；<strong>期望效应</strong>与<strong>需求特征</strong>则要求<strong>双盲</strong>——被试与实施者都不知道谁在哪一组。当随机分配在伦理或现实上不可能时（没人能把人随机分到「吸烟」组），只能用已存在的分组做<strong>准实验</strong>：它比单纯的观察更接近因果，却永远无法彻底排除混淆变量。</p>
+
+    <h2><span class="h2no">2.5</span>统计与伦理</h2>
+    <p>拿到数据后，<strong>描述统计</strong>先给出一张素描：集中趋势（平均数、中位数、众数）与离散程度（标准差、全距）——前者告诉你典型值在哪，后者告诉你大家差多远。真正用来做推论的是<strong>推断统计</strong>：既然样本总带着抽样误差（上一台抽样机你已亲手摸过），观测到的差异有多少可能只是运气？</p>
+    <p>这里有一个必须说清的细节：<strong>统计显著</strong>（p 值小于某个门槛）的含义是「如果原假设成立，出现这份或更极端数据的概率很小」，它<em>不是</em>「原假设为假的概率」，也不告诉你效应有多大。因此今天的报告越来越强调<strong>效应量</strong>（effect size）与<strong>置信区间</strong>：统计上显著，可能在生活里小到毫无意义。也正因如此，心理学经历了一场自我体检——2015 年一项国际合作项目重复了一百项已发表的心理学研究，按原标准「成功复现」的比例远低于预期（约三分之一）。这场<strong>复现危机</strong>没有摧毁心理学，反而催生了预注册、公开数据、事先算好样本量等新规范。</p>
+    <p>最后是<strong>研究伦理</strong>——它不是给研究套上的道德装饰，而是研究能不能做的前提：<strong>知情同意</strong>（说明目的、流程、风险与退出自由）、<strong>最小风险</strong>、<strong>隐私与保密</strong>；涉及<strong>欺骗</strong>时必须满足「必要、无更好替代、事后解释」三条件，并在结束时进行<strong>事后说明</strong>（debriefing）；研究方案须经机构审查委员会（IRB）批准；动物研究则遵循「替代、减少、优化」的 3R 原则。华生与雷纳 1920 年那个让婴儿恐惧白鼠的实验，今天不可能通过审查——不是研究者的自由变少了，而是我们知道付出代价的是谁。</p>
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p><b>测一测：朋友圈里的心理学结论。</b>下次看到「研究表明……」，先做四道判断题。① <b>是实验还是相关？</b>「常喝咖啡的人更长寿」，也可能是「能天天悠闲喝咖啡的人，本来生活条件与就医习惯就更好」。② <b>样本是谁、多少人？</b>「我身边的人都这样」的样本量是零。③ <b>有没有反向因果？</b>「常运动的人更少抑郁」，也可能是「不抑郁的人更动得起来」。④ <b>效应有多大？</b>「有影响」和「影响很大」是两回事。四道题十秒就能做完，却能筛掉绝大多数以「科学」开头的营销话术。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">2.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">一项调查发现：家里藏书越多的孩子，阅读成绩越好。据此写成「多买书能提高孩子的阅读成绩」，最大的问题是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>样本量不够大，只要再调查几千人结论就成立了</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>阅读成绩这个测量本身不可靠，所以结论必然错误</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>这是相关研究，可能存在第三变量（如家庭社会经济地位、父母的教育投入）同时推高藏书量与成绩，因果方向也未确定</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要研究者自己对结论有信心，相关就可以推广为因果</span></button>
+    <p class="explain">相关研究能发现「一起变」，但无法排除第三变量与反向因果。藏书量与成绩确实可能有关，但要把「多买书能提高成绩」立住，需要随机分配或至少控制关键混淆变量的设计。选项 B 混淆了「不够完美」与「必然错误」——测量有误差不代表结论一定错，它只是把不确定性抬高了。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">研究者想检验「睡前看恐怖片会不会让人更难入睡」。他把 60 名志愿者随机分成两组：一组睡前看 30 分钟恐怖片，另一组睡前看 30 分钟风景纪录片，然后测量他们入睡所需的分钟数。这个实验里，<strong>自变量</strong>与<strong>因变量</strong>分别是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>自变量是入睡时间，因变量是影片类型</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>自变量是影片类型（恐怖 / 风景），因变量是入睡所需时间</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>自变量是志愿者的年龄，因变量是影片类型</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者都是自变量，因为都被研究者操纵了</span></button>
+    <p class="explain">研究者<em>操纵</em>的是影片类型（被试看什么），因此它是自变量；研究者<em>测量</em>的是入睡所需时间（结果），因此它是因变量。记住这条口诀：你能摆布的，是自变量；你只能记录的，是因变量。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在一项关于「情绪与助人行为」的研究中，被试在开始时被告知研究主题是「棋盘游戏偏好」，结束时研究者说明了真实的实验目的、解释了为什么要隐瞒，并回答被试的疑问。这一环节叫作？它的作用是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>事后说明（debriefing）——澄清欺骗、消除可能的不良影响，并让被试带着完整的信息离开</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>知情同意——在研究开始前取得参加许可</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>双盲控制——避免研究者的期望影响结果</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>随机分配——把被试随机分到不同条件</span></button>
+    <p class="explain">知情同意发生在研究<strong>开始之前</strong>，事后说明发生在研究<strong>结束之后</strong>。当研究必须使用欺骗（这是伦理上最难被批准的手段之一，须满足必要性与无替代性）时，事后说明是补上知情的关键一步：告诉被试真相、说明为什么必须瞒、允许被试撤回数据，并留下求助与联系的渠道。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>现在你手里有一套完整的工具箱：怎样抽样、怎样把概念变成可测量的操作、怎样画出相关、怎样用随机分配把「一起变」升级成「谁让谁变」。下一章换一个方向——从「怎么研究」转向「研究什么」，顺着神经元、突触与脑区走一趟，把「心里」暂时拆成「身体」来看。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch01-psy-life.html"><span class="dir">← 上一章</span><span class="t">生活中的心理学</span></a>
+      <a class="next" href="ch03-bio.html"><span class="dir">下一章 →</span><span class="t">行为的生物学和进化基础</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 02A：抽样机
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const cv = document.getElementById("sampler");
+  const s = PT.screen(cv, 960, 320);
+  const ctx = s.ctx;
+  const W = 960, H = 320;
+  const MU = 100, SD = 15, XMIN = 60, XMAX = 140;
+  const PEAK_POP = PT.gauss(MU, MU, SD);
+  const el = function (id) { return document.getElementById(id); };
+
+  let n = 30;
+  let means = [];          // 已抽样本的均值
+  let hist = {};           // 分桶计数，键为桶序号
+  let lastSample = null;   // 最近一次样本的个体值
+  let lastMean = null;
+  let flowT = 0;           // 抽样流动效果计时（秒）
+  let busy = false;
+
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function seOf(k) { return SD / Math.sqrt(k); }
+  function binW() { return Math.max(0.2, seOf(n) / 6); }
+  function popY(x) { return PT.gauss(x, MU, SD) / PEAK_POP; }
+  function seY(x) { const se = seOf(n); return PT.gauss(x, MU, se) / PT.gauss(MU, MU, se); }
+  function clearPool() { means = []; hist = {}; lastSample = null; lastMean = null; flowT = 0; }
+
+  function takeSample() {
+    const k = n, w = binW();
+    const vals = [];
+    let sum = 0;
+    for (let i = 0; i < k; i++) {
+      const x = MU + SD * randn();
+      vals.push(x); sum += x;
+    }
+    const m = sum / k;
+    means.push(m);
+    const idx = Math.round((m - XMIN) / w);
+    hist[idx] = (hist[idx] || 0) + 1;
+    lastSample = vals;
+    lastMean = m;
+    flowT = 0.7;
+  }
+
+  /* ---------- 绘制 ---------- */
+  function drawPanel1() {
+    const g = PT.axis(ctx, {
+      x: 46, y: 52, w: 356, h: 190,
+      xmin: XMIN, xmax: XMAX, ymin: 0, ymax: 1.06,
+      xticks: [60, 80, 100, 120, 140], yticks: [0, 0.5, 1],
+      yfmt: function (v) { return v === 0 ? "0" : v.toFixed(1); },
+      xlabel: "个体分数（总体 μ = 100，σ = 15）", ylabel: "相对频数",
+    });
+    // 总体曲线
+    ctx.beginPath();
+    for (let x = XMIN; x <= XMAX; x += 0.5) {
+      const px = g.X(x), py = g.Y(popY(x));
+      if (x === XMIN) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.indigo; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.lineTo(g.X(XMAX), g.Y(0)); ctx.lineTo(g.X(XMIN), g.Y(0)); ctx.closePath();
+    ctx.fillStyle = PT.alpha(C.indigo, 0.06); ctx.fill();
+    // ±1σ
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = PT.alpha(C.violet, 0.7); ctx.lineWidth = 1.3;
+    [MU - SD, MU + SD].forEach(function (v) {
+      ctx.beginPath(); ctx.moveTo(g.X(v), g.Y(0)); ctx.lineTo(g.X(v), g.Y(popY(v))); ctx.stroke();
+    });
+    ctx.restore();
+    ctx.font = PT.fnt(10); ctx.fillStyle = C.violet; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("±1σ", g.X(MU), g.Y(0) - 10);
+    // 本次抽样的个体
+    if (lastSample) {
+      const a = Math.max(0.22, Math.min(1, flowT / 0.7));
+      ctx.fillStyle = PT.alpha(C.coral, 0.28 + a * 0.62);
+      lastSample.forEach(function (v) {
+        if (v < XMIN - 0.5 || v > XMAX + 0.5) return;
+        ctx.beginPath(); ctx.arc(g.X(v), g.Y(popY(v)), 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (lastMean !== null) {
+      const mx = g.X(Math.max(XMIN, Math.min(XMAX, lastMean)));
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(mx, g.Y(0));
+      ctx.lineTo(mx, g.Y(Math.max(0.06, popY(lastMean))));
+      ctx.stroke();
+      ctx.fillStyle = C.coral; ctx.font = PT.fnt(10, 600); ctx.textAlign = "left";
+      ctx.fillText("均值", Math.min(mx + 6, g.X(XMAX) - 26), g.Y(Math.max(0.12, popY(lastMean))) + 0.5);
+    }
+    PT.legend(ctx, 58, 188, [
+      { label: "总体分布 N(100, 15)", color: C.indigo, type: "line" },
+      { label: "本次抽到的个体", color: C.coral, type: "box" },
+      { label: "本次样本均值", color: C.coral, type: "dash" },
+    ]);
+  }
+
+  function drawPanel2() {
+    const g = PT.axis(ctx, {
+      x: 560, y: 52, w: 356, h: 190,
+      xmin: XMIN, xmax: XMAX, ymin: 0, ymax: 1.06,
+      xticks: [60, 80, 100, 120, 140], yticks: [0, 0.5, 1],
+      yfmt: function (v) { return v === 0 ? "0" : v.toFixed(1); },
+      xlabel: "样本均值的取值", ylabel: "相对频数（各自峰值 = 1）",
+    });
+    const w = binW();
+    const K = means.length;
+    const sePeak = PT.gauss(MU, MU, seOf(n));
+    if (K > 0) {
+      Object.keys(hist).forEach(function (key) {
+        const idx = parseInt(key, 10);
+        const c = hist[key];
+        const x0 = XMIN + (idx - 0.5) * w, x1 = x0 + w;
+        if (x1 < XMIN || x0 > XMAX) return;
+        const dens = c / (K * w) / sePeak;
+        const px0 = g.X(Math.max(XMIN, x0));
+        const px1 = g.X(Math.min(XMAX, x1));
+        const py = g.Y(Math.min(1.03, dens));
+        ctx.fillStyle = PT.alpha(C.sky, 0.5);
+        ctx.fillRect(px0, py, Math.max(1, px1 - px0 - 0.6), g.Y(0) - py);
+      });
+    }
+    // 理论抽样分布
+    ctx.beginPath();
+    for (let x = XMIN; x <= XMAX; x += 0.2) {
+      const px = g.X(x), py = g.Y(seY(x));
+      if (x === XMIN) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.mint; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+    // ±1 SE
+    const se = seOf(n);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = PT.alpha(C.mint, 0.8); ctx.lineWidth = 1.3;
+    [MU - se, MU + se].forEach(function (v) {
+      ctx.beginPath(); ctx.moveTo(g.X(v), g.Y(0)); ctx.lineTo(g.X(v), g.Y(seY(v))); ctx.stroke();
+    });
+    ctx.restore();
+    ctx.fillStyle = C.mint; ctx.font = PT.fnt(10); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("±1 SE", g.X(MU), g.Y(0) - 10);
+    PT.legend(ctx, 572, 194, [
+      { label: "实测直方图（每抽一次 +1）", color: C.sky, type: "box" },
+      { label: "理论抽样分布（正态近似）", color: C.mint, type: "line" },
+    ]);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+
+    ctx.font = PT.fnt(11.5, 600); ctx.fillStyle = C.ink2; ctx.textAlign = "left";
+    ctx.fillText("① 总体：一个我们看不见的钟形分布", 46, 32);
+    ctx.font = PT.fnt(11, 600); ctx.fillStyle = C.indigo; ctx.textAlign = "right";
+    ctx.fillText("理论 SE = " + PT.fmt(seOf(n), 2) + " 分", 916, 32);
+    ctx.font = PT.fnt(11.5, 600); ctx.fillStyle = C.ink2; ctx.textAlign = "left";
+    ctx.fillText("② 样本均值的分布（抽样分布）", 560, 32);
+
+    drawPanel1();
+    drawPanel2();
+
+    // 中间流程
+    const midY = 150;
+    ctx.strokeStyle = PT.alpha(C.ink2, 0.6); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(424, midY); ctx.lineTo(498, midY); ctx.stroke();
+    ctx.fillStyle = PT.alpha(C.ink2, 0.6);
+    ctx.beginPath();
+    ctx.moveTo(502, midY); ctx.lineTo(491, midY - 5); ctx.lineTo(491, midY + 5);
+    ctx.closePath(); ctx.fill();
+    ctx.font = PT.fnt(10.5); ctx.fillStyle = C.muted; ctx.textAlign = "center";
+    ctx.fillText("抽 " + n + " 个", 461, midY - 18);
+    ctx.fillText("算 1 个均值", 461, midY + 18);
+    if (flowT > 0) {
+      const px = 424 + (1 - Math.min(1, flowT / 0.7)) * 78;
+      ctx.fillStyle = C.coral;
+      ctx.beginPath(); ctx.arc(px, midY, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function refreshReadouts() {
+    const K = means.length;
+    el("roN").textContent = String(n);
+    el("roK").textContent = String(K);
+    el("roMean").textContent = lastMean === null ? "—" : PT.fmt(lastMean, 2);
+    if (K >= 2) {
+      let avg = 0;
+      for (let i = 0; i < K; i++) avg += means[i];
+      avg /= K;
+      let v = 0;
+      for (let i = 0; i < K; i++) v += (means[i] - avg) * (means[i] - avg);
+      el("roSd").textContent = PT.fmt(Math.sqrt(v / (K - 1)), 2) + " 分";
+    } else {
+      el("roSd").textContent = "—";
+    }
+    el("roSe").textContent = PT.fmt(seOf(n), 2) + " 分";
+  }
+
+  function refresh() { draw(); refreshReadouts(); }
+
+  PT.ticker(function (dt) {
+    if (flowT > 0) flowT = Math.max(0, flowT - dt);
+    refresh();
+  }, 30);
+
+  /* ---------- 交互 ---------- */
+  function setBusy(b) {
+    busy = b;
+    ["drawOne", "drawFifty", "clearPool"].forEach(function (id) { el(id).disabled = b; });
+  }
+  function batch(k) {
+    if (busy) return;
+    setBusy(true);
+    let i = 0;
+    const stepMs = PT.reduced ? 0 : 42;
+    (function once() {
+      takeSample();
+      refresh();
+      i++;
+      if (i < k) window.setTimeout(once, stepMs);
+      else setBusy(false);
+    })();
+  }
+
+  el("drawOne").addEventListener("click", function () { batch(1); });
+  el("drawFifty").addEventListener("click", function () { batch(50); });
+  el("clearPool").addEventListener("click", function () { if (busy) return; clearPool(); refresh(); });
+
+  PT.range("nRange", function (v) {
+    n = Math.round(v);
+    clearPool();
+    refresh();
+    return n + " 个";
+  });
+
+  window.addEventListener("resize", function () { setTimeout(refresh, 60); });
+  refresh();
+})();
+
+/* ============================================================
+   实验 02B：研究设计沙盘
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const cv = document.getElementById("sandbox");
+  const s = PT.screen(cv, 960, 360);
+  const ctx = s.ctx;
+  const W = 960, H = 360;
+  const N = 60;
+  const el = function (id) { return document.getElementById(id); };
+
+  let strength = 85;
+  let randMode = false;
+  let seed = 20261012;
+  let pts = [];
+  let animT = 0;                 // 动画时钟（秒）
+  let tempNow = 0;               // 「此刻」的气温（标准化），沿色标缓慢巡游
+  let flowA = PT.rand(0, 1);     // 气温 → 冰淇淋：真实通路的流动相位
+  let flowB = PT.rand(0, 1);     // 气温 → 溺水人数：真实通路的流动相位
+  let flowC = PT.rand(0, 1);     // 随机分配 → 冰淇淋：指派通路的流动相位
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function makeData() {
+    const rnd = mulberry32(seed);
+    function g() {
+      let u = 0, v = 0;
+      while (u === 0) u = rnd();
+      while (v === 0) v = rnd();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    pts = [];
+    for (let i = 0; i < N; i++) pts.push({ z: g(), e1: g(), e2: g(), ice: 0, drown: 0 });
+    layout();
+  }
+  function layout() {
+    const w = 0.96 * Math.pow(strength / 100, 0.6);
+    const rest = Math.sqrt(Math.max(0, 1 - w * w));
+    pts.forEach(function (p) {
+      p.ice = randMode ? p.e1 : w * p.z + rest * p.e1;
+      p.drown = w * p.z + rest * p.e2;
+    });
+  }
+  function pearson() {
+    const k = pts.length;
+    let mx = 0, my = 0;
+    pts.forEach(function (p) { mx += p.ice; my += p.drown; });
+    mx /= k; my /= k;
+    let sxy = 0, sxx = 0, syy = 0;
+    pts.forEach(function (p) {
+      const a = p.ice - mx, b = p.drown - my;
+      sxy += a * b; sxx += a * a; syy += b * b;
+    });
+    return sxy / Math.sqrt(sxx * syy);
+  }
+  function mix(hexA, hexB, t) {
+    const A = parseInt(hexA.slice(1), 16), B = parseInt(hexB.slice(1), 16);
+    const r = Math.round((A >> 16 & 255) + ((B >> 16 & 255) - (A >> 16 & 255)) * t);
+    const g2 = Math.round((A >> 8 & 255) + ((B >> 8 & 255) - (A >> 8 & 255)) * t);
+    const b = Math.round((A & 255) + ((B & 255) - (A & 255)) * t);
+    return "rgb(" + r + "," + g2 + "," + b + ")";
+  }
+  function tempColor(z) {
+    return mix(C.sky, C.coral, PT.clamp((z + 2.4) / 4.8, 0, 1));
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function node(x, y, label, color, on) {
+    ctx.font = PT.fnt(10.5, on ? 700 : 400);
+    const w = ctx.measureText(label).width + 20;
+    const h = 24;
+    roundRect(x - w / 2, y - h / 2, w, h, 8);
+    ctx.fillStyle = C.paper;
+    ctx.strokeStyle = on ? color : C.axis;
+    ctx.lineWidth = on ? 2 : 1.2;
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = on ? C.ink : C.ink2;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, x, y + 0.5);
+    return { w: w, h: h };
+  }
+  function arrow(x0, y0, x1, y1, color, dashed) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    const ux = dx / L, uy = dy / L;
+    const sx = x0 + ux * 10, sy = y0 + uy * 10;
+    const ex = x1 - ux * 12, ey = y1 - uy * 12;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.8;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x1 - ux * 4, y1 - uy * 4);
+    ctx.lineTo(ex - uy * 5, ey + ux * 5);
+    ctx.lineTo(ex + uy * 5, ey - ux * 5);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // 沿一条因果通路散布流动的光点，表示「影响」正在这条路上传播
+  function flowDots(x0, y0, x1, y1, phase, amp, color, count) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    const ux = dx / L, uy = dy / L;
+    const sx = x0 + ux * 14, sy = y0 + uy * 14;
+    const ex = x1 - ux * 16, ey = y1 - uy * 16;
+    ctx.save();
+    for (let i = 0; i < count; i++) {
+      const p = (phase + i / count) % 1;
+      const a = Math.sin(Math.PI * p) * amp;    // 首尾淡出，不压到节点上
+      if (a < 0.03) continue;
+      ctx.fillStyle = PT.alpha(color, a);
+      ctx.beginPath();
+      ctx.arc(sx + (ex - sx) * p, sy + (ey - sy) * p, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawScatter() {
+    const g = PT.axis(ctx, {
+      x: 56, y: 40, w: 564, h: 280,
+      xmin: -3, xmax: 3, ymin: -3, ymax: 3,
+      xticks: [-3, -2, -1, 0, 1, 2, 3], yticks: [-3, -2, -1, 0, 1, 2, 3],
+      xlabel: "冰淇淋销量（标准化）", ylabel: "溺水人数（标准化）",
+    });
+    pts.forEach(function (p) {
+      const x = g.X(PT.clamp(p.ice, -2.95, 2.95));
+      const y = g.Y(PT.clamp(p.drown, -2.95, 2.95));
+      ctx.fillStyle = PT.alpha("#ffffff", 0.35);
+      ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = tempColor(p.z);
+      ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
+    });
+    // 气温涟漪：与「此刻气温」接近的点泛起呼吸状的圆晕，
+    // 指针扫到暖端时亮的是右上角那一簇，扫到冷端时亮的是左下角那一簇
+    const breathe = 0.5 + 0.5 * Math.sin(animT * 2.2);
+    ctx.save();
+    pts.forEach(function (p) {
+      const f = Math.max(0, 1 - Math.abs(p.z - tempNow) / 1.15);
+      if (f <= 0.02) return;
+      const x = g.X(PT.clamp(p.ice, -2.95, 2.95));
+      const y = g.Y(PT.clamp(p.drown, -2.95, 2.95));
+      ctx.strokeStyle = PT.alpha(C.ink, f * (0.25 + 0.45 * breathe));
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(x, y, 5.4 + 1.1 * breathe, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.restore();
+    // 气温色标
+    ctx.fillStyle = PT.alpha(C.paper, 0.88);
+    roundRect(62, 46, 156, 46, 8); ctx.fill();
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1; ctx.stroke();
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = tempColor((i / 59 - 0.5) * 4.8);
+      ctx.fillRect(74 + i * 2.2, 54, 2.4, 10);
+    }
+    ctx.fillStyle = C.muted; ctx.font = PT.fnt(10); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText("点的颜色 = 气温", 74, 78);
+    // 气温指针：沿色标缓慢巡游，指示「此刻」的气温值
+    const tx = 74 + PT.clamp((tempNow + 2.4) / 4.8, 0, 1) * 132;
+    ctx.save();
+    ctx.strokeStyle = PT.alpha(C.ink, 0.75);
+    ctx.fillStyle = PT.alpha(C.ink, 0.75);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(tx, 50); ctx.lineTo(tx, 66); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tx - 3.6, 50); ctx.lineTo(tx + 3.6, 50); ctx.lineTo(tx, 55);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDag() {
+    const T = { x: 792, y: 92 };
+    const ICE = { x: 692, y: 218 };
+    const DROWN = { x: 892, y: 218 };
+    ctx.font = PT.fnt(11.5, 600); ctx.fillStyle = C.ink2; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText("② 因果图", 640, 22);
+    // 图例
+    ctx.font = PT.fnt(10); ctx.fillStyle = C.muted;
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6;
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(640, 44); ctx.lineTo(658, 44); ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillText("真实通路", 664, 44);
+    ctx.save();
+    ctx.strokeStyle = C.coral; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(640, 60); ctx.lineTo(658, 60); ctx.stroke();
+    ctx.restore();
+    ctx.fillText("被误认的直接通路", 664, 60);
+
+    arrow(T.x - 12, T.y + 10, ICE.x + 6, ICE.y - 14, PT.alpha(C.amber, 0.95), false);
+    arrow(T.x + 12, T.y + 10, DROWN.x - 6, DROWN.y - 14, PT.alpha(C.amber, 0.95), false);
+    arrow(ICE.x + 34, ICE.y, DROWN.x - 34, DROWN.y, PT.alpha(C.coral, 0.9), true);
+    // 沿真实通路流动的光点：共同原因越强，影响流得越快、越亮；
+    // 随机分配切断「气温 → 冰淇淋」后，那条通路的流动随之停下
+    const fAmp = 0.25 + 0.75 * strength / 100;
+    if (!randMode) flowDots(T.x - 12, T.y + 10, ICE.x + 6, ICE.y - 14, flowA, fAmp, C.amber, 3);
+    flowDots(T.x + 12, T.y + 10, DROWN.x - 6, DROWN.y - 14, flowB, fAmp, C.amber, 3);
+    const breathe = 0.5 + 0.5 * Math.sin(animT * 2.2);
+    ctx.fillStyle = PT.alpha(C.coral, 0.45 + 0.5 * breathe); ctx.font = PT.fnt(11, 700); ctx.textAlign = "center";
+    ctx.fillText("?", 792, 206);
+
+    if (!randMode) {
+      node(T.x, T.y, "气温", C.amber, true);
+      node(ICE.x, ICE.y, "冰淇淋销量", C.ink2, false);
+      node(DROWN.x, DROWN.y, "溺水人数", C.ink2, false);
+      ctx.fillStyle = C.muted; ctx.font = PT.fnt(10); ctx.textAlign = "center";
+      ctx.fillText("第三变量（没有被测量）", 792, 300);
+    } else {
+      node(T.x, T.y, "气温", C.amber, true);
+      node(ICE.x, ICE.y, "冰淇淋销量", C.mint, true);
+      node(DROWN.x, DROWN.y, "溺水人数", C.ink2, false);
+      node(ICE.x, 316, "随机分配", C.mint, true);
+      arrow(ICE.x, 304, ICE.x, ICE.y + 14, C.mint, false);
+      // 随机指派的流动：被试被送进实验条件，与气温无关
+      flowDots(ICE.x, 304, ICE.x, ICE.y + 14, flowC, 0.55, C.mint, 2);
+      // 被切断的通路
+      ctx.save();
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(742, 138); ctx.lineTo(752, 156); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(752, 138); ctx.lineTo(742, 156); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = C.mint; ctx.font = PT.fnt(10); ctx.textAlign = "left";
+      ctx.fillText("与气温脱钩", 706, 296);
+    }
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+    ctx.font = PT.fnt(11.5, 600); ctx.fillStyle = C.ink2; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText("① 散点图 · 60 天的观测", 56, 22);
+    drawScatter();
+    drawDag();
+  }
+
+  function cardText(r) {
+    const rTxt = "r = " + PT.fmt(r, 2);
+    if (randMode) {
+      return "现在冰淇淋是<strong>被随机指派</strong>的变量（相当于把被试随机分到各组）：它与气温的联系被切断，" + rTxt + "，相关塌掉了。这正是随机分配的地位——它堵住第三变量的通路。如果冰淇淋真的会导致溺水（荒谬的想法），随机化之后相关依然会保留；相关消失了，说明原来的相关只是气温借冰淇淋之手露了脸。在这个设计里，<strong>自变量</strong>是被随机指派的那一个，<strong>因变量</strong>是我们测量的溺水人数。";
+    }
+    if (strength >= 70) {
+      return "当前是观察性研究：" + rTxt + "，两者高度相关。但图上每一点的颜色都在提示真相——气温同时推高了冰淇淋销量与溺水人数，它是那个没有被测量、也没有被控制的<strong>第三变量</strong>。相关只能报告「一起变」，永远不报告「谁让谁变」。把滑杆拉到很低，或打开「随机分配」，看这条相关是怎么垮的。";
+    }
+    if (strength >= 35) {
+      return "共同原因只被放大了一半：" + rTxt + "，相关中等。注意这个区间的危险——它「有点相关又不够强」，最容易被一句「研究表明两者有关」写成结论。无论 r 是 0.3 还是 0.9，只要设计是观察性的，第三变量与反向因果的可能都在场。";
+    }
+    return "共同原因很弱时：" + rTxt + "，两变量本来就几乎无关。这里还藏着一个知识点——<strong>r ≈ 0 只说明「在这批数据里没有线性关联」</strong>，不等于两件事真的毫无关系（也许是非线性关系，也许是被取值范围限制了）。";
+  }
+
+  function refresh() {
+    const r = pearson();
+    el("rVal").textContent = PT.fmt(r, 2);
+    el("roMode").textContent = randMode ? "随机分配实验" : "观察性研究";
+    el("roCause").textContent = String(strength);
+    const card = el("sandCard");
+    const tag = el("scTag");
+    if (randMode) {
+      card.style.borderLeftColor = C.mint;
+      tag.style.color = C.mint;
+      tag.textContent = "随机分配实验 · 因果的候选";
+    } else {
+      card.style.borderLeftColor = C.indigo;
+      tag.style.color = C.indigo;
+      tag.textContent = "观察性研究 · 相关不等于因果";
+    }
+    el("scText").innerHTML = cardText(r);
+    draw();
+  }
+
+  el("resample").addEventListener("click", function () {
+    seed = Math.floor(Math.random() * 1e9);
+    makeData();
+    refresh();
+  });
+  el("randToggle").addEventListener("click", function () {
+    randMode = !randMode;
+    this.setAttribute("aria-pressed", String(randMode));
+    layout();
+    refresh();
+  });
+
+  makeData();
+  el("roPts").textContent = String(N);
+
+  PT.range("causeRange", function (v) {
+    strength = Math.round(v);
+    layout();
+    refresh();
+    return String(strength);
+  });
+
+  /* 持续动态：气温指针巡游、因果通路的流动——沙盘不再是张静止的图 */
+  function stepAnim(dt) {
+    if (PT.reduced) dt *= 0.5;    // 偏好减弱动效时，让巡游更慢
+    animT += dt;
+    // 气温（混淆变量）缓慢来回起伏：两个周期不同的正弦叠加，避免机械感
+    tempNow = 2.15 * (0.72 * Math.sin(animT * 0.30) + 0.28 * Math.sin(animT * 0.077 + 1.7));
+    const speed = 0.10 + 0.55 * strength / 100;   // 共同原因越强，通路上的影响流得越快
+    flowB = (flowB + dt * speed) % 1;
+    flowC = (flowC + dt * speed) % 1;
+    if (!randMode) flowA = (flowA + dt * speed) % 1;   // 被切断的通路不再有流动
+  }
+
+  PT.ticker(function (dt) {
+    stepAnim(dt);
+    draw();
+  }, PT.reduced ? 12 : 30);
+
+  window.addEventListener("resize", function () { setTimeout(refresh, 60); });
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 课 · 幂次法则：少数赢家决定全部 — 《从0到1》零点工坊</title>
+<meta name="description" content="第 05 课：风险投资的回报服从幂次，不是正态。用「幂次组合模拟器」给 12 个标的分配仓位，看第一名贡献了多少，以及你其实在赌哪一笔：分散不是安全，集中也不是勇气。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 05 课私有样式 c05- ===== */
+.c05-note { margin: 0 0 10px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); }
+.c05-assets { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin: 0 0 6px; }
+.c05-asset { display: grid; grid-template-columns: 22px minmax(0, 1fr) 52px; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid transparent; }
+.c05-an { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.c05-abar { height: 8px; background: var(--paper-3); border: 1px solid var(--line); }
+.c05-abar i { display: block; height: 100%; width: 0; background: var(--qing); transition: width 0.3s ease; }
+.c05-ax { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; }
+.c05-asset.is-bet { border-color: var(--jin); background: color-mix(in srgb, var(--jin-soft) 44%, transparent); }
+.c05-asset.is-bet .c05-abar i { background: var(--jin); }
+.c05-asset.is-win { border-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 46%, transparent); }
+.c05-asset.is-win .c05-abar i { background: var(--dian); }
+.c05-asset.is-bet.is-win { border-color: var(--dian); box-shadow: inset 0 0 0 1px var(--jin); }
+.c05-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
+.c05-legend b { color: var(--ink-3); font-weight: 400; }
+.c05-betline { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.c05-betline b { color: var(--zhu-2); }
+.c05-judge { margin: 16px 0 0; padding: 14px 15px 12px; border: 1px solid var(--line); border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c05-judge .c05-tag { display: inline-block; margin: 0 0 7px; padding: 1px 9px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; border: 1px solid currentColor; color: var(--jin-2); }
+.c05-judge[data-k="wrong"] { border-left-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 48%, var(--card)); }
+.c05-judge[data-k="wrong"] .c05-tag { color: var(--zhu-2); }
+.c05-judge[data-k="wipe"] { border-left-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 62%, var(--card)); }
+.c05-judge[data-k="wipe"] .c05-tag { color: var(--zhu-2); }
+.c05-judge[data-k="right"] { border-left-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 50%, var(--card)); }
+.c05-judge[data-k="right"] .c05-tag { color: var(--dian-2); }
+.c05-judge[data-k="flat"] { border-left-color: var(--line-strong); background: color-mix(in srgb, var(--paper-2) 55%, var(--card)); }
+.c05-judge[data-k="flat"] .c05-tag { color: var(--muted); }
+.c05-judge h4 { font-size: 15.5px; margin: 0 0 6px; }
+.c05-judge p { margin: 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c05-cmp { margin: 12px 0 0; }
+.c05-cmprow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin: 5px 0; }
+.c05-ck { font-size: 11.5px; color: var(--ink-3); }
+.c05-cbar { height: 10px; background: var(--paper-3); border: 1px solid var(--line); }
+.c05-cbar i { display: block; height: 100%; width: 0; background: var(--zhu); transition: width 0.3s ease; }
+.c05-cbar i.b { background: var(--qing); }
+.c05-cv { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; }
+.c05-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c05-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c05-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c05-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 620px) {
+  .c05-assets { grid-template-columns: 1fr; }
+  .c05-cmprow { grid-template-columns: 78px minmax(0, 1fr) 48px; }
+  .c05-ck { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c05-abar i, .c05-cbar i { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">05</span><span><span class="bt">从0到1</span> <span class="bs">零点工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 05 / 09 · PART III</span>
+<span class="tb-title">幂次法则</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜班</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 05 · THE POWER LAW</p>
+<p class="chapno">第 <b>05</b> / 09 课 · PART III · 判断：在不确定里下注 · <span class="coords">约 27 分钟</span></p>
+<h1>幂次法则：<br>少数赢家决定全部</h1>
+<p class="lede">年底复盘会上，十二笔投资摊在桌上：八笔归零，三笔回了本，一笔把整只基金的账面拉了回来。合伙人没有问「哪几笔亏了」，他问的是另一句话：「我们当时为什么只投了那么多？」这个问题里藏着这一课的全部内容——在一张长尾的牌桌上，平均分配不是稳健，是把最多的钱放在你其实没有证据的地方。这一课只练一个动作：亲手给十二个标的分配仓位，看第一名拿走了多少，也看清你其实在赌哪一笔——这个数字，比总回报更能说明你在做什么。先看清分布的形状，再决定要不要押。</p>
+<p class="bookmap">原书对应：<b>第 6、7 章</b> · 幂次分布 · 不确定下的下注（大意）</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 05</span>
+<h2>幂次组合模拟器</h2>
+<span class="station-sub">TWELVE BETS, ONE TAIL</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先看清分布，再决定怎么分钱</h3>
+<p class="mini">这件工具站在第 04 课之后：护城河讲的是「一件事能撑多久」，这里讲的是「一堆事里，回报从哪来」。十二个标的的回报由固定种子生成，服从重尾分布；读数、判词与对比全部是教学示意模型，不构成投资建议，也不预测任何真实组合的结果。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 05 · 教学示例</span></div>
+<p class="quote">一只早期基金的年终复盘：十二笔投资，八笔归零，三笔刚好回本，一笔翻了四十倍。会上有人提议：「明年每笔少投一点，多投几个项目，风险更分散。」（教学示例）</p>
+<p>这个提议听起来稳健，但它默认了回报是正态的。如果回报是幂次的，把仓位切得更碎，只会让那唯一一笔的贡献也一起变小。</p>
+</div>
+
+<div class="workbench" id="c05-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">幂次组合模拟器 · 十二个标的，一个滑杆</span>
+<span class="wb-status" id="c05-status" aria-live="polite">已载入种子 20140101 · 押 06 号 · 占比 50%</span>
+</div>
+<div class="wb-body">
+
+<p class="c05-note">教学示意模型：12 个标的的回报由 <code>mulberry32</code> 种子固定生成，10 笔常规 + 2 笔尾部。数字不代表任何真实基金的业绩，也不构成投资建议。</p>
+
+<div class="c05-assets" id="c05-assets">
+<div class="c05-asset" data-i="0"><span class="c05-an">01</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="1"><span class="c05-an">02</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="2"><span class="c05-an">03</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="3"><span class="c05-an">04</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="4"><span class="c05-an">05</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="5"><span class="c05-an">06</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="6"><span class="c05-an">07</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="7"><span class="c05-an">08</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="8"><span class="c05-an">09</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="9"><span class="c05-an">10</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="10"><span class="c05-an">11</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+<div class="c05-asset" data-i="11"><span class="c05-an">12</span><span class="c05-abar" aria-hidden="true"><i></i></span><span class="c05-ax">—</span></div>
+</div>
+<p class="c05-legend"><span>绿框 · 第一名</span><span>橙框 · 你押的那一笔</span><span>条长按倍数开方压缩，便于看清小值</span></p>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>你的下注</h4>
+<div class="slider-row">
+<label for="c05-share">最大一笔的占比 <span class="readout" id="c05-share-out">50%</span></label>
+<input class="range" type="range" id="c05-share" min="0" max="100" step="1" value="50" aria-describedby="c05-share-hint">
+<span class="scale-ends" id="c05-share-hint"><span>0 · 一分钱也不给它</span><span>100 · 全押一笔</span></span>
+</div>
+<p class="c05-betline">你把重注押在第 <b id="c05-bet">06</b> 号上，其余 11 个标的均分剩下的仓位。编号由种子固定，<b>先押后看结果</b>——真实世界里，你在下注时也看不到这张表。</p>
+<p class="mini" style="margin:0">滑杆只做一件事：在「平均」和「集中」之间移动。它不会改变标的的回报，只会改变你分到每一笔上的钱。顺带一个精确的点：完全均分不在 0%，而在 8% 附近——那时重注对象和其余 11 个拿到一样多。</p>
+</div>
+
+<div class="wb-panel">
+<h4>读数</h4>
+<div class="stats">
+<div class="stat"><span class="stat-num" id="c05-total">—</span><span class="stat-label">你的组合总回报（1.00× = 回本）</span></div>
+<div class="stat"><span class="stat-num" id="c05-equal">—</span><span class="stat-label">完全均分的组合</span></div>
+<div class="stat"><span class="stat-num" id="c05-win">—</span><span class="stat-label">第一名贡献占比</span></div>
+</div>
+<div class="ratio">
+<div class="ratio-track" aria-hidden="true"><i class="ratio-a" id="c05-ra"></i><i class="ratio-b" id="c05-rb"></i></div>
+<div class="ratio-cap"><span id="c05-cap-a">第一名 —</span><span id="c05-cap-b">其余 —</span></div>
+</div>
+<div class="c05-cmp" aria-hidden="true">
+<div class="c05-cmprow"><span class="c05-ck">你的组合</span><span class="c05-cbar"><i id="c05-cbar-a"></i></span><span class="c05-cv" id="c05-cv-a">—</span></div>
+<div class="c05-cmprow"><span class="c05-ck">完全均分</span><span class="c05-cbar"><i class="b" id="c05-cbar-b"></i></span><span class="c05-cv" id="c05-cv-b">—</span></div>
+</div>
+</div>
+</div>
+
+<div class="c05-judge" id="c05-judge" data-k="wrong">
+<span class="c05-tag">你其实在赌什么</span>
+<h4>正在计算</h4>
+<p>—</p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c05-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn small" id="c05-reseed" type="button">换一批标的</button>
+<button class="btn ghost small" id="c05-reset" type="button">重置</button>
+<span class="hint" id="c05-hint">先拖滑杆，再换一批：同一套仓位，换个种子结果会反过来。</span>
+</div>
+</div>
+
+<div class="c05-conclusion" id="c05-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它把「分散更安全」这句常识放到了一张具体的牌桌上：当回报服从幂次时，分散降低的是波动，削掉的却是你对判断下注的强度——而回报恰恰来自强度。它同时给你一条反向检验：如果一张表上没有任何一笔能解释大部分结果，那也许不是幂次，是你的样本还太小。</p>
+<p>边界：这个模型是教学示意，它只示范「集中与均分怎么改变结果」，不示范「怎样识别尾部」。真实世界里的幂次是事后才看清的分布；事前你能做的，是保留不被清出局的仓位，并在证据变强时敢加注。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「幂次分布」是结果的样子，「幂次思维」是事前怎么分配资源。前者是描述，后者是行动。把描述当成行动的许可证（「反正只有一笔会赢，那我就全押」），恰好漏掉了最难的一环：事前你并不知道哪一笔是那一笔。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">5.1</span>两种分布，两种直觉</h2>
+<p>我们对世界的默认直觉是正态分布：大多数人在中间，极端值很少。身高、考试分数、一天的降雨量，都大致如此。正态世界里，「平均」是有代表性的，避开极端就是安全。</p>
+<p>风险投资的回报不长这样。它服从<b>幂次</b>：少数几笔贡献几乎全部回报，多数归零（大意）。十二笔投资里，如果七笔归零、四笔回本、一笔四十倍，总回报大约是 3.7 倍——听起来不错，但没有任何一笔是 3.7 倍，那个平均值属于一个不存在的标的。这是教学示意，不是任何一只真实基金的业绩。</p>
+<p>幂次世界还有一个特征：上行没有天花板，下行封顶在 100%。你可以亏光，但不可能赚到「负无穷」。这个不对称，是整个游戏的经济学基础——它解释了为什么少数几笔值得被认真对待，也解释了为什么「平均用力」在这里会失效。</p>
+<p>正态直觉在三件事上最容易害人：选行业、选项目、选人。这三件事的结果都长尾，而你用的却常常是「平均水平怎么样」这种问题。问平均值，得到的就是一个不存在的人、一个不存在的项目。</p>
+<p>更麻烦的是，平均值会让你做出一串看起来理性的决定：招一个「各项都中等偏上」的人，投一个「每个指标都不错」的项目，进一个「增长稳定」的行业。三项都中等偏上，加起来通常什么都不是。</p>
+
+<h2><span class="h2no">5.2</span>最好的一笔，等于其余所有之和</h2>
+<p>把这句话当成算术而不是修辞（大意）：一只基金里最好的那笔投资，它的回报等于其余所有投资之和。</p>
+<blockquote class="quote-block">一只基金里最好的那笔投资，它的回报等于其余所有投资之和。<span class="src">—— 蒂尔《从0到1》，大意（转述，非原文直译）</span></blockquote>
+<p>它有三个推论。第一，<b>你不能靠「不亏」赢</b>。控制亏损只是让你不死，回报来自那几笔极端的。一个从不失手、每笔只赚 20% 的投资人，长期看会被一笔 50 倍盖过——不是因为他不够聪明，是因为分布的形状不奖励稳定。</p>
+<p>第二，<b>「每一笔平均用力」在结构上是错的</b>。既然回报集中在少数几笔，资源（钱、时间、投后支持）也应该集中。这不是赌博，是把资源放到证据最强的地方。反过来说，平均分配等于公开宣布：我对这十二个标的没有任何判断。</p>
+<p>第三，<b>注意力也是资本</b>。一个投资人一年看几百个项目，真正需要他亲自介入的可能只有三五个。把董事会时间平均分给十二家公司，等于对每一家都不负责。</p>
+<p>为什么基金必须投这么多笔？因为事前无法识别尾部，只能用数量换概率。这是基金的做法，不是个人的做法——个人没有几百次下注的机会，照抄基金的数量策略，只会把自己摊薄。</p>
+<p>所以你读一只基金的业绩时，先看一个问题：最好那一笔占了多少。如果它占了大部分，其余项目的数字基本是背景音；如果最大的几笔也都很小，那这只基金可能只是赶上了一个平均的市场。</p>
+<p>这里有一个必须说清的限制：这句话是<b>事后</b>的描述。事前，你不知道哪一笔是那笔。幂次法则能告诉你「结果会长成这样」，不能告诉你「押哪一个」。真正可操作的只有两件事：保证自己还在牌桌上，以及在证据变强的时候敢加注。</p>
+
+<h2><span class="h2no">5.3</span>对个人：时间与注意力不要平均分配</h2>
+<p>幂次不只在资本里。你一年做二十件事，可能只有一件贡献了八成的进展；你认识三百个人，可能只有三个改变了你的轨迹。这不是统计结论，是一个可以自己检验的形状——回头看三年，把真正推动你的那几件事写下来，看看它们占了多少。</p>
+<p>个人和基金有一个关键差别：基金有几百次下注，个人只有几次。所以个人更该做的，不是「分散到十二个方向」，而是「先做小规模的试验，然后对最强的那一个加倍」。试验要便宜，加注要果断——这两件事经常被做反：试验时下重注，该加注时犹豫。</p>
+<p>还有一层：样本太少，你的「幂次」未必长成教科书那样。你只有三四次像样的下注机会，结果可能是一次极好、两次平平、一次归零，这和基金的几百笔不是同一个统计游戏。个人能做的，是把每次下注的上限打开——学会一项可迁移的能力、进入一个能放大你的圈子、留下一个能被人看见的作品。这三样都比「再多做一件事」更接近尾部。</p>
+<p>时间也有幂次。一件事做了三年，第五年的复利可能超过前四年之和；所以「换方向」的成本比看起来高——每次换，你都把复利清零，从头开始积累。这不是让你死守，是让你在换之前先算一下已经积累了什么。</p>
+<p>一个可以马上做的练习：打开日历，看过去两周的时间去了哪几件事；再打开账户，看钱去了哪几个地方。两张表往往都和你的自我叙述不一样——叙述会说「我一直在做最重要的事」，日历不会。</p>
+<div class="callout tip"><span class="tag">做法</span><p>把手上正在做的事列成一张表，只问一句：哪一件如果做成，会让其他所有事都变容易？把它圈出来，把下个月的时间从「平均」挪到它身上。注意：房租、健康、关系是基础项，不在幂次下注的范围里——它们的作用是让你还能继续下注。</p></div>
+
+<h2><span class="h2no">5.4</span>反例与边界</h2>
+<p>幂次法则最容易被当成「All in」的许可证。四个边界，把它按回地面。</p>
+<p><b>幸存者偏差。</b>你看到的基金是活下来的基金，你看到的成功案例是被幂次选中的那几笔。那些没活下来的基金，它们的分布你看不见；于是你看到的幂次比真实的更陡，也更容易误以为「只要找到那一笔就行」。热门行业里被反复讲述的故事，通常是被筛选过的那一端。</p>
+<p><b>分散在资产配置里仍然合理。</b>如果你的目标是保值和可预期的现金流，正态思维是对的。养老钱、应急金、孩子的学费，不该按幂次下注——它们要的是「大概率够用」，不是「小概率暴富」。用错分布，代价不是少赚，是不能承受的损失。</p>
+<p><b>「All in」是误读。</b>幂次说的是「回报分布长这样」，不是「所以你应该把全部押一笔」。押一笔需要两个前提：你有别人没有的信息优势，且你输得起。缺一个，集中就是把命运交给一次判断。而且集中的人常常高估自己的判断，低估「那 11 笔归零」的概率。</p>
+<p><b>幂次不适用于所有行业。</b>一家稳定的连锁诊所、一家公用事业公司、一支做外包的团队，回报更接近正态或线性。用幂次思维去经营它们，会让你砍掉本该稳定产出的业务，去追一个不存在的尾部。判断标准不在行业名气，在「单笔结果的上限有多高、失败会不会全损」。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>把「幂次」当解释，几乎什么都能解释：成功了是幂次，失败了是运气。检验它只有一个办法——在事情发生之前写下你的判断和赔率，事后对照。写不出来的，都不是判断，只是叙述。顺带一句：本页的种子与倍数都是教学示意，不要拿它当任何真实回报的证据。</p></div>
+
+<h2><span class="h2no">5.5</span>怎么用：三个动作</h2>
+<p>这一课不需要你记住「幂次」这个词，需要你改三个动作。</p>
+<p><b>动作一，排序。</b>把你手上的选项排一次序，写下「如果只能留一个，留哪个」。写不出来，说明你还没有判断，只有清单；清单不会替你分配资源，判断才会。</p>
+<p><b>动作二，给尾部留敞口。</b>用小成本、可失败、上行开放的试验，去接触那些「万一成了会很大」的事。敞口的意思是：亏得起，且不封顶。一个只有确定性收益的人，会系统性地错过所有长尾。</p>
+<p><b>动作三，反向检查。</b>问一句「我这件事，什么情况下幂次不适用？」如果它其实是一门稳定的现金流生意，就用另一套标准考核它——毛利率、留存、复购，而不是「它能不能长成一百倍」。</p>
+<p>还有一件小事，但它是所有判断的地基：写下来。写下此刻的判断、你愿意为它承担的代价、以及什么情况下你会承认自己错了。没有这份记录，你事后只会记得自己「早就看出来了」——那不是判断力，是记忆在替你修改历史。</p>
+<p>最后一句：幂次法则解释的是结果，不是过程。过程里你能做的，是持续把资源从「平均」挪到「最强证据」处，同时保证自己不会被一次归零清出局。这两件事听起来矛盾，其实是同一件事的两面——你得先活着，才有资格等那一笔。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">5.Q</span>小测：把判断钉牢</h2></section>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 1 题</span>
+<p class="q-text">幂次分布与正态分布最关键的差别是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>幂次分布的均值比正态分布更高。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>幂次分布只出现在风险投资里。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>正态分布里极端值更常见。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>少数极端值贡献几乎全部结果，平均值没有代表性。</span></button>
+<p class="explain">正态分布里大多数结果靠近中间，平均值有代表性；幂次分布里少数几笔决定全部，平均值属于一个不存在的标的。B 把一种分布窄化成了行业标签，C 正好说反了；A 也不是关键——差别在形状与代表性，不在均值高低。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">「一只基金里最好的那笔投资，等于其余所有投资之和」，最该推出什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要投得足够多，总会有一笔赚回来。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>应该把全部资金压在一笔上。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>资源与注意力应按证据强度分配、而不是平均分配；但事前不知道哪一笔是那笔，所以要保留加注的能力。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>亏损的项目不需要复盘，反正会被赢家覆盖。</span></button>
+<p class="explain">这句话描述的是事后分布。A 把概率当成了保证，多投只提高遇到尾部的机会，不改变单笔的期望；B 跳过了「事前无法识别」这一层，是 All in 的误读；D 放弃复盘等于放弃下一次判断。C 同时接受了两件事：分布是幂次的，而识别尾部只能在过程里逐步完成。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">下面哪种情境最不该用幂次思维？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>为家庭准备十年后要用的养老与教育资金。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用一笔亏得起的钱，试三个可能很大的新方向。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把投后时间集中给最有希望的两三家公司。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>给内容团队留一个「万一爆了」的试验位。</span></button>
+<p class="explain">养老与教育资金要的是「大概率够用」，属于正态思维的地盘：分散、可预期、避免永久性损失。B、C、D 都是「下行可承受、上行开放」的幂次用法。误用幂次最常见的后果不是错过暴富，而是把不能亏的钱放进了会归零的地方。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">手记</span>
+<span class="wb-title">你的创业手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你现在的资源分配：钱、时间、注意力分别给了几件事，其中哪一件如果做成会改变其余所有事。再写一句：你最近一次「因为怕错而平均分配」是什么时候？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch05-note" rows="6" aria-label="第 05 课手记：你的幂次下注" placeholder="例如：这个季度我把时间平均分给四件事——客户交付、一个新产品原型、两次行业活动、写作。回头看，真正推动进展的只有原型：它做成了，另外三件的难度会一起下降。我平均分配的原因不是谨慎，是我还没有判断哪一件最值得。下个季度：原型拿一半时间，交付保持最低可用，活动和写作先停一个。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本工位完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch04-hufa.html"><span class="dir">← 上一课</span><span class="t">后发优势：四道护城河与十年后的现金流</span></a>
+<a class="next" href="ch06-mimi.html"><span class="dir">下一课 →</span><span class="t">秘密：还有什么没被发现</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成投资建议。所有回报倍数、占比与判词均为教学示意，由固定种子生成，不代表任何真实基金或标的的业绩。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var DEF_SEED = 20140101;
+var DEF_SHARE = 50;
+var state = { seed: DEF_SEED, share: DEF_SHARE, data: null, bet: 0 };
+
+var shareEl = document.getElementById("c05-share");
+var shareOut = document.getElementById("c05-share-out");
+var betEl = document.getElementById("c05-bet");
+var statusEl = document.getElementById("c05-status");
+var feedback = document.getElementById("c05-feedback");
+var judgeEl = document.getElementById("c05-judge");
+var hint = document.getElementById("c05-hint");
+var totalEl = document.getElementById("c05-total");
+var equalEl = document.getElementById("c05-equal");
+var winEl = document.getElementById("c05-win");
+var raEl = document.getElementById("c05-ra");
+var rbEl = document.getElementById("c05-rb");
+var capA = document.getElementById("c05-cap-a");
+var capB = document.getElementById("c05-cap-b");
+var cbarA = document.getElementById("c05-cbar-a");
+var cbarB = document.getElementById("c05-cbar-b");
+var cvA = document.getElementById("c05-cv-a");
+var cvB = document.getElementById("c05-cv-b");
+var rows = [];
+
+Array.prototype.slice.call(document.querySelectorAll(".c05-asset")).forEach(function (el) {
+  rows.push({ el: el, ax: el.querySelector(".c05-ax"), bar: el.querySelector(".c05-abar i") });
+});
+
+function pad(n) {
+  return n < 9 ? "0" + (n + 1) : String(n + 1);
+}
+
+function fmtX(v) {
+  if (v < 0.005) return "0.00×";
+  return (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + "×";
+}
+
+function buildSet(seed) {
+  var rng = window.ZERO.mulberry32(seed);
+  var out = [], i, j, t;
+  // 固定构成：10 笔常规（6 笔归零 + 4 笔 1–3 倍）+ 2 笔尾部，再打乱顺序。
+  for (i = 0; i < 6; i++) out.push(0);
+  for (i = 0; i < 4; i++) out.push(Math.round((1 + rng() * 2.2) * 100) / 100);
+  out.push(Math.round((11 + rng() * 49) * 100) / 100);
+  out.push(Math.round((3 + rng() * 9) * 100) / 100);
+  for (i = out.length - 1; i > 0; i--) {
+    j = Math.floor(rng() * (i + 1));
+    t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out;
+}
+
+function betIndexOf(seed) {
+  return Math.floor(window.ZERO.mulberry32(seed + 7919)() * 12);
+}
+
+function evaluate(set, bet, pct) {
+  var p = pct / 100, n = set.length, i;
+  var total = p * set[bet];
+  for (i = 0; i < n; i++) if (i !== bet) total += (1 - p) / (n - 1) * set[i];
+  var equal = 0;
+  for (i = 0; i < n; i++) equal += set[i] / n;
+  var best = 0;
+  for (i = 1; i < n; i++) if (set[i] > set[best]) best = i;
+  var shares = [];
+  for (i = 0; i < n; i++) {
+    var w = i === bet ? p : (1 - p) / (n - 1);
+    shares.push({ i: i, v: total > 0 ? w * set[i] / total : 0 });
+  }
+  var sorted = shares.slice().sort(function (a, b) { return b.v - a.v; });
+  var top3 = sorted[0].v + sorted[1].v + sorted[2].v;
+  return {
+    total: total, equal: equal, best: best,
+    winShare: total > 0 ? shares[best].v : 0,
+    top3: total > 0 ? top3 : 0,
+    betMult: set[bet]
+  };
+}
+
+function paint(interactive) {
+  var set = state.data, ev = evaluate(set, state.bet, state.share);
+  var max = 0, i;
+
+  for (i = 0; i < set.length; i++) if (set[i] > max) max = set[i];
+  for (i = 0; i < set.length; i++) {
+    var row = rows[i];
+    row.ax.textContent = fmtX(set[i]);
+    row.bar.style.width = (max > 0 ? Math.sqrt(set[i] / max) * 100 : 0) + "%";
+    row.el.classList.toggle("is-win", i === ev.best);
+    row.el.classList.toggle("is-bet", i === state.bet);
+  }
+
+  totalEl.textContent = fmtX(ev.total);
+  equalEl.textContent = fmtX(ev.equal);
+  winEl.textContent = ev.total >= 0.005 ? Math.round(ev.winShare * 100) + "%" : "—";
+
+  if (ev.total >= 0.005) {
+    raEl.style.width = (ev.winShare * 100).toFixed(1) + "%";
+    rbEl.style.width = ((1 - ev.winShare) * 100).toFixed(1) + "%";
+    capA.textContent = "第一名 " + Math.round(ev.winShare * 100) + "%";
+    capB.textContent = "其余 11 笔 " + Math.round((1 - ev.winShare) * 100) + "%";
+  } else {
+    raEl.style.width = "0%";
+    rbEl.style.width = "0%";
+    capA.textContent = "组合归零，无法拆分";
+    capB.textContent = "均分 " + fmtX(ev.equal);
+  }
+
+  var scale = Math.max(ev.total, ev.equal, 0.01);
+  cbarA.style.width = (ev.total / scale * 100).toFixed(1) + "%";
+  cbarB.style.width = (ev.equal / scale * 100).toFixed(1) + "%";
+  cvA.textContent = fmtX(ev.total);
+  cvB.textContent = fmtX(ev.equal);
+
+  shareOut.textContent = state.share + "%";
+  betEl.textContent = pad(state.bet);
+  statusEl.textContent = "种子 " + state.seed + " · 押 " + pad(state.bet) + " 号 · 占比 " + state.share + "%";
+
+  var j = judge(ev);
+  judgeEl.setAttribute("data-k", j.k);
+  judgeEl.querySelector(".c05-tag").textContent = j.tag;
+  judgeEl.querySelector("h4").textContent = j.title;
+  judgeEl.querySelector("p").textContent = j.body;
+
+  if (interactive) {
+    feedback.className = "wb-feedback show";
+    feedback.innerHTML = explain(ev);
+  }
+  return ev;
+}
+
+function judge(ev) {
+  var pct = state.share;
+  var betNo = pad(state.bet), bestNo = pad(ev.best);
+  var diff = ev.total - ev.equal;
+
+  if (ev.total < 0.005) {
+    return { k: "wipe", tag: "你其实在赌什么 · 全押归零",
+      title: "你把整副牌押在一笔归零的标的上",
+      body: "第 " + betNo + " 号拿到全部仓位，回报 0.00×，组合归零。完全均分的组合是 " + fmtX(ev.equal) +
+        "，它靠另外 11 笔把钱赚了回来。这不是「幂次的代价」，是把全部判断集中在一个你其实没有证据的点上。" };
+  }
+  if (pct <= 4) {
+    var rel = ev.total >= ev.equal ? "高于" : "低于";
+    return { k: "flat", tag: "你其实在赌什么 · 几乎没下注",
+      title: "你没有在赌，你把那一笔剔了出去",
+      body: "重注对象只拿到 " + pct + "%，组合 " + fmtX(ev.total) + "，12 笔完全均分是 " + fmtX(ev.equal) +
+        "——你的组合" + rel + "均分，差多少取决于这一笔自己。这不算判断，因为你既没有利用自己知道的东西，也不用承担判断错误的代价。" };
+  }
+  if (ev.best === state.bet) {
+    return { k: "right", tag: "你其实在赌什么 · 押中了第一名",
+      title: "你押的那一笔，正好是第一名",
+      body: "第 " + betNo + " 号是 " + fmtX(ev.betMult) + "，拿走 " + pct + "% 的仓位，组合 " + fmtX(ev.total) +
+        "，均分只有 " + fmtX(ev.equal) + "。这一把是幂次奖励集中的样子；但请注意：事前你并不知道它是第一名。所以这不是「应该集中」的证据，只是「集中过一次，并且对了」。" };
+  }
+  if (diff < -0.15) {
+    return { k: "wrong", tag: "你其实在赌什么 · 押错了",
+      title: "你押的那一笔，跑输了平均水平",
+      body: "第 " + betNo + " 号是 " + fmtX(ev.betMult) + "，拿走 " + pct + "% 的仓位；组合 " + fmtX(ev.total) +
+        "，均分是 " + fmtX(ev.equal) + "，差了 " + fmtX(Math.abs(diff)) + "。钱不是被市场拿走的，是被仓位分配拿走的——你把最多的一份，放在了你最相信、但它并不特别的那一笔上。" };
+  }
+  if (diff > 0.15) {
+    return { k: "right", tag: "你其实在赌什么 · 押对了，但不是尾部",
+      title: "你押的那一笔跑赢了平均",
+      body: "第 " + betNo + " 号是 " + fmtX(ev.betMult) + "，组合 " + fmtX(ev.total) + "，均分 " + fmtX(ev.equal) +
+        "。集中在这里是对的，但对的幅度有限：真正决定这张表的是第 " + bestNo + " 号。这也说明一件事——押对一笔「还行」的，和押中尾部，是两种完全不同的运气。" };
+  }
+  return { k: "flat", tag: "你其实在赌什么 · 差别不大",
+    title: "这个仓位下，集中与均分几乎一样",
+    body: "组合 " + fmtX(ev.total) + "，均分 " + fmtX(ev.equal) + "，差 " + fmtX(Math.abs(diff)) +
+      "。原因是那笔重注的回报接近「平均的那一笔」，仓位再重也放不出差别。真正值得问的是：你凭什么认为这一笔会不一样？" };
+}
+
+function explain(ev) {
+  var p = state.share / 100, n = state.data.length;
+  var others = 0, i;
+  for (i = 0; i < n; i++) if (i !== state.bet) others += state.data[i];
+  var othersAvg = others / (n - 1);
+  var sum = 0;
+  for (i = 0; i < n; i++) sum += state.data[i];
+
+  var out = [];
+  out.push("<b>算法：</b>" + state.share + "% × " + fmtX(ev.betMult) + "（" + pad(state.bet) + " 号）+ " +
+    (100 - state.share) + "% × 其余 11 笔均值 " + fmtX(othersAvg) + " = " + fmtX(ev.total) + "。");
+  out.push("完全均分 = 十二笔之和 " + sum.toFixed(2) + " ÷ 12 = " + fmtX(ev.equal) +
+    "；你的组合与它相差 " + (ev.total >= ev.equal ? "+" : "−") + fmtX(Math.abs(ev.total - ev.equal)) + "。");
+  out.push("第一名是第 " + pad(ev.best) + " 号（" + fmtX(state.data[ev.best]) + "），在你这个组合里贡献了 " +
+    Math.round(ev.winShare * 100) + "% 的回报；前三名加起来贡献 " + Math.round(ev.top3 * 100) + "%。");
+  out.push("顺带一句：编号不会因为你喜欢它而变得更可能成功。换一个种子，同一套仓位的结果会完全不同——这就是「幂次是事后才看清的」的意思。");
+  return out.join("");
+}
+
+function reseed() {
+  state.seed = state.seed % 99991 + 1013;
+  state.data = buildSet(state.seed);
+  state.bet = betIndexOf(state.seed);
+  hint.textContent = "新种子：编号和结果都换了。同一套仓位，换一批标的，判词会反过来。";
+  paint(true);
+}
+
+shareEl.addEventListener("input", function () {
+  state.share = Math.max(0, Math.min(100, Number(shareEl.value) || 0));
+  hint.textContent = "滑杆不改变标的的回报，只改变你分到每一笔上的钱。";
+  paint(true);
+});
+
+document.getElementById("c05-reseed").addEventListener("click", reseed);
+
+document.getElementById("c05-reset").addEventListener("click", function () {
+  state.seed = DEF_SEED;
+  state.share = DEF_SHARE;
+  state.data = buildSet(state.seed);
+  state.bet = betIndexOf(state.seed);
+  shareEl.value = state.share;
+  hint.textContent = "已重置：种子 " + DEF_SEED + "，占比重回 " + DEF_SHARE + "%。先拖滑杆，再换一批。";
+  var ev = paint(false);
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置到初始状态。</b>" + explain(ev);
+});
+
+state.data = buildSet(state.seed);
+state.bet = betIndexOf(state.seed);
+var first = paint(false);
+feedback.className = "wb-feedback show";
+feedback.innerHTML = explain(first);
+})();</script>
+</body>
+</html>

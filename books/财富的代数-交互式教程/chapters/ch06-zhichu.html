@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 课 · 支出：生活方式通胀是最大的敌人 — 《财富的代数》财富工坊</title>
+<meta name="description" content="收入涨了，存款为什么没涨？用支出审计台把 12 笔典型支出分进保留、优化、砍掉三桶，算出年节省额与 20 年复利结果，再生成一份「先支付自己」的自动转账清单。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 06 课私有样式 c06- ===== */
+.c06-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; text-align: left; align-items: baseline; }
+.c06-item b { font-family: var(--serif); font-size: 13px; color: var(--ink); }
+.c06-item .c06-amt { font-family: var(--mono); font-size: 10.5px; color: var(--zhu); white-space: nowrap; }
+.c06-item .c06-desc { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }
+.c06-item[disabled] { opacity: 0.94; cursor: default; }
+.c06-place { cursor: pointer; }
+.c06-place .c06-drop { margin-top: 8px; width: 100%; }
+.c06-place:hover { border-color: var(--line-strong); }
+.c06-out { margin: 16px 0 0; padding: 15px 16px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 26%, var(--card)); }
+.c06-out h4 { margin: 0 0 8px; font-size: 15px; }
+.c06-out p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c06-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+.c06-figures div { border: 1px solid var(--line); background: var(--card); padding: 9px 10px; }
+.c06-figures span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
+.c06-figures b { font-family: var(--serif); font-size: 18px; color: var(--dian-2); }
+.c06-big20 { padding: 10px 12px; border-left: 3px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 45%, var(--card)); }
+.c06-big20 b { font-family: var(--serif); font-size: 21px; color: var(--dian-2); }
+.c06-warn { font-style: normal; color: var(--zhu); }
+.c06-rows { margin: 12px 0 0; padding-top: 6px; border-top: 1px dashed var(--line-strong); }
+.c06-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.c06-row:last-child { border-bottom: 0; }
+.c06-mark { font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.c06-row.ok .c06-mark { color: var(--dian); }
+.c06-row.bad .c06-mark { color: var(--zhu); }
+.c06-rowtxt b { font-size: 12.5px; }
+.c06-tag { display: inline-block; margin-left: 6px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+.c06-rowtxt p { margin: 2px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+.c06-auto { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line-strong); }
+.c06-auto-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 10px 0; }
+.c06-field { border: 1px solid var(--line); background: var(--card); padding: 9px 11px; }
+.c06-field label { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--ink-2); }
+.c06-field label b { font-family: var(--serif); font-size: 16px; color: var(--qing-2); }
+.c06-field input[type="number"], .c06-field select { width: 100%; margin-top: 6px; border: 1px solid var(--line-strong); background: var(--card); padding: 5px 8px; font-family: var(--mono); font-size: 12px; border-radius: 2px; }
+.c06-field input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--dian); }
+.c06-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.c06-auto-out { margin-top: 10px; }
+.c06-list { margin: 6px 0 0; padding-left: 1.3em; }
+.c06-list li { font-size: 12.5px; line-height: 1.8; color: var(--ink-2); margin: 0.4em 0; }
+.c06-off { display: none; }
+.c06-conclusion { margin: 16px 0 0; padding: 15px 17px; border: 1px solid var(--line-strong); border-top: 3px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 30%, var(--card)); }
+.c06-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c06-conclusion p { margin: 0 0 8px; font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+.c06-conclusion p:last-child { margin-bottom: 0; }
+.c06-legal { margin: 14px 0 0; text-align: center; }
+@media (max-width: 760px) {
+  .c06-figures, .c06-auto-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">财富的代数</span> <span class="bs">财富工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 06 / 08 · PART III</span>
+<span class="tb-title">支出 · 生活方式通胀</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 06 · SPENDING</p>
+<p class="chapno">第 <b>06</b> / 08 课 · PART III · 执行 · <span class="coords">约 30 分钟</span></p>
+<h1>支出：<br>生活方式通胀是最大的敌人</h1>
+<p class="lede">李昂三十二岁，在一家互联网公司做运营，月入三万，月支出两万八（教学示例，下同）。上个月他刚涨了薪，这个月的账单也跟着涨了：房子换得更近、咖啡从一杯变两杯、手机刚还完分期又续了一台新的。他觉得自己没有乱花钱——每一笔都有理由——可月底账户里还是只剩两千块。这一课不打算劝你节衣缩食，也不做道德评判。我们只做一件事，而且今天就能做完：把你的支出摊在桌上，像审计师一样分拣一遍，然后算清楚——今天砍掉或优化的一笔钱，二十年后值多少。</p>
+<p class="bookmap">原书对应：<b>讲支出与储蓄的部分（大意）</b> · 储蓄率 · 生活方式通胀 · 先支付自己</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 06</span>
+<h2>支出审计台</h2>
+<span class="station-sub">THE SPENDING AUDIT DESK</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先看清钱漏在哪里，再决定砍什么</h3>
+<p class="mini">这件工具只做四件事：把 12 笔典型支出分进「保留 / 优化 / 砍掉」三桶；逐项告诉你哪些钱其实不该砍；算出你一年能留下多少，并把它按假设 6% 复利 20 年；最后生成一份「先支付自己」的自动化清单。分类标准、金额与收益率都是本教程的教学概括与教学示例，不是原书原文，也不构成投资建议。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 06 · 教学示例</span></div>
+<p class="quote">李昂（教学示例）月入 3 万、月支出 2.8 万，自认「没有乱花钱」。把他的月账单拆开：外带咖啡 900 元、外卖晚餐 1200 元、六个订阅 168 元、直播间购物 800 元、健身私教 800 元、行业课程 400 元……一共 12 笔。每一笔都有理由，月底却只剩两千。</p>
+<p>这份账单的问题不是某一笔特别贵，而是没有一笔经过判断。分拣一遍，你会看到哪些钱在买未来的能力，哪些只是在买当下的感觉。</p>
+</div>
+
+<div class="workbench" id="c06-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">支出审计台 · 12 笔月度支出分拣</span>
+<span class="wb-status" id="c06-status" aria-live="polite">先选一张支出卡，再放进三个桶</span>
+</div>
+<div class="wb-body">
+<p class="chip-row-label">第一步 · 点一张支出卡把它选中，再点它该去的桶</p>
+<div class="sort-bank c06-bank" id="c06-bank" role="group" aria-label="12 笔待分拣的月度支出">
+<button class="sort-item c06-item" type="button" data-item="coffee" aria-pressed="false"><b>外带咖啡</b><span class="c06-amt">900 元/月</span><span class="c06-desc">工作日每天两杯，平均 30 元一杯</span></button>
+<button class="sort-item c06-item" type="button" data-item="taxi" aria-pressed="false"><b>打车通勤</b><span class="c06-amt">600 元/月</span><span class="c06-desc">本可以坐地铁，一个月约 26 个工作日</span></button>
+<button class="sort-item c06-item" type="button" data-item="streaming" aria-pressed="false"><b>几乎不用的订阅</b><span class="c06-amt">168 元/月</span><span class="c06-desc">视频、音乐、云盘、阅读会员共六个，三个半年没打开</span></button>
+<button class="sort-item c06-item" type="button" data-item="training" aria-pressed="false"><b>健身私教课</b><span class="c06-amt">800 元/月</span><span class="c06-desc">每周两次，已经坚持一年</span></button>
+<button class="sort-item c06-item" type="button" data-item="course" aria-pressed="false"><b>行业认证课程</b><span class="c06-amt">400 元/月</span><span class="c06-desc">正在学的专业课程，和工作的下一步直接相关</span></button>
+<button class="sort-item c06-item" type="button" data-item="insurance" aria-pressed="false"><b>医疗与意外保障</b><span class="c06-amt">600 元/月</span><span class="c06-desc">给全家配的基础保障类支出</span></button>
+<button class="sort-item c06-item" type="button" data-item="social" aria-pressed="false"><b>朋友聚餐与人情</b><span class="c06-amt">700 元/月</span><span class="c06-desc">每月两三次真实的朋友见面与必要人情</span></button>
+<button class="sort-item c06-item" type="button" data-item="livestream" aria-pressed="false"><b>直播间冲动购物</b><span class="c06-amt">800 元/月</span><span class="c06-desc">平均每月三四单，收到后发现用不上</span></button>
+<button class="sort-item c06-item" type="button" data-item="phone" aria-pressed="false"><b>新手机分期</b><span class="c06-amt">500 元/月</span><span class="c06-desc">刚换的旗舰机，12 期分期，还有 9 期</span></button>
+<button class="sort-item c06-item" type="button" data-item="takeout" aria-pressed="false"><b>外卖晚餐</b><span class="c06-amt">1,200 元/月</span><span class="c06-desc">工作日晚饭基本外卖，一顿约 50 元</span></button>
+<button class="sort-item c06-item" type="button" data-item="cloud" aria-pressed="false"><b>重复的云盘与会员</b><span class="c06-amt">90 元/月</span><span class="c06-desc">手机厂商云盘、网盘与两个会员功能重叠</span></button>
+<button class="sort-item c06-item" type="button" data-item="gacha" aria-pressed="false"><b>盲盒与游戏充值</b><span class="c06-amt">400 元/月</span><span class="c06-desc">每月两三单，买完没有实际使用</span></button>
+</div>
+<div class="buckets c06-buckets">
+<div class="bucket c06-place" data-place="keep" role="group" aria-label="保留桶">
+<h4>保留 <span class="cnt">0</span></h4>
+<p class="hint">买的是长期能力或基本生活质量，砍掉会反噬。</p>
+<div class="bucket-list"></div>
+<button class="btn ghost small c06-drop" type="button" data-drop="keep">放入「保留」</button>
+</div>
+<div class="bucket c06-place" data-place="opt" role="group" aria-label="优化桶">
+<h4>优化 <span class="cnt">0</span></h4>
+<p class="hint">还能用，但可以减频次、换方式或降规格。</p>
+<div class="bucket-list"></div>
+<button class="btn ghost small c06-drop" type="button" data-drop="opt">放入「优化」</button>
+</div>
+<div class="bucket c06-place" data-place="cut" role="group" aria-label="砍掉桶">
+<h4>砍掉 <span class="cnt">0</span></h4>
+<p class="hint">重复、冲动、几乎不用，或只是为身份付费。</p>
+<div class="bucket-list"></div>
+<button class="btn ghost small c06-drop" type="button" data-drop="cut">放入「砍掉」</button>
+</div>
+</div>
+<div class="c06-out c06-off" id="c06-out">
+<div id="c06-result" aria-live="polite"></div>
+<div class="c06-auto" id="c06-auto">
+<h4>接下来 · 生成「先支付自己」自动化清单</h4>
+<p class="mini">填好目标储蓄率与自动转账日，点生成：清单会保存到本机财富手记（键：ch06-auto），下次打开这一页还在。</p>
+<div class="c06-auto-grid">
+<div class="c06-field">
+<label for="c06-income">税后月收入 <b id="c06-income-v">20,000</b></label>
+<input type="number" id="c06-income" min="1000" max="200000" step="500" value="20000" inputmode="numeric">
+</div>
+<div class="c06-field">
+<label for="c06-rate">目标储蓄率 <b id="c06-rate-v">20%</b></label>
+<input type="range" id="c06-rate" min="5" max="50" step="1" value="20" aria-label="目标储蓄率，5 到 50 百分比">
+<span class="c06-scale"><span>5%</span><span>50%</span></span>
+</div>
+<div class="c06-field">
+<label for="c06-day">自动转账日 <b id="c06-day-v">15 日</b></label>
+<select id="c06-day">
+<option value="1">每月 1 日</option>
+<option value="5">每月 5 日</option>
+<option value="10">每月 10 日</option>
+<option value="15" selected>每月 15 日</option>
+<option value="20">每月 20 日</option>
+<option value="25">每月 25 日</option>
+</select>
+</div>
+</div>
+<button class="btn solid small" id="c06-gen" type="button">生成并保存清单</button>
+<div class="c06-auto-out" id="c06-auto-out" aria-live="polite"></div>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c06-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c06-submit" type="button">提交 / 检查分拣</button>
+<button class="btn ghost small" id="c06-reset" type="button">重置</button>
+<span class="hint" id="c06-hint">提示：点卡选中，再点桶里的「放入」按钮；点已放入的卡可以取回。</span>
+</div>
+</div>
+
+<div class="c06-conclusion c06-off" id="c06-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>把支出摊开、分拣、再按复利放大一遍之后，你得到的不是一张更寒酸的账单，而是一个判断顺序：先保住那些买未来能力的支出（健康、学习、必要社交），再清理重复与冲动，最后把省下来的钱在发薪日自动转走。储蓄率是你最容易控制的变量，而它不需要你预测市场。</p>
+<p>这个判断的边界是：它不是让你把生活压缩到只剩生存。审计里的「保留」项恰恰说明，好的支出要保护；如果审计让你每天为了几块钱自责，那说明顺序错了。另一个边界是收入——当固定支出已经吞掉大部分工资时，先解决收入和结构问题，别用省钱叙事掩盖它。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「保留」不是「不舍得花」，「砍掉」也不是「越少越好」。区分标准不是金额大小，而是这笔钱买的是未来的能力，还是当下的感觉；审计支出的目的是给每一块钱定用途，不是记账比赛。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">6.1</span>加薪之后，存款为什么还是没动</h2>
+<p>先看一个很常见的现象。三年前月入两万，现在月入两万八，可银行卡里的余额几乎没有变化。多出来的八千去哪了？大多数时候不是被一次大额消费拿走，而是被几十次「也不算贵」的小额升级悄悄吃掉：房子换到了离公司更近的地方，通勤从地铁变成打车，视频、音乐、云盘、健身的会员各加一个，外卖从一荤一素变成想点什么点什么。</p>
+<p>这就是生活方式通胀（lifestyle inflation）：收入增加之后，支出结构跟着抬高，把新增收入的大部分吃掉，储蓄率没有上升，甚至下降。它有几个典型机制。第一是基线漂移：上个月的花费会变成这个月的「正常水平」，加薪只是把基线重新抬高。第二是社交比较：同事换了新车、朋友圈里有人去了海岛，支出被比较推着走。第三是便利溢价：省时间的东西越来越贵，而时间在收入上升后显得更贵。第四是订阅化：每月几笔小额的自动扣款，单看都不心痛，加起来却是一笔固定支出。</p>
+<p>加洛韦在讲支出与储蓄的部分反复提到一个意思（大意）：决定财富的不是你赚了多少，而是你留下了多少。收入决定上限，支出决定实际留存。把这句话写成可计算的形式，就是这一课要反复用到的那个比例——储蓄率（savings rate）。</p>
+<p>更麻烦的是，生活方式通胀往往披着「奖励自己」的外衣。连续加班一个月，换台新手机；项目上线，安排一趟旅行。单次奖励没有错，错的是它变成了默认：下一次的基线又高了一点。等你发现存款没涨时，支出已经变成了新的固定成本，而固定成本是很难往回砍的。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.2</span>储蓄率：你能控制的那一个数字</h2>
+<p>储蓄率的定义很简单：储蓄率 =（税后收入 − 支出）÷ 税后收入。月入两万、每月花掉一万七，储蓄率就是 15%。它衡量的是：你的收入里，有多少真正变成了你的本金，而不是从你手里经过。</p>
+<p>为什么说它是你能控制的那一个变量？因为和它并列的其他变量，可控性都更差。收入受行业周期、公司经营、身体状态影响，中期可以努力，短期很难控制；收益率由市场决定，没有人能稳定预测；时间是单向的，过去的部分补不回来。只有支出结构，你今天晚上坐在桌前就能改。</p>
+<p>一个假设的演示：月收入 2 万，储蓄率从 10% 提到 20%，每月多留 2000 元，一年多留 2.4 万。按假设年化 6% 把这笔钱投出去、复利 20 年，大约多出 88 万（教学演示，不计税与通胀，不代表未来收益）。这不是「省下 2000 块」的问题，而是「20 年后多出 88 万」的问题——支出审计真正在算的，是这个。</p>
+<p>需要说明的是，储蓄率不是道德分数。刚工作时租房、通勤、置办基本生活用品，储蓄率低是正常的；有孩子、有老人要照顾的阶段，比例也会被压缩。重要的不是今年必须达到某个数字，而是你知道自己的比例是多少，并且让它随着收入一起往上走，而不是原地不动。</p>
+<p>提升储蓄率只有三条路：提高收入、降低支出、或者两条一起走。支出这一侧的好处是立刻能动，但它的上限也明显——再怎么优化，也不能把支出降到零。所以合理的顺序通常是：先止住明显的漏损，再逐步提高收入，两者交替推进。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.3</span>固定支出会锁定你的未来</h2>
+<p>固定支出（fixed expense）是每个月必须发生、且不容易立刻取消的钱：房租或房贷、车贷与分期、保险、孩子的学费、各类订阅。它们的特点是可预测、难削减。固定支出占收入的比例越高，你的财务弹性就越小。</p>
+<p>弹性为什么重要？因为生活不是一条平滑的曲线。失业、生病、家人需要照顾，这些事不会提前预约。如果每个月工资一到账就被固定支出划走七八成，你连「换一份不喜欢的工作」「休息三个月」的空间都没有。储蓄的意义不只是让数字变大，而是让这些空间存在。</p>
+<p>大额决策尤其要小心。房子、车子、教育，这三样是大多数人一生中最大的几笔支出，也是把未来现金流锁定最久的决定。这里不是劝你别买房——居住需求是真实的，家庭结构也会变化。但做决定时至少算清楚两件事：第一，这笔月供占税后收入的比例是多少；第二，付完首付之后，你还剩几个月的应急金（emergency fund）。常见经验法则说住房相关支出控制在税后收入的三成左右、应急金准备 3–12 个月的支出——这些是经验法则，不是保证，也不是原书公式。</p>
+<p>面对固定支出，「先支付自己」（pay yourself first）是一个反直觉但有效的顺序：发薪日当天，先把目标储蓄转到一个单独的账户，剩下的钱才是这个月可以花的额度。很多人习惯「先花，月底看剩多少再存」，结果永远是剩不下；把顺序倒过来，储蓄就不再依赖意志力。</p>
+<p>反过来也要提醒：不要为了「多存钱」去砍保险和应急金。那是把风险敞口放大，一次意外就能把几年的储蓄清零。储蓄的第一步不是收益率，是先有一层缓冲。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.4</span>哪些支出该留，哪些该走</h2>
+<p>支出审计最难的部分不是执行，是判断。这一课给你三个问题，任何一笔支出都可以拿来问一遍。</p>
+<p>第一问：这笔钱买的是未来的能力，还是当下的感觉？健身、课程、体检、必要的社交，买的是未来的能力和支持系统；为了一时的情绪、为了别人的眼光、为了「我也值得」的冲动，买的是当下的感觉。不是说当下的快乐不重要，而是它要有预算、可预期，不能悄悄变成固定支出。</p>
+<p>第二问：如果明天收入减半，这笔钱我还会主动留下吗？这个问题能很快区分「需要」和「习惯」。房租、通勤、基本饮食大概率会留下；第六个视频会员、每天两杯外带咖啡、直播间里顺手买的第三件同款，多半会消失。</p>
+<p>第三问：它的机会成本（opportunity cost）是多少？把一笔支出按月计算，乘以 12，再按假设 6% 复利（compounding）20 年，看看这笔钱「本来可以变成多少」。这不是让你每次花钱都内疚，而是给你一个尺度。</p>
+<div class="numgrid">
+<div class="numcard"><span class="num-b">22.1</span><span class="num-u">万元</span><span class="num-cap">每月 500 元，按假设 6% 复利 20 年</span></div>
+<div class="numcard"><span class="num-b">44.1</span><span class="num-u">万元</span><span class="num-cap">每月 1000 元，同一组假设</span></div>
+<div class="numcard"><span class="num-b">132.4</span><span class="num-u">万元</span><span class="num-cap">每月 3000 元，同一组假设</span></div>
+</div>
+<p class="small">上图为本教程的教学演示：假设年化 6%、每年投入、复利 20 年，不计税与通胀，不代表未来收益。它只用来给支出一个尺度，不是收益承诺。</p>
+<p>有了尺度，分类就清楚了。<b>保留</b>：健康、学习、必要社交、基本生活质量——它们是本金的一部分，砍掉会反噬。<b>优化</b>：可以减少频次、换一种方式、降低规格，但功能还在——咖啡从两杯到一杯，外卖从每天到每周三次，手机用满三年再换。<b>砍掉</b>：重复的订阅、几乎不用的会员、冲动购物、纯粹为身份和比较付费的支出。</p>
+<p>最后要承认一件事：消费与身份绑得很紧。广告的任务不是介绍产品，是让你觉得「还差一点」；很多贵的支出，买的不是功能，是「我属于哪一类人」的感觉。承认这种力量存在，比假装自己不受影响更有效——所以别只靠意志力，靠规则和自动化。</p>
+<blockquote class="quote-block">管住支出不是让你过苦日子，而是让你留下的钱，能替你买回未来的时间。<span class="src">——加洛韦论支出与储蓄（大意，见原书讲支出与储蓄的部分）</span></blockquote>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.5</span>自动化，以及三个误读</h2>
+<p>自动化（automation）是支出管理里最被低估的工具。它的原理很简单：把需要每天做决定的事，变成设置一次就不再决定的事。你不需要每天提醒自己「要存钱」，只需要在发薪日之后让一笔钱自动离开活期账户。</p>
+<p>具体可以设置三件事。第一，发薪日之后一到两天，自动转账到储蓄或投资账户，金额就是目标储蓄率对应的钱。第二，给「可选支出」一个固定额度：餐饮、娱乐、购物各有一个每月上限，超了就等下个月。第三，每月固定一个十五分钟，把账单过一遍，重点看订阅、分期和任何自动续费。</p>
+<div class="callout tip"><span class="tag">做法</span><p>今天可以做的最小动作：打开最近一个月的账单，算出真实储蓄率；挑出一笔「保留」和一笔「砍掉」；如果还没有自动转账，去设置一笔金额不大但固定的转账——从 500 元开始也算开始。</p></div>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>警惕三种误读。第一，省钱不等于苦行：这一课让你砍的是漏损，不是生活质量；把咖啡、社交、旅行全部砍掉，日子会变得难以为继，也很难坚持。第二，砍支出不等于拒绝一切享受：娱乐应该有预算，但要有上限、可预期，而不是随机发生。第三，节俭不等于不投资自己：学习、健康、必要的社交属于优先级最高的支出，把它们砍掉，等于省下今天的钱、输掉未来的收入。</p></div>
+<p>还有一个边界必须说清楚：如果收入长期覆盖不了基本生活，问题不在「你不会省钱」，而在收入端和结构性的现实。这时候第一变量是提高收入、稳定现金流、找到更可持续的工作节奏；用「省钱叙事」去掩盖收入问题，只会让人更自责，也解决不了问题。反过来，如果收入不低却始终存不下钱，也别急着归因于运气——先做一次诚实的审计，答案通常就在账单里。</p>
+<p>省下来的钱要去哪里？如果只是躺在活期里，它会被通胀慢慢吃掉。下一课我们讲投资：为什么绝大多数人跑不赢指数，以及投资里最贵的两样东西分别是什么。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">6.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="a">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本课的定义，储蓄率指的是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>每月留下的钱占税后收入的比例</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>银行存款的年利率</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>投资收益占本金的比例</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每月支出占税后收入的比例</span></button>
+<p class="explain">A 正确：储蓄率 =（税后收入 − 支出）÷ 税后收入，衡量的是收入里有多少真正变成了本金。B 是银行给你的利率，C 是投资收益率，D 是支出率——正好是储蓄率的反面。三者都不是本课说的储蓄率，别把利率和储蓄率混为一谈，也别把「花得少」直接当成「存得多」。</p>
+</div>
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">下列哪种情况最像「生活方式通胀」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>物价整体上涨，同样的钱买到的东西变少</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>一次计划外的大额医疗支出</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>收入涨了之后，房租、通勤、订阅跟着升级，新增收入被吃掉</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>为了攒钱刻意降低生活标准</span></button>
+<p class="explain">C 正确：生活方式通胀是收入上升后支出结构同步抬高，尤其是房租、通勤这类固定支出，把新增收入吃掉。A 是通货膨胀，B 是一次性风险事件，D 是主动的消费降级；后两者都不是「收入涨、支出跟着涨」的默认升级，也不会每月悄悄抬高你的支出基线。</p>
+</div>
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">「先支付自己」的核心动作是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>用信用卡先消费，月底再还</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>发薪后先把目标储蓄转走，再用剩下的钱安排支出</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>先把钱花在保险和课程上</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每月底把花剩下的钱存起来</span></button>
+<p class="explain">B 正确：它把储蓄从「月底的剩余」变成「发薪后的第一笔支出」，剩下的额度天然限制了消费。A 是反向顺序，C 混淆了支出类别与顺序，D 依赖意志力，一旦遇到意外，储蓄总是第一个被牺牲的。它改变的是默认顺序，不是让你更会忍。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">财富手记</span>
+<span class="wb-title">你的财富手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下两件事：①你准备砍掉或优化的一项真实支出，以及它每个月多少钱；②你给自己定的「先支付自己」比例（储蓄率目标）和转账日。再补一句：你打算把哪些支出放进「保留」？</p>
+<textarea class="memo" data-note="ch06-note" rows="6" aria-label="财富手记：要砍掉的支出、先支付自己比例与保留项" placeholder="例如：准备砍掉两个几乎不用的订阅（每月 138 元）；先支付自己比例 20%，每月 15 日自动转账；保留私教课和行业课程。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch05-duoyuanhua.html"><span class="dir">← 上一课</span><span class="t">05 多元化：别把人生押在一个篮子里</span></a>
+<a class="next" href="ch07-touzi.html"><span class="dir">下一课 →</span><span class="t">07 投资：把复杂的事做简单</span></a>
+</nav>
+<p class="small c06-legal">免责：本页人物、金额、分类建议与收益率假设均为教学示例与教学简化，不是原书原文，也不构成投资、税务或法律建议；本页不推荐任何具体产品，投资有风险。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var ALG = window.ALGEBRA;
+var ITEMS = [
+  { id: "coffee", name: "外带咖啡", amt: 900, bucket: "opt",
+    why: "咖啡不是罪，但每天两杯是习惯性支出：可以先减到每天一杯，或一周自己做三次，优化而不是戒掉。" },
+  { id: "taxi", name: "打车通勤", amt: 600, bucket: "opt",
+    why: "改成地铁为主、雨天打车；保留便利，砍掉的是「本来可以避免」的那部分。" },
+  { id: "streaming", name: "几乎不用的订阅", amt: 168, bucket: "cut",
+    why: "不用的订阅是纯漏损：清理掉重复的会员，只留真正每周都会用到的那一个。" },
+  { id: "training", name: "健身私教课", amt: 800, bucket: "keep",
+    why: "健康与运动是长期能力，为了省这笔钱砍掉它，等于把未来的身体和精力折价卖掉。" },
+  { id: "course", name: "行业认证课程", amt: 400, bucket: "keep",
+    why: "学习支出是投资自己，砍掉它等于砍掉未来的收入上限；要检查的是课程有没有学完，而不是要不要省。" },
+  { id: "insurance", name: "医疗与意外保障", amt: 600, bucket: "keep",
+    why: "这是风险底线，不是可选项；砍它等于把一次意外的账单留给自己，比省下的钱贵得多。" },
+  { id: "social", name: "朋友聚餐与人情", amt: 700, bucket: "keep",
+    why: "必要社交是支持系统，也是长期的信息与机会；保留，但可以设一个月度上限。" },
+  { id: "livestream", name: "直播间冲动购物", amt: 800, bucket: "cut",
+    why: "为「当下的感觉」付费：关掉推送、取消免密支付，比每次靠自控更有效。" },
+  { id: "phone", name: "新手机分期", amt: 500, bucket: "opt",
+    why: "已经签下的分期不能「砍」，但可以立一条规则：这一台的下一台用满 24 个月，不再追新。" },
+  { id: "takeout", name: "外卖晚餐", amt: 1200, bucket: "opt",
+    why: "外卖本身没问题，频率可以减半；一周自己做两三次，既不牺牲便利也省下一半。" },
+  { id: "cloud", name: "重复的云盘与会员", amt: 90, bucket: "cut",
+    why: "功能重叠的订阅属于重复付费，留一个够用的就够，别为「以防万一」一直付。" },
+  { id: "gacha", name: "盲盒与游戏充值", amt: 400, bucket: "cut",
+    why: "娱乐可以有预算，但随机、无计划的充值最容易失控；砍掉，换成固定额度的娱乐预算。" }
+];
+var LABEL = { keep: "保留", opt: "优化", cut: "砍掉" };
+var placed = {};
+var picked = null;
+var graded = false;
+var lastMonthly = 0;
+
+function money(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function wan(v) {
+  if (!isFinite(v)) return "—";
+  if (Math.abs(v) >= 1e8) return (v / 1e8).toFixed(2).replace(/\.00$/, "") + " 亿";
+  return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, "") + " 万";
+}
+function byId(id) { for (var i = 0; i < ITEMS.length; i++) { if (ITEMS[i].id === id) return ITEMS[i]; } return null; }
+function cardOf(id) { return document.querySelector('.c06-item[data-item="' + id + '"]'); }
+function setStatus(t) { $("c06-status").textContent = t; }
+function feedback(t, ok) { var el = $("c06-feedback"); el.textContent = t; el.className = "wb-feedback show " + (ok ? "ok" : "no"); }
+function clearFeedback() { var el = $("c06-feedback"); el.textContent = ""; el.className = "wb-feedback"; }
+function placedCount() { return Object.keys(placed).length; }
+
+function updateCounts() {
+  ["keep", "opt", "cut"].forEach(function (p) {
+    var b = document.querySelector('.c06-place[data-place="' + p + '"]');
+    if (!b) return;
+    var cnt = b.querySelector(".cnt");
+    if (cnt) cnt.textContent = String(b.querySelectorAll(".c06-item").length);
+  });
+  var bankN = $("c06-bank").querySelectorAll(".c06-item").length;
+  if (graded) return;
+  setStatus(bankN ? "待分拣 " + bankN + " 笔 · 已放置 " + placedCount() + " / 12" : "12 笔已全部放置 · 可以提交检查");
+}
+
+function onCard(id) {
+  if (graded) return;
+  var card = cardOf(id);
+  if (!card) return;
+  if (placed[id]) {
+    delete placed[id];
+    $("c06-bank").appendChild(card);
+    card.classList.remove("picked");
+    card.setAttribute("aria-pressed", "false");
+    if (picked === id) picked = null;
+    updateCounts();
+    clearFeedback();
+    return;
+  }
+  if (picked === id) {
+    picked = null;
+    card.classList.remove("picked");
+    card.setAttribute("aria-pressed", "false");
+    setStatus("已取消选择 · 再选一张，或直接点某个桶");
+    return;
+  }
+  if (picked) {
+    var pre = cardOf(picked);
+    if (pre) { pre.classList.remove("picked"); pre.setAttribute("aria-pressed", "false"); }
+  }
+  picked = id;
+  card.classList.add("picked");
+  card.setAttribute("aria-pressed", "true");
+  setStatus("已选中「" + byId(id).name + "」· 点一个桶放入");
+  clearFeedback();
+}
+
+function placeTo(place) {
+  if (graded) return;
+  if (!picked) { feedback("先点一张支出卡把它选中，再点「放入」或目标桶。", false); return; }
+  var card = cardOf(picked);
+  var target = document.querySelector('.c06-place[data-place="' + place + '"] .bucket-list');
+  if (card && target) {
+    target.appendChild(card);
+    placed[picked] = place;
+    card.classList.remove("picked");
+    card.setAttribute("aria-pressed", "false");
+    picked = null;
+    updateCounts();
+    clearFeedback();
+  }
+}
+
+function bindCards() {
+  ITEMS.forEach(function (it) {
+    var b = cardOf(it.id);
+    if (b) b.addEventListener("click", function () { onCard(it.id); });
+  });
+}
+
+function resetCards() {
+  var bank = $("c06-bank");
+  ITEMS.forEach(function (it) {
+    var b = cardOf(it.id);
+    if (!b) return;
+    b.classList.remove("picked", "right", "wrong");
+    b.disabled = false;
+    b.setAttribute("aria-pressed", "false");
+    bank.appendChild(b);
+  });
+}
+
+function submit() {
+  if (graded) { feedback("审计结果已经生成。想重新分拣，点「重置」再来一次。", true); return; }
+  var n = placedCount();
+  if (n < ITEMS.length) {
+    var rest = ITEMS.filter(function (it) { return !placed[it.id]; }).map(function (it) { return it.name; }).join("、");
+    feedback("还有 " + (ITEMS.length - n) + " 笔没有放进桶里：" + rest + "。全部放完再提交。", false);
+    return;
+  }
+  graded = true;
+  var correct = 0, monthly = 0, cutKeep = 0;
+  var rows = "";
+  ITEMS.forEach(function (it) {
+    var user = placed[it.id];
+    var ok = user === it.bucket;
+    if (ok) correct++;
+    var save = 0;
+    if (ok && it.bucket === "cut") save = it.amt;
+    else if (ok && it.bucket === "opt") save = Math.round(it.amt / 2);
+    monthly += save;
+    if (user === "cut" && it.bucket === "keep") cutKeep++;
+    var card = cardOf(it.id);
+    if (card) { card.classList.add(ok ? "right" : "wrong"); card.disabled = true; }
+    rows += '<div class="c06-row ' + (ok ? "ok" : "bad") + '"><span class="c06-mark">' + (ok ? "✓" : "✗") + '</span><div class="c06-rowtxt"><b>' + it.name + '</b><span class="c06-tag">你放：' + LABEL[user] + ' · 建议：' + LABEL[it.bucket] + (save ? ' · 计 ' + money(save) + ' 元/月' : '') + '</span><p>' + it.why + '</p></div></div>';
+  });
+  lastMonthly = monthly;
+  var annual = monthly * 12;
+  var fv = annual * (Math.pow(1.06, 20) - 1) / 0.06;
+  var bestMonthly = 0;
+  ITEMS.forEach(function (it) { if (it.bucket === "cut") bestMonthly += it.amt; else if (it.bucket === "opt") bestMonthly += it.amt / 2; });
+  bestMonthly = Math.round(bestMonthly);
+  var bestFv = bestMonthly * 12 * (Math.pow(1.06, 20) - 1) / 0.06;
+
+  var html = "";
+  html += '<h4>审计结果 · 12 笔里分对了 ' + correct + ' 笔</h4>';
+  if (monthly > 0) {
+    html += '<p>按你的分拣计算，真正可执行的节省是 <b>' + money(monthly) + ' 元/月</b>，也就是 <b>' + money(annual) + ' 元/年</b>（砍掉类按全额、优化类按一半估算；方向分错的项不计入节省）。</p>';
+    html += '<div class="c06-figures"><div><span>月节省</span><b>' + money(monthly) + ' 元</b></div><div><span>年节省</span><b>' + money(annual) + ' 元</b></div><div><span>20 年后</span><b>' + wan(fv) + '</b></div></div>';
+    html += '<p class="c06-big20">这笔钱 20 年后是多少：大约是 <b>' + wan(fv) + '</b>。 <span class="mini">假设年化 6%、每年把省下的钱投入、复利 20 年，不计税与通胀，仅作教学演示，不代表未来收益。</span></p>';
+  } else {
+    html += '<p>你的分拣里没有算进任何可执行节省：要么把砍掉类放进了保留，要么把保留类当成了可砍项。先看下面的逐项理由，再点「重置」重来一次。</p>';
+  }
+  html += '<p>对照：如果按 12 笔的完整建议方案（保留 4 笔、优化 4 笔按一半、砍掉 4 笔全额），每月约省 <b>' + money(bestMonthly) + ' 元</b>、一年约 <b>' + money(bestMonthly * 12) + ' 元</b>，20 年后约 <b>' + wan(bestFv) + '</b>（同一组假设，教学演示）。</p>';
+  html += '<p>' + (cutKeep > 0 ? '<em class="c06-warn">提醒：你有 ' + cutKeep + ' 笔「本应保留」的支出被放进了「砍掉」</em>——健康、学习与必要社交不是消费主义，砍掉它们等于把未来的本金折现成眼前的现金。' : '你没有把「本应保留」的支出放进「砍掉」桶，这一步判断是对的。') + '</p>';
+  html += '<div class="c06-rows">' + rows + '</div>';
+
+  $("c06-result").innerHTML = html;
+  $("c06-out").classList.remove("c06-off");
+  $("c06-conclusion").classList.remove("c06-off");
+  var sum = correct === ITEMS.length
+    ? "12 笔全部分对。按你的分拣，一年约能留下 " + money(annual) + " 元；把它变成自动转账，才算真正存下来。"
+    : "12 笔里分对 " + correct + " 笔。看下面每一条的理由——尤其是你不认同的那几条，那通常才是这套审计真正想让你看见的地方。";
+  feedback(sum + (monthly > 0 ? " 20 年后的放大结果已经算在下方。" : ""), correct === ITEMS.length);
+  setStatus("已提交 · 年节省 " + money(annual) + " 元");
+  var target = $("c06-out");
+  if (target.scrollIntoView) target.scrollIntoView({ behavior: ALG && ALG.reduced ? "auto" : "smooth", block: "nearest" });
+}
+
+function paintAutoLabels() {
+  var income = Number($("c06-income").value);
+  $("c06-income-v").textContent = isFinite(income) ? money(income) : "—";
+  $("c06-rate-v").textContent = $("c06-rate").value + "%";
+  $("c06-day-v").textContent = $("c06-day").value + " 日";
+}
+
+function genAuto() {
+  var income = Number($("c06-income").value);
+  var rate = Number($("c06-rate").value);
+  var day = $("c06-day").value;
+  if (!isFinite(income) || income < 1000) {
+    $("c06-auto-out").innerHTML = '<p class="c06-warn">月收入至少要填 1000 元，才能算出自动转账金额。</p>';
+    return;
+  }
+  var monthly = Math.round(income * rate / 100);
+  var lines = [];
+  lines.push("目标储蓄率：" + rate + "%（税后月收入 " + money(income) + " 元 → 每月 " + money(monthly) + " 元先转走）。");
+  lines.push("自动转账日：每月 " + day + " 日，发薪后一到两天内转出，转入单独的储蓄或投资账户，剩下的才是本月可花额度。");
+  lines.push("每季度复盘一次：检查订阅、分期与自动续费有没有重新长回来。");
+  lines.push("每次涨薪：把增量的一半直接加进自动转账，别让生活方式通胀先花掉它。");
+  if (lastMonthly > 0) lines.push("本次审计估算：每月还能再省 " + money(lastMonthly) + " 元、一年 " + money(lastMonthly * 12) + " 元，可以并入同一笔自动转账。");
+  var text = "「先支付自己」自动化清单（教学示例）\n" + lines.map(function (l, i) { return (i + 1) + ". " + l; }).join("\n");
+  var listHtml = '<h4>你的「先支付自己」自动化清单</h4><ol class="c06-list">';
+  lines.forEach(function (l) { listHtml += "<li>" + l + "</li>"; });
+  listHtml += '</ol><p class="mini">已保存到本机财富手记（键：ch06-auto）；金额与日期都是教学示例，请按你的发薪日与现金流调整。</p>';
+  $("c06-auto-out").innerHTML = listHtml;
+  if (ALG && ALG.saveNote) ALG.saveNote("ch06-auto", text);
+  setStatus("清单已保存 · 每月先转 " + money(monthly) + " 元");
+}
+
+$("c06-submit").addEventListener("click", submit);
+$("c06-gen").addEventListener("click", genAuto);
+$("c06-income").addEventListener("input", paintAutoLabels);
+$("c06-rate").addEventListener("input", paintAutoLabels);
+$("c06-day").addEventListener("change", paintAutoLabels);
+
+document.querySelectorAll(".c06-place").forEach(function (b) {
+  b.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest(".c06-item") || e.target.closest(".c06-drop")) return;
+    placeTo(b.getAttribute("data-place"));
+  });
+});
+document.querySelectorAll(".c06-drop").forEach(function (b) {
+  b.addEventListener("click", function () { placeTo(b.getAttribute("data-drop")); });
+});
+
+$("c06-reset").addEventListener("click", function () {
+  graded = false;
+  placed = {};
+  picked = null;
+  lastMonthly = 0;
+  resetCards();
+  $("c06-result").innerHTML = "";
+  $("c06-out").classList.add("c06-off");
+  $("c06-auto-out").innerHTML = "";
+  $("c06-conclusion").classList.add("c06-off");
+  $("c06-income").value = 20000;
+  $("c06-rate").value = 20;
+  $("c06-day").value = "15";
+  paintAutoLabels();
+  updateCounts();
+  clearFeedback();
+  setStatus("先选一张支出卡，再放进三个桶");
+  var wb = $("c06-wb");
+  if (wb.scrollIntoView) wb.scrollIntoView({ behavior: ALG && ALG.reduced ? "auto" : "smooth", block: "start" });
+});
+
+bindCards();
+paintAutoLabels();
+updateCounts();
+setStatus("先选一张支出卡，再放进三个桶");
+})();</script>
+</body>
+</html>

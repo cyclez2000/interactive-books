@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第七章 · 网络：六度与枢纽 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 07 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">网络：六度与枢纽</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第七章 · THE SCIENCE OF NETWORKS</p>
+    <span class="opener-num" aria-hidden="true">07</span>
+    <h1>网络：六度与枢纽</h1>
+    <p class="lede">90 个节点的三种连法，命运截然不同：有的像均匀的渔网，有的"人人六步可达"，还有的长出了少数几座超级枢纽。切换一下模型，看"结构"如何决定一切。</p>
+    <p class="bookmap">原书对应：<b>第 15 章 The Science of Networks</b> 与 <b>第 16 章 Applying Network Science to Real-World Networks</b></p>
+  </header>
+
+  <!-- ============ 实验：网络探索器 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 07 · 网络探索器</h2>
+      <span class="panel-sub">点击任意节点：从它出发，看看世界有多"小"</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="net" aria-label="网络可视化：节点与边，会自动调整布局"></canvas>
+      <canvas id="netDeg" aria-label="度分布直方图"></canvas>
+      <p class="figcap">节点大小 ∝ √连接度。点击节点后它变成<b>红色信源</b>：琥珀 = 1 跳邻居，绿色 = 2 跳，青色 = 3 跳……其余为更远或不可达。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <span class="ctl"><label>模型</label></span>
+        <div class="chips" role="group" aria-label="网络模型">
+          <button class="chip" type="button" data-model="er" aria-pressed="false">ER 随机图</button>
+          <button class="chip" type="button" data-model="ws" aria-pressed="true">WS 小世界</button>
+          <button class="chip" type="button" data-model="ba" aria-pressed="false">BA 无标度</button>
+        </div>
+        <button class="btn small" type="button" id="netRegen">重新生成</button>
+      </div>
+      <div class="row" id="grpER" hidden>
+        <div class="ctl"><label for="netP">任意两点连边概率 p</label><input id="netP" type="range" min="0.005" max="0.08" step="0.0025" value="0.03"><output>0.030</output></div>
+      </div>
+      <div class="row" id="grpWS">
+        <span class="ctl"><label>环上左右邻居数</label></span>
+        <div class="chips" role="group" aria-label="环上邻居数量">
+          <button class="chip" type="button" data-k="2">2</button>
+          <button class="chip" type="button" data-k="4" aria-pressed="true">4</button>
+          <button class="chip" type="button" data-k="6">6</button>
+        </div>
+        <div class="ctl"><label for="netB">重连概率 β</label><input id="netB" type="range" min="0" max="1" step="0.02" value="0.12"><output>0.12</output></div>
+      </div>
+      <div class="row" id="grpBA" hidden>
+        <span class="ctl"><label>新节点连边数 m</label></span>
+        <div class="chips" role="group" aria-label="新节点连边数">
+          <button class="chip" type="button" data-m="1">1</button>
+          <button class="chip" type="button" data-m="2" aria-pressed="true">2</button>
+          <button class="chip" type="button" data-m="3">3</button>
+        </div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">边数<b class="plain" id="netE">—</b></span>
+      <span class="stat">平均度<b class="plain" id="netDegAvg">—</b></span>
+      <span class="stat">平均路径长度<b class="amber" id="netPath">—</b></span>
+      <span class="stat">聚类系数<b class="amber" id="netClust">—</b></span>
+      <span class="stat">小世界指标 σ<b class="cyan" id="netSigma">—</b></span>
+      <span class="stat">最大连通分量<b class="plain" id="netBig">—</b></span>
+    </div>
+    <p class="panel-note" id="netInfo">操作提示：点一个节点开始"扩散"；再点空白处取消。切换模型后布局会重新自组织，稍等一两秒。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">7.1</span>六度分隔：一个小实验，一个大概念</h2>
+    <p>1967 年，社会心理学家斯坦利·米尔格拉姆（Stanley Milgram）做了那个后来被无数次转述的实验：把信件交给内布拉斯加州的随机居民，请他们通过熟人链转交给波士顿的一位股票经纪人。到达的信件平均经过约 <strong>6 个中间人</strong>——"六度分隔"的说法由此而来。</p>
+    <p>这个实验在方法论上后来被反复挑刺（大部分信根本没送达，选择偏差严重），但结论方向被大规模数据反复证实：社交网络上的平均距离小得惊人。为什么？因为只要每个人认识大约一百来个彼此不重合的人，最优策略下的"可及范围"就以指数增长：100¹、100²、100³……五六跳就足以覆盖几十亿量级。<em>短路径不是巧合，是网络数学的必然后果。</em></p>
+
+    <h2><span class="h2no">7.2</span>三种网络模型，三种命运</h2>
+    <p>把关系抽象成"点和线"，网络科学用三个基准模型给现实网络做比对照：</p>
+    <ul>
+      <li><strong>ER 随机图</strong>（Erdős–Rényi, 1959）：每对节点以固定概率连边。看似无结构，却藏着一条漂亮的相变：当平均度超过 1，一个"巨型连通分量"会突然涌现——连"随机连接"都能长出涌现。</li>
+      <li><strong>WS 小世界网络</strong>（Watts–Strogatz, 1998）：从一个规则圆环出发，把很少的边随机重连。只需百分之几的重连，平均路径长度就崩塌式缩短，而局部聚类几乎不变。这种做法同时拥有了<strong>高聚类</strong>（朋友的朋友也是朋友）和<strong>短路径</strong>（六度可达）——真实社会网络的两个签名。</li>
+      <li><strong>BA 无标度网络</strong>（Barabási–Albert, 1999）：两个机制——网络不断<strong>生长</strong>，新节点偏好连接"连接多的人"（<strong>优先连接</strong>，俗称富者愈富）。结果：绝大多数节点只有几条边，极少数节点拥有海量连接——枢纽。度分布长尾，近似幂律（下一章的主角）。</li>
+    </ul>
+    <p>动手对照上面三张图：ER 是一张均匀的渔网；WS 既有紧凑的"社区结"，又有跨区捷径；BA 里那几个巨大的枢纽，像不像机场航线图上的法兰克福和亚特兰大？</p>
+    <div class="note">
+      <span class="note-t">科学也在自我修正</span>
+      <p>"无标度"曾经被宣布为"普适定律"，但后续研究用更严格的统计检验发现：许多真实网络的度分布<strong>并非纯幂律</strong>，更像是幂律与其他分布的混合。枢纽确实普遍存在，但"一切都服从幂律"的口号已被收回不少。米歇尔特别提醒读者：<em>面对漂亮的普适断言，先问统计检验做了什么假设。</em></p>
+    </div>
+
+    <h2><span class="h2no">7.3</span>鲁棒，但也脆弱</h2>
+    <p>三种结构对"打击"的反应天差地别。2000 年，Albert、Jeong 与 Barabási 做了一组现在已成经典的模拟：</p>
+    <ul>
+      <li>在无标度网络上<strong>随机</strong>拿掉节点——网络几乎毫发无损。因为你很难碰巧打中那少数几个枢纽，随便断电断的也是普通节点。</li>
+      <li>但若<strong>按度排序定向</strong>拿掉前几个节点——网络迅速碎裂成孤岛。</li>
+    </ul>
+    <p>"<strong>鲁棒但脆弱</strong>"（robust yet fragile）成了网络思维的招牌警句：对随机故障的稳健，与对定向攻击的脆弱，是同一种结构的两面。互联网对随机路由器故障极其顽强，但针对几个关键交换中心——或电网中的几根关键高压线——的打击可以引发级联崩塌。</p>
+
+    <h2><span class="h2no">7.4</span>结构决定动力学</h2>
+    <p>邓肯·瓦茨（Duncan Watts）在《六度》中把这门学科的核心论点讲得很清楚：<strong>同样的个体、同样的行为规则，放上不同形状的网络，集体命运可以完全不同</strong>。信息、病毒、恐慌、金融风险，都在网络上旅行，而网络的形状——均匀还是带枢纽、聚类还是长路径——决定了它们扩散的速度与规模。</p>
+    <p>这句话在下一章之后的疫情模拟里，将变成可以亲手验证的事。也正是在这个意义上，网络科学把第 1 章的"涌现"从隐喻变成了可以测量的结构：<em>群体的行为，是节点行为与网络拓扑的函数。</em></p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">7.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">小世界网络区别于纯随机网络的两个"签名"是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 平均度很高 + 直径很大</button>
+    <button class="opt" type="button" data-k="b">B. 节点极少 + 完全连通</button>
+    <button class="opt" type="button" data-k="c">C. 聚类系数高（局部像社区）+ 平均路径短（全局像六度）</button>
+    <button class="opt" type="button" data-k="d">D. 度分布一定是幂律</button>
+    <p class="explain">Watts–Strogatz 的核心发现：仅需少量随机重连，就能同时保留规则网络的高聚类、获得随机网络的短路径。实验里把 β 从 0 慢慢调大，你能看到路径长度先崩、聚类后崩。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">BA 无标度网络中的枢纽是怎么长出来的？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 被设计师特别指定的</button>
+    <button class="opt" type="button" data-k="b">B. 网络生长时，新节点倾向于连接已经很"热门"的节点——优先连接，富者愈富</button>
+    <button class="opt" type="button" data-k="c">C. 纯属随机巧合，无法解释</button>
+    <button class="opt" type="button" data-k="d">D. 枢纽之间的边是后来才加上去的</button>
+    <p class="explain">生长 + 优先连接，两个简单机制就复现出真实网络的度分布长尾。你在实验里把 m 从 1 调到 3，会发现枢纽没那么极端——因为新节点的连边越多，"赢者通吃"就越弱。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">"鲁棒但脆弱"的含义是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 网络对任何攻击都毫无防备</button>
+    <button class="opt" type="button" data-k="b">B. 节点越多越安全</button>
+    <button class="opt" type="button" data-k="c">C. 随机故障和定向攻击的杀伤力等价</button>
+    <button class="opt" type="button" data-k="d">D. 对随机故障极其稳健，但对定向打击枢纽极度脆弱——同一种结构的两面</button>
+    <p class="explain">均匀网络没有"死穴"但也毫无冗余之外的韧性；无标度网络靠枢纽获得惊人的随机容错，代价是枢纽一旦失守，连通性瞬间瓦解。理解这一点，是网络时代的安全、公卫、金融的必修课。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>BA 网络的"枢纽"从哪里冒出来的那句"富者愈富"，其实预告了一个更普遍的数学形状：<strong>幂律</strong>。下一章我们将拿起双对数坐标纸，看看它如何横跨城市、地震和老鼠与大象的新陈代谢。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch06-evolution.html"><span class="dir">← 上一章</span><span class="t">进化与遗传算法</span></a>
+      <a class="next" href="ch08-scaling.html"><span class="dir">下一章 →</span><span class="t">幂律与标度</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 07：网络探索器
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("net");
+  if (!cv) return;
+  const LW = 960, LH = 560;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const degCv = document.getElementById("netDeg");
+  const sD = CT.screen(degCv, 960, 150);
+  const dctx = sD.ctx;
+
+  const N = 90;
+  let model = "ws";
+  let erP = 0.03, wsK = 4, wsB = 0.12, baM = 2;
+  let adj = [], edges = [], deg = [];
+  let pts = [], temp = 0, settling = false, settleLeft = 0;
+  let highlight = null, hoverIdx = -1;
+
+  /* ---------- 构图 ---------- */
+  function genER() {
+    adj = Array.from({ length: N }, function () { return new Set(); });
+    for (let i = 0; i < N; i++)
+      for (let j = i + 1; j < N; j++)
+        if (Math.random() < erP) { adj[i].add(j); adj[j].add(i); }
+  }
+
+  function genWS() {
+    adj = Array.from({ length: N }, function () { return new Set(); });
+    const half = wsK / 2;
+    for (let i = 0; i < N; i++)
+      for (let d = 1; d <= half; d++) {
+        const j = (i + d) % N;
+        adj[i].add(j); adj[j].add(i);
+      }
+    // 重连
+    for (let i = 0; i < N; i++) {
+      const nbrs = Array.from(adj[i]);
+      for (const j of nbrs) {
+        if (j <= i) continue;                     // 每条边处理一次
+        if (Math.random() < wsB) {
+          let k = Math.floor(Math.random() * N);
+          while (k === i || adj[i].has(k)) k = Math.floor(Math.random() * N);
+          adj[i].delete(j); adj[j].delete(i);
+          adj[i].add(k); adj[k].add(i);
+        }
+      }
+    }
+  }
+
+  function genBA() {
+    adj = Array.from({ length: N }, function () { return new Set(); });
+    const m0 = Math.max(3, baM + 1);
+    for (let i = 0; i < m0; i++)
+      for (let j = i + 1; j < m0; j++) { adj[i].add(j); adj[j].add(i); }
+    for (let i = m0; i < N; i++) {
+      const targets = new Set();
+      let guard = 0;
+      while (targets.size < baM && guard++ < 500) {
+        // 轮盘赌：按度数加权
+        let total = 0;
+        for (let j = 0; j < i; j++) total += adj[j].size;
+        let r = Math.random() * total, pickIdx = 0;
+        for (let j = 0; j < i; j++) { r -= adj[j].size; if (r <= 0) { pickIdx = j; break; } }
+        targets.add(pickIdx);
+      }
+      for (const t of targets) { adj[i].add(t); adj[t].add(i); }
+    }
+  }
+
+  function rebuild() {
+    if (model === "er") genER();
+    else if (model === "ws") genWS();
+    else genBA();
+
+    edges = []; deg = new Array(N).fill(0);
+    for (let i = 0; i < N; i++) {
+      deg[i] = adj[i].size;
+      for (const j of adj[i]) if (j > i) edges.push([i, j]);
+    }
+
+    // 初始位置：圆周 + 抖动
+    pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2;
+      pts.push({
+        x: LW / 2 + Math.cos(a) * LW * 0.34 + CT.rand(-20, 20),
+        y: LH / 2 + Math.sin(a) * LH * 0.36 + CT.rand(-20, 20),
+      });
+    }
+    temp = 70; settleLeft = 300; settling = true;
+    highlight = null; hoverIdx = -1;
+    computeMetrics();
+    drawDeg();
+    draw();
+  }
+
+  /* ---------- 力导向布局（FR 简化版） ---------- */
+  function layoutStep() {
+    const K = Math.sqrt(LW * LH / N) * 1.35;
+    const dx = new Float32Array(N), dy = new Float32Array(N);
+    for (let i = 0; i < N; i++)
+      for (let j = i + 1; j < N; j++) {
+        let vx = pts[i].x - pts[j].x, vy = pts[i].y - pts[j].y;
+        let d2 = vx * vx + vy * vy;
+        if (d2 < 1) { vx = CT.rand(-1, 1); vy = CT.rand(-1, 1); d2 = 1 + vx * vx + vy * vy; }
+        const d = Math.sqrt(d2);
+        const f = K * K / d2;
+        const fx = vx / d * f, fy = vy / d * f;
+        dx[i] += fx; dy[i] += fy; dx[j] -= fx; dy[j] -= fy;
+      }
+    for (const e of edges) {
+      const i = e[0], j = e[1];
+      const vx = pts[i].x - pts[j].x, vy = pts[i].y - pts[j].y;
+      const d = Math.max(0.01, Math.hypot(vx, vy));
+      const f = d * d / K * 0.12;
+      const fx = vx / d * f, fy = vy / d * f;
+      dx[i] -= fx; dy[i] -= fy; dx[j] += fx; dy[j] += fy;
+    }
+    for (let i = 0; i < N; i++) {
+      // 向心力
+      dx[i] += (LW / 2 - pts[i].x) * 0.012;
+      dy[i] += (LH / 2 - pts[i].y) * 0.012;
+      const m = Math.hypot(dx[i], dy[i]) || 1;
+      const lim = Math.min(m, temp);
+      pts[i].x += dx[i] / m * lim;
+      pts[i].y += dy[i] / m * lim;
+      pts[i].x = Math.max(30, Math.min(LW - 30, pts[i].x));
+      pts[i].y = Math.max(30, Math.min(LH - 30, pts[i].y));
+    }
+    temp = Math.max(0.15, temp * 0.972);
+    settleLeft--;
+    if (settleLeft <= 0) settling = false;
+  }
+
+  /* ---------- 指标 ---------- */
+  let metrics = {};
+  function bfs(src) {
+    const dist = new Array(N).fill(-1);
+    dist[src] = 0;
+    const q = [src];
+    for (let qi = 0; qi < q.length; qi++) {
+      const u = q[qi];
+      for (const v of adj[u]) if (dist[v] < 0) { dist[v] = dist[u] + 1; q.push(v); }
+    }
+    return dist;
+  }
+
+  function computeMetrics() {
+    const E = edges.length;
+    const avgDeg = 2 * E / N;
+    // 平均路径（全对 BFS）
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < N; i++) {
+      const d = bfs(i);
+      for (let j = i + 1; j < N; j++) if (d[j] > 0) { sum += d[j]; cnt++; }
+    }
+    const avgPath = cnt ? sum / cnt : 0;
+    // 平均聚类系数
+    let cSum = 0, cCnt = 0;
+    for (let i = 0; i < N; i++) {
+      const k = deg[i];
+      if (k < 2) continue;
+      let links = 0;
+      const nbrs = Array.from(adj[i]);
+      for (let a = 0; a < nbrs.length; a++)
+        for (let b = a + 1; b < nbrs.length; b++)
+          if (adj[nbrs[a]].has(nbrs[b])) links++;
+      cSum += 2 * links / (k * (k - 1));
+      cCnt++;
+    }
+    const clust = cCnt ? cSum / cCnt : 0;
+    // 最大连通分量
+    const seen = new Array(N).fill(false);
+    let biggest = 0;
+    for (let i = 0; i < N; i++) {
+      if (seen[i]) continue;
+      let size = 0;
+      const q = [i]; seen[i] = true;
+      for (let qi = 0; qi < q.length; qi++) {
+        const u = q[qi]; size++;
+        for (const v of adj[u]) if (!seen[v]) { seen[v] = true; q.push(v); }
+      }
+      if (size > biggest) biggest = size;
+    }
+    // 小世界指标 σ（近似：Cr≈k/N, Lr≈lnN/lnk）
+    const Cr = Math.max(1e-6, avgDeg / N);
+    const Lr = avgDeg > 1.01 ? Math.log(N) / Math.log(avgDeg) : avgPath;
+    const sigma = (clust / Cr) / (avgPath / Math.max(Lr, 0.3));
+
+    metrics = { E: E, avgDeg: avgDeg, avgPath: avgPath, clust: clust, sigma: sigma, biggest: biggest };
+    const $ = function (id) { return document.getElementById(id); };
+    $("netE").textContent = E;
+    $("netDegAvg").textContent = avgDeg.toFixed(2);
+    $("netPath").textContent = avgPath.toFixed(2);
+    $("netClust").textContent = clust.toFixed(2);
+    $("netSigma").textContent = sigma.toFixed(1);
+    $("netBig").textContent = (biggest / N * 100).toFixed(0) + "%";
+  }
+
+  /* ---------- 绘制 ---------- */
+  const RPAL = ["#ee6a5a", "#f0a94c", "#57d98b", "#5fc8e8", "#9d8df1", "#5c6f82", "#39434f"];
+  function nodeR(i) { return 3.4 + 1.7 * Math.sqrt(deg[i]); }
+
+  function draw() {
+    ctx.fillStyle = "#0a0e13";
+    ctx.fillRect(0, 0, LW, LH);
+    // 边
+    ctx.strokeStyle = "rgba(43,55,70,0.85)";
+    ctx.beginPath();
+    for (const e of edges) {
+      ctx.moveTo(pts[e[0]].x, pts[e[0]].y);
+      ctx.lineTo(pts[e[1]].x, pts[e[1]].y);
+    }
+    ctx.stroke();
+    // 节点
+    for (let i = 0; i < N; i++) {
+      let color = "#7f96ab";
+      let r = nodeR(i);
+      if (highlight) {
+        const d = highlight.dist[i];
+        color = d < 0 ? RPAL[6] : RPAL[Math.min(d, 5)];
+        if (d >= 0) r += 1.4;
+      }
+      if (i === hoverIdx && !highlight) color = "#c7d3df";
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(pts[i].x, pts[i].y, r, 0, Math.PI * 2);
+      ctx.fill();
+      if (highlight && i === highlight.src) {
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, r + 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+    }
+    // 图例
+    if (highlight) {
+      ctx.font = "11px Consolas, monospace";
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      const labels = ["信源", "1 跳", "2 跳", "3 跳", "4 跳", "更远", "不可达"];
+      labels.forEach(function (t, i) {
+        ctx.fillStyle = RPAL[i];
+        ctx.fillRect(16 + i * 92, 14, 10, 10);
+        ctx.fillStyle = "#74889b";
+        ctx.fillText(t, 30 + i * 92, 13);
+      });
+    }
+  }
+
+  function drawDeg() {
+    const W = 960, H = 150;
+    dctx.fillStyle = "#0a0e13"; dctx.fillRect(0, 0, W, H);
+    dctx.strokeStyle = "#223040";
+    dctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+    let maxDeg = 1;
+    for (let i = 0; i < N; i++) if (deg[i] > maxDeg) maxDeg = deg[i];
+    const counts = new Array(maxDeg + 1).fill(0);
+    for (let i = 0; i < N; i++) counts[deg[i]]++;
+    let maxC = 1;
+    for (let i = 0; i <= maxDeg; i++) if (counts[i] > maxC) maxC = counts[i];
+    const bw = Math.min(48, (W - 120) / (maxDeg + 1));
+    const avgDeg = metrics.avgDeg || 0;
+    dctx.font = "11px Consolas, monospace";
+    dctx.textAlign = "center"; dctx.textBaseline = "top";
+    for (let dgree = 0; dgree <= maxDeg; dgree++) {
+      const h = (H - 52) * counts[dgree] / maxC;
+      const x = 100 + dgree * bw;
+      if (h > 0) {
+        dctx.fillStyle = dgree > avgDeg * 2 ? "#f0a94c" : "#3f6f8f";
+        dctx.fillRect(x, H - 30 - h, Math.max(2, bw - 4), h);
+      }
+      if (bw > 14 || dgree % 2 === 0) {
+        dctx.fillStyle = "#74889b";
+        dctx.fillText(String(dgree), x + bw / 2, H - 26);
+      }
+    }
+    dctx.textAlign = "left";
+    dctx.fillStyle = "#74889b";
+    dctx.textBaseline = "top";
+    dctx.fillText("度分布：横轴 = 连接数，纵轴 = 这样的节点有多少个", 12, 10);
+    dctx.fillStyle = "#f0a94c";
+    dctx.fillText("■ 度 > 平均值两倍（枢纽）", 12, H - 16);
+  }
+
+  /* ---------- 交互 ---------- */
+  function nearestNode(p) {
+    let best = -1, bd = 18 * 18;
+    for (let i = 0; i < N; i++) {
+      const dx = pts[i].x - p.x, dy = pts[i].y - p.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = i; }
+    }
+    return best;
+  }
+
+  cv.addEventListener("click", function (e) {
+    const i = nearestNode(s.toLocal(e));
+    if (i < 0) {
+      highlight = null;
+      document.getElementById("netInfo").textContent = "已取消高亮。点一个节点重新开始扩散。";
+    } else {
+      const dist = bfs(i);
+      highlight = { src: i, dist: dist };
+      let within3 = 0, reach = 0, far = 0;
+      for (let j = 0; j < N; j++) {
+        if (dist[j] >= 0) { reach++; if (dist[j] <= 3) within3++; if (dist[j] > far) far = dist[j]; }
+      }
+      document.getElementById("netInfo").textContent =
+        "从节点 " + i + "（度 " + deg[i] + "）出发：可达 " + reach + "/" + N +
+        "，其中 " + (within3 / reach * 100).toFixed(0) + "% 在 3 跳以内，最远 " + far + " 跳。";
+    }
+    draw();
+  });
+  cv.addEventListener("pointermove", function (e) {
+    const i = nearestNode(s.toLocal(e));
+    if (i !== hoverIdx) { hoverIdx = i; draw(); }
+    cv.style.cursor = i >= 0 ? "pointer" : "default";
+  });
+
+  /* ---------- 控件 ---------- */
+  document.querySelectorAll("[data-model]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      model = b.dataset.model;
+      document.querySelectorAll("[data-model]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      document.getElementById("grpER").hidden = model !== "er";
+      document.getElementById("grpWS").hidden = model !== "ws";
+      document.getElementById("grpBA").hidden = model !== "ba";
+      rebuild();
+    });
+  });
+  document.querySelectorAll("[data-k]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      wsK = parseInt(b.dataset.k, 10);
+      document.querySelectorAll("[data-k]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      rebuild();
+    });
+  });
+  document.querySelectorAll("[data-m]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      baM = parseInt(b.dataset.m, 10);
+      document.querySelectorAll("[data-m]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      rebuild();
+    });
+  });
+  CT.range("netP", function (v) { erP = v; rebuild(); return v.toFixed(3); });
+  CT.range("netB", function (v) { wsB = v; rebuild(); return v.toFixed(2); });
+  document.getElementById("netRegen").addEventListener("click", rebuild);
+
+  /* ---------- 主循环 ---------- */
+  CT.ticker(function () {
+    if (!settling) return;                 // 布局稳定后停笔，交互时才重绘
+    for (let i = 0; i < 8 && settling; i++) layoutStep();
+    draw();
+  }, 60);
+
+  window.addEventListener("resize", function () { setTimeout(function () { draw(); drawDeg(); }, 60); });
+
+  rebuild();
+})();
+</script>
+</body>
+</html>

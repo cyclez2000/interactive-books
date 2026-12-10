@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第九章 · 冒险的逻辑：集合与时间 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 09 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">冒险的逻辑：集合与时间</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第九章 · THE LOGIC OF RISK TAKING</p>
+    <span class="opener-num" aria-hidden="true">09</span>
+    <h1>冒险的逻辑：集合与时间</h1>
+    <p class="lede">同一场赌局，“一百个人各赌一次”和“一个人赌一百次”，是两件数学上<strong>完全不同</strong>的事。前者看得到期望值，后者看得到命运：出局的人没有下一次。塔勒布说，这就是为什么他讨厌用“平均收益”来谈论风险——<em>平均是给人群的，出局是给个人的</em>。这一章请出全书最锋利的那件工具：遍历性。</p>
+    <p class="bookmap">原书对应：<b>第八卷《风险与理性》第 18、19 章</b>「如何理性地对待理性」「冒险的逻辑」</p>
+  </header>
+
+  <!-- ============ 实验 09A：遍历性赌局 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 09A · 遍历性赌局 — 四百条平行人生，与一条时间线</h2>
+      <span class="panel-sub">每轮：以 p 赢（×1+f·g），否则输（×1−f·l）· 财富跌破 1 元即出局</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="ergo" aria-label="对数纵轴上的财富演化图：灰色的细线是四百条平行人生，薄荷色的粗线是集合平均，琥珀色的粗线是中位数（典型结局），右侧的直方条是当前一轮的财富分布；虚线标出初始的 100 元与 1 元的出局线"></canvas>
+      <p class="figcap">四百条平行人生（浅灰细线）从 100 元出发，每轮同时下注：赢，乘以 <b>1+f·g</b>；输，乘以 <b>1−f·l</b>；跌破 1 元即<b>出局</b>——此后永远躺在最下面的出局线上。<b>薄荷粗线</b>是集合平均（把所有人生平均起来——注意它被极少数还活着的暴富者抬着，越漂越高）；<b>琥珀粗线</b>是中位数，也就是“典型的一条人生”实际发生的事；<b>右侧直方条</b>告诉你此刻财富到底在哪里：平均线所在的区域，往往几乎没有活人。两根粗线之间的裂口，就是这一章的全部内容。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="erP">赢的概率 p</label><input id="erP" type="range" min="40" max="70" step="1" value="50"><output>50%</output></div>
+        <div class="ctl"><label for="erG">赢的收益 g</label><input id="erG" type="range" min="10" max="100" step="5" value="50"><output>+50%</output></div>
+        <div class="ctl"><label for="erL">输的损失 l</label><input id="erL" type="range" min="10" max="90" step="5" value="40"><output>−40%</output></div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="erF">下注比例 f（每轮押上身家的多少）</label><input id="erF" type="range" min="5" max="100" step="5" value="80"><output>80%</output></div>
+        <button class="chip" type="button" id="erSpeed" aria-pressed="false">快进 ×4</button>
+        <button class="chip" type="button" id="erReset">重播四百条人生</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">集合平均（当前倍数）<b class="cyan" id="erMean">—</b></span>
+      <span class="stat">典型结局 · 中位数<b class="amber" id="erMed">—</b></span>
+      <span class="stat">出局比例<b class="red" id="erRuin">—</b></span>
+      <span class="stat">集合平均增速 / 轮<b class="plain" id="erArith">—</b></span>
+      <span class="stat">时间平均增速 / 轮<b class="plain" id="erGeo">—</b></span>
+    </div>
+    <p class="panel-note">玩法：默认参数下赌局“期望为正”（p=50%、赢 +50%、输 −40%），但请盯着<b>琥珀线</b>——典型人生在往下走。为什么？每轮赢乘 1.4、输乘 0.6，乘法的世界里，亏损的对数杀伤比盈利更大（0.6 的对数出手更重）。“期望值”把这两种人生的收益平均，但<b>你只能亲自过其中一条</b>。第二步：把<b>下注比例</b>从 80% 慢慢拖回来——在 25% 附近，时间平均会回到零之上，这正是“注码决定能不能活到下一次”的临界区（凯利式的安全边际）。第三步：把 f 拉满——你会看到半条时间线在<b>第一轮</b>就沉到出局线：不管后面的期望多漂亮，他没有后面了。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">9.1</span>模拟机里的生活：两种平均</h2>
+    <p>塔勒布先讲了一个思想实验：如果有一台“模拟机”，能把你随机塞进人群中的某一个身份里——你愿意接受什么样的规则？这个视角叫做<strong>集合视角</strong>：把一个群体的所有命运平摊，问“平均而言会怎样”。流行病学、保险、政策，都活在这个视角里；它没有错，只是主语不是你。</p>
+    <p>而你的生活是<strong>时间视角</strong>：只有一条轨迹、一次机会、无法与“平行世界的你”换汇。<em>集合平均</em>与<em>时间平均</em>只有在一种特殊情形下才会相等——当过程“遍历”（ergodic）：没有不可逆的出局，样本足够长，各态历经。金融、健康、人生，恰恰不是这样：这里存在<strong>吸收壁</strong>，一旦撞上（破产、重病、牢狱、死亡），你就退出了计算。一退出，平均再漂亮也与你无关。</p>
+
+    <h2><span class="h2no">9.2</span>期望值为什么骗人</h2>
+    <p>实验里那根薄荷色的线，是集合平均：它随着期望值的算式稳稳向上——因为被少数暴富者抬着。可你有没有发现，它所在的高度附近<b>几乎没有活人</b>？那根琥珀色的线才是“会发生的事”：被反复的乘法拖向底部。塔勒布把这种错觉叫做<strong>裸经验主义</strong>：只看样本的平均与总量，不看路径与分布——就像评价一条河“平均水位只有一米”，然后把营地扎在一米处。<em>人会淹死在均值附近的深水区里，而不是淹死在均值里。</em></p>
+    <p>这也是他反复攻击“用期望值治理风险”的原因：对系统来说，损失可以被摊薄、被对冲、被转嫁（还记得第 1 章那台泵吗）；对个人来说，一次出局就是全部。当有人说“这个赌局长期来看是赚的”，你要问两个问题：<strong>谁的长期？谁在承受出局？</strong></p>
+
+    <h2><span class="h2no">9.3</span>注码、勇气与审慎</h2>
+    <p>实验的第三个玩法藏着这一章的建设性结论：<strong>让赌局变得可活，靠的不是更聪明，而是更小的注码</strong>。从 80% 拖到 25%，你并没有改变游戏规则，却把“时间平均”从负拖到了零以上——因为每轮的亏损被封顶在小到可以承受的范围内，你就不会撞上吸收壁。塔勒布由此给了“理性”一个他自认唯一不塌陷的定义：<em>理性 = 首先保证自己能继续玩下去</em>，而不是先保证期望值最大化。</p>
+    <p>他顺便调和了一对常见的对立：<strong>勇气与审慎不是反义词</strong>。审慎，是对吸收壁的敏感；勇气，是明知有波动仍愿意下注——两者共同的敌人只有一个：把不可承受的风险当成“大机会”。所以他主张“爱一些风险”（Love some Risks）：挑那种万一失败还能爬起来的赌局，反复玩；躲开那种一次失败就结束的赌局，哪怕它的期望值再香。</p>
+
+    <h2><span class="h2no">9.4</span>把遍历性带回生活</h2>
+    <p>塔勒布提醒：<strong>暴露是会被重复的</strong>。“一次核辐射的剂量可以忽略”——这句话单独听着无懈可击，但它的主语是“一次”；而人生是 n 次的叠加。同理：一次熬夜、一次超速、一次杠杆、一次“应该没事吧”——每一件都可以用“概率很小”辩护，组合起来却是在向吸收壁稳步移动。风险的算术不是加法，而是乘法；时间不听解释，只数次数。</p>
+    <p>于是这本书至此合拢成一个闭环：第 1 章的“外部化”让系统忘记了出局，第 8 章的“廉价信号”让话语忘记了代价，这一章的数学则提醒每一个人——<strong>你可以选择的世界观只有一种：先活下来，其余的最优化才有意义。</strong>下一章，我们把全书的规矩收进一张检查表。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>这里的赌局只有两种结果、收益固定、不相关，比真实市场温顺得多（真实世界里的“输”有厚尾、有相关性、还会突袭）。但它展示了最要紧的那条结构：<b>集合平均、时间平均、与出局线，三者只要同框出现，“期望值”就不再是决策的全部</b>。请把“注码”理解为一切可以调节的暴露：仓位、次数、剂量、承诺。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">9.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">为什么“期望为正的赌局”也可能不该反复下注？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为期望值的计算永远是错的</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为存在吸收壁：一旦出局就不能再下注——期望值把所有平行命运平均，而你只有一条会出局的时间线</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为庄家一定会作弊</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为人本质上厌恶风险，厌恶本身就是理由</span></button>
+    <p class="explain">这是遍历性论证的核心：<b>集合平均 ≠ 时间平均</b>，差别就在出局。A 把“不完整”说成了“错误”；C 换成了阴谋论；D 塔勒布恰恰不靠“感觉”——他靠“你没法跟平行世界的自己换钱花”这一事实。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在实验里把下注比例从 80% 调到 25% 附近，时间平均增速转正。最准确的解读是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>你找到了稳赚不赔的公式，风险被消灭了</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>赌局的胜率在调整中变高了</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>你没改规则，只是把单次亏损封顶在可承受范围——避免了吸收壁，注码大小决定了“能不能留在场内”</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>下注越少越安全，所以最优是永远下 0%</span></button>
+    <p class="explain">“注码”是一切换算：<b>它不改变赌局，只改变你会不会出局</b>。这正是塔勒布版本的谨慎：先保证能活到“时间平均”有意义的地方。A 否认了波动（危险的自负）；B 混淆了参数（p/g/l 没动）；D 矫枉过正——0 注码只是退出了这个赌局，并不意味着退出所有风险（工资单也是一种赌注）。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">“一次辐射剂量可以忽略”这类论证的问题在于？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它偷偷换了主语：把“一次”的结论用在了“n 次重复暴露”上——而人生恰恰是重复暴露的累加，“能不能出局”才是关键变量</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>辐射从来都是无害的</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要概率小，无论重复多少次都安全</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>科学结论都是错的</span></button>
+    <p class="explain">这是“重复暴露”的标准陷阱：单次可忽略 × 足够多次 = 大概率遭遇，而且一旦有吸收壁（不可逆伤害），概率游戏就变成了生存游戏。B、C、D 都把它推向了荒谬的两端——塔勒布要求的是<b>按“次数 × 后果”而不是“单次概率”来做账</b>。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>数学部分到此为止。最后一章不再引入新概念——我们把整本书压成一张<b>检查表</b>：以后遇到任何一个人、一条建议、一种制度，你都可以用它逐条过一遍。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch08-worship.html"><span class="dir">← 上一章</span><span class="t">没有风险共担，就没有崇拜</span></a>
+      <a class="next" href="ch10-epilogue.html"><span class="dir">下一章 →</span><span class="t">把皮肤放回游戏：一张检查表</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 09A：遍历性赌局
+   每轮：W ← W×(1+f·g)（概率 p）或 W×(1−f·l)；W<1 即出局（记 0）。
+   集合平均 = 所有人生（含出局者记 0）的均值；中位数 = 排序取中。
+   增速读数：算术 r = f(pg−ql)；几何 r = p·ln(1+fg)+q·ln(1−fl)。
+   细线采用离屏画布增量绘制（固定对数纵轴）。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("ergo");
+  if (!cv) return;
+  const LW = 960, LH = 560;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  const NPATHS = 400, KMAX = 240;
+  const X0 = 76, X1 = 896, Y0 = 54, Y1 = 474;
+  const CW = X1 - X0, CH = Y1 - Y0;
+  const L0 = Math.log10(0.3), L1 = Math.log10(100000);
+
+  let p = 0.5, g = 0.5, l = 0.4, f = 0.8, speed = 1;
+  let round = 0, acc = 0;
+  const wealth = new Float32Array(NPATHS);
+  const meanArr = [], medArr = [];
+
+  /* —— 离屏绘图板（2 倍分辨率） —— */
+  const plot = document.createElement("canvas");
+  plot.width = CW * 2; plot.height = CH * 2;
+  const pctx = plot.getContext("2d");
+  pctx.scale(2, 2);
+
+  function px(r) { return (Math.min(KMAX, r) / KMAX) * CW; }
+  function py(w) {
+    const v = Math.log10(Math.max(0.3, Math.min(100000, w > 0 ? w : 0.3)));
+    return CH - (v - L0) / (L1 - L0) * CH;
+  }
+
+  function clearPlot() {
+    pctx.setTransform(2, 0, 0, 2, 0, 0);
+    pctx.clearRect(0, 0, CW, CH);
+  }
+
+  function reset() {
+    round = 0; acc = 0;
+    meanArr.length = 0; medArr.length = 0;
+    for (let i = 0; i < NPATHS; i++) wealth[i] = 100;
+    clearPlot();
+    paint();
+  }
+
+  function stepRound() {
+    if (round >= KMAX) return;
+    round++;
+    const xPrev = px(round - 1), xNow = px(round);
+    let sum = 0;
+    for (let i = 0; i < NPATHS; i++) {
+      const w0 = wealth[i];
+      let w = w0;
+      if (w > 0) {
+        if (Math.random() < p) w *= (1 + f * g);
+        else w *= (1 - f * l);
+        if (w < 1) w = 0;
+        pctx.strokeStyle = w > 0 ? "rgba(116,136,155,0.20)" : "rgba(238,106,90,0.35)";
+        pctx.lineWidth = 1;
+        pctx.beginPath();
+        pctx.moveTo(xPrev, py(w0));
+        pctx.lineTo(xNow, py(w));
+        pctx.stroke();
+        wealth[i] = w;
+      }
+      sum += w;
+    }
+    const sorted = Array.prototype.slice.call(wealth).sort(function (a, b) { return a - b; });
+    meanArr.push(sum / NPATHS);
+    medArr.push(sorted[(NPATHS / 2) | 0]);
+  }
+
+  /* —— 主绘制 —— */
+  function label(tt, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(tt, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(tt, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    /* 网格与纵轴（对数刻度） */
+    const ticks = [1, 10, 100, 1000, 10000, 100000];
+    ticks.forEach(function (v) {
+      const y = Y0 + py(v);
+      ctx.strokeStyle = v === 100 ? "#2c3b47" : LINE;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X0, y + 0.5); ctx.lineTo(X1, y + 0.5); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(v >= 1000 ? (v / 1000) + "k" : String(v), X0 - 6, y);
+    });
+    /* 出局线 */
+    const yRuin = Y0 + py(0.3);
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = "rgba(238,106,90,.6)";
+    ctx.beginPath(); ctx.moveTo(X0, yRuin); ctx.lineTo(X1, yRuin); ctx.stroke();
+    ctx.restore();
+    label("出局线（＜1 元）", X0 + 6, yRuin - 6, CORAL, "9.5px " + MONO);
+    label("初始 100 元", X0 + 6, Y0 + py(100) - 6, DIM, "9.5px " + MONO);
+    label("财富（对数轴）", 40, 40, TXT, "600 11px " + MONO);
+    label("轮数 →", X1, Y1 + 18, DIM, "10px " + MONO, "right", "top");
+
+    /* 细线影像 */
+    ctx.drawImage(plot, X0, Y0, CW, CH);
+    ctx.strokeStyle = "#2c3b47";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(X0 + 0.5, Y0 + 0.5, CW - 1, CH - 1);
+
+    /* 平均 / 中位粗线 */
+    function heavy(arr, color) {
+      if (arr.length < 2) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(X0, Y0, CW, CH); ctx.clip();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = X0 + px(i + 1);
+        const y = Y0 + py(arr[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    heavy(meanArr, MINT);
+    heavy(medArr, AMBER);
+    label("■ 集合平均", X1 - 220, Y0 + 16, MINT, "10.5px " + MONO);
+    label("■ 典型结局（中位数）", X1 - 220, Y0 + 32, AMBER, "10.5px " + MONO);
+
+    /* 右侧分布直方条 */
+    const bins = 26, bx0 = X1 - 40, bwMax = 34;
+    const counts = new Array(bins).fill(0);
+    for (let i = 0; i < NPATHS; i++) {
+      const w = Math.max(0.3, wealth[i]);
+      const t2 = (Math.log10(w) - L0) / (L1 - L0);
+      const bi = Math.max(0, Math.min(bins - 1, Math.floor(t2 * bins)));
+      counts[bi]++;
+    }
+    for (let bi = 0; bi < bins; bi++) {
+      const v0 = Math.pow(10, L0 + (L1 - L0) * bi / bins);
+      const v1 = Math.pow(10, L0 + (L1 - L0) * (bi + 1) / bins);
+      const yTop = Y0 + py(v1), yBot = Y0 + py(v0);
+      const w = counts[bi] / NPATHS * bwMax;
+      ctx.fillStyle = "rgba(95,200,232,.35)";
+      ctx.fillRect(bx0, yTop + 1, w, Math.max(1, yBot - yTop - 1.5));
+    }
+    /* 中位/均值标记 */
+    if (round > 0) {
+      const m = medArr[medArr.length - 1], mm = meanArr[meanArr.length - 1];
+      ctx.fillStyle = AMBER;
+      ctx.beginPath(); ctx.arc(bx0 + 3, Y0 + py(m), 3.6, 0, Math.PI * 2); ctx.fill();
+      if (mm > 0) {
+        ctx.fillStyle = MINT;
+        ctx.beginPath(); ctx.arc(bx0 + 3, Y0 + py(mm), 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    label("第 " + round + " 轮 · 当前分布 →", bx0 - 4, Y0 - 8, DIM, "9.5px " + MONO, "right");
+  }
+
+  /* —— DOM 读数 —— */
+  let paintAcc = 0;
+  function paint() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("erMean")) return;
+    if (round === 0) {
+      $("erMean").textContent = "×1.00";
+      $("erMed").textContent = "×1.00";
+      $("erRuin").textContent = "0%";
+      $("erArith").textContent = "—";
+      $("erGeo").textContent = "—";
+    } else {
+      const m = meanArr[meanArr.length - 1], md = medArr[medArr.length - 1];
+      let dead = 0;
+      for (let i = 0; i < NPATHS; i++) if (wealth[i] === 0) dead++;
+      $("erMean").textContent = "×" + (m / 100).toFixed(2);
+      $("erMed").textContent = "×" + (md / 100).toFixed(2);
+      $("erRuin").textContent = Math.round(dead / NPATHS * 100) + "%";
+    }
+    const q = 1 - p;
+    const arith = f * (p * g - q * l);
+    $("erArith").textContent = (arith >= 0 ? "+" : "") + (arith * 100).toFixed(1) + "%";
+    const winM = 1 + f * g, loseM = 1 - f * l;
+    if (loseM <= 0) {
+      $("erGeo").textContent = "输一次即出局";
+    } else {
+      const geo = Math.exp(p * Math.log(winM) + q * Math.log(loseM)) - 1;
+      $("erGeo").textContent = (geo >= 0 ? "+" : "") + (geo * 100).toFixed(1) + "%";
+    }
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    acc += dt * speed;
+    while (acc >= 0.22) { acc -= 0.22; stepRound(); }
+    paintAcc += dt;
+    if (paintAcc > 0.15) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  CT.range("erP", function (v) { p = v / 100; return v + "%"; });
+  CT.range("erG", function (v) { g = v / 100; return "+" + v + "%"; });
+  CT.range("erL", function (v) { l = v / 100; return "−" + v + "%"; });
+  CT.range("erF", function (v) { f = v / 100; return v + "%"; });
+  document.getElementById("erSpeed").addEventListener("click", function () {
+    speed = speed === 1 ? 4 : 1;
+    this.setAttribute("aria-pressed", String(speed === 4));
+    this.textContent = speed === 4 ? "恢复 ×1" : "快进 ×4";
+  });
+  document.getElementById("erReset").addEventListener("click", reset);
+
+  reset();
+  draw();
+})();
+</script>
+</body>
+</html>

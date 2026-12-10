@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第十章 · 复杂系统的现实应用 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch10">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 10 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">复杂系统的现实应用</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第十章 · COMPLEX SYSTEMS IN THE REAL WORLD</p>
+    <span class="opener-num" aria-hidden="true">10</span>
+    <h1>复杂系统的现实应用</h1>
+    <p class="lede">把第 7 章的网络和第 9 章的"分布式"叠在一起，你会得到一个 1927 年就被写下的模型——以及一个现代公共卫生最头疼的问题：疫苗有限时，先给谁打？下面这台仪器允许你亲手做实验，然后你会记住一个数字。</p>
+    <p class="bookmap">原书对应：<b>第 14 章 Prospects of Computer Modeling</b> 与 <b>第 16 章 Applying Network Science to Real-World Networks</b></p>
+  </header>
+
+  <!-- ============ 实验：网络疫情 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 10 · 网络上的疫情与疫苗</h2>
+      <span class="panel-sub">灰 = 已接种，蓝 = 易感，红 = 感染，绿 = 康复</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="sir" aria-label="接触网络上的疫情传播：节点按 SIR 状态着色"></canvas>
+      <canvas id="sirCurve" aria-label="S/I/R 人数随时间变化的曲线"></canvas>
+      <p class="figcap">曲线：<b>青</b> S 易感 · <b>红</b> I 感染 · <b>绿</b> R 康复。节点大小 ∝ √连接度。先看"基础场景"，再试"超级传播者"与"精准接种"——同样的病毒、同样的网络，结局判若两人。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <span class="ctl"><label>网络</label></span>
+        <div class="chips" role="group" aria-label="网络模型">
+          <button class="chip" type="button" data-model="ba" aria-pressed="true">BA 无标度（有枢纽）</button>
+          <button class="chip" type="button" data-model="er" aria-pressed="false">ER 均匀</button>
+        </div>
+        <button class="btn small" type="button" id="sirRegen">重新洗牌网络</button>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="sirB">传染率 β</label><input id="sirB" type="range" min="0.02" max="0.3" step="0.01" value="0.06"><output>0.06</output></div>
+        <div class="ctl"><label for="sirG">康复率 γ</label><input id="sirG" type="range" min="0.03" max="0.25" step="0.01" value="0.06"><output>0.06</output></div>
+        <div class="ctl"><label for="sirSeed">初始感染者</label><input id="sirSeed" type="range" min="1" max="5" step="1" value="1"><output>1</output></div>
+        <div class="ctl"><label for="sirSpeed">速度</label><input id="sirSpeed" type="range" min="2" max="30" step="2" value="8"><output>8 步/秒</output></div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="sirVac">疫苗接种比例</label><input id="sirVac" type="range" min="0" max="90" step="5" value="0"><output>0%</output></div>
+        <span class="ctl"><label>接种策略</label></span>
+        <div class="chips" role="group" aria-label="疫苗策略">
+          <button class="chip" type="button" data-vac="rand" aria-pressed="true">随机接种</button>
+          <button class="chip" type="button" data-vac="hub" aria-pressed="false">优先枢纽</button>
+        </div>
+        <span class="ctl"><label>零号病人</label></span>
+        <div class="chips" role="group" aria-label="零号病人选择">
+          <button class="chip" type="button" data-zero="rand" aria-pressed="true">随机节点</button>
+          <button class="chip" type="button" data-zero="hub" aria-pressed="false">度数最高</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn small primary" type="button" id="sirPlay" aria-pressed="false">▶ 开始模拟</button>
+        <button class="btn small ghost" type="button" id="sirReset">重置实验</button>
+        <span class="ctl"><label>一键场景</label></span>
+        <div class="chips" role="group" aria-label="预设场景">
+          <button class="chip" type="button" data-scene="base">基础场景</button>
+          <button class="chip" type="button" data-scene="super">超级传播者</button>
+          <button class="chip" type="button" data-scene="herd">群体免疫（60% 疫苗）</button>
+          <button class="chip" type="button" data-scene="target">精准接种（25% 疫苗）</button>
+        </div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">累计感染<b class="amber" id="sirTotal">0%</b></span>
+      <span class="stat">当前感染<b class="red" id="sirNow">0</b></span>
+      <span class="stat">峰值感染<b class="red" id="sirPeak">0%</b></span>
+      <span class="stat">粗略 R₀ ≈ β·⟨k⟩/γ<b class="cyan" id="sirR0">—</b></span>
+      <span class="stat">群体免疫阈值 1−1/R₀<b class="plain" id="sirHerd">—</b></span>
+      <span class="stat">状态<b id="sirStatus">待命</b></span>
+    </div>
+    <p class="panel-note">三个实验值得亲手做一遍：① 基础场景 → 把<b>零号病人</b>换成"度数最高"，看超级传播者的威力；② <b>精准接种</b>只给 25% 的人打疫苗（优先枢纽），对比"群体免疫"场景的 60%；③ 换成 ER 均匀网络，同样的 β 和 γ，再跑一次——<b>网络形状在替病毒做决定。</b></p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">10.1</span>一台 1927 年的机器：SIR 模型</h2>
+    <p>在"复杂网络"这个词诞生前 70 年，两位苏格兰科学家（Kermack 与 McKendrick）就把流行病写成了三个 compartment：<strong>S</strong> 易感、<strong>I</strong> 感染、<strong>R</strong> 康复（或死亡）。规则直白得不能再直白：</p>
+    <ul>
+      <li>每个感染者每天以概率 β 把病传给每个与其接触的易感者；</li>
+      <li>每个感染者每天以概率 γ 康复；</li>
+      <li>康复者获得免疫，退出游戏。</li>
+    </ul>
+    <p>三个字母、两个参数，就推翻了几个世纪里"瘟疫是神秘命运"的叙事。它给出的最重要概念是<strong>基础再生数 R₀</strong>：在全部易感的人群里，一个感染者在整个病程中平均会传染几个人。R₀ &lt; 1，疫情自行熄灭；R₀ &gt; 1，疫情增长。均匀混合下的近似是 <code>R₀ ≈ β·⟨k⟩ / γ</code>（⟨k⟩ 是平均接触数），实验面板上这枚读数会随你的参数实时变化。</p>
+    <p>R₀ 还直接推出一把政策标尺：<strong>群体免疫阈值 = 1 − 1/R₀</strong>。R₀ = 3 的病毒需要约 67% 的人免疫才能切断传播；麻疹（R₀ 常在 12~18）则需要 92%~94%——这就是为什么麻疹疫苗的接种门槛高得近乎苛刻。</p>
+
+    <h2><span class="h2no">10.2</span>当疫情走上"歪脖子"网络</h2>
+    <p>经典 SIR 假设人群均匀混合——公交车上随机碰到的每个人。但真实接触网络是第 7 章那三种模型的混合体：极度异质、长尾、带枢纽。这改变了一切：</p>
+    <ul>
+      <li><strong>超级传播者</strong>：疫情的开局高度依赖"零号病人"是谁。实验里把零号换成一个枢纽，感染曲线会立刻换个量级。</li>
+      <li><strong>传播阈值趋近于零</strong>：2001 年，帕斯托尔-萨托拉斯与维斯皮尼亚尼证明，在无标度网络上，只要 β/γ 足够大（而不必超过某个正门槛），病毒就能借枢纽持续存活。消灭一种病的传统条件（把 R₀ 压到 1 以下）在带枢纽的网络里变得极其困难——你总要给"网络里的亚特兰大"留出防疫缺口。</li>
+      <li><strong>但那也是阿喀琉斯之踵</strong>：枢纽同时在最脆弱的位置——这正是疫苗策略的突破口。</li>
+    </ul>
+
+    <h2><span class="h2no">10.3</span>疫苗给谁打：一个可以精确计算的伦理问题</h2>
+    <p>实验里最值得跑的一组对比是"群体免疫"（60% 随机接种）与"精准接种"（25% 优先度最高的节点）。在无标度网络上，后者通常能用不到一半的疫苗达到更好的保护——因为免疫一个枢纽，等于同时切断了成千上万条传播路径。2003 年，Cohen、Havlin 与 ben-Avraham 从数学上给出了这个结果的边界条件。</p>
+    <p>这套数学在现实中直接翻译为一条朴素的人间智慧：<strong>优先保护/接种那些"连接度高"的人</strong>——机场地勤、医护、教师、快递员……每一个高频接触者都是一个微型枢纽。反过来，切断枢纽也是社交距离政策的底层逻辑：封控超大城市比封控同样人口的小镇有效，因为"边"的密度不同。</p>
+
+    <h2><span class="h2no">10.4</span>模型是天气图，不是水晶球</h2>
+    <p>米歇尔原书第 14 章（《计算机建模的前景》）对这类模型的态度值得全文引为座右铭：<strong>复杂系统模型的价值，在于把反直觉的机制摆上台面，而不在于精确预言</strong>。疫情模型尤其如此：参数 β 与 γ 本身是估计值；更麻烦的是，人有脑子——封城与疫苗会把接触网络本身改掉，让模型里最重要的那张图在运行中间变形。</p>
+    <p>这不是"模型无用论"，恰恰相反：正因为细节不可全知，我们才需要理解<em>机制与结构</em>——为什么超级传播者能放大疫情、为什么枢纽接种更高效、为什么"压平曲线"比"压死疫情"更现实。把这些机制装进不同参数的模型里反复推演，是水电大坝级的"思维工程"。同样的方法已经在电网级联、金融传染、城市拥堵与气候政策中成为主力工具。</p>
+    <div class="note">
+      <span class="note-t">从实验室到现实的三条经验</span>
+      <p>① <strong>结构优先</strong>：先问网络长什么样，再问参数多大。② <strong>异质性优先</strong>：平均值会骗人，分布才是真相（回望第 8 章的肥尾）。③ <strong>反馈优先</strong>：系统会因为你观察和干预而改变——没有一眼到底的复杂系统。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">R₀ = 4 的病毒，按均匀混合模型，群体免疫阈值大约是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 25%</button>
+    <button class="opt" type="button" data-k="b">B. 50%</button>
+    <button class="opt" type="button" data-k="c">C. 75%</button>
+    <button class="opt" type="button" data-k="d">D. 100%</button>
+    <p class="explain">阈值 = 1 − 1/R₀ = 1 − 1/4 = 75%。直觉版本：一个感染者能传染 4 人，那么只要有 3/4 的接触对象已经免疫，实际可传染人数就掉到 1 以下。实验里的实时读数正是这个公式。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么在无标度（带枢纽）网络上，把病"传没"格外困难？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 因为枢纽让病毒变异得更快</button>
+    <button class="opt" type="button" data-k="b">B. 因为度分布的极端异质性让有效传播阈值趋近于零：少数枢纽维持的微弱链条就能让火种永不熄灭</button>
+    <button class="opt" type="button" data-k="c">C. 因为无标度网络没有康复者</button>
+    <button class="opt" type="button" data-k="d">D. 因为节点的平均度太小</button>
+    <p class="explain">这被称为"无阈值传播"（Pastor-Satorras & Vespignani, 2001）。它对政策的影响深远：永远别指望单纯靠"等它自己熄火"——需要盯住枢纽，或对枢纽集群做定向干预。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">"精准接种"（优先给高度数节点打疫苗）通常更高效的数学理由是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 免疫一个枢纽，等于同时移除大量传播路径；少数疫苗就能把网络的有效连通能力砍下来</button>
+    <button class="opt" type="button" data-k="b">B. 枢纽的人更健康，疫苗在体内更有效</button>
+    <button class="opt" type="button" data-k="c">C. 枢纽喜欢聚在一起，疫情传得慢</button>
+    <button class="opt" type="button" data-k="d">D. 纯属心理作用</button>
+    <p class="explain">这与第 7 章的"鲁棒但脆弱"是同一枚硬币：极度依赖少数枢纽的连通结构，也在少数枢纽上暴露软肋。防守方第一次拿到了与攻击方对等的杠杆。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>最后一章不设新知识：我们把 10 章工具收进一只工具箱，交代复杂性科学最诚实的自我评价——它有多少是科学，多少是愿景，以及 Mitchell 留下的那几个开放问题。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch09-ants.html"><span class="dir">← 上一章</span><span class="t">蚁群与群体智能</span></a>
+      <a class="next" href="ch11-future.html"><span class="dir">下一章 →</span><span class="t">尾声：复杂性的边界</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 10：网络上的 SIR 疫情
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("sir");
+  if (!cv) return;
+  const LW = 960, LH = 440;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const curveCv = document.getElementById("sirCurve");
+  const sC = CT.screen(curveCv, 960, 150);
+  const cctx = sC.ctx;
+
+  const N = 210;
+  let model = "ba";
+  let adj = [], edges = [], deg = [], pts = [];
+  let state = [];              // 0 S, 1 I, 2 R, 3 V
+  let beta = 0.06, gamma = 0.06, seedCount = 1, stepsPerSec = 8;
+  let vacPct = 0, vacStrategy = "rand", zeroStrategy = "rand";
+  let running = false, acc = 0, t = 0, peak = 0;
+  let hist = [];               // {S,I,R,V}
+
+  /* ---------- 建网 ---------- */
+  function genBA() {
+    adj = Array.from({ length: N }, function () { return new Set(); });
+    for (let i = 0; i < 3; i++)
+      for (let j = i + 1; j < 3; j++) { adj[i].add(j); adj[j].add(i); }
+    for (let i = 3; i < N; i++) {
+      const targets = new Set();
+      let guard = 0;
+      while (targets.size < 2 && guard++ < 600) {
+        let total = 0;
+        for (let j = 0; j < i; j++) total += adj[j].size;
+        let r = Math.random() * total, pick = 0;
+        for (let j = 0; j < i; j++) { r -= adj[j].size; if (r <= 0) { pick = j; break; } }
+        targets.add(pick);
+      }
+      for (const ti of targets) { adj[i].add(ti); adj[ti].add(i); }
+    }
+  }
+  function genER() {
+    adj = Array.from({ length: N }, function () { return new Set(); });
+    for (let i = 0; i < N; i++)
+      for (let j = i + 1; j < N; j++)
+        if (Math.random() < 0.035) { adj[i].add(j); adj[j].add(i); }
+  }
+
+  function rebuild() {
+    if (model === "ba") genBA(); else genER();
+    edges = []; deg = new Array(N).fill(0);
+    for (let i = 0; i < N; i++) {
+      deg[i] = adj[i].size;
+      for (const j of adj[i]) if (j > i) edges.push([i, j]);
+    }
+    layout();
+  }
+
+  /* ---------- 布局（一次性） ---------- */
+  function layout() {
+    pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2;
+      pts.push({ x: LW / 2 + Math.cos(a) * LW * 0.33 + CT.rand(-18, 18), y: LH / 2 + Math.sin(a) * LH * 0.35 + CT.rand(-14, 14) });
+    }
+    const K = Math.sqrt(LW * LH / N) * 1.3;
+    let temp = 60;
+    for (let iter = 0; iter < 240; iter++) {
+      const dx = new Float32Array(N), dy = new Float32Array(N);
+      for (let i = 0; i < N; i++)
+        for (let j = i + 1; j < N; j++) {
+          let vx = pts[i].x - pts[j].x, vy = pts[i].y - pts[j].y;
+          let d2 = vx * vx + vy * vy;
+          if (d2 < 1) { vx = CT.rand(-1, 1); vy = CT.rand(-1, 1); d2 = 1 + vx * vx + vy * vy; }
+          const d = Math.sqrt(d2);
+          const f = K * K / d2;
+          dx[i] += vx / d * f; dy[i] += vy / d * f;
+          dx[j] -= vx / d * f; dy[j] -= vy / d * f;
+        }
+      for (const e of edges) {
+        const i = e[0], j = e[1];
+        const vx = pts[i].x - pts[j].x, vy = pts[i].y - pts[j].y;
+        const d = Math.max(0.01, Math.hypot(vx, vy));
+        const f = d * d / K * 0.12;
+        dx[i] -= vx / d * f; dy[i] -= vy / d * f;
+        dx[j] += vx / d * f; dy[j] += vy / d * f;
+      }
+      for (let i = 0; i < N; i++) {
+        dx[i] += (LW / 2 - pts[i].x) * 0.012;
+        dy[i] += (LH / 2 - pts[i].y) * 0.012;
+        const m = Math.hypot(dx[i], dy[i]) || 1;
+        const lim = Math.min(m, temp);
+        pts[i].x = Math.max(26, Math.min(LW - 26, pts[i].x + dx[i] / m * lim));
+        pts[i].y = Math.max(26, Math.min(LH - 26, pts[i].y + dy[i] / m * lim));
+      }
+      temp = Math.max(0.15, temp * 0.972);
+    }
+  }
+
+  /* ---------- 实验设置 ---------- */
+  function setup() {
+    running = false;
+    t = 0; peak = 0; hist = [];
+    state = new Array(N).fill(0);
+
+    // 疫苗接种
+    const order = Array.from({ length: N }, function (_, i) { return i; });
+    if (vacStrategy === "hub") order.sort(function (a, b) { return deg[b] - deg[a]; });
+    else CT.shuffle(order);
+    const vacN = Math.round(N * vacPct / 100);
+    for (let i = 0; i < vacN; i++) state[order[i]] = 3;
+
+    // 零号病人
+    let zero;
+    if (zeroStrategy === "hub") {
+      let best = -1, bd = -1;
+      for (let i = 0; i < N; i++) if (state[i] === 0 && deg[i] > bd) { bd = deg[i]; best = i; }
+      zero = best;
+    } else {
+      const cand = [];
+      for (let i = 0; i < N; i++) if (state[i] === 0) cand.push(i);
+      zero = CT.pick(cand);
+    }
+    let seeded = 0;
+    for (let i = 0; i < N && seeded < seedCount; i++) {
+      const idx = (zero + i) % N;
+      if (state[idx] === 0) { state[idx] = 1; seeded++; }
+    }
+
+    record(); updateStats();
+    drawNet(); drawCurves();
+    document.getElementById("sirStatus").textContent = "待命";
+    const btn = document.getElementById("sirPlay");
+    btn.textContent = "▶ 开始模拟";
+    btn.setAttribute("aria-pressed", "false");
+  }
+
+  function record() {
+    let S = 0, I = 0, R = 0, V = 0;
+    for (let i = 0; i < N; i++) {
+      if (state[i] === 0) S++;
+      else if (state[i] === 1) I++;
+      else if (state[i] === 2) R++;
+      else V++;
+    }
+    hist.push({ S: S, I: I, R: R, V: V });
+    if (I > peak) peak = I;
+  }
+
+  /* ---------- 演化 ---------- */
+  function stepSim() {
+    const newInf = [];
+    for (let i = 0; i < N; i++) {
+      if (state[i] !== 1) continue;
+      for (const j of adj[i]) {
+        if (state[j] === 0 && Math.random() < beta) newInf.push(j);
+      }
+    }
+    for (const j of newInf) if (state[j] === 0) state[j] = 1;
+    let stillI = 0;
+    for (let i = 0; i < N; i++) {
+      if (state[i] === 1) {
+        if (Math.random() < gamma) state[i] = 2;
+        else stillI++;
+      }
+    }
+    t++;
+    record();
+    updateStats();
+    if (t > 800 || stillI === 0) {
+      running = false;
+      const btn = document.getElementById("sirPlay");
+      btn.textContent = "▶ 开始模拟";
+      btn.setAttribute("aria-pressed", "false");
+      const total = (N - (vacPct > 0 ? Math.round(N * vacPct / 100) : 0));
+      const infected = hist[hist.length - 1].R;
+      const ratio = infected / total * 100;
+      document.getElementById("sirStatus").textContent =
+        "疫情结束：累计感染 " + ratio.toFixed(1) + "%" + (ratio > 25 ? "（爆发）" : "（未扩散）");
+    }
+  }
+
+  /* ---------- 绘制 ---------- */
+  function drawNet() {
+    if (!pts.length) return;
+    ctx.fillStyle = "#0a0e13";
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.strokeStyle = "rgba(43,55,70,0.7)";
+    ctx.beginPath();
+    for (const e of edges) {
+      ctx.moveTo(pts[e[0]].x, pts[e[0]].y);
+      ctx.lineTo(pts[e[1]].x, pts[e[1]].y);
+    }
+    ctx.stroke();
+    for (let i = 0; i < N; i++) {
+      const r = 2.6 + 1.5 * Math.sqrt(deg[i]);
+      let color = "#7f96ab";
+      if (state[i] === 1) color = "#ee6a5a";
+      else if (state[i] === 2) color = "#57d98b";
+      else if (state[i] === 3) color = "#4a5568";
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, r, 0, Math.PI * 2); ctx.fill();
+      if (state[i] === 1) {
+        ctx.strokeStyle = "rgba(238,106,90,0.35)";
+        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, r + 3.5, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillStyle = "#74889b";
+    ctx.fillText("N = " + N + " 节点 · " + edges.length + " 条接触边 · 节点大小 ∝ √连接度", 14, 12);
+  }
+
+  function drawCurves() {
+    const W = 960, H = 150;
+    cctx.fillStyle = "#0a0e13"; cctx.fillRect(0, 0, W, H);
+    cctx.strokeStyle = "#223040";
+    cctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+    const PX = 50, PY = 22, PW = W - 70, PH = H - 48;
+    cctx.font = "11px Consolas, monospace";
+    cctx.fillStyle = "#74889b";
+    cctx.textAlign = "left"; cctx.textBaseline = "top";
+    cctx.fillText("人数（最近 " + Math.max(t, 1) + " 天）", 12, 8);
+    const xMax = Math.max(120, t);
+    function line(key, color) {
+      cctx.strokeStyle = color;
+      cctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = PX + i / xMax * PW;
+        const y = PY + PH - hist[i][key] / N * PH;
+        if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+      }
+      cctx.stroke();
+    }
+    line("S", "rgba(95,200,232,0.85)");
+    line("R", "rgba(87,217,139,0.85)");
+    line("I", "rgba(238,106,90,0.95)");
+    cctx.textAlign = "left"; cctx.textBaseline = "top";
+    const legend = [["易感 S", "#5fc8e8"], ["感染 I", "#ee6a5a"], ["康复 R", "#57d98b"], ["疫苗 V", "#4a5568"]];
+    legend.forEach(function (lg, i) {
+      cctx.fillStyle = lg[1];
+      cctx.fillRect(PX + i * 92, H - 16, 10, 10);
+      cctx.fillStyle = "#74889b";
+      cctx.fillText(lg[0], PX + 14 + i * 92, H - 17);
+    });
+  }
+
+  function updateStats() {
+    if (!deg.length) return;
+    const last = hist[hist.length - 1] || { S: 0, I: 0, R: 0, V: 0 };
+    const totalPeople = N - last.V;
+    const ratio = totalPeople ? (last.R / totalPeople * 100) : 0;
+    document.getElementById("sirTotal").textContent = ratio.toFixed(1) + "%";
+    document.getElementById("sirNow").textContent = last.I;
+    document.getElementById("sirPeak").textContent = (peak / Math.max(1, totalPeople) * 100).toFixed(1) + "%";
+    let avgDeg = 0;
+    for (let i = 0; i < N; i++) avgDeg += deg[i];
+    avgDeg = avgDeg / N;
+    const R0 = beta * avgDeg / gamma;
+    document.getElementById("sirR0").textContent = R0.toFixed(2);
+    document.getElementById("sirHerd").textContent = (Math.max(0, (1 - 1 / R0)) * 100).toFixed(0) + "%";
+  }
+
+  /* ---------- 主循环 ---------- */
+  CT.ticker(function (dt) {
+    if (!running) return;
+    acc += dt * stepsPerSec;
+    let n = 0;
+    while (acc >= 1 && n < 8) { stepSim(); acc -= 1; n++; }
+    if (n > 0) { drawNet(); drawCurves(); }
+  }, 60);
+
+  /* ---------- 控件 ---------- */
+  document.querySelectorAll("[data-model]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      model = b.dataset.model;
+      document.querySelectorAll("[data-model]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      rebuild(); setup();
+    });
+  });
+  document.getElementById("sirRegen").addEventListener("click", function () { rebuild(); setup(); });
+  CT.range("sirB", function (v) { beta = v; updateStats(); return v.toFixed(2); });
+  CT.range("sirG", function (v) { gamma = v; updateStats(); return v.toFixed(2); });
+  CT.range("sirSeed", function (v) { seedCount = v; setup(); return String(v); });
+  CT.range("sirSpeed", function (v) { stepsPerSec = v; return v + " 步/秒"; });
+  CT.range("sirVac", function (v) { vacPct = v; setup(); return v + "%"; });
+  document.querySelectorAll("[data-vac]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      vacStrategy = b.dataset.vac;
+      document.querySelectorAll("[data-vac]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      setup();
+    });
+  });
+  document.querySelectorAll("[data-zero]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      zeroStrategy = b.dataset.zero;
+      document.querySelectorAll("[data-zero]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      setup();
+    });
+  });
+  const playBtn = document.getElementById("sirPlay");
+  playBtn.addEventListener("click", function () {
+    if (document.getElementById("sirStatus").textContent.indexOf("结束") >= 0) setup();
+    running = !running;
+    playBtn.textContent = running ? "❚❚ 暂停" : "▶ 继续";
+    playBtn.setAttribute("aria-pressed", String(running));
+    if (running) document.getElementById("sirStatus").textContent = "疫情进行中…";
+  });
+  document.getElementById("sirReset").addEventListener("click", function () { setup(); });
+
+  /* 一键场景 */
+  document.querySelectorAll("[data-scene]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const sc = b.dataset.scene;
+      function setSlider(id, val) {
+        const el = document.getElementById(id);
+        el.value = val;
+        el.dispatchEvent(new Event("input"));
+      }
+      if (sc === "base") { setSlider("sirVac", 0); setSlider("sirSeed", 1); setSlider("sirB", 0.06); setSlider("sirG", 0.06); zeroStrategy = "rand"; vacStrategy = "rand"; }
+      if (sc === "super") { setSlider("sirVac", 0); setSlider("sirSeed", 1); setSlider("sirB", 0.06); setSlider("sirG", 0.06); zeroStrategy = "hub"; vacStrategy = "rand"; }
+      if (sc === "herd") { setSlider("sirVac", 60); setSlider("sirSeed", 1); setSlider("sirB", 0.06); setSlider("sirG", 0.06); zeroStrategy = "rand"; vacStrategy = "rand"; }
+      if (sc === "target") { setSlider("sirVac", 25); setSlider("sirSeed", 1); setSlider("sirB", 0.06); setSlider("sirG", 0.06); zeroStrategy = "rand"; vacStrategy = "hub"; }
+      document.querySelectorAll("[data-vac]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.vac === vacStrategy)); });
+      document.querySelectorAll("[data-zero]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.zero === zeroStrategy)); });
+      setup();
+    });
+  });
+
+  window.addEventListener("resize", function () { setTimeout(function () { drawNet(); drawCurves(); }, 60); });
+
+  rebuild();
+  setup();
+  // 开场自动跑一次「基础场景」
+  setTimeout(function () {
+    if (!running && document.getElementById("sirStatus").textContent === "待命") {
+      playBtn.click();
+    }
+  }, 900);
+})();
+</script>
+</body>
+</html>

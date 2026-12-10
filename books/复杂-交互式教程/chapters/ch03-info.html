@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 · 信息与计算 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 03 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">信息与计算</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第三章 · INFORMATION AND COMPUTATION</p>
+    <span class="opener-num" aria-hidden="true">03</span>
+    <h1>信息与计算</h1>
+    <p class="lede">复杂性科学的两块基石，来自 1948 年前后几乎同时诞生的两套理论：香农给"不确定性"装上了刻度盘，图灵给"计算"下了定义。这一章有两台仪器，一台转旋钮，一台拉纸带。</p>
+    <p class="bookmap">原书对应：<b>第 3 章 Information</b> 与 <b>第 4 章 Computation</b></p>
+  </header>
+
+  <!-- ============ 实验一：熵 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 03A · 熵的刻度盘</h2>
+      <span class="panel-sub">旋转"偏向"，看一串比特如何从有序滑向不可压缩</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="entropy" aria-label="左侧为 256 位比特串的可视化，右侧为熵随概率变化的曲线"></canvas>
+      <p class="figcap">左：一次抛 256 次"偏心硬币"得到的比特串（琥珀色 = 1）。右：熵 <b>H(p)</b> 曲线——它度量每个符号平均带来多少"惊讶"，也就是无损压缩的理论下限。</p>
+    </div>
+    <footer class="panel-foot">
+      <div class="row">
+        <div class="ctl"><label for="eP">出现 1 的概率 p</label><input id="eP" type="range" min="0.02" max="0.98" step="0.01" value="0.5"><output>0.50</output></div>
+        <button class="btn small" type="button" id="btnResample">再抛 256 次</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">1 的实际比例<b class="plain" id="eShare">—</b></span>
+      <span class="stat">一阶熵 H(p)<b class="amber" id="eH">—</b></span>
+      <span class="stat">无损压缩下限<b class="cyan" id="eComp">—</b></span>
+    </div>
+    <p class="panel-note">看两件事：① p 越接近 0.5，熵越大（到顶 1 bit），此时比特串<b>最不可预测、最难压缩</b>；② p 偏向任一侧，熵都下降——"可预测 = 可压缩"。</p>
+  </section>
+
+  <!-- ============ 实验二：图灵机 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 03B · 图灵机：二进制加法器</h2>
+      <span class="panel-sub">一台只会"读、写、移动、查表"的机器，就能做加法</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="turing" aria-label="图灵机纸带：读写头、状态与二进制数字"></canvas>
+      <p class="figcap">纸带上是一个 8 位二进制数（空间足够会自动延长）。读写头从数字左端出发，扫到末尾，然后执行"逢一进一"的进位——<b>整个加法只由一张状态转移表驱动</b>。</p>
+    </div>
+    <footer class="panel-foot">
+      <div class="row">
+        <div class="ctl"><label for="tmN">输入数字</label><input class="input-num" id="tmN" type="number" min="0" max="255" step="1" value="13"></div>
+        <button class="btn small" type="button" id="tmLoad">载入</button>
+        <button class="btn small" type="button" id="tmStep">单步执行</button>
+        <button class="btn small primary" type="button" id="tmAuto" aria-pressed="false">自动运行</button>
+        <button class="btn small ghost" type="button" id="tmReset">重置</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">当前状态<b class="cyan" id="tmState">q0 扫描终点</b></span>
+      <span class="stat">步数<b class="plain" id="tmSteps">0</b></span>
+      <span class="stat">结果<b class="amber" id="tmOut">—</b></span>
+    </div>
+    <p class="panel-note">状态转移表只有 6 条规则：q0 时"照抄并向右"、q1 时"1 变 0 继续向左，遇到 0 变 1 停机"。<b>图灵 1936 年用这台想象中的机器证明了：计算可以被一张有限的规则表完全定义。</b></p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">3.1</span>香农：给不确定性装上刻度</h2>
+    <p>1948 年，克劳德·香农（Claude Shannon）发表《通信的数学理论》，开篇就把一个哲学问题变成了工程问题：一条消息到底携带了多少信息？他的答案是革命性的——<strong>信息量 = 它消除了多少不确定性</strong>。一枚公平硬币抛一次，结果的"惊讶程度"被定义为 1 <strong>比特</strong>（bit，一种说法是同事特基的戏称"binary digit"的缩写）；抛一枚六面骰子，结果是 log₂6 ≈ 2.58 比特。</p>
+    <p>更一般地，如果符号 <code>i</code> 出现的概率是 <code>pᵢ</code>，那么平均的信息量——<strong>香农熵</strong>——是</p>
+    <p style="text-align:center"><code>H = −Σ pᵢ · log₂ pᵢ</code></p>
+    <p>上面实验里那台仪器就挂着这条公式。它有一个出乎意料的下游推论：既然熵度量"平均惊讶"，它也就<strong>画定了一条无损压缩的下限</strong>——你不可能把一段数据压得比它的熵还短（香农的信源编码定理）。p=0.5 的 256 位比特看起来"最没有信息"，但它最难压缩；p=0.95 的比特串看起来很热闹，实际上一半以上的字符都是废话，一压就瘦。</p>
+    <div class="note tip">
+      <span class="note-t">一个值得记住的数字</span>
+      <p>香农和后人估算：考虑了字母搭配、词的关联之后，英文文本每个字母的<strong>实际熵只有约 1~1.5 比特</strong>——远低于 26 个字母的 log₂26 ≈ 4.7 比特上限。语言的高度冗余，正是我们听漏几个词也能听懂的原因。</p>
+    </div>
+
+    <h2><span class="h2no">3.2</span>熵管不了的事：模式</h2>
+    <p>把 256 位全写成"01010101…"，一阶熵依然是 1 bit/符号（0 和 1 各一半），但这串数根本不需要存储——"重复 01 一百二十八次"一句话就说完了。熵只统计单个符号的出现频率，<strong>对结构视而不见</strong>。</p>
+    <p>为了度量"描述一整段数据真正需要多少信息"，20 世纪 60 年代，柯尔莫哥洛夫、柴廷（Chaitin）与索洛莫诺夫（Solomonoff）各自定义了<strong>算法信息量</strong>：输出这段数据的最短程序的长度。"0101…"的最短程序只有几行，算法信息量极低；而真正的随机串无法被压缩——<strong>随机性 = 不可压缩性</strong>。</p>
+    <p>这个定义很深刻，也很别扭：一般情况下它<strong>不可计算</strong>（你没法系统地对任意串找出最短程序），而且对"复杂"与"随机"的区分依然无力——一段精巧的音乐和一段噪声，都可能无法压缩。米歇尔用它引出一个判断：<em>复杂性不是一个数，而是一族互相拉扯的概念</em>。</p>
+
+    <h2><span class="h2no">3.3</span>图灵：什么是"可计算"</h2>
+    <p>1936 年，24 岁的阿兰·图灵面对希尔伯特提出的"判定问题"（能否用机械步骤判定任何数学命题的真假），想出了一个把"机械步骤"本身形式化的办法：想象一台机器，由无限长的<strong>纸带</strong>（存储）、一个能读写移动的<strong>读写头</strong>、一张有限的<strong>状态转移表</strong>（程序）组成。机器每一步只做四件事之一：读、写、左移或右移，并切换到新状态。</p>
+    <p>这台"图灵机"简单得近乎可怜，图灵却用它证明了两件改变科学史的事：</p>
+    <ul>
+      <li><strong>存在不可计算的问题</strong>。他构造了"停机问题"：不存在通用程序能判断任意程序会不会停下。计算的边界第一次被画了出来。</li>
+      <li><strong>通用的概念</strong>。他证明存在一台"通用图灵机"，能把任何其他图灵机的规则表读进纸带，然后模拟它——这就是"存储程序"思想，日后冯·诺依曼计算机的雏形。</li>
+    </ul>
+    <p>由此诞生了<strong>丘奇-图灵论题</strong>：任何"有效可计算"的过程，都可以用图灵机实现——无论用无穷纸带、λ 演算，还是今天的数据中心。上面那台做加法的小机器，和你的笔记本电脑，站在同一条计算的边界之内。</p>
+
+    <h2><span class="h2no">3.4</span>为什么这两块基石对"复杂"至关重要</h2>
+    <p>米歇尔把信息与计算称为理解复杂系统的"两门语言"：</p>
+    <ul>
+      <li><strong>信息</strong>让我们能对不确定、对结构、对"预测难度"做出定量比较——熵在神经科学、基因组学、网络分析里到处出现。</li>
+      <li><strong>计算</strong>提供了一个惊人的假说：生命、大脑、免疫系统，甚至整个宇宙，或许都可以看成在"执行某种程序"。细菌感知环境并决策，是计算；神经元放电，是计算；DNA 把自身复制出来，也是计算（第 5、6 章会动手验证后两者）。</li>
+    </ul>
+    <div class="note">
+      <span class="note-t">计算是物理的</span>
+      <p>图灵机是数学抽象，但真实计算发生在物理世界里，于是有物理代价：兰道尔（Rolf Landauer）1961 年指出，擦除 1 比特至少要耗散 <code>kT·ln2</code> 的能量（室温下约 3×10⁻²¹ 焦耳）。抽象的计算与实在的物质，被一条极小但不可逾越的线连着——这也是复杂性科学把"计算"当作自然现象来研究的理由之一。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">3.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">一串"01010101…"（0 和 1 严格交替）的一阶熵约为 1 bit/符号，为什么说它"不复杂"？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 因为它其实只有 0 和 1 两个符号</button>
+    <button class="opt" type="button" data-k="b">B. 因为它的熵应该更高，我们算错了</button>
+    <button class="opt" type="button" data-k="c">C. 因为它的算法信息量很低：一句"交替生成"就能描述整串数——熵看不到模式</button>
+    <button class="opt" type="button" data-k="d">D. 因为它不能作为信息传输</button>
+    <p class="explain">熵只统计符号频率，对结构视而不见。用"最短程序长度"（算法信息量）来看，交替串几乎不需要信息就能生成，而真正的随机串不可压缩。这也正是"复杂性"无法用单一数字概括的又一例证。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">熵 H(p) 在 p = 0.5 时达到最大。这最贴切地意味着？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 此时比特串蕴含的"语义信息"最丰富</button>
+    <button class="opt" type="button" data-k="b">B. 此时结果最不可预测，无损压缩的下限最高（每符号 1 比特）</button>
+    <button class="opt" type="button" data-k="c">C. 此时数据最有结构</button>
+    <button class="opt" type="button" data-k="d">D. 此时计算机需要消耗更多能量</button>
+    <p class="explain">熵度量的是"平均惊讶程度"与压缩下限，与语义无关（香农刻意把它与含义脱钩）。公平硬币最不可预测，正因如此最难压缩。开销问题属于兰道尔的地盘，与熵高低无直接关系。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">停机问题（不存在通用程序判断任意程序是否停机）说明了什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 图灵机模型不够强大，需要更强的计算机</button>
+    <button class="opt" type="button" data-k="b">B. 所有程序最终都会停机</button>
+    <button class="opt" type="button" data-k="c">C. 只要计算机够快就能解决这个问题</button>
+    <button class="opt" type="button" data-k="d">D. 存在原则上不可计算的问题——计算有根本边界，与硬件速度无关</button>
+    <p class="explain">这是计算的"物理边界之外的边界"：不是工程难题，而是数学上不可能。很多复杂系统问题（如预测一般程序的行为、精确最短描述）都撞在这面墙上。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>下一章把"计算"从想象中搬进二维平面：沃尔夫勒姆研究了<strong>256 种最简单的元胞自动机</strong>，其中一条规则（Rule 110）竟然能实现通用计算。首页那道雨幕，我们该去认识它了。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch02-chaos.html"><span class="dir">← 上一章</span><span class="t">混沌：确定却不可预测</span></a>
+      <a class="next" href="ch04-ca.html"><span class="dir">下一章 →</span><span class="t">元胞自动机</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 03A：熵的刻度盘
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("entropy");
+  if (!cv) return;
+  const LW = 960, LH = 340;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const BITS = 256, COLS = 32, ROWS = 8, CELL = 10;
+  const GX = 34, GY = 64;                 // 比特阵列左上角
+  const CX = 430, CY = 42, CW = 480, CH = 240;  // 曲线区域
+  let p = 0.5;
+  let bits = new Uint8Array(BITS);
+
+  function entropy(p) {
+    if (p <= 0 || p >= 1) return 0;
+    return -p * Math.log2(p) - (1 - p) * Math.log2(1 - p);
+  }
+
+  function resample() {
+    for (let i = 0; i < BITS; i++) bits[i] = Math.random() < p ? 1 : 0;
+  }
+
+  function draw() {
+    ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, LW, LH);
+    ctx.font = "11px Consolas, monospace";
+
+    /* 比特阵列 */
+    for (let i = 0; i < BITS; i++) {
+      const c = i % COLS, r = Math.floor(i / COLS);
+      const x = GX + c * CELL, y = GY + r * CELL;
+      if (bits[i]) {
+        ctx.fillStyle = "#f0a94c";
+        ctx.fillRect(x, y, CELL - 1.2, CELL - 1.2);
+      } else {
+        ctx.fillStyle = "#1a2430";
+        ctx.fillRect(x, y, CELL - 1.2, CELL - 1.2);
+      }
+    }
+    ctx.fillStyle = "#74889b";
+    ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("256 位样本（琥珀 = 1，深色 = 0）", GX, GY - 8);
+
+    /* 熵曲线 */
+    ctx.strokeStyle = "#223040";
+    ctx.strokeRect(CX, CY, CW, CH);
+    for (let i = 0; i <= 10; i++) {
+      const gx = CX + CW * i / 10, gy = CY + CH - CH * i / 10;
+      ctx.strokeStyle = "rgba(34,48,64,0.55)";
+      ctx.beginPath(); ctx.moveTo(gx, CY); ctx.lineTo(gx, CY + CH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(CX, gy); ctx.lineTo(CX + CW, gy); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(95,200,232,0.9)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const pp = 0.002 + i / 200 * 0.996;
+      const h = entropy(pp);
+      const x = CX + pp * CW, y = CY + CH - h * CH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.lineWidth = 1;
+
+    // 当前点
+    const h = entropy(p);
+    const mx = CX + p * CW, my = CY + CH - h * CH;
+    ctx.strokeStyle = "rgba(238,106,90,0.5)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(mx, CY); ctx.lineTo(mx, CY + CH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CX, my); ctx.lineTo(CX + CW, my); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ee6a5a";
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffd9a0";
+    ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("H(" + p.toFixed(2) + ") = " + h.toFixed(3) + " bit/符号", Math.min(mx + 10, CX + CW - 150), Math.max(my - 10, CY + 16));
+
+    // 轴标签
+    ctx.fillStyle = "#74889b";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText("p（出现 1 的概率）", CX + CW / 2, CY + CH + 10);
+    ctx.fillText("0", CX, CY + CH + 10); ctx.fillText("1", CX + CW, CY + CH + 10);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("1.0", CX - 8, CY);
+    ctx.fillText("0", CX - 8, CY + CH);
+    ctx.save();
+    ctx.translate(18, CY + CH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText("熵 H（bit）", 0, 0);
+    ctx.restore();
+
+    /* 读数 */
+    let ones = 0;
+    for (let i = 0; i < BITS; i++) ones += bits[i];
+    document.getElementById("eShare").textContent = (ones / BITS * 100).toFixed(1) + "%";
+    document.getElementById("eH").textContent = h.toFixed(3);
+    document.getElementById("eComp").textContent = "≈ " + Math.round(BITS * h) + " / 256 bit";
+  }
+
+  CT.range("eP", function (v) {
+    p = v;
+    resample();
+    draw();
+    return v.toFixed(2);
+  });
+  document.getElementById("btnResample").addEventListener("click", function () { resample(); draw(); });
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  resample();
+  draw();
+})();
+
+/* ============================================================
+   实验 03B：图灵机（二进制加一）
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("turing");
+  if (!cv) return;
+  const LW = 960, LH = 260;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const NW = 24, CW2 = 34, CH2 = 46;         // 纸带格数、格宽、格高
+  const X0 = (LW - NW * CW2) / 2, Y0 = 116;
+
+  let tape, head, state, steps, lastWrite, halted, inputN = 13, auto = false, acc = 0;
+
+  const STATES = {
+    q0: "q0 扫描终点",
+    q1: "q1 进位",
+    q2: "q2 停机",
+  };
+
+  function load(n) {
+    inputN = Math.max(0, Math.min(255, Math.floor(n)));
+    const bin = inputN.toString(2).padStart(8, "0");
+    tape = new Array(NW).fill("");
+    for (let i = 0; i < 8; i++) tape[8 + i] = bin[i];
+    head = 8; state = "q0"; steps = 0; lastWrite = -1; halted = false;
+    draw(true);
+  }
+
+  function step() {
+    if (halted) return;
+    const sym = tape[head] || "";
+    if (state === "q0") {
+      if (sym === "0" || sym === "1") { head++; }
+      else { head--; state = "q1"; }                // 读到空格：回退一位
+    } else if (state === "q1") {
+      if (sym === "1") { tape[head] = "0"; lastWrite = head; head--; }
+      else if (sym === "0") { tape[head] = "1"; lastWrite = head; halted = true; state = "q2"; }
+      else { tape[head] = "1"; lastWrite = head; halted = true; state = "q2"; }  // 进位溢出
+    }
+    // 纸带左端扩展
+    if (head < 0) { tape.unshift(""); head = 0; }
+    if (head >= tape.length) tape.push("");
+    steps++;
+    draw(false);
+    if (halted) {
+      auto = false;
+      document.getElementById("tmAuto").setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function result() {
+    const bin = tape.join("").replace(/[^01]/g, "");
+    if (!bin) return null;
+    return parseInt(bin, 2);
+  }
+
+  function draw() {
+    ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, LW, LH);
+    ctx.font = "11px Consolas, monospace";
+
+    // 纸带
+    for (let i = 0; i < NW; i++) {
+      const x = X0 + i * CW2;
+      ctx.fillStyle = i === head ? "#15202c" : "#0f151c";
+      ctx.fillRect(x, Y0, CW2 - 2, CH2);
+      ctx.strokeStyle = i === head ? "rgba(95,200,232,0.9)" : i === lastWrite ? "rgba(240,169,76,0.75)" : "#223040";
+      ctx.lineWidth = i === head || i === lastWrite ? 1.6 : 1;
+      ctx.strokeRect(x, Y0, CW2 - 2, CH2);
+      ctx.lineWidth = 1;
+      const sym = tape[i];
+      ctx.font = "20px Consolas, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if (sym) {
+        ctx.fillStyle = "#c7d3df";
+        ctx.fillText(sym, x + (CW2 - 2) / 2, Y0 + CH2 / 2 + 1);
+      } else {
+        ctx.fillStyle = "#26313f";
+        ctx.fillText("·", x + (CW2 - 2) / 2, Y0 + CH2 / 2 + 1);
+      }
+    }
+
+    // 读写头
+    const hx = X0 + head * CW2 + (CW2 - 2) / 2;
+    ctx.fillStyle = "#5fc8e8";
+    ctx.beginPath();
+    ctx.moveTo(hx - 6, Y0 - 26); ctx.lineTo(hx + 6, Y0 - 26); ctx.lineTo(hx, Y0 - 8);
+    ctx.closePath(); ctx.fill();
+    ctx.font = "12px Consolas, monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText("读写头", hx, Y0 - 32);
+
+    // 状态标签
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.font = "13px Consolas, monospace";
+    ctx.fillStyle = state === "q2" ? "#57d98b" : "#f0a94c";
+    ctx.fillText("⟳ " + STATES[state], X0, Y0 + CH2 + 16);
+    ctx.fillStyle = "#74889b";
+    ctx.font = "11px Consolas, monospace";
+    let rule = "";
+    if (!halted) {
+      if (state === "q0") rule = "规则：读到 0/1 → 保持原样，向右一格";
+      else rule = "规则：读到 1 → 改写为 0，继续向左；读到 0 或空格 → 改写为 1，停机";
+    } else {
+      rule = "已停机。所有动作都只是这张六行规则表的结果。";
+    }
+    ctx.fillText(rule, X0, Y0 + CH2 + 40);
+    ctx.textAlign = "right";
+    ctx.fillText("输入 " + inputN + " · 期望输出 " + Math.min(inputN + 1, 256), X0 + NW * CW2, Y0 - 32);
+
+    // 读数
+    document.getElementById("tmState").textContent = STATES[state];
+    document.getElementById("tmSteps").textContent = steps;
+    const out = document.getElementById("tmOut");
+    if (halted) {
+      const r = result();
+      out.textContent = r === null ? "—" : String(r) + (r === inputN + 1 ? " ✓" : "");
+    } else {
+      out.textContent = "计算中…";
+    }
+  }
+
+  /* 自动运行 */
+  CT.ticker(function (dt) {
+    if (!auto || halted) return;
+    acc += dt;
+    while (acc >= 0.42) { step(); acc -= 0.42; if (halted) break; }
+  }, 60);
+
+  document.getElementById("tmLoad").addEventListener("click", function () {
+    const v = parseInt(document.getElementById("tmN").value, 10);
+    load(isNaN(v) ? 0 : v);
+  });
+  document.getElementById("tmStep").addEventListener("click", function () { step(); });
+  document.getElementById("tmReset").addEventListener("click", function () { load(inputN); });
+  document.getElementById("tmAuto").addEventListener("click", function () {
+    if (halted) load(inputN);
+    auto = !auto; acc = 0;
+    this.setAttribute("aria-pressed", String(auto));
+  });
+  window.addEventListener("resize", function () { setTimeout(function () { draw(); }, 60); });
+
+  load(13);
+})();
+</script>
+</body>
+</html>

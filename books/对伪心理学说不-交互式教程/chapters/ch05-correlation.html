@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 站 · 两件事一起发生，谁推了谁？ — 《对「伪心理学」说不》证据实验室</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">Ψ</span><span><span class="bt">对「伪心理学」说不</span> <span class="bs">证据实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">STATION 05 / 12 · PART II</span>
+  <span class="tb-title">两件事一起发生，谁推了谁？</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">STATION 05 · CORRELATION AND CAUSATION</p>
+    <p class="chapno">第 <b>05</b> / 12 站 · PART II · 取证：什么样的证据算数</p>
+    <h1>两件事一起发生，谁推了谁？</h1>
+    <p class="lede">相关是「一起变化」，因果是「一个改变了另一个」。两者之间隔着第三变量、反向因果和选择偏差。这一站给你一台第三变量探测器：把混杂因素一点点扣掉，看那条关系还剩下多少。</p>
+    <p class="bookmap">原书对应：<b>第 5 章「相关和因果」</b> · 第三变量 / 方向性 / 选择偏差 / Goldberger 与糙皮病</p>
+  </header>
+
+  <section class="station">
+    <div class="station-head">
+      <span class="station-no">WORKBENCH 05</span>
+      <h2>第三变量探测器</h2>
+      <span class="station-sub">CONTROL THE CONFOUND</span>
+    </div>
+    <div class="station-body">
+
+      <div class="toolcard" data-label="工具卡">
+        <h3>相关告诉我们「一起变」，不告诉我们「谁让谁变」</h3>
+        <p class="mini">如果 X 和 Y 一起变化，至少有四种可能：X 导致 Y；Y 导致 X；第三个变量 C 同时影响 X 和 Y；或者这种相关只是选择偏差的产物。要区分它们，需要控制、追踪、干预，或者找到自然的「准实验」。单靠一张相关图，做不到。</p>
+      </div>
+
+      <div class="case">
+        <div class="case-meta"><span>本案卷宗</span><span>EXHIBIT E · 机构数据</span></div>
+        <p class="quote">「调查发现：使用「脑纹测评」的家庭，孩子成绩平均高出 8 分。这证明测评有效。」</p>
+        <p>先别急着接受或否定。问一句：使用测评的家庭，和没用测评的家庭，在其他方面一样吗？如果前者本来就更重视教育、投入更多资源，那么「8 分」可能根本不是测评带来的。</p>
+      </div>
+
+      <div class="workbench">
+        <div class="wb-head">
+          <span class="wb-label">DETECTOR</span>
+          <span class="wb-title">把「教育投入」一点点扣掉</span>
+          <span class="wb-status" id="corrStatus">正在计算</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="sl-label">控制家庭的教育投入<small>0% = 不控制；100% = 尽量扣掉</small></span>
+          <input type="range" id="corrSlider" min="0" max="100" value="0" step="1" aria-label="控制教育投入的比例">
+          <span class="sl-val" id="corrSliderVal">0%</span>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="corrCanvas" width="720" height="340" aria-label="使用测评与成绩的相关散点图"></canvas>
+          <p class="chart-cap">横轴：测评使用程度（标准化）；纵轴：孩子成绩（标准化）。点的颜色表示家庭的教育投入：橙色较低，青色较高。虚线是当前的回归线。</p>
+        </div>
+
+        <div class="readouts">
+          <div class="readout"><span class="rk">当前相关 r</span><span class="rv" id="corrR">—</span></div>
+          <div class="readout"><span class="rk">原始相关 r</span><span class="rv ink" id="corrRaw">—</span></div>
+          <div class="readout"><span class="rk">被扣掉的部分</span><span class="rv assay" id="corrDrop">—</span></div>
+        </div>
+
+        <div class="wb-feedback" id="corrFeedback"></div>
+        <div class="wb-foot">
+          <span class="hint">拖动滑杆，观察相关系数如何变化。相关变小，不等于第三变量就是唯一解释；它只说明这个混杂因素能解释一部分关系。</span>
+          <button class="btn ghost small" id="corrReset" type="button">回到原始相关</button>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <div class="wb-head">
+          <span class="wb-label">CHECK</span>
+          <span class="wb-title">一个相关，三种因果故事</span>
+          <span class="wb-status">它们都兼容</span>
+        </div>
+        <p class="small" style="margin-top:0">「使用测评的家庭，孩子成绩更高」这个相关，下面三种解释都与数据兼容。点击每一条，看看它为什么说得通。</p>
+        <div class="split-3">
+          <button class="mini-card" type="button" data-story="0" style="text-align:left">
+            <span class="mc-k">STORY A</span>
+            <h4>测评 → 成绩</h4>
+            <p>测评发现了孩子的优势，家长据此调整学习策略，成绩提高。</p>
+          </button>
+          <button class="mini-card" type="button" data-story="1" style="text-align:left">
+            <span class="mc-k">STORY B</span>
+            <h4>成绩 → 测评</h4>
+            <p>成绩好的家庭更愿意尝试新事物、更可能购买测评；相关反映的是「谁在买」。</p>
+          </button>
+          <button class="mini-card" type="button" data-story="2" style="text-align:left">
+            <span class="mc-k">STORY C</span>
+            <h4>投入 → 两者</h4>
+            <p>教育投入高的家庭既更可能买测评，也更能提高成绩；相关是第三变量的倒影。</p>
+          </button>
+        </div>
+        <div class="wb-feedback" id="storyFeedback"></div>
+      </div>
+
+      <p class="station-note"><b>关键：</b>「控制第三变量」不是一句咒语。你只能控制你测量到的变量；未测量的混杂因素仍然可能藏在背后。而且，控制一个与结果高度相关的变量，也可能把真实效果一起扣掉。相关分析是推理的起点，不是终点。</p>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2><span class="h2no">5.1</span>第三变量：看起来是 A 推 B，其实是 C 推两者</h2>
+    <p>夏天冰淇淋销量上升，溺水人数也上升。是冰淇淋导致溺水吗？不是。气温升高同时让人买冰淇淋、去游泳。气温就是第三变量（third variable），也叫混杂因素（confounder）。</p>
+    <p>同样的结构在心理学里到处都是：玩暴力游戏的孩子更具攻击性，可能是暴力游戏导致攻击性，也可能是家庭冲突同时导致两者；幸福感高的人收入更高，可能是幸福让人更容易获得工作机会，也可能是收入、健康、关系质量同时影响两者。只要存在一个未测量的共同原因，相关就不能直接升级成因果。</p>
+
+    <h2><span class="h2no">5.2</span>方向性：谁在前，谁在后？</h2>
+    <p>即使没有第三变量，相关也不能告诉你方向。「焦虑与回避相关」可能是焦虑导致回避，也可能是回避让焦虑持续；「社交媒体使用与抑郁相关」可能是使用导致抑郁，也可能是抑郁的人更倾向于刷手机。横断面研究（在同一时间点测量）尤其无法区分方向。</p>
+    <p>纵向研究（追踪同一批人一段时间）和交叉滞后设计可以提供更多线索：如果今天的 X 预测明天的 Y，而今天的 Y 不能预测明天的 X，方向性就更可能是 X→Y。但这仍然不是决定性的；时间顺序是因果的必要条件，不是充分条件。</p>
+
+    <h2><span class="h2no">5.3</span>选择偏差：不是「谁被改变」，而是「谁来了」</h2>
+    <p>如果参与者自己选择是否接受某种处理，那么处理组和控制组在一开始就可能不同。愿意参加 parenting 课程的父母，可能本来就更投入；愿意购买测评的家庭，可能本来就有更多资源；坚持完成训练的人，可能本来就更自律。这些差异会在结果上制造出一个「效果」，但它不是处理造成的。</p>
+    <p>选择偏差还有一种更隐蔽的形式：<strong>幸存者偏差</strong>。我们只看到完成了项目的人，看不到中途退出的人；只看到成功案例，看不到失败案例。样本本身已经被结果筛选过了。</p>
+
+    <h2><span class="h2no">5.4</span>Goldberger 与糙皮病：相关如何变成因果</h2>
+    <p>20 世纪初，美国南部糙皮病（pellagra）流行。很多人相信它是由「卫生条件差」或「一种传染病」引起的，因为糙皮病常与贫困、拥挤、脏乱同时出现。公共卫生学家约瑟夫·戈德伯格（Joseph Goldberger）注意到，这种病在收容所、孤儿院和监狱里的人群中分布不同，且与饮食结构有关。</p>
+    <p>他没有停在相关上。他做了干预：改善饮食后，糙皮病减少；他还做了大胆的「反证」——让自己和同事接触患者的分泌物、血液和排泄物，结果他们没有患病。这些证据共同指向：糙皮病不是传染病，而是营养缺乏（后来知道是烟酸缺乏）。</p>
+    <p>这个故事说明：<strong>相关可以提供线索，但因果结论需要多种证据的配合</strong>——时间顺序、剂量反应、干预效果、排除替代解释。Goldberger 没有现代随机对照试验，但他用了自然实验、干预和反证，把相关性推向了因果。</p>
+
+    <h2><span class="h2no">5.5</span>相关不是「没用」</h2>
+    <p>说「相关不等于因果」，不等于说相关没有价值。相关可以用于预测（知道 X 有助于估计 Y）、用于筛查（找出高风险人群）、用于生成假设（哪些机制值得研究）。很多科学发现都从相关开始。</p>
+    <p>问题只在于：<strong>不要把「相关」偷换成「因果」</strong>，尤其是在你想卖东西、推销政策或证明自己正确的时候。一个负责任的结论会说：「目前的相关证据支持……，但要确定因果，还需要……。」</p>
+
+    <div class="callout crit">
+      <span class="tag">「控制」不是万能</span>
+      <p>统计上「控制了」某个变量，只意味着你在模型里扣掉了它的线性影响。它不能扣掉你没测量的变量、测量误差、非线性关系，也不能证明剩下的相关就是因果。<b>控制能减少一些替代解释，但不能自动产生因果结论。</b></p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">5.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">冰淇淋销量与溺水人数在夏天同时上升。最合理的第三变量是：<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>冰淇淋的价格</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>溺水者的年龄</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>气温 / 季节</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>冰淇淋的口味</span></button>
+    <p class="explain">气温升高同时增加冰淇淋销量和游泳人数，从而增加溺水风险。相关本身没有告诉我们这一点；是背景知识和更多数据帮我们找到了第三变量。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">研究发现「社交媒体使用时间」与「抑郁症状」正相关。下面哪种解释与这个相关<strong>兼容</strong>？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>使用社交媒体导致抑郁</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>抑郁的人更倾向于长时间使用社交媒体</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>某个第三变量（如孤独、睡眠不足）同时影响两者</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>以上都可能</span></button>
+    <p class="explain">一个横断面相关不能区分这三种方向。要推进，需要纵向追踪、自然实验、干预研究，以及更精确的操作定义（使用什么、多久、在什么情境下）。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">Goldberger 的糙皮病研究，最能说明下面哪一点？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要有两个变量相关，就能证明因果</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>多种证据（自然观察、干预、反证）可以共同支持一个因果结论</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>没有随机对照试验，就什么都不能研究</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>专家的个人经验比数据更可靠</span></button>
+    <p class="explain">Goldberger 没有只凭相关下结论，而是用饮食干预、机构间比较和「自身试验」等多种证据，排除了传染病解释。这体现了聚合性证据的力量——第 8 站会继续展开。</p>
+  </div>
+
+  <div class="workbench">
+    <div class="wb-head">
+      <span class="wb-label">LAB NOTE</span>
+      <span class="wb-title">实验笔记 · 一个相关，两个第三变量</span>
+      <span class="wb-status" data-note-status>自动保存在本机</span>
+    </div>
+    <p class="small" style="margin-top:0">找一个你听过的「X 与 Y 相关」的说法。写出至少两个可能的第三变量，再写一个反向因果的解释。最后问：什么设计能帮我们区分它们？</p>
+    <textarea class="memo" data-note="ch05-note" rows="6" placeholder="我看到的说法：X 与 Y 相关……&#10;第三变量 1：……&#10;第三变量 2：……&#10;反向因果：……&#10;能区分它们的研究设计：……"></textarea>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本检验站完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch04-testimonials.html"><span class="dir">← 上一站</span><span class="t">一个动人的故事，能证明什么？</span></a>
+      <a class="next" href="ch06-control.html"><span class="dir">下一站 →</span><span class="t">没有对照，我们不知道在看什么</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   工作台 05：第三变量探测器
+   ============================================================ */
+(function () {
+  "use strict";
+  const rng = PSI.mulberry32(20261106);
+  const N = 120;
+  const data = [];
+  for (let i = 0; i < N; i++) {
+    const c = PSI.gaussian(rng, 0, 1);
+    const x = 0.75 * c + PSI.gaussian(rng, 0, 0.65);
+    const y = 0.75 * c + PSI.gaussian(rng, 0, 0.65);
+    data.push({ c: c, x: x, y: y });
+  }
+  const rawR = PSI.correlation(data.map(function (d) { return d.x; }), data.map(function (d) { return d.y; }));
+
+  const slider = document.getElementById("corrSlider");
+  const sliderVal = document.getElementById("corrSliderVal");
+  const rEl = document.getElementById("corrR");
+  const rawEl = document.getElementById("corrRaw");
+  const dropEl = document.getElementById("corrDrop");
+  const status = document.getElementById("corrStatus");
+  const feedback = document.getElementById("corrFeedback");
+  const reset = document.getElementById("corrReset");
+  const canvas = document.getElementById("corrCanvas");
+  const ctx = canvas.getContext("2d");
+  let currentR = rawR;
+
+  function residualize(k) {
+    const xs = data.map(function (d) { return d.x - k * 0.75 * d.c; });
+    const ys = data.map(function (d) { return d.y - k * 0.75 * d.c; });
+    return { xs: xs, ys: ys, r: PSI.correlation(xs, ys) };
+  }
+
+  function update() {
+    const k = Number(slider.value) / 100;
+    sliderVal.textContent = slider.value + "%";
+    const res = residualize(k);
+    currentR = res.r;
+    rEl.textContent = res.r.toFixed(2);
+    rawEl.textContent = rawR.toFixed(2);
+    dropEl.textContent = Math.max(0, (rawR - res.r)).toFixed(2);
+    status.textContent = k === 0 ? "原始相关" : "已控制 " + slider.value + "%";
+    if (k === 0) {
+      feedback.className = "wb-feedback show";
+      feedback.innerHTML = "<b>这是原始相关：r = " + rawR.toFixed(2) + "。</b>使用测评越多的家庭，孩子成绩越高。但点的颜色已经透露了线索：高投入家庭（青色）同时更可能使用测评、也更容易出好成绩。";
+    } else if (k < 0.8) {
+      feedback.className = "wb-feedback show";
+      feedback.innerHTML = "<b>扣掉 " + slider.value + "% 的教育投入后，r 从 " + rawR.toFixed(2) + " 降到 " + res.r.toFixed(2) + "。</b>相关在减弱，说明教育投入确实解释了一部分关系。但剩下的部分仍然不能直接当成因果——还有其他没测量的变量。";
+    } else {
+      feedback.className = "wb-feedback show ok";
+      feedback.innerHTML = "<b>几乎扣掉全部教育投入后，r = " + res.r.toFixed(2) + "。</b>原来的相关大部分可以由「教育投入」这个第三变量解释。也就是说，「测评有效」的结论至少是不完整的：更投入的家庭，本来就更可能出好成绩。";
+    }
+    draw(res);
+  }
+
+  function draw(res) {
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.clientWidth || 720;
+    const H = 340;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue("--ink-3").trim() || "#5a655d";
+    const line = cs.getPropertyValue("--line").trim() || "#d2cbbb";
+    const signal = cs.getPropertyValue("--signal").trim() || "#c34a2b";
+    const assay = cs.getPropertyValue("--assay").trim() || "#1d6a5f";
+    const muted = cs.getPropertyValue("--muted").trim() || "#879087";
+    ctx.clearRect(0, 0, W, H);
+    const pad = 42;
+    const x0 = pad, y0 = H - 30, x1 = W - 16, y1 = 16;
+    const min = -3, max = 3;
+    function X(v) { return x0 + (v - min) / (max - min) * (x1 - x0); }
+    function Y(v) { return y0 - (v - min) / (max - min) * (y0 - y1); }
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    for (let v = -2; v <= 2; v++) {
+      ctx.beginPath(); ctx.moveTo(X(v), y0); ctx.lineTo(X(v), y1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    }
+    ctx.strokeStyle = muted;
+    ctx.beginPath(); ctx.moveTo(X(-3), Y(0)); ctx.lineTo(X(3), Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(-3)); ctx.lineTo(X(0), Y(3)); ctx.stroke();
+
+    // points colored by confounder
+    data.forEach(function (d, i) {
+      const cx = res.xs[i], cy = res.ys[i];
+      let color = muted;
+      if (d.c > 0.6) color = assay;
+      else if (d.c < -0.6) color = signal;
+      ctx.beginPath();
+      ctx.arc(X(cx), Y(cy), 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.78;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    // regression line
+    const mx = PSI.mean(res.xs), my = PSI.mean(res.ys);
+    const sx = PSI.sd(res.xs), sy = PSI.sd(res.ys);
+    const slope = res.r * sy / sx;
+    const b = my - slope * mx;
+    ctx.strokeStyle = signal;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(X(min), Y(slope * min + b));
+    ctx.lineTo(X(max), Y(slope * max + b));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = ink;
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    for (let v = -2; v <= 2; v += 2) ctx.fillText(String(v), X(v), y0 + 15);
+    ctx.textAlign = "right";
+    for (let v = -2; v <= 2; v += 2) ctx.fillText(String(v), x0 - 7, Y(v) + 3);
+    ctx.textAlign = "left";
+    ctx.fillText("成绩（标准化）", x0 - 24, y1 - 2);
+    ctx.textAlign = "right";
+    ctx.fillText("测评使用（标准化）", x1, y0 + 27);
+  }
+
+  slider.addEventListener("input", update);
+  reset.addEventListener("click", function () { slider.value = 0; update(); });
+
+  window.addEventListener("resize", function () {
+    draw(residualize(Number(slider.value) / 100));
+  });
+
+  let lastTheme = document.documentElement.dataset.theme;
+  const obs = new MutationObserver(function () {
+    if (document.documentElement.dataset.theme !== lastTheme) {
+      lastTheme = document.documentElement.dataset.theme;
+      draw(residualize(Number(slider.value) / 100));
+    }
+  });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  update();
+
+  /* ---- 三种因果故事 ---- */
+  const stories = [
+    { title: "A · 测评 → 成绩", text: "这条路径假设测评真的改变了学习策略或动力。相关与它兼容，但需要干预研究来支持：如果随机提供测评，成绩是否提高？" },
+    { title: "B · 成绩 → 测评", text: "这条路径假设成绩好的家庭更愿意尝试新事物。相关同样兼容，尤其是当测评是自费、自愿的时候。要区分，需要看时间顺序：测评发生在成绩变化之前吗？" },
+    { title: "C · 投入 → 两者", text: "这条路径假设一个第三变量同时影响两者。相关也兼容。控制教育投入后相关下降，支持这一解释，但不能完全排除 A 和 B。" }
+  ];
+  const storyFeedback = document.getElementById("storyFeedback");
+  document.querySelectorAll("[data-story]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      const i = Number(card.dataset.story);
+      document.querySelectorAll("[data-story]").forEach(function (c) { c.style.borderColor = ""; });
+      card.style.borderColor = "var(--signal)";
+      storyFeedback.className = "wb-feedback show";
+      storyFeedback.innerHTML = "<b>" + stories[i].title + "：</b>" + stories[i].text + "<br><br>关键：<b>三种故事都能产生同一个相关。</b>只看相关，你无法知道哪一个是对的。";
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

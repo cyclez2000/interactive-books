@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 课 · 渴望：让它有吸引力 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="从《原子习惯》第 8–10 章出发，用一台渴望调谐台做三件事：把想做的事绑在必须做的事上、把「我不得不」重写成有理由的「我选择」、检查身边三种人如何推动你的渴望。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  /* 本页私有样式：一律 c05- 前缀 */
+  .c05-tabsbox { margin-top: 16px; }
+  .c05-panel-lead {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--ink-3);
+  }
+  .c05-panel-lead b { color: var(--ink-2); }
+
+  .c05-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .c05-wide { grid-column: 1 / -1; }
+  .c05-mt { margin-top: 12px; }
+
+  .c05-result {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--amber);
+    border-left: 4px solid var(--amber);
+    border-radius: 0 12px 12px 0;
+    background: var(--card);
+  }
+  .c05-result-k {
+    margin: 0 0 4px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    color: var(--muted);
+  }
+  .c05-copyrow { margin-top: 10px; }
+
+  .c05-chain { display: flex; align-items: stretch; gap: 8px; margin: 4px 0 10px; flex-wrap: wrap; }
+  .c05-node {
+    flex: 1 1 150px;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .c05-node b {
+    display: block;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .c05-node-k {
+    display: block;
+    margin-bottom: 3px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .c05-node.c05-node-want { border-color: var(--amber); background: var(--amber-soft); }
+  .c05-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 0 2px;
+    font-size: 17px;
+    color: var(--amber-2);
+  }
+  .c05-flag {
+    display: block;
+    margin: 8px 0 6px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .c05-flag.c05-good { border-left: 3px solid var(--good); background: var(--moss-soft); }
+  .c05-flag.c05-warn { border-left: 3px solid var(--bad); background: var(--rust-soft); }
+  .c05-flag b { color: var(--ink); }
+
+  .c05-barsbox {
+    margin-top: 16px;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .c05-bars-h {
+    margin: 0 0 4px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    color: var(--muted);
+  }
+  .c05-bars { display: grid; gap: 7px; margin: 10px 0 6px; }
+  .c05-bar-row { display: grid; grid-template-columns: 4.4em 1fr 2.2em; gap: 9px; align-items: center; }
+  .c05-bar-k { font-size: 12px; color: var(--ink-3); }
+  .c05-bar-track {
+    display: block;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--paper-3);
+    overflow: hidden;
+  }
+  .c05-bar-fill { display: block; height: 100%; width: 0; transition: width .2s ease; }
+  .c05-bar-old { background: var(--rust); }
+  .c05-bar-new { background: var(--moss); }
+  .c05-bar-v {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c05-sliders { display: grid; gap: 2px; margin: 10px 0 4px; }
+  .c05-slider-note {
+    margin: 2px 0 12px;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+  .c05-support { margin: 6px 0 12px; }
+  .c05-support-h {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .c05-support-h b { font-family: var(--mono); font-size: 15px; color: var(--ink); }
+  .c05-support-track {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--paper-3);
+    overflow: hidden;
+  }
+  .c05-support-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--amber), var(--moss));
+    transition: width .25s ease;
+  }
+  .c05-dims { display: grid; gap: 7px; margin: 10px 0 4px; }
+  .c05-dim { display: grid; grid-template-columns: 4.6em 1fr 2.2em; gap: 9px; align-items: center; }
+  .c05-dim-k { font-size: 12px; color: var(--ink-3); }
+  .c05-dim-bar {
+    display: block;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--paper-3);
+    overflow: hidden;
+  }
+  .c05-dim-fill { display: block; height: 100%; width: 0; background: var(--amber); transition: width .2s ease; }
+  .c05-dim-v {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-align: right;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c05-conclusion {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber);
+    border-left: 4px solid var(--amber);
+    border-radius: 0 12px 12px 0;
+  }
+  .c05-conclusion h4 { margin: 0 0 8px; font-size: 16px; color: var(--amber-2); }
+  .c05-conclusion p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .c05-conclusion p:last-child { margin-bottom: 0; }
+  .c05-conclusion b { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .c05-fields { grid-template-columns: 1fr; }
+    .c05-wide { grid-column: auto; }
+    .c05-bar-row, .c05-dim { grid-template-columns: 4em 1fr 2em; gap: 6px; }
+  }
+</style>
+</head>
+<body data-chapter="ch05">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 05 / 08 · 第二定律</span>
+<span class="tb-title">渴望调谐台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 05 · CRAVING</p>
+<p class="chapno">第 <b>05</b> / 08 课 · 第二定律 · <span class="coords">约 25–35 分钟</span></p>
+<h1>渴望：让它有吸引力</h1>
+<p class="lede">你有没有过这样的晚上：并不饿，却打开了外卖软件；并不困，却刷到凌晨；明明想读书，手先点开了视频。你骂自己没出息，可那一刻你想要的东西其实很具体——松一口气、被逗笑、暂时不用面对明天。渴望不是敌人，它是一张写着「我需要什么感觉」的便签，只是常常贴错了地方。你不需要变成一个没有欲望的人，也不需要靠自责把欲望压下去。这一课做三件事：把必须做的和想做的绑在一起；把「我不得不」改写成「我选择」；再看看你身边的人，正在把什么当成常态。</p>
+<p class="bookmap">原书对应：<b>第 8–10 章（第二定律）</b> · 多巴胺与期待 · 诱惑捆绑 · 重构 · 亲近 / 多数 / 有地位</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station" data-law="2">
+<div class="station-head">
+<span class="station-no">实验台 05</span>
+<h2>渴望调谐台</h2>
+<span class="station-sub">THE CRAVING TUNER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：渴望调谐台</h3>
+<p class="mini">这件工具训练一个动作：<b>辨认「我真正想要的感觉」，再把它接到该做的事上</b>。A 把想做的事绑在必须做的事后面；B 把一句「不得不」重写成有真实理由的「我选择」；C 检查身边三种人如何影响你对这件事的渴望。三页的判断标准都是教学整理，不是原书原话；结果可以复制。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 05 · 教学示例</span></div>
+<p class="quote">「阿岚想每天晚饭后跑步，但一想到跑步就想到喘、热、累。她说自己『没有运动细胞』。可她说起跑完后的那半小时：洗个澡，什么都不想，睡得特别沉。她真正想要的不是跑步，是那半小时的松弛。」</p>
+<p>材料的问题不是「她不够想要健康」，而是：<b>跑步在她脑中的画面只有辛苦，而松弛这个奖励，被绑在了刷手机上。</b></p>
+</div>
+
+<div class="workbench" id="c05-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">三页调谐 · 任选一页开始</span>
+<span class="wb-status" id="c05-status" aria-live="polite">先选一页：A 诱惑捆绑 / B 重构选择 / C 群体选择</span>
+</div>
+<div class="wb-body">
+<p class="small">三页处理同一个问题的三个层面：A 给「该做的事」接一个「想做的事」；B 改掉你给这件事贴的标签；C 看看周围的人在把什么变成「正常」。至少做一页。</p>
+
+<div class="c05-tabsbox" data-tabs>
+<div class="tabs" role="tablist" aria-label="渴望调谐台的三个阶段">
+<button class="tab" type="button" data-tab="bundle" role="tab">A 诱惑捆绑器</button>
+<button class="tab" type="button" data-tab="reframe" role="tab">B 重构选择</button>
+<button class="tab" type="button" data-tab="group" role="tab">C 群体选择</button>
+</div>
+
+<!-- A 诱惑捆绑器 -->
+<div class="tab-panel" data-panel="bundle" role="tabpanel">
+<p class="c05-panel-lead">把「我需要做的」和「我真正想做的」接在一起。先选两件事和一种绑法，生成后看一眼风险：奖励会不会反客为主？两件事会不会抢同一个注意力通道？</p>
+<div class="c05-fields">
+  <label class="field">我需要做的
+    <select id="c05-need">
+      <option value="run" data-attn="body">运动 20 分钟</option>
+      <option value="read" data-attn="eyes">读 10 页书</option>
+      <option value="report" data-attn="eyes">写周报</option>
+      <option value="words" data-attn="verbal">背 10 个单词</option>
+      <option value="tidy" data-attn="body">整理房间</option>
+    </select>
+  </label>
+  <label class="field">我真正想做的
+    <select id="c05-want">
+      <option value="drama" data-attn="eyes">看一集剧</option>
+      <option value="podcast" data-attn="ears">听一集播客</option>
+      <option value="coffee" data-attn="none">喝一杯好咖啡</option>
+      <option value="game" data-attn="eyes">打一局游戏</option>
+      <option value="video" data-attn="eyes">刷 15 分钟短视频</option>
+      <option value="call" data-attn="ears">和朋友语音聊十分钟</option>
+    </select>
+  </label>
+  <label class="field c05-wide">怎么绑
+    <select id="c05-mode">
+      <option value="after">先后：做完 A 才允许自己做 B</option>
+      <option value="while">同时：一边做 A，一边做 B</option>
+    </select>
+  </label>
+</div>
+<div class="flex-between c05-mt">
+  <button class="btn solid small" id="c05-bundle-run" type="button">生成捆绑方案</button>
+  <span class="small muted">先看 B 会不会反噬 A</span>
+</div>
+<div class="c05-result is-off" id="c05-bundle-result" aria-live="polite">
+  <p class="c05-result-k">TEMPTATION BUNDLE · 方案</p>
+  <div class="c05-chain">
+    <div class="c05-node"><span class="c05-node-k">需要做的 / 入口</span><b id="c05-bundle-need">……</b></div>
+    <div class="c05-link" aria-hidden="true">＋</div>
+    <div class="c05-node c05-node-want"><span class="c05-node-k">想做的 / 奖励</span><b id="c05-bundle-want">……</b></div>
+  </div>
+  <p class="said" id="c05-bundle-said"></p>
+  <p class="c05-flag" id="c05-bundle-flag"></p>
+  <p class="small" id="c05-bundle-note"></p>
+  <div class="c05-copyrow"><button class="btn ghost small" id="c05-bundle-copy" type="button">复制这个方案</button></div>
+</div>
+</div>
+
+<!-- B 重构选择 -->
+<div class="tab-panel" data-panel="reframe" role="tabpanel">
+<p class="c05-panel-lead">同一件事，换个说法，感受会变——前提是理由真实。先选一件事和一个重构方向，写下一个你自己相信的理由，生成一句话。再用两个滑杆记录：旧说法下你有多想做，重构后你有多想做。</p>
+<div class="c05-fields">
+  <label class="field">要重写的那件事
+    <select id="c05-habit">
+      <option>去上班</option>
+      <option>做饭</option>
+      <option>通勤</option>
+      <option>运动</option>
+      <option>早起</option>
+      <option>开会</option>
+      <option>洗碗</option>
+    </select>
+  </label>
+  <label class="field">重构方向
+    <select id="c05-frame">
+      <option value="choice">把「不得不」换成「我选择，因为」</option>
+      <option value="part">把「消耗」换成「为在乎的事付出的部分」</option>
+      <option value="refuse">承认「我可以不做」，再说今天为什么做</option>
+    </select>
+  </label>
+  <label class="field c05-wide">一个你真正相信的理由
+    <input type="text" id="c05-reason" placeholder="例如：它让我能养活自己，也让我有余钱学想学的东西">
+  </label>
+</div>
+<div class="flex-between c05-mt">
+  <button class="btn solid small" id="c05-reframe-run" type="button">生成重构句</button>
+  <span class="small muted">理由要真，不然句子会空转</span>
+</div>
+<div class="c05-result is-off" id="c05-reframe-result" aria-live="polite">
+  <p class="c05-result-k">REFRAME · 重写</p>
+  <p class="said" id="c05-reframe-said"></p>
+  <p class="small" id="c05-reframe-tip"></p>
+  <div class="c05-copyrow"><button class="btn ghost small" id="c05-reframe-copy" type="button">复制这句话</button></div>
+</div>
+<div class="c05-barsbox">
+  <p class="c05-bars-h">SELF-REPORT · 同一个动作，两种说法</p>
+  <div class="range-row">
+    <label for="c05-will-old">旧说法的意愿</label>
+    <input type="range" id="c05-will-old" min="0" max="10" step="1" value="5">
+    <output for="c05-will-old" id="c05-will-old-v">5 / 10</output>
+  </div>
+  <div class="range-row">
+    <label for="c05-will-new">重构后的意愿</label>
+    <input type="range" id="c05-will-new" min="0" max="10" step="1" value="5">
+    <output for="c05-will-new" id="c05-will-new-v">5 / 10</output>
+  </div>
+  <div class="c05-bars" role="img" aria-label="旧说法与重构后的自评意愿对比">
+    <div class="c05-bar-row"><span class="c05-bar-k">旧说法</span><span class="c05-bar-track"><span class="c05-bar-fill c05-bar-old" id="c05-bar-old"></span></span><span class="c05-bar-v" id="c05-bar-old-v">5</span></div>
+    <div class="c05-bar-row"><span class="c05-bar-k">重构后</span><span class="c05-bar-track"><span class="c05-bar-fill c05-bar-new" id="c05-bar-new"></span></span><span class="c05-bar-v" id="c05-bar-new-v">5</span></div>
+  </div>
+  <p class="small" id="c05-will-note">先按你此刻的真实感觉分别给两种说法打分，分数会画成两条横条——它只反映你的感受，不是客观规律。</p>
+</div>
+</div>
+
+<!-- C 群体选择 -->
+<div class="tab-panel" data-panel="group" role="tabpanel">
+<p class="c05-panel-lead">书里讲，我们会模仿三种人：亲近的人、多数的人、有地位的人（大意是）。用三个滑杆给你现在的「社会支持」估个分，再选一种行动。估分不是科学测量，是让你看清哪里最薄。</p>
+<div class="c05-fields">
+  <label class="field">想培养的行为
+    <select id="c05-gbehavior">
+      <option>每周运动三次</option>
+      <option>每天读书 20 分钟</option>
+      <option>晚上 11 点前睡</option>
+      <option>每月存下一笔钱</option>
+      <option>每周写一篇东西</option>
+      <option>每天学 20 分钟英语</option>
+    </select>
+  </label>
+  <label class="field">你现在的圈子
+    <select id="c05-group">
+      <option>宿舍</option>
+      <option>办公室</option>
+      <option>家庭</option>
+      <option>朋友聚会</option>
+      <option>线上社群</option>
+      <option>暂时没有稳定的圈子</option>
+    </select>
+  </label>
+</div>
+<div class="c05-sliders">
+  <div class="range-row">
+    <label for="c05-s1">亲近 · 身边的人</label>
+    <input type="range" id="c05-s1" min="0" max="5" step="1" value="1">
+    <output for="c05-s1" id="c05-s1-v">1 / 5</output>
+  </div>
+  <div class="range-row">
+    <label for="c05-s2">多数 · 圈子常态</label>
+    <input type="range" id="c05-s2" min="0" max="5" step="1" value="1">
+    <output for="c05-s2" id="c05-s2-v">1 / 5</output>
+  </div>
+  <div class="range-row">
+    <label for="c05-s3">有地位 · 榜样</label>
+    <input type="range" id="c05-s3" min="0" max="5" step="1" value="2">
+    <output for="c05-s3" id="c05-s3-v">2 / 5</output>
+  </div>
+</div>
+<p class="c05-slider-note">三个滑杆对应三种模仿对象：身边有多少人在做、这件事在你的圈子里有多「正常」、你敬佩的人里有没有人在做。数值是你的估计，不必精确。</p>
+<label class="field">你打算用哪种方式
+  <select id="c05-strategy">
+    <option value="join">加入一个把这件事当常态的新群体</option>
+    <option value="peer">在现有圈子里找一个也在做的同伴</option>
+    <option value="model">调整你每天看到的参照对象</option>
+  </select>
+</label>
+<div class="flex-between c05-mt">
+  <button class="btn solid small" id="c05-group-run" type="button">生成群体方案</button>
+  <span class="small muted">从最短的一块板开始</span>
+</div>
+<div class="c05-result is-off" id="c05-group-result" aria-live="polite">
+  <p class="c05-result-k">SOCIAL ENVIRONMENT · 方案</p>
+  <div class="c05-support">
+    <div class="c05-support-h"><span>社会支持指数（自评）</span><b id="c05-support-v">0</b></div>
+    <div class="c05-support-track"><span class="c05-support-fill" id="c05-support-fill"></span></div>
+  </div>
+  <div class="c05-dims" role="img" aria-label="亲近、多数、有地位三个维度的自评">
+    <div class="c05-dim"><span class="c05-dim-k">亲近</span><span class="c05-dim-bar"><span class="c05-dim-fill" id="c05-dim-close"></span></span><span class="c05-dim-v" id="c05-dim-close-v">1 / 5</span></div>
+    <div class="c05-dim"><span class="c05-dim-k">多数</span><span class="c05-dim-bar"><span class="c05-dim-fill" id="c05-dim-many"></span></span><span class="c05-dim-v" id="c05-dim-many-v">1 / 5</span></div>
+    <div class="c05-dim"><span class="c05-dim-k">有地位</span><span class="c05-dim-bar"><span class="c05-dim-fill" id="c05-dim-power"></span></span><span class="c05-dim-v" id="c05-dim-power-v">2 / 5</span></div>
+  </div>
+  <p class="said" id="c05-group-said"></p>
+  <p class="small" id="c05-group-tip"></p>
+  <div class="c05-copyrow"><button class="btn ghost small" id="c05-group-copy" type="button">复制这个方案</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c05-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c05-submit" type="button">检查三页进度</button>
+<button class="btn ghost small" id="c05-reset" type="button">重置本台</button>
+<span class="hint" id="c05-hint">三页任选其一先做；生成的结果都能复制带走。</span>
+</div>
+</div>
+
+<div class="c05-conclusion is-off" id="c05-conclusion">
+<h4>收束 · 渴望不能消灭，只能重新引导</h4>
+<p>这一课的三个动作，其实在改同一件事：<b>你把「做这件事」和什么感觉连在一起。</b>诱惑捆绑借来渴望，重构换掉标签，群体选择改掉「正常」的标准。它们都不靠压住欲望，而是让该做的事在你心里变得更值得期待。</p>
+<p><b>边界：</b>吸引力只解决「想不想」的一部分，不解决成瘾、心理困扰和真实处境；也不该被用来要求自己对所有事都热爱。有些事就是负担，承认它，再决定做不做。下一课换一个更硬的杠杆：把事情变简单。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「让它有吸引力」改的是动机，不是难度。把跑鞋放到门口、把书翻开一半，属于第三定律的事；这一课问的是：你期待从这件事里得到什么感觉？前者让行动更省力，后者让行动更想开始——两件事都要做，习惯才装得起来。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">5.1</span>渴望是预告片，不是奖励本身</h2>
+<p>先承认一件不太体面的事：大多数「停不下来」，不是发生在你享受的时候，而是发生在你等待的时候。你并不真的需要那杯奶茶，你需要的是「今天终于有一件确定的好事」；你并不真的需要再刷一条视频，你需要的是「下一条也许更好笑一点」。书里讲，让人行动的不是奖励本身，而是对奖励的期待（大意是）。多巴胺在「快要得到」时最活跃，所以真正推着你的，是那支预告片。</p>
+<p>书里把渴望放在四步回路的第二格：提示之后，渴望是推动你去反应的引擎（大意是）。坏习惯常常不是渴望错了，而是把渴望接到了一个错误的行为上——想要放松，却接上了刷手机；想要被看见，却接上了讨好；想要确定感，却接上了反复下单。要改的不是「别想要」，而是「把想要接到哪里」。</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 190" role="img" aria-label="教学示意：动机在期待奖励时上升，奖励到手后回落">
+  <rect x="8" y="14" width="624" height="150" rx="10" fill="var(--card)" stroke="var(--line)"></rect>
+  <path d="M56 132h540M56 132V32" stroke="var(--line-strong)" stroke-width="1.2" fill="none"></path>
+  <path d="M56 124 C150 120 196 74 262 64 C300 58 322 58 342 62 C372 68 392 96 420 112 C462 136 520 138 596 138" fill="none" stroke="var(--amber)" stroke-width="2.6" stroke-linecap="round"></path>
+  <line x1="342" y1="30" x2="342" y2="132" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 5"></line>
+  <text x="342" y="24" text-anchor="middle" fill="var(--muted)" font-size="10">奖励到手</text>
+  <text x="262" y="52" text-anchor="middle" fill="var(--amber-2)" font-size="11">期待最高处</text>
+  <text x="72" y="46" fill="var(--muted)" font-size="9.5" style="font-family:var(--mono)">动机 / 多巴胺</text>
+  <text x="596" y="152" text-anchor="end" fill="var(--muted)" font-size="9.5" style="font-family:var(--mono)">时间 →</text>
+  <text x="332" y="182" text-anchor="middle" fill="var(--muted)" font-size="9.5">教学示意，不是实验数据：真正推着人的，常是「快要得到」的那一段</text>
+</svg>
+<figcaption>教学示意：行动之前，动机先被「预期」拉高；奖励兑现后，它又回落。这也是为什么「下一次也许更好」比「这一次已经很好」更能让人停不下来。</figcaption>
+</figure>
+<p>这也解释了为什么刷手机这么难停：不是每一条都好看，而是下一条永远有可能更好。同理，「想买东西」常常不是想要那个东西，而是想要下单那一刻的确定感；「想吃甜的」常常不是饿，而是想要被安慰。渴望本身不是敌人，它是一张写着「我需要什么感觉」的便签，只是常常贴错了地方。</p>
+<p>书里还讲到，大脑在你真正行动之前就已经开始分泌多巴胺，它奖励的常常是「预期」而不是「获得」（大意是）。所以问题往往不在你的意志，而在注意力的赛道被设计成了不断给出下一个预期：下拉刷新、自动连播、无限滚动，全都在利用这一套机制。看清这一点，你才可能把「我怎么这么没出息」换成「这个入口本来就被设计得很难停下来」。</p>
+<div class="callout tip"><span class="tag">练习要点</span><p>下一次伸手去拿某样东西时，先问一句：<b>我想要的是这个东西，还是它带来的感觉？</b>把答案写成一个词——放松、刺激、被看见、被安慰、掌控、休息。词越具体，越容易找到别的满足方式；停在「我就是想要」上，就只剩原路。</p></div>
+
+<h2><span class="h2no">5.2</span>把必须做的和想做的绑在一起</h2>
+<p>第一件工具叫诱惑捆绑。书里讲过一个做法（大意是）：只在健身时看剧，把想做的事变成需要做的事的奖励。它借的不是意志力，是你本来就有的渴望。</p>
+<div class="formula"><span class="fx-label">诱惑捆绑句式 · 教学整理</span>只有在 <b>【需要做的事】</b> 之后，我才能 <b>【想做的事】</b>。<br>或者：我一边 <b>【需要做的事】</b>，一边 <b>【想做的事】</b>。</div>
+<p>两种绑法各有前提。先后的绑法要求 B 有一个自然的结束点——一集剧、一局游戏、十五分钟视频；否则 B 会吞掉 A 之后的一整晚。同时的绑法要求两件事不抢同一个注意力通道：跑步时可以听播客、看剧，读书时再刷视频就一定互相干扰。</p>
+<p>更重要的是 B 不能反噬 A。如果你用奶茶奖励自己运动，用短视频奖励自己写报告，短期有效，长期却在强化「运动很苦、工作很苦」的联想。奖励最好和你想成为的人一致：运动后洗个热水澡、写作后散步十分钟、读完书在本子上记一句。<b>奖励不是贿赂，是给这件事一个值得回去的结尾。</b></p>
+<p>怎么挑 B？两个标准。第一，它得是你真的想做，而不是「我应该喜欢」的事——逼自己喜欢爵士乐，只会多一件要完成的任务。第二，它最好和 A 在同一个场景里完成，别让奖励本身又需要额外的准备。越省事的奖励，越容易被兑现；越容易被兑现的奖励，才越可能把 A 撑起来。</p>
+<p>还有一条容易忽略：不要依赖 B 才能开始 A。如果没剧就不跑步，那剧一追完，跑步也停了。捆绑是起步的拐杖，不是永久的发动机。</p>
+
+<h2><span class="h2no">5.3</span>把「我不得不」重写成「我选择」</h2>
+<p>第二件工具是重构。书里讲（第 10 章，大意是），我们给一件事绑上什么联想，会直接影响我们做它时的感受；把「我必须」换成「我选择」「我可以」「我有机会」，渴望就会跟着变。它不是把事实改掉，而是把同一件事放进另一个框架里看。</p>
+<div class="compare2">
+  <div class="cmp-col bad"><div class="cmp-h">「我不得不」</div><div class="cmp-body"><ul><li>我不得不去上班</li><li>我不得不做饭</li><li>我不得不运动</li><li>我不得不见这个客户</li></ul></div></div>
+  <div class="cmp-col good"><div class="cmp-h">「我选择，因为」</div><div class="cmp-body"><ul><li>我选择去上班，因为它让我能养活自己，也让我有余钱学想学的东西</li><li>我选择做饭，因为我想吃得干净，也想省下外卖的钱</li><li>我选择运动，因为我想要爬山时不喘、睡觉更沉</li><li>我选择见这个客户，因为我想把这件事推进下去</li></ul></div></div>
+</div>
+<p>右栏不是自我催眠。它要求理由真实：如果那句「因为」你自己都不信，句子就会空转，甚至变成新的自责——「我明明可以选择，为什么还是不想做？」这时候要停下来看看：是你还没找到真实理由，还是这件事确实只是负担。</p>
+<p>重构有三个准则：具体，说出你真正在乎的东西，而不是「为了更好」；真实，不美化处境；指向感受，想清楚做完它你会感觉到什么。它改的是关联，不是事实。上班依然是上班，但你不再把自己当成完全被迫的人。</p>
+<p>举个更细的例子。同样是做饭，「我不得不做饭」让人一想到就累；「我选择做饭，因为我想吃得干净，也想把外卖的钱省下来旅行」就把同一件事接到了一个你真正在乎的结果上。区别不在动作，而在你脑子里给这个动作挂的那张小卡片。换卡片不会让菜变好吃，但会让你更愿意走进厨房。</p>
+
+<h2><span class="h2no">5.4</span>让身边的人替你渴望</h2>
+<p>第三件工具是群体。书里讲，我们尤其会模仿三种人：亲近的人、多数的人、有地位的人（大意是）。你身边的人每天在做什么，会悄悄成为你对「正常」的定义。</p>
+<p>亲近的人提供日常线索：室友晚上在读书，你更容易拿起书；同事午休去走路，你也会跟着走。多数的人提供标准：一个圈子里如果运动是常态，运动会显得没那么费力；如果加班到深夜是常态，早睡反而需要解释。有地位的人提供证据：你敬佩的人在做这件事，它就不只是「应该做」，而是「值得做」。</p>
+<blockquote class="quote-block">我们尤其会模仿三种人：亲近的人、多数的人、有地位的人。<span class="src">——书中讲（大意是），第 9 章</span></blockquote>
+<p>具体的动作不必宏大：加入一个每周固定活动的跑团或读书会；在现有圈子里找一个同伴，约具体时间；关注一个让你想变好、而不是让你焦虑的榜样。三个动作里，先做一个就够。</p>
+<p>但群体也会反噬。从众压力会让人做给别人看；线上社群容易变成表演与比较；换圈子也可能只是换了一个评判你的地方。<b>判断标准很简单：这个群体让你更愿意做，还是更怕做得不够？</b></p>
+<p>还有一个容易忽略的版本：你的「多数」未必是身边的人，也可能是你每天刷到的信息流。如果首页全是「凌晨四点起来写作」「月瘦二十斤」，你对「正常」的感知会被悄悄改写，普通的一天也显得不够努力。把参照对象当成环境的一部分来整理，和整理房间一样重要。</p>
+
+<h2><span class="h2no">5.5</span>反例与边界：吸引力不是万能钥匙</h2>
+<p>这一课的方法最容易被用成鸡汤，所以要在这里泼一盆冷水。第一个误用是把吸引力做成贿赂：只为了奖励才做，奖励一撤就停；更糟的是奖励与目标相反——用奶茶奖励减肥、用熬夜刷剧奖励早起。第二个误用是强迫自己热爱：情绪不是开关，「我应该享受这件事」只会变成新的自责。第三个误用是用群体施压：把「大家都这样」当成道德命令，或者把换圈子当成逃避。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「渴望可以被重新引导」不等于「所有渴望都能被引导」。成瘾行为、进食障碍、抑郁、焦虑、多动，以及长期处在高压或匮乏中的人，靠的不是一句重构或一个捆绑，而是专业支持与处境改变。把这本书当工具，不要当药。<b>还有一层：如果你确实没有选择——被照护、贫困、疾病困住——「我选择」不能变成要求你感恩的说法。</b>先承认限制，再谈能调的那一点。</p></div>
+<p>还有一层更大的背景：你生活在一个专门设计渴望的产业里。广告、推荐算法、会员积分都在把「想要」制造成「需要」，它们比你更懂怎么让按钮更吸引人、让优惠更难得、让下一次更值得期待。所以别把对抗这件事全算在个人意志上——你需要的不是更恨自己，而是更少把自己放进这些设计里。</p>
+<p>最后，别把「有吸引力」理解成「不费力」。让事情变得容易，是下一课（第三定律）的工作；这一课改的是动机与联想。两件事都做，习惯才装得起来；只做一件，往往会在别处漏气。</p>
+<p>再补一个现实一点的边界：调渴望这件事，需要一点点余力。当一个人被照护、债务、疾病或长工时压到只剩喘气的力气时，他不是「不会把必须做的事变得有吸引力」，而是暂时没有资源做这种设计。这时候最该做的不是给自己加一句「我选择」，而是先减负、求助、把标准降下来。方法是工具，不是道德考核。</p>
+<p>本课所有人物、场景与句子都是教学示例，不是原书案例；涉及原书的观点均以「大意是」转述，不确定的细节不写成原话。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">5.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「渴望」，下面哪种说法最接近这一课的说法？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>渴望就是奖励本身，得到奖励渴望就消失</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>渴望只在得到奖励之后才出现，是对结果的回味</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>渴望是对奖励的预期，它推动你去行动</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>渴望越强，说明这个习惯越健康</span></button>
+<p class="explain"><b>C。</b>书里讲，行动往往由对奖励的期待驱动（大意是）：真正推着你的是「快要得到」的那支预告片。A 混淆了渴望与奖励；B 把顺序说反了；D 把强度当成健康指标——成瘾行为的渴望通常也很强。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">用「诱惑捆绑」来养习惯，下面哪种做法最合理？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把想做的事接在必须做的事后面，并确保奖励不会反噬目标</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用惩罚威胁自己：不做完 A 就不许睡觉</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把两件都需要意志力的难事绑在一起，互相打气</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>任何习惯都可以用奶茶和短视频当奖励</span></button>
+<p class="explain"><b>A。</b>诱惑捆绑借的是你本来就有的渴望，前提是 B 有结束点、不抢注意力、不强化「A 很苦」的联想。B 是惩罚，不是吸引；C 会把阻力叠加；D 忽略了奖励与目标冲突的情况，还可能反过来强化坏习惯。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「群体如何影响渴望」，下面哪种理解最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要加入任何一个群体，习惯就会自动变好</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>群体只会带来从众压力，对习惯没有正面作用</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>换一个圈子是改变习惯的唯一办法</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>我们会模仿亲近、多数与有地位的人，可以让目标行为成为群体里的常态</span></button>
+<p class="explain"><b>D。</b>书中讲，我们尤其会模仿亲近的人、多数的人与有地位的人（大意是），所以选择一个把目标行为当常态的环境会有帮助。A 高估了群体的作用；B 否认了正面影响；C 把「换圈子」当成唯一解，而找同伴、换参照对象同样可行。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写一句你自己的诱惑捆绑句（做完【需要做的】，我就做【想做的】），再写它为什么真的吸引你：它给你的到底是什么感觉？如果愿意，再补一句你打算先靠近的人或群体。</p>
+<textarea class="memo" data-note="ch05-note" rows="6" placeholder="我的诱惑捆绑句：只有在……之后，我才能……。&#10;它为什么真的吸引我（它给的感觉）：……&#10;我想先靠近的人或群体：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch04-tishi.html"><span class="dir">← 上一课</span><span class="t">第 04 课 提示</span></a>
+<a class="next" href="ch06-fanying.html"><span class="dir">下一课 →</span><span class="t">第 06 课 反应</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+  var statusEl = document.getElementById("c05-status");
+  var feedbackEl = document.getElementById("c05-feedback");
+  var conclusionEl = document.getElementById("c05-conclusion");
+  var submitBtn = document.getElementById("c05-submit");
+  var resetBtn = document.getElementById("c05-reset");
+  var revealed = false;
+
+  function setStatus(txt) {
+    if (statusEl) statusEl.textContent = txt;
+  }
+  function setFeedback(kind, html) {
+    if (!feedbackEl) return;
+    feedbackEl.className = "wb-feedback " + (kind || "");
+    feedbackEl.innerHTML = html;
+  }
+  function revealConclusion() {
+    if (conclusionEl && !revealed) {
+      conclusionEl.classList.remove("is-off");
+      revealed = true;
+    }
+  }
+
+  /* ---------- A 诱惑捆绑 ---------- */
+  var needEl = document.getElementById("c05-need");
+  var wantEl = document.getElementById("c05-want");
+  var modeEl = document.getElementById("c05-mode");
+  var bundleResult = document.getElementById("c05-bundle-result");
+  var bundleNeedOut = document.getElementById("c05-bundle-need");
+  var bundleWantOut = document.getElementById("c05-bundle-want");
+  var bundleSaid = document.getElementById("c05-bundle-said");
+  var bundleFlag = document.getElementById("c05-bundle-flag");
+  var bundleNote = document.getElementById("c05-bundle-note");
+
+  function selectedText(sel) {
+    if (!sel || sel.selectedIndex < 0) return "";
+    return sel.options[sel.selectedIndex].text;
+  }
+  function selectedData(sel, name) {
+    if (!sel || sel.selectedIndex < 0) return "";
+    var opt = sel.options[sel.selectedIndex];
+    return opt.getAttribute(name) || "";
+  }
+
+  function bundleCheck() {
+    var mode = modeEl ? modeEl.value : "after";
+    var na = selectedData(needEl, "data-attn");
+    var wa = selectedData(wantEl, "data-attn");
+    var nk = needEl ? needEl.value : "";
+    if (mode === "while") {
+      if (na === "eyes" && wa === "eyes") {
+        return { kind: "c05-warn", text: "<b>这套绑法会互相抢注意力。</b>两件事都需要眼睛和屏幕，最后往往是其中一件被草草应付。换成听觉奖励（播客、聊天），或者改成先后。" };
+      }
+      if (nk === "words" && wa === "ears") {
+        return { kind: "c05-warn", text: "<b>两个都在抢语言通道。</b>背单词和听播客同时进行，容易变成「听了半小时，什么都没记住」。换成身体类任务搭配听觉奖励会更顺。" };
+      }
+      if (wa === "none") {
+        return { kind: "c05-good", text: "<b>这杯咖啡不抢注意力，可以同时进行。</b>但要注意：如果奖励比任务本身更值得期待，你会为了咖啡草草做完 A。给 A 定一个明确的结束标准。" };
+      }
+      return { kind: "c05-good", text: "<b>一个用身体、一个用耳朵或眼睛，这类「同时绑」通常成立。</b>关键仍然是给 A 一个明确的结束点：跑完 20 分钟就停，不要让奖励无限延长。" };
+    }
+    return { kind: "c05-good", text: "<b>先后的绑法更稳，前提是 B 有结束点。</b>一集剧、一局游戏、十五分钟短视频都可以；如果 B 没有天然的结束，它会反过来吞掉 A 之后的时间。" };
+  }
+
+  document.getElementById("c05-bundle-run").addEventListener("click", function () {
+    var need = selectedText(needEl);
+    var want = selectedText(wantEl);
+    var mode = modeEl ? modeEl.value : "after";
+    var sentence;
+    if (mode === "while") {
+      sentence = "我一边" + need + "，一边" + want + "。";
+    } else {
+      sentence = "只有在" + need + "之后，我才能" + want + "。";
+    }
+    if (bundleNeedOut) bundleNeedOut.textContent = need;
+    if (bundleWantOut) bundleWantOut.textContent = want;
+    if (bundleSaid) bundleSaid.textContent = sentence;
+    var check = bundleCheck();
+    if (bundleFlag) {
+      bundleFlag.className = "c05-flag " + check.kind;
+      bundleFlag.innerHTML = check.text;
+    }
+    if (bundleNote) {
+      bundleNote.textContent = "自检三问：B 会不会反客为主，让你只为了奖励才做 A？A 有没有明确的结束点？这个绑定让你更想做 A，还是更想跳过 A？";
+    }
+    bundleResult.classList.remove("is-off");
+    setStatus("A 诱惑捆绑 · 已生成");
+    setFeedback("info", "<b>方案已生成。</b>先按它跑一次，再判断：你是「为了奖励才做」，还是做完之后觉得这件事也没那么难？后一种才是捆绑起作用的信号。");
+    revealConclusion();
+  });
+
+  var bundleCopy = document.getElementById("c05-bundle-copy");
+  if (bundleCopy) {
+    bundleCopy.addEventListener("click", function () {
+      if (!H || !bundleSaid) return;
+      var text = bundleSaid.textContent || "";
+      if (!text) return;
+      H.copyText(text);
+    });
+  }
+
+  /* ---------- B 重构 ---------- */
+  var habitEl = document.getElementById("c05-habit");
+  var frameEl = document.getElementById("c05-frame");
+  var reasonEl = document.getElementById("c05-reason");
+  var reframeResult = document.getElementById("c05-reframe-result");
+  var reframeSaid = document.getElementById("c05-reframe-said");
+  var reframeTip = document.getElementById("c05-reframe-tip");
+
+  document.getElementById("c05-reframe-run").addEventListener("click", function () {
+    var habit = selectedText(habitEl);
+    var frame = frameEl ? frameEl.value : "choice";
+    var reason = reasonEl ? reasonEl.value.trim() : "";
+    if (!reason) {
+      setFeedback("info", "先写一个你自己相信的理由。没有真实理由，重构句就只是漂亮话——比不说更累。");
+      return;
+    }
+    var sentence;
+    if (frame === "part") {
+      sentence = habit + "不是消耗，它是我为「" + reason + "」付出的第一部分。";
+    } else if (frame === "refuse") {
+      sentence = "我可以选择不" + habit + "，但今天我选择做，因为「" + reason + "」。";
+    } else {
+      sentence = "我选择" + habit + "，因为「" + reason + "」。";
+    }
+    if (reframeSaid) reframeSaid.textContent = sentence;
+    if (reframeTip) {
+      reframeTip.textContent = "检验一下：把这句话读两遍。如果第二遍让你觉得有点假，说明理由还不够真——换一个你愿意承认的理由，或者承认这件事目前就是负担。";
+    }
+    reframeResult.classList.remove("is-off");
+    setStatus("B 重构选择 · 已生成");
+    setFeedback("info", "<b>重构句已生成。</b>它不是要你爱上这件事，而是把「被迫」换成「有理由的选择」。如果理由不成立，宁可承认不想做，也别硬拗。");
+    revealConclusion();
+  });
+
+  var reframeCopy = document.getElementById("c05-reframe-copy");
+  if (reframeCopy) {
+    reframeCopy.addEventListener("click", function () {
+      if (!H || !reframeSaid) return;
+      var text = reframeSaid.textContent || "";
+      if (!text) return;
+      H.copyText(text);
+    });
+  }
+
+  /* 自评滑杆与条形图 */
+  var willOld = document.getElementById("c05-will-old");
+  var willNew = document.getElementById("c05-will-new");
+  var willOldV = document.getElementById("c05-will-old-v");
+  var willNewV = document.getElementById("c05-will-new-v");
+  var barOld = document.getElementById("c05-bar-old");
+  var barNew = document.getElementById("c05-bar-new");
+  var barOldV = document.getElementById("c05-bar-old-v");
+  var barNewV = document.getElementById("c05-bar-new-v");
+  var willNote = document.getElementById("c05-will-note");
+
+  function renderWill(touchNote) {
+    var oldVal = willOld ? parseInt(willOld.value, 10) : 0;
+    var newVal = willNew ? parseInt(willNew.value, 10) : 0;
+    if (willOldV) willOldV.textContent = oldVal + " / 10";
+    if (willNewV) willNewV.textContent = newVal + " / 10";
+    if (barOld) barOld.style.width = (oldVal / 10 * 100) + "%";
+    if (barNew) barNew.style.width = (newVal / 10 * 100) + "%";
+    if (barOldV) barOldV.textContent = String(oldVal);
+    if (barNewV) barNewV.textContent = String(newVal);
+    if (!willNote) return;
+    if (!touchNote) {
+      willNote.textContent = "先按你此刻的真实感觉分别给两种说法打分，分数会画成两条横条——它只反映你的感受，不是客观规律。";
+      return;
+    }
+    if (newVal > oldVal) {
+      willNote.textContent = "换一种说法，意愿从 " + oldVal + " 升到 " + newVal + "。注意：这是你的自我报告，不是客观测量；但如果差距明显，说明你对抗的可能不是事情本身，而是旧说法。";
+    } else if (newVal === oldVal) {
+      willNote.textContent = "两个分数一样，说明这句重构还没说服你。换一个更真实的理由；或者承认现在就是不想做——那也是有用的信息，比假装热情更接近下一步。";
+    } else {
+      willNote.textContent = "重构后分数反而更低：别硬拗。有些事对你来说就是负担，承认它，比假装热爱更诚实；接下来该谈的是「做不做、做多少」，而不是「怎么让自己喜欢」。";
+    }
+  }
+  if (willOld) willOld.addEventListener("input", function () { renderWill(true); });
+  if (willNew) willNew.addEventListener("input", function () { renderWill(true); });
+  renderWill(false);
+
+  /* ---------- C 群体选择 ---------- */
+  var gBehaviorEl = document.getElementById("c05-gbehavior");
+  var groupEl = document.getElementById("c05-group");
+  var strategyEl = document.getElementById("c05-strategy");
+  var s1 = document.getElementById("c05-s1");
+  var s2 = document.getElementById("c05-s2");
+  var s3 = document.getElementById("c05-s3");
+  var s1v = document.getElementById("c05-s1-v");
+  var s2v = document.getElementById("c05-s2-v");
+  var s3v = document.getElementById("c05-s3-v");
+  var groupResult = document.getElementById("c05-group-result");
+  var supportV = document.getElementById("c05-support-v");
+  var supportFill = document.getElementById("c05-support-fill");
+  var dimClose = document.getElementById("c05-dim-close");
+  var dimMany = document.getElementById("c05-dim-many");
+  var dimPower = document.getElementById("c05-dim-power");
+  var dimCloseV = document.getElementById("c05-dim-close-v");
+  var dimManyV = document.getElementById("c05-dim-many-v");
+  var dimPowerV = document.getElementById("c05-dim-power-v");
+  var groupSaid = document.getElementById("c05-group-said");
+  var groupTip = document.getElementById("c05-group-tip");
+
+  function readDims() {
+    return [
+      s1 ? parseInt(s1.value, 10) : 0,
+      s2 ? parseInt(s2.value, 10) : 0,
+      s3 ? parseInt(s3.value, 10) : 0
+    ];
+  }
+  function renderSliders() {
+    var d = readDims();
+    if (s1v) s1v.textContent = d[0] + " / 5";
+    if (s2v) s2v.textContent = d[1] + " / 5";
+    if (s3v) s3v.textContent = d[2] + " / 5";
+  }
+  [s1, s2, s3].forEach(function (el) {
+    if (el) el.addEventListener("input", renderSliders);
+  });
+  renderSliders();
+
+  document.getElementById("c05-group-run").addEventListener("click", function () {
+    var behavior = selectedText(gBehaviorEl);
+    var group = selectedText(groupEl);
+    var strategy = strategyEl ? strategyEl.value : "join";
+    var d = readDims();
+    var sum = d[0] + d[1] + d[2];
+    var pct = Math.round(sum / 15 * 100);
+    if (supportV) supportV.textContent = String(pct);
+    if (supportFill) supportFill.style.width = pct + "%";
+    if (dimClose) dimClose.style.width = (d[0] / 5 * 100) + "%";
+    if (dimMany) dimMany.style.width = (d[1] / 5 * 100) + "%";
+    if (dimPower) dimPower.style.width = (d[2] / 5 * 100) + "%";
+    if (dimCloseV) dimCloseV.textContent = d[0] + " / 5";
+    if (dimManyV) dimManyV.textContent = d[1] + " / 5";
+    if (dimPowerV) dimPowerV.textContent = d[2] + " / 5";
+
+    var sentence;
+    if (strategy === "peer") {
+      sentence = "在「" + group + "」里找一个也在「" + behavior + "」的人，约一个具体时间一起做——不要约「以后」。";
+    } else if (strategy === "model") {
+      sentence = "把你敬佩的人里那个已经在「" + behavior + "」的人，变成每天看得见的参照：关注、订阅，或者把他的一句话放在桌前。";
+    } else {
+      sentence = "去加入一个把「" + behavior + "」当成常态的群体：报名跑团、读书会或学习小组，先当三次旁观者也可以。";
+    }
+    if (groupSaid) groupSaid.textContent = sentence;
+
+    var minVal = Math.min(d[0], d[1], d[2]);
+    var tip;
+    if (minVal >= 4) {
+      tip = "三项都不低。别只收藏参照，直接约一次真实行动：把下周三晚上空出来。";
+    } else if (d[0] === minVal) {
+      tip = "你最短的一块板是「亲近」：先找身边一个人，比加入一个大群体更快起作用。";
+    } else if (d[1] === minVal) {
+      tip = "你最短的一块板是「多数」：换一个把这件事当常态的环境，或在现有圈子里先找到一个同伴。";
+    } else {
+      tip = "你最短的一块板是「有地位」：找一个你愿意模仿的人，让「这件事值得做」有一张具体的脸。";
+    }
+    if (groupTip) groupTip.textContent = tip + " 先从这一项开始，一次只动一项。";
+
+    groupResult.classList.remove("is-off");
+    setStatus("C 群体选择 · 已生成");
+    setFeedback("info", "<b>方案已生成。</b>自评只是让你看见哪一块最薄，不是精确测量。选一个最小动作，在七天内做一次。");
+    revealConclusion();
+  });
+
+  var groupCopy = document.getElementById("c05-group-copy");
+  if (groupCopy) {
+    groupCopy.addEventListener("click", function () {
+      if (!H || !groupSaid) return;
+      var text = groupSaid.textContent || "";
+      if (!text) return;
+      H.copyText(text);
+    });
+  }
+
+  /* ---------- 全局检查 / 重置 ---------- */
+  function isGenerated(el) {
+    return !!(el && !el.classList.contains("is-off"));
+  }
+
+  function submitAll() {
+    var a = isGenerated(bundleResult);
+    var b = isGenerated(reframeResult);
+    var c = isGenerated(groupResult);
+    var done = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0);
+    if (!done) {
+      setFeedback("info", "三页都还没有生成结果。先在任意一页做一次——这件工具的价值不在读完，而在你亲手把渴望和一件事接上。");
+      return;
+    }
+    var lines = [];
+    lines.push("A 诱惑捆绑：" + (a ? "已生成" : "未生成"));
+    lines.push("B 重构选择：" + (b ? "已生成" : "未生成"));
+    lines.push("C 群体选择：" + (c ? "已生成" : "未生成"));
+    setStatus("三页进度 · " + done + " / 3 已生成");
+    setFeedback(done >= 2 ? "good" : "info", "<b>三页进度 " + done + " / 3。</b>" + lines.join("；") + "。最后判断一句：你是更想做这件事了，还是只是更会解释自己为什么不做？前者才是调谐起效。");
+    revealConclusion();
+  }
+
+  function resetAll() {
+    if (bundleResult) bundleResult.classList.add("is-off");
+    if (bundleSaid) bundleSaid.textContent = "";
+    if (bundleNeedOut) bundleNeedOut.textContent = "……";
+    if (bundleWantOut) bundleWantOut.textContent = "……";
+    if (bundleFlag) { bundleFlag.className = "c05-flag"; bundleFlag.innerHTML = ""; }
+    if (bundleNote) bundleNote.textContent = "";
+    if (needEl) needEl.selectedIndex = 0;
+    if (wantEl) wantEl.selectedIndex = 0;
+    if (modeEl) modeEl.selectedIndex = 0;
+
+    if (reframeResult) reframeResult.classList.add("is-off");
+    if (reframeSaid) reframeSaid.textContent = "";
+    if (reasonEl) reasonEl.value = "";
+    if (habitEl) habitEl.selectedIndex = 0;
+    if (frameEl) frameEl.selectedIndex = 0;
+
+    if (willOld) willOld.value = "5";
+    if (willNew) willNew.value = "5";
+    renderWill(false);
+
+    if (groupResult) groupResult.classList.add("is-off");
+    if (groupSaid) groupSaid.textContent = "";
+    if (groupTip) groupTip.textContent = "";
+    if (gBehaviorEl) gBehaviorEl.selectedIndex = 0;
+    if (groupEl) groupEl.selectedIndex = 0;
+    if (strategyEl) strategyEl.selectedIndex = 0;
+    if (s1) s1.value = "1";
+    if (s2) s2.value = "1";
+    if (s3) s3.value = "2";
+    renderSliders();
+    if (supportV) supportV.textContent = "0";
+    if (supportFill) supportFill.style.width = "0";
+    [dimClose, dimMany, dimPower].forEach(function (el) { if (el) el.style.width = "0"; });
+    if (dimCloseV) dimCloseV.textContent = "1 / 5";
+    if (dimManyV) dimManyV.textContent = "1 / 5";
+    if (dimPowerV) dimPowerV.textContent = "2 / 5";
+
+    if (feedbackEl) {
+      feedbackEl.className = "wb-feedback";
+      feedbackEl.innerHTML = "";
+    }
+    if (conclusionEl) conclusionEl.classList.add("is-off");
+    revealed = false;
+    setStatus("先选一页：A 诱惑捆绑 / B 重构选择 / C 群体选择");
+  }
+
+  if (submitBtn) submitBtn.addEventListener("click", submitAll);
+  if (resetBtn) resetBtn.addEventListener("click", resetAll);
+})();
+</script>
+</body>
+</html>

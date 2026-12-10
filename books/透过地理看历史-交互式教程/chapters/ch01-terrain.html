@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 幅 · 三级阶梯：一个斜坡上的文明 — 《透过地理看历史》舆图推演所</title>
+<meta name="description" content="拖动北纬三十度的地形剖面，读拉萨、成都、武汉、上海四点的海拔、气候与人口；再调季风强弱，看四百毫米线与胡焕庸线如何解释中国的东与西。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 幅私有样式 c01- ===== */
+.c01-frame { border: 1px solid var(--line); background: var(--paper-2); padding: 8px 8px 2px; }
+.c01-frame svg { display: block; width: 100%; height: auto; cursor: ew-resize; touch-action: none; }
+.c01-band1 { fill: var(--paper-3); opacity: 0.45; }
+.c01-band2 { fill: var(--qing-soft); opacity: 0.55; }
+.c01-band3 { fill: var(--card); opacity: 0.6; }
+.c01-grid { stroke: var(--line); stroke-width: 0.7; stroke-dasharray: 3 4; opacity: 0.8; }
+.c01-ax { font-family: var(--mono); font-size: 9.5px; fill: var(--muted); letter-spacing: 0.04em; }
+.c01-blabel { font-family: var(--kai); font-size: 11px; fill: var(--ink-3); letter-spacing: 0.14em; }
+.c01-area { fill: var(--dian-soft); opacity: 0.8; }
+.c01-line { fill: none; stroke: var(--dian); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.c01-far { stroke: var(--jin); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.c01-far-lbl { font-family: var(--mono); font-size: 9.5px; fill: var(--jin-2); letter-spacing: 0.06em; }
+.c01-guide { stroke: var(--line-strong); stroke-width: 0.8; stroke-dasharray: 2 3; }
+.c01-cdot { fill: var(--zhu); }
+.c01-clbl { font-family: var(--kai); font-size: 11px; fill: var(--ink); letter-spacing: 0.06em; }
+.c01-cur { stroke: var(--zhu); stroke-width: 1.2; stroke-dasharray: 2 3; opacity: 0.85; }
+.c01-curdot { fill: var(--zhu); stroke: var(--card); stroke-width: 2; }
+.c01-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin: 7px 2px 0; font-family: var(--kai); font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.c01-key { display: inline-flex; align-items: center; gap: 5px; }
+.c01-key i { display: inline-block; width: 15px; height: 0; border-top: 2px dashed var(--jin); }
+.c01-key i.zhu { width: 2px; height: 9px; border: 0; background: var(--zhu); }
+.c01-key i.dian { width: 15px; height: 3px; border: 0; background: var(--dian); }
+.c01-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; margin-top: 14px; }
+.c01-ctl .slider-row { grid-template-columns: 98px 1fr 58px; gap: 10px; margin: 8px 0; }
+.c01-ctl .slider-row label { grid-column: auto; font-size: 12.5px; }
+.c01-city { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; border-top: 1px dashed var(--line-strong); padding-top: 12px; margin-top: 8px; }
+.c01-city .lb { font-family: var(--kai); font-size: 12.5px; color: var(--ink-2); }
+.c01-city .chip { font-size: 13px; padding: 4px 11px; }
+.c01-led { margin-top: 16px; border: 1px solid var(--line); background: var(--paper-2); }
+.c01-led-head { display: flex; justify-content: space-between; gap: 10px; padding: 8px 13px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); }
+.c01-grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
+.c01-cell { background: var(--card); padding: 10px 12px; }
+.c01-cell .k { display: block; font-family: var(--kai); font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+.c01-cell .v { display: block; font-family: var(--serif); font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1.32; }
+.c01-cell .v small { font-family: var(--mono); font-size: 10px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+.c01-cell .v.tx { font-size: 14.5px; line-height: 1.5; padding-top: 5px; }
+.c01-cell .sub { display: block; font-family: var(--kai); font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+.c01-cell.di .v { color: var(--dian); }
+.c01-cell.zh .v { color: var(--zhu); }
+.c01-verdict { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.8; color: var(--ink-2); background: color-mix(in srgb, var(--jin-soft) 42%, var(--card)); }
+.c01-verdict b { color: var(--ink); }
+.c01-verdict .flag { display: inline-block; font-family: var(--kai); font-size: 11.5px; letter-spacing: 0.1em; padding: 1px 8px; margin-right: 8px; border: 1px solid var(--line-strong); color: var(--ink-3); }
+.c01-verdict.ok .flag { border-color: var(--dian); color: var(--dian); }
+.c01-verdict.bad .flag { border-color: var(--zhu); color: var(--zhu); }
+.c01-evidence { margin-top: 14px; border-top: 1px dashed var(--line-strong); padding-top: 12px; }
+.c01-evidence h4 { font-size: 14px; margin: 0 0 8px; }
+.c01-evidence p { font-size: 12.5px; line-height: 1.78; color: var(--ink-3); margin: 0 0 8px; }
+.c01-evidence p:last-child { margin-bottom: 0; }
+.c01-conclusion { margin-top: 16px; padding: 15px 17px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 28%, var(--card)); }
+.c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c01-conclusion p:last-child { margin-bottom: 0; }
+.c01-hide { display: none !important; }
+@media (max-width: 760px) {
+  .c01-ctl { grid-template-columns: 1fr; }
+  .c01-ctl .slider-row { grid-template-columns: 1fr 56px; }
+  .c01-ctl .slider-row label { grid-column: 1 / -1; margin-bottom: -4px; }
+  .c01-grid6 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .c01-clbl { font-size: 19px; }
+  .c01-blabel { font-size: 16px; letter-spacing: 0.04em; }
+}
+@media (max-width: 430px) { .c01-grid6 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">舆</span><span><span class="bt">透过地理看历史</span> <span class="bs">舆图推演所</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SHEET 01 / 09 · PART I</span>
+<span class="tb-title">三级阶梯 · 斜坡</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">SHEET 01 · THE THREE STEPS</p>
+<p class="chapno">第 <b>01</b> / 09 幅 · PART I · 骨架 · <span class="coords">约 25 分钟</span></p>
+<h1>三级阶梯：一个斜坡上的文明</h1>
+<p class="lede">从上海往西飞三个小时，舷窗外的地面会抬升四千米。先是水网与平原，然后是四川盆地的雾，再是横断山的褶皱，最后是青藏高原上裸露的山脊。这条航线跨过的不是几个省，而是三级阶梯：海拔、气温、降水、作物与人口密度，几乎同时换了一套参数。中国历史里反复出现的那些方向——北方的骑兵南下、南方的粮食北上、西部的关隘、东部的海口——都要先放回这个斜坡上，才讲得通。这一幅图不要求你背地名，只要求你拖动一条剖面，把「地形」变成可以读数的东西。</p>
+<p class="bookmap">本书主题：<b>三级阶梯 · 季风 · 四百毫米线 · 胡焕庸线</b> · 地理概念：昆仑山—祁连山—横断山、大兴安岭—太行山—巫山、秦岭—淮河 · 历史跨度：新石器时代至二十世纪</p>
+</header>
+
+<!-- ================= 推演台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">推演台 01</span>
+<h2>地形剖面仪</h2>
+<span class="station-sub">THE TRANSECT</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把中国横着切开，看它怎么倾斜</h3>
+<p class="mini">这件工具站在「形」这一环。剖面固定在三十度纬线附近，游标停在哪里，读数就是哪里的海拔、阶梯、气候与人口量级。拖动它，你会发现同一条纬线上的人，过的不是同一种日子。<b>教学示意模型：</b>高程取自一条粗略的剖面线，人口是区域量级，不对应任何一年的统计。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 01 · 教学转述</span></div>
+<p class="quote">贞观十五年（641），文成公主自长安出发，经陇右、河湟，过日月山，前往逻些（今拉萨）。长安海拔约四百米，日月山约三千五百米，逻些约三千六百五十米。同一支队伍，一路爬高三千多米。</p>
+<p>这不是一条路的问题，是一条高度的问题：气压、热量、草场、补给的距离，全随海拔改写。要看懂这段旅程，先得把地图从平面折起来。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">剖面仪 · 拖动游标，读六格数</span>
+<span class="wb-status" id="c01-status" aria-live="polite">东经 104.1° · 成都 · 第二级阶梯</span>
+</div>
+<div class="wb-body">
+<p class="strip"><b>怎么玩：</b>在剖面上按住拖动，或拉动下面的滑杆，也可以直接点四个坐标。看六格读数怎么变，再读那行判词。季风滑杆会让四百毫米线左右移动——那是本页唯一一个「气候可以变」的开关。<b>教学模型：</b>所有读数都是相对刻度。</p>
+
+<div class="c01-frame">
+<svg id="c01-svg" viewBox="0 0 720 330" role="img" aria-label="北纬三十度地形剖面示意：自西向东，海拔由青藏高原的四千多米降到长江口的几米，标出拉萨、成都、武汉、上海四点">
+  <rect x="0" y="0" width="720" height="330" fill="var(--paper-2)"></rect>
+  <rect class="c01-band1" x="38" y="10" width="340.4" height="252"></rect>
+  <rect class="c01-band2" x="378.4" y="10" width="106.6" height="252"></rect>
+  <rect class="c01-band3" x="485" y="10" width="205" height="252"></rect>
+
+  <line class="c01-grid" x1="38" y1="262" x2="690" y2="262"></line>
+  <line class="c01-grid" x1="38" y1="218.4" x2="690" y2="218.4"></line>
+  <line class="c01-grid" x1="38" y1="174.8" x2="690" y2="174.8"></line>
+  <line class="c01-grid" x1="38" y1="131.2" x2="690" y2="131.2"></line>
+  <line class="c01-grid" x1="38" y1="87.6" x2="690" y2="87.6"></line>
+  <line class="c01-grid" x1="38" y1="44" x2="690" y2="44"></line>
+
+  <text class="c01-ax" x="32" y="265" text-anchor="end">0</text>
+  <text class="c01-ax" x="32" y="178" text-anchor="end">2000</text>
+  <text class="c01-ax" x="32" y="91" text-anchor="end">4000</text>
+  <text class="c01-ax" x="32" y="50" text-anchor="end">米</text>
+
+  <text class="c01-blabel" x="208" y="26" text-anchor="middle">第一级阶梯</text>
+  <text class="c01-blabel" x="431" y="26" text-anchor="middle">第二级</text>
+  <text class="c01-blabel" x="583" y="26" text-anchor="middle">第三级阶梯</text>
+
+  <path class="c01-area" id="c01-area" d=""></path>
+  <polyline class="c01-line" id="c01-line" points="38,61.4 52.8,54.9 67.6,59.3 82.4,52.7 97.2,48.4 112,50.5 126.8,46.2 141.6,57.1 156.4,63.6 171.2,72.3 186,78.9 194.9,92 202.3,102.9 209.7,85.4 215.6,61.4 230.4,68 245.2,74.5 260,81.1 274.8,70.2 289.6,76.7 304.4,102.9 319.2,81.1 334,94.1 348.8,70.2 363.6,120.3 378.4,133.4 385.8,183.5 393.2,239.3 394.7,240.2 408,243.3 422.8,245.4 437.6,242.4 452.4,230.6 467.2,216.2 482,228 496.8,254.2 511.6,259.9 526.4,260.5 541.2,260.8 545.6,261 556,260.7 570.8,261 585.6,261.2 600.4,261.5 615.2,261.7 630,261.8 644.8,261.9 652.2,261.8 659.6,262"></polyline>
+
+  <line class="c01-far" id="c01-far" x1="163.8" y1="34" x2="163.8" y2="270"></line>
+
+  <line class="c01-guide" x1="202.3" y1="102.9" x2="202.3" y2="283"></line>
+  <line class="c01-guide" x1="394.7" y1="240.2" x2="394.7" y2="283"></line>
+  <line class="c01-guide" x1="545.6" y1="261" x2="545.6" y2="283"></line>
+  <line class="c01-guide" x1="652.2" y1="261.8" x2="652.2" y2="283"></line>
+  <circle class="c01-cdot" cx="202.3" cy="102.9" r="2.6"></circle>
+  <circle class="c01-cdot" cx="394.7" cy="240.2" r="2.6"></circle>
+  <circle class="c01-cdot" cx="545.6" cy="261" r="2.6"></circle>
+  <circle class="c01-cdot" cx="652.2" cy="261.8" r="2.6"></circle>
+  <text class="c01-clbl" x="202.3" y="295" text-anchor="middle">拉萨</text>
+  <text class="c01-clbl" x="394.7" y="295" text-anchor="middle">成都</text>
+  <text class="c01-clbl" x="545.6" y="295" text-anchor="middle">武汉</text>
+  <text class="c01-clbl" x="652.2" y="295" text-anchor="end">上海</text>
+
+  <line class="c01-cur" id="c01-cur" x1="394.7" y1="34" x2="394.7" y2="262"></line>
+  <circle class="c01-curdot" id="c01-curdot" cx="394.7" cy="240.2" r="4.6"></circle>
+
+  <text class="c01-ax" x="38" y="320" text-anchor="middle">80°E</text>
+  <text class="c01-ax" x="186" y="320" text-anchor="middle">90°E</text>
+  <text class="c01-ax" x="334" y="320" text-anchor="middle">100°E</text>
+  <text class="c01-ax" x="482" y="320" text-anchor="middle">110°E</text>
+  <text class="c01-ax" x="630" y="320" text-anchor="middle">120°E</text>
+</svg>
+</div>
+<p class="c01-cap">
+<span class="c01-key"><i class="dian"></i>剖面（示意高程）</span>
+<span class="c01-key"><i></i>四百毫米线（随季风移动）</span>
+<span class="c01-key"><i class="zhu"></i>游标</span>
+<span>横向为经度，纵向高程已压缩；不是实测地形</span>
+</p>
+
+<div class="c01-ctl">
+<div class="slider-row">
+<label for="c01-lon">剖面位置</label>
+<input class="range" type="range" id="c01-lon" min="80" max="122" step="0.1" value="104.1">
+<span class="readout" id="c01-lon-v">104.1°</span>
+</div>
+<div class="slider-row">
+<label for="c01-mon">季风强弱</label>
+<input class="range" type="range" id="c01-mon" min="0" max="100" step="5" value="55">
+<span class="readout" id="c01-mon-v">中常</span>
+</div>
+<div class="c01-city">
+<span class="lb">四个坐标</span>
+<div class="chips" id="c01-chips">
+<button class="chip" type="button" data-city="lhasa">拉萨</button>
+<button class="chip active" type="button" data-city="chengdu">成都</button>
+<button class="chip" type="button" data-city="wuhan">武汉</button>
+<button class="chip" type="button" data-city="shanghai">上海</button>
+</div>
+</div>
+</div>
+
+<div class="c01-led">
+<div class="c01-led-head"><span>READOUT · 剖面读数</span><span id="c01-led-note">北纬 30° 附近</span></div>
+<div class="c01-grid6">
+<div class="c01-cell"><span class="k">经度</span><span class="v" id="c01-l-lon">104.1<small>°E</small></span></div>
+<div class="c01-cell di"><span class="k">海拔</span><span class="v" id="c01-l-elev">约 500<small>米</small></span></div>
+<div class="c01-cell"><span class="k">阶梯</span><span class="v" id="c01-l-step">第二级</span></div>
+<div class="c01-cell"><span class="k">气候带</span><span class="v tx" id="c01-l-clim">亚热带季风 · 盆地</span></div>
+<div class="c01-cell"><span class="k">四百毫米线</span><span class="v" id="c01-l-far">西 1500<small>公里</small></span></div>
+<div class="c01-cell zh"><span class="k">人口密度</span><span class="v" id="c01-l-pop">较密</span><span class="sub" id="c01-l-popsub">约 300—600 人／平方公里</span></div>
+</div>
+<div class="c01-verdict" id="c01-verdict"><span class="flag">判词</span><span id="c01-v-text">游标停在成都。</span></div>
+</div>
+
+</div>
+<div class="wb-feedback show" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint" id="c01-hint">按住剖面向左右拖动，或点四个坐标中的一个</span>
+</div>
+</div>
+
+<div class="c01-evidence">
+<h4>三段历史，共用这一条剖面</h4>
+<p><b>641 年，文成公主西行。</b>从四百米爬升到三千六百五十米，翻过日月山。海拔不是背景，是行程本身：同样的马，同样的粮，到了高原就要重新计算。</p>
+<p><b>漕运向北，止于海拔。</b>从上海到武汉，水面几乎平；从武汉往西，船要逆流；再往西到三千多米，船没有了，只剩牦牛与驿道。运输方式的每一次更换，都是一次成本跃升。</p>
+<p><b>长城沿四百毫米线修。</b>它不是沿着纬线画的，也不是沿着省界画的，是沿着一条降水线画的。线以北，种粮不稳；线以南，放牧不划算。</p>
+</div>
+
+<div class="c01-conclusion c01-hide" id="c01-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>一句可以带走的判断：中国的历史，大多数发生在一条从西向东的斜坡上。海拔决定热量，热量决定生长期；季风决定降水，降水决定种粮还是放牧。两条线一交叉，人口就聚在东南那一角。</p>
+<p>边界在于：它只解释「哪里人多、哪里能种地」，不解释「谁强谁弱」。同一级阶梯上，有富庶的三角洲，也有贫困的山区；同一条纬线上，拉萨与杭州是两座完全不同的城。地形给的是底稿，不是定稿。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「三级阶梯」是地形分区，「胡焕庸线」是人口分布线。前者是原因之一，后者是结果之一。把两者当成同一条线，就会滑向「西边注定穷」的结论——那条线是描述，不是判决。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>三级阶梯：一次海拔的跌落</h2>
+<p>把中国地图从西往东折一次，会得到三级台面。</p>
+<p>第一级是青藏高原，平均海拔四千米以上，面积约占国土的四分之一。它的边缘不是缓坡，是一排山：昆仑山、祁连山、横断山。第二级从这些山的东麓落下，海拔多在一千到两千米之间，黄土高原、内蒙古高原、云贵高原、四川盆地、塔里木盆地都在这一级。第三级再落一次，大兴安岭、太行山、巫山、雪峰山连成一条界线，界线以东大多是五百米以下的平原与丘陵。</p>
+<p>阶梯的意义不在「高」，在「落差的分布」。从西到东，四千公里水平距离上掉下四千米，平均坡度约千分之一——缓得几乎看不出来。可这四千米的落差，足够让气候、植被、作物与人口密度在几个纬度上重排一遍。</p>
+<p>最直接的后果是水的方向。黄河、长江、珠江都从西部高处出发，向东入海。西高东低不是一句口诀，它是中国大多数河流的初始条件，也是后来所有漕运、堤防与运河故事的舞台。</p>
+<div class="callout tip"><span class="tag">读法</span><p>看地形图，先找三条线：第一级与第二级的分界、第二级与第三级的分界、海岸线。三条线把地图切成四块，剩下的地名才有地方安放。反过来，先背地名再找地形，记住的是一堆点，不是一张图。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.2</span>同一条纬线，四种海拔</h2>
+<p>北纬三十度附近，自西向东有四个城市：拉萨、成都、武汉、上海。纬度几乎一样，海拔是三千六百五十米、五百米、二十三米、四米。</p>
+<p>拉萨在雅鲁藏布江的河谷里。日照强，空气稀薄，气压只有海平面的三分之二左右。成都落在四川盆地的底部，四周是山，水汽出不去，一年有大半时间阴着。武汉与上海在长江中下游平原上，海拔低到几乎可以忽略，夏天闷热，冬天湿冷。</p>
+<p>四个点之间，直线距离都在一千公里上下，过的却是四种日子。拉萨的农民种青稞，成都的农民种水稻，武汉的农民种双季稻，上海的郊区种菜。这不是文化差异，是热量与水的差异。热量决定生长期的长短，生长期决定一亩地一年能收几季；一季与两季之间，差的不只是产量，还有能不能养出一批不种地的人——军队、工匠、官吏。</p>
+<table class="data-table">
+<thead><tr><th>城市</th><th class="num">海拔</th><th class="num">1 月均温</th><th class="num">年降水</th><th>主要作物</th></tr></thead>
+<tbody>
+<tr><td>拉萨</td><td class="num">约 3650 米</td><td class="num">约 −2℃</td><td class="num">约 440 毫米</td><td>青稞</td></tr>
+<tr><td>成都</td><td class="num">约 500 米</td><td class="num">约 6℃</td><td class="num">约 920 毫米</td><td>水稻</td></tr>
+<tr><td>武汉</td><td class="num">约 23 米</td><td class="num">约 4℃</td><td class="num">约 1270 毫米</td><td>稻、麦</td></tr>
+<tr><td>上海</td><td class="num">约 4 米</td><td class="num">约 5℃</td><td class="num">约 1170 毫米</td><td>稻、菜</td></tr>
+</tbody>
+</table>
+<p class="small">表内是多年平均的约值，取整到便于比较的量级，不同资料略有出入。年均气温：拉萨约 8℃，上海约 16℃。</p>
+<p>按平均递减率，海拔每升高一千米，气温下降约六摄氏度。三千多米的落差，应该带来二十摄氏度上下的温差。可拉萨的年均气温只比上海低八度左右。差额去哪了？高原空气干燥、云量少，太阳一出来地面升温极快；盆地与平原水汽重，云把太阳挡掉一半。递减率是一条平均法则，不是一台精密的机器。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.3</span>季风与两条线</h2>
+<p>热量之外，还有水。中国的降水主要来自夏季风：东南风从太平洋来，西南风从印度洋来。季风能吹多远，决定了一条线画在哪里——四百毫米年等降水量线。</p>
+<p>这条线大致从大兴安岭西麓下来，经张家口、兰州，斜向西南到拉萨。它不是一条精确的边界，是一条过渡带。线以东以南，年降水超过四百毫米，可以种地；线以西以北，降水不足四百毫米，种粮不稳，放牧更划算。长城大致沿着这条线修，不是巧合。</p>
+<p>四百毫米不是神奇的数字，它是雨养农业的下限。低于这个数，不浇水就打不出稳定的粮；高于这个数，不灌溉也能活。游牧与农耕的分界，本质是一条水分收支的线。</p>
+<p>季风不是一台准时开机的机器。它每年强弱不同，来得早晚也不同：某一年雨带停在江淮，北方就旱；某一年雨带北推，南方就涝。农业靠天吃饭，说的就是这件事。四百毫米线的位置因此不是固定的，它是一条会摆动的带子——这也是为什么长城有时修得更北，有时退得更南。</p>
+<p>另一条线在东部：秦岭—淮河。它与一月零度等温线、八百毫米年等降水量线大致重合，把中国分成暖温带与亚热带、旱作与稻作、北方与南方。秦岭不只是一座山，它是一堵挡住南方暖湿气流的墙；淮河不只是一条河，它是这堵墙东边的延长线。</p>
+<div class="callout note"><span class="tag">三种句子</span><p>本页有三种句子，读的时候要分开。<b>史实</b>：胡焕庸在一九三五年发表那篇文章。<b>解释</b>：「四百毫米线是农牧分界」是一种概括，有人强调降水，有人强调制度与技术。<b>模型</b>：推演台里的读数是我为了方便比较做的刻度，不是任何一年的实测。看到数字，先问它是哪一种。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.4</span>胡焕庸线：一条描述性的斜线</h2>
+<p>1935 年，地理学家胡焕庸在《地理学报》发表《中国人口之分布》，用一条斜线把中国分成两半：从黑龙江瑷珲（今黑河）到云南腾冲。</p>
+<p>线的东南侧约占国土面积的百分之三十六，集中了当时约百分之九十六的人口；西北侧占六成四的土地，只有百分之四的人。八十多年过去，比例几乎没有动：今天东南侧仍聚集着约百分之九十四的人口。</p>
+<p>一条 1935 年画出的直线，为什么能管这么久？因为它不是随手画的。它背后是三级阶梯、季风、四百毫米线与可耕地。人口可以迁移，政策可以倾斜，降水、热量与地形不会因为一份文件而改变。</p>
+<blockquote class="quote-block">自黑龙江之瑷珲，向西南作一直线，至云南之腾冲为止，分全国为东南与西北两部；东南部面积约占全国百分之三十六，人口约占百分之九十六。<span class="src">—— 胡焕庸《中国人口之分布》，《地理学报》1935 年（大意，非原文）</span></blockquote>
+<p>但要小心：这条线是描述，不是法律。线的两侧都有例外——西北有绿洲与河谷，东南有山区与贫困带；线的位置也随人口流动与城市化缓慢变化。它告诉你「大多数人在哪里」，不告诉你「某个人应该在哪里」。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>把胡焕庸线当成「天命」是误读。它统计的是人口与土地的关系，不是资源的分配，更不是谁该富谁该穷。二十世纪后半叶，西北的工业城市、农场与交通干线都在这条线的西侧生长出来。它们证明线可以被局部改变，也证明改变的成本很高。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.5</span>反例与边界：地形解释不了的部分</h2>
+<p>地形能解释很多，但不能解释一切。</p>
+<p>第一个反例在同一级阶梯上。第三级阶梯有长三角、珠三角，也有大别山区与鲁西的一些欠发达县。海拔一样低，降水一样足，为什么富庶程度差这么远？因为港口、铁路、政策、产业集聚、教育，这些东西不在地形图里。地形给了相似的起跑线，人与制度决定谁跑在前面。</p>
+<p>第二个反例是同纬度不同海拔。拉萨与杭州几乎在同一条纬线上：一月平均气温差约六摄氏度，年降水量差约一千毫米。杭州是「上有天堂，下有苏杭」，拉萨是高原古城。可拉萨并不是「不适合人住」：它有自己的农业、贸易与城市传统，只是承载人口的方式不同——靠河谷、靠灌溉、靠有限的耕地。</p>
+<p>第三个反例是方向。西高东低让大多数河流向东，但雅鲁藏布江往东流到林芝就折向南，怒江、澜沧江一路向南出境，额尔齐斯河往北流入北冰洋。地势决定大势，具体到某一条河，还要看它切在什么构造上。</p>
+<blockquote class="quote-block">天时不如地利，地利不如人和。<span class="src">——《孟子·公孙丑下》</span></blockquote>
+<p>所以，地理是约束，不是命运。它规定了成本的高低、通道的宽窄、人口的容量，但不规定谁赢谁输。读地理的人，容易在「必然」两个字上滑倒；滑倒一次，后面所有的解释都会跟着歪。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把三条线钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">下列哪一组山脉，是第一级阶梯与第二级阶梯的分界？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>大兴安岭—太行山—巫山—雪峰山</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>昆仑山—祁连山—横断山</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>秦岭—淮河</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>天山—阴山—燕山</span></button>
+<p class="explain">第一级与第二级的分界是昆仑山—祁连山—横断山，界线以西是平均四千米以上的青藏高原。A 是第二级与第三级的分界，C 是南北方分界，D 是西北的天山山系。这道题考的不是背山名，而是记住「每一条界线都对应一次海拔的跌落」；对不上落差，山名很快就会串位。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">四百毫米年等降水量线，最直接对应的是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>一月零度等温线</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>季风区与非季风区的分界</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>八百毫米年等降水量线</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>雨养农业的可能边界，大致是农耕与牧业的分界</span></button>
+<p class="explain">四百毫米是半湿润与半干旱的分界，也是不灌溉能否稳定种粮的下限，所以它大致对应农牧分界，长城沿线与此相近。一月零度线与八百毫米线走的是秦岭—淮河，季风区边界则更靠西，走大兴安岭—阴山—贺兰山一线。三条线常被混为一谈，混一次，后面的解释就全歪了。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于胡焕庸线，下列哪一项最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它是描述性的界线：1935 年提出，自黑河至腾冲，东南侧约占国土三成六、人口约九成六</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它是国家划定的开发红线，具有法律效力</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它完全由海拔决定，与降水无关</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>八十多年来，线两侧的人口比例已经彻底反转</span></button>
+<p class="explain">胡焕庸线是一九三五年根据人口分布画出的一条统计界线，不是行政边界，也不是法律。它背后是地形、季风与可耕地共同作用的结果，单说海拔并不成立。八十多年来比例只缓慢变化，东南侧仍占约九成四的人口，并没有反转。把它当描述，它很有用；把它当判决，就会读错。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">批注</span>
+<span class="wb-title">你的推演记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">选一个你熟悉的城市，写下它的海拔、年降水与主要作物；再判断它落在哪一级阶梯、哪一条线的哪一侧。最后回答一句：如果把它搬到同纬度的另一侧，最先撑不住的是什么？</p>
+<textarea class="memo" data-note="ch01-note" rows="6" placeholder="例如：我的城市是……，海拔约……，年降水约……；它在第……级阶梯、四百毫米线的……侧。如果搬过去，最先撑不住的是……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 上一幅</span><span class="t">返回图幅总目</span></a>
+<a class="next" href="ch02-rivers.html"><span class="dir">下一幅 →</span><span class="t">两条大河：黄河的脾气，长江的肚量</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+
+  var X0 = 38, XS = 14.8, BASE = 262, YS = 0.0436;
+  var KM_PER_DEG = 92;
+  var MONSOON_BASE = 101.5;
+
+  var CITIES = [
+    { id: "lhasa", name: "拉萨", lon: 91.1, elev: 3650, jan: "约 −2℃", mm: 440, crop: "青稞", basin: "河谷" },
+    { id: "chengdu", name: "成都", lon: 104.1, elev: 500, jan: "约 6℃", mm: 920, crop: "水稻", basin: "盆地" },
+    { id: "wuhan", name: "武汉", lon: 114.3, elev: 23, jan: "约 4℃", mm: 1270, crop: "稻、麦", basin: "平原" },
+    { id: "shanghai", name: "上海", lon: 121.5, elev: 4, jan: "约 5℃", mm: 1170, crop: "稻、菜", basin: "河口" }
+  ];
+
+  var state = { lon: 104.1, mon: 55 };
+  var touched = false;
+
+  var el = {
+    svg: document.getElementById("c01-svg"),
+    area: document.getElementById("c01-area"),
+    line: document.getElementById("c01-line"),
+    far: document.getElementById("c01-far"),
+    cur: document.getElementById("c01-cur"),
+    curDot: document.getElementById("c01-curdot"),
+    lon: document.getElementById("c01-lon"),
+    lonV: document.getElementById("c01-lon-v"),
+    mon: document.getElementById("c01-mon"),
+    monV: document.getElementById("c01-mon-v"),
+    status: document.getElementById("c01-status"),
+    lLon: document.getElementById("c01-l-lon"),
+    lElev: document.getElementById("c01-l-elev"),
+    lStep: document.getElementById("c01-l-step"),
+    lClim: document.getElementById("c01-l-clim"),
+    lFar: document.getElementById("c01-l-far"),
+    lPop: document.getElementById("c01-l-pop"),
+    lPopSub: document.getElementById("c01-l-popsub"),
+    verdict: document.getElementById("c01-verdict"),
+    vText: document.getElementById("c01-v-text"),
+    feedback: document.getElementById("c01-feedback"),
+    conclusion: document.getElementById("c01-conclusion"),
+    ledNote: document.getElementById("c01-led-note"),
+    reset: document.getElementById("c01-reset")
+  };
+
+  var pts = [];
+  (function () {
+    var raw = el.line.getAttribute("points").replace(/^\s+|\s+$/g, "").split(/\s+/);
+    for (var i = 0; i < raw.length; i++) {
+      var p = raw[i].split(",");
+      pts.push({ x: parseFloat(p[0]), y: parseFloat(p[1]) });
+    }
+    var d = "M " + pts[0].x + " " + pts[0].y;
+    for (var j = 1; j < pts.length; j++) d += " L " + pts[j].x + " " + pts[j].y;
+    d += " L " + pts[pts.length - 1].x + " " + BASE + " L " + pts[0].x + " " + BASE + " Z";
+    el.area.setAttribute("d", d);
+  })();
+
+  function xOf(lon) { return X0 + (lon - 80) * XS; }
+  function yOf(elev) { return BASE - elev * YS; }
+
+  function elevAt(lon) {
+    var x = xOf(lon);
+    for (var i = 1; i < pts.length; i++) {
+      if (x <= pts[i].x) {
+        var a = pts[i - 1], b = pts[i];
+        var span = b.x - a.x;
+        var t = span > 0 ? (x - a.x) / span : 0;
+        return Math.max(0, (BASE - (a.y + (b.y - a.y) * t)) / YS);
+      }
+    }
+    return 0;
+  }
+
+  function farLon(mon) { return MONSOON_BASE + (55 - mon) * 0.06; }
+
+  function roundElev(v) { return v >= 200 ? Math.round(v / 10) * 10 : Math.round(v); }
+
+  function stepOf(elev, lon) {
+    if (elev >= 3000) return "第一级";
+    if (lon < 110.2) return "第二级";
+    return "第三级";
+  }
+
+  function climateOf(elev, lon, far) {
+    if (elev >= 4000) return lon < far ? "高原高寒 · 半干旱" : "高原高寒 · 半湿润";
+    if (elev >= 3000) return lon < far ? "高原温带 · 半干旱" : "高原温带 · 半湿润";
+    if (elev >= 1200) return "山地亚热带 · 湿润";
+    if (lon < 110) return "亚热带季风 · 盆地";
+    return "亚热带季风 · 平原";
+  }
+
+  function popOf(lon, elev) {
+    if (elev > 3000) return { g: "极稀", s: "每平方公里不足 1 人" };
+    if (lon < 100) return { g: "稀", s: "约 1—10 人／平方公里" };
+    if (lon < 104) return { g: "中", s: "约 50—200 人／平方公里" };
+    if (lon < 110) return { g: "较密", s: "约 300—600 人／平方公里" };
+    if (lon < 118) return { g: "密", s: "约 400—700 人／平方公里" };
+    return { g: "极密", s: "约 1000 人以上／平方公里" };
+  }
+
+  function monWord(m) {
+    if (m <= 20) return "极弱";
+    if (m <= 40) return "偏弱";
+    if (m <= 65) return "中常";
+    if (m <= 85) return "偏强";
+    return "极强";
+  }
+
+  function nearbyCity(lon) {
+    for (var i = 0; i < CITIES.length; i++) {
+      if (Math.abs(CITIES[i].lon - lon) < 0.06) return CITIES[i];
+    }
+    return null;
+  }
+
+  function verdict(elev, step, lon, far, d) {
+    var side = d > 0
+      ? "四百毫米线在你东面约 " + Math.round(Math.abs(d) / 10) * 10 + " 公里，你在干旱的一侧"
+      : "四百毫米线在你西面约 " + Math.round(Math.abs(d) / 10) * 10 + " 公里，你在湿润的一侧";
+    var head;
+    if (elev >= 3000) {
+      head = "<b>第一级阶梯。</b>这里是高原面，气压约为海平面的三分之二，热量不足，耕地沿河谷排成窄条。";
+    } else if (elev >= 1000) {
+      head = "<b>第二级阶梯。</b>海拔一千到两千米，山地与盆地交错，河流在这里切出峡谷，也切出通道。";
+    } else if (lon < 110.2) {
+      head = "<b>第二级阶梯的盆底。</b>四周是山，水汽进得来、出不去，阴天多，日照少，但冬天不冷。";
+    } else {
+      head = "<b>第三级阶梯。</b>海拔五百米以下，平原连片，水网密布，是这块土地上人口最集中的一段。";
+    }
+    return head + side + "。";
+  }
+
+  function feedback(elev, step, lon, far, d, city) {
+    var out = "";
+    if (state.mon <= 25) {
+      out += "<p><b>季风偏弱。</b>四百毫米线退到东经 " + far.toFixed(1) + "° 附近，华北的雨养农业先感到紧张，长城内外的草场与农田开始互相挤压。历史上北方民族南下，常被归因于气候变冷变干；这个解释有道理，但只是一半——草原上的统一、中原王朝的强弱、贸易通不通，同样在推。</p>";
+    } else if (state.mon >= 85) {
+      out += "<p><b>季风偏强。</b>四百毫米线推到东经 " + far.toFixed(1) + "° 附近，湿润区向西扩展，农牧边界北移。降水多的年份，农区可以扩张；但同一条季风也会带来集中的暴雨，长江与淮河的洪水风险随之上升。一件事的两面，从来都在一起。</p>";
+    } else {
+      out += "<p><b>季风中常。</b>四百毫米线在东经 " + far.toFixed(1) + "° 附近，大致就是那条从大兴安岭斜向拉萨的界线。农与牧在这条线两侧各自成立，谁也很难把谁彻底推过去。</p>";
+    }
+
+    if (city && city.id === "lhasa") {
+      out += "<p><b>拉萨与上海同纬度。</b>海拔差三千六百多米，年均气温只差八度，年降水差七百多毫米。高原的阳光把温度补回来一部分，却没有补回氧气与生长期。同一个纬度上的两座城，靠两套完全不同的办法活着。</p>";
+    } else if (elev >= 3000) {
+      out += "<p><b>你站在第一级阶梯上。</b>往东一步就是三千米的落差：人口密度、作物种类、运输方式会在几百公里内全部换掉。历史上的「入藏」之所以难，难在这道坡，不在那条路。</p>";
+    } else if (lon >= 110) {
+      out += "<p><b>你在第三级阶梯上。</b>这里的海拔几乎没有差别，差别在水利与土地：圩田、海塘、堤防，都是人为了在低处住下去而加的东西。地形给的是一块平地，能不能种出粮，要看人怎么管水。</p>";
+    } else {
+      out += "<p><b>你在第二级阶梯上。</b>这一级最杂：有黄土高原的沟壑，有四川盆地的雾，有云贵高原的坝子。同一级阶梯上的差别，常常比跨一级还大。这就是为什么「第几级阶梯」只能当坐标，不能当结论。</p>";
+    }
+    return out;
+  }
+
+  function paint() {
+    var lon = state.lon;
+    var mon = state.mon;
+    var far = farLon(mon);
+    var elev = elevAt(lon);
+    var step = stepOf(elev, lon);
+    var clim = climateOf(elev, lon, far);
+    var pop = popOf(lon, elev);
+    var d = (far - lon) * KM_PER_DEG;
+    var city = nearbyCity(lon);
+
+    var x = xOf(lon);
+    var y = yOf(elev);
+    el.cur.setAttribute("x1", x.toFixed(1));
+    el.cur.setAttribute("x2", x.toFixed(1));
+    el.curDot.setAttribute("cx", x.toFixed(1));
+    el.curDot.setAttribute("cy", y.toFixed(1));
+
+    var fx = xOf(far).toFixed(1);
+    el.far.setAttribute("x1", fx);
+    el.far.setAttribute("x2", fx);
+
+    el.lonV.textContent = lon.toFixed(1) + "°";
+    el.monV.textContent = monWord(mon);
+    el.lLon.innerHTML = lon.toFixed(1) + "<small>°E</small>";
+    el.lElev.innerHTML = "约 " + roundElev(elev) + "<small>米</small>";
+    el.lStep.textContent = step;
+    el.lClim.textContent = clim;
+    el.lFar.innerHTML = (d > 0 ? "东 " : "西 ") + Math.round(Math.abs(d) / 10) * 10 + "<small>公里</small>";
+    el.lPop.textContent = pop.g;
+    el.lPopSub.textContent = pop.s;
+
+    el.ledNote.textContent = city ? city.name + " · " + city.basin : "东经 " + lon.toFixed(1) + "°";
+    el.status.textContent = "东经 " + lon.toFixed(1) + "° · " + step + "阶梯 · 海拔约 " + roundElev(elev) + " 米 · " + pop.g;
+
+    var v = verdict(elev, step, lon, far, d);
+    el.verdict.classList.toggle("ok", elev < 3000);
+    el.verdict.classList.toggle("bad", elev >= 3000);
+    el.vText.innerHTML = v;
+
+    el.feedback.innerHTML = feedback(elev, step, lon, far, d, city);
+
+    document.querySelectorAll("#c01-chips .chip").forEach(function (b) {
+      var c = null;
+      for (var i = 0; i < CITIES.length; i++) if (CITIES[i].id === b.dataset.city) c = CITIES[i];
+      b.classList.toggle("active", !!c && Math.abs(c.lon - lon) < 0.06);
+    });
+
+    if (touched) el.conclusion.classList.remove("c01-hide");
+  }
+
+  function setLon(v) {
+    state.lon = Math.max(80, Math.min(122, v));
+    el.lon.value = String(state.lon);
+    paint();
+  }
+
+  el.lon.addEventListener("input", function () {
+    touched = true;
+    state.lon = Number(el.lon.value);
+    paint();
+  });
+
+  el.mon.addEventListener("input", function () {
+    touched = true;
+    state.mon = Number(el.mon.value);
+    paint();
+  });
+
+  document.querySelectorAll("#c01-chips .chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      touched = true;
+      for (var i = 0; i < CITIES.length; i++) {
+        if (CITIES[i].id === b.dataset.city) setLon(CITIES[i].lon);
+      }
+    });
+  });
+
+  var dragging = false;
+  function lonFromEvent(e) {
+    var rect = el.svg.getBoundingClientRect();
+    if (!rect.width) return;
+    var vx = (e.clientX - rect.left) / rect.width * 720;
+    touched = true;
+    setLon(80 + (vx - X0) / XS);
+  }
+  el.svg.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    if (el.svg.setPointerCapture) { try { el.svg.setPointerCapture(e.pointerId); } catch (err) { } }
+    lonFromEvent(e);
+  });
+  el.svg.addEventListener("pointermove", function (e) {
+    if (dragging) lonFromEvent(e);
+  });
+  el.svg.addEventListener("pointerup", function () { dragging = false; });
+  el.svg.addEventListener("pointercancel", function () { dragging = false; });
+
+  el.reset.addEventListener("click", function () {
+    touched = false;
+    state.lon = 104.1;
+    state.mon = 55;
+    el.lon.value = "104.1";
+    el.mon.value = "55";
+    el.conclusion.classList.add("c01-hide");
+    paint();
+  });
+
+  paint();
+  if (el.reset) { el.reset.textContent = "重置"; }
+})();</script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 课 · 文章病院：诊断与修改 — 《文心》国文教室</title>
+<meta name="description" content="八张病卡、六个病名，外加三台亲自动手的小手术：本课用病文诊断台练「先诊断、后修改」，把文病逐类辨认，再跟朱批对照改法，学会保留原意地改文章。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 05 课私有样式 c05- ===== */
+.c05-off { display: none !important; }
+.c05-conclusion {
+  margin: 22px 0 0; padding: 18px 20px 14px;
+  border: 1px solid color-mix(in srgb, var(--dian) 55%, var(--line));
+  border-left: 4px solid var(--dian); background: var(--dian-soft);
+}
+.c05-conclusion h4 { margin: 0 0 8px; font-size: 16px; }
+.c05-conclusion p { margin: 0 0 9px; font-size: 14.5px; line-height: 1.9; color: var(--ink-2); }
+.c05-conclusion p:last-child { margin-bottom: 0; }
+
+.c05-lead { margin: 0 0 10px; }
+.c05-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.c05-card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--card); }
+.c05-card.picked { border-color: var(--zhu); outline: 2px solid var(--zhu-soft); outline-offset: -4px; }
+.c05-pick {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 11px 13px 12px; color: var(--ink-2); cursor: pointer;
+}
+.c05-pick:hover { background: var(--paper-2); }
+.c05-pick:disabled { cursor: default; }
+.c05-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+.c05-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); }
+.c05-slot {
+  font-family: var(--kai); font-size: 11.5px; letter-spacing: 0.03em; color: var(--muted);
+  border-bottom: 1px dashed var(--line-strong); padding: 0 4px 1px;
+}
+.c05-card.has-dx .c05-slot { color: var(--zhu); border-bottom-style: solid; border-bottom-color: var(--zhu); }
+.c05-sent { display: block; font-size: 14.5px; line-height: 1.8; color: var(--ink); }
+.c05-verdict { display: none; margin: 0; padding: 6px 13px 7px; font-family: var(--kai); font-size: 12px; line-height: 1.65; border-top: 1px dashed var(--line); }
+.c05-card.checked .c05-verdict { display: block; }
+.c05-card.right .c05-verdict { color: var(--dian); background: var(--dian-soft); }
+.c05-card.right { border-color: color-mix(in srgb, var(--dian) 55%, var(--line)); }
+.c05-card.wrong .c05-verdict { color: var(--zhu); background: var(--zhu-soft); }
+.c05-card.wrong { border-color: var(--zhu); }
+.c05-note { display: none; padding: 9px 13px 11px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 62%, var(--card)); }
+.c05-card.checked .c05-note { display: block; }
+.c05-note p { margin: 0 0 5px; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+.c05-note p:last-child { margin-bottom: 0; }
+.c05-note b { color: var(--ink); }
+.c05-note .c05-why { color: var(--muted); }
+
+.c05-desk {
+  margin-top: 14px; border: 1px solid var(--line-strong); background: var(--paper-2);
+  padding: 12px 14px 13px;
+}
+.c05-desk-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 9px; }
+.c05-desk-k { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; color: var(--zhu); }
+.c05-current { font-family: var(--kai); font-size: 13.5px; color: var(--ink-2); }
+.c05-dx { gap: 6px; }
+.c05-dx .chip { font-size: 12.5px; padding: 5px 10px; }
+.c05-dx .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.c05-desk-note { margin: 9px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+
+.c05-op { border: 1px solid var(--line); background: var(--card); padding: 14px 16px 13px; margin: 0 0 12px; }
+.c05-op:last-child { margin-bottom: 0; }
+.c05-opk { margin: 0 0 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--zhu); }
+.c05-opsent {
+  margin: 0 0 10px; padding: 4px 0 4px 12px; border-left: 3px solid var(--jin);
+  font-family: var(--kai); font-size: 16px; line-height: 1.9; color: var(--ink-2);
+}
+.c05-oplabel { display: block; margin: 0 0 2px; font-family: var(--kai); font-size: 12.5px; color: var(--ink-3); }
+.c05-edit { width: 100% !important; margin: 0 0 8px !important; min-height: 84px; }
+.c05-checks { margin: 10px 0 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.75; color: var(--ink-3); }
+.c05-checks li { margin: 0.3em 0; }
+.c05-ref { margin-top: 10px; }
+.c05-op-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.c05-stage + .c05-stage { margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--line-strong); }
+.c05-stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; }
+.c05-stepno {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--zhu);
+  border: 1px solid color-mix(in srgb, var(--zhu) 40%, transparent); padding: 2px 7px; white-space: nowrap;
+}
+.c05-stage-head h4 { margin: 0; font-size: 16px; }
+.c05-stage-head .mini { flex-basis: 100%; margin: 0; }
+
+@media (max-width: 760px) {
+  .c05-cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">文</span><span><span class="bt">文心</span> <span class="bs">国文教室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 05 / 08 · PART III</span>
+<span class="tb-title">文章病院</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 05 · THE ESSAY HOSPITAL</p>
+<p class="chapno">第 <b>05</b> / 08 课 · PART III · 改与声 · <span class="coords">约 30 分钟</span></p>
+<h1>文章病院：诊断与修改</h1>
+<p class="lede">写完一段话，读着别扭，却说不清哪里不对——这是修改时最费劲的时候。说「不好」很容易，说「哪一层不好、该怎么改」才见功夫。句子生病和人生病一样：先看症状，再定病名，然后才开方子；顺序颠倒，就容易把没病的地方也改坏。改文章也不是把句子重写一遍，而是在保留原意的前提下，把话说清楚、说妥当。本课先把八张病卡交给你诊断，纠正「凭感觉改」的习惯；再请你站上手术台，给三句病文亲自动刀。全程不背术语，先练一双能看出毛病的眼睛——眼睛看准了，手才不会乱。</p>
+<p class="bookmap">原书对应：<b>〈文章病院〉〈推敲〉</b> · 文病六类 · 改的三层</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">课桌 05</span>
+<h2>病文诊断台</h2>
+<span class="station-sub">DIAGNOSIS DESK</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先挂号，再开方</h3>
+<p class="mini">这件工具练的是「诊断」：先读病句，从六类文病里选一个病名，再对照病因与改法。六个类别是教学上便于操作的归纳，不是《文心》原书的分类表；下面八张病卡与手术台的三句病文，也都是本教程拟的教学示例。真实文章的病常常混着两种，诊断时先抓最主要的一处，改完再读一遍。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 05 · 教学示例</span></div>
+<p class="quote">他的这篇作文结构完整，语言流畅，只是篇幅太长，写得过于冗长。</p>
+<p>一句话的意思说了两遍，读起来会打个磕绊。这类毛病不难改，难的是先认出它属于「重复啰嗦」而不是「用词不当」——诊断清楚了，改动才小，原意才保得住。</p>
+</div>
+
+<div class="workbench" id="c05-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">病文诊断台 · 八张病卡，先诊断再动刀</span>
+<span class="wb-status" id="c05-status" aria-live="polite">待诊断 · 8 张病卡，先点卡再选病名</span>
+</div>
+<div class="wb-body">
+
+<div class="c05-stage" id="c05-stage1">
+<p class="small c05-lead">点一张病卡，再在下方「诊断台」里选病名。每张卡选好会自动跳到下一张；中途可以随时改判。八张都选完，一起提交。</p>
+<div class="c05-cards" id="c05-cards">
+<article class="c05-card" data-card="k1">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 01</span><span class="c05-slot" data-slot="k1">未诊断</span></span>
+<span class="c05-sent">王老师说话很温和，可一遇到原则问题，就变得非常顽固。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>「顽固」指坚持错误、不肯改变，带贬义；这里要夸的是坚持原则，感情色彩用反了。</p>
+<p><b>改法：</b>把「顽固」换成「坚持」或「坚定」：一遇到原则问题就非常坚持。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是搭配不当——「顽固」在这里语法上搭得住，错的是褒贬。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k2">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 02</span><span class="c05-slot" data-slot="k2">未诊断</span></span>
+<span class="c05-sent">这学期，我们要提高自己的写作水平和阅读习惯。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>「水平」可以「提高」，「习惯」只能「养成」或「培养」；一个动词带了两个宾语，只照顾了前一个。</p>
+<p><b>改法：</b>提高写作水平，养成阅读习惯。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是成分残缺——主语、谓语、宾语都在，只是动词和第二个宾语配不上。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k3">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 03</span><span class="c05-slot" data-slot="k3">未诊断</span></span>
+<span class="c05-sent">通过这次病句练习，使我明白了修改的重要性。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>「通过……使……」把主语吞掉了：谁明白了？句子没有交代。</p>
+<p><b>改法：</b>去掉「通过」：这次病句练习使我明白了……；或者去掉「使」：通过这次练习，我明白了……。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是逻辑跳跃——意思很清楚，只是句子缺一个能承担动作的主语。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k4">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 04</span><span class="c05-slot" data-slot="k4">未诊断</span></span>
+<span class="c05-sent">我自己一个人独自走在回家的路上，心里默默地想着自己的心事。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>「我自己」「一个人」「独自」说的是同一件事；「心里」和「想着自己的心事」又绕了一圈。</p>
+<p><b>改法：</b>我一个人走在回家的路上，心里想着心事。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是用词不当——每个词单看都合规矩，毛病是几个同义词挤在一句话里。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k5">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 05</span><span class="c05-slot" data-slot="k5">未诊断</span></span>
+<span class="c05-sent">我们要认真克服并发现工作中的缺点。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>先发现，才能克服；把「克服」放在「发现」前面，动作的先后就颠倒了。</p>
+<p><b>改法：</b>我们要认真发现并克服工作中的缺点。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是搭配不当——「克服缺点」「发现缺点」都搭得上，错在先后次序。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k6">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 06</span><span class="c05-slot" data-slot="k6">未诊断</span></span>
+<span class="c05-sent">妈妈问我今天去不去外婆家？我说去。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>「妈妈问我……」是转述，不是直接发问，句末该用句号；问号把转述又变成了提问。</p>
+<p><b>改法：</b>妈妈问我今天去不去外婆家，我说去。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是语序问题——词序完全正确，只是标点用错了。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k7">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 07</span><span class="c05-slot" data-slot="k7">未诊断</span></span>
+<span class="c05-sent">雨下得很大，路上的行人都加快了脚步。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>这张病卡没有病：主语清楚，动词和宾语搭配得当，前后也有自然的因果，标点正确。</p>
+<p><b>改法：</b>不用改。诊断的第一课，是认出「没有病」。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>遇到干净的句子，最合适的诊断就是「没有病」——过度诊断也是一种误诊。</p>
+</div>
+</article>
+
+<article class="c05-card" data-card="k8">
+<button class="c05-pick" type="button" aria-pressed="false">
+<span class="c05-top"><span class="c05-no">病卡 08</span><span class="c05-slot" data-slot="k8">未诊断</span></span>
+<span class="c05-sent">他昨天发烧到三十九度，所以今天一定要把作文写完。</span>
+</button>
+<p class="c05-verdict"></p>
+<div class="c05-note">
+<p><b>病因：</b>发烧和「必须写完作文」之间没有因果关系，用「所以」硬连，读者会卡在逻辑上。</p>
+<p><b>改法：</b>删去「所以」，分成两句；或者补出真正的理由：虽然发烧，他还是坚持把作文写完。</p>
+<p class="c05-why"><b>为什么不是别的类：</b>不是搭配不当——前后两件事各自都通顺，断掉的是它们之间的因果链。</p>
+</div>
+</article>
+</div>
+
+<div class="c05-desk">
+<p class="c05-desk-line"><span class="c05-desk-k">DIAGNOSIS</span><span class="c05-current" id="c05-current" aria-live="polite">先点一张病卡</span></p>
+<div class="chips c05-dx" id="c05-dx" role="group" aria-label="给当前病卡选择诊断">
+<button class="chip" type="button" data-dx="用词不当">用词不当</button>
+<button class="chip" type="button" data-dx="搭配不当">搭配不当</button>
+<button class="chip" type="button" data-dx="成分残缺">成分残缺</button>
+<button class="chip" type="button" data-dx="重复啰嗦">重复啰嗦</button>
+<button class="chip" type="button" data-dx="语序／逻辑">语序／逻辑</button>
+<button class="chip" type="button" data-dx="标点不当">标点不当</button>
+<button class="chip" type="button" data-dx="没有病">没有病</button>
+</div>
+<p class="c05-desk-note">「语序／逻辑」包含语序不当与逻辑跳跃两类。「没有病」也是选项：不是每句都要动刀，先别急着改。</p>
+</div>
+</div>
+
+<div class="c05-stage c05-off" id="c05-stage2">
+<div class="c05-stage-head">
+<span class="c05-stepno">第二轮 · 手术台</span>
+<h4>三句病文，请你亲自动手改</h4>
+<p class="mini">这一轮不判分。在文本框里改完，点「对照朱批」，看看参考改法与检查点；朱批只是参考，不是唯一答案。</p>
+</div>
+
+<div class="c05-op">
+<p class="c05-opk">手术 01</p>
+<p class="c05-opsent">经过老师的讲解，使我对「接榫」有了新的理解。</p>
+<label class="c05-oplabel" for="c05-edit1">你的改法</label>
+<textarea class="memo c05-edit" id="c05-edit1" rows="3" placeholder="在这里改，保留原意，只动该动的地方……"></textarea>
+<div class="c05-op-foot">
+<button class="btn ghost small" type="button" data-reveal="c05-ref1" data-show-text="对照朱批" data-hide-text="收起朱批">对照朱批</button>
+<span class="hint">先自己改，再对照。</span>
+</div>
+<div class="reveal c05-ref" id="c05-ref1">
+<div class="compare">
+<div><span class="cmp-h red">病句</span><p>经过老师的讲解，<span class="sick">使我对「接榫」有了新的理解</span>。</p></div>
+<div><span class="cmp-h green">朱批参考</span><p>老师的讲解<span class="fix">使我对「接榫」有了新的理解</span>。</p></div>
+</div>
+<ul class="c05-checks">
+<li><b>保留原意：</b>「老师的讲解」和「我的新理解」两样都要在。</li>
+<li><b>补出成分：</b>「经过／通过……使……」会吞掉主语；去掉一边，句子就站起来了。</li>
+<li><b>另一个改法：</b>经过老师的讲解，我对「接榫」有了新的理解。——也通。</li>
+</ul>
+</div>
+</div>
+
+<div class="c05-op">
+<p class="c05-opk">手术 02</p>
+<p class="c05-opsent">他反复地一遍又一遍地读着那封信，读了很多遍。</p>
+<label class="c05-oplabel" for="c05-edit2">你的改法</label>
+<textarea class="memo c05-edit" id="c05-edit2" rows="3" placeholder="在这里改，保留原意，只动该动的地方……"></textarea>
+<div class="c05-op-foot">
+<button class="btn ghost small" type="button" data-reveal="c05-ref2" data-show-text="对照朱批" data-hide-text="收起朱批">对照朱批</button>
+<span class="hint">先自己改，再对照。</span>
+</div>
+<div class="reveal c05-ref" id="c05-ref2">
+<div class="compare">
+<div><span class="cmp-h red">病句</span><p><span class="sick">他反复地一遍又一遍地读着那封信，读了很多遍</span>。</p></div>
+<div><span class="cmp-h green">朱批参考</span><p><span class="fix">他把那封信读了一遍又一遍。</span></p></div>
+</div>
+<ul class="c05-checks">
+<li><b>保留原意：</b>还是「读了很多遍、舍不得放下」这个意思，没有减掉。</li>
+<li><b>删去重复：</b>「反复」「一遍又一遍」「很多遍」只说一处就够，其余删掉。</li>
+<li><b>读一遍听声音：</b>改完念出来，短句有没有比原来更顺。</li>
+</ul>
+</div>
+</div>
+
+<div class="c05-op">
+<p class="c05-opk">手术 03</p>
+<p class="c05-opsent">他先认真地检查了一遍答案，然后才动笔答题。</p>
+<label class="c05-oplabel" for="c05-edit3">你的改法</label>
+<textarea class="memo c05-edit" id="c05-edit3" rows="3" placeholder="在这里改，保留原意，只动该动的地方……"></textarea>
+<div class="c05-op-foot">
+<button class="btn ghost small" type="button" data-reveal="c05-ref3" data-show-text="对照朱批" data-hide-text="收起朱批">对照朱批</button>
+<span class="hint">先自己改，再对照。</span>
+</div>
+<div class="reveal c05-ref" id="c05-ref3">
+<div class="compare">
+<div><span class="cmp-h red">病句</span><p><span class="sick">他先认真地检查了一遍答案，然后才动笔答题</span>。</p></div>
+<div><span class="cmp-h green">朱批参考</span><p><span class="fix">他先动笔答题，然后才认真地检查答案。</span></p></div>
+</div>
+<ul class="c05-checks">
+<li><b>保留原意：</b>答题和检查两件事都做了，顺序是「先答题、后检查」。</li>
+<li><b>调整语序：</b>先有答案可检查，才谈得上检查；把两个动作换回来。</li>
+<li><b>想一想：</b>如果原意真的是「先检查后答」，那要补出前提，比如先检查的是题目要求——否则读者会卡住。</li>
+</ul>
+</div>
+</div>
+
+</div>
+
+</div>
+<div class="wb-feedback" id="c05-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c05-submit" type="button">提交诊断</button>
+<button class="btn ghost small" id="c05-reset" type="button">重置</button>
+<span class="hint" id="c05-hint">八张病卡都选好病名后提交；提交后每张卡会附上病因与改法。</span>
+</div>
+</div>
+
+<div class="c05-conclusion c05-off" id="c05-conclusion">
+<h4>收束 · 改文三遍法</h4>
+<p>改文章有一张顺序表：<b>先读通</b>（对不对——成分全不全、搭配当不当、语序顺不顺）；<b>再删减</b>（好不好——重复删掉、废话砍掉、词换准）；<b>最后读一遍听声音</b>（得不得体——像不像你要对这个人说的话）。顺序不能倒：句子还不通，就忙着润色词句，等于给发烧的人化妆。</p>
+<p>边界也要说清楚：不是每篇文章都值得改三遍。便条、短信，读一遍没错就能发；长文、要交给别人看的文章，才值得摊开来逐层过。改的终点也不是「像范文」，而是「像你要说的话」——改到认不出自己，就是改过了头。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「诊断」是说出病名与病因，「修改」是动手换掉那个成分。诊断错了，改得越认真越糟——所以先看病，再开方；改完还要读一遍，确认没有把原意改丢。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">5.1</span>文章病院：先看病，再开方</h2>
+<p>《文心》里有一篇〈文章病院〉，用「病院」来比喻改文章这件事：文章也会生病，改之前先得看病。书里借这个比方讲给习作看病——先认出毛病在哪，再动手治。这个顺序听着平常，做起来却常被跳过：很多人一看见句子别扭，提笔就换词，结果把没病的地方也改坏了。</p>
+<p>病院的方法其实包含三步。<b>挂号</b>：把文章读一遍，记下哪里卡住。<b>诊断</b>：说出病名——是词用错了，还是句子缺了成分，还是两句话的顺序反了。<b>开方</b>：只改有病的那一处，其余尽量不动。三步里，诊断最费劲，也最值钱。诊断错了，改得越认真越糟。</p>
+<p>修改不是重写。重写是推倒重来，修改是在保留原意的前提下把话说清楚。二者的区别，看你改完之后还认不认得这是自己的文章：认不得，多半改过了头；一点没变，多半没改到点子上。</p>
+<p>病院的比方还有一层意思：看病要对症，改文要对读者负责。你改一个句子，不是因为它「看着不顺眼」，而是因为它会让读的人误解、卡住、出戏。心里有读者，诊断才有方向；只对自己负责，很容易把文章改成自己顺眼的模样。</p>
+<blockquote class="quote-block">《文心》讲改文章，大意是：文章有病是常事，先像看病一样找出病根，再动手改；改的时候要保住原来的意思。<span class="src">——〈文章病院〉大意 / 夏丏尊、叶圣陶</span></blockquote>
+
+<h2><span class="h2no">5.2</span>六类文病：一张可以查的表</h2>
+<p>为了方便动手，教学上把常见文病归成六类。分类不是目的，是让「哪里不对」有一个能说出口的名字；名字起准了，改法自然跟着来。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>类型</th><th>症状</th><th>例子 → 改法</th></tr></thead>
+<tbody>
+<tr><td>用词不当</td><td>词义、轻重、褒贬不合</td><td>「顽固」→「坚持」</td></tr>
+<tr><td>搭配不当</td><td>词与词连不到一起</td><td>「提高习惯」→「养成习惯」</td></tr>
+<tr><td>成分残缺</td><td>缺主语、缺宾语，句子不完整</td><td>「通过……使……」吞掉主语</td></tr>
+<tr><td>重复啰嗦</td><td>同一个意思说了两三遍</td><td>「反复地一遍又一遍」→「一遍又一遍」</td></tr>
+<tr><td>语序不当或逻辑跳跃</td><td>先后颠倒，或中间少一步</td><td>「克服并发现」→「发现并克服」</td></tr>
+<tr><td>标点不当</td><td>该断不断、该连不连</td><td>转述句末用了问号</td></tr>
+</tbody>
+</table>
+</div>
+<p>这张表是本教程的教学归纳，不是原书原有的分类。真实文章里，两种病常常一起出现：一句话既啰嗦又搭配不当，先抓最主要的一处，改完再读，往往第二处也跟着露出来。诊断的次序可以记成一句话：先看句子有没有主语，再看词配不配，再看意思有没有重复，最后看标点断得对不对。</p>
+<p>还要留一个「没有病」的选项。不是所有读着朴素的句子都有病：短句、口语、刻意的重复，都可能是有意为之。诊断的第一步，是认出「这里没病」，否则改文章会变成一场自我怀疑。</p>
+<p>再补一句诊断的口诀：缺成分的句子，读起来「谁在做什么」说不全；搭配不当的句子，词都认识，凑在一起却别扭；重复的句子，删掉一半意思不变。判断不了的时候，先试着把句子压缩到最短，剩下的骨架会告诉你哪里松了。</p>
+<p>六类之外，还有一个常被漏掉的判断：这段话说的是不是人话。如果一句话语法挑不出错，读起来却要回读两遍才懂，那多半是句子太长或修饰语太多，属于「重复啰嗦」的远亲——拆成两句，毛病常常就没了。</p>
+
+<h2><span class="h2no">5.3</span>改的三个层次</h2>
+<p>改文章有三层，顺序不能倒。第一层是「对不对」：句子通不通，成分全不全，搭配得当不得当。第二层是「好不好」：词准不准，句子简不简，节奏顺不顺。第三层是「得不得体」：这句话像不像你要对这个人说的。</p>
+<p>第一层没解决就跳到第二层，是常见的浪费。一个缺主语的句子，你把「非常」改成「十分」，它还是缺主语；一个逻辑跳跃的段落，你给它换上漂亮的比喻，读者还是会在那里掉下去。先把话说通，再考虑说好。</p>
+<p>第三层最容易被忽略，因为它取决于「谁在说、对谁说」。同一件事，写给老师、写给朋友、写进日记，口气完全不同。给老师的信里写「务必拨冗回复」，是得体；给同桌的纸条上写同一句，就成了笑话。修改到这一层，改的不再是语法，是分寸。</p>
+<p>举个完整的例子。原句：「通过这次活动，使我明白了合作的重要性，而且让我觉得非常有意义，非常感人。」第一层，它有「通过……使……」的残缺，先补主语；第二层，「非常有意义」和「非常感人」是同义堆叠，删一个；第三层，要看这句话写给谁：给老师的心得可以留「深受触动」，给同学分享则说得太满。三层走完，句子才既有骨架又有分寸。</p>
+<p>三层顺序也解释了为什么「好文章是改出来的」：第一遍写，人只顾把意思倒出来，顾不上通不通；改的时候才有余力一层层看。写和改是两种状态，别指望一遍同时完成。</p>
+<p>还有一点要说明：三个层次不是三次独立的工作。第一遍改通句子时，可能顺手删了重复；第二遍删减时，又发现某句话不准确。顺序是提醒你先照顾大处，不是规定你不能回头。</p>
+<div class="callout tip"><span class="tag">读法</span><p>读出声是改文章最便宜的工具。眼睛会顺着自己的意思往下滑，耳朵不会：拗口、重复、缺一口气的地方，一念就露馅。念的时候拿支笔，卡一次画一道，念完回头只看画道的地方。</p></div>
+
+<h2><span class="h2no">5.4</span>推敲：一个字的分量</h2>
+<p>唐代诗人贾岛有个流传很广的故事。他作诗得句「鸟宿池边树，僧敲月下门」，在「推」和「敲」之间拿不定主意，边走边伸手比画，冲撞了韩愈的仪仗。韩愈问明缘由，说还是「敲」字好。后人就用「推敲」来指斟酌字句。</p>
+<p>这个故事常被讲成「要选更漂亮的字」，其实重点不在漂亮。推门是门没关，显得熟门熟路，动作轻；敲门有声音，在安静的夜里格外清楚，也更符合访客的身份。韩愈选「敲」，选的是情境与身份，不是辞藻。同一个道理放到今天：一句话改用哪个词，先问它落在什么场合、由谁来说、给谁听。</p>
+<p>推敲也不是无休止地斟酌。改到一个字能同时照顾意思、语气和声音，就可以停；再改下去，往往只是换一个同样好的词，却把原来的口气弄丢了。斟酌的终点是「妥帖」，不是「惊艳」。</p>
+<p>贾岛最后定下「敲」字，不等于「推」字就错；换一个情境，「僧推月下门」也可能是好句。推敲比的是「哪个更合此刻」，不是「哪个永远更好」——这一点，改文时尤其要记住。</p>
+<p>《文心》里〈推敲〉一篇谈的正是字句的斟酌，大意是：一个字好不好，要放回句子里、放回情境里看。这不是要人咬文嚼字到不敢下笔，而是提醒：改的时候，眼光要落在整句上，别只盯着那个词。</p>
+<div class="callout note"><span class="tag">分寸</span><p>推敲与「过度修改」只隔一层纸：前者为了更准，后者为了更「高级」。判断标准很实在——改完之后，意思更清楚了吗？如果只是换了个更花哨的说法，那就不是推敲，是装饰。</p></div>
+
+<h2><span class="h2no">5.5</span>反例：三种「假改」</h2>
+<p>第一种假改是<b>只改错别字</b>。错别字当然要改，但改完错别字，句子可能仍然缺主语、仍然重复、仍然接不上。把校对当成修改，等于只给病人量了体温就让他出院。</p>
+<p>第二种假改是<b>改得面目全非</b>。有人一改就重写，把原来的语气、节奏、甚至意思都换掉。改完读起来也许更「顺」，却不再是自己的文章。修改的底线是保留原意；如果改到后来发现原意站不住，那要改的其实是想法，得回到写作那一步，而不是在字面上硬掰。</p>
+<p>第三种假改是<b>为改而改</b>。听说「好文章是改出来的」，就每篇改上七八遍，把「终于」换成「最终」，把「说」换成「表示」，越改越拗口。改的目的是让读者读得顺，不是让自己显得勤快。改到没有新的问题可改，就该停手。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>别把「改得多」当成「改得好」。同一篇文章改八遍，如果每遍都在换同义词，等于原地转圈。真正有效的修改，一遍只解决一层：先通句子，再删重复，最后调语气。改完能说出「这一遍改掉了什么」，才算数。</p></div>
+<p>三种假改背后是同一个毛病：把修改当成一种表演。真正的修改是给自己看的，目的是让读者少费一点力；动作越具体，改得越踏实。</p>
+<p>所以修改有边界：改的是毛病，不是风格；改完要读一遍，听起来像人话，才算改完。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">5.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「通过这次活动，使我认识到合作的重要性。」这句话属于哪一类文病？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>用词不当</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>成分残缺</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>重复啰嗦</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>没有病</span></button>
+<p class="explain">B 正确：「通过……使……」把主语吞掉了，谁认识到？句子没有交代，是典型的成分残缺。A 错在句子里的词都用对了，没有褒贬或轻重问题；C 是同一意思反复说，这里并没有重复；D 更不对，句子明明缺主语。改法是去掉「通过」或去掉「使」。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">按本课「改文三遍法」，修改的合理顺序是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>先润色词句，再看句子通不通</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>先改标点，再改结构，最后换词</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>先判断得不得体，再改对不对</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>先读通，再删减，最后读一遍听声音</span></button>
+<p class="explain">D 正确：先解决「对不对」，再解决「好不好」，最后检查「得不得体」，一层不解决就进下一层是浪费。A 把顺序倒过来，句子还不通就润色，改不到点子上；B 把标点当成第一层，标准混乱；C 也得体先于通顺，等于给病人化妆。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">「他因为感冒了，所以把作文写得特别生动。」这句话的主要毛病是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>逻辑跳跃：感冒与作文写得生动之间没有因果关系</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用词不当：「生动」这个词太普通</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>搭配不当：「写得生动」搭配不上</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>标点不当：句末不该用句号</span></button>
+<p class="explain">A 正确：「因为……所以……」把两件没有因果关系的事硬连在一起，读者会卡在逻辑上。B 错在「生动」用得没问题，不是词义或色彩的问题；C 错在「写得生动」搭配自然；D 错在句号没有问题。改法：删去「所以」分成两句，或补出真正的理由。</p>
+</div>
+
+<!-- ================= 札记 ================= -->
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">札记</span>
+<span class="wb-title">你的读写札记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">从自己的旧文里挑 3 句读着别扭的话，逐句写：病名是什么、病因在哪、改后的句子是什么。改完再读一遍，确认原意没有被改掉。若有一句查不出病，也可以写「没有病」，并说明为什么。</p>
+<textarea class="memo" data-note="ch05-note" rows="6" placeholder="第 1 句：……&#10;病名：…… 病因：……&#10;改后：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch04-zuzhi.html"><span class="dir">← 上一课</span><span class="t">文章的组织：骨架与接榫</span></a>
+<a class="next" href="ch06-yudiao.html"><span class="dir">下一课 →</span><span class="t">语调与诗：声音的意义</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var wrap = document.getElementById("c05-cards");
+  if (!wrap) return;
+  var statusEl = document.getElementById("c05-status");
+  var currentEl = document.getElementById("c05-current");
+  var fb = document.getElementById("c05-feedback");
+  var submit = document.getElementById("c05-submit");
+  var resetBtn = document.getElementById("c05-reset");
+  var hint = document.getElementById("c05-hint");
+  var dxBox = document.getElementById("c05-dx");
+  var stage2 = document.getElementById("c05-stage2");
+  var conclusion = document.getElementById("c05-conclusion");
+  var edits = ["c05-edit1", "c05-edit2", "c05-edit3"].map(function (id) { return document.getElementById(id); });
+
+  var ANSWER = {
+    k1: "用词不当", k2: "搭配不当", k3: "成分残缺", k4: "重复啰嗦",
+    k5: "语序／逻辑", k6: "标点不当", k7: "没有病", k8: "语序／逻辑"
+  };
+  var IDS = ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8"];
+  var picks = {};
+  var active = null;
+  var solved = false;
+
+  function cards() { return Array.prototype.slice.call(wrap.querySelectorAll(".c05-card")); }
+  function cardOf(id) { return wrap.querySelector('.c05-card[data-card="' + id + '"]'); }
+  function pickOf(id) { return cardOf(id).querySelector(".c05-pick"); }
+  function slotOf(id) { return cardOf(id).querySelector(".c05-slot"); }
+  function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function showFb(cls, html) { fb.className = "wb-feedback show " + cls; fb.innerHTML = html; }
+  function hideFb() { fb.className = "wb-feedback"; fb.innerHTML = ""; }
+  function countDone() { return IDS.filter(function (id) { return !!picks[id]; }).length; }
+
+  function paintSlots() {
+    IDS.forEach(function (id) {
+      var card = cardOf(id);
+      var p = pickOf(id);
+      p.setAttribute("aria-pressed", active === id ? "true" : "false");
+      card.classList.toggle("picked", active === id);
+      if (picks[id]) {
+        slotOf(id).textContent = picks[id];
+        card.classList.add("has-dx");
+      } else {
+        slotOf(id).textContent = "未诊断";
+        card.classList.remove("has-dx");
+      }
+    });
+  }
+
+  function selectCard(id) {
+    if (solved) return;
+    active = id;
+    paintSlots();
+    currentEl.textContent = "正在诊断：病卡 " + id.slice(1).padStart(2, "0");
+    if (!picks[id]) setStatus("已选病卡 " + id.slice(1).padStart(2, "0") + " · 到诊断台选病名（已诊断 " + countDone() + " / 8）");
+  }
+
+  function nextUndiagnosed(fromId) {
+    var start = IDS.indexOf(fromId);
+    for (var step = 1; step <= IDS.length; step++) {
+      var id = IDS[(start + step) % IDS.length];
+      if (!picks[id]) return id;
+    }
+    return null;
+  }
+
+  wrap.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".c05-pick") : null;
+    if (!btn || solved) return;
+    var card = btn.closest(".c05-card");
+    if (!card) return;
+    selectCard(card.getAttribute("data-card"));
+  });
+
+  dxBox.addEventListener("click", function (e) {
+    var chip = e.target.closest ? e.target.closest(".chip") : null;
+    if (!chip || solved || !active) {
+      if (!active) setStatus("先点一张病卡，再在诊断台里选病名");
+      return;
+    }
+    var dx = chip.getAttribute("data-dx");
+    var wasAssigned = !!picks[active];
+    picks[active] = dx;
+    var card = cardOf(active);
+    card.classList.remove("checked", "right", "wrong");
+    card.querySelector(".c05-verdict").textContent = "";
+    if (wasAssigned) {
+      paintSlots();
+      hideFb();
+      currentEl.textContent = "正在诊断：病卡 " + active.slice(1).padStart(2, "0") + " · 已改判为「" + dx + "」";
+      setStatus("已改判 · 已诊断 " + countDone() + " / 8");
+    } else {
+      var prev = active;
+      var next = nextUndiagnosed(prev);
+      if (next) {
+        active = next;
+        paintSlots();
+        currentEl.textContent = "正在诊断：病卡 " + next.slice(1).padStart(2, "0");
+        setStatus("病卡 " + prev.slice(1).padStart(2, "0") + " 记为「" + dx + "」· 已诊断 " + countDone() + " / 8");
+      } else {
+        active = null;
+        paintSlots();
+        currentEl.textContent = "八张病卡都已选好，可以提交诊断";
+        setStatus("已诊断 8 / 8 · 点「提交诊断」核对");
+        hint.textContent = "八张都选好了。提交后，每张卡会附上病因与改法。";
+      }
+    }
+  });
+
+  function evaluate() {
+    var missing = IDS.filter(function (id) { return !picks[id]; });
+    if (missing.length) {
+      var nums = missing.map(function (id) { return id.slice(1).padStart(2, "0"); }).join("、");
+      showFb("no", "<p><b>还有 " + missing.length + " 张病卡没诊断。</b>缺的是病卡 " + nums + "。先给每张卡选一个病名，再提交。</p>");
+      setStatus("还差 " + missing.length + " 张 · 先补齐");
+      return;
+    }
+    var correct = 0;
+    cards().forEach(function (card) {
+      var id = card.getAttribute("data-card");
+      var ok = picks[id] === ANSWER[id];
+      if (ok) correct += 1;
+      card.classList.add("checked");
+      card.classList.toggle("right", ok);
+      card.classList.toggle("wrong", !ok);
+      card.querySelector(".c05-verdict").textContent = ok
+        ? "✓ 诊断正确"
+        : "✗ 你诊断「" + picks[id] + "」，应为「" + ANSWER[id] + "」";
+    });
+    if (correct === IDS.length) {
+      solved = true;
+      showFb("ok", "<p><b>✓ 8 / 8 全部诊断正确。</b>注意第 07 张——「没有病」也是诊断结果。改文章的人最容易犯的错，是看见什么都想动刀；能认出干净的句子，是诊断能力的一半。</p><p>手术台已经开放。下面三句病文不判分：你改完，点「对照朱批」自己核对。</p>");
+      setStatus("8 / 8 诊断正确 · 手术台已开放");
+      hint.textContent = "手术台不判分：先自己改，再对照朱批的检查点。";
+      submit.disabled = true;
+      submit.textContent = "✓ 诊断完成";
+      Array.prototype.slice.call(wrap.querySelectorAll(".c05-pick")).forEach(function (b) { b.disabled = true; });
+      Array.prototype.slice.call(dxBox.querySelectorAll(".chip")).forEach(function (b) { b.disabled = true; });
+      stage2.classList.remove("c05-off");
+      conclusion.classList.remove("c05-off");
+    } else {
+      showFb("no", "<p><b>答对 " + correct + " / 8。</b>每张病卡下方已经给出病因与改法，对照标红的几张改判，再提交一次。诊断对了，改动才会小。</p>");
+      setStatus("答对 " + correct + " / 8 · 可改判后再提交");
+      hint.textContent = "点标红的病卡，重新选病名；也可以再读一遍卡下的病因。";
+    }
+  }
+
+  submit.addEventListener("click", function () {
+    if (solved) return;
+    evaluate();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    picks = {};
+    active = null;
+    solved = false;
+    cards().forEach(function (card) {
+      card.classList.remove("picked", "has-dx", "checked", "right", "wrong");
+      card.querySelector(".c05-verdict").textContent = "";
+    });
+    Array.prototype.slice.call(wrap.querySelectorAll(".c05-pick")).forEach(function (b) {
+      b.disabled = false;
+      b.setAttribute("aria-pressed", "false");
+    });
+    Array.prototype.slice.call(dxBox.querySelectorAll(".chip")).forEach(function (b) { b.disabled = false; });
+    paintSlots();
+    hideFb();
+    stage2.classList.add("c05-off");
+    conclusion.classList.add("c05-off");
+    document.querySelectorAll("#c05-stage2 .reveal").forEach(function (p) {
+      p.classList.remove("show");
+    });
+    document.querySelectorAll("#c05-stage2 [data-reveal]").forEach(function (b) {
+      b.textContent = b.getAttribute("data-show-text") || "对照朱批";
+    });
+    edits.forEach(function (ta) { if (ta) ta.value = ""; });
+    submit.disabled = false;
+    submit.textContent = "提交诊断";
+    currentEl.textContent = "先点一张病卡";
+    setStatus("待诊断 · 8 张病卡，先点卡再选病名");
+    hint.textContent = "八张病卡都选好病名后提交；提交后每张卡会附上病因与改法。";
+  });
+
+  paintSlots();
+  setStatus("待诊断 · 8 张病卡，先点卡再选病名");
+})();</script>
+</body>
+</html>

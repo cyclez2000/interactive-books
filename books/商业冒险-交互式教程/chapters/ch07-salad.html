@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 卷 · 兜底：把顾客补足 — 《商业冒险》档案室</title>
+<meta name="description" content="《商业冒险》第 07 卷：1963 年沙拉油丑闻。用「仓单抽检台」抽四个油罐，看水底油怎样骗过液位尺，再决定放不放款，看交易所的分摊救助怎样把损失在客户与会员之间挪动。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 卷私有样式 c07- ===== */
+.c07-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c07-presets .chip { font-size: 12px; }
+.c07-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 3.6em; }
+.c07-bhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 0 0 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+.c07-bcount { color: var(--zhu-2); }
+.c07-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.c07-tank { display: grid; gap: 5px; padding: 7px 6px 6px; border: 1px solid var(--line-strong); background: var(--card); border-radius: 2px; text-align: left; transition: border-color 0.15s ease, background 0.15s ease; }
+.c07-tank:hover:not([disabled]) { border-color: var(--jin); background: color-mix(in srgb, var(--jin-soft) 38%, var(--card)); }
+.c07-tank[disabled] { cursor: default; opacity: 0.78; }
+.c07-tno { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--muted); }
+.c07-tube { position: relative; display: block; height: 42px; border: 1px solid var(--line); background: var(--paper-3); overflow: hidden; }
+.c07-wat { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: color-mix(in srgb, var(--qing) 42%, var(--paper-3)); transition: height 0.25s ease; }
+.c07-oil { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: var(--jin); transition: height 0.25s ease, background 0.15s ease; }
+.c07-tank[data-state="raw"] .c07-oil { height: 100%; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 42%, transparent) 0 2px, transparent 2px 7px); }
+.c07-tval { font-family: var(--mono); font-size: 10.5px; line-height: 1.3; color: var(--ink-2); white-space: nowrap; }
+.c07-ttag { font-family: var(--kai); font-size: 9px; line-height: 1.3; color: var(--muted); }
+.c07-tank.is-fake { border-color: color-mix(in srgb, var(--zhu) 62%, var(--line-strong)); background: color-mix(in srgb, var(--zhu-soft) 34%, var(--card)); }
+.c07-tank.is-fake .c07-tval { color: var(--zhu-2); }
+.c07-tank.is-fake .c07-ttag { color: var(--zhu); }
+.c07-tank.is-real .c07-tval { color: var(--dian-2); }
+.c07-legend-note { margin: 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c07-prompt { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed var(--line-strong); font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.c07-decide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.c07-decide .btn.is-on { box-shadow: inset 0 0 0 2px var(--jin); }
+.c07-switchrow { margin: 14px 0 0; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c07-switchrow .switch { font-size: 12.5px; }
+.c07-switchrow .mini { margin: 7px 0 0; }
+.c07-stats { grid-template-columns: 1fr 1fr; }
+.c07-stats .stat-num { font-size: 21px; }
+.c07-ledger { margin: 2px 0 0; }
+.c07-ratio { margin: 14px 0 0; }
+.c07-ratio-empty { opacity: 0.5; }
+.c07-ratio-note { margin: 10px 0 0; }
+.c07-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c07-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c07-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c07-board { gap: 6px; }
+  .c07-tank { padding: 6px 4px 5px; }
+  .c07-tube { height: 38px; }
+  .c07-stats { grid-template-columns: 1fr 1fr; }
+  .c07-note { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c07-oil, .c07-wat { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">档</span><span><span class="bt">商业冒险</span> <span class="bs">档案室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">CASE 07 / 09 · PART III</span>
+<span class="tb-title">把顾客补足</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">CASE 07 · MAKING THE CUSTOMERS WHOLE</p>
+<p class="chapno">第 <b>07</b> / 09 卷 · PART III · 制度 · <span class="coords">约 25 分钟</span></p>
+<h1>兜底：<br>把顾客补足</h1>
+<p class="lede">1963 年 11 月，纽约一家经纪商的客户开始排队提款。他们买的不是沙拉油，是账户里的现金；让账户出问题的，却是港口另一头的一排油罐。罐里大部分是水，上面浮着一层油，仓单上写着满罐。丑闻爆发后，纽约证券交易所做了一件罕见的事：向会员分摊资金，把客户账户补足——英文里那句话叫 make the customers whole。这一卷不急着评判谁英明、谁贪婪，只练一个动作：在相信一张纸之前，先问它是谁量的、用什么量的、这个读数能不能被安排。</p>
+<p class="bookmap">原书对应：<b>第 6 章「把顾客补足」</b> · 1963 年 · 仓单、抵押品与自律组织的两难（大意）</p>
+</header>
+
+<!-- ================= 卷宗 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">卷宗 07</span>
+<h2>仓单抽检台</h2>
+<span class="station-sub">WAREHOUSE AUDIT</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先抽四个罐，再决定放不放款</h3>
+<p class="mini">这件工具站在五问的第四问「制」：制度怎样为信任兜底。你有 4 次抽检机会，点开油罐查看实测含油量，再决定批准还是拒绝贷款；打开「交易所分摊救助」，客户损失会下降，会员分摊会上升。所有读数都是教学示意模型，不对应 1963 年的真实金额。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 07 · 公开史实 / 教学模型</span></div>
+<p class="quote">1963 年 11 月，联合植物油精炼公司（Allied Crude Vegetable Oil Refining Corp.）的沙拉油丑闻败露。新泽西贝永（Bayonne）的油罐里，大部分是水，表面一层油；检查者用油尺量液位，读数看上去是满的。罐里甚至用压缩空气制造液位。仓单被当作抵押，向经纪商与银行融了资。</p>
+<p>一张仓单能不能当钱用，取决于有没有人去核验；而核验是间歇的、可预测的。这一卷要看的，就是这段间歇里能藏下什么。</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">仓单抽检台 · 4 次抽检，一次决定</span>
+<span class="wb-status" id="c07-status" aria-live="polite">待抽检 · 4 次额度</span>
+</div>
+<div class="wb-body">
+
+<div class="c07-presets" role="group" aria-label="预置场景">
+<button class="chip" type="button" data-preset="bayonne">1963 贝永油罐</button>
+<button class="chip" type="button" data-preset="paper">只看仓单</button>
+<button class="chip" type="button" data-preset="strict">严格抽检</button>
+</div>
+<p class="c07-note" id="c07-note">默认：10 个罐、4 次抽检、救助开。先自己抽，再切到三个预置场景对照——它们复现了三种典型的做法与后果。</p>
+
+<div class="c07-bhead"><span>油罐区 · 10 个抵押品</span><span class="c07-bcount" id="c07-left">剩余抽检 4 次</span></div>
+<div class="c07-board" role="group" aria-label="十个油罐，点击抽检">
+<button class="c07-tank" type="button" data-tank="0"><span class="c07-tno">T-01</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="1"><span class="c07-tno">T-02</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="2"><span class="c07-tno">T-03</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="3"><span class="c07-tno">T-04</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="4"><span class="c07-tno">T-05</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="5"><span class="c07-tno">T-06</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="6"><span class="c07-tno">T-07</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="7"><span class="c07-tno">T-08</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="8"><span class="c07-tno">T-09</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+<button class="c07-tank" type="button" data-tank="9"><span class="c07-tno">T-10</span><span class="c07-tube"><span class="c07-wat"></span><span class="c07-oil"></span></span><span class="c07-tval">满罐</span><span class="c07-ttag">未检</span></button>
+</div>
+<div class="legend">
+<span class="lg2">罐里的油</span>
+<span class="lg5">罐里的水</span>
+<span>未检时的账面读数</span>
+</div>
+<p class="c07-legend-note">账面读数来自仓单：十个罐都写着满罐。抽检之后，罐体才显示实测的油水比例——这正是「核验」与「相信」的差别。</p>
+
+<p class="c07-prompt">抽检完，或者现在就决定：这批仓单，放款还是不放款？</p>
+<div class="c07-decide">
+<button class="btn primary" id="c07-approve" type="button" aria-pressed="false">批准贷款 · 按仓单放款</button>
+<button class="btn" id="c07-reject" type="button" aria-pressed="false">拒绝贷款</button>
+</div>
+
+<div class="c07-switchrow">
+<label class="switch" for="c07-rescue"><input type="checkbox" id="c07-rescue" checked> 交易所分摊救助客户</label>
+<p class="mini">打开：只要出现缺口，客户只承担两成，其余由会员分摊的救助池补足；关闭：客户自己承担全部。两成与八成的比例是本模型的设定，不对应 1963 年的真实安排。</p>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats c07-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="c07-stat-cov">0%</span><span class="stat-label" id="c07-lab-cov">抽检覆盖 · 0/10 罐</span></div>
+<div class="stat"><span class="stat-num" id="c07-stat-fake">0</span><span class="stat-label">发现的水底油</span></div>
+<div class="stat"><span class="stat-num" id="c07-stat-loss">—</span><span class="stat-label">贷款损失指数</span></div>
+<div class="stat"><span class="stat-num" id="c07-stat-cust">—</span><span class="stat-label">客户最终损失</span></div>
+</div>
+<p class="mini" style="margin:10px 0 0">指数 0–100，越大越糟。组合账面按 100 点计，10 个罐各占 10 点；每张没被发现的假仓单按 23 点坏账计。全部是教学示意，不对应任何真实金额。</p>
+</div>
+
+<div class="wb-panel">
+<h4>账本 · 分摊与救助</h4>
+<div class="c07-ledger">
+<div class="logstrip"><span class="log-k">救助开关</span><span class="log-v" id="c07-v-rescue">开 · 会员分摊补足客户</span></div>
+<div class="logstrip"><span class="log-k">会员分摊</span><span class="log-v" id="c07-v-member">—</span></div>
+<div class="logstrip"><span class="log-k">是否触发救助</span><span class="log-v" id="c07-v-trigger">—</span></div>
+<div class="logstrip"><span class="log-k">放弃的真实业务</span><span class="log-v" id="c07-v-missed">—</span></div>
+</div>
+<div class="ratio c07-ratio c07-ratio-empty" id="c07-ratio">
+<div class="ratio-track"><i class="ratio-a" id="c07-ratio-cust" style="width:0%"></i><i class="ratio-b" id="c07-ratio-mem" style="width:0%"></i></div>
+<div class="ratio-cap"><span id="c07-ratio-cap-a">客户承担 0 点</span><span id="c07-ratio-cap-b">会员分摊 0 点</span></div>
+</div>
+<p class="mini c07-ratio-note" id="c07-ratio-note">做了决定之后，这里显示缺口在客户与会员之间的分摊。</p>
+</div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c07-reset" type="button">重置</button>
+<span class="hint" id="c07-hint">先点油罐抽检（最多 4 个），再决定批不批。</span>
+</div>
+</div>
+
+<div class="c07-conclusion" id="c07-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个核验的顺序：先问读数是谁给的，再问这个读数能不能被安排，最后才问要不要为它放款。仓单不是骗局的全部；骗局利用的是「大概没人会去量」这个默认。</p>
+<p>边界：这是一个解释性模型，不是 1963 年的账本。真实的损失规模、救助金额、分摊比例，不同记述差别很大，本页一律不写。10 个罐、4 次抽检与损失指数只用来让你看清「核验—抵押—救助」这条链，不预测任何真实结果。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「抵押品的账面价值」与「抵押品的可回收价值」是两件事。前者写在仓单上，后者要有人爬上罐顶去量。救助把损失从客户账上挪到会员账上，却没有改变这两者的差额——它改变的是谁先承担。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>一张纸，凭什么当钱用</h2>
+<p>1963 年，纽约港对岸的新泽西贝永，一排油罐里装着联合植物油精炼公司（Allied Crude Vegetable Oil Refining Corp.）的沙拉油。公司要用这批油融资，但它不需要把油卖掉，也不需要把油搬走。它用仓单作抵押——一张写明「仓库里这批货归持有人所有」的凭证——交给经纪商和银行，换回贷款。</p>
+<p>这在当时是常规做法，今天也是。大宗商品的贸易与融资，靠的从来不是把货搬到对方面前，而是一套凭证与核验的约定。仓单之所以能当钱用，是因为有人相信三件事：货在、货是那个货、货没有被重复抵押。</p>
+<p>问题在于，这三件事没有一件能靠「看纸」确认。纸只能告诉你纸面上写了什么。要确认，得有人去仓库，爬上罐顶，量一量，取一取，签个字。而这件事是间歇的、昂贵的、需要预约的。</p>
+<p>于是有了一个结构性的事实：<b>抵押品的价值，在核验之前，只是一个故事。</b>故事可以是真的，也可以是编的；在有人去量之前，两者在账上长得一模一样。融资方不需要证明故事是真的，他只需要让审查的人找不到反证。</p>
+
+<h2><span class="h2no">7.2</span>水在下面，油在上面</h2>
+<p>检查者带着量油尺爬上罐顶。尺子放下去，提上来，看液面留下的痕迹，再换算成体积。这是行业里用了几十年的方法：简单、可复核、有记录。</p>
+<p>但尺子量的是液位，不是成分。</p>
+<p>油比水轻，会浮在水面上。一个罐里可以先灌进大半罐水，再在表面倒上一层油；从罐顶往下看，油面油亮，尺子量出来的高度也对。更省事的一种做法，是往罐里打压缩空气，让液位看起来比实际更高。罐体不透明，人站在罐顶，看不见里面的分层。</p>
+<p>还有一层原因不那么物理：检查是有日程的。仓单要续期，贷款要滚动，抽查要排期；只要节奏固定，被检方就有时间在检查之前把罐子布置成检查者想看到的样子。核验的可靠性，不只取决于方法，也取决于「什么时候来」是不是可预测的。</p>
+<p>所以骗局攻破的不是金库的门，是一套测量的约定。被检验的从来不是「这批货有多少油」，而是「这个读数是否可信」；当读数本身可以被安排，检验就失效了。德安杰利斯不需要一个天才的设计，他只需要知道检查的人会怎么查。</p>
+<p>这件事听起来像老掉牙的把戏，现代版本却每天都在发生：一份漂亮的审计报告、一张第三方托管的截图、一个「已验资」的印章。它们共同的前提是——有人替你核验过。当这个「有人」不存在，或者他的方法可以被预测，凭证就退化成了纸。</p>
+<div class="callout tip"><span class="tag">做法</span><p>核验之前先问三句：谁去量的？用什么方法量的？他有没有动机让这个读数好看？三个问题都答不上来，你手里拿的就不是抵押品，是一份声明。具体做法很朴素：不预约的抽查、换一种测量方法、找与被检方没有业务往来的第三方、把抽检结果与资金流水交叉比对。核验的价值不在于「查过一次」，而在于「下一次查法不可预测」。</p></div>
+
+<h2><span class="h2no">7.3</span>1963 年 11 月：挤兑从一张仓单开始</h2>
+<p>1963 年 11 月，骗局败露。仓单背后的抵押品价值远低于账面，联合植物油精炼公司的控制人安东尼·「蒂诺」·德安杰利斯（Anthony “Tino” De Angelis）成为这桩丑闻的核心人物。受冲击的不只是放款的银行，还有一串华尔街机构。</p>
+<p>其中一家是纽约证券交易所的会员公司 Ira Haupt &amp; Co.。它替客户持有账户、替客户结算，也被这桩丑闻卷了进去。消息传开后，客户做的第一件事不是读财报，而是打电话要求提款。这就是挤兑：它不需要所有人都相信公司会倒，只需要每个人都相信别人会先跑。</p>
+<p>经纪商的资产负债表很薄。客户的保证金、借来的钱、抵押的货，三样东西互相咬合；任何一环出问题，整张表就开始松动。客户排队要钱时，公司要么有现金，要么就得卖资产——而在恐慌里，资产卖不出好价钱。</p>
+<p>消息扩散的速度比清算快。一家公司出问题，先受影响的往往是同行——不是因为它们也参与了骗局，而是因为没人能立刻证明自己没有。信息不全的时候，市场会把「可能有问题」直接定价成「有问题」。</p>
+<p>交易所面前摆着一个不常见的选择：让这家会员公司按常规进入清算，客户排在债权人队伍里等；或者破例，动用会员的钱，把客户的账户补上。</p>
+<blockquote class="quote-block">布鲁克斯在书里讲的大意是：一个自律组织最难的时刻，不是它要不要惩罚会员，而是它必须在保护会员与保护公众之间，当场给出一个答案。<span class="src">——《商业冒险》第 6 章「把顾客补足」，大意 / 教学概括</span></blockquote>
+
+<h2><span class="h2no">7.4</span>「把顾客补足」的三重账</h2>
+<p>纽约证券交易所选择了后者。它组织了一项罕见的安排：向会员分摊资金，用来补足客户账户——英文里那句话叫 make the customers whole，「把顾客补足」。</p>
+<p>这笔账要分三层看。</p>
+<p><b>第一层是客户账。</b>客户拿回了大部分钱。对具体的人来说，这就是全部意义：账户里的数字不是一桩抽象的风险，可能是孩子的学费。救助在这一层上是纯粹的补偿。</p>
+<p><b>第二层是会员账。</b>钱不是交易所自己出的，是会员出的。今天分摊给别人的客户，明天可能就是别人分摊给你的客户。这是一种互保：它让会员体系在单点出事时不至于连锁崩塌，也让每个会员在事前多一分看住同行的动机。</p>
+<p><b>第三层是信用账。</b>交易所卖的不是场地，是「在这里交易，清算能完成」的预期。一家会员公司让客户血本无归，损伤的不只是那家公司的名声，而是所有人对这个市场的信任。救助保护了客户，也保护了市场信用；在危机里，这常常是同一件事。</p>
+<p>但同一件事还有另一面。救助会让下一次「先放款、后核验」变得便宜一点。这就是道德风险：当出事有人兜底，事前就少一分谨慎。布鲁克斯写这一章，重点不是夸谁英明，而是把这个两难摆在桌面上：一个自律组织，钱来自会员，责任却对着公众（大意）。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>把这件事讲成「监管者英明」，和讲成「骗子天才」，都太省事。前者忽略了救助同时保护了会员体系与交易所信用，也制造了道德风险；后者忽略了骗局并不高明——它只是利用了一个所有人都知道的空隙：核验是间歇的，而凭证是连续的。两种叙事都让人舒服，因为它们都不需要你回答「换成我，会不会也只看纸」。</p></div>
+
+<h2><span class="h2no">7.5</span>反例与边界</h2>
+<p><b>第一个反例：被救的客户不都是无辜的。</b>按账户补钱，等于默认每个账户同样无辜。但客户里既有把全部身家放进来的普通人，也有投机者，还有对抵押品成色并非一无所知的人。救助是按账户补的，不是按清白补的。这不削弱救助的意义，但它让「受害者」这个词变得不那么整齐。</p>
+<p><b>第二个边界：救助不是无条件的爱。</b>它发生在危机里，是被推着做出的选择，不是一套常设的保险。交易所要维护会员体系，也要面对公众与监管的追问；两边的压力同时存在，最后的安排往往是妥协的产物，而不是一份设计好的制度。</p>
+<p><b>第三个边界：自律监管的结构性冲突。</b>自律组织的规则与钱来自会员，它又要对公众的信任负责。平时这两件事不冲突；出事时，它们会正面撞上。这不是「谁更善良」的问题，而是治理问题：出钱的人、被保护的人、做决定的人，不是同一批。这个结构今天还在，只是多了外部的监管者。</p>
+<p><b>还有一个更朴素的反例：不是所有骗局都能被抽检抓住。</b>4 次抽检覆盖 40%，剩下 60% 仍然只是仓单上的一行字。抽检能提高说谎的成本，却不能消灭说谎；如果被检方知道你会量液位，他就能让液位看起来对。真正改变激励的，是让核验变成一件不预约、不可预测、有独立第三方的事——这比事后救助便宜得多，也难得多。</p>
+<p><b>换个角度问：如果交易所不出手，会怎样？</b>客户排在清算队伍里，能拿回多少要看资产变现的速度；一家会员公司的客户拿不到钱，下一家就会被问同样的问题。救助的反面不是「省钱」，是「让不信任先扩散」。这也是它难以被简单称为正确或错误的原因：它买的是时间，账单寄给了会员。</p>
+<p>下一卷，镜头从交易所移到公司内部：每年春天，股东坐在台下，问台上的人——谁替我的钱兜底？</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把这条链钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">仓单为什么能骗过检查者？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为仓库和油罐都是虚构的，货根本不存在</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为仓单由交易所担保，投资人不必自己查货</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为核验的是液位这类可以被安排的读数，而不是货物本身</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为沙拉油单价太低，没有人愿意花成本去查</span></button>
+<p class="explain">仓单只是一张纸，它的价值来自「纸背后的货还在」。检查者用油尺量液位，看到的是高度，不是成分；罐里大部分是水、上面一层油，读数就会说谎。骗局攻破的不是金库的门，是「这个读数可信」的约定。所以核验真正要防的，是方法被预测，而不只是数字不对。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">纽约证券交易所为什么愿意向会员分摊资金，去补足一家会员公司的客户？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为交易所对客户的每一笔亏损都负有法律责任</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为客户挤兑会打断清算，交易所自身的信用与会员体系也会受损</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为交易所想借救助吞并这家会员公司</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为监管机构强制要求交易所全额赔付</span></button>
+<p class="explain">交易所不是客户的交易对手，法律上未必要赔。它出手，是因为清算把所有人绑在一起：客户拿不到钱，会先怀疑所有经纪商，挤兑会从一家公司扩散到整个会员体系。救助保护了客户，也保护了交易所与会员体系的信用。动机是混合的，所以既不能只讲成善意，也不能只讲成自保。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">「自律监管」的冲突，最准确的描述是哪一条？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>钱与规则来自会员，却要对公众的信任负责，两种责任在危机里会正面冲突</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>自律监管总是比政府监管更严格，所以冲突很少发生</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>会员利益与公众利益本质上一致，冲突只是沟通不足</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>自律组织没有惩罚会员的权力，所以只能选择救助</span></button>
+<p class="explain">交易所的钱与规则来自会员，它又要对公众的信任负责。出事时，救客户要会员掏钱，不救则伤市场信用，两个方向都有代价。这不是「谁更善良」的问题，而是治理结构的问题：出钱的人、被保护的人、做决定的人，不是同一批。冲突因此是结构性的，不是一次沟通失误。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">旁注</span>
+<span class="wb-title">你的调查旁注</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下一个你见过的「抵押品只是一个故事」的时刻：谁给了你一个读数？你有没有办法自己核验？如果没有，你当时为什么相信它？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch07-note" rows="6" aria-label="第 07 卷旁注：一次「抵押品只是一个故事」的时刻" placeholder="例如：一份第三方出具的库存证明，附了照片和编号。我当时没有能力去现场，也不知道出具方的收入来自谁。后来我意识到，我核验的不是货，而是「有人替我核验过」这句话。如果重来一次，我会先问：这个读数是谁量的，他有没有动机让它好看。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本案卷完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-cartel.html"><span class="dir">← 上一卷</span><span class="t">同盟：被撞坏的哲学家</span></a>
+<a class="next" href="ch08-proxy.html"><span class="dir">下一卷 →</span><span class="t">治理：股东季</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是历史案例学习材料，不构成投资建议。所有读数、评分与模拟均为教学示意。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var TOTAL = 10;
+var MAX_SEEN = 4;
+var FAKES = 4;
+var PER_FAKE = 23;
+var GAP_STEP = 4;
+var RESCUE_MIN = 20;
+var MISSED_POINT = 60;
+
+/* 十个罐的实测含油量：固定值。哪些是假的，页面上不标注，抽检时才显示 */
+var OIL = [95, 91, 9, 97, 93, 12, 7, 94, 96, 11];
+
+var PRESETS = {
+  bayonne: {
+    seen: [0, 3, 4, 7], decision: "approve", rescue: true, name: "1963 贝永油罐",
+    note: "1963 年的检查者量了液位、看了油面，报告是满的。这个预置场景照那个结果搭：4 次抽检都没碰到假罐，于是放款——损失指数 92。"
+  },
+  paper: {
+    seen: [], decision: "approve", rescue: true, name: "只看仓单",
+    note: "不看货，只看仓单：0 次抽检，直接批准。这是 1963 年最省事、也最贵的做法。"
+  },
+  strict: {
+    seen: [2, 5, 0, 7], decision: "reject", rescue: false, name: "严格抽检",
+    note: "4 次抽检抽到 2 个水底油，于是拒绝放款，救助也用不上。代价是 6 个真罐的业务一起丢了。"
+  }
+};
+
+var DEFAULT_NOTE = "默认：10 个罐、4 次抽检、救助开。先自己抽，再切到三个预置场景对照——它们复现了三种典型的做法与后果。";
+
+var state = { seen: [], decision: null, rescue: true };
+
+var tanks = Array.prototype.slice.call(document.querySelectorAll(".c07-tank"));
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var statusEl = document.getElementById("c07-status");
+var feedback = document.getElementById("c07-feedback");
+var hintEl = document.getElementById("c07-hint");
+var noteEl = document.getElementById("c07-note");
+var leftEl = document.getElementById("c07-left");
+var rescueEl = document.getElementById("c07-rescue");
+var approveBtn = document.getElementById("c07-approve");
+var rejectBtn = document.getElementById("c07-reject");
+var statCov = document.getElementById("c07-stat-cov");
+var labCov = document.getElementById("c07-lab-cov");
+var statFake = document.getElementById("c07-stat-fake");
+var statLoss = document.getElementById("c07-stat-loss");
+var statCust = document.getElementById("c07-stat-cust");
+var vRescue = document.getElementById("c07-v-rescue");
+var vMember = document.getElementById("c07-v-member");
+var vTrigger = document.getElementById("c07-v-trigger");
+var vMissed = document.getElementById("c07-v-missed");
+var ratioWrap = document.getElementById("c07-ratio");
+var ratioCust = document.getElementById("c07-ratio-cust");
+var ratioMem = document.getElementById("c07-ratio-mem");
+var capA = document.getElementById("c07-ratio-cap-a");
+var capB = document.getElementById("c07-ratio-cap-b");
+var ratioNote = document.getElementById("c07-ratio-note");
+
+function pad2(n) { return n < 10 ? "0" + n : String(n); }
+function isFake(i) { return OIL[i] < 50; }
+
+function countFake() {
+  var n = 0, i;
+  for (i = 0; i < state.seen.length; i++) if (isFake(state.seen[i])) n++;
+  return n;
+}
+
+function compute() {
+  var used = state.seen.length;
+  var found = countFake();
+  var undis = FAKES - found;
+  var loss = 0, cust = 0, member = 0, triggered = false, missed = 0;
+  if (state.decision === "approve") {
+    var gap = used < 2 ? (2 - used) * GAP_STEP : 0;
+    loss = Math.min(100, undis * PER_FAKE + gap);
+    if (state.rescue && loss >= RESCUE_MIN) {
+      cust = Math.round(loss * 0.2);
+      member = loss - cust;
+      triggered = true;
+    } else {
+      cust = loss;
+      member = 0;
+    }
+  } else if (state.decision === "reject") {
+    missed = MISSED_POINT;
+  }
+  return {
+    used: used, found: found, undis: undis, loss: loss, cust: cust,
+    member: member, triggered: triggered, missed: missed,
+    cov: Math.round(used / TOTAL * 100)
+  };
+}
+
+function paintTank(i) {
+  var el = tanks[i];
+  var oil = OIL[i];
+  var seen = state.seen.indexOf(i) !== -1;
+  var oilEl = el.querySelector(".c07-oil");
+  var watEl = el.querySelector(".c07-wat");
+  var valEl = el.querySelector(".c07-tval");
+  var tagEl = el.querySelector(".c07-ttag");
+  el.setAttribute("data-state", seen ? "seen" : "raw");
+  el.classList.toggle("is-fake", seen && isFake(i));
+  el.classList.toggle("is-real", seen && !isFake(i));
+  if (seen) {
+    oilEl.style.height = oil + "%";
+    watEl.style.height = (100 - oil) + "%";
+    valEl.textContent = "油 " + oil + "%";
+    tagEl.textContent = "已检";
+    el.setAttribute("aria-label", "油罐 T-" + pad2(i + 1) + "，已检，实测含油 " + oil + "%");
+  } else {
+    oilEl.style.height = "";
+    watEl.style.height = "0%";
+    valEl.textContent = "满罐";
+    tagEl.textContent = "未检";
+    el.setAttribute("aria-label", "油罐 T-" + pad2(i + 1) + "，未检，账面满罐，点击抽检");
+  }
+  el.disabled = !seen && (state.decision !== null || state.seen.length >= MAX_SEEN);
+}
+
+function triggerText(r) {
+  if (r.triggered) return "已触发 · 缺口 " + r.loss + " 点";
+  if (state.decision === "reject" || r.loss === 0) return "未触发 · 没有缺口";
+  return "未触发 · 救助开关关着";
+}
+
+function paint() {
+  var r = compute();
+  var i;
+  for (i = 0; i < TOTAL; i++) paintTank(i);
+  var left = MAX_SEEN - state.seen.length;
+  leftEl.textContent = state.decision ? "抽检已封存" : "剩余抽检 " + left + " 次";
+  statCov.textContent = r.cov + "%";
+  labCov.textContent = "抽检覆盖 · " + r.used + "/10 罐";
+  statFake.textContent = String(r.found);
+  statLoss.textContent = state.decision ? String(r.loss) : "—";
+  statCust.textContent = state.decision ? String(r.cust) : "—";
+  vRescue.textContent = state.rescue ? "开 · 会员分摊补足客户" : "关 · 客户自担";
+  vMember.textContent = state.decision ? r.member + " 点" : "—";
+  vTrigger.textContent = state.decision ? triggerText(r) : "—";
+  vMissed.textContent = state.decision ? r.missed + " 点" : "—";
+  var denom = r.loss > 0 ? r.loss : 1;
+  ratioCust.style.width = (r.loss > 0 ? Math.round(r.cust / denom * 100) : 0) + "%";
+  ratioMem.style.width = (r.loss > 0 ? Math.round(r.member / denom * 100) : 0) + "%";
+  capA.textContent = "客户承担 " + (state.decision ? r.cust : 0) + " 点";
+  capB.textContent = "会员分摊 " + (state.decision ? r.member : 0) + " 点";
+  ratioWrap.classList.toggle("c07-ratio-empty", r.loss === 0);
+  approveBtn.classList.toggle("is-on", state.decision === "approve");
+  rejectBtn.classList.toggle("is-on", state.decision === "reject");
+  approveBtn.setAttribute("aria-pressed", state.decision === "approve" ? "true" : "false");
+  rejectBtn.setAttribute("aria-pressed", state.decision === "reject" ? "true" : "false");
+  rescueEl.checked = state.rescue;
+  ratioNote.textContent = r.loss === 0
+    ? (state.decision ? "这次没有缺口，也就没有分摊。" : "做了决定之后，这里显示缺口在客户与会员之间的分摊。")
+    : "缺口 " + r.loss + " 点，按两成与八成在客户与会员之间分摊。";
+}
+
+function judgeApprove(r) {
+  var s = "";
+  s += "<b>批准。贷款损失指数 " + r.loss + " / 100；客户最终损失 " + r.cust + " 点，会员分摊 " + r.member + " 点。</b><br>";
+  if (r.used === 0) {
+    s += "你一个罐也没有抽。仓单上写着满罐，你就按满罐放了款——这是三种做法里最省事的一种，也是唯一一种连「怀疑」都省掉的做法。抵押品在核验之前只是一个故事，而你连这个故事的第一句都没有核对。";
+  } else if (r.undis === 0) {
+    s += "你抽了 " + r.used + " 个罐，把 " + FAKES + " 个水底油全抽到了。剩下的仓单都是真的，账面 100 点的组合里没有一笔坏账。这是抽检最好的结果，也是概率最低的结果——" + FAKES + " 个假罐恰好都在你抽的 " + r.used + " 个里。";
+  } else {
+    s += "你抽了 " + r.used + " 个罐，覆盖 " + r.cov + "%，发现 " + r.found + " 个水底油。剩下 " + r.undis + " 个假罐仍然按满罐计入抵押，所以账面 100 点的组合里有 " + r.loss + " 点变成坏账。抵押品在核验之前只是一个故事；抽检是这个故事第一次被追问。";
+  }
+  if (r.found === 0 && r.used > 0) {
+    s += "注意：你抽到的每一个罐都是满的。1963 年的检查者也量了液位、看了油面，报告同样是满的。";
+  }
+  s += "<br>";
+  if (state.rescue && r.triggered) {
+    s += "缺口越过 20 点，交易所向会员分摊 " + r.member + " 点，把客户从 " + r.loss + " 点的损失里拉到 " + r.cust + " 点。这是把会员的钱转给客户：救助保护了客户与市场信用，也制造了道德风险——下一次，有人会更敢「先放款、后核验」。";
+  } else if (state.rescue && !r.triggered) {
+    s += "没有缺口，就没有分摊可谈。救助机制这一次没有被用到——但它存在本身，仍然会影响下一次有人敢不敢只看仓单就放款。";
+  } else {
+    s += "救助开关关着：客户自己承担全部 " + r.loss + " 点。交易所没有花会员的钱，但把信任的账记在了客户头上——下一次，客户会先问「我的钱在谁手里」。";
+  }
+  s += "<br><span class=\"small\">抽检可以被针对：如果被检方知道你会量液位，他就能让液位看起来对；如果他知道你只抽 4 个罐，他只需要让另外 6 个看起来正常。数字是教学示意。</span>";
+  return s;
+}
+
+function judgeReject(r) {
+  var s = "";
+  s += "<b>拒绝。贷款损失指数 0；没有坏账，也没有分摊。</b><br>";
+  if (r.used === 0) {
+    s += "你在 0 次抽检时就拒绝了。这个决定可能对，但它和「对着一张仓单批准」一样，都是没有证据的判断——只是一个赌有雷，一个赌没雷。";
+  } else if (r.found === 0) {
+    s += "你抽了 " + r.used + " 个罐，看到的全是满罐，然后拒绝了。在这个模型里这没有成本；在现实里，你会丢掉一个看起来完全正常的客户，而且没人会为你的谨慎付利息。";
+  } else {
+    s += "你抽了 " + r.used + " 个罐，发现 " + r.found + " 个水底油，然后拒绝了。这是有证据的拒绝，不是凭感觉的拒绝。";
+  }
+  s += "<br>代价是 " + r.missed + " 点的真实业务没有做成（教学示意）：10 个罐里有 6 个是真的，它们也要融资，融资的利息是经纪商与银行的收入。严格抽检不是免费的。";
+  if (r.used === 0) {
+    s += "<br>还有一层：你一个罐也没有看，10 个罐对你来说都只是仓单上的一行字。你说「这批货有问题」，但手里没有任何一个读数能支持这句话。";
+  } else {
+    s += "<br>还有一层：拒绝之后，你仍然只看了 " + r.used + " 个罐。剩下 " + (TOTAL - r.used) + " 个罐对你来说还是仓单上的一行字。你知道这批货里有问题，但也仅此而已——而且这 " + r.used + " 个罐是你自己挑的；如果被检方事先知道你会挑哪几个，这几个读数同样可以被安排。";
+  }
+  return s;
+}
+
+function renderDecision() {
+  if (!state.decision) return;
+  var r = compute();
+  if (state.decision === "approve") {
+    feedback.className = "wb-feedback show" + (r.loss === 0 ? " ok" : (r.loss >= 46 ? " no" : ""));
+    feedback.innerHTML = judgeApprove(r);
+    statusEl.textContent = "已批准 · 损失指数 " + r.loss + (r.triggered ? " · 已触发救助" : "");
+    hintEl.textContent = "拨一下救助开关，看客户损失与会员分摊怎么换手；要重新抽检，按重置。";
+  } else {
+    feedback.className = "wb-feedback show" + (r.found > 0 ? " ok" : "");
+    feedback.innerHTML = judgeReject(r);
+    statusEl.textContent = "已拒绝 · 损失 0" + (r.found ? " · 抽到 " + r.found + " 个假罐" : "");
+    hintEl.textContent = "拒绝的代价是错过的业务；按重置可以重新抽检。";
+  }
+}
+
+function sayInspect(i) {
+  var oil = OIL[i];
+  var fake = isFake(i);
+  var used = state.seen.length;
+  var found = countFake();
+  var left = MAX_SEEN - used;
+  var head = "T-" + pad2(i + 1) + " 实测含油 " + oil + "%" + (fake ? "：这是一罐水底油。" : "：这一罐的账面和实物对得上。");
+  var mid = fake
+    ? "仓单按满罐计价，实际能出的油远低于账面。"
+    : "别急着放心，你只看了它一个。";
+  var tail = left > 0
+    ? "已抽 " + used + "/" + MAX_SEEN + "，发现 " + found + " 个水底油，还剩 " + left + " 次。"
+    : "4 次抽检用完了，发现 " + found + " 个水底油。现在决定：批，还是不批。";
+  feedback.className = "wb-feedback show" + (fake ? " no" : "");
+  feedback.innerHTML = "<b>" + head + "</b>" + mid + tail;
+  statusEl.textContent = "已抽 " + used + "/" + MAX_SEEN + " · 覆盖 " + Math.round(used / TOTAL * 100) + "%";
+  hintEl.textContent = left > 0 ? "再点一个罐，或者现在就做决定。" : "只剩一个动作：批准，或者拒绝。";
+}
+
+function onTank(i) {
+  if (state.decision) {
+    feedback.className = "wb-feedback show";
+    feedback.innerHTML = "<b>抽检已经封存。</b>决定做出之后，模型不再接受新的读数——这是救助与不救助最容易被忽略的一步：账已经结算了。要重新抽检，按重置。";
+    return;
+  }
+  if (state.seen.indexOf(i) !== -1) {
+    feedback.className = "wb-feedback show";
+    feedback.innerHTML = "<b>T-" + pad2(i + 1) + " 已经检过了。</b>换一个没检的罐，抽检次数才不浪费。";
+    return;
+  }
+  if (state.seen.length >= MAX_SEEN) return;
+  state.seen.push(i);
+  paint();
+  sayInspect(i);
+}
+
+function loadPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.seen = p.seen.slice();
+  state.decision = p.decision;
+  state.rescue = p.rescue;
+  noteEl.textContent = p.note;
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === key);
+  });
+  paint();
+  renderDecision();
+  statusEl.textContent = "已载入「" + p.name + "」 · 损失指数 " + compute().loss;
+  hintEl.textContent = "这是预置场景的结果；按重置可以自己抽检。";
+}
+
+function reset(isFirst) {
+  state.seen = [];
+  state.decision = null;
+  state.rescue = true;
+  noteEl.textContent = DEFAULT_NOTE;
+  presetBtns.forEach(function (b) { b.classList.remove("active"); });
+  paint();
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  statusEl.textContent = isFirst ? "待抽检 · 4 次额度" : "已重置 · 待抽检";
+  hintEl.textContent = "先点油罐抽检（最多 4 个），再决定批不批。";
+}
+
+tanks.forEach(function (el, i) {
+  el.addEventListener("click", function () { onTank(i); });
+});
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { loadPreset(b.getAttribute("data-preset")); });
+});
+
+approveBtn.addEventListener("click", function () {
+  state.decision = "approve";
+  paint();
+  renderDecision();
+});
+
+rejectBtn.addEventListener("click", function () {
+  state.decision = "reject";
+  paint();
+  renderDecision();
+});
+
+rescueEl.addEventListener("change", function () {
+  state.rescue = rescueEl.checked;
+  paint();
+  if (state.decision) {
+    renderDecision();
+  } else {
+    statusEl.textContent = "救助开关已" + (state.rescue ? "打开" : "关闭") + " · 待抽检";
+    hintEl.textContent = "开关只影响结果怎么分摊，不影响仓单本身。先抽检，再决定。";
+  }
+});
+
+document.getElementById("c07-reset").addEventListener("click", function () {
+  reset(false);
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>10 个罐重新变回「账面满罐」，4 次抽检、救助开。重置不是回到「正确答案」，而是让你换一种抽法，看看结论会不会变。";
+});
+
+reset(true);
+})();</script>
+</body>
+</html>

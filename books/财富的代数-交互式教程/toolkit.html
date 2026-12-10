@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具舱：五件仪器与速查表 — 《财富的代数》财富工坊</title>
+<meta name="description" content="《财富的代数》工具舱：财富体检表、四变量盘点、复利计算器、支出审计器、自由数字表五件仪器，加一页速查表。输入只保存在本机，随时可清空；公式与口径均为教学简化，不构成投资建议。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 工具舱私有样式 tk- ===== */
+.tk-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 12px 0 14px; border-bottom: 1px solid var(--line-strong); }
+.tk-nav a { display: inline-block; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); text-decoration: none; padding: 5px 11px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; }
+.tk-nav a:hover { border-color: var(--jin); color: var(--jin-2); }
+.tk-sec { margin: 30px 0 0; border: 1px solid var(--line-strong); background: var(--card); box-shadow: var(--shadow-soft); }
+.tk-sec-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; padding: 13px 18px 11px; background: var(--panel); border-bottom: 3px solid var(--jin); }
+.tk-no { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; color: var(--jin); border: 1px solid color-mix(in srgb, var(--jin) 55%, transparent); padding: 1px 7px; white-space: nowrap; }
+.tk-sec-head h2 { font-size: clamp(19px, 2.3vw, 24px); color: var(--panel-ink); }
+.tk-sub { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; color: var(--panel-muted); text-transform: uppercase; }
+.tk-body { padding: 16px 18px 18px; }
+.tk-intro { margin: 0 0 14px; font-size: 13px; line-height: 1.85; color: var(--ink-3); }
+.tk-panel { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); padding: 14px 15px 13px; }
+.tk-score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 12px; }
+.tk-big { font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1; color: var(--dian-2); }
+.tk-big-cap { display: block; margin-top: 4px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: var(--muted); }
+.tk-diag { flex: 1; min-width: 220px; margin: 0; font-family: var(--kai); font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.tk-checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin: 0 0 12px; }
+.tk-check { display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--line); background: var(--card); padding: 8px 10px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); cursor: pointer; }
+.tk-check:hover { border-color: var(--line-strong); }
+.tk-check input { flex: none; margin: 3px 0 0; width: 15px; height: 15px; accent-color: var(--dian); }
+.tk-check input:checked ~ span { color: var(--ink); font-weight: 700; }
+.tk-tool-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.tk-tool-foot .hint { margin-left: auto; }
+.tk-dim-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 14px; }
+.tk-dim { border: 1px solid var(--line); background: var(--card); padding: 10px 11px 9px; }
+.tk-dim-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0 0 7px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.tk-dim-head b { font-family: var(--serif); font-size: 13px; }
+.tk-dim-head em { font-style: normal; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; color: var(--muted); }
+.tk-dim .tk-check { display: flex; border: 0; background: transparent; padding: 4px 0; margin: 0; font-size: 11.5px; line-height: 1.6; }
+.tk-dim .tk-check:hover { border: 0; }
+.tk-bars { display: grid; gap: 2px; margin: 0 0 10px; padding: 10px 12px 8px; border: 1px solid var(--line); background: var(--card); }
+.tk-bars .lb-name { font-size: 12px; }
+.tk-weak { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.tk-weak b { color: var(--jin-2); }
+.tk-form { margin: 0; }
+.tk-field-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 12px; }
+.tk-field { border: 1px solid var(--line); background: var(--card); padding: 9px 11px 8px; }
+.tk-field label { display: block; font-size: 11.5px; color: var(--ink-3); margin: 0 0 5px; }
+.tk-field input[type="number"] { width: 100%; border: 1px solid var(--line-strong); background: var(--paper-2); padding: 6px 8px; font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.tk-field .tk-unit { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-left: 3px; }
+.tk-out { margin: 0; padding: 12px 14px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 24%, var(--card)); }
+.tk-out h4 { margin: 0 0 8px; font-size: 14px; }
+.tk-out p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.tk-out p:last-child { margin-bottom: 0; }
+.tk-numgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 10px; }
+.tk-num { border: 1px solid var(--line); background: var(--card); padding: 9px 10px 8px; }
+.tk-num .tk-num-k { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; color: var(--muted); }
+.tk-num .tk-num-v { display: block; margin-top: 3px; font-family: var(--serif); font-weight: 700; font-size: 18px; color: var(--qing-2); line-height: 1.25; }
+.tk-num .tk-num-v.tk-good { color: var(--dian-2); }
+.tk-num .tk-num-v.tk-bad { color: var(--zhu); }
+.tk-note { margin: 9px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.75; color: var(--muted); }
+.tk-spend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 0 0 12px; }
+.tk-spend-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 76px; gap: 8px; align-items: center; padding: 4px 0; }
+.tk-spend-row label { font-size: 12px; color: var(--ink-2); }
+.tk-spend-row input[type="range"] { width: 100%; accent-color: var(--dian); }
+.tk-spend-row .tk-spend-val { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); text-align: right; }
+.tk-income-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 8px 11px; border: 1px solid var(--line); background: var(--card); font-size: 12px; color: var(--ink-2); }
+.tk-income-line input { width: 120px; border: 1px solid var(--line-strong); background: var(--paper-2); padding: 5px 8px; font-family: var(--mono); font-size: 12.5px; }
+.tk-income-line .hint { margin-left: auto; }
+.tk-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.tk-col { border: 1px solid var(--line); background: var(--card); padding: 11px 13px 9px; }
+.tk-col h4 { margin: 0 0 7px; font-size: 13px; }
+.tk-col ol, .tk-col ul { margin: 0; padding-left: 1.25em; }
+.tk-col li { margin: 0.28em 0; font-size: 12px; line-height: 1.75; color: var(--ink-2); }
+.tk-committed { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; }
+.tk-committed .btn { flex: 1; min-width: 220px; justify-content: center; }
+.tk-stamp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
+@media (max-width: 980px) {
+  .tk-dim-grid, .tk-field-grid, .tk-numgrid { grid-template-columns: 1fr 1fr; }
+  .tk-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .tk-checklist, .tk-spend-grid { grid-template-columns: 1fr; }
+  .tk-dim-grid, .tk-field-grid { grid-template-columns: 1fr; }
+  .tk-numgrid { grid-template-columns: 1fr 1fr; }
+  .tk-body { padding: 13px 13px 14px; }
+  .tk-diag { min-width: 0; }
+}
+</style>
+</head>
+<body data-page="toolkit">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">财富的代数</span> <span class="bs">财富工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 工具舱</span>
+<span class="tb-title">五件仪器 · 速查表</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">REFERENCE · THE TOOLKIT</p>
+<p class="chapno">参考页 · 五件仪器与速查表 · <span class="coords">随时回来</span></p>
+<h1>工具舱：<br>把八课的工具放在一张桌上</h1>
+<p class="lede">八课各有一件工具，分别训练一个动作：算清结构、管住欲望、押注天赋、让时间放大、分散风险、审计支出、简化投资、为人生买选择权。工具舱把它们集中成五件随时可以回来用的仪器，外加一页速查表。所有输入只保存在你自己的浏览器里，不会上传，每件仪器都可以随时清空。工具帮你把问题算清楚，但不替你做决定——这里的公式、比例与示例金额都是教学简化，不构成投资建议。</p>
+<p class="bookmap">使用边界：<b>模板与公式是教学简化，不是原书原文，也不构成投资建议</b> · 应急金 · 复利 · 财务安全线 · 选择权</p>
+</header>
+
+<div class="callout"><span class="tag">使用边界</span><p>工具舱里的模板、公式、权重与示例金额，都是本教程为了把动作讲清楚而做的<b>教学简化</b>，不是原书原文，也不是原书的公式；应急金、复利、25 倍支出等口径属于通用理财常识与经验法则，不是保证。所有输出都不构成投资、保险、税务或法律建议，具体决策请结合你自己的收入、家庭责任与风险承受力，必要时咨询持牌专业人士。</p></div>
+
+<nav class="tk-nav" aria-label="工具舱目录">
+<a href="#tk-audit">01 财富体检表</a>
+<a href="#tk-char">02 四变量盘点</a>
+<a href="#tk-compound">03 复利计算器</a>
+<a href="#tk-spend">04 支出审计器</a>
+<a href="#tk-freedom">05 自由数字表</a>
+<a href="#tk-quick">06 速查表</a>
+</nav>
+
+<!-- ============ 01 财富体检表 ============ -->
+<section class="tk-sec" id="tk-audit" aria-label="工具 01 · 财富体检表">
+<div class="tk-sec-head">
+<span class="tk-no">仪器 01 · INSTRUMENT</span>
+<h2>财富体检表</h2>
+<span class="tk-sub">WEALTH CHECK-UP</span>
+</div>
+<div class="tk-body">
+<p class="tk-intro">八项各自对应一个已经能落地的动作。不要追求满分，先找出最该补的那一项。勾选会实时算出得分与一句诊断，并自动保存在本机；清空只删除这一件仪器的记录。</p>
+<div class="tk-panel">
+<div class="tk-score-row">
+<div><span class="tk-big" id="tk-audit-score">0 / 8</span><span class="tk-big-cap">得分 · 每项 1 分（教学口径）</span></div>
+<p class="tk-diag" id="tk-audit-diag" aria-live="polite">还没有勾选。先挑一件今天就能做到的小事，比如打开账单算出自己的月支出。</p>
+</div>
+<div class="tk-checklist" id="tk-audit-list">
+<label class="tk-check"><input type="checkbox" data-audit="a1"><span>我有明确的储蓄率目标</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a2"><span>我知道自己的月支出是多少</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a3"><span>我有至少 3 个月支出的应急金</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a4"><span>我能说出自己的「足够」数字</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a5"><span>我有一个自动转账的储蓄计划</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a6"><span>我的投资费用率低于 0.5%</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a7"><span>我的收入不只来自一个来源</span></label>
+<label class="tk-check"><input type="checkbox" data-audit="a8"><span>我为健康与保险做过安排</span></label>
+</div>
+<div class="tk-tool-foot">
+<button class="btn ghost small" id="tk-audit-clear" type="button">清空体检表</button>
+<span class="hint" id="tk-audit-status" aria-live="polite">自动保存在本机</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 02 四变量盘点 ============ -->
+<section class="tk-sec" id="tk-char" aria-label="工具 02 · 四变量盘点">
+<div class="tk-sec-head">
+<span class="tk-no">仪器 02 · INSTRUMENT</span>
+<h2>四变量盘点</h2>
+<span class="tk-sub">THE FOUR VARIABLES</span>
+</div>
+<div class="tk-body">
+<p class="tk-intro">四个维度各 3 条陈述，共 12 条。勾选你目前做得到的，实时生成四条进度条，并指出最弱的一维、给一条 30 天补强建议。计分口径是教学简化：每维满分 3 分，做到几条记几分。</p>
+<div class="tk-panel">
+<div class="tk-dim-grid" id="tk-char-list">
+<div class="tk-dim">
+<div class="tk-dim-head"><b>斯多葛 · 守</b><em>STOICISM</em></div>
+<label class="tk-check"><input type="checkbox" data-dim="stoic"><span>我能分清哪些事可控、哪些不可控</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="stoic"><span>买东西前我会问一句「我真的需要吗」</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="stoic"><span>市场下跌时，我不因恐慌清仓</span></label>
+</div>
+<div class="tk-dim">
+<div class="tk-dim-head"><b>专注 · 攻</b><em>FOCUS</em></div>
+<label class="tk-check"><input type="checkbox" data-dim="focus"><span>我说得清自己「擅长且市场需要」的能力</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="focus"><span>我每周有固定时间做技能提升</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="focus"><span>我会对与目标无关的邀约说不</span></label>
+</div>
+<div class="tk-dim">
+<div class="tk-dim-head"><b>时间 · 放大</b><em>TIME</em></div>
+<label class="tk-check"><input type="checkbox" data-dim="time"><span>我已经开始定期储蓄或定投</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="time"><span>我给这笔钱设了 10 年以上的期限</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="time"><span>我不会因短期波动中断长期计划</span></label>
+</div>
+<div class="tk-dim">
+<div class="tk-dim-head"><b>多元化 · 防</b><em>DIVERSIFICATION</em></div>
+<label class="tk-check"><input type="checkbox" data-dim="div"><span>我的资产没有集中在单一项目上</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="div"><span>我的收入不只来自一份工作</span></label>
+<label class="tk-check"><input type="checkbox" data-dim="div"><span>我有应急金与基本保障接住意外</span></label>
+</div>
+</div>
+<div class="tk-bars" id="tk-char-bars">
+<div class="levelbar lb-1"><span class="lb-name">斯多葛（守）</span><span class="lb-track"><i id="tk-bar-stoic"></i></span><span class="lb-val" id="tk-val-stoic">0 / 3</span></div>
+<div class="levelbar lb-2"><span class="lb-name">专注（攻）</span><span class="lb-track"><i id="tk-bar-focus"></i></span><span class="lb-val" id="tk-val-focus">0 / 3</span></div>
+<div class="levelbar lb-3"><span class="lb-name">时间（放大）</span><span class="lb-track"><i id="tk-bar-time"></i></span><span class="lb-val" id="tk-val-time">0 / 3</span></div>
+<div class="levelbar lb-4"><span class="lb-name">多元化（防）</span><span class="lb-track"><i id="tk-bar-div"></i></span><span class="lb-val" id="tk-val-div">0 / 3</span></div>
+</div>
+<div class="tk-weak" id="tk-char-weak" aria-live="polite">还没有勾选。先从任意一维挑一条今天就能做到的：写下你的「足够」数字，或设一笔自动转账。</div>
+<div class="tk-tool-foot">
+<button class="btn ghost small" id="tk-char-clear" type="button">清空盘点</button>
+<span class="hint" id="tk-char-status" aria-live="polite">自动保存在本机</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 03 复利计算器 ============ -->
+<section class="tk-sec" id="tk-compound" aria-label="工具 03 · 复利计算器">
+<div class="tk-sec-head">
+<span class="tk-no">仪器 03 · INSTRUMENT</span>
+<h2>复利计算器</h2>
+<span class="tk-sub">COMPOUNDING CALCULATOR</span>
+</div>
+<div class="tk-body">
+<p class="tk-intro">输入月收入、储蓄率、假设年化与年限，看期末财富、本金、收益与「财务安全进度」。收益率只是假设，不代表未来；进度按「年支出 25 倍」的通用经验法则估算，不是保证。</p>
+<form class="tk-form" id="tk-compound-form" novalidate>
+<div class="tk-field-grid">
+<div class="tk-field"><label for="tk-comp-income">月收入（税后）<span class="tk-unit">元</span></label><input type="number" id="tk-comp-income" min="1000" max="500000" step="500" value="20000"></div>
+<div class="tk-field"><label for="tk-comp-rate">储蓄率<span class="tk-unit">%</span></label><input type="number" id="tk-comp-rate" min="0" max="90" step="1" value="15"></div>
+<div class="tk-field"><label for="tk-comp-return">假设年化<span class="tk-unit">%</span></label><input type="number" id="tk-comp-return" min="0" max="15" step="0.5" value="6"></div>
+<div class="tk-field"><label for="tk-comp-years">年限<span class="tk-unit">年</span></label><input type="number" id="tk-comp-years" min="1" max="50" step="1" value="20"></div>
+</div>
+<div class="tk-out" id="tk-compound-out"></div>
+<div class="tk-tool-foot">
+<button class="btn ghost small" id="tk-compound-reset" type="button">恢复默认</button>
+<span class="hint" id="tk-compound-status" aria-live="polite">自动保存在本机</span>
+</div>
+</form>
+</div>
+</section>
+
+<!-- ============ 04 支出审计器 ============ -->
+<section class="tk-sec" id="tk-spend" aria-label="工具 04 · 支出审计器">
+<div class="tk-sec-head">
+<span class="tk-no">仪器 04 · INSTRUMENT</span>
+<h2>支出审计器</h2>
+<span class="tk-sub">SPENDING AUDIT</span>
+</div>
+<div class="tk-body">
+<p class="tk-intro">拖动八类常见支出的滑杆，实时得到月支出合计、储蓄率、年可节省额与 20 年复利演示。节省额按「每类压缩 10%」的教学假设计算，20 年结果只是演示，不等于未来收益。</p>
+<form class="tk-form" id="tk-spend-form" novalidate>
+<div class="tk-income-line">
+<label for="tk-spend-income">月收入（税后）</label>
+<input type="number" id="tk-spend-income" min="1000" max="500000" step="500" value="16000">
+<span class="hint">用来计算储蓄率；只填税后、稳定到手的部分。</span>
+</div>
+<div class="tk-spend-grid" id="tk-spend-cats">
+<div class="tk-spend-row"><label for="tk-sp-food">餐饮</label><input type="range" id="tk-sp-food" data-sp="food" min="0" max="20000" step="100" value="1800" aria-label="餐饮月支出"><span class="tk-spend-val" id="tk-sp-food-v">1,800</span></div>
+<div class="tk-spend-row"><label for="tk-sp-commute">通勤</label><input type="range" id="tk-sp-commute" data-sp="commute" min="0" max="20000" step="100" value="700" aria-label="通勤月支出"><span class="tk-spend-val" id="tk-sp-commute-v">700</span></div>
+<div class="tk-spend-row"><label for="tk-sp-home">住房</label><input type="range" id="tk-sp-home" data-sp="home" min="0" max="40000" step="100" value="4500" aria-label="住房月支出"><span class="tk-spend-val" id="tk-sp-home-v">4,500</span></div>
+<div class="tk-spend-row"><label for="tk-sp-subs">订阅</label><input type="range" id="tk-sp-subs" data-sp="subs" min="0" max="5000" step="50" value="200" aria-label="订阅服务月支出"><span class="tk-spend-val" id="tk-sp-subs-v">200</span></div>
+<div class="tk-spend-row"><label for="tk-sp-fun">娱乐</label><input type="range" id="tk-sp-fun" data-sp="fun" min="0" max="20000" step="100" value="700" aria-label="娱乐月支出"><span class="tk-spend-val" id="tk-sp-fun-v">700</span></div>
+<div class="tk-spend-row"><label for="tk-sp-shop">购物</label><input type="range" id="tk-sp-shop" data-sp="shop" min="0" max="30000" step="100" value="1000" aria-label="购物月支出"><span class="tk-spend-val" id="tk-sp-shop-v">1,000</span></div>
+<div class="tk-spend-row"><label for="tk-sp-study">学习</label><input type="range" id="tk-sp-study" data-sp="study" min="0" max="20000" step="100" value="400" aria-label="学习月支出"><span class="tk-spend-val" id="tk-sp-study-v">400</span></div>
+<div class="tk-spend-row"><label for="tk-sp-other">其他</label><input type="range" id="tk-sp-other" data-sp="other" min="0" max="20000" step="100" value="500" aria-label="其他月支出"><span class="tk-spend-val" id="tk-sp-other-v">500</span></div>
+</div>
+<div class="tk-out" id="tk-spend-out"></div>
+<div class="tk-tool-foot">
+<button class="btn ghost small" id="tk-spend-reset" type="button">恢复默认</button>
+<span class="hint" id="tk-spend-status" aria-live="polite">自动保存在本机</span>
+</div>
+</form>
+</div>
+</section>
+
+<!-- ============ 05 自由数字表 ============ -->
+<section class="tk-sec" id="tk-freedom" aria-label="工具 05 · 自由数字表">
+<div class="tk-sec-head">
+<span class="tk-no">仪器 05 · INSTRUMENT</span>
+<h2>自由数字表</h2>
+<span class="tk-sub">YOUR FREEDOM NUMBER</span>
+</div>
+<div class="tk-body">
+<p class="tk-intro">输入月支出与你想留给「选择权」的月预算，算出你的「足够」数字、25 倍年支出的财务安全线，并按假设收益演示还要多少年。演示不含通胀与波动，不是预测，也不是承诺。</p>
+<form class="tk-form" id="tk-freedom-form" novalidate>
+<div class="tk-field-grid">
+<div class="tk-field"><label for="tk-free-expense">月支出<span class="tk-unit">元</span></label><input type="number" id="tk-free-expense" min="1000" max="200000" step="500" value="10000"></div>
+<div class="tk-field"><label for="tk-free-option">选择权预算 / 月<span class="tk-unit">元</span></label><input type="number" id="tk-free-option" min="0" max="100000" step="500" value="2000"></div>
+<div class="tk-field"><label for="tk-free-assets">现有可投资资产<span class="tk-unit">元</span></label><input type="number" id="tk-free-assets" min="0" max="100000000" step="10000" value="200000"></div>
+<div class="tk-field"><label for="tk-free-monthly">每月可投入<span class="tk-unit">元</span></label><input type="number" id="tk-free-monthly" min="0" max="200000" step="500" value="3000"></div>
+</div>
+<div class="tk-income-line">
+<label for="tk-free-rate">演示假设年化</label>
+<input type="number" id="tk-free-rate" min="0" max="12" step="0.5" value="6">
+<span class="hint">只用于演示「还要多少年」，不代表实际收益；可自行改成更保守的数字。</span>
+</div>
+<div class="tk-out" id="tk-freedom-out"></div>
+<div class="tk-tool-foot">
+<button class="btn ghost small" id="tk-freedom-reset" type="button">恢复默认</button>
+<span class="hint" id="tk-freedom-status" aria-live="polite">自动保存在本机</span>
+</div>
+</form>
+</div>
+</section>
+
+<!-- ============ 06 速查表 ============ -->
+<section class="tk-sec" id="tk-quick" aria-label="速查表 · 四变量与八课动作">
+<div class="tk-sec-head">
+<span class="tk-no">QUICK REFERENCE</span>
+<h2>速查表</h2>
+<span class="tk-sub">ONE PAGE, EIGHT LESSONS</span>
+</div>
+<div class="tk-body">
+<p class="tk-intro">下面五张表是八课的压缩版：四变量框架、八课核心动作、常见误读对照、投资纪律清单、应急金清单。都是教学概括，不是原书原文。</p>
+
+<div class="gemgrid">
+<div class="gemcard"><span class="gem-tag">VARIABLE 01 · 守</span><h4>斯多葛</h4><p>把力气从不可控挪到可控：欲望、比较、情绪反应。先守住本金，再谈收益。</p></div>
+<div class="gemcard"><span class="gem-tag">VARIABLE 02 · 攻</span><h4>专注</h4><p>职业是多数人最大的资产。把时间押在「你擅长且有人愿意付钱」的交集上。</p></div>
+<div class="gemcard"><span class="gem-tag">VARIABLE 03 · 放大</span><h4>时间</h4><p>复利只认年限。早开始、不中断，比择时与聪明更重要。</p></div>
+<div class="gemcard"><span class="gem-tag">VARIABLE 04 · 防</span><h4>多元化</h4><p>不把身家押在单一资产、单一收入上。分散买的是「活下来」的概率。</p></div>
+</div>
+
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>课次</th><th>核心动作</th><th>一句话记住</th></tr></thead>
+<tbody>
+<tr><td>01 财富的代数</td><td>算清收入、支出、储蓄率与时间</td><td>先看清结构，再谈数字。</td></tr>
+<tr><td>02 斯多葛</td><td>写下你的「足够」数字</td><td>警惕生活方式通胀与地位消费。</td></tr>
+<tr><td>03 专注</td><td>找到天赋与市场的交集</td><td>用小实验验证，不靠想象。</td></tr>
+<tr><td>04 时间</td><td>设一笔自动投入，今天开始计时</td><td>早开始比完美方案重要。</td></tr>
+<tr><td>05 多元化</td><td>检查你的单一风险与应急金</td><td>分散的代价是牺牲一点收益。</td></tr>
+<tr><td>06 支出</td><td>优化固定支出，先支付自己</td><td>储蓄率比收益率更可控。</td></tr>
+<tr><td>07 投资</td><td>降费用、长期持有、按纪律再平衡</td><td>复杂不等于高级。</td></tr>
+<tr><td>08 风险与自由</td><td>给现金流做一次压力测试</td><td>选择权比数字更像终点。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>常见说法</th><th>问题在哪</th><th>可以怎么改</th></tr></thead>
+<tbody>
+<tr><td>财富就是收入高</td><td>收入是流量，花掉的部分不会变成财富</td><td>先看储蓄率与时间，而不是工资条</td></tr>
+<tr><td>斯多葛就是忍着</td><td>压抑情绪不是目标，也撑不长久</td><td>分清可控与不可控，把力气用对地方</td></tr>
+<tr><td>专注就是死磕</td><td>可能死磕在一个没有市场的技能上</td><td>天赋与市场的交集，定期重估</td></tr>
+<tr><td>复利就是暴富</td><td>复利需要年限，也会被中断打断</td><td>早开始、持续、别中途离场</td></tr>
+<tr><td>多元化就是平均</td><td>无脑平均不等于适合你</td><td>按风险承受力与期限来配置</td></tr>
+<tr><td>省钱就是降低生活质量</td><td>砍掉的常是地位性消费，不是真正的体验</td><td>优化结构，不用惩罚自己</td></tr>
+<tr><td>指数基金稳赚</td><td>任何投资都有风险，短期也会亏</td><td>低成本、长期、接受波动</td></tr>
+<tr><td>自由就是不工作</td><td>自由是可以选择，不是逃避</td><td>把「能说不」的能力写下来</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tk-cols">
+<div class="tk-col">
+<h4>投资纪律清单</h4>
+<ol>
+<li>先留应急金，再谈投资；不借钱投资。</li>
+<li>用低成本、分散的工具，不追热点。</li>
+<li>设定自动投入，按固定节奏买，不猜时点。</li>
+<li>每年再平衡一次，不因短期涨跌频繁操作。</li>
+<li>不预测市场，只控制成本与行为。</li>
+<li>提前写下：什么情况下你会改变计划。</li>
+</ol>
+</div>
+<div class="tk-col">
+<h4>应急金清单</h4>
+<ul>
+<li>目标：3–12 个月必要支出，通用经验法则，不是原书规定。</li>
+<li>口径：算必要支出，不是全部消费。</li>
+<li>位置：随时能取、本金波动小，不与日常消费混放。</li>
+<li>方式：发薪日自动转账到独立账户。</li>
+<li>复检：每年一次；收入或家庭责任变化时重算。</li>
+<li>边界：超过 12 个月的部分，考虑放进长期投资。</li>
+</ul>
+</div>
+</div>
+
+<div class="tk-stamp-row"><span class="stamp">教学概括 · 不是原书原文</span><span class="hint">速查表只用于复习，不替代你自己的计算与判断。</span></div>
+</div>
+</section>
+
+<!-- ============ 回链 ============ -->
+<section class="tk-sec" id="tk-links" aria-label="返回课程与术语馆">
+<div class="tk-committed">
+<a class="btn primary" href="index.html">← 回到课程首页 · 八课目录</a>
+<a class="btn ghost" href="glossary.html">去术语馆 · 术语表与总测验 →</a>
+</div>
+</section>
+
+<footer class="pagefoot">
+<p class="small" style="margin:0 0 8px">工具舱是《财富的代数》财富工坊的参考页。所有计算、模板与口径均为教学简化与假设，不是原书原文，也不构成投资、保险、税务或法律建议；应急金 3–12 个月、25 倍年支出等说法属于通用经验法则，不是保证。</p>
+<p class="small" style="margin:0">数据只保存在你自己的浏览器里（localStorage），不会上传；每件仪器的清空或恢复默认按钮只处理它自己的记录。</p>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+
+var K_AUDIT = "algebra-audit";
+var K_QUARTET = "algebra-quartet";
+var K_COMPOUND = "algebra-compound";
+var K_SPEND = "algebra-spend";
+var K_FREEDOM = "algebra-freedom";
+
+function load(key) {
+  try {
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function save(key, obj) {
+  try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+}
+function drop(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
+function wan(v) {
+  if (!isFinite(v)) return "—";
+  if (Math.abs(v) >= 1e8) return (v / 1e8).toFixed(2).replace(/\.00$/, "") + " 亿";
+  if (Math.abs(v) >= 1e4) return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, "") + " 万";
+  return Math.round(v).toLocaleString("zh-CN");
+}
+function yuan(v) { return Math.round(v).toLocaleString("zh-CN") + " 元"; }
+function pct(v) { return Math.round(v * 100) + "%"; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function num(id, dflt) {
+  var v = Number($(id).value);
+  return isFinite(v) ? v : dflt;
+}
+function fvMonthly(monthly, years, rate) {
+  var n = Math.round(years * 12), r = rate / 12;
+  if (r === 0) return monthly * n;
+  return monthly * (Math.pow(1 + r, n) - 1) / r;
+}
+
+/* ---------- 01 财富体检表 ---------- */
+var auditBoxes = Array.prototype.slice.call(document.querySelectorAll("#tk-audit-list input[type=checkbox]"));
+var AUDIT_DIAG = [
+  "还没有勾选。先挑一件今天就能做到的小事，比如算出自己的月支出。",
+  "刚开头，先补最基础的一件：知道月支出，或先设一笔自动转账。",
+  "有两三块地基了。优先补「应急金」与「自动转账」，它们让复利真正启动。",
+  "骨架搭好一半。把「足够」数字写下来，再看一眼投资费用率。",
+  "已经接近稳健。接下来让储蓄与投资自动化，减少靠意志力的环节。",
+  "结构基本完整。把「收入多元化」与「健康与保险」纳入年度复检。",
+  "八项都点亮了。保持每半年复检一次，把注意力放回职业与生活质量。"
+];
+function renderAudit(saveIt) {
+  var ids = [];
+  var n = 0;
+  auditBoxes.forEach(function (b) {
+    if (b.checked) { ids.push(b.dataset.audit); n += 1; }
+  });
+  $("tk-audit-score").textContent = n + " / 8";
+  $("tk-audit-diag").textContent = AUDIT_DIAG[n];
+  $("tk-audit-status").textContent = n ? "✓ 已自动保存 · " + n + " / 8 项" : "还没有记录，勾选后自动保存";
+  if (saveIt) save(K_AUDIT, { ids: ids, score: n, updated: Date.now() });
+}
+auditBoxes.forEach(function (b) {
+  b.addEventListener("change", function () { renderAudit(true); });
+});
+$("tk-audit-clear").addEventListener("click", function () {
+  auditBoxes.forEach(function (b) { b.checked = false; });
+  drop(K_AUDIT);
+  renderAudit(false);
+  $("tk-audit-status").textContent = "已清空（本机记录已删除）";
+});
+
+/* ---------- 02 四变量盘点 ---------- */
+var DIMS = [
+  { k: "stoic", name: "斯多葛（守）", advice: "每天记账一行「这笔钱买的是什么」，并做一次 48 小时冷静期实验：把想买的东西放进清单，两天后再决定。" },
+  { k: "focus", name: "专注（攻）", advice: "选一项「你擅长且有人愿意付钱」的技能，每周固定 3 次、每次 45 分钟深度练习，月底做一次小交付。" },
+  { k: "time", name: "时间（放大）", advice: "设一笔小额自动转账（哪怕每月 300 元），把期限写成 10 年，并约定只在发薪日看一次账户。" },
+  { k: "div", name: "多元化（防）", advice: "先算出 3 个月必要支出作为应急金目标，再列出你唯一的收入来源，写下一条降低依赖的具体动作。" }
+];
+var charBoxes = Array.prototype.slice.call(document.querySelectorAll("#tk-char-list input[type=checkbox]"));
+function charCounts() {
+  var c = { stoic: 0, focus: 0, time: 0, div: 0 };
+  var ids = [];
+  charBoxes.forEach(function (b) {
+    if (b.checked) { c[b.dataset.dim] += 1; ids.push(b.dataset.dim); }
+  });
+  return { counts: c, ids: ids };
+}
+function renderChar(saveIt) {
+  var r = charCounts();
+  var total = 0;
+  DIMS.forEach(function (d) {
+    var n = r.counts[d.k];
+    total += n;
+    var bar = $("tk-bar-" + d.k), val = $("tk-val-" + d.k);
+    if (bar) bar.style.width = Math.round(n / 3 * 100) + "%";
+    if (val) val.textContent = n + " / 3";
+  });
+  var weak = DIMS[0], weakN = r.counts[weak.k];
+  DIMS.forEach(function (d) { if (r.counts[d.k] < weakN) { weak = d; weakN = r.counts[d.k]; } });
+  var msg;
+  if (total === 0) {
+    msg = "还没有勾选。先从任意一维挑一条今天就能做到的：写下你的「足够」数字，或设一笔自动转账。";
+  } else if (weakN === 3) {
+    msg = "四个维度都已经点亮（12 / 12）。接下来不是继续加项目，而是每季度复检一次，看看哪一维因为生活变化又松动了。";
+  } else {
+    msg = "当前最弱的一维是「" + weak.name + "」（" + weakN + " / 3）。30 天补强建议：" + weak.advice + "（计分为教学简化，只用来找方向。）";
+  }
+  $("tk-char-weak").innerHTML = "<b>最弱一维与补强：</b>" + msg;
+  $("tk-char-status").textContent = total ? "✓ 已自动保存 · " + total + " / 12 条" : "还没有记录，勾选后自动保存";
+  if (saveIt) save(K_QUARTET, { ids: r.ids, counts: r.counts, updated: Date.now() });
+}
+charBoxes.forEach(function (b) {
+  b.addEventListener("change", function () { renderChar(true); });
+});
+$("tk-char-clear").addEventListener("click", function () {
+  charBoxes.forEach(function (b) { b.checked = false; });
+  drop(K_QUARTET);
+  renderChar(false);
+  $("tk-char-status").textContent = "已清空（本机记录已删除）";
+});
+
+/* ---------- 03 复利计算器 ---------- */
+function compoundRead() {
+  return {
+    income: clamp(num("tk-comp-income", 20000), 1000, 500000),
+    rate: clamp(num("tk-comp-rate", 15), 0, 90) / 100,
+    ret: clamp(num("tk-comp-return", 6), 0, 15) / 100,
+    years: clamp(num("tk-comp-years", 20), 1, 50)
+  };
+}
+function compoundCalc(v) {
+  var monthly = v.income * v.rate;
+  var future = fvMonthly(monthly, v.years, v.ret);
+  var principal = monthly * 12 * v.years;
+  var annualExpense = v.income * 12 * (1 - v.rate);
+  var safeLine = annualExpense * 25;
+  return {
+    monthly: monthly, future: future, principal: principal, growth: future - principal,
+    annualExpense: annualExpense, safeLine: safeLine,
+    progress: safeLine > 0 ? future / safeLine : 0
+  };
+}
+function renderCompound(saveIt) {
+  var v = compoundRead();
+  var c = compoundCalc(v);
+  var plusRate = compoundCalc({ income: v.income, rate: Math.min(0.9, v.rate + 0.05), ret: v.ret, years: v.years });
+  var plusYears = compoundCalc({ income: v.income, rate: v.rate, ret: v.ret, years: Math.min(50, v.years + 5) });
+  var barW = clamp(c.progress * 100, 0, 100);
+  var html = "";
+  html += "<h4>按假设 " + (v.ret * 100).toFixed(1).replace(/\.0$/, "") + "% 年化、持续 " + v.years + " 年：期末财富约 " + wan(c.future) + "</h4>";
+  html += "<div class='tk-numgrid'>";
+  html += "<div class='tk-num'><span class='tk-num-k'>期末财富</span><span class='tk-num-v'>" + wan(c.future) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>本金</span><span class='tk-num-v'>" + wan(c.principal) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>收益（时间放大）</span><span class='tk-num-v tk-good'>" + wan(c.growth) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>财务安全进度</span><span class='tk-num-v" + (c.progress >= 1 ? " tk-good" : "") + "'>" + pct(c.progress) + "</span></div>";
+  html += "</div>";
+  html += "<div class='levelbar lb-3'><span class='lb-name'>安全进度</span><span class='lb-track'><i style='width:" + barW.toFixed(1) + "%'></i></span><span class='lb-val'>" + pct(c.progress) + "</span></div>";
+  html += "<p style='margin-top:8px'>每月存下 " + yuan(c.monthly) + "，本金合计 " + wan(c.principal) + "；二十年后账户里约 " + pct(c.future > 0 ? c.growth / c.future : 0) + " 的部分不是你存进去的。安全线按年支出（约 " + wan(c.annualExpense) + "）的 25 倍估算，约 " + wan(c.safeLine) + "，这是通用经验法则，不是保证。</p>";
+  html += "<p>敏感度：储蓄率 +5 个百分点 → 期末约多 " + wan(plusRate.future - c.future) + "；再延长 5 年 → 约多 " + wan(plusYears.future - c.future) + "（均以当前假设推算）。</p>";
+  html += "<p class='tk-note'>以上是教学演示，收益率只是假设，不代表未来收益，也不构成投资建议；不计税与通胀。</p>";
+  $("tk-compound-out").innerHTML = html;
+  if (saveIt) {
+    save(K_COMPOUND, { income: v.income, rate: Math.round(v.rate * 100), ret: v.ret * 100, years: v.years, updated: Date.now() });
+    $("tk-compound-status").textContent = "✓ 已自动保存";
+  }
+}
+["tk-comp-income", "tk-comp-rate", "tk-comp-return", "tk-comp-years"].forEach(function (id) {
+  $(id).addEventListener("input", function () { renderCompound(true); });
+  $(id).addEventListener("change", function () { renderCompound(true); });
+});
+$("tk-compound-reset").addEventListener("click", function () {
+  $("tk-comp-income").value = 20000;
+  $("tk-comp-rate").value = 15;
+  $("tk-comp-return").value = 6;
+  $("tk-comp-years").value = 20;
+  drop(K_COMPOUND);
+  renderCompound(false);
+  $("tk-compound-status").textContent = "已恢复默认（本机记录已删除）";
+});
+
+/* ---------- 04 支出审计器 ---------- */
+var spendRanges = Array.prototype.slice.call(document.querySelectorAll("#tk-spend-cats input[type=range]"));
+var SPEND_DEFAULTS = { food: 1800, commute: 700, home: 4500, subs: 200, fun: 700, shop: 1000, study: 400, other: 500 };
+function spendRead() {
+  var cats = {}, total = 0;
+  spendRanges.forEach(function (r) {
+    var v = clamp(Number(r.value), 0, 100000);
+    cats[r.dataset.sp] = v;
+    total += v;
+  });
+  return { cats: cats, total: total, income: clamp(num("tk-spend-income", 16000), 1000, 500000) };
+}
+function renderSpend(saveIt) {
+  var s = spendRead();
+  var rate = (s.income - s.total) / s.income;
+  var annualSave = s.total * 0.1 * 12;
+  var twenty = fvMonthly(annualSave / 12, 20, 0.06);
+  spendRanges.forEach(function (r) {
+    var el = $(r.id + "-v");
+    if (el) el.textContent = Math.round(Number(r.value)).toLocaleString("zh-CN");
+  });
+  var html = "";
+  html += "<h4>当前结构：月支出约 " + yuan(s.total) + "，储蓄率 " + pct(rate) + "</h4>";
+  html += "<div class='tk-numgrid'>";
+  html += "<div class='tk-num'><span class='tk-num-k'>月支出合计</span><span class='tk-num-v'>" + wan(s.total) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>储蓄率</span><span class='tk-num-v " + (rate < 0 ? "tk-bad" : (rate >= 0.2 ? "tk-good" : "")) + "'>" + pct(rate) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>年可节省额</span><span class='tk-num-v'>" + wan(annualSave) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>20 年后（演示）</span><span class='tk-num-v tk-good'>" + wan(twenty) + "</span></div>";
+  html += "</div>";
+  html += "<p>计算口径：年可节省额 = 月支出 × 10% × 12（教学假设：每类支出压缩 10%）；把省下的钱按月投入、假设年化 6% 持续 20 年，约为 " + wan(twenty) + "。储蓄率 =（月收入 − 月支出）÷ 月收入。</p>";
+  if (rate < 0) {
+    html += "<p><b style='color:var(--zhu)'>当前支出已经超过收入。</b>先别谈投资，把固定支出与债务列出来，优先恢复收支平衡。</p>";
+  } else if (rate < 0.1) {
+    html += "<p>储蓄率偏低时，先找一项可以立刻优化的固定支出（订阅、通勤、购物），比研究收益率更有效。</p>";
+  } else {
+    html += "<p>结构还有优化空间：优先动「可替代性强、不会明显降低生活质量」的支出，而不是砍掉让你恢复精力的部分。</p>";
+  }
+  html += "<p class='tk-note'>以上为教学演示，20 年结果不代表未来收益；支出分类与默认金额是示例，请按你的真实账单修改。</p>";
+  $("tk-spend-out").innerHTML = html;
+  if (saveIt) {
+    save(K_SPEND, { income: s.income, cats: s.cats, updated: Date.now() });
+    $("tk-spend-status").textContent = "✓ 已自动保存";
+  }
+}
+spendRanges.forEach(function (r) {
+  r.addEventListener("input", function () { renderSpend(true); });
+  r.addEventListener("change", function () { renderSpend(true); });
+});
+$("tk-spend-income").addEventListener("input", function () { renderSpend(true); });
+$("tk-spend-income").addEventListener("change", function () { renderSpend(true); });
+$("tk-spend-reset").addEventListener("click", function () {
+  spendRanges.forEach(function (r) { r.value = SPEND_DEFAULTS[r.dataset.sp]; });
+  $("tk-spend-income").value = 16000;
+  drop(K_SPEND);
+  renderSpend(false);
+  $("tk-spend-status").textContent = "已恢复默认（本机记录已删除）";
+});
+
+/* ---------- 05 自由数字表 ---------- */
+function freedomRead() {
+  return {
+    expense: clamp(num("tk-free-expense", 10000), 1000, 200000),
+    option: clamp(num("tk-free-option", 2000), 0, 100000),
+    assets: clamp(num("tk-free-assets", 200000), 0, 100000000),
+    monthly: clamp(num("tk-free-monthly", 3000), 0, 200000),
+    ret: clamp(num("tk-free-rate", 6), 0, 12) / 100
+  };
+}
+function yearsToTarget(v, target) {
+  if (v.assets >= target) return 0;
+  var bal = v.assets, r = v.ret / 12, y = 0;
+  while (bal < target && y < 80) {
+    for (var m = 0; m < 12; m++) bal = bal * (1 + r) + v.monthly;
+    y += 1;
+  }
+  return bal >= target ? y : -1;
+}
+function renderFreedom(saveIt) {
+  var v = freedomRead();
+  var enoughMonthly = v.expense + v.option;
+  var annual = enoughMonthly * 12;
+  var safe = annual * 25;
+  var yrs = yearsToTarget(v, safe);
+  var html = "";
+  html += "<h4>你的「足够」数字：每月约 " + yuan(enoughMonthly) + "（含选择权预算）</h4>";
+  html += "<div class='tk-numgrid'>";
+  html += "<div class='tk-num'><span class='tk-num-k'>「足够」年支出</span><span class='tk-num-v'>" + wan(annual) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>25 倍安全线</span><span class='tk-num-v'>" + wan(safe) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>现有可投资资产</span><span class='tk-num-v'>" + wan(v.assets) + "</span></div>";
+  html += "<div class='tk-num'><span class='tk-num-k'>按假设还要（演示）</span><span class='tk-num-v " + (yrs === 0 ? "tk-good" : "") + "'>" + (yrs === 0 ? "已覆盖" : (yrs < 0 ? "80 年以上" : "约 " + yrs + " 年")) + "</span></div>";
+  html += "</div>";
+  html += "<p>计算口径：「足够」月支出 = 月支出 + 选择权预算；安全线 = 年支出 × 25（通用经验法则，对应约 4% 的长期提取经验，不是保证）。推算假设：现有资产与每月投入按 " + (v.ret * 100).toFixed(1).replace(/\.0$/, "") + "% 年化复利，不含通胀、税费与波动。</p>";
+  if (yrs === 0) {
+    html += "<p>按这个口径，现有资产已经覆盖安全线。接下来要回答的是：这些钱是否真的能支撑你想要的生活，而不是数字是否够大。</p>";
+  } else if (v.option > 0) {
+    html += "<p>其中选择权预算每月 " + yuan(v.option) + "，一年约 " + wan(v.option * 12) + "。它买的是「能说不、能等、能照顾人」的余地，不是消费品；如果预算紧张，可以先从更小的金额开始。</p>";
+  } else {
+    html += "<p>你暂时没有给选择权留预算。试着填一个你愿意为「可以不做什么」付出的月金额，哪怕很小——这是把自由变成具体数字的第一步。</p>";
+  }
+  html += "<p class='tk-note'>这是纯演示：实际收益会波动，收入与支出也会变化。不要把这个年数当成承诺或期限。</p>";
+  $("tk-freedom-out").innerHTML = html;
+  if (saveIt) {
+    save(K_FREEDOM, { expense: v.expense, option: v.option, assets: v.assets, monthly: v.monthly, rate: v.ret * 100, updated: Date.now() });
+    $("tk-freedom-status").textContent = "✓ 已自动保存";
+  }
+}
+["tk-free-expense", "tk-free-option", "tk-free-assets", "tk-free-monthly", "tk-free-rate"].forEach(function (id) {
+  $(id).addEventListener("input", function () { renderFreedom(true); });
+  $(id).addEventListener("change", function () { renderFreedom(true); });
+});
+$("tk-freedom-reset").addEventListener("click", function () {
+  $("tk-free-expense").value = 10000;
+  $("tk-free-option").value = 2000;
+  $("tk-free-assets").value = 200000;
+  $("tk-free-monthly").value = 3000;
+  $("tk-free-rate").value = 6;
+  drop(K_FREEDOM);
+  renderFreedom(false);
+  $("tk-freedom-status").textContent = "已恢复默认（本机记录已删除）";
+});
+
+/* ---------- 表单回车不跳转 ---------- */
+["tk-compound-form", "tk-spend-form", "tk-freedom-form"].forEach(function (id) {
+  $(id).addEventListener("submit", function (e) { e.preventDefault(); });
+});
+
+/* ---------- 读取本机记录 ---------- */
+(function initAudit() {
+  var saved = load(K_AUDIT);
+  if (saved && saved.ids && saved.ids.length) {
+    auditBoxes.forEach(function (b) {
+      if (saved.ids.indexOf(b.dataset.audit) >= 0) b.checked = true;
+    });
+  }
+  renderAudit(false);
+})();
+(function initChar() {
+  var saved = load(K_QUARTET);
+  if (saved && saved.ids && saved.ids.length) {
+    charBoxes.forEach(function (b) {
+      if (saved.ids.indexOf(b.dataset.dim) >= 0) b.checked = true;
+    });
+  }
+  renderChar(false);
+})();
+(function initCompound() {
+  var saved = load(K_COMPOUND);
+  if (saved) {
+    if (typeof saved.income === "number") $("tk-comp-income").value = saved.income;
+    if (typeof saved.rate === "number") $("tk-comp-rate").value = saved.rate;
+    if (typeof saved.ret === "number") $("tk-comp-return").value = saved.ret;
+    if (typeof saved.years === "number") $("tk-comp-years").value = saved.years;
+    renderCompound(false);
+    $("tk-compound-status").textContent = "✓ 已读取本机记录";
+    return;
+  }
+  renderCompound(false);
+})();
+(function initSpend() {
+  var saved = load(K_SPEND);
+  if (saved && saved.cats) {
+    spendRanges.forEach(function (r) {
+      if (typeof saved.cats[r.dataset.sp] === "number") r.value = saved.cats[r.dataset.sp];
+    });
+    if (typeof saved.income === "number") $("tk-spend-income").value = saved.income;
+    renderSpend(false);
+    $("tk-spend-status").textContent = "✓ 已读取本机记录";
+    return;
+  }
+  renderSpend(false);
+})();
+(function initFreedom() {
+  var saved = load(K_FREEDOM);
+  if (saved) {
+    if (typeof saved.expense === "number") $("tk-free-expense").value = saved.expense;
+    if (typeof saved.option === "number") $("tk-free-option").value = saved.option;
+    if (typeof saved.assets === "number") $("tk-free-assets").value = saved.assets;
+    if (typeof saved.monthly === "number") $("tk-free-monthly").value = saved.monthly;
+    if (typeof saved.rate === "number") $("tk-free-rate").value = saved.rate;
+    renderFreedom(false);
+    $("tk-freedom-status").textContent = "✓ 已读取本机记录";
+    return;
+  }
+  renderFreedom(false);
+})();
+})();</script>
+</body>
+</html>

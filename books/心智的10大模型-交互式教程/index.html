@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《心智的10大模型》· 心智模型实验室 — 用物理、工程与数学拆解大脑</title>
+<meta name="description" content="格蕾丝·林赛《心智的10大模型》交互式教程：十台亲手可调的计算神经科学实验台，从单个脉冲神经元一直推演到贝叶斯推断与多巴胺强化学习。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 首页私有样式 home- ===== */
+.home-hero { position: relative; padding: clamp(38px, 6vw, 70px) 0 10px; }
+.home-hero::before { content: ""; position: absolute; inset: 14px 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong), transparent); }
+.home-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em; color: var(--dian-2); text-transform: uppercase; margin: 0 0 14px; }
+.home-hero h1 { font-size: clamp(38px, 6.4vw, 66px); line-height: 1.08; letter-spacing: 0.01em; margin: 0 0 6px; }
+.home-hero h1 .home-sub { display: block; font-size: clamp(15px, 2.3vw, 20px); font-family: var(--kai); font-weight: 400; letter-spacing: 0.16em; color: var(--jin-2); margin-top: 14px; }
+.home-lede { max-width: 790px; font-size: 16.5px; line-height: 2; color: var(--ink-2); margin: 18px 0 0; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+.home-graph { margin: 28px 0 0; border: 1px solid var(--line-strong); background: var(--panel); color: var(--panel-ink); padding: 14px 16px 10px; position: relative; overflow: hidden; }
+.home-graph svg { display: block; width: 100%; height: 126px; }
+.home-graph .home-glabel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--panel-muted); margin-top: 6px; }
+.home-graph .home-glabel b { color: var(--jin-on-panel); font-family: var(--mono); font-weight: 400; }
+.home-warnbar { margin: 18px 0 0; padding: 11px 14px; border-left: 3px solid var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 46%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.home-warnbar b { color: var(--zhu-2); }
+.home-section { padding: clamp(30px, 4.6vw, 52px) 0 6px; }
+.home-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-bottom: 1px solid var(--line-strong); padding-bottom: 10px; margin: 0 0 20px; }
+.home-sec-head .home-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--dian-2); }
+.home-sec-head h2 { font-size: clamp(22px, 2.6vw, 29px); margin: 0; }
+.home-sec-head p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1 1 300px; text-align: right; }
+.home-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.home-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.home-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.home-card { border: 1px solid var(--line-strong); background: var(--card); padding: 15px 16px; position: relative; }
+.home-card .home-cno { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--zhu); }
+.home-card h3 { font-size: 16px; margin: 5px 0 6px; }
+.home-card p { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+.home-pillar { border: 1px solid var(--line); background: var(--card); padding: 14px 14px 12px; border-top: 4px solid var(--line-strong); }
+.home-pillar.p1 { border-top-color: var(--ph1); }
+.home-pillar.p2 { border-top-color: var(--ph2); }
+.home-pillar.p3 { border-top-color: var(--ph3); }
+.home-pillar.p4 { border-top-color: var(--ph4); }
+.home-pillar .home-pn { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--muted); }
+.home-pillar .home-pword { display: block; font-family: var(--serif); font-size: 26px; line-height: 1.1; color: var(--ink); margin: 4px 0 3px; }
+.home-pillar h3 { font-size: 14px; margin: 0 0 6px; color: var(--jin-2); }
+.home-pillar p { margin: 0; font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+.home-test { border: 1px solid var(--line-strong); background: var(--card); padding: 16px 16px 14px; }
+.home-test .home-tq { font-family: var(--serif); font-size: 14.5px; line-height: 1.7; margin: 0 0 4px; }
+.home-test .home-tq b { color: var(--zhu); }
+.home-test .home-tmeta { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--dian-2); }
+.home-test .home-opts { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 0; }
+.home-test .home-opts .btn { justify-content: flex-start; text-align: left; font-size: 12.5px; line-height: 1.6; }
+.home-test .home-opts .btn.right { border-color: var(--dian); background: var(--dian-soft); color: var(--dian-2); font-weight: 700; }
+.home-test .home-opts .btn.wrong { border-color: var(--zhu); background: var(--zhu-soft); color: var(--zhu-2); }
+.home-test .home-opts .btn:disabled { cursor: default; opacity: 0.9; }
+.home-verdict { margin: 11px 0 0; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 40%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); display: none; }
+.home-verdict.show { display: block; }
+.home-verdict b { color: var(--ink); }
+.home-progressbox { border: 1px solid var(--line-strong); background: var(--card); padding: 16px 18px; margin: 26px 0 0; }
+.home-progressbox .small { margin: 8px 0 0; }
+.home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.home-route { border: 1px solid var(--line-strong); background: var(--card); padding: 16px; }
+.home-route .home-rk { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.18em; color: var(--dian-2); }
+.home-route h3 { font-size: 17px; margin: 5px 0 4px; }
+.home-route .home-rd { font-size: 12px; color: var(--zhu-2); font-family: var(--kai); margin: 0 0 9px; }
+.home-route p { font-size: 12.5px; line-height: 1.8; color: var(--ink-3); margin: 0 0 8px; }
+.home-route ol { margin: 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.home-list { border-top: 1px solid var(--line); margin: 0; padding: 0; list-style: none; }
+.home-list li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.home-list li b { color: var(--ink); }
+.home-list li::before { content: "§"; color: var(--jin); font-weight: 700; margin-right: 9px; font-family: var(--serif); }
+.home-disclaimer { margin: 34px 0 0; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 62%, var(--card)); padding: 18px 18px 14px; }
+.home-disclaimer h2 { font-size: 17px; margin: 0 0 10px; }
+.home-disclaimer p, .home-disclaimer li { font-size: 12.5px; line-height: 1.85; color: var(--ink-3); }
+.home-disclaimer ol { margin: 0; padding-left: 1.3em; }
+.home-disclaimer b { color: var(--ink-2); }
+.home-foot { padding: 26px 0 46px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+.home-foot .home-sig { font-family: var(--kai); letter-spacing: 0.16em; color: var(--jin-2); }
+.home-foot-nav { display: flex; flex-wrap: wrap; gap: 14px; }
+@media (max-width: 980px) {
+  .home-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .home-grid-3, .home-routes { grid-template-columns: 1fr; }
+  .home-grid-2 { grid-template-columns: 1fr; }
+  .home-sec-head p { text-align: left; }
+}
+@media (max-width: 620px) {
+  .home-grid-4 { grid-template-columns: 1fr; }
+  .home-graph { padding: 12px 13px 10px; }
+  .home-graph svg { display: none; }
+  .home-graph .home-glabel { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; font-size: 10.5px; letter-spacing: 0.04em; margin-top: 0; }
+  .home-graph .home-glabel span { border-left: 2px solid var(--jin-on-panel); padding-left: 7px; line-height: 1.5; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">OVERVIEW · 十大数学模型</span>
+<span class="tb-title">模型实验室</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="home-hero">
+<p class="home-kicker">MODELS OF THE MIND · GRACE LINDSAY</p>
+<h1>心智的10大模型<span class="home-sub">物理学、工程学和数学如何塑造我们对大脑的理解</span></h1>
+<p class="home-lede">大脑里约有八百六十亿个神经元、上百万亿个突触。如果一个理论试图记下每一颗钠离子的位置，它就和真实大脑一样庞大且同样难以看懂。计算神经科学家格蕾丝·林赛（Grace Lindsay）在《心智的10大模型》中展示了一条更聪明的路：像物理学家假设「球形奶牛」一样，针对具体问题舍弃冗余细节，用十套逐层放大的数学模型把大脑拆开来看。这套交互式教程把书中的十组核心思想做成十台可亲手拨动的实验仪器：每一章先做一次参数推演，看懂公式究竟在算什么，再读正文与历史争议。</p>
+<div class="home-actions">
+<a class="btn solid" href="chapters/ch01-spike.html">从第 01 个模型开始 →</a>
+<a class="btn ghost" href="#toc">直接看十章地图</a>
+<a class="btn ghost" href="toolkit.html">先去仪器总台</a>
+<a class="btn ghost" href="glossary.html">概念词典与实验日志</a>
+</div>
+
+<div class="home-graph" aria-label="十模型尺度光谱示意">
+<svg viewBox="0 0 920 126" role="img" aria-label="从离子通道到大统一理论的计算神经科学尺度图">
+  <defs>
+    <linearGradient id="mm-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6ec5bc"/>
+      <stop offset="35%" stop-color="#d5b26a"/>
+      <stop offset="70%" stop-color="#de7b6b"/>
+      <stop offset="100%" stop-color="#8cb2d9"/>
+    </linearGradient>
+  </defs>
+  <line x1="36" y1="68" x2="884" y2="68" stroke="url(#mm-grad)" stroke-width="2.5" opacity="0.85"/>
+  <path d="M40 68 L70 68 L78 24 L86 84 L94 68 L175 68" fill="none" stroke="#6ec5bc" stroke-width="2"/>
+  <rect x="210" y="42" width="46" height="46" fill="none" stroke="#6ec5bc" stroke-width="1.6"/>
+  <line x1="210" y1="78" x2="256" y2="48" stroke="#de7b6b" stroke-width="1.8"/>
+  <circle cx="342" cy="68" r="22" fill="none" stroke="#d5b26a" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="342" cy="46" r="3" fill="#d5b26a"/><circle cx="364" cy="68" r="3" fill="#d5b26a"/><circle cx="320" cy="68" r="3" fill="#d5b26a"/>
+  <path d="M415 68 Q435 34 455 68 T495 68" fill="none" stroke="#d5b26a" stroke-width="2"/>
+  <path d="M555 46 C590 46, 585 90, 620 90 C655 90, 650 46, 685 46" fill="none" stroke="#de7b6b" stroke-width="2"/>
+  <circle cx="758" cy="68" r="22" fill="none" stroke="#8cb2d9" stroke-width="1.4"/>
+  <line x1="744" y1="52" x2="774" y2="82" stroke="#8cb2d9" stroke-width="1.2"/><line x1="774" y1="52" x2="744" y2="82" stroke="#8cb2d9" stroke-width="1.2"/>
+  <path d="M824 84 L848 84 L854 32 L862 84 L886 84" fill="none" stroke="#8cb2d9" stroke-width="2"/>
+  <text x="86" y="110" fill="#eef2f0" font-size="11" font-family="monospace" text-anchor="middle">01·02 脉冲与逻辑</text>
+  <text x="342" y="110" fill="#eef2f0" font-size="11" font-family="monospace" text-anchor="middle">03·04·05 吸引子与视野</text>
+  <text x="620" y="110" fill="#eef2f0" font-size="11" font-family="monospace" text-anchor="middle">06·07·08 编码与连接组</text>
+  <text x="835" y="110" fill="#eef2f0" font-size="11" font-family="monospace" text-anchor="middle">09·10 推断与奖赏</text>
+</svg>
+<div class="home-glabel">
+  <span><b>微观机制</b> 膜电位 · 布尔阈值</span>
+  <span><b>回路动力学</b> 联想记忆 · E/I 平衡 · 卷积层</span>
+  <span><b>群体与结构</b> 高效编码 · 低维流形 · 小世界</span>
+  <span><b>规范性目标</b> 贝叶斯推断 · 多巴胺 TD 误差</span>
+</div>
+</div>
+
+<div class="home-warnbar">
+<b>先说一句：</b>所有计算模型都是对真实湿润大脑的「有损压缩」。本教程交互台中的数字与曲线均为<b>教学示意模型</b>（用少量参数重现核心定性规律），并非真实脑区或临床诊断的精确测量值。
+</div>
+</header>
+
+<!-- ================= 一、球形奶牛与四个尺度 ================= -->
+<section class="home-section">
+<div class="home-sec-head">
+<span class="home-no">PART 00 · METHODOLOGY</span>
+<h2>全书的总钥匙：为什么要先造一只「球形奶牛」</h2>
+<p>理解林赛全书主线的四个观测尺度</p>
+</div>
+<div class="home-grid-4">
+  <div class="home-pillar p1">
+    <span class="home-pn">SCALE 01 · CELLULAR</span>
+    <span class="home-pword">脉冲与门</span>
+    <h3>第 01–02 章</h3>
+    <p>把生物神经元抽象为「带漏电的电容」或「布尔阈值开关」。先弄清单个细胞如何把连续电流变成全或无脉冲，以及线性边界的上限。</p>
+  </div>
+  <div class="home-pillar p2">
+    <span class="home-pn">SCALE 02 · CIRCUIT</span>
+    <span class="home-pword">记忆与稳态</span>
+    <h3>第 03–05 章</h3>
+    <p>神经元连成网络后涌现出三种电路本领：在能量谷底找回记忆（霍普菲尔德）、用抑制刹住兴奋（E/I 平衡）、逐层堆叠提取边缘（CNN）。</p>
+  </div>
+  <div class="home-pillar p3">
+    <span class="home-pn">SCALE 03 · POPULATION</span>
+    <span class="home-pword">压缩与布线</span>
+    <h3>第 06–08 章</h3>
+    <p>换到群体与全脑视角：用信息论量化脉冲带宽，用主成分降维从杂乱发放中抽出运动轨道，用图论解释小世界网络如何省铜线。</p>
+  </div>
+  <div class="home-pillar p4">
+    <span class="home-pn">SCALE 04 · NORMATIVE</span>
+    <span class="home-pword">推断与奖赏</span>
+    <h3>第 09–10 章</h3>
+    <p>从「大脑怎么连线」转向「大脑为什么要这么算」：贝叶斯法则应对感官模糊，时间差分学习用惊喜信号指导未来决策。</p>
+  </div>
+</div>
+</section>
+
+<!-- ================= 二、三题直觉自测 ================= -->
+<section class="home-section">
+<div class="home-sec-head">
+<span class="home-no">PRE-LAB · 3 TESTS</span>
+<h2>开动仪器前，先测三道神经科学直觉</h2>
+<p>点选一个选项，立即对照原书的核心反直觉结论</p>
+</div>
+<div class="home-grid-3">
+  <article class="home-test" data-ht="1" data-ans="b">
+    <p class="home-tmeta">TEST 01 · 建模哲学</p>
+    <p class="home-tq">想要预测大脑皮层如何完成一次伸手抓杯子，最理想的模型应该包含多少生物学细节？</p>
+    <div class="home-opts">
+      <button class="btn ghost" type="button" data-k="a">越多越好，最好精确到每一个离子通道和分子结构</button>
+      <button class="btn ghost" type="button" data-k="b">只保留与手部运动轨迹相关的关键约束，删掉无关细节</button>
+      <button class="btn ghost" type="button" data-k="c">只用一条直线回归，完全不考虑神经元间的交互</button>
+    </div>
+    <div class="home-verdict"><b>解析：</b>正如物理学家笑谈的「真空中的球形奶牛」，模型不是复制品，而是为了回答特定问题而做出的刻意简化。如果模型和真实大脑一样复杂，我们就失去了「理解」它的能力。（对应引言 &amp; 第 01 章）</div>
+  </article>
+
+  <article class="home-test" data-ht="2" data-ans="c">
+    <p class="home-tmeta">TEST 02 · 感知机边界</p>
+    <p class="home-tq">单个经典感知机（一条线性分界线）可以轻松学会 AND 与 OR，但为什么它永远学不会 XOR（异或）？</p>
+    <div class="home-opts">
+      <button class="btn ghost" type="button" data-k="a">因为学习率设得太小，多迭代几千轮就能学会</button>
+      <button class="btn ghost" type="button" data-k="b">因为缺少带泄漏的电容项</button>
+      <button class="btn ghost" type="button" data-k="c">因为平面上两类对角点无法被任意一条直线切开</button>
+    </div>
+    <div class="home-verdict"><b>解析：</b>在二维平面上，(0,0) 与 (1,1) 同属一类，(0,1) 与 (1,0) 同属另一类，它们在正方形对角线上交错。单条直线无论怎么旋转平移都不可能把它们分开，必须引入隐藏层。（对应第 02 章）</div>
+  </article>
+
+  <article class="home-test" data-ht="3" data-ans="a">
+    <p class="home-tmeta">TEST 03 · 奖赏学习</p>
+    <p class="home-tq">当猴子彻底学会「铃响两秒后必有果汁」之后，铃声响起和果汁送到这两个时刻，中脑多巴胺神经元怎么发放？</p>
+    <div class="home-opts">
+      <button class="btn ghost" type="button" data-k="a">听到铃声时猛烈发放，真正喝到果汁时几乎不变</button>
+      <button class="btn ghost" type="button" data-k="b">听到铃声时不反应，只有喝到果汁时才大放异彩</button>
+      <button class="btn ghost" type="button" data-k="c">无论铃声还是果汁，只要有甜味就持续恒定发放</button>
+    </div>
+    <div class="home-verdict"><b>解析：</b>多巴胺编码的不是绝对奖励，而是「时间差分误差」——实际所得减去原本预期。训练完成后，铃声本身带来了意外的好消息，而果汁只是兑现预期，惊喜感已经前移。（对应第 10 章）</div>
+  </article>
+</div>
+</section>
+
+<!-- ================= 三、实验进度与十章地图 ================= -->
+<section class="home-section" id="toc">
+<div class="home-sec-head">
+<span class="home-no">LAB DIRECTORY · 10 MODELS</span>
+<h2>十章交互实验地图</h2>
+<p>每章 15–25 分钟 · 建议按「单细胞 → 网络 → 群体 → 算法」顺序推进</p>
+</div>
+
+<div class="home-progressbox">
+  <div class="progress">
+    <span class="pct" data-progress-pct>0%</span>
+    <div class="bar"><i data-progress-bar></i></div>
+    <span class="label" data-progress-label>0 / 10 个模型已完成</span>
+  </div>
+  <p class="small">本地进度自动保存在浏览器 <code>localStorage</code>（纯本地离线，不会上传任何数据）。<span data-notes-count>实验日志还是空的</span> · <a href="glossary.html#archive">去导出你的实验日志 →</a></p>
+</div>
+
+<div class="toc-list" data-toc></div>
+</section>
+
+<!-- ================= 四、三条阅读路线 ================= -->
+<section class="home-section">
+<div class="home-sec-head">
+<span class="home-no">ROUTES · 三条读法</span>
+<h2>不同背景，怎么刷这十台实验台</h2>
+<p>全书约 3–4 小时可走完一轮</p>
+</div>
+<div class="home-routes">
+  <article class="home-route">
+    <p class="home-rk">ROUTE A · 通读主线</p>
+    <h3>从神经元到智能</h3>
+    <p class="home-rd">适合希望系统跟读原书的读者</p>
+    <p>按原书章节顺序 01 → 10 推进：先看单个神经元怎么把物理定律变成电脉冲，再看网络、编码与降维，最后站到决策目标上看全貌。</p>
+    <ol>
+      <li>先去 <a href="toolkit.html">仪器总台</a> 调一遍抽象度标尺</li>
+      <li>按 01 至 10 顺序完成实验并写批注</li>
+      <li>在 <a href="glossary.html">概念词典</a> 导出整本实验日志</li>
+    </ol>
+  </article>
+  <article class="home-route">
+    <p class="home-rk">ROUTE B · AI 工程师</p>
+    <h3>深度学习的脑科学源头</h3>
+    <p class="home-rd">适合写过神经网络却想看神经来源的读者</p>
+    <p>许多现代 AI 架构都脱胎于神经科学：感知机、吸引子记忆、卷积神经网络以及强化学习 TD 误差。你可以直奔这几台仪器。</p>
+    <ol>
+      <li><a href="chapters/ch02-logic.html">第 02 章</a> 感知机与线性不可分</li>
+      <li><a href="chapters/ch03-memory.html">第 03 章</a> 霍普菲尔德能量谷</li>
+      <li><a href="chapters/ch05-vision.html">第 05 章</a> 卷积核与感受野层级</li>
+      <li><a href="chapters/ch10-rl.html">第 10 章</a> 贝尔曼方程与 TD 误差</li>
+    </ol>
+  </article>
+  <article class="home-route">
+    <p class="home-rk">ROUTE C · 物理与数学视角</p>
+    <h3>微分方程、矩阵与图论</h3>
+    <p class="home-rd">适合偏爱动力学与统计直觉的读者</p>
+    <p>看同一套数学工具如何在大脑不同尺度上反复登场：阻尼振荡、香农熵、主成分流形、小世界拓扑与贝叶斯后验。</p>
+    <ol>
+      <li><a href="chapters/ch04-balance.html">第 04 章</a> E/I 耦合微分方程</li>
+      <li><a href="chapters/ch06-coding.html">第 06 章</a> 信息熵与互信息最大化</li>
+      <li><a href="chapters/ch07-dynamics.html">第 07 章</a> 低维流形与主成分</li>
+      <li><a href="chapters/ch08-connectome.html">第 08 章</a> 小世界与图论重构</li>
+      <li><a href="chapters/ch09-bayes.html">第 09 章</a> 高斯先验与似然融合</li>
+    </ol>
+  </article>
+</div>
+</section>
+
+<!-- ================= 五、边界与声明 ================= -->
+<section class="home-disclaimer" id="disclaimer">
+<h2>科学边界与教学示意模型声明</h2>
+<ol>
+  <li><b>关于原著与改编：</b>本教程依据［美］格蕾丝·林赛（Grace Lindsay）所著《心智的10大模型：物理学、工程学和数学如何塑造我们对大脑的理解》（中译本由刘锦珂译）的章节脉络编写，旨在提供交互式直觉训练，不替代原著文本与严谨学术教材。</li>
+  <li><b>关于「教学示意模型」：</b>页面内所有可调滑杆与曲线（如 LIF 脉冲间隔、Wilson-Cowan 振荡、卷积热力图、PCA 流形、小世界聚类、TD 误差脉冲）均采用<b>极简教学数值近似</b>，用于演示参数增减对系统定性行为的影响，不代表真实动物脑区生理参数或临床医疗指标。</li>
+  <li><b>关于大统一理论的开放性：</b>原书结语讨论了预测编码与自由能原理等「大脑大统一理论」的野心与局限——截至目前，神经科学尚未找到一个能包揽所有脑功能的单一公式，不同尺度仍需要不同的「球形奶牛」。</li>
+</ol>
+</section>
+
+<footer class="home-foot">
+  <span class="home-sig">MIND MODELS LAB · 心智的10大模型</span>
+  <nav class="home-foot-nav" aria-label="站点导航">
+    <a href="chapters/ch01-spike.html">第 01 章</a>
+    <a href="toolkit.html">仪器总台</a>
+    <a href="glossary.html">概念词典与日志</a>
+    <a href="#disclaimer">模型声明</a>
+  </nav>
+</footer>
+
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  document.querySelectorAll(".home-test").forEach(function (card) {
+    var ans = card.dataset.ans;
+    var verdict = card.querySelector(".home-verdict");
+    var btns = card.querySelectorAll(".home-opts .btn");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (card.dataset.done === "1") return;
+        card.dataset.done = "1";
+        var pick = btn.dataset.k;
+        btns.forEach(function (b) {
+          b.disabled = true;
+          if (b.dataset.k === ans) b.classList.add("right");
+        });
+        if (pick !== ans) btn.classList.add("wrong");
+        if (verdict) verdict.classList.add("show");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

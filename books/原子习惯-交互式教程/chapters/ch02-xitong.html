@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 课 · 系统：别只盯着目标 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="你不是没有目标，你是没有系统。把八句话分进目标、系统与混合三栏，把三个目标改写成系统句，再给一套现成系统做体检，看清系统能做什么、不能做什么。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  .c02-tabsbox { margin-top: 6px; }
+  .c02-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 6px; }
+  .c02-bucket {
+    min-height: 96px;
+    padding: 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .c02-bhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+  .c02-bhead b { font-family: var(--mono); color: var(--indigo-2); }
+  .c02-drop {
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--ink-3);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .c02-drop:hover { border-color: var(--indigo); color: var(--indigo-2); }
+  .c02-list { display: grid; gap: 8px; }
+  .c02-empty { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+  .c02-list:not(:empty) + .c02-empty { display: none; }
+  .c02-bank {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 9px;
+    margin: 12px 0 4px;
+  }
+  .c02-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.65;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease;
+  }
+  .c02-card:hover { border-color: var(--indigo); }
+  .c02-card[aria-pressed="true"] { border-color: var(--indigo); box-shadow: inset 0 0 0 1px var(--indigo); }
+  .c02-card.c02-right { border-color: var(--good); background: var(--moss-soft); }
+  .c02-card.c02-wrong { border-color: var(--bad); background: var(--rust-soft); }
+  .c02-why {
+    display: none;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dotted var(--line-strong);
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+  .c02-done .c02-why { display: block; }
+  .c02-rw {
+    margin: 14px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--card);
+  }
+  .c02-rw-goal { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+  .c02-rw-goal b {
+    margin-right: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--rust);
+  }
+  .c02-memo { min-height: 62px; padding: 10px 12px; font-size: 13.5px; line-height: 1.8; }
+  .c02-rw-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .c02-ref-p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+  .c02-ref-p b { color: var(--moss-2); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; }
+  .c02-sample {
+    margin: 12px 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--rust);
+    border-radius: 0 10px 10px 0;
+    background: var(--paper-2);
+    font-family: var(--kai);
+    font-size: 15.5px;
+    line-height: 1.9;
+    color: var(--ink-2);
+  }
+  .c02-pipe-wrap {
+    margin: 12px 0 6px;
+    padding: 10px 12px 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .c02-pipe-wrap svg { display: block; width: 100%; height: auto; }
+  .c02-pipe-cap { margin: 2px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+  .c02-check-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+  .c02-fb-list { margin: 8px 0 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.75; }
+  .c02-fb-list li { margin: 4px 0; }
+  .c02-conclusion {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--indigo-soft);
+    border: 1px solid var(--indigo);
+    border-left: 4px solid var(--indigo);
+    border-radius: 0 12px 12px 0;
+  }
+  .c02-conclusion h4 { margin: 0 0 8px; font-size: 16px; color: var(--indigo-2); }
+  .c02-conclusion p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .c02-conclusion p:last-child { margin-bottom: 0; }
+  .c02-conclusion b { color: var(--ink); }
+  @media (max-width: 820px) {
+    .c02-cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-chapter="ch02">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 02 / 08 · 原理</span>
+<span class="tb-title">系统翻译机</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 02 · SYSTEMS</p>
+<p class="chapno">第 <b>02</b> / 08 课 · 原理 · <span class="coords">约 25–35 分钟</span></p>
+<h1>系统：别只盯着目标</h1>
+<p class="lede">新年计划最常见的样子是：定一个更大的数字，买一套新工具，发一条朋友圈，然后等三周之后发现生活没有变化。问题通常不在目标不够高，而在目标只回答了「去哪儿」，没有回答「今天晚上几点、在哪儿、先做哪一步」。这一课要做一次翻译：把想要的结果翻译成一套能被重复的系统；分清哪句话在描述终点、哪句话在描述动作；也看清系统能做什么、不能做什么。翻译完，你得到的不是又一个决心，而是一条明天就能启动的流程。</p>
+<p class="bookmap">原书对应：<b>第 1 章「惊人的力量」后半</b> · 系统与目标 · 重复 · 环境</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 02</span>
+<h2>系统翻译机</h2>
+<span class="station-sub">THE SYSTEM TRANSLATOR</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：系统翻译机</h3>
+<p class="mini">这件工具训练一个动作：<b>把想要的结果翻译成可重复的系统</b>。三页递进：A 把八句话分成「目标 / 系统 / 混合」；B 把三个目标改写成系统句（对照参考，不判分）；C 给一套现成系统做体检，挑出最弱的一环。分拣标准与模板是教学整理，不是原书原文。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 02 · 教学示例</span></div>
+<p class="quote">「A 给自己定了目标：今年读 24 本书。他买了电子书、列了书单、加入了三个读书群。第三周，阅读 App 的记录是 12 分钟。」<br>「B 也想要 24 本。她只做了一件事：把一本书放在沙发扶手上，每天洗完碗坐下时先读一页，读完把书签夹好。」</p>
+<p>两个人的目标数字一样。差别不在决心，而在 B 有一条可以反复启动的流程，A 只有一句愿望。这份材料要用翻译机：把「我想要」翻译成「我每天在哪儿、先做什么」。</p>
+</div>
+
+<div class="workbench" id="c02-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">系统翻译机 · 三页：分拣 / 改写 / 体检</span>
+<span class="wb-status" id="c02-status" aria-live="polite">已答 0 / 9</span>
+</div>
+<div class="wb-body">
+<div class="c02-tabsbox" data-tabs>
+<div class="tabs" role="tablist" aria-label="系统翻译机的三个阶段">
+<button class="tab active" type="button" data-tab="sort" role="tab">A 分拣：三栏</button>
+<button class="tab" type="button" data-tab="rewrite" role="tab">B 改写：系统句</button>
+<button class="tab" type="button" data-tab="check" role="tab">C 体检：最弱一环</button>
+</div>
+
+<div class="tab-panel show" data-panel="sort">
+<p class="small">八句话，三种成分：只描述终点的是<b>目标句</b>，只描述重复动作的是<b>系统句</b>，把结果和动作拼在一句里的叫<b>混合句</b>。点一张卡，再点某一栏的「放入」；放错了可以点卡片拿回卡池。</p>
+<div class="c02-bank" id="c02-bank" aria-label="待分拣的句子">
+  <button class="c02-card" type="button" data-id="g1" data-ans="goal" aria-pressed="false"><span class="c02-card-t">今年要读 24 本书</span><span class="c02-why">只描述结果和数量，没有说今天做什么。</span></button>
+  <button class="c02-card" type="button" data-id="s1" data-ans="sys" aria-pressed="false"><span class="c02-card-t">每天晚饭后 20:30，在餐桌读一页</span><span class="c02-why">有固定时间、地点和最小动作，可以被重复。</span></button>
+  <button class="c02-card" type="button" data-id="x1" data-ans="mixed" aria-pressed="false"><span class="c02-card-t">这个月瘦 8 公斤，每天午饭后走十分钟</span><span class="c02-why">前半句是结果，后半句是动作；两种成分都在，所以是混合句。</span></button>
+  <button class="c02-card" type="button" data-id="s2" data-ans="sys" aria-pressed="false"><span class="c02-card-t">发薪日第二天，自动转 2000 元到储蓄账户</span><span class="c02-why">一个自动触发的重复流程，不依赖每次下决心。</span></button>
+  <button class="c02-card" type="button" data-id="g2" data-ans="goal" aria-pressed="false"><span class="c02-card-t">我要成为一个自律的人</span><span class="c02-why">身份宣言听起来深，但仍没有回答「今天做什么」。</span></button>
+  <button class="c02-card" type="button" data-id="x2" data-ans="mixed" aria-pressed="false"><span class="c02-card-t">为了明年跑半马，每周二、四下班后跑三公里</span><span class="c02-why">目标与具体动作都在，是典型的混合句。</span></button>
+  <button class="c02-card" type="button" data-id="s3" data-ans="sys" aria-pressed="false"><span class="c02-card-t">睡前把手机放到客厅充电，床头只留书</span><span class="c02-why">改的是环境与默认路径，不是靠忍。</span></button>
+  <button class="c02-card" type="button" data-id="g3" data-ans="goal" aria-pressed="false"><span class="c02-card-t">这个月一定要少刷手机</span><span class="c02-why">决心加结果，仍然没有回答「什么时候、用什么替代」。</span></button>
+</div>
+
+<div class="c02-cols">
+  <div class="c02-bucket" data-bucket="goal">
+    <div class="c02-bhead"><span>目标句 · <b id="c02-count-goal">0</b></span><button class="c02-drop" type="button" data-bucket="goal">放入</button></div>
+    <div class="c02-list" id="c02-list-goal"></div>
+    <p class="c02-empty">只描述结果、数量或决心，没说今天做什么。</p>
+  </div>
+  <div class="c02-bucket" data-bucket="sys">
+    <div class="c02-bhead"><span>系统句 · <b id="c02-count-sys">0</b></span><button class="c02-drop" type="button" data-bucket="sys">放入</button></div>
+    <div class="c02-list" id="c02-list-sys"></div>
+    <p class="c02-empty">只描述可重复的动作流程：触发、动作、标准或恢复方式。</p>
+  </div>
+  <div class="c02-bucket" data-bucket="mixed">
+    <div class="c02-bhead"><span>混合句 · <b id="c02-count-mixed">0</b></span><button class="c02-drop" type="button" data-bucket="mixed">放入</button></div>
+    <div class="c02-list" id="c02-list-mixed"></div>
+    <p class="c02-empty">结果和动作都有：一句话里两种成分。</p>
+  </div>
+</div>
+</div>
+
+<div class="tab-panel" data-panel="rewrite">
+<p class="small">这一页不判分。把三个目标各改写成一句系统句：何时、何地、第一动作、完成标准、断了怎么办。写完点「对照参考」，看看差别在哪。</p>
+
+<div class="c02-rw">
+  <p class="c02-rw-goal"><b>目标 01</b>今年要读 24 本书</p>
+  <label class="sr-only" for="c02-rw-1">把目标 01 改写成系统句</label>
+  <textarea class="memo c02-memo" id="c02-rw-1" rows="2" placeholder="我每天……"></textarea>
+  <div class="c02-rw-bar"><button class="btn ghost small" type="button" data-reveal="#c02-ref-1">对照参考</button></div>
+  <div class="reveal" id="c02-ref-1"><p class="c02-ref-p"><b>参考</b>每天晚饭后 20:30，在餐桌读一页，读完夹书签；断一天，第二天照旧读一页。</p></div>
+</div>
+
+<div class="c02-rw">
+  <p class="c02-rw-goal"><b>目标 02</b>我要瘦 8 公斤</p>
+  <label class="sr-only" for="c02-rw-2">把目标 02 改写成系统句</label>
+  <textarea class="memo c02-memo" id="c02-rw-2" rows="2" placeholder="我每天……"></textarea>
+  <div class="c02-rw-bar"><button class="btn ghost small" type="button" data-reveal="#c02-ref-2">对照参考</button></div>
+  <div class="reveal" id="c02-ref-2"><p class="c02-ref-p"><b>参考</b>每天午饭后走十分钟，走到小区门口就返回；身体不舒服就停，不靠加练补进度。</p></div>
+</div>
+
+<div class="c02-rw">
+  <p class="c02-rw-goal"><b>目标 03</b>我要少刷手机</p>
+  <label class="sr-only" for="c02-rw-3">把目标 03 改写成系统句</label>
+  <textarea class="memo c02-memo" id="c02-rw-3" rows="2" placeholder="我每天……"></textarea>
+  <div class="c02-rw-bar"><button class="btn ghost small" type="button" data-reveal="#c02-ref-3">对照参考</button></div>
+  <div class="reveal" id="c02-ref-3"><p class="c02-ref-p"><b>参考</b>睡前 22:40 把手机放到客厅充电，床头只留书和闹钟；断一天，第二天照旧放客厅。</p></div>
+</div>
+</div>
+
+<div class="tab-panel" data-panel="check">
+<p class="small">下面是一套已经写在纸上的系统。五段里有一段装错了——选出你认为最弱的一段，提交后看诊断。</p>
+<p class="c02-sample">每天早上 7:00，在餐桌旁的椅子上坐下，翻开书读一页，读完合上；如果某天断了，第二天补读三章。</p>
+<div class="c02-pipe-wrap">
+  <svg id="c02-pipe" viewBox="0 0 660 126" role="img" aria-label="系统体检：时间、地点、前置动作、最小动作、中断预案五段，选中一段后高亮"></svg>
+  <p class="c02-pipe-cap">五段零件是教学整理：时间锚点、固定地点、前置动作、最小动作、中断预案。缺一段或装错一段，系统都会在某种情况下停摆。</p>
+</div>
+<div class="chips" id="c02-check" role="group" aria-label="选择这套系统最弱的一段">
+  <button class="chip" type="button" data-k="time" aria-pressed="false">01 时间锚点</button>
+  <button class="chip" type="button" data-k="place" aria-pressed="false">02 固定地点</button>
+  <button class="chip" type="button" data-k="pre" aria-pressed="false">03 前置动作</button>
+  <button class="chip" type="button" data-k="action" aria-pressed="false">04 最小动作</button>
+  <button class="chip" type="button" data-k="plan" aria-pressed="false">05 中断预案</button>
+</div>
+<p class="c02-check-note" id="c02-check-note">提示：先找「哪一段让人一想到就不想做，或者断了以后会干脆放弃」。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c02-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c02-submit" type="button">提交 / 检查</button>
+<button class="btn ghost small" id="c02-reset" type="button">重置</button>
+<span class="hint" id="c02-hint">A 页分拣八张卡；C 页选出最弱一环；B 页不判分。</span>
+</div>
+</div>
+
+<div class="c02-conclusion is-off" id="c02-conclusion">
+<h4>收束 · 目标定方向，系统给重复</h4>
+<p>你不是缺一个更狠的目标，你缺的是「今天什么时候、在哪儿、做哪一步」的答案。系统的价值不是让你更努力，而是让正确的动作在你疲软、没心情、加班的那天，仍然有一个默认路径可以走。</p>
+<p><b>边界：</b>系统只负责放大方向，不负责替你选方向。方向错了，稳定的系统会稳定地把你带错，而且因为你「每天都有执行」，还会更难承认。它同样解决不了资源、身体和结构性问题——那些需要外部支持，不是把流程再优化一遍能解决的。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>目标与系统不是「不要目标」。目标是方向（今年要去哪），系统是今天的动作（现在做什么）。最容易混的是把「计划」当系统：计划描述阶段和结果，系统描述重复；计划可以很漂亮，系统必须小到最累的一天也能启动。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">2.1</span>目标能指方向，但替代不了今天</h2>
+<p>先承认目标有用。没有目标，你不知道该往哪走，也不知道该放弃什么；目标给你方向、给你取舍标准，也给你一个「现在为什么值得做」的理由。问题出在另一个地方：目标只描述终点，不描述今天。</p>
+<p>书里讲过一个容易被忽略的观察（大意是）：赢家和输家往往有同一个目标。想减肥的人都有「瘦十斤」的目标，想写作的人都有「写一本书」的目标，想存钱的人都有「存五万」的目标。目标本身不区分结果，区分结果的是每天发生了什么。只盯着目标，你会一直知道自己「还没到」，却不知道「现在该干嘛」。</p>
+<p>目标还有几个副作用。第一，达成之后动力会消失：跑完马拉松的人很容易停训，因为目标已经没有了。第二，目标容易让人把满足推迟：等瘦下来再开心，等写完再休息，于是一直在「还没到」的状态里生活。第三，目标容易变成自我审判：没做到，就是「我不够自律」——这句话除了让你难受，不产生任何下一步动作。</p>
+<p>所以不是不要目标。目标是方向，系统是今天的路。两者是分工，不是敌人：没有方向，系统会高效地原地打转；没有系统，方向只会停在纸上。</p>
+<blockquote class="quote-block">「你不会上升到目标的高度，你会跌回系统的水平。」<span class="src">——原书第 1 章，书中讲（大意是）</span></blockquote>
+
+<h2><span class="h2no">2.2</span>系统是一个可重复的流程，不是更详细的计划</h2>
+<p>很多人把系统理解成「计划」：年度计划、月度计划、每周待办。但计划常常还是目标换了一种写法。「这周要读三小时」和「今年读 24 本」没有本质区别：它们都在描述结果，没有回答「在哪个时刻、从哪个动作开始」。</p>
+<p>这里给一个可操作的区分（教学整理）：<b>系统 = 可重复的流程 + 被安排过的环境 + 能看见的反馈。</b>拆开说：固定的触发、足够小的动作、可判断的完成标准、中断后的恢复方式——少了环境与反馈，系统会退回成一张待办清单。</p>
+<p>固定的触发，不是「有空的时候」，而是「晚饭后 20:30」「到公司坐下、打开电脑前」。触发越具体，越不需要靠意志力想起来。足够小的动作，小到最累的一天也能做：读一页、走十分钟、写一句话。小不是目标低，是让「开始」这件事不需要谈判。可判断的完成标准，让你做完之后能明确说「做了」还是「没做」：「读一页」可以判断，「认真读」不能判断。恢复方式，是断了之后怎么接上——没有恢复方式的系统，第一次中断就是最后一次。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th>想要的（目标）</th><th>每天跑的（系统）</th></tr></thead>
+<tbody>
+<tr><td>今年读 24 本书</td><td>晚饭后 20:30 在餐桌读一页，读完夹书签</td></tr>
+<tr><td>今年存下 5 万</td><td>发薪日第二天自动转 2000 到单独账户</td></tr>
+<tr><td>瘦 8 公斤</td><td>每天午饭后走十分钟，回到工位前完成</td></tr>
+<tr><td>少刷手机</td><td>睡前把手机放到客厅充电，床头只留书和闹钟</td></tr>
+</tbody>
+</table>
+</div>
+<p>注意右栏的共同点：它们都短、都具体、都能在状态很差的时候执行。系统不是让你「更努力」，而是让正确的动作变成默认路径——不用每天早上重新说服自己一次。</p>
+
+<h2><span class="h2no">2.3</span>为什么小动作反而更靠得住</h2>
+<p>小动作的第一个好处是降低启动成本。人最容易卡住的不是「做多久」，而是「开始」那一下：从沙发上站起来、把书打开、换上跑鞋。把动作缩到两分钟内能开始，等于把门槛降到不需要下决心的高度。健身、写作、阅读都一样：先让身体进入场景，再谈做多少。</p>
+<p>第二个好处是完成感。一次「读一页」是能完成的，完成会在当下给一点反馈；而「今年读 24 本」永远完不成，只能不断提醒你还没做到。系统把大目标切成了每天可以合上的一小段，人的情绪才跟得上。</p>
+<p>第三个好处是它产生证据和惯性。连续做十次小动作，你会开始用「我是会做这件事的人」来描述自己；重复也会让动作越来越省力。这两样东西比一次爆发有用得多——一次爆发通常只证明你能拼命，不能证明你能持续。</p>
+<p>系统还有一层常被忽略的作用：它让你能观察自己。没有系统时，失败只能得出「我不行」；有系统时，失败会变成一个具体问题——是时间不对、地点不对、动作太大、前置动作接错了，还是中断预案没设计？第一个月的任务本来就不是证明你能坚持，而是暴露哪一段装错了。把它当调试期，比当考试期有用得多。</p>
+<div class="callout tip"><span class="tag">练习要点</span><p>把系统写到「不用再做决定」的程度：时间、地点、第一动作都提前定好。检验标准很简单——<b>最累的那天，这套系统还能不能启动？</b>如果不能，先把动作再缩小一半，而不是把意志力再加一倍。系统是给普通日子用的，不是给状态最好的那天用的。</p></div>
+
+<h2><span class="h2no">2.4</span>系统不是万灵药</h2>
+<p>这里必须泼一盆冷水，因为「系统」这个词太容易被供起来。第一种误用，是把系统做成维护工程：颜色编码、五个 App、每周复盘表，花在维护系统上的时间超过做事本身。系统越复杂，越容易在第三周崩掉——因为它本身变成了新的负担。</p>
+<p>第二种误用，是以为「有系统就不需要目标」。系统很擅长把一件事做得更稳定，但它不负责判断这件事值不值得做。方向错了，系统会稳定地把你带错；而且因为「每天都有执行」，你会更难承认方向有问题。系统是放大器，不是指南针。</p>
+<p>第三种误用，是用系统自责：断了一天就说「我的系统失败了，我果然不行」。系统是工具，不是人格测试。它断了，说明设计里有某个环节不适合你现在的处境，应该改设计，而不是给自己下判决。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>这类习惯方法论最容易挨的批评是：把结构性问题说成个人设计问题。一个人没坚持下来，可能是因为抑郁、慢性病、照护负担、两份工作、住的地方根本放不下一张书桌。习惯设计只在「有余地」的生活里起作用。<b>对正在经历家暴、成瘾、贫困或严重心理困扰的人，先保护自己、寻求外部支持</b>——系统设计不替代医疗、法律与制度支持，也不该被拿来要求一个人「再自律一点」。</p></div>
+<p>还有一种边界值得说清楚：不是所有事都适合翻译成每日系统。换工作、离开一段关系、做一次重要的医疗决定，需要的是判断和行动，不是「每天做一点」。把一切都拆成每日重复，有时反而是逃避那个真正需要做的决定。</p>
+
+<h2><span class="h2no">2.5</span>把目标翻译成系统：五个问题</h2>
+<p>回到工具。翻译一个目标，只需要回答五个问题（教学整理）：一，<b>何时</b>——一天里哪个固定时刻？二，<b>何地</b>——在哪个具体位置？三，<b>从哪个动作开始</b>——第一下做什么？四，<b>做到什么算完成</b>——可判断的标准是什么？五，<b>断了怎么办</b>——恢复方式是什么，而不是补偿冲动。</p>
+<p>举个关系里的例子。「我要多陪孩子」是目标；「每天晚饭后 19:30，在客厅地板上，关掉电视，陪他搭十分钟积木，搭完一起收进盒子；错过就第二天照旧」才是系统。注意它没有 KPI 味：系统的目的是让你真的在场十分钟，而不是打卡完成任务。</p>
+<p>再给三个短例子。想读书：每天睡前 22:40，在床头坐下，翻开书读一页，读完关灯。想运动：下班回家换鞋后，先出门走十分钟，回来再洗澡。想存钱：发薪日第二天，自动转 2000 到单独的账户，余额不看。每个例子都只有一个动作，都短，都能在最差的一天执行。涉及减肥、睡眠和运动时，系统要往可持续的方向调：不节食、不熬夜补练，身体不舒服先停下来找医生，而不是先怪自己不够坚持。</p>
+<p>系统不是让生活机械化，而是把「要不要做」的决定从每天的意志力里拿出来，交给时间和环境。真正的自由不是每天重新说服自己一次，而是让重要的动作变成默认路径。</p>
+<p>也不必一次就选定「一辈子要用的系统」。先选一个能在两周内看见自己行为变化的小系统，跑起来，再用结果修正方向：时间不合适就换时间，动作太大就缩小，环境太吵就换位置。系统不是誓约，是可以改的设计稿；愿意改，它才养得活。</p>
+<p>下一课会接着问另一个问题：当系统让你不断重复，那些重复最终会回答「我到底是谁」——那就是身份。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">2.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「目标」和「系统」的分工，下面哪种说法最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>目标是给意志薄弱的人用的，真正厉害的人只靠系统</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>目标定方向，系统提供每天可重复的进步路径</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>系统就是写得更详细的年度计划</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要系统足够稳定，有没有目标都一样</span></button>
+<p class="explain"><b>B。</b>目标是方向，系统是今天走的路，两者是分工。A 把系统变成了新的优越感；C 混淆了计划与系统——计划描述阶段和结果，系统描述可重复的动作；D 高估了系统，方向错了，系统只会稳定地把你带错。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪一句最像「系统句」而不是「目标句」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>今年我要读 24 本书</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>我要瘦 8 公斤</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>我要成为一个自律的人</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每天晚饭后 20:30，在餐桌读一页，读完记下页码</span></button>
+<p class="explain"><b>D。</b>它有固定时间、固定地点、最小动作和完成标准，是能被重复的流程。A、B 是结果加数量；C 是身份宣言，听起来比 A、B 深，但仍然没有回答今天做什么。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于系统的边界，下面哪种理解更接近本课？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>系统能放大正确方向，也能稳定地放大错误；它不替代资源与外部支持</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要系统设计得好，任何目标都能实现</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>系统建立后不会中断，所以不需要中断预案</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>系统越复杂越可靠，最好把一天排满</span></button>
+<p class="explain"><b>A。</b>系统是放大器，不是保证书；它只在你选对方向、且生活有余地时起作用。B 是承诺式误读；C 错在「不会中断」——中断是常态，恢复方式才是系统的核心部件；D 把系统变成了维护工程，越复杂越容易崩。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你真想要的结果，用五个问题把它写成一条系统句：何时、何地、从哪个动作开始、做到什么算完成、断了怎么办。再补一句：最累的那一天，这套系统最小能做到哪一步？</p>
+<textarea class="memo" data-note="ch02-note" rows="6" placeholder="目标：……&#10;系统（何时 / 何地 / 第一动作 / 完成标准 / 中断预案）：……&#10;最累的一天，最小版本是：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch01-fuli.html"><span class="dir">← 上一课</span><span class="t">第 01 课 复利</span></a>
+<a class="next" href="ch03-shenfen.html"><span class="dir">下一课 →</span><span class="t">第 03 课 身份</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var wb = document.getElementById("c02-wb");
+  var bank = document.getElementById("c02-bank");
+  var statusEl = document.getElementById("c02-status");
+  var feedback = document.getElementById("c02-feedback");
+  var conclusion = document.getElementById("c02-conclusion");
+  var submitBtn = document.getElementById("c02-submit");
+  var resetBtn = document.getElementById("c02-reset");
+  var svg = document.getElementById("c02-pipe");
+
+  var BUCKETS = ["goal", "sys", "mixed"];
+  var BUCKET_NAMES = { goal: "目标句", sys: "系统句", mixed: "混合句" };
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".c02-card"));
+  var lists = {};
+  var countEls = {};
+  BUCKETS.forEach(function (k) {
+    lists[k] = document.getElementById("c02-list-" + k);
+    countEls[k] = document.getElementById("c02-count-" + k);
+  });
+
+  var placed = {};
+  var selectedCard = null;
+
+  /* ---------- A 页：三栏分拣 ---------- */
+  function bankCount() {
+    return cards.filter(function (c) { return c.parentElement === bank; }).length;
+  }
+
+  function placedCount() {
+    return cards.length - bankCount();
+  }
+
+  function updateCounts() {
+    BUCKETS.forEach(function (k) {
+      countEls[k].textContent = lists[k].children.length;
+    });
+  }
+
+  function updateStatus() {
+    if (wb.classList.contains("c02-done")) return;
+    var n = placedCount() + (checkPick ? 1 : 0);
+    statusEl.textContent = "已答 " + n + " / 9";
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener("click", function () {
+      if (wb.classList.contains("c02-done")) return;
+      if (card.parentElement !== bank) {
+        bank.appendChild(card);
+        delete placed[card.getAttribute("data-id")];
+        card.classList.remove("c02-picked");
+        card.setAttribute("aria-pressed", "false");
+        if (selectedCard === card) selectedCard = null;
+        updateCounts();
+        updateStatus();
+        return;
+      }
+      if (selectedCard === card) {
+        card.classList.remove("c02-picked");
+        card.setAttribute("aria-pressed", "false");
+        selectedCard = null;
+        return;
+      }
+      if (selectedCard) {
+        selectedCard.classList.remove("c02-picked");
+        selectedCard.setAttribute("aria-pressed", "false");
+      }
+      selectedCard = card;
+      card.classList.add("c02-picked");
+      card.setAttribute("aria-pressed", "true");
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll(".c02-drop")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!selectedCard) {
+        setFeedback("info", "先在卡池里点一张卡，再点这里的「放入」。放错可以点卡片拿回卡池。");
+        return;
+      }
+      if (wb.classList.contains("c02-done")) return;
+      var key = btn.getAttribute("data-bucket");
+      lists[key].appendChild(selectedCard);
+      placed[selectedCard.getAttribute("data-id")] = key;
+      selectedCard.classList.remove("c02-picked");
+      selectedCard.setAttribute("aria-pressed", "false");
+      selectedCard = null;
+      updateCounts();
+      updateStatus();
+    });
+  });
+
+  /* ---------- C 页：系统体检 ---------- */
+  var checkPick = "";
+  var checkBtns = Array.prototype.slice.call(document.querySelectorAll("#c02-check .chip"));
+  var CHECK_CORRECT = "plan";
+  var CHECK_LABEL = { time: "时间锚点", place: "固定地点", pre: "前置动作", action: "最小动作", plan: "中断预案" };
+  var CHECK_WHY = {
+    time: "时间已经定在早上 7:00，具体到不用再做决定。",
+    place: "地点是「餐桌旁的椅子」，固定且明确，问题不在这一环。",
+    pre: "前置动作是坐下、翻开书，启动成本已经很低。",
+    action: "最小动作只有一页，小到几乎不可能失败——这反而是这套系统里做得最好的一段。",
+    plan: "对。「第二天补读三章」是补偿冲动：它把一次中断放大成一次惩罚，第三周最容易整段放弃。恢复方式应该是「第二天照旧读一页，不补课」。"
+  };
+
+  checkBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (wb.classList.contains("c02-done")) return;
+      checkPick = btn.getAttribute("data-k");
+      checkBtns.forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      drawPipe();
+      updateStatus();
+    });
+  });
+
+  var NS = "http://www.w3.org/2000/svg";
+  function make(tag, attrs, text) {
+    var el = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) el.setAttribute(k, attrs[k]);
+    }
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  var NODES = [
+    { key: "time", label: "时间锚点", value: "07:00" },
+    { key: "place", label: "固定地点", value: "餐桌椅" },
+    { key: "pre", label: "前置动作", value: "坐下翻书" },
+    { key: "action", label: "最小动作", value: "读一页" },
+    { key: "plan", label: "中断预案", value: "补读三章" }
+  ];
+
+  function drawPipe() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var submitted = wb.classList.contains("c02-done");
+    svg.appendChild(make("line", {
+      x1: 18, y1: 64, x2: 642, y2: 64,
+      stroke: "var(--line-strong)", "stroke-width": 1.4, "stroke-dasharray": "5 6"
+    }));
+    NODES.forEach(function (node, i) {
+      var x = 10 + i * 130;
+      var w = 118;
+      var h = 56;
+      var isPick = checkPick === node.key;
+      var isCorrect = node.key === CHECK_CORRECT;
+      var fill = "var(--card)";
+      var stroke = "var(--line-strong)";
+      var dash = "";
+      if (isPick) {
+        fill = "var(--indigo-soft)";
+        stroke = "var(--indigo)";
+      }
+      if (submitted) {
+        if (isCorrect) {
+          fill = "var(--moss-soft)";
+          stroke = "var(--good)";
+        } else if (isPick) {
+          fill = "var(--rust-soft)";
+          stroke = "var(--bad)";
+        }
+      }
+      svg.appendChild(make("text", {
+        x: x + w / 2, y: 20, "text-anchor": "middle",
+        fill: "var(--muted)", "font-size": 9.5, style: "font-family:var(--mono)"
+      }, "0" + (i + 1)));
+      svg.appendChild(make("rect", {
+        x: x, y: 36, width: w, height: h, rx: 10,
+        fill: fill, stroke: stroke, "stroke-width": 1.4, "stroke-dasharray": dash
+      }));
+      svg.appendChild(make("text", {
+        x: x + w / 2, y: 57, "text-anchor": "middle",
+        fill: "var(--ink-3)", "font-size": 11.5, style: "font-family:var(--sans)"
+      }, node.label));
+      svg.appendChild(make("text", {
+        x: x + w / 2, y: 77, "text-anchor": "middle",
+        fill: "var(--indigo-2)", "font-size": 10.5, style: "font-family:var(--mono)"
+      }, node.value));
+    });
+    svg.appendChild(make("text", {
+      x: 330, y: 118, "text-anchor": "middle",
+      fill: "var(--muted)", "font-size": 10, style: "font-family:var(--mono)", "letter-spacing": "0.08em"
+    }, "五段装上，系统才闭合 / FIVE PARTS, ONE LOOP"));
+  }
+
+  function setFeedback(kind, html) {
+    feedback.className = "wb-feedback " + (kind || "");
+    feedback.innerHTML = html || "";
+  }
+
+  /* ---------- 提交 ---------- */
+  function submit() {
+    var unplaced = cards.filter(function (c) { return c.parentElement === bank; });
+    var sortCorrect = 0;
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      var ans = card.getAttribute("data-ans");
+      var bucket = placed[id];
+      card.classList.remove("c02-right", "c02-wrong");
+      if (!bucket) return;
+      if (bucket === ans) {
+        sortCorrect++;
+        card.classList.add("c02-right");
+      } else {
+        card.classList.add("c02-wrong");
+      }
+    });
+
+    var checkAnswered = !!checkPick;
+    var checkOk = checkPick === CHECK_CORRECT;
+
+    wb.classList.add("c02-done");
+    drawPipe();
+    updateCounts();
+
+    var parts = [];
+    parts.push("<b>结果：分拣 " + sortCorrect + " / " + cards.length + " · 体检 " + (checkAnswered ? (checkOk ? "判断正确" : "判断有偏差") : "未作答") + "。</b>");
+    if (unplaced.length) {
+      parts.push("还有 " + unplaced.length + " 张卡留在卡池里，它们没有被分到任何一栏。");
+    }
+    parts.push("三栏的标准是：目标句只描述终点；系统句只描述可重复的动作流程；混合句是结果加动作拼在一句里——它最容易让人误以为自己在说系统。");
+
+    var detail = "";
+    if (sortCorrect < cards.length || unplaced.length) {
+      detail += "<ul class=\"c02-fb-list\">";
+      cards.forEach(function (card) {
+        var id = card.getAttribute("data-id");
+        var ans = card.getAttribute("data-ans");
+        var bucket = placed[id];
+        if (!bucket) {
+          detail += "<li>「" + card.querySelector(".c02-card-t").textContent + "」还没分栏，它属于「" + BUCKET_NAMES[ans] + "」。</li>";
+        } else if (bucket !== ans) {
+          detail += "<li>「" + card.querySelector(".c02-card-t").textContent + "」被放进了「" + BUCKET_NAMES[bucket] + "」，它其实是「" + BUCKET_NAMES[ans] + "」。</li>";
+        }
+      });
+      detail += "</ul>";
+    }
+
+    if (!checkAnswered) {
+      detail += "<p style=\"margin:8px 0 0\">C 页还没选最弱的一环。回到 C 页，先找「哪一段让人一想到就不想做」。</p>";
+    } else if (checkOk) {
+      detail += "<p style=\"margin:8px 0 0\"><b>体检正确。</b>其余四段都具体；问题在中断预案：「补读三章」把恢复变成了惩罚，于是断一天等于欠一笔债，很多人就在这一步整段放弃。</p>";
+    } else {
+      detail += "<p style=\"margin:8px 0 0\"><b>体检有偏差。</b>你选的是「" + CHECK_LABEL[checkPick] + "」：" + CHECK_WHY[checkPick] + "真正的弱点是中断预案——「第二天补读三章」是补偿冲动，把一次中断放大成惩罚。</p>";
+    }
+
+    var bEmpty = Array.prototype.slice.call(document.querySelectorAll(".c02-memo")).every(function (t) { return !t.value.trim(); });
+    if (bEmpty) {
+      detail += "<p style=\"margin:8px 0 0\">B 页三句都还没写。改写不判分，但值得写一句——写不出来，通常说明目标还没落到「何时、何地、第一下做什么」。</p>";
+    }
+
+    var kind = (sortCorrect === cards.length && !unplaced.length && checkOk) ? "good" : ((sortCorrect >= 5 || checkOk) ? "info" : "bad");
+    setFeedback(kind, parts.join(" ") + detail);
+    statusEl.textContent = "已提交 · 分拣 " + sortCorrect + " / " + cards.length + " · 体检 " + (checkAnswered ? (checkOk ? "对" : "偏") : "—");
+    conclusion.classList.remove("is-off");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "已提交";
+  }
+
+  /* ---------- 重置 ---------- */
+  function reset() {
+    cards.forEach(function (card) {
+      bank.appendChild(card);
+      card.classList.remove("c02-picked", "c02-right", "c02-wrong");
+      card.setAttribute("aria-pressed", "false");
+    });
+    placed = {};
+    selectedCard = null;
+    checkPick = "";
+    checkBtns.forEach(function (b) {
+      b.classList.remove("active", "right", "wrong");
+      b.setAttribute("aria-pressed", "false");
+    });
+    Array.prototype.slice.call(document.querySelectorAll(".c02-memo")).forEach(function (t) { t.value = ""; });
+    Array.prototype.slice.call(document.querySelectorAll(".c02-rw .reveal")).forEach(function (r) {
+      r.classList.remove("show");
+    });
+    Array.prototype.slice.call(document.querySelectorAll(".c02-rw [data-reveal]")).forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+    wb.classList.remove("c02-done");
+    feedback.className = "wb-feedback";
+    feedback.textContent = "";
+    conclusion.classList.add("is-off");
+    submitBtn.disabled = false;
+    submitBtn.textContent = "提交 / 检查";
+    updateCounts();
+    drawPipe();
+    statusEl.textContent = "已答 0 / 9";
+  }
+
+  submitBtn.addEventListener("click", submit);
+  resetBtn.addEventListener("click", reset);
+
+  /* ---------- 初始化 ---------- */
+  drawPipe();
+  updateCounts();
+})();
+</script>
+</body>
+</html>

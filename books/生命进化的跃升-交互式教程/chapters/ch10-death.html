@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第十章 · 死亡——不朽的代价 — 《生命进化的跃升》交互式教程</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch10">
+
+<nav class="topbar">
+  <a href="../index.html">← 岩芯</a>
+  <a class="tb-gloss" href="../glossary.html">术语表</a>
+  <span class="tb-mid">INVENTION 10 / 10</span>
+  <span class="tb-title">死亡——不朽的代价</span>
+  <span class="tb-spacer"></span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜潜</button>
+</nav>
+<div class="corestrip" data-corestrip aria-label="十章岩芯导航"></div>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第十章 · DEATH <span style="color:var(--sulfur)">/</span> 不朽的代价</p>
+    <span class="opener-num" aria-hidden="true">10</span>
+    <h1>死亡<span class="h1sub">不朽的代价</span></h1>
+    <p class="lede">死亡不是生命写进基因里的程序，而是修复与繁殖之间的一笔取舍。细胞可以不死，身体却会；生殖细胞系（germ line）可以延续，体细胞（soma）却要被丢弃。衰老不是倒计时，而是一本不断累积的损伤账本——以及一个关于“把资源花在哪里”的决定。</p>
+    <p class="bookmap">原书对应：<b>第十章「死亡——不朽的代价」</b><span class="sep">/</span>自由基、线粒体、细胞凋亡、可抛弃的身体、热量限制、寿命的取舍</p>
+  </header>
+
+  <!-- ============ 实验 10A：修复—繁殖账本 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title"><span class="live"></span>实验 10A · 修复—繁殖账本</h2>
+      <span class="panel-sub">把有限的资源，花在活得久，还是生得多？</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="dtCanvas" aria-label="左侧是修复与繁殖的生命史预算圆环和氧化损伤计，右侧是当前策略与高修复、高繁殖策略的生存曲线"></canvas>
+      <p class="figcap">左边是一只动物的“生命史预算”：<b>薄荷色</b>是修复，<b>琥珀色</b>是繁殖。右边是三条生存曲线：<b>实线</b>是当前策略，<b>青色虚线</b>是高修复、低繁殖，<b>红色虚线</b>是高繁殖、低修复。修复投入越多，生存曲线越靠右，寿命越长，但一生留下的后代越少；反过来，把资源全押在繁殖上，曲线迅速坠底。中间的某个位置，一生的后代数量达到峰值——这就是“可抛弃的身体”（disposable soma）的账本。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="dtR">修复投入</label><input id="dtR" type="range" min="0" max="100" step="1" value="50"><output>50%</output></div>
+        <div class="ctl"><label for="dtO">氧化损伤速率</label><input id="dtO" type="range" min="0" max="100" step="1" value="30"><output>30%</output></div>
+        <div class="chips" role="group" aria-label="热量限制">
+          <button class="chip" type="button" id="dtCR" aria-pressed="false">热量限制 · 关</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="策略预设">
+          <button class="chip" type="button" id="dtLong">高修复 · 长寿</button>
+          <button class="chip" type="button" id="dtFast">低修复 · 短命</button>
+          <button class="chip" type="button" id="dtBal">平衡策略</button>
+        </div>
+        <span class="panel-sub">把修复拉到 100%：寿命更长，但后代更少。</span>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">最大寿命<b class="mint" id="dtLife">—</b></span>
+      <span class="stat">一生后代<b class="amber" id="dtOff">—</b></span>
+      <span class="stat">氧化损伤<b class="red" id="dtDamage">—</b></span>
+      <span class="stat">修复投入<b class="cyan" id="dtRep">—</b></span>
+      <span class="stat">策略<b class="plain" id="dtStrat">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先保持默认（修复 50%、氧化损伤 30%），看生存曲线和“一生后代”。然后把修复拉到 100%：寿命显著延长，但后代数量下降。再把修复拉到 0%：繁殖投入最大，但生存曲线迅速坠底。最后打开「热量限制」：氧化损伤下降，寿命延长，但繁殖也被打折——这是同一个账本上的另一笔交换。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">10.1</span>细胞不死，身体会死</h2>
+    <p>在细胞层面，死亡不是必然的。实验室里的 HeLa 细胞已经分裂了七十多年；酵母、线虫和某些鱼类的细胞也可以无限传代。真正会死的是<strong>身体</strong>——也就是 soma。生殖细胞（germ line）可以把基因传给下一代，体细胞则是一次性的载体。演化的“视角”只关心基因能否传递，不关心载体能活多久。</p>
+    <p>细胞凋亡（apoptosis）是一种主动的、程序化的死亡。它看起来像自杀，其实是多细胞身体维持秩序的方式：受损的细胞、被病毒感染的细胞、发育过程中多余的细胞，都会被有序地清除。死亡不是生命的失败，而是多细胞合作的一部分。</p>
+
+    <h2><span class="h2no">10.2</span>自由基与线粒体</h2>
+    <p>衰老的自由基理论认为，线粒体在呼吸过程中会泄漏少量电子，形成活性氧（ROS）；ROS 会损伤蛋白质、脂质和 DNA，损伤逐渐积累，导致细胞功能下降。线粒体 DNA 特别脆弱：它靠近 ROS 的产生地点，缺乏组蛋白保护，修复能力也有限。</p>
+    <p>这个理论有很强的直觉吸引力，但证据并不简单。ROS 不只是“坏分子”，它们也是信号分子，参与免疫、细胞增殖和应激反应；一些抗氧化剂在临床试验中并没有延长寿命，甚至可能有害。衰老不是单一分子造成的，而是多个相互作用的机制：蛋白质稳态失衡、表观遗传改变、线粒体功能障碍、细胞衰老、炎症、干细胞耗竭……</p>
+
+    <div class="pull">死亡不是生命的敌人，<br>而是生命做过的取舍。<cite>本章实验的一个概括</cite></div>
+
+    <h2><span class="h2no">10.3</span>可抛弃的身体</h2>
+    <p>“可抛弃的身体”（disposable soma）理论由 Thomas Kirkwood 提出：生物把有限的能量分配给修复、维持、生长和繁殖。修复投入越多，身体维持得越久，但可用于繁殖的资源越少；繁殖投入越多，后代越多，但身体维护不足，寿命更短。自然选择不会把寿命本身当作目标，它只关心“一生留下多少可存活的后代”。</p>
+    <p>这个理论解释了许多现象：为什么热量限制能延长一些动物的寿命（它把资源从繁殖转向修复）；为什么有些物种在繁殖后迅速死亡（一次性的繁殖策略）；为什么不同物种的寿命差异如此之大（生态压力、捕食风险、后代投资）。寿命不是固定的时钟，而是生态与生活史共同塑造的变量。</p>
+
+    <h2><span class="h2no">10.4</span>我们能活多久？</h2>
+    <p>过去一个世纪，人类平均寿命大幅提高，主要得益于疫苗、抗生素、清洁水和医疗，而不是“抗衰老技术”。我们延长的是<strong>平均寿命</strong>，不是<strong>最大寿命</strong>。目前记录在案的最长寿人类活到 122 岁；绝大多数人仍然在 70–90 岁之间去世。</p>
+    <p>现代抗衰老研究正在探索几条路径：清除衰老细胞（senolytics）、改善线粒体功能、表观遗传重编程、限制热量或模拟其效果的药物。这些研究有希望延长“健康寿命”（healthspan），但距离“永生”还很远。更重要的是，即使技术可行，长寿也会带来社会、伦理和资源分配的问题。</p>
+
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验 10A 用一个 Gompertz 生存模型和“修复—繁殖”分配来演示生活史取舍。它没有模拟具体的分子损伤、组织异质性、种群结构或生态压力；“一生后代”是相对值，不是真实的繁殖数。它要说明的是一个结构性事实：<b>修复和繁殖争夺同一份预算</b>，所以寿命与繁殖之间通常存在权衡。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">自由基衰老理论为什么特别关注线粒体？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为线粒体是唯一产生 ATP 的细胞器</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为线粒体在呼吸过程中会泄漏电子、产生 ROS，而线粒体 DNA 靠近损伤源、修复能力有限</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为线粒体不含 DNA</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为线粒体会主动杀死细胞</span></button>
+    <p class="explain">线粒体是 ROS 的主要来源之一，而且线粒体 DNA 靠近电子传递链、缺乏组蛋白保护、修复能力有限，因此容易积累损伤。B 正确。A 太绝对（还有别的产能途径）；C 与事实相反；D 混淆了凋亡与线粒体的正常功能。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">“可抛弃的身体”理论的核心是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>身体注定会死，所以不需要修复</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>繁殖越多，寿命一定越长</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>生物把有限资源分配给修复、维持和繁殖；修复越多寿命越长，但繁殖投入越少，二者存在权衡</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有物种的最大寿命都相同</span></button>
+    <p class="explain">核心是<b>资源分配与权衡</b>：修复和繁殖争夺同一份预算，自然选择只关心一生留下的可存活后代。C 正确。A 把“可抛弃”误读为“不修复”；B 与权衡相反；D 与事实不符。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么“吃抗氧化剂就能长寿”这个说法过于简单？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为 ROS 也是重要的信号分子，抗氧化系统是网络的一部分；简单补充抗氧化剂可能打乱信号，且未必能到达关键部位</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为抗氧化剂完全不能与 ROS 反应</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为衰老只由基因决定，与损伤无关</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为所有抗氧化剂都有毒</span></button>
+    <p class="explain">ROS 具有信号功能，抗氧化系统与代谢、免疫、应激反应交织在一起；简单补充未必有效，甚至可能有害。A 正确。B 太绝对；C 忽略了损伤积累；D 以偏概全。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">读到这里</span>
+    <p>十个发明，从热泉里的质子梯度到会追问“我为什么是我”的大脑，最后落在死亡。你读完了第 6 章之后的部分——现在可以回到岩芯，看看自己走到了哪里。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch09-consciousness.html"><span class="dir">← 上一章</span><span class="t">意识——人类心智的根源</span></a>
+      <a class="next" href="../index.html"><span class="dir">返回 →</span><span class="t">十章岩芯</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 10A：修复—繁殖账本
+   Gompertz 生存曲线 + disposable soma 权衡
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("dtCanvas");
+  if (!cv) return;
+
+  const LW = 1000, LH = 580;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const C = {
+    amber: "#e6a24a", mint: "#63d3ad", cyan: "#6cc9d6", red: "#df6a52",
+    dim: "#7d968a", txt: "#d3ded5", line: "#1d332b", violet: "#a78bd6",
+  };
+  const MONO = "'Cascadia Mono', Consolas, monospace";
+  const KAI = "'Kaiti SC', 'STKaiti', 'KaiTi', serif";
+
+  let repair = .50, oxBase = .30, cr = false;
+
+  function calc(rep, oxIn) {
+    const ox = oxIn !== undefined ? oxIn : (cr ? oxBase * .70 : oxBase);
+    const r = rep !== undefined ? rep : repair;
+    const h0 = .0008 * (1 + 8 * (1 - r)) * (.5 + 1.5 * ox);
+    const beta = .09 * (1 + 2 * (1 - r)) * (.6 + .8 * ox);
+    const L = Math.log(1 + beta * Math.log(10) / h0) / beta;
+    const S20 = Math.exp(-h0 / beta * (Math.exp(beta * 20) - 1));
+    const off = (1 - r) * (1 - .5 * ox) * 6 * S20 * (cr ? .80 : 1);
+    const damage = ox * (1 - .8 * r);
+    return { r: r, ox: ox, h0: h0, beta: beta, L: L, off: off, damage: damage, S20: S20 };
+  }
+  function survival(t, m) {
+    return Math.exp(-m.h0 / m.beta * (Math.exp(m.beta * t) - 1));
+  }
+
+  function drawDonut(m) {
+    const x0 = 36, y0 = 76, w = 480, h = 400;
+    ctx.save();
+    CT.rr(ctx, x0, y0, w, h, 12);
+    ctx.fillStyle = "rgba(10, 32, 26, .35)"; ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .85)"; ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "生命史预算 / LIFE BUDGET", x0 + 14, y0 + 22, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "修复 " + Math.round(m.r * 100) + "% · 繁殖 " + Math.round((1 - m.r) * 100) + "%", x0 + w - 14, y0 + 22, {
+      font: "8.5px " + MONO, color: C.dim, align: "right", stroke: false,
+    });
+
+    const cx = 246, cy = 236, ro = 106, ri = 64;
+    /* 底环 */
+    ctx.strokeStyle = "rgba(29, 51, 43, .8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, ro, 0, Math.PI * 2); ctx.stroke();
+
+    /* 修复段 */
+    const a0 = -Math.PI / 2;
+    const a1 = a0 + m.r * Math.PI * 2;
+    ctx.save();
+    ctx.strokeStyle = C.mint;
+    ctx.lineWidth = ro - ri;
+    ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.arc(cx, cy, (ro + ri) / 2, a0, a1); ctx.stroke();
+    ctx.strokeStyle = C.amber;
+    ctx.beginPath(); ctx.arc(cx, cy, (ro + ri) / 2, a1, a0 + Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    /* 内圈 */
+    ctx.fillStyle = "rgba(6, 18, 14, .9)";
+    ctx.beginPath(); ctx.arc(cx, cy, ri - 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, ri - 4, 0, Math.PI * 2); ctx.stroke();
+
+    CT.label(ctx, "修复", cx, cy - 12, { font: "600 11px " + MONO, color: C.mint, align: "center", stroke: false });
+    CT.label(ctx, Math.round(m.r * 100) + "%", cx, cy + 10, { font: "600 18px " + MONO, color: C.txt, align: "center", stroke: false });
+    CT.label(ctx, "繁殖 " + Math.round((1 - m.r) * 100) + "%", cx, cy + 30, { font: "8.5px " + MONO, color: C.amber, align: "center", stroke: false });
+
+    /* 图例 */
+    CT.label(ctx, "修复：维护、修复 DNA、抗氧化", 70, 374, { font: "8px " + MONO, color: C.mint, stroke: false });
+    CT.label(ctx, "繁殖：生长、求偶、产仔", 70, 390, { font: "8px " + MONO, color: C.amber, stroke: false });
+
+    /* 氧化损伤计 */
+    const bx = 70, by = 418, bw = 350, bh = 8;
+    CT.label(ctx, "氧化损伤速率", bx, by - 8, { font: "8px " + MONO, color: C.dim, stroke: false });
+    ctx.fillStyle = "rgba(29, 51, 43, .9)";
+    CT.rr(ctx, bx, by, bw, bh, 4); ctx.fill();
+    const dg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    dg.addColorStop(0, "#a8431f");
+    dg.addColorStop(1, "#df6a52");
+    ctx.fillStyle = dg;
+    CT.rr(ctx, bx, by, Math.max(2, bw * Math.min(1, m.damage)), bh, 4); ctx.fill();
+    CT.label(ctx, (m.damage * 100).toFixed(0) + "%", bx + bw, by - 8, {
+      font: "9px " + MONO, color: C.red, align: "right", stroke: false,
+    });
+
+    /* 热量限制 */
+    if (cr) {
+      ctx.save();
+      CT.rr(ctx, 70, 440, 138, 22, 11);
+      ctx.fillStyle = "rgba(99, 211, 173, .12)"; ctx.fill();
+      ctx.strokeStyle = "rgba(99, 211, 173, .5)"; ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, "热量限制 · 开", 139, 455, { font: "8px " + MONO, color: C.mint, align: "center", stroke: false });
+    }
+  }
+
+  function drawChart(m) {
+    const x = 536, y = 80, w = 434, h = 372;
+    ctx.save();
+    CT.rr(ctx, x, y, w, h, 10);
+    ctx.fillStyle = "rgba(8, 26, 21, .55)"; ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)"; ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "生存曲线 / SURVIVAL", x + 12, y + 20, { font: "600 9.5px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "到达年龄 t 的比例", x + w - 12, y + 20, { font: "8px " + MONO, color: C.dim, align: "right", stroke: false });
+
+    const x0 = x + 44, x1 = x + w - 16, y0 = y + 42, y1 = y + h - 52;
+    const px = function (t) { return x0 + t / 80 * (x1 - x0); };
+    const py = function (v) { return y1 - v * (y1 - y0); };
+
+    /* 网格 */
+    ctx.strokeStyle = "rgba(125, 150, 138, .12)";
+    ctx.lineWidth = 1;
+    for (let t = 0; t <= 80; t += 20) {
+      ctx.beginPath(); ctx.moveTo(px(t), y0); ctx.lineTo(px(t), y1); ctx.stroke();
+      CT.label(ctx, t + "", px(t), y1 + 14, { font: "7.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    }
+    for (let v = 0; v <= 1; v += .25) {
+      ctx.beginPath(); ctx.moveTo(x0, py(v)); ctx.lineTo(x1, py(v)); ctx.stroke();
+      CT.label(ctx, Math.round(v * 100) + "%", x0 - 6, py(v) + 3, { font: "7.5px " + MONO, color: C.dim, align: "right", stroke: false });
+    }
+
+    /* 10% 线 */
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(223, 106, 82, .35)";
+    ctx.beginPath(); ctx.moveTo(x0, py(.1)); ctx.lineTo(x1, py(.1)); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "10% 存活", x0 + 4, py(.1) - 5, { font: "7px " + MONO, color: "rgba(223,106,82,.7)", stroke: false });
+
+    function curve(mm, color, dash, width) {
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = width || 1.7;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let t = 0; t <= 80; t += .5) {
+        const xx = px(t), yy = py(survival(t, mm));
+        if (t === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    const highRepair = calc(.90);
+    const highRepro = calc(.10);
+    curve(highRepair, C.cyan, [5, 4], 1.4);
+    curve(highRepro, C.red, [5, 4], 1.4);
+    curve(m, C.mint, null, 2.3);
+
+    /* 当前寿命点 */
+    const lx = px(Math.min(80, m.L)), ly = py(.1);
+    ctx.fillStyle = C.mint;
+    ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = "rgba(99, 211, 173, .35)";
+    ctx.beginPath(); ctx.moveTo(lx, y0); ctx.lineTo(lx, y1); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "寿命 " + m.L.toFixed(0) + " 年", lx, y0 + 12, {
+      font: "8.5px " + MONO, color: C.mint, align: "center", stroke: true,
+    });
+
+    /* 图例 */
+    ctx.save();
+    ctx.strokeStyle = C.mint; ctx.lineWidth = 2.3;
+    ctx.beginPath(); ctx.moveTo(x + 14, y + h - 24); ctx.lineTo(x + 34, y + h - 24); ctx.stroke();
+    ctx.strokeStyle = C.cyan; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x + 104, y + h - 24); ctx.lineTo(x + 124, y + h - 24); ctx.stroke();
+    ctx.strokeStyle = C.red;
+    ctx.beginPath(); ctx.moveTo(x + 224, y + h - 24); ctx.lineTo(x + 244, y + h - 24); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "当前", x + 40, y + h - 21, { font: "7.5px " + MONO, color: C.mint, stroke: false });
+    CT.label(ctx, "高修复", x + 130, y + h - 21, { font: "7.5px " + MONO, color: C.cyan, stroke: false });
+    CT.label(ctx, "低修复", x + 250, y + h - 21, { font: "7.5px " + MONO, color: C.red, stroke: false });
+
+    CT.label(ctx, "年龄 / 年", (x0 + x1) / 2, y1 + 42, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+  }
+
+  function drawCards(m) {
+    const y = 468, h = 84, w = 296;
+    const cards = [
+      { x: 40, t: "修复投入", v: Math.round(m.r * 100) + "%", c: C.mint, bar: m.r },
+      { x: 352, t: "最大寿命", v: m.L.toFixed(0) + " 年", c: C.cyan, bar: Math.min(1, m.L / 80) },
+      { x: 664, t: "一生后代", v: m.off.toFixed(1) + "×", c: C.amber, bar: Math.min(1, m.off / 3) },
+    ];
+    cards.forEach(function (c) {
+      ctx.save();
+      CT.rr(ctx, c.x, y, w, h, 9);
+      ctx.fillStyle = "rgba(8, 26, 21, .55)"; ctx.fill();
+      ctx.strokeStyle = "rgba(29, 51, 43, .9)"; ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, c.t, c.x + 12, y + 20, { font: "600 9px " + MONO, color: c.c, stroke: false });
+      CT.label(ctx, c.v, c.x + 12, y + 46, { font: "600 17px " + MONO, color: c.c, stroke: false });
+      ctx.fillStyle = "rgba(29, 51, 43, .9)";
+      CT.rr(ctx, c.x + 12, y + 62, w - 24, 6, 3); ctx.fill();
+      ctx.fillStyle = c.c;
+      CT.rr(ctx, c.x + 12, y + 62, Math.max(2, (w - 24) * c.bar), 6, 3); ctx.fill();
+    });
+  }
+
+  function paintStats(m) {
+    const el = document.getElementById("dtLife");
+    if (!el) return;
+    el.textContent = m.L.toFixed(0) + " 年";
+    document.getElementById("dtOff").textContent = m.off.toFixed(1) + "×";
+    document.getElementById("dtDamage").textContent = Math.round(m.damage * 100) + "%";
+    document.getElementById("dtRep").textContent = Math.round(m.r * 100) + "%";
+    const strat = m.r > .65 ? "长寿 · 低繁殖" : (m.r < .35 ? "短命 · 高繁殖" : "平衡");
+    const st = document.getElementById("dtStrat");
+    st.textContent = strat;
+    st.style.color = m.r > .65 ? "#63d3ad" : (m.r < .35 ? "#df6a52" : "#e6a24a");
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    CT.bg(ctx, LW, LH, true);
+    CT.label(ctx, "死亡账本 / DEATH LEDGER", 26, 28, { font: "600 11px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "死亡不是程序，而是资源分配的结果", 26, 45, { font: "9px " + MONO, color: C.dim, stroke: false });
+    const m = calc();
+    CT.label(ctx, cr ? "CALORIC RESTRICTION" : "AD LIBITUM", 974, 28, {
+      font: "600 10px " + MONO, color: cr ? C.mint : C.amber, align: "right", stroke: false,
+    });
+    drawDonut(m);
+    drawChart(m);
+    drawCards(m);
+    paintStats(m);
+  }
+
+  CT.range("dtR", function (v) { repair = v / 100; draw(); return v + "%"; });
+  CT.range("dtO", function (v) { oxBase = v / 100; draw(); return v + "%"; });
+
+  const crBtn = document.getElementById("dtCR");
+  if (crBtn) crBtn.addEventListener("click", function () {
+    cr = !cr;
+    crBtn.setAttribute("aria-pressed", cr ? "true" : "false");
+    crBtn.textContent = cr ? "热量限制 · 开" : "热量限制 · 关";
+    draw();
+  });
+
+  function preset(type) {
+    const vals = type === "long" ? { dtR: 90, dtO: 20 } : type === "fast" ? { dtR: 10, dtO: 40 } : { dtR: 50, dtO: 30 };
+    Object.keys(vals).forEach(function (id) {
+      const el = document.getElementById(id);
+      el.value = vals[id];
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  const long = document.getElementById("dtLong"), fast = document.getElementById("dtFast"), bal = document.getElementById("dtBal");
+  if (long) long.addEventListener("click", function () { preset("long"); });
+  if (fast) fast.addEventListener("click", function () { preset("fast"); });
+  if (bal) bal.addEventListener("click", function () { preset("bal"); });
+
+  draw();
+})();
+</script>
+</body>
+</html>
+

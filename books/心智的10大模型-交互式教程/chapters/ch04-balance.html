@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 章 · 神经元制衡战：E/I 平衡与神经振荡 — 《心智的10大模型》模型实验室</title>
+<meta name="description" content="第 04 章交互式教程：用两群耦合 Wilson-Cowan 教学示意模型调节兴奋自反馈与抑制反馈，亲眼观察静默、紧平衡稳态、Alpha/Gamma 极限环振荡与癫痫样失控爆发。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 章私有样式 c04- ===== */
+.c04-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.c04-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin: 0 0 16px;
+}
+.c04-controls .slider-row { margin: 0 0 8px; }
+.c04-plots {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 14px;
+  margin: 10px 0 14px;
+}
+.c04-plotcard {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  padding: 12px 14px 10px;
+}
+.c04-plothead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+}
+.c04-plothead h4 { font-size: 14px; margin: 0; color: var(--ink); }
+.c04-plotmeta {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.c04-plotcard svg { display: block; width: 100%; height: auto; }
+.c04-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.c04-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.c04-legend i { display: inline-block; width: 14px; height: 3px; }
+.c04-legend .c04-lg-e i { background: var(--zhu); }
+.c04-legend .c04-lg-i i { background: var(--dian); }
+.c04-legend .c04-lg-traj i { background: var(--jin); }
+.c04-legend .c04-lg-null i { border-top: 2px dashed var(--qing); height: 0; }
+.c04-stats .stat-num { font-size: 20px; }
+.c04-stats .c04-phase-val { font-size: 17px; line-height: 1.25; }
+.c04-tag-model {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  vertical-align: middle;
+}
+@media (max-width: 860px) {
+  .c04-controls { grid-template-columns: 1fr; }
+  .c04-plots { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">MODEL 04 · E/I BALANCE</span>
+<span class="tb-title">神经元制衡战</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">PART II · 记忆、平衡与层级视觉 · 第 04 个模型</p>
+<p class="chapno">第 04 章 · 神经元制衡战 · <span class="coords">E/I 平衡与神经振荡</span></p>
+<h1>神经元制衡战：<br>刹车与油门之间的稳态、节律与失控</h1>
+<p class="lede">上一章我们看到，纯靠正反馈相连的兴奋性网络很容易把活动放大到极致。但在真实的大脑皮层里，神经元既没有死寂沉沉，也没有动辄陷入癫痫般的全面爆发，而是终日保持着看似矛盾的<b>「既稳态又活跃」</b>。秘密在于皮层里那场永不歇息的制衡战：谷氨酸神经元踩下油门，GABA 神经元紧随其后踩住刹车，两者在毫秒级的拉锯中造就了稳态、脑电节律，以及在边界之外的病理失控。</p>
+<p class="bookmap">对应原书：<b>第 4 章《神经元制衡战（Balanced Networks &amp; Oscillations）》</b> · 核心仪器：E/I 天平与振荡台</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 04</span>
+<h2>E/I 天平与振荡台</h2>
+<span class="station-sub">WILSON–COWAN DYNAMICS</span>
+</div>
+<div class="station-body">
+
+  <div class="toolcard" data-label="工具卡">
+    <h3>用两群耦合方程看懂「刹车」如何稳住「油门」<span class="c04-tag-model">教学示意模型</span></h3>
+    <p class="mini">本实验台采用简化的两群耦合 <b>Wilson–Cowan 动力学方程</b>（教学示意模型，时间常数设 τ<sub>E</sub> = 10 ms、τ<sub>I</sub> = 12 ms，归一化的群体发放率 E(t)、I(t) ∈ [0, 1] 对应 0–100 Hz 教学标度）。你可以切换四种典型工作状态，或亲自拨动自兴奋 w<sub>EE</sub>、抑制反馈 w<sub>EI</sub>、前馈招募 w<sub>IE</sub> 与外部刺激 I<sub>ext</sub>，观察右侧 (E, I) 相空间如何从「点吸引子」跃迁为「极限环振荡」或「饱和失控」。</p>
+  </div>
+
+  <div class="case">
+    <div class="case-meta">
+      <span>实验背景 · 1972 / 1996</span>
+      <span>从皮层平均场到紧平衡理论</span>
+    </div>
+    <p class="quote">清醒大脑中的单个皮层神经元每时每刻都在接收数千个兴奋与抑制输入。如果只看平均输入电流，兴奋似乎随时会把膜电位推穿阈值；然而由于抑制电流几乎同步放大并紧贴在后，正负电流在阈值下方几乎互相抵消，只留下微小的涨落决定何时发放脉冲。</p>
+    <p>先在下方试着点击「E/I 稳态平衡」与「持续脑电节律 (振荡)」，留意时间波形里青色的抑制曲线 I(t) 是如何慢半拍追上朱红色的兴奋曲线 E(t) 并把它压回来的。</p>
+  </div>
+
+  <div class="workbench" id="c04-wb">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">两群耦合 Wilson–Cowan 动力学面板（教学示意模型）</span>
+      <span class="wb-status" id="c04-status" aria-live="polite">当前相态：E/I 稳态平衡</span>
+    </div>
+    <div class="wb-body">
+      <p class="chip-row-label">STEP 1 · 一键载入四种典型动力学相态</p>
+      <div class="c04-presets" id="c04-presets">
+        <button class="chip" type="button" data-preset="silent">静默低活</button>
+        <button class="chip active" type="button" data-preset="balanced">E/I 稳态平衡</button>
+        <button class="chip" type="button" data-preset="osc">持续脑电节律 (振荡)</button>
+        <button class="chip" type="button" data-preset="epilepsy">抑制失效 (癫痫样失控爆发)</button>
+      </div>
+
+      <p class="chip-row-label">STEP 2 · 调节回路耦合权重与外部输入</p>
+      <div class="c04-controls">
+        <div class="slider-row">
+          <label for="c04-wee"><span>兴奋自反馈 w<sub>EE</sub>（油门正反馈）</span><span class="readout" id="c04-wee-val">7.5</span></label>
+          <input class="range" id="c04-wee" type="range" min="2" max="18" step="0.5" value="7.5">
+          <div class="scale-ends"><span>2.0 · 弱自激</span><span>10.0 · 临界</span><span>18.0 · 强雪崩</span></div>
+        </div>
+        <div class="slider-row">
+          <label for="c04-wei"><span>抑制反馈强度 w<sub>EI</sub>（I → E 刹车力）</span><span class="readout" id="c04-wei-val">8.5</span></label>
+          <input class="range" id="c04-wei" type="range" min="0" max="20" step="0.5" value="8.5">
+          <div class="scale-ends"><span>0.0 · 无刹车</span><span>10.0 · 均衡</span><span>20.0 · 强压制</span></div>
+        </div>
+        <div class="slider-row">
+          <label for="c04-wie"><span>兴奋驱动抑制 w<sub>IE</sub>（E → I 招募力）</span><span class="readout" id="c04-wie-val">9.5</span></label>
+          <input class="range" id="c04-wie" type="range" min="0" max="20" step="0.5" value="9.5">
+          <div class="scale-ends"><span>0.0 · 脱钩</span><span>10.0 · 灵敏</span><span>20.0 · 紧跟随</span></div>
+        </div>
+        <div class="slider-row">
+          <label for="c04-iext"><span>外部刺激电流 I<sub>ext</sub>（感觉输入）</span><span class="readout" id="c04-iext-val">3.2</span></label>
+          <input class="range" id="c04-iext" type="range" min="0" max="5" step="0.1" value="3.2">
+          <div class="scale-ends"><span>0.0 · 静息暗态</span><span>2.5 · 中等驱动</span><span>5.0 · 强输入</span></div>
+        </div>
+      </div>
+
+      <div class="c04-plots">
+        <div class="c04-plotcard">
+          <div class="c04-plothead">
+            <h4>时间序列 · E(t) 与 I(t) 群体发放率</h4>
+            <span class="c04-plotmeta">0 – 500 ms · 测量窗 300–500 ms</span>
+          </div>
+          <svg id="c04-ts-svg" viewBox="0 0 560 270" role="img" aria-label="兴奋性群体 E(t) 与抑制性群体 I(t) 随时间变化的波形曲线"></svg>
+          <div class="c04-legend">
+            <span class="c04-lg-e"><i></i>E(t) 兴奋性群体（油门）</span>
+            <span class="c04-lg-i"><i></i>I(t) 抑制性群体（刹车）</span>
+          </div>
+        </div>
+
+        <div class="c04-plotcard">
+          <div class="c04-plothead">
+            <h4>(E, I) 相空间轨迹</h4>
+            <span class="c04-plotmeta" id="c04-phase-meta">点吸引子 / 极限环 / 饱和</span>
+          </div>
+          <svg id="c04-phase-svg" viewBox="0 0 300 270" role="img" aria-label="E 与 I 二维相空间轨迹及零倾线"></svg>
+          <div class="c04-legend">
+            <span class="c04-lg-traj"><i></i>系统轨迹 (0→500 ms)</span>
+            <span class="c04-lg-null"><i></i>E / I 零倾线</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats c04-stats">
+        <div class="stat">
+          <span class="stat-num c04-phase-val" id="c04-st-phase">稳态平衡（点吸引子）</span>
+          <span class="stat-label">当前动力学相态</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="c04-st-rate">50.6 Hz</span>
+          <span class="stat-label">平均兴奋发放率（教学标度）</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="c04-st-amp">1.1 Hz</span>
+          <span class="stat-label">稳态窗峰值波动幅度</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="c04-st-ratio">1.85</span>
+          <span class="stat-label" id="c04-st-ratio-sub">E/I 突触驱动比 (g<sub>E</sub>/g<sub>I</sub>)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wb-feedback show ok" id="c04-feedback" aria-live="polite"></div>
+    <div class="wb-foot">
+      <button class="btn ghost small" id="c04-reset" type="button">重置</button>
+      <span class="hint" id="c04-hint">提示：先切到「E/I 稳态平衡」，再把 w<sub>EI</sub> 慢慢拉低到 4.0 以下，看刹车失灵的临界点。</span>
+    </div>
+  </div>
+
+  <div class="c-conclusion">
+    <h4>收束 · 稳态不是静止，振荡来自慢半拍的否定</h4>
+    <p>把上面四个实验做完，你会抓住大脑动力学最核心的一条规律：<b>活跃并不意味着必须失控，稳定也不等于毫无作为。</b>当自兴奋与前馈招募相互匹配时，系统会在 (E, I) 相空间中盘旋着落入一个非零的内部固定点——这就是「既稳态又活跃」的工作区。</p>
+    <p>而只要把自反馈 w<sub>EE</sub> 推高、同时维持足够强的反馈刹车，使抑制的反应速度略慢于兴奋，固定点就会失去稳定性，系统在相空间里转成一个闭合的极限环：大脑无需任何外部节拍器，自己就能唱出从 Alpha 到 Gamma 的脑电节律。</p>
+  </div>
+
+  <p class="station-note"><b>关键区分：</b>本实验台绘制的是宏观群体发放率 E(t) 与 I(t) 的平滑演化（均值场近似）；而在真实的皮层微回路中，单个神经元并非同步发出平滑的连续电流，而是在 E/I 紧平衡下各自产生看似随机的离散脉冲。</p>
+</div>
+</section>
+
+<section class="prose">
+
+  <h2><span class="h2no">4.1</span>皮层里的 80/20 人口分工：为什么需要五分之一的细胞专门说「不」？</h2>
+  <p>如果我们打开一台高倍显微镜观察哺乳动物的新皮层，清点其中所有神经元的化学身份，会发现一个跨越脑区、甚至跨越物种的惊人常数：大约 <b>80%</b> 的神经元是兴奋性的（主要为锥体神经元，释放神经递质<b>谷氨酸</b>），它们通过长短轴突把信号广播出去；另外大约 <b>20%</b> 则是抑制性的中间神经元（主要释放神经递质 <b>GABA</b>，即 γ-氨基丁酸），它们的轴突通常留在局部，像精密的阀门一样钳制邻近细胞的膜电位。</p>
+  <p>从工程直觉来看，专门拿出五分之一的计算单元去「抵消」另五分之四同伴的努力，似乎是一种巨大的资源浪费。但只要你理解了神经元连接的结构，就会明白这不是浪费，而是维持大脑不至于烧毁的底线。在皮层内部，绝大多数突触来自局部的同伴而非外部感官输入。一个兴奋性神经元往往连接着成百上千个其他兴奋性神经元；如果没有 GABA 能中间神经元在旁随时踩住刹车，任何一点微弱的感觉刺激都会在局部回路里变成无可挽回的链式反应。</p>
+
+  <h2><span class="h2no">4.2</span>纯兴奋网络的灾难与威尔逊–考恩天平</h2>
+  <p>为什么仅有兴奋连接的网络注定会失控？我们可以借用核裂变中的「临界质量」来理解。假设每个兴奋性神经元平均只激活超过 1 个下游同伴（分支比大于 1），那么 1 个脉冲会变成 2 个，2 个变成 4 个，4 个变成 16 个——在不到几十毫秒内，局部皮层的所有神经元都会以最大生理频率同时开火。所有细胞都在尖叫的网络，和所有细胞都在沉默的网络一样，携带的信息量为零。在临床神经病学中，这种全局性的过同步超兴奋正是<b>癫痫（Epilepsy）</b>阵发的动力学写照。</p>
+  <p>为了在数学上刻画兴奋与抑制如何在群体尺度上共存，休·威尔逊（Hugh Wilson）与杰克·考恩（Jack Cowan）在 1972 年提出了著名的两群耦合方程。他们把数以万计的细胞简化为两个彼此交谈的群体代表：兴奋性平均活动度 E(t) 与抑制性平均活动度 I(t)。</p>
+
+  <div class="formula-box">
+    <span class="f-label">MODEL EQUATIONS · 简化两群 WILSON–COWAN 动力学（教学示意模型）</span>
+    τ<sub>E</sub> · dE/dt = −E + S<sub>E</sub>( w<sub>EE</sub>·E − w<sub>EI</sub>·I + I<sub>ext</sub> )<br>
+    τ<sub>I</sub> · dI/dt = −I + S<sub>I</sub>( w<sub>IE</sub>·E − w<sub>II</sub>·I )<br>
+    其中 S(x) = 1 / [ 1 + exp(−a · (x − θ)) ] 为 S 型饱和增益函数
+  </div>
+
+  <p>这套方程把复杂回路压缩成了一场直观的拔河：兴奋群体 E 一边用 w<sub>EE</sub> 给自己踩油门，一边用 w<sub>IE</sub> 去唤醒抑制群体 I；而被唤醒的抑制群体随即通过 −w<sub>EI</sub>·I 把 E 的总输入往下拽。你在上方实验台切换到「E/I 稳态平衡」时看到的现象正是如此：尽管外部输入 I<sub>ext</sub> 足够强劲、自兴奋也不算弱，但因为刹车几乎与油门成比例放大，轨迹在相空间里盘旋两圈后便稳稳停在一个半高不低的活跃固定点上——既不熄火，也不爆表。</p>
+
+  <h2><span class="h2no">4.3</span>紧平衡模型：为什么大脑的脉冲像雨点一样不规则？</h2>
+  <p>然而，平稳的平均场只能回答一半问题。20 世纪下半叶，当电生理学家把微电极插入清醒动物的皮层时，一个更深的谜题浮现出来：单个皮层神经元每时每刻都在接收来自上千个突触的轰炸。按照统计学的大数定律，成千上万个微弱输入的叠加应当会互相抹平起伏，变成一股极其平滑的直流电——就像连续给电容充电一样，神经元理应像节拍器那样等间距地发放脉冲。但实验室里记录到的真实皮层脉冲却恰恰相反：它们的间隔极度参差不齐，接近完全随机的<b>泊松过程（Poisson process）</b>，变异系数接近 1。</p>
+
+  <div class="quote-block">
+    大意：如果兴奋性输入与抑制性输入都十分庞大，且两者在总体上相互抵消，那么驱动神经元发放的便不再是庞大的平均电流，而是正负抵消之后残留下来的瞬时随机涨落。
+    <span class="src">—— 卡尔·范·弗里斯韦克（Carl van Vreeswijk）与哈伊姆·索姆波林斯基（Haim Sompolinsky），1996 年《科学》平衡态网络理论</span>
+  </div>
+
+  <p>这就是计算神经科学中里程碑式的<b>紧平衡（Tight Balance）</b>思想。在这类网络里，强大的兴奋电流与几乎同等强大的抑制电流在毫秒级的时间窗内紧密跟踪、相互抵消，使神经元的平均膜电位恰好悬停在发放阈值下方一点点。正因为平均驱动被「对冲」掉了，偶尔钻出水面把膜电位推过阈值的，纯粹是突触到达时间上的微弱噪声涨落，于是脉冲序列便呈现出天然的泊松不规则性。</p>
+  <p>更妙的是，这种「高耗能对冲」换来了一项极其珍贵的设计红利：<b>闪电般的响应速度</b>。在一个没有紧平衡的传统慢网络里，外部信号必须等待神经元膜时间常数缓慢积分才能改变输出；而在紧平衡网络中，庞大的兴奋与抑制军团已经处于高度戒备的拉锯状态，外部输入只要稍微打破哪怕 5% 的平衡，整个群体的平均发放率几乎可以瞬时跟进，紧接着抑制网络又在数毫秒内把平衡拉回新的工作点。</p>
+
+  <h2><span class="h2no">4.4</span>慢半拍的刹车：E–I 延迟负反馈如何催生 Alpha 与 Gamma 节律</h2>
+  <p>当油门与刹车势均力敌、且抑制的反应速度跟得上兴奋时，系统驻留在安静或稳态的点吸引子上。但现实中的神经突触存在物理延迟：兴奋性锥体细胞先兴奋，它得穿过一个突触、经过树突整合与突触释放，才能驱动抑制性中间神经元；而 GABA 受体关闭的速度又往往有自己特有的时间尺度。也就是说，刹车总是<b>慢半拍</b>。</p>
+
+  <div class="callout tip">
+    <span class="tag">实验指引 · 在振荡台观察相空间极限环</span>
+    <p>点击工作台的「持续脑电节律 (振荡)」预设，把目光移向右侧的「(E, I) 相空间轨迹」。你会看见系统不再停在零倾线的交点，而是围绕着那个不稳定的交点画出一个封闭的金色圆环——<b>极限环（Limit Cycle）</b>。再对比左侧时间曲线的波峰：每当朱红的 E(t) 冲到顶点，青色的 I(t) 总是滞后大约四分之一个周期才达到峰值，随即把 E(t) 按回谷底。</p>
+  </div>
+
+  <p>这种「E 爬升 → 延时招募 I → I 压垮 E → I 失去驱动而衰减 → E 重新抬头」的四步接力，构成了脑电图中最著名节律的物理引擎（常被称为 <b>PING 机制</b>，即锥体–中间神经元网络伽马振荡）。根据不同脑区突触时间常数与长程丘脑–皮层环路延迟的差异，这类负反馈振荡会落入不同的频率带：闭眼放松时枕叶皮层出现的 <b>Alpha 节律（约 8–12 Hz）</b>常与自上而下的注意门控和节律性抑制脉冲有关；而局部微回路中由快速 PV 中间神经元主导的 <b>Gamma 节律（约 30–80 Hz）</b>，则常常伴随工作记忆、感知特征绑定与主动注意的出现。</p>
+
+  <h2><span class="h2no">4.5</span>科学边界：振荡是计算工具还是副产品？以及 E/I 失衡假说的限度</h2>
+
+  <div class="callout crit">
+    <span class="tag">模型局限与前沿争议 · 别把数学比喻当成全部真相</span>
+    <p><b>争议一：神经振荡究竟是「通讯载波」还是「发动机的嗡鸣」？</b><br>帕斯卡尔·弗里斯（Pascal Fries）等人提出「通过相干实现通信」假说，认为 Gamma 同步把下游神经元的兴奋窗口对齐，像调频收音机一样精确路由信息。但不少计算与电生理学家指出相反证据：在灵长类视觉皮层中，改变图像对比度或纹理尺寸会导致 Gamma 峰值频率剧烈漂移甚至消失，视觉识别却依然稳健。质疑者认为，只要局部回路存在强 E/I 延迟负反馈，高输入驱动下就必然会产生振荡——它更像是引擎高速运转时不可避免的机械嗡鸣（回路副产品），而不是大脑刻意编写的「时钟协议」。</p>
+    <p><b>争议二：临床研究中「单一 E/I 比值」的简化陷阱</b><br>确实，在癫痫模型中削弱 GABA<sub>A</sub> 受体功能会直接诱发剧烈爆发；在自闭症谱系障碍（ASD）与精神分裂症的机制研究中，「E/I 失衡假说」也是引用率最高的概念之一。但把高度复杂的神经发育差异压扁成「E/I 比值偏高或偏低」这一单一标量，正受到越来越多质疑：大脑拥有至少数十种形态与动力学迥异的抑制性细胞（如靶向胞体的 PV、靶向远端树突的 SST、以及专门抑制其他抑制细胞的 VIP）。提高某一亚型的抑制，有时反而通过「去抑制」放大整体兴奋；而且在漫长的发育过程中，神经元还会启动稳态突触缩放进行代偿。因此，任何单一参数的 E/I 模型都只能作为寻找机制的起点，而不能替代对具体细胞类型与环路拓扑的测量。</p>
+  </div>
+
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2><span class="h2no">4.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">Q1 / 3</span>
+  <p class="q-text">在紧平衡（Tight Balance）皮层网络理论中，为什么单个神经元会发出像泊松过程一样高度不规则的脉冲，而不是像节拍器一样规律发放？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为皮层中只有 20% 的兴奋性神经元，其余 80% 都在随机阻断信号</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为庞大的兴奋输入与抑制输入在平均值上几乎互相抵消，真正推过阈值的是残留的随机涨落</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为大脑里存在一个专门的丘脑随机数发生器，每 10 毫秒打乱一次突触权重</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为谷氨酸递质每次释放后必须等待 1 秒才能恢复，导致发放率极低</span></button>
+  <div class="explain">解析：大脑皮层中约 80% 为兴奋性神经元、20% 为抑制性神经元（排除 A）。在紧平衡模型里，单个神经元接收的兴奋电流和抑制电流都很大，但两者在毫秒尺度上互相抵消，使平均膜电位悬停在阈值下方；决定脉冲时刻的正是净电流中的随机涨落，从而自然产生不规则的泊松放电。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">Q2 / 3</span>
+  <p class="q-text">在上方两群 Wilson–Cowan 实验台中，若想让系统从「E/I 稳态平衡」跃迁到「持续脑电节律（极限环振荡）」，最关键的动力学条件是什么？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>彻底把抑制反馈 w<sub>EI</sub> 降为 0，让兴奋性群体完全自由生长</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>把外部刺激 I<sub>ext</sub> 降到 0，让网络只靠自发噪声维持</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>切断兴奋对抑制的招募连接 w<sub>IE</sub>，阻止兴奋唤醒刹车</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>保持足够强的兴奋自反馈与负反馈环路，且抑制的响应略慢于兴奋（延迟负反馈）</span></button>
+  <div class="explain">解析：切断刹车（A 或 C）会导致单调冲向饱和的癫痫样爆发，去掉输入（B）则会坠入静默低活。只有当较强的正反馈（w<sub>EE</sub>）试图放大活动，而略慢一步的抑制负反馈（E→I→E 环路）追上来将其压回时，固定点才会失稳，形成闭合的极限环振荡。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">Q3 / 3</span>
+  <p class="q-text">在探讨临床自闭症谱系障碍或神经振荡功能时，为什么研究者越来越警惕「把所有异常简单归结为单一 E/I 比值」？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为抑制性中间神经元存在 PV、SST、VIP 等功能迥异的亚型，且环路存在去抑制与代偿效应</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为现代测量技术已经证明大脑皮层中根本不存在抑制性 GABA 神经元</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为只要存在 Gamma 振荡，就一定意味着患者处于癫痫发作状态</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为计算神经科学证明兴奋性连接只能传播视觉信号，不参与任何精神活动</span></button>
+  <div class="explain">解析：E/I 平衡概念非常有启发，但真实皮层包含了针对胞体、树突或其他抑制性细胞的多种中间神经元亚型（例如 VIP 细胞可以通过抑制其他抑制细胞而实现净「去抑制」），加上长期稳态可塑性的代偿，单一宏观标量无法穷尽微回路机制。</div>
+</div>
+
+<div class="workbench">
+  <div class="wb-head">
+    <span class="wb-label">LAB LOG</span>
+    <span class="wb-title">实验批注 · 记录你的观察与反例</span>
+    <span class="wb-status" data-note-status>自动保存至本机</span>
+  </div>
+  <div class="wb-body">
+    <label for="c04-note" class="sr-only">第 04 章实验批注</label>
+    <textarea id="c04-note" class="memo" data-note="ch04-note" rows="5" placeholder="写下你的实验发现：例如在「持续脑电节律」下，把外部刺激 I_ext 从 2.0 逐步拉低或拉高时，振荡频率和振幅如何变化？你倾向于认为 Gamma 节律是功能载波还是回路副产品？"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+      <button class="btn ghost small" type="button" data-note-clear="ch04-note">清空本条批注</button>
+    </div>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="章节翻页">
+    <a href="ch03-memory.html"><span class="dir">← 上一章</span><span class="t">03 · 相处与记忆：赫布与霍普菲尔德</span></a>
+    <a class="next" href="ch05-vision.html"><span class="dir">下一章 →</span><span class="t">05 · 层层堆叠的视野：新认知机与 CNN</span></a>
+  </nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var M = window.MIND;
+  var TAU_E = 10.0;
+  var TAU_I = 12.0;
+  var W_II = 3.5;
+  var A_E = 1.3;
+  var TH_E = 3.2;
+  var A_I = 1.5;
+  var TH_I = 3.4;
+  var DT = 0.5;
+  var TOTAL_MS = 500.0;
+  var STEPS = Math.round(TOTAL_MS / DT);
+
+  var PRESETS = {
+    silent: {
+      name: "静默低活",
+      wEE: 6.0, wEI: 10.0, wIE: 10.0, iExt: 0.6
+    },
+    balanced: {
+      name: "E/I 稳态平衡",
+      wEE: 7.5, wEI: 8.5, wIE: 9.5, iExt: 3.2
+    },
+    osc: {
+      name: "持续脑电节律 (振荡)",
+      wEE: 14.5, wEI: 13.0, wIE: 11.5, iExt: 2.0
+    },
+    epilepsy: {
+      name: "抑制失效 (癫痫样失控爆发)",
+      wEE: 14.5, wEI: 2.5, wIE: 11.5, iExt: 2.0
+    }
+  };
+
+  var state = {
+    wEE: 7.5,
+    wEI: 8.5,
+    wIE: 9.5,
+    iExt: 3.2,
+    activePreset: "balanced"
+  };
+
+  var elWee = document.getElementById("c04-wee");
+  var elWei = document.getElementById("c04-wei");
+  var elWie = document.getElementById("c04-wie");
+  var elIext = document.getElementById("c04-iext");
+
+  var valWee = document.getElementById("c04-wee-val");
+  var valWei = document.getElementById("c04-wei-val");
+  var valWie = document.getElementById("c04-wie-val");
+  var valIext = document.getElementById("c04-iext-val");
+
+  var elStatus = document.getElementById("c04-status");
+  var elPhaseMeta = document.getElementById("c04-phase-meta");
+  var elStPhase = document.getElementById("c04-st-phase");
+  var elStRate = document.getElementById("c04-st-rate");
+  var elStAmp = document.getElementById("c04-st-amp");
+  var elStRatio = document.getElementById("c04-st-ratio");
+  var elStRatioSub = document.getElementById("c04-st-ratio-sub");
+  var elFeedback = document.getElementById("c04-feedback");
+  var tsSvg = document.getElementById("c04-ts-svg");
+  var phaseSvg = document.getElementById("c04-phase-svg");
+  var presetBtns = document.querySelectorAll("#c04-presets .chip");
+  var resetBtn = document.getElementById("c04-reset");
+
+  function sigmoid(x, a, th) {
+    var z = a * (x - th);
+    if (z > 40) z = 40;
+    if (z < -40) z = -40;
+    return 1.0 / (1.0 + Math.exp(-z));
+  }
+
+  function simulate(p) {
+    var E = 0.08;
+    var I = 0.03;
+    var es = new Array(STEPS + 1);
+    var is = new Array(STEPS + 1);
+    var ts = new Array(STEPS + 1);
+
+    for (var k = 0; k <= STEPS; k++) {
+      es[k] = E;
+      is[k] = I;
+      ts[k] = k * DT;
+      if (k < STEPS) {
+        var inE = p.wEE * E - p.wEI * I + p.iExt;
+        var inI = p.wIE * E - W_II * I;
+        var dE = (-E + sigmoid(inE, A_E, TH_E)) / TAU_E;
+        var dI = (-I + sigmoid(inI, A_I, TH_I)) / TAU_I;
+        E = M.clamp(E + DT * dE, 0.0, 1.0);
+        I = M.clamp(I + DT * dI, 0.0, 1.0);
+      }
+    }
+
+    // Measure tail window: 300 ms to 500 ms
+    var startIdx = Math.floor(STEPS * 0.6);
+    var tailE = es.slice(startIdx);
+    var tailI = is.slice(startIdx);
+    var meanE = M.mean(tailE);
+    var meanI = M.mean(tailI);
+
+    var minE = 1.0, maxE = 0.0;
+    for (var j = 0; j < tailE.length; j++) {
+      if (tailE[j] < minE) minE = tailE[j];
+      if (tailE[j] > maxE) maxE = tailE[j];
+    }
+    var ampE = maxE - minE;
+
+    var peaks = 0;
+    for (var m = 1; m < tailE.length - 1; m++) {
+      if (tailE[m] > tailE[m - 1] && tailE[m] >= tailE[m + 1] && tailE[m] > meanE + 0.01) {
+        peaks++;
+      }
+    }
+    var tailSec = (TOTAL_MS * 0.4) / 1000.0;
+    var freq = ampE > 0.03 ? peaks / tailSec : 0.0;
+
+    var gE = p.wEE * meanE + p.iExt;
+    var gI = p.wEI * meanI;
+    var driveRatio = gI > 0.05 ? gE / gI : (gE > 0.1 ? 99.9 : 1.0);
+
+    return {
+      ts: ts,
+      es: es,
+      is: is,
+      meanE: meanE,
+      meanI: meanI,
+      ampE: ampE,
+      freq: freq,
+      gE: gE,
+      gI: gI,
+      driveRatio: driveRatio,
+      endE: es[es.length - 1],
+      endI: is[is.length - 1]
+    };
+  }
+
+  function classifyRegime(res, p) {
+    if (res.ampE >= 0.04) {
+      var band = "脑电节律";
+      if (res.freq >= 28) band = "Gamma 频段";
+      else if (res.freq >= 14) band = "Beta 频段";
+      else if (res.freq >= 7) band = "Alpha 频段";
+      else if (res.freq > 0) band = "慢波节律";
+      return {
+        kind: "osc",
+        label: "持续振荡（极限环 · " + Math.round(res.freq) + " Hz）",
+        shortLabel: "极限环振荡 (" + band + ")",
+        tone: "ok"
+      };
+    }
+    if (res.meanE >= 0.88) {
+      return {
+        kind: "epilepsy",
+        label: "失控饱和（癫痫样爆发）",
+        shortLabel: "饱和发散 (刹车失灵)",
+        tone: "no"
+      };
+    }
+    if (res.meanE <= 0.12) {
+      return {
+        kind: "silent",
+        label: "静默低活（近零点吸引子）",
+        shortLabel: "近零点吸引子",
+        tone: ""
+      };
+    }
+    return {
+      kind: "balanced",
+      label: "稳态平衡（活跃点吸引子）",
+      shortLabel: "活跃点吸引子",
+      tone: "ok"
+    };
+  }
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+        node.setAttribute(k, attrs[k]);
+      }
+    }
+    return node;
+  }
+
+  function renderTimeSeries(res) {
+    while (tsSvg.firstChild) tsSvg.removeChild(tsSvg.firstChild);
+
+    var W = 560, H = 270;
+    var padL = 44, padR = 16, padT = 18, padB = 34;
+    var pw = W - padL - padR;
+    var ph = H - padT - padB;
+
+    function xMap(t) { return padL + (t / TOTAL_MS) * pw; }
+    function yMap(v) { return padT + (1.0 - v) * ph; }
+
+    // Highlight steady measurement window 300-500ms
+    tsSvg.appendChild(svgEl("rect", {
+      x: xMap(300).toFixed(1),
+      y: padT,
+      width: (xMap(500) - xMap(300)).toFixed(1),
+      height: ph,
+      fill: "var(--paper-2)",
+      opacity: "0.7"
+    }));
+    var winLbl = svgEl("text", {
+      x: ((xMap(300) + xMap(500)) / 2).toFixed(1),
+      y: padT + 13,
+      "text-anchor": "middle",
+      "font-family": "var(--mono)",
+      "font-size": "9.5",
+      fill: "var(--muted)"
+    });
+    winLbl.textContent = "稳态测量窗";
+    tsSvg.appendChild(winLbl);
+
+    // Horizontal grid
+    var yTicks = [0, 0.25, 0.5, 0.75, 1.0];
+    for (var i = 0; i < yTicks.length; i++) {
+      var yv = yTicks[i];
+      var yy = yMap(yv);
+      tsSvg.appendChild(svgEl("line", {
+        x1: padL, y1: yy.toFixed(1), x2: W - padR, y2: yy.toFixed(1),
+        stroke: "var(--line)", "stroke-width": yv === 0 ? "1.2" : "0.8",
+        "stroke-dasharray": yv === 0 ? "none" : "3 3"
+      }));
+      var yt = svgEl("text", {
+        x: padL - 7, y: (yy + 3.5).toFixed(1),
+        "text-anchor": "end",
+        "font-family": "var(--mono)",
+        "font-size": "10",
+        fill: "var(--muted)"
+      });
+      yt.textContent = Math.round(yv * 100) + "";
+      tsSvg.appendChild(yt);
+    }
+
+    // Y axis title
+    var yUnit = svgEl("text", {
+      x: 11, y: padT + ph / 2,
+      transform: "rotate(-90 11 " + (padT + ph / 2) + ")",
+      "text-anchor": "middle",
+      "font-family": "var(--mono)",
+      "font-size": "9.5",
+      fill: "var(--muted)"
+    });
+    yUnit.textContent = "发放率 (Hz 标度)";
+    tsSvg.appendChild(yUnit);
+
+    // Vertical time ticks
+    var xTicks = [0, 100, 200, 300, 400, 500];
+    for (var j = 0; j < xTicks.length; j++) {
+      var tv = xTicks[j];
+      var xx = xMap(tv);
+      tsSvg.appendChild(svgEl("line", {
+        x1: xx.toFixed(1), y1: padT, x2: xx.toFixed(1), y2: padT + ph,
+        stroke: "var(--line)", "stroke-width": tv === 0 ? "1.2" : "0.7",
+        "stroke-dasharray": tv === 0 ? "none" : "3 3"
+      }));
+      var xt = svgEl("text", {
+        x: xx.toFixed(1), y: H - 12,
+        "text-anchor": "middle",
+        "font-family": "var(--mono)",
+        "font-size": "10",
+        fill: "var(--muted)"
+      });
+      xt.textContent = tv + " ms";
+      tsSvg.appendChild(xt);
+    }
+
+    // Build sampled polyline paths (every 2 steps -> 501 points)
+    var ptsE = [];
+    var ptsI = [];
+    var areaE = ["M " + xMap(0).toFixed(1) + " " + yMap(0).toFixed(1)];
+    for (var k = 0; k < res.es.length; k += 2) {
+      var px = xMap(res.ts[k]).toFixed(1);
+      var pyE = yMap(res.es[k]).toFixed(1);
+      var pyI = yMap(res.is[k]).toFixed(1);
+      ptsE.push(px + "," + pyE);
+      ptsI.push(px + "," + pyI);
+      areaE.push("L " + px + " " + pyE);
+    }
+    areaE.push("L " + xMap(TOTAL_MS).toFixed(1) + " " + yMap(0).toFixed(1) + " Z");
+
+    tsSvg.appendChild(svgEl("path", {
+      d: areaE.join(" "),
+      fill: "var(--zhu)",
+      opacity: "0.09"
+    }));
+    tsSvg.appendChild(svgEl("polyline", {
+      points: ptsI.join(" "),
+      fill: "none",
+      stroke: "var(--dian)",
+      "stroke-width": "2.2",
+      "stroke-linejoin": "round"
+    }));
+    tsSvg.appendChild(svgEl("polyline", {
+      points: ptsE.join(" "),
+      fill: "none",
+      stroke: "var(--zhu)",
+      "stroke-width": "2.5",
+      "stroke-linejoin": "round"
+    }));
+  }
+
+  function renderPhaseSpace(res, p, regime) {
+    while (phaseSvg.firstChild) phaseSvg.removeChild(phaseSvg.firstChild);
+
+    var W = 300, H = 270;
+    var padL = 40, padR = 16, padT = 18, padB = 34;
+    var pw = W - padL - padR;
+    var ph = H - padT - padB;
+
+    function xMap(e) { return padL + M.clamp(e, 0, 1) * pw; }
+    function yMap(i) { return padT + (1.0 - M.clamp(i, 0, 1)) * ph; }
+
+    // Frame & grid
+    phaseSvg.appendChild(svgEl("rect", {
+      x: padL, y: padT, width: pw, height: ph,
+      fill: "var(--paper-2)", opacity: "0.35",
+      stroke: "var(--line)", "stroke-width": "1"
+    }));
+
+    var ticks = [0, 0.25, 0.5, 0.75, 1.0];
+    for (var i = 0; i < ticks.length; i++) {
+      var v = ticks[i];
+      var gx = xMap(v);
+      var gy = yMap(v);
+      if (i > 0 && i < ticks.length - 1) {
+        phaseSvg.appendChild(svgEl("line", {
+          x1: gx.toFixed(1), y1: padT, x2: gx.toFixed(1), y2: padT + ph,
+          stroke: "var(--line)", "stroke-width": "0.6", "stroke-dasharray": "2 3"
+        }));
+        phaseSvg.appendChild(svgEl("line", {
+          x1: padL, y1: gy.toFixed(1), x2: padL + pw, y2: gy.toFixed(1),
+          stroke: "var(--line)", "stroke-width": "0.6", "stroke-dasharray": "2 3"
+        }));
+      }
+      if (i % 2 === 0) {
+        var xt = svgEl("text", {
+          x: gx.toFixed(1), y: H - 14,
+          "text-anchor": "middle", "font-family": "var(--mono)", "font-size": "9.5", fill: "var(--muted)"
+        });
+        xt.textContent = v.toFixed(1);
+        phaseSvg.appendChild(xt);
+
+        var yt = svgEl("text", {
+          x: padL - 6, y: (gy + 3.5).toFixed(1),
+          "text-anchor": "end", "font-family": "var(--mono)", "font-size": "9.5", fill: "var(--muted)"
+        });
+        yt.textContent = v.toFixed(1);
+        phaseSvg.appendChild(yt);
+      }
+    }
+
+    var lblE = svgEl("text", {
+      x: padL + pw / 2, y: H - 2,
+      "text-anchor": "middle", "font-family": "var(--mono)", "font-size": "9.5", fill: "var(--zhu)"
+    });
+    lblE.textContent = "E (兴奋活性)";
+    phaseSvg.appendChild(lblE);
+
+    var lblI = svgEl("text", {
+      x: 11, y: padT + ph / 2,
+      transform: "rotate(-90 11 " + (padT + ph / 2) + ")",
+      "text-anchor": "middle", "font-family": "var(--mono)", "font-size": "9.5", fill: "var(--dian)"
+    });
+    lblI.textContent = "I (抑制活性)";
+    phaseSvg.appendChild(lblI);
+
+    // E-nullcline: I = (wEE*E + Iext - thE + ln((1-E)/E)/aE) / wEI
+    if (p.wEI > 0.25) {
+      var eNullPts = [];
+      for (var n = 2; n <= 98; n++) {
+        var eVal = n / 100.0;
+        var invSigE = TH_E - Math.log((1.0 - eVal) / eVal) / A_E;
+        var iVal = (p.wEE * eVal + p.iExt - invSigE) / p.wEI;
+        if (iVal >= 0.0 && iVal <= 1.0) {
+          eNullPts.push(xMap(eVal).toFixed(1) + "," + yMap(iVal).toFixed(1));
+        }
+      }
+      if (eNullPts.length > 1) {
+        phaseSvg.appendChild(svgEl("polyline", {
+          points: eNullPts.join(" "),
+          fill: "none",
+          stroke: "var(--qing)",
+          "stroke-width": "1.3",
+          "stroke-dasharray": "4 3",
+          opacity: "0.75"
+        }));
+      }
+    }
+
+    // I-nullcline: E = (thI - ln((1-I)/I)/aI + wII*I) / wIE
+    if (p.wIE > 0.25) {
+      var iNullPts = [];
+      for (var m = 2; m <= 98; m++) {
+        var iV = m / 100.0;
+        var invSigI = TH_I - Math.log((1.0 - iV) / iV) / A_I;
+        var eV = (invSigI + W_II * iV) / p.wIE;
+        if (eV >= 0.0 && eV <= 1.0) {
+          iNullPts.push(xMap(eV).toFixed(1) + "," + yMap(iV).toFixed(1));
+        }
+      }
+      if (iNullPts.length > 1) {
+        phaseSvg.appendChild(svgEl("polyline", {
+          points: iNullPts.join(" "),
+          fill: "none",
+          stroke: "var(--dian)",
+          "stroke-width": "1.2",
+          "stroke-dasharray": "2 3",
+          opacity: "0.65"
+        }));
+      }
+    }
+
+    // Transient trajectory (0..300 ms) faint, steady window (300..500 ms) bold
+    var split = Math.floor(res.es.length * 0.6);
+    var earlyPts = [];
+    for (var t1 = 0; t1 <= split; t1 += 2) {
+      earlyPts.push(xMap(res.es[t1]).toFixed(1) + "," + yMap(res.is[t1]).toFixed(1));
+    }
+    phaseSvg.appendChild(svgEl("polyline", {
+      points: earlyPts.join(" "),
+      fill: "none",
+      stroke: "var(--jin)",
+      "stroke-width": "1.6",
+      "stroke-linejoin": "round",
+      opacity: "0.45"
+    }));
+
+    var latePts = [];
+    for (var t2 = split; t2 < res.es.length; t2 += 2) {
+      latePts.push(xMap(res.es[t2]).toFixed(1) + "," + yMap(res.is[t2]).toFixed(1));
+    }
+    phaseSvg.appendChild(svgEl("polyline", {
+      points: latePts.join(" "),
+      fill: "none",
+      stroke: "var(--jin)",
+      "stroke-width": "2.4",
+      "stroke-linejoin": "round"
+    }));
+
+    // Start dot
+    phaseSvg.appendChild(svgEl("circle", {
+      cx: xMap(res.es[0]).toFixed(1),
+      cy: yMap(res.is[0]).toFixed(1),
+      r: "3.5",
+      fill: "var(--card)",
+      stroke: "var(--ink-2)",
+      "stroke-width": "1.5"
+    }));
+
+    // End / Attractor marker
+    phaseSvg.appendChild(svgEl("circle", {
+      cx: xMap(res.endE).toFixed(1),
+      cy: yMap(res.endI).toFixed(1),
+      r: regime.kind === "osc" ? "4" : "5",
+      fill: regime.kind === "epilepsy" ? "var(--zhu)" : "var(--jin)",
+      stroke: "var(--card)",
+      "stroke-width": "1.5"
+    }));
+  }
+
+  function buildFeedback(res, p, regime) {
+    var rateHz = (res.meanE * 100).toFixed(1);
+    var ampHz = (res.ampE * 100).toFixed(1);
+    var ratioTxt = res.driveRatio >= 90 ? "> 50" : res.driveRatio.toFixed(2);
+
+    if (regime.kind === "balanced") {
+      return "<p><b>为什么能「既稳态又活跃」？</b>此时外部输入与自反馈把兴奋活动 E 推高，但兴奋通过 w<sub>IE</sub>（" + p.wIE.toFixed(1) + "）及时招募起抑制群体 I，而抑制又经由 w<sub>EI</sub>（" + p.wEI.toFixed(1) + "）施加与兴奋大致相抵的刹车力（总兴奋驱动 g<sub>E</sub> = " + res.gE.toFixed(2) + "，抑制刹车 g<sub>I</sub> = " + res.gI.toFixed(2) + "）。两者互相咬合，使系统从初始扰动螺旋收敛到稳定活跃点 E* ≈ " + res.endE.toFixed(2) + "（平均 " + rateHz + " Hz），避免了一冲到底或熄火。</p>";
+    }
+    if (regime.kind === "osc") {
+      return "<p><b>慢半拍的刹车催生极限环节律：</b>由于自反馈 w<sub>EE</sub>（" + p.wEE.toFixed(1) + "）较强，E(t) 每次抬头都会快速自我放大；但抑制群体 I(t) 的响应时间常数略慢（τ<sub>I</sub> = 12 ms &gt; τ<sub>E</sub> = 10 ms），总是滞后大约四分之一个周期才升到高点。刹车一到就把 E(t) 压下去，随后 I(t) 因失去驱动而回落，E(t) 再次抬头——周而复始形成约 <b>" + Math.round(res.freq) + " Hz</b> 的持续脑电振荡（波幅 " + ampHz + " Hz）。</p>";
+    }
+    if (regime.kind === "epilepsy") {
+      return "<p><b>刹车失灵，正反馈瞬间引爆全网：</b>当前抑制反馈 w<sub>EI</sub>（" + p.wEI.toFixed(1) + "）或招募连接 w<sub>IE</sub>（" + p.wIE.toFixed(1) + "）过弱，面对强劲的自兴奋 w<sub>EE</sub>（" + p.wEE.toFixed(1) + "），抑制刹车完全拉不住兴奋油门（E/I 驱动比飙升至 " + ratioTxt + "）。兴奋群体 E(t) 在数十毫秒内撞向生理发放极限（" + rateHz + " Hz 饱和），模拟出类似癫痫样全面超同步爆发的失控态。</p>";
+    }
+    return "<p><b>驱动低于阈值的静默低活态：</b>当前外部刺激 I<sub>ext</sub> = " + p.iExt.toFixed(1) + " 偏弱，兴奋总驱动 g<sub>E</sub> = " + res.gE.toFixed(2) + " 尚未跨过 S 型激活函数的陡峭拐点（θ<sub>E</sub> = 3.2）。正反馈链式放大没有被点燃，系统安静地停在接近零点的静止吸引子（" + rateHz + " Hz），等待更强的外部感觉输入打破沉寂。</p>";
+  }
+
+  function updateUI() {
+    elWee.value = state.wEE;
+    elWei.value = state.wEI;
+    elWie.value = state.wIE;
+    elIext.value = state.iExt;
+
+    valWee.textContent = state.wEE.toFixed(1);
+    valWei.textContent = state.wEI.toFixed(1);
+    valWie.textContent = state.wIE.toFixed(1);
+    valIext.textContent = state.iExt.toFixed(1);
+
+    for (var i = 0; i < presetBtns.length; i++) {
+      var btn = presetBtns[i];
+      btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+    }
+
+    var res = simulate(state);
+    var regime = classifyRegime(res, state);
+
+    renderTimeSeries(res);
+    renderPhaseSpace(res, state, regime);
+
+    elStatus.textContent = "当前相态：" + regime.label;
+    elPhaseMeta.textContent = regime.shortLabel;
+    elStPhase.textContent = regime.label;
+    elStRate.textContent = (res.meanE * 100).toFixed(1) + " Hz";
+    elStAmp.textContent = (res.ampE * 100).toFixed(1) + " Hz";
+
+    if (regime.kind === "silent") {
+      elStRatio.textContent = "低于阈值";
+      elStRatioSub.innerHTML = "E/I 驱动 (g<sub>E</sub>=" + res.gE.toFixed(2) + ", g<sub>I</sub>=" + res.gI.toFixed(2) + ")";
+    } else {
+      elStRatio.textContent = res.driveRatio >= 90 ? "> 50" : res.driveRatio.toFixed(2);
+      elStRatioSub.innerHTML = "E/I 突触驱动比 (g<sub>E</sub>/g<sub>I</sub>)";
+    }
+
+    elFeedback.className = "wb-feedback show" + (regime.tone ? " " + regime.tone : "");
+    elFeedback.innerHTML = buildFeedback(res, state, regime);
+  }
+
+  function applyPreset(key) {
+    var p = PRESETS[key];
+    if (!p) return;
+    state.wEE = p.wEE;
+    state.wEI = p.wEI;
+    state.wIE = p.wIE;
+    state.iExt = p.iExt;
+    state.activePreset = key;
+    updateUI();
+  }
+
+  function onSliderInput() {
+    state.wEE = parseFloat(elWee.value);
+    state.wEI = parseFloat(elWei.value);
+    state.wIE = parseFloat(elWie.value);
+    state.iExt = parseFloat(elIext.value);
+    state.activePreset = "";
+    updateUI();
+  }
+
+  for (var i = 0; i < presetBtns.length; i++) {
+    presetBtns[i].addEventListener("click", function () {
+      applyPreset(this.dataset.preset);
+    });
+  }
+
+  elWee.addEventListener("input", onSliderInput);
+  elWei.addEventListener("input", onSliderInput);
+  elWie.addEventListener("input", onSliderInput);
+  elIext.addEventListener("input", onSliderInput);
+
+  resetBtn.addEventListener("click", function () {
+    applyPreset("balanced");
+  });
+
+  applyPreset("balanced");
+})();
+</script>
+</body>
+</html>

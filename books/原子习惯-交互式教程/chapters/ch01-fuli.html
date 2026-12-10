@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 课 · 复利：1% 的数学 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="从《原子习惯》第 1 章出发，用一台复利实验台亲手拉滑杆：看清每天 1% 与每天退步 1% 在一年后差成什么样，以及为什么努力很久却看不出变化。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  .c01-drill { display: grid; gap: 10px; margin: 14px 0 4px; }
+  .c01-item {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .c01-item.c01-ok { border-color: var(--good); background: var(--moss-soft); }
+  .c01-item.c01-no { border-color: var(--bad); background: var(--rust-soft); }
+  .c01-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .c01-no {
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+  .c01-line { margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--ink); flex: 1 1 220px; }
+  .c01-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .c01-opt {
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease, color .16s ease;
+  }
+  .c01-opt:hover { border-color: var(--indigo); color: var(--indigo-2); }
+  .c01-opt.c01-picked { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo-2); }
+  .c01-opt.c01-right { border-color: var(--good); background: var(--moss); color: var(--mark-ink); }
+  .c01-opt.c01-wrong { border-color: var(--bad); background: var(--rust); color: var(--mark-ink); }
+  .c01-opt:disabled { cursor: default; }
+  .c01-fb {
+    display: none;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dotted var(--line-strong);
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--ink-3);
+  }
+  .c01-fb.c01-show { display: block; }
+  .c01-fb b { color: var(--ink-2); }
+
+  .c01-lab {
+    margin-top: 22px;
+    padding: 18px 20px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper-2);
+  }
+  .c01-lab-h {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .c01-lab-h h4 { margin: 0; font-size: 15.5px; }
+  .c01-lab-h span {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .c01-chart { margin: 6px 0 4px; }
+  .c01-chart svg { display: block; width: 100%; height: auto; }
+  .c01-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 6px 0 10px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .c01-legend i {
+    display: inline-block;
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .c01-legend .c01-g i { background: var(--indigo); }
+  .c01-legend .c01-b i { background: var(--rust); }
+  .c01-readout {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 8px 0 2px;
+  }
+  .c01-cell {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .c01-cell .c01-ck {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .c01-cell .c01-cv {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--mono);
+    font-size: 19px;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .c01-cell .c01-cv.good { color: var(--indigo-2); }
+  .c01-cell .c01-cv.bad { color: var(--rust-2); }
+  .c01-note { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+  .c01-conclusion {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--indigo-soft);
+    border: 1px solid var(--indigo);
+    border-left: 4px solid var(--indigo);
+    border-radius: 0 12px 12px 0;
+  }
+  .c01-conclusion h4 { margin: 0 0 8px; font-size: 16px; color: var(--indigo-2); }
+  .c01-conclusion p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .c01-conclusion p:last-child { margin-bottom: 0; }
+  .c01-conclusion b { color: var(--ink); }
+  .c01-sep { margin: 26px 0 18px; border: 0; height: 1px; background: var(--line); }
+</style>
+</head>
+<body data-chapter="ch01">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 01 / 08 · 原理</span>
+<span class="tb-title">复利实验台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 01 · COMPOUND</p>
+<p class="chapno">第 <b>01</b> / 08 课 · 原理 · <span class="coords">约 25–35 分钟</span></p>
+<h1>复利：1% 的数学</h1>
+<p class="lede">你一定听过那句「每天进步 1%，一年后你会强 37 倍」。数字是真的，但大多数人对它的用法是错的：把它当成一句打鸡血的标语，而不是一条会走路的曲线。这一课不讲励志。我们先把数算清楚：1.01 的 365 次方到底是多少，0.99 的 365 次方又剩多少，为什么前二十天看起来像什么都没发生。然后在实验台上拉滑杆，看两条曲线怎样分叉。练完你会得到一把尺子——用来量「我在变好，还是只是在忙」，而不是用来量「我够不够努力」。</p>
+<p class="bookmap">原书对应：<b>第 1 章「惊人的力量」</b> · 1% 复利 · 潜能蓄积期 · 边际收益</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 01</span>
+<h2>复利实验台</h2>
+<span class="station-sub">THE COMPOUND BENCH</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：复利实验台</h3>
+<p class="mini">这件工具只训练一个动作：<b>用数字判断进步，而不是用感觉</b>。两个滑杆：每天改变多少、坚持多少天。曲线会实时重画——注意，纵轴是对数刻度，等距离代表「成倍变化」。工具卡上的数字是数学事实；怎么理解它们，是这一课后面正文的事。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 01 · 教学示例</span></div>
+<p class="quote">「你给自己定了个目标：每天读 10 页书。第 1 天读了 12 页，第 5 天读了 8 页，第 14 天没读，第 21 天你把书放回书架。」<br>「另一个人没有目标，只是每天把书翻开：有时读两页，有时读十页，但每天都会翻开。」</p>
+<p>两个人前 21 天的总页数可能差不多。差别不在第 21 天，在 200 天以后。这份材料的问题不是「谁更自律」，而是：<b>为什么曲线在前面那么久都看不见？</b></p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">第一关 · 先猜，再算</span>
+<span class="wb-status" id="c01-status" aria-live="polite">已答 0 / 3</span>
+</div>
+<div class="wb-body">
+<p class="small">先别往下拉滑杆。凭直觉回答三个问题，提交后看看你的直觉和数学差多少——差得越多，越说明这件事值得算。</p>
+
+<div class="c01-drill" id="c01-drill">
+  <div class="c01-item" data-correct="b">
+    <div class="c01-head"><span class="c01-no">01</span><p class="c01-line">每天进步 1%，连续 365 天，大约会变成原来的多少倍？</p></div>
+    <div class="c01-opts" role="group" aria-label="第 1 题的判断">
+      <button class="c01-opt" type="button" data-k="a" aria-pressed="false">约 3 倍</button>
+      <button class="c01-opt" type="button" data-k="b" aria-pressed="false">约 37 倍</button>
+      <button class="c01-opt" type="button" data-k="c" aria-pressed="false">约 370 倍</button>
+    </div>
+    <div class="c01-fb"><b>37 倍。</b>1.01 的 365 次方约等于 37.78。很多人低估它，是因为把「每天 1%」想成了「每天加一点」，而它其实是乘法。</div>
+  </div>
+
+  <div class="c01-item" data-correct="c">
+    <div class="c01-head"><span class="c01-no">02</span><p class="c01-line">你坚持跑步 3 周，体重和状态「感觉毫无变化」。最合理的解读是？</p></div>
+    <div class="c01-opts" role="group" aria-label="第 2 题的判断">
+      <button class="c01-opt" type="button" data-k="a" aria-pressed="false">方法肯定错了，马上换一种</button>
+      <button class="c01-opt" type="button" data-k="b" aria-pressed="false">你天生不适合运动</button>
+      <button class="c01-opt" type="button" data-k="c" aria-pressed="false">可能正处在结果滞后的阶段</button>
+    </div>
+    <div class="c01-fb"><b>可能正处在结果滞后的阶段。</b>努力和可见结果之间有时差，原书把它叫「潜能蓄积期」（大意是）。它不代表方法一定对，但也不代表你不行——先看方向与轨迹，再决定换不换。</div>
+  </div>
+
+  <div class="c01-item" data-correct="b">
+    <div class="c01-head"><span class="c01-no">03</span><p class="c01-line">「每天 1%」的复利曲线，更接近下面哪一种形状？</p></div>
+    <div class="c01-opts" role="group" aria-label="第 3 题的判断">
+      <button class="c01-opt" type="button" data-k="a" aria-pressed="false">一条匀速上升的直线</button>
+      <button class="c01-opt" type="button" data-k="b" aria-pressed="false">前慢后陡的曲线</button>
+      <button class="c01-opt" type="button" data-k="c" aria-pressed="false">先快后慢的曲线</button>
+    </div>
+    <div class="c01-fb"><b>前慢后陡。</b>前期几乎贴着地面，后面才抬头。这正是它最反人性的地方：回报来得晚，而人对「晚」没有耐心。</div>
+  </div>
+</div>
+
+<div class="c01-lab" id="c01-lab">
+  <div class="c01-lab-h"><h4>第二关 · 拉一拉，看看曲线</h4><span>LOG SCALE</span></div>
+  <div class="range-row">
+    <label for="c01-daily">每天改变</label>
+    <input type="range" id="c01-daily" min="0.1" max="2" step="0.1" value="1">
+    <output for="c01-daily" id="c01-daily-v">1.0%</output>
+  </div>
+  <div class="range-row">
+    <label for="c01-days">坚持天数</label>
+    <input type="range" id="c01-days" min="30" max="365" step="5" value="365">
+    <output for="c01-days" id="c01-days-v">365 天</output>
+  </div>
+  <div class="c01-legend">
+    <span class="c01-g"><i></i><span id="c01-leg-good">每天 +1.0% 的曲线</span></span>
+    <span class="c01-b"><i></i><span id="c01-leg-bad">每天 −1.0% 的曲线</span></span>
+  </div>
+  <figure class="c01-chart">
+    <svg id="c01-svg" viewBox="0 0 640 320" role="img" aria-label="复利曲线：每天改善与每天退步的差距随时间拉开"></svg>
+  </figure>
+  <div class="c01-readout">
+    <div class="c01-cell"><span class="c01-ck" id="c01-good-label">每天 +1.0% × 365 天</span><span class="c01-cv good" id="c01-good">37.78×</span></div>
+    <div class="c01-cell"><span class="c01-ck" id="c01-bad-label">每天 −1.0% × 365 天</span><span class="c01-cv bad" id="c01-bad">0.03×</span></div>
+    <div class="c01-cell"><span class="c01-ck">两者差距</span><span class="c01-cv" id="c01-gap">1,481×</span></div>
+  </div>
+  <p class="c01-note">纵轴是对数刻度：图中同样的高度差，代表同样的倍数变化。所以上面那条线「看起来」只是缓慢上行，实际上它到第 365 天已经是起点的 37 倍；下面那条线看起来只是缓慢下沉，实际上只剩 2.6%。</p>
+</div>
+
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c01-submit" type="button">提交判断</button>
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint" id="c01-hint">三题都选完再提交；提交后每题会给出依据。</span>
+</div>
+</div>
+
+<div class="c01-conclusion is-off" id="c01-conclusion">
+<h4>收束 · 复利交给你的，是一把会走路的尺子</h4>
+<p>复利不是「努力就会成功」的承诺，它只是一条数学：<b>持续的方向会把微小的差异放大，无论方向是好是坏</b>。所以它真正要求你的，是两件事——选对方向，以及活到曲线抬头的第 60 天。</p>
+<p><b>边界：</b>曲线不会告诉你「这件事值不值得做」。它只告诉你，如果一件事每天都能做、而且方向正确，时间的总量会被放大。反过来，方向错了，复利也会忠实地把错误放大。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「每天 1% 的改善」不是每天多做 1% 的活，而是每天比昨天的自己好一点点。前者是加班，后者是变强。把复利当成加班的理由，是最常见的误用。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>一个百分点的力量</h2>
+<p>先把这个数字说清楚。每天改善 1%，365 天后是 1.01<sup>365</sup> ≈ 37.78 倍；每天退步 1%，365 天后是 0.99<sup>365</sup> ≈ 0.026 倍，也就是只剩起点的百分之二点六。书里常把这个数字写成「约 0.03」，意思一样：几乎归零。</p>
+<p>很多人第一次看到会以为算错了，因为直觉把「1%」当成加法：一天加 1 个点，一年加 365 个点。但复利是乘法：今天的 1% 加在昨天的基础上，昨天的基础又比前天大。乘法在短时间里几乎看不出差别，时间一长就换了一个量级。下表是几个时间点上的实际数值，你可以自己按计算器：</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th>天数</th><th>每天 +1%</th><th>每天 −1%</th><th>读法</th></tr></thead>
+<tbody>
+<tr><td class="num">30</td><td class="num">1.35</td><td class="num">0.74</td><td>一个月：几乎看不出来</td></tr>
+<tr><td class="num">90</td><td class="num">2.45</td><td class="num">0.40</td><td>三个月：一倍多的差距</td></tr>
+<tr><td class="num">180</td><td class="num">5.99</td><td class="num">0.16</td><td>半年：六倍与六分之一</td></tr>
+<tr><td class="num">365</td><td class="num">37.78</td><td class="num">0.026</td><td>一年：差三个数量级</td></tr>
+</tbody>
+</table>
+</div>
+<p>注意这张表最反直觉的地方：<b>前 30 天，两条曲线看起来差不多</b>。一个变成 1.35，一个变成 0.74，都还在「生活里看不出区别」的范围。真正的分叉发生在 90 天以后，而人恰恰在 30 天左右最容易放弃。</p>
+<p>原书开篇讲的是英国自行车队的故事：教练把「每个细节改进 1%」当作方法，从车座到洗手方式都抠一遍，几年后成绩出现跃升（大意是）。这个故事常被讲成「细节决定成败」，但它真正说明的是另一件事：<b>单次改进看不出来，累积才看得出来</b>。</p>
+
+<h2><span class="h2no">1.2</span>潜能蓄积期：成果为什么迟到</h2>
+<p>努力和结果之间有时差。原书用冰打过一个比方（大意是）：把冰块从 −10°C 加热，升到 −8°C、−6°C、−2°C，看起来什么都没发生；继续加热到 0°C，它突然化了。能量一直在输入，只是变化没有显形。原书把这段「努力已经发生、结果还没出现」的时期叫<b>潜能蓄积期</b>，也有人叫它「失望之谷」。</p>
+<p>人在这段时期最容易做出错误判断。因为看不到变化，就以为方法错了；因为以为方法错了，就换方法；换了方法，又从头进入新的蓄积期。于是你一直很努力，一直在第 30 天，一直看不到 90 天以后的样子。换方法本身不是错，错的是<b>用「有没有立刻见效」当唯一的换不换的标准</b>。</p>
+<p>那怎么区分「还在蓄积」和「方向错了」？有三个检查点。一是动作是否真的发生了：不是计划了多少天，而是实际做了多少天；二是同类事情上，是否有人用类似的方法做出过结果——看方法，不看天赋故事；三是身体与生活的反馈：睡眠、情绪、疼痛这些信号，往往比曲线更早报警。三个都过关，多半只是时候未到；有一个明显不过关，就该改设计，而不是继续硬等。</p>
+<div class="callout tip"><span class="tag">实验要点</span><p>判断「要不要坚持」之前，先分开两件事：<b>方向</b>对不对，<b>时间</b>够不够。方向可以检查——这件事值得做吗？每天的动作可持续吗？时间只能等——而且等的这段时间里，最好换一个能看见的指标，比如「今天做了几次」，而不是「今天有没有变强」。</p></div>
+
+<h2><span class="h2no">1.3</span>该看轨迹，不是当下</h2>
+<p>复利思维真正改变的，是你用什么当反馈。多数人的反馈单位是「结果」：体重秤上的数字、粉丝数、工资条。这些数字波动大、滞后长，拿它们做每日反馈，等于用天气判断气候。</p>
+<p>更适合的单位是「轨迹」：这周和上周比，我的动作在变多还是变少？提示是否更容易出现？我错过之后有没有回来？轨迹不回答「我成功了吗」，它回答「我在往哪走」。原书里有一句大意是：你该更关心当前的轨迹，而不是当前的结果。</p>
+<div class="compare2">
+  <div class="cmp-col bad">
+    <div class="cmp-h">用结果判断（每天都很挫败）</div>
+    <div class="cmp-body"><ul>
+      <li>今天体重没变，说明运动没用</li>
+      <li>这周没涨粉，说明写作没天赋</li>
+      <li>这个月没存下钱，说明计划失败</li>
+    </ul></div>
+  </div>
+  <div class="cmp-col good">
+    <div class="cmp-h">用轨迹判断（每天都有信息）</div>
+    <div class="cmp-body"><ul>
+      <li>这周运动了 4 次，比上周多 1 次</li>
+      <li>这周写了 3 篇，其中 2 篇卡在同一处</li>
+      <li>这个月自动转账成功 4 次，漏了 1 次</li>
+    </ul></div>
+  </div>
+</div>
+<p>右栏不是自我安慰。它提供的是下一步该改什么：动作次数可以调，卡住的位置可以拆，漏掉的那次可以补。左栏只能提供情绪。复利需要长期反馈，而长期反馈只能建立在可重复的小动作上，不能建立在会剧烈波动的大结果上。</p>
+<p>选什么当轨迹，也有讲究。<b>次数</b>比时长稳——今天做了 1 次，比今天做了 40 分钟更难虚报；<b>频率</b>比强度稳；<b>是否出现</b>比表现好坏稳。写作者可以只记「今天有没有打开文档」，跑者可以只记「今天有没有穿鞋出门」。记录越接近动作本身，越不容易自欺：动作是你控制的，结果不是。</p>
+<blockquote class="quote-block">「习惯是自我提升的复利。」<span class="src">——原书第 1 章，书中讲（大意是）</span></blockquote>
+
+<h2><span class="h2no">1.4</span>复利不是保证</h2>
+<p>这里必须泼一盆冷水。复利是数学，不是命运。它至少有四个前提，缺一个就不成立。</p>
+<p>第一，<b>方向要对</b>。每天坚持一件错的事，复利会把错误放大得同样快。练一个错误的动作一千次，只会把错误练成肌肉记忆。第二，<b>时间要够</b>。37 倍是一年的数字，但很多事情的周期是三年、五年；如果你的时间预算根本撑不到曲线抬头，那就不该拿复利当理由硬扛。第三，<b>要能持续</b>。每天 1% 意味着可持续的强度，不是每天把自己练废。第四，<b>要能测量</b>。没有可数的动作，「今天有没有进步」就只能靠感觉，而复利最不擅长的就是让人「感觉」到。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「复利」这个词最大的问题是它太适合当鸡汤：只要把任何坚持都套上「我在复利」，失败就变成「你还不够久」。这是耍赖。<b>复利不能替你判断一件事值不值得做</b>，也不能替你承担机会成本。有些人不是不努力，是方向、资源与处境都不允许他等一年——这不是意志力问题。</p></div>
+<p>还有一层：书里的数字来自一个理想化的模型——每天都能改善、每次改善都能累积。现实里会有中断、有回撤、有平台期。所以复利的正确用法不是「每天必须做到 1%」，而是「<b>尽量别让曲线断掉，断了就尽快接上</b>」。断掉不可怕，可怕的是断掉之后拿「已经断了」当放弃的理由。</p>
+<p>时间预算这件事也值得再算一遍。复利的曲线前慢后陡，意味着越大的目标越需要越长的等待；而人的处境并不对等：有人可以每天空出一小时，有人连二十分钟都要从照护与通勤里挤。<b>方法相同，起点不同</b>——这不是叫你别努力，而是提醒你：如果时间预算撑不到曲线抬头，也许该把目标改小，而不是把自己骂一顿。</p>
+
+<h2><span class="h2no">1.5</span>把 1% 变成一个动作</h2>
+<p>1% 是比喻，不是量尺。你没法准确知道今天比昨天「好」了 1%，但你可以做一件更实际的事：<b>给想改进的领域定义一个最小动作，小到今天不做反而更麻烦</b>。</p>
+<p>定义这个动作时问三个问题。第一，<b>它够小吗？</b>小到你在最累的一天也能做完——读一页、做一个俯卧撑、写一句话。第二，<b>它能每天做吗？</b>如果它需要专门的场地、设备、大块时间，那它就不是每日动作，而是项目。第三，<b>它能数吗？</b>能数，才有轨迹；有轨迹，才谈得上复利。</p>
+<p>举个例子。「提升英语」太大，「每天背 5 个单词」刚好：小、可每天、可数。「变健康」太大，「每天晚饭后走 10 分钟」刚好。「多读书」太大，「睡前翻开书读一页」刚好——注意是「翻开」，不是「读完一页」，因为翻开这个动作几乎无法失败。</p>
+<p>把动作定到这么小，很多人会不屑：这有什么用？答案是：<b>这个动作的作用不是产生结果，而是产生连续性</b>。连续性带来两样东西——证据和惯性。证据让你开始相信自己是这样的人（第 03 课），惯性让动作越来越省力（第 06 课）。1% 只是起点，不是全部。</p>
+<p>还有一个反向的坑：只做 1% 就满足。1% 是启动器，不是天花板——当这个动作连续两周都能稳定完成，就该考虑加一点点量，或者提高一点难度。<b>加量要慢</b>：一次加太多，会把你打回启动前的状态；判断标准是「加了之后还能连续做两周」。原书后面讲「金发姑娘法则」与「慢步前行、绝不后退」，说的都是这件事（大意是）。</p>
+<div class="callout lab"><span class="tag">再看一眼实验台</span><p>回到上面那台实验台，把「每天改变」拖到 0.1%、天数拖到 365：曲线几乎是平的。这就是真实生活的样子——大多数日子看起来什么都没发生。<b>曲线平不代表方向错，只代表你还在左边。</b>要不要继续，取决于右边值不值得等。</p></div>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「每天进步 1%，一年后强 37 倍」这个说法，数字上对应的是哪一句？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>每天多干 1% 的活，一年就多干 365%</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>1.01 的 365 次方约等于 37.78，是乘法不是加法</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>1.01 乘以 365，等于 368.65</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每天进步 1%，一年后正好是 37 倍整</span></button>
+<p class="explain"><b>B。</b>复利是乘法：1.01 自乘 365 次。A 把复利当成加法；C 是把「1.01」乘以「365」的常见误算；D 的问题在「正好」——实际约 37.78 倍，不是整数。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">关于「潜能蓄积期」，下面哪种理解最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要坚持够久，任何事都会突然变好</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它是懒惰的借口，说明努力还不够</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>努力与可见结果之间存在延迟，早期看不出变化是正常的</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它只发生在学习类的事情上，运动与存钱不适用</span></button>
+<p class="explain"><b>C。</b>它描述的是一种时间差，不是成功的保证。A 把它变成了承诺；B 把它变成了自责；D 把它限制在单一领域——事实上任何需要累积的事都有滞后。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">按这一课的说法，复利思维最该用来做什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>检查方向、维持连续性，用可数的小动作记录轨迹</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>说服自己再坚持久一点，别管方向对不对</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把所有事情都做成每日打卡，越多越好</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>相信只要时间够长，结果一定会按 37 倍兑现</span></button>
+<p class="explain"><b>A。</b>复利只在方向正确、可持续、可测量的前提下成立。B 是耍赖，C 是把复利变成打卡清单，D 把数学当成了承诺——书中讲的是模型，不是保证。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你真想改进的领域，给它写一个「1% 动作」——要小到最累的一天也能做、能每天做、能数出来。再写下 90 天里你最可能放弃的那一段，以及到时候你打算怎么办。</p>
+<textarea class="memo" data-note="ch01-note" rows="6" placeholder="领域：……&#10;1% 动作（够小 / 能每天 / 能数）：……&#10;最可能放弃的第几天、为什么、预案：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 课程目录</span><span class="t">回到首页</span></a>
+<a class="next" href="ch02-xitong.html"><span class="dir">下一课 →</span><span class="t">第 02 课 系统</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+
+  /* ---------- 第一关：先猜 ---------- */
+  var items = Array.prototype.slice.call(document.querySelectorAll(".c01-item"));
+  var status = document.getElementById("c01-status");
+  var feedback = document.getElementById("c01-feedback");
+  var conclusion = document.getElementById("c01-conclusion");
+  var submitBtn = document.getElementById("c01-submit");
+  var resetBtn = document.getElementById("c01-reset");
+  var state = {};
+
+  items.forEach(function (item, idx) {
+    var opts = Array.prototype.slice.call(item.querySelectorAll(".c01-opt"));
+    opts.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (item.classList.contains("done")) return;
+        opts.forEach(function (b) {
+          b.classList.remove("c01-picked");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("c01-picked");
+        btn.setAttribute("aria-pressed", "true");
+        state[idx] = btn.getAttribute("data-k");
+        updateStatus();
+      });
+    });
+  });
+
+  function answeredCount() {
+    return Object.keys(state).length;
+  }
+
+  function updateStatus() {
+    status.textContent = "已答 " + answeredCount() + " / " + items.length;
+  }
+
+  function setFeedback(kind, html) {
+    feedback.className = "wb-feedback " + kind;
+    feedback.innerHTML = html;
+  }
+
+  function submit() {
+    var n = answeredCount();
+    if (n < items.length) {
+      setFeedback("info", "还有 " + (items.length - n) + " 题没有判断。先把直觉选完再提交——判断本身比分数重要。");
+      return;
+    }
+    var correct = 0;
+    items.forEach(function (item, idx) {
+      var answer = item.getAttribute("data-correct");
+      var chosen = state[idx];
+      var opts = Array.prototype.slice.call(item.querySelectorAll(".c01-opt"));
+      if (chosen === answer) correct++;
+      item.classList.add("done");
+      item.classList.add(chosen === answer ? "c01-ok" : "c01-no");
+      opts.forEach(function (b) {
+        b.disabled = true;
+        var k = b.getAttribute("data-k");
+        if (k === answer) b.classList.add("c01-right");
+        if (k === chosen && chosen !== answer) b.classList.add("c01-wrong");
+      });
+      var fb = item.querySelector(".c01-fb");
+      if (fb) fb.classList.add("c01-show");
+    });
+
+    status.textContent = "已提交 · 对 " + correct + " / " + items.length;
+    var verdict;
+    if (correct === items.length) {
+      verdict = "三题全对。你的直觉和数学站在同一边——下一步是别把它当口号。";
+    } else if (correct >= 2) {
+      verdict = "大方向对了。最容易错的是把「复利」听成「努力就会成功」：它是乘法，只负责放大，不负责选方向。";
+    } else {
+      verdict = "先记住三个数字：1.01 的 365 次方 ≈ 37.78，0.99 的 365 次方 ≈ 0.026，前 30 天几乎看不出差别。";
+    }
+    setFeedback(correct >= 2 ? "good" : "bad", "<b>得 " + correct + " / " + items.length + "。</b>" + verdict + "<br>每题下方的依据已经展开，尤其是你选错的那几题，值得回头读一遍。");
+    conclusion.classList.remove("is-off");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "已提交";
+  }
+
+  function reset() {
+    state = {};
+    items.forEach(function (item) {
+      item.classList.remove("done", "c01-ok", "c01-no");
+      var opts = Array.prototype.slice.call(item.querySelectorAll(".c01-opt"));
+      opts.forEach(function (b) {
+        b.disabled = false;
+        b.classList.remove("c01-picked", "c01-right", "c01-wrong");
+        b.setAttribute("aria-pressed", "false");
+      });
+      var fb = item.querySelector(".c01-fb");
+      if (fb) fb.classList.remove("c01-show");
+    });
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+    status.textContent = "已答 0 / " + items.length;
+    conclusion.classList.add("is-off");
+    submitBtn.disabled = false;
+    submitBtn.textContent = "提交判断";
+  }
+
+  submitBtn.addEventListener("click", submit);
+  resetBtn.addEventListener("click", reset);
+
+  /* ---------- 第二关：复利曲线 ---------- */
+  var dailyEl = document.getElementById("c01-daily");
+  var daysEl = document.getElementById("c01-days");
+  var dailyV = document.getElementById("c01-daily-v");
+  var daysV = document.getElementById("c01-days-v");
+  var svg = document.getElementById("c01-svg");
+  var goodEl = document.getElementById("c01-good");
+  var badEl = document.getElementById("c01-bad");
+  var gapEl = document.getElementById("c01-gap");
+  var legGood = document.getElementById("c01-leg-good");
+  var legBad = document.getElementById("c01-leg-bad");
+  var goodLabel = document.getElementById("c01-good-label");
+  var badLabel = document.getElementById("c01-bad-label");
+
+  var NS = "http://www.w3.org/2000/svg";
+  var W = 640, HGT = 320;
+  var L = 58, R = 614, T = 26, B = 274;
+  var LOG_MAX = Math.log10(40);
+  var LOG_MIN = Math.log10(0.02);
+  var LOG_SPAN = LOG_MAX - LOG_MIN;
+
+  function make(tag, attrs, text) {
+    var el = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) el.setAttribute(k, attrs[k]);
+    }
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function xPos(day, days) {
+    return L + (day / days) * (R - L);
+  }
+  function yPos(value) {
+    var lv = Math.log10(Math.min(40, Math.max(0.02, value)));
+    return T + ((LOG_MAX - lv) / LOG_SPAN) * (B - T);
+  }
+
+  function draw(daily, days) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    /* 背景与坐标框 */
+    svg.appendChild(make("rect", {
+      x: L, y: T, width: R - L, height: B - T,
+      fill: "var(--card)", stroke: "var(--line)", "stroke-width": 1, rx: 6
+    }));
+
+    /* 横向网格：对数刻度 */
+    var yTicks = [0.03, 0.1, 0.3, 1, 3, 10, 30];
+    yTicks.forEach(function (v) {
+      var y = yPos(v);
+      svg.appendChild(make("line", {
+        x1: L, y1: y, x2: R, y2: y,
+        stroke: v === 1 ? "var(--line-strong)" : "var(--line)",
+        "stroke-width": v === 1 ? 1.2 : 1,
+        "stroke-dasharray": v === 1 ? "" : "2 5"
+      }));
+      svg.appendChild(make("text", {
+        x: L - 8, y: y + 3.5, "text-anchor": "end",
+        fill: "var(--muted)", "font-size": 9.5, style: "font-family:var(--mono)"
+      }, v === 0.03 ? "0.03" : (v === 1 ? "1.0 起点" : String(v))));
+    });
+
+    /* 纵向网格与天数刻度 */
+    var xTicks = [0, Math.round(days / 3), Math.round((days * 2) / 3), days];
+    xTicks.forEach(function (d) {
+      var x = xPos(d, days);
+      svg.appendChild(make("line", {
+        x1: x, y1: T, x2: x, y2: B,
+        stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "2 5"
+      }));
+      svg.appendChild(make("text", {
+        x: x, y: B + 17, "text-anchor": "middle",
+        fill: "var(--muted)", "font-size": 9.5, style: "font-family:var(--mono)"
+      }, d + " 天"));
+    });
+
+    /* 两条曲线（每日采样，保证平滑） */
+    function pathFor(rate) {
+      var pts = [];
+      var step = Math.max(1, Math.round(days / 160));
+      for (var d = 0; d <= days; d += step) {
+        var v = Math.pow(1 + rate, d);
+        pts.push(xPos(d, days).toFixed(1) + "," + yPos(v).toFixed(1));
+      }
+      pts.push(xPos(days, days).toFixed(1) + "," + yPos(Math.pow(1 + rate, days)).toFixed(1));
+      return "M" + pts.join("L");
+    }
+
+    var goodVal = Math.pow(1 + daily, days);
+    var badVal = Math.pow(1 - daily, days);
+
+    svg.appendChild(make("path", {
+      d: pathFor(-daily), fill: "none", stroke: "var(--rust)",
+      "stroke-width": 2.2, "stroke-linecap": "round"
+    }));
+    svg.appendChild(make("path", {
+      d: pathFor(daily), fill: "none", stroke: "var(--indigo)",
+      "stroke-width": 2.6, "stroke-linecap": "round"
+    }));
+
+    /* 端点读数 */
+    var gx = xPos(days, days), gy = yPos(goodVal);
+    var bx = xPos(days, days), by = yPos(badVal);
+    svg.appendChild(make("circle", { cx: gx, cy: gy, r: 4, fill: "var(--indigo)", stroke: "var(--card)", "stroke-width": 1.5 }));
+    svg.appendChild(make("circle", { cx: bx, cy: by, r: 4, fill: "var(--rust)", stroke: "var(--card)", "stroke-width": 1.5 }));
+
+    /* 轴标题 */
+    svg.appendChild(make("text", {
+      x: L, y: T - 10, fill: "var(--muted)", "font-size": 9.5,
+      style: "font-family:var(--mono)", "letter-spacing": "0.08em"
+    }, "倍数 / LOG SCALE"));
+    svg.appendChild(make("text", {
+      x: R, y: B + 32, "text-anchor": "end", fill: "var(--muted)",
+      "font-size": 9.5, style: "font-family:var(--mono)"
+    }, "坚持天数 →"));
+
+    /* 读数 */
+    var pctTxt = (daily * 100).toFixed(1) + "%";
+    legGood.textContent = "每天 +" + pctTxt + " 的曲线";
+    legBad.textContent = "每天 −" + pctTxt + " 的曲线";
+    goodLabel.textContent = "每天 +" + pctTxt + " × " + days + " 天";
+    badLabel.textContent = "每天 −" + pctTxt + " × " + days + " 天";
+    goodEl.textContent = goodVal.toFixed(goodVal >= 10 ? 1 : 2) + "×";
+    badEl.textContent = badVal.toFixed(badVal >= 1 ? 2 : 3) + "×";
+    if (daily > 0) {
+      gapEl.textContent = Math.round(goodVal / badVal).toLocaleString("en-US") + "×";
+    } else {
+      gapEl.textContent = "—";
+    }
+  }
+
+  function render() {
+    var daily = parseFloat(dailyEl.value) / 100;
+    var days = parseInt(daysEl.value, 10);
+    dailyV.textContent = (daily * 100).toFixed(1) + "%";
+    daysV.textContent = days + " 天";
+    draw(daily, days);
+  }
+
+  dailyEl.addEventListener("input", render);
+  daysEl.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第五章 · 最不适者生存 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 05 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">最不适者生存</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第五章 · SURVIVAL OF THE LEAST FIT</p>
+    <span class="opener-num" aria-hidden="true">05</span>
+    <h1>最不适者生存</h1>
+    <p class="lede">“活下来的就是最适者”——这句话听起来像同义反复，实际上也确实是。塔勒布把它拆开：<strong>活下来可能因为适应，也可能因为运气。</strong>在种群很小、选择压力很弱的地方，随机漂变可以让一个并不更适应的特征扩散开来。演化本身，也会被随机性愚弄。</p>
+    <p class="bookmap">原书对应：<b>第一部《梭伦的警告》</b>第 5 章「最不适者生存」——卡洛斯的新兴市场魔法、约翰的高收益账户、均摊成本、沙地上的线</p>
+  </header>
+
+  <!-- ============ 实验 05A：漂变培养皿 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 05A · 漂变培养皿 — 当运气压过适应度</h2>
+      <span class="panel-sub">八个平行种群，同一套遗传规则 · 选择强度、种群大小、突变率可调</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="driftDish" aria-label="左侧是八个种群最终的性状分布直方图；右侧是每个种群平均性状随世代变化的折线。种群越小、选择越弱，八条线分叉越明显"></canvas>
+      <p class="figcap">每个种群有一百多个个体，性状值在 0 到 1 之间。每一代，个体按适应度被抽样繁殖，子代带一点随机突变。右图是八个平行世界的平均性状：<b>金色</b>是其中一个，其余是同一套规则下的其他世界。选择强、种群大时，八条线一起向上；选择弱、种群小时，它们会像醉汉一样各自走散。<b>“平均更高”不一定说明适应度更高，可能只是这一次抽样抽到了。</b></p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="evN">种群大小 N</label><input id="evN" type="range" min="20" max="500" step="10" value="120"><output>120</output></div>
+        <div class="ctl"><label for="evS">选择强度 s</label><input id="evS" type="range" min="0" max="30" step="1" value="0"><output>0.00</output></div>
+        <div class="ctl"><label for="evMut">突变率</label><input id="evMut" type="range" min="0" max="5" step="0.5" value="2"><output>2.0%</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="evAgain">重播八十代</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">最终平均性状<b class="amber" id="evMean">—</b></span>
+      <span class="stat">八条线的极差<b class="cyan" id="evSpread">—</b></span>
+      <span class="stat">最高种群<b class="plain" id="evBest">—</b></span>
+      <span class="stat">初始平均值<b id="evStart">0.50</b></span>
+      <span class="stat">世代数<b id="evGens">80</b></span>
+    </div>
+    <p class="panel-note">玩法：先把「选择强度」保持在 <b>0</b>，把种群大小从 500 拖到 30——八条线会从“几乎重合”变成“各奔东西”。这就是<b>遗传漂变</b>：没有选择，性状也会变，因为下一代只是上一代的随机抽样。再把选择强度拉到 0.2，观察大种群如何被选择推高；然后把 N 调小，看运气如何覆盖选择。注意：<b>右图的纵轴不是“优劣”，只是性状值</b>——塔勒布要问的正是：我们凭什么把“活下来”读成“更优”？</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">5.1</span>卡洛斯的新兴市场魔法</h2>
+    <p>书里的卡洛斯是一个新兴市场交易员：连续几年高收益，被同行当成天才。他的方法并不神秘——在流动性好、波动大的市场里承担风险，平时收租，偶尔被尾部事件击中。塔勒布把这类人称为“市场随机性的傻瓜常数”：他们的特征高度相似，高收益、低可见风险、拒绝讨论尾部。</p>
+    <p>约翰·高收益也是如此。他们的共同点不是“聪明”，而是<strong>收益曲线在爆仓前非常漂亮</strong>。而漂亮本身会吸引资金、放大杠杆、延长存活时间——于是“运气”被误读成“能力”，并被系统奖励。</p>
+
+    <h2><span class="h2no">5.2</span>演化也会被随机性愚弄</h2>
+    <p>塔勒布把同样的逻辑搬到生物学：<strong>“最适者生存”在短期内可能退化成“最适者碰巧活下来”。</strong>当种群很小、选择压力很弱时，遗传漂变（genetic drift）会让某些性状随机扩散，甚至固定下来；它不一定更适应，只是这一次抽样抽到了它。</p>
+    <p>这不是否认自然选择，而是提醒：<em>选择需要样本量、时间和稳定的环境</em>。在样本很小、环境剧变、时间很短的系统里，“活下来”与“更适应”之间的等号会松掉。金融市场、创业公司、职业选择，都更像后者。</p>
+
+    <h2><span class="h2no">5.3</span>适应度是事后发明的</h2>
+    <p>更麻烦的是，我们常常从“谁活下来”反推“谁更适应”。这是一个循环论证：先观察结果，再给结果贴一个“适应度高”的标签，然后用这个标签解释结果。塔勒布说，这就像先射箭再画靶子。</p>
+    <p>真正的适应度应该是<strong>事前可测的</strong>：在结果发生之前，你能否指出这个个体/策略在哪些环境下更有优势、在哪些环境下会失效？如果说不清，只是事后说“它活下来所以它更强”，那你没有解释任何东西。</p>
+
+    <h2><span class="h2no">5.4</span>不要从幸存者反推适应度</h2>
+    <p>所以塔勒布对“成功学”的批评，不只是道德层面的，而是<strong>统计层面的</strong>：你看到的成功者，是“存活”这个过滤器筛出来的；而过滤器本身可能包含大量运气。把过滤器拆掉，让失败者重新回到样本里，你才会看到真实的分布。</p>
+    <p>这也是为什么他反复强调“样本量”和“时间”：<em>只有足够多的样本、足够长的时间，才能把运气与适应度分开</em>。在此之前，任何“他之所以成功，是因为……”的故事，都只是叙事的安慰。</p>
+    <div class="quote">
+      “活下来的，不一定是最适者；可能只是最幸运的那一个。”
+      <cite>对“最不适者生存”的概括 · 原书第 5 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>这是一个<b>教学用的 Wright–Fisher 近似</b>：性状是连续值，适应度线性依赖于性状，突变是高斯噪声。真实演化还有基因连锁、环境反馈、性别选择等复杂因素。它想让你看到的只有一件事——<b>在没有选择或样本很小时，性状也会变，而且方向由抽样决定</b>。</p>
+    </div>
+    <p>下一章把镜头拉近到“偏态”：有些策略的期望值很高，但中位数很低。为什么“平均”会骗人？</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">5.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“最不适者生存”在塔勒布笔下，最准确的含义是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>不适应环境的人总是活得更好</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>短期存活可能由运气/漂变决定，不能直接反推适应度；样本小、选择弱时尤其如此</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>演化论完全错误</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有强者才配生存</span></button>
+    <p class="explain">塔勒布不是反演化论，而是反对<b>把“存活”当成“适应”的同义词</b>。B 说对了条件：样本小、选择弱时，漂变可以压过选择。A 是字面误读；C 过度否定；D 是把描述变成规范。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在实验 05A 里，把选择强度设为 0、种群大小调到很小，最可能看到什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>八条线仍然一起稳定上升</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>所有种群最终都固定在 0.5</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>八条线明显分叉，最终性状由随机抽样决定，方向不一致</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>种群会立刻灭绝</span></button>
+    <p class="explain">没有选择、种群又小时，下一代只是上一代的<b>随机抽样</b>，平均性状会像醉汉一样漂移，八个平行世界因此分叉。A 需要选择或大种群；B 需要极强的稳定化选择；D 不是必然。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么“从幸存者反推适应度”是一种循环论证？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>先看谁活下来，再给“活下来”贴上“适应度高”的标签，然后用这个标签解释“为什么活下来”</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为幸存者不愿意接受采访</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为适应度根本无法定义</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为失败者也有适应度</span></button>
+    <p class="explain">问题在于<b>证据顺序</b>：适应度应该在结果之前可测，而不是从结果倒推。A 精确描述了这个循环。C 过头了——适应度可以定义，只是不能靠结果循环定义；D 本身没错，但没有回答“循环”在哪。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>演化、市场、职业，都共享同一个陷阱：<b>用结果给过程打分</b>。下一章换一种更数学的方式看它——偏态。当收益分布不对称时，“平均”会变成一个危险的词。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch04-nonsense.html"><span class="dir">← 上一章</span><span class="t">随机性、胡言乱语与科学知识分子</span></a>
+      <a class="next" href="ch06-skewness.html"><span class="dir">下一章 →</span><span class="t">偏态与不对称</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 05A：漂变培养皿
+   八个平行种群，Wright–Fisher 抽样繁殖；
+   适应度 = 1 + s · (trait − 0.5) · 2；子代加高斯突变。
+   s = 0 且 N 小时，遗传漂变主导。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("driftDish");
+  if (!cv) return;
+  const LW = 960, LH = 520;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", GOLD = "#e8c56a", AMBER = "#d9a441";
+  const CYAN = "#6fc3b0", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+  const LINES = 8, GENS = 80;
+
+  let N = 120, sel = 0, mut = 0.02;
+  let lines = [], finals = [], startMean = 0.5, reveal = 0;
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  function mean(a) { let t = 0; for (let i = 0; i < a.length; i++) t += a[i]; return t / a.length; }
+
+  function pick(pop, w, total) {
+    let r = Math.random() * total;
+    for (let i = 0; i < pop.length; i++) {
+      r -= w[i];
+      if (r <= 0) return pop[i];
+    }
+    return pop[pop.length - 1];
+  }
+
+  function run() {
+    lines = []; finals = [];
+    for (let l = 0; l < LINES; l++) {
+      let pop = [];
+      for (let i = 0; i < N; i++) pop.push(clamp(0.5 + 0.08 * gauss()));
+      startMean = mean(pop);
+      const means = [startMean];
+      for (let g = 0; g < GENS; g++) {
+        const w = new Array(N), next = new Array(N);
+        let total = 0;
+        for (let i = 0; i < N; i++) {
+          w[i] = Math.max(0.001, 1 + sel * (pop[i] - 0.5) * 2);
+          total += w[i];
+        }
+        for (let i = 0; i < N; i++) {
+          const parent = pick(pop, w, total);
+          next[i] = clamp(parent + mut * gauss());
+        }
+        pop = next;
+        means.push(mean(pop));
+      }
+      lines.push(means);
+      finals = finals.concat(pop);
+    }
+    reveal = 0;
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("evMean") || !lines.length) return;
+    const ends = lines.map(function (a) { return a[a.length - 1]; });
+    const avg = ends.reduce(function (a, b) { return a + b; }, 0) / ends.length;
+    const lo = Math.min.apply(null, ends), hi = Math.max.apply(null, ends);
+    $("evMean").textContent = avg.toFixed(3);
+    $("evSpread").textContent = (hi - lo).toFixed(3);
+    $("evBest").textContent = hi.toFixed(3);
+    $("evStart").textContent = startMean.toFixed(3);
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("八个平行种群的性状演化", 28, 32, TXT, "600 13px " + MONO);
+    label("N = " + N + " · 选择强度 s = " + sel.toFixed(2) + " · 突变率 = " + (mut * 100).toFixed(1) + "%", 28, 50, DIM, "10.5px " + MONO);
+
+    if (!lines.length) return;
+    const upTo = Math.max(1, Math.floor(reveal * GENS));
+
+    /* 左：最终性状分布 */
+    const HX = 54, HY = 94, HW = 280, HH = 300;
+    label("最终性状分布（八个种群合并）", HX, HY - 12, TXT, "10.5px " + MONO);
+    const bins = 20, counts = new Array(bins).fill(0);
+    for (let i = 0; i < finals.length; i++) {
+      let b = Math.floor(finals[i] * bins);
+      if (b >= bins) b = bins - 1;
+      if (b < 0) b = 0;
+      counts[b]++;
+    }
+    const cmax = Math.max.apply(null, counts);
+    const bw = HW / bins;
+    for (let b = 0; b < bins; b++) {
+      const h = counts[b] / cmax * HH * reveal;
+      ctx.fillStyle = "rgba(110, 207, 155, .55)";
+      ctx.fillRect(HX + b * bw, HY + HH - h, Math.max(1, bw - 1), h);
+    }
+    ctx.strokeStyle = LINE; ctx.strokeRect(HX + 0.5, HY + 0.5, HW, HH);
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+    ctx.fillText("0", HX, HY + HH + 6);
+    ctx.fillText("0.5", HX + HW / 2, HY + HH + 6);
+    ctx.fillText("1.0", HX + HW, HY + HH + 6);
+
+    /* 右：平均性状轨迹 */
+    const X0 = 420, X1 = 920, Y0 = 94, Y1 = 394;
+    label("每个种群的平均性状（80 代）", X0, Y0 - 12, TXT, "10.5px " + MONO);
+    ctx.strokeStyle = LINE;
+    for (let g = 0; g <= 4; g++) {
+      const y = Y1 - (Y1 - Y0) * g / 4 + 0.5;
+      ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText((g / 4).toFixed(2), X0 - 8, y);
+    }
+    /* 0.5 基准 */
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(201,214,205,.25)";
+    const y05 = Y1 - (0.5 - 0) / 1 * (Y1 - Y0);
+    ctx.beginPath(); ctx.moveTo(X0, y05); ctx.lineTo(X1, y05); ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* 其他线 */
+    for (let l = 1; l < LINES; l++) {
+      ctx.beginPath();
+      ctx.strokeStyle = l === 1 ? "rgba(111, 195, 176, .55)" : "rgba(125, 145, 134, .28)";
+      ctx.lineWidth = 1.2;
+      for (let g = 0; g <= upTo; g++) {
+        const x = X0 + (X1 - X0) * g / GENS;
+        const y = Y1 - lines[l][g] * (Y1 - Y0);
+        if (g === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    /* 金色主线 */
+    ctx.beginPath();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2.4;
+    for (let g = 0; g <= upTo; g++) {
+      const x = X0 + (X1 - X0) * g / GENS;
+      const y = Y1 - lines[0][g] * (Y1 - Y0);
+      if (g === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    /* 终点 */
+    if (reveal > 0.98) {
+      for (let l = 0; l < LINES; l++) {
+        const end = lines[l][GENS];
+        ctx.fillStyle = l === 0 ? GOLD : "rgba(201,214,205,.55)";
+        ctx.beginPath();
+        ctx.arc(X1, Y1 - end * (Y1 - Y0), 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    label("金色：其中一个平行世界 · 灰色：其余七个", 28, LH - 42, DIM, "10.5px " + MONO);
+    label("选择越弱、N 越小，八条线越分散——差异来自抽样，不来自优劣", 28, LH - 22, DIM, "10px " + MONO);
+  }
+
+  CT.range("evN", function (v) { N = Math.round(v); run(); return String(N); });
+  CT.range("evS", function (v) { sel = v / 100; run(); return sel.toFixed(2); });
+  CT.range("evMut", function (v) { mut = v / 100; run(); return (v).toFixed(1) + "%"; });
+  document.getElementById("evAgain").addEventListener("click", run);
+
+  run();
+  CT.ticker(function (dt) {
+    if (reveal < 1) reveal = Math.min(1, reveal + dt * 1.5);
+    draw();
+  }, 30);
+})();
+</script>
+</body>
+</html>
+

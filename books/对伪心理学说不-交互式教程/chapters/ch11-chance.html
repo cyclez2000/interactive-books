@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 站 · 巧合，没那么巧 — 《对「伪心理学」说不》证据实验室</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch11">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">Ψ</span><span><span class="bt">对「伪心理学」说不</span> <span class="bs">证据实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">STATION 11 / 12 · PART IV</span>
+  <span class="tb-title">巧合，没那么巧</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">STATION 11 · THE ROLE OF CHANCE</p>
+    <p class="chapno">第 <b>11</b> / 12 站 · PART IV · 校准：与随机性和偏见共处</p>
+    <h1>巧合，没那么巧</h1>
+    <p class="lede">世界充满随机。随机不意味着均匀，而意味着会出现 streak、clusters 和令人惊讶的巧合。人类大脑擅长在噪声里看出图案；这一站让你亲手制造巧合，看看「这说明有规律」的直觉有多容易被骗。</p>
+    <p class="bookmap">原书对应：<b>第 11 章「偶然性在心理学中的作用」</b> · 错觉相关 / 控制错觉 / 巧合 / 临床 vs 统计预测</p>
+  </header>
+
+  <section class="station">
+    <div class="station-head">
+      <span class="station-no">WORKBENCH 11</span>
+      <h2>巧合工厂</h2>
+      <span class="station-sub">BIRTHDAYS &amp; STREAKS</span>
+    </div>
+    <div class="station-body">
+
+      <div class="toolcard" data-label="工具卡">
+        <h3>随机会产生「看起来不随机」的图案</h3>
+        <p class="mini">真正的随机序列里，连续的正面、成簇的事件、生日撞车都很常见。人类的直觉却期待「交替、均匀、分散」，于是把正常的随机波动误认为「有规律」「有热手」「有缘分」。这不是因为人笨，而是因为大脑擅长快速找模式——在没有模式的地方也会找。</p>
+      </div>
+
+      <div class="case">
+        <div class="case-meta"><span>本案卷宗</span><span>EXHIBIT K · 成功故事</span></div>
+        <p class="quote">「我们追踪了 100 个学员，其中 3 个成了数学竞赛冠军。这不是巧合，是测评的威力！」</p>
+        <p>100 个孩子里出现 3 个冠军，可能确实很厉害；但也可能只是 100 人中的极端值，或者这 100 人本来就经过挑选。没有对照组，你无法知道「没有测评的 100 个孩子里会有几个冠军」。巧合和选择，常常比因果关系更会讲故事。</p>
+      </div>
+
+      <div class="workbench">
+        <div class="wb-head">
+          <span class="wb-label">FACTORY</span>
+          <span class="wb-title">制造两个巧合</span>
+          <span class="wb-status" id="chanceStatus">准备中</span>
+        </div>
+
+        <div data-tabs>
+          <div class="tabs">
+            <button class="tab active" type="button" data-tab="tabBirthday">生日碰撞</button>
+            <button class="tab" type="button" data-tab="tabStreak">连续命中</button>
+          </div>
+
+          <div class="tab-panel show" id="tabBirthday">
+            <div class="slider-row">
+              <span class="sl-label">一个班有多少人<small>2–60 人</small></span>
+              <input type="range" id="bdayN" min="2" max="60" value="23" step="1" aria-label="班级人数">
+              <span class="sl-val" id="bdayNVal">23</span>
+            </div>
+            <div class="readouts">
+              <div class="readout"><span class="rk">至少两人同生日的概率</span><span class="rv" id="bdayProb">—</span></div>
+              <div class="readout"><span class="rk">这次模拟</span><span class="rv assay" id="bdayResult">—</span></div>
+              <div class="readout"><span class="rk">经典门槛</span><span class="rv ink">23 人</span></div>
+            </div>
+            <div class="bday-grid" id="bdayGrid"></div>
+            <div class="wb-foot">
+              <span class="hint">23 人时，至少两人同生日的概率超过 50%。这不是因为一年只有 23 天，而是因为「两两配对」的数量增长得比你想象得快。</span>
+              <button class="btn solid small" id="bdayGen" type="button">生成一个班</button>
+            </div>
+            <div class="wb-feedback" id="bdayFeedback"></div>
+          </div>
+
+          <div class="tab-panel" id="tabStreak">
+            <p class="small" style="margin-top:0">先猜一猜：抛 100 次公平硬币，最长连续正面或反面的长度大约是多少？选一个答案，再揭晓。</p>
+            <div class="guess-row" id="coinGuess">
+              <button type="button" data-g="3">3 次</button>
+              <button type="button" data-g="5">5 次</button>
+              <button type="button" data-g="7">7 次</button>
+              <button type="button" data-g="10">10 次</button>
+            </div>
+            <div class="readouts">
+              <div class="readout"><span class="rk">这次最长连击</span><span class="rv" id="coinLongest">—</span></div>
+              <div class="readout"><span class="rk">正面次数</span><span class="rv assay" id="coinHeads">—</span></div>
+              <div class="readout"><span class="rk">你的猜测</span><span class="rv ink" id="coinPick">—</span></div>
+            </div>
+            <div class="coin-row" id="coinRow"></div>
+            <div class="wb-foot">
+              <span class="hint">真正的随机序列里，长连击很常见。人类自己「随机」写序列时，往往会刻意避免长连击，反而留下规律。</span>
+              <button class="btn solid small" id="coinFlip" type="button">抛 100 次</button>
+            </div>
+            <div class="wb-feedback" id="coinFeedback"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="station-note"><b>关键：</b>「这太巧了，不可能是随机」是一个很自然的反应，但它常常是错的。要判断一个巧合是否有意义，需要知道：<b>有多少次机会让它发生？</b>如果每天有成千上万件事，其中一件「巧」到不可思议，其实并不奇怪。这就是「大数定律」的日常版本。</p>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2><span class="h2no">11.1</span>随机不是均匀</h2>
+    <p>很多人以为随机就是「均匀分布」：正面反面交替出现，生日分散在每个月份，事件平均发生。真正的随机序列会出现<strong>簇、连击和空档</strong>。抛 100 次硬币，出现一次 7 连正面或反面并不罕见；随机抽 23 个人，至少两人同生日的概率超过 50%。这些「巧合」不是规律，而是组合数学和随机波动的结果。</p>
+    <p>人类直觉期待「看起来随机」的序列，反而会低估随机序列中的聚集。这就是为什么人们会觉得「连续命中」是热手、「连续失败」是诅咒，而实际上，可能只是噪声在排队。</p>
+
+    <h2><span class="h2no">11.2</span>错觉相关：只看见想看见的</h2>
+    <p>错觉相关（illusory correlation）是指：两个人或两件事实际上没有关系，但我们因为注意、期待或刻板印象，觉得它们总是一起出现。比如「满月时急诊室更忙」「糖吃多了孩子更亢奋」「某星座的人更固执」。当我们相信一个关联时，会更容易记住符合它的例子，忽略不符合它的例子。</p>
+    <p>要检验一个「总觉得有关系」的说法，需要系统地记录：有 X 的时候 Y 发生的比例，和没有 X 的时候 Y 发生的比例。只靠回忆和印象，几乎一定会被确认偏误带偏。</p>
+
+    <h2><span class="h2no">11.3</span>控制错觉：人喜欢在随机里找控制感</h2>
+    <p>控制错觉（illusion of control）是指：人们高估自己对随机事件的影响力。掷骰子时想要大点数就更用力，买彩票时自己选号觉得更可能中奖，投资时频繁操作觉得能战胜市场。这些行为提供了一种「我在掌控」的感觉，但并不能改变随机结果。</p>
+    <p>在心理学产品里，控制错觉也很常见：按一个按钮、戴一个头环、做一套仪式，让人感觉「我在主动改变」。感觉是真实的，效果不一定。</p>
+
+    <h2><span class="h2no">11.4</span>巧合的数学：机会越多，巧事越多</h2>
+    <p>「大数定律」的日常版本是：当事件数量足够多，极端巧合几乎必然发生。一个人一生中会遇到成千上万的人、经历成千上万件事；其中一两件「不可思议的巧合」并不奇怪。问题在于，我们只记住了那一两件，忘了其余成千上万件没有巧合的事。</p>
+    <p>这也是为什么「我认识一个人，他的经历简直像小说」不能证明命运、缘分或超自然力量。它可能只是一个在大量机会中出现的低概率事件——低概率不等于不可能，尤其当你有很多次机会时。</p>
+
+    <h2><span class="h2no">11.5</span>临床 vs 统计预测：简单规则有时胜过专家直觉</h2>
+    <p>保罗·米尔（Paul Meehl）在 1954 年汇总了大量研究，发现<strong>简单的统计规则</strong>（actuarial prediction）在预测学业表现、再犯风险、治疗结果等方面，往往等于或优于临床专家的直觉判断。这不是因为专家不聪明，而是因为人容易过拟合个案、受近期信息影响、对噪声赋予意义。</p>
+    <p>统计规则不解释、不共情、不灵活，但它在一致性上有优势。现实中的好做法往往是把两者结合：用统计规则提供基线，用专家判断处理规则没有覆盖的特殊情况。关键是：<strong>不要因为一个专家「看起来很懂」就忽略系统性的证据</strong>。</p>
+
+    <div class="callout warn">
+      <span class="tag">「100 人里出了 3 个冠军」</span>
+      <p>先问：这 100 人是怎么选的？没有参加项目的 100 人里，会有几个冠军？「3 个」是一个比例，还是一个被挑选出来的极端值？如果这 100 人本来就有更好的资源、更多的训练、更强的动机，那么「3 个冠军」可能反映的是<strong>选择</strong>，而不是<strong>效果</strong>。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">11.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">一个篮球运动员连续命中 5 球。仅凭这一点，最合理的判断是：<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>他一定进入了「热手」状态，下一球必进</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>连续命中有可能是随机波动，需要更多数据才能判断是否存在热手效应</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>他下一球一定不进，因为概率要平衡</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>连续命中证明训练无效</span></button>
+    <p class="explain">连续命中在随机序列中并不罕见。要判断「热手」是否存在，需要大量投篮数据，并控制球员的基线命中率、防守强度等因素。单看 5 球，证据不足。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">生日悖论说明：<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>一年其实只有 23 天</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>同一天生日的人一定有缘分</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>23 人中至少两人同生日的概率超过 50%，巧合比直觉更常见</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>生日是随机的，所以无法计算</span></button>
+    <p class="explain">23 人产生 253 对两两组合，每对都有约 1/365 的概率同生日。组合数量增长得很快，所以至少一对相同的概率超过 50%。这就是为什么「巧合」常常没有我们以为的那么巧。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么简单的统计规则有时能胜过专家的临床直觉？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>专家可能过拟合个案、受近期信息影响、在噪声中看出规律；统计规则更一致</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>专家完全没有专业知识</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>统计规则能解释每一个个案</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>临床直觉总是错的</span></button>
+    <p class="explain">统计规则的优势在于一致性和对噪声的抵抗力，而不是「更懂人」。专家在个案理解、沟通和例外处理上仍然重要；理想的做法是结合两者，而不是二选一。</p>
+  </div>
+
+  <div class="workbench">
+    <div class="wb-head">
+      <span class="wb-label">LAB NOTE</span>
+      <span class="wb-title">实验笔记 · 一次「太巧了」</span>
+      <span class="wb-status" data-note-status>自动保存在本机</span>
+    </div>
+    <p class="small" style="margin-top:0">回忆一次你觉得「太巧了」的经历。写下它，然后尝试用「纯随机也能解释」的方式重新描述：有多少次机会让它发生？你记住了多少件没有巧合的事？</p>
+    <textarea class="memo" data-note="ch11-note" rows="5" placeholder="我遇到的巧合：……&#10;有多少次机会让它发生：……&#10;有多少件「不巧」的事我没有记住：……&#10;除了「命运 / 规律」，还有哪些随机解释：……"></textarea>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本检验站完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch10-probability.html"><span class="dir">← 上一站</span><span class="t">98.7% 准确率，意味着什么？</span></a>
+      <a class="next" href="ch12-bias.html"><span class="dir">下一站 →</span><span class="t">科学也会偏，但可以自我纠正</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   工作台 11：巧合工厂
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- 生日碰撞 ---------- */
+  const bdayN = document.getElementById("bdayN");
+  const bdayNVal = document.getElementById("bdayNVal");
+  const bdayProb = document.getElementById("bdayProb");
+  const bdayResult = document.getElementById("bdayResult");
+  const bdayGrid = document.getElementById("bdayGrid");
+  const bdayFeedback = document.getElementById("bdayFeedback");
+  const bdayGen = document.getElementById("bdayGen");
+  const status = document.getElementById("chanceStatus");
+
+  function birthdayProb(n) {
+    let p = 1;
+    for (let i = 0; i < n; i++) p *= (365 - i) / 365;
+    return 1 - p;
+  }
+
+  function dayLabel(d) {
+    const md = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let m = 0;
+    while (d > md[m]) { d -= md[m]; m++; }
+    return (m + 1) + "月" + d + "日";
+  }
+
+  function updateBirthdayProb() {
+    const n = Number(bdayN.value);
+    bdayNVal.textContent = n;
+    const p = birthdayProb(n);
+    bdayProb.textContent = Math.round(p * 100) + "%";
+    status.textContent = "生日碰撞 · " + n + " 人 · " + Math.round(p * 100) + "%";
+    if (n < 23) {
+      bdayFeedback.className = "wb-feedback show";
+      bdayFeedback.innerHTML = "<b>" + n + " 人时，至少两人同生日的概率约为 " + Math.round(p * 100) + "%。</b>还没到 50%，但已经比直觉高很多。把人数拉到 23，看看门槛在哪里。";
+    } else if (n < 40) {
+      bdayFeedback.className = "wb-feedback show ok";
+      bdayFeedback.innerHTML = "<b>" + n + " 人时，概率约为 " + Math.round(p * 100) + "%。</b>已经超过一半。23 人产生 253 对组合，每对都有约 1/365 的概率相同；组合多了，巧合就多了。";
+    } else {
+      bdayFeedback.className = "wb-feedback show ok";
+      bdayFeedback.innerHTML = "<b>" + n + " 人时，概率约为 " + Math.round(p * 100) + "%。</b>几乎一定会有人同生日。这不是「缘分」，而是组合数学。";
+    }
+  }
+
+  function generateClass() {
+    const n = Number(bdayN.value);
+    const birthdays = [];
+    for (let i = 0; i < n; i++) birthdays.push(1 + Math.floor(Math.random() * 365));
+    const counts = {};
+    birthdays.forEach(function (d) { counts[d] = (counts[d] || 0) + 1; });
+    const dupDays = Object.keys(counts).filter(function (d) { return counts[d] > 1; });
+    bdayGrid.innerHTML = birthdays.map(function (d) {
+      const dup = counts[d] > 1;
+      return '<span class="bday' + (dup ? " match" : "") + '" title="' + dayLabel(d) + '">' + dayLabel(d) + "</span>";
+    }).join("");
+    const hasDup = dupDays.length > 0;
+    bdayResult.textContent = hasDup ? "有重复" : "无重复";
+    status.textContent = "生日碰撞 · " + n + " 人 · " + (hasDup ? "这次出现了重复" : "这次没有重复");
+    if (hasDup) {
+      const names = dupDays.map(function (d) { return dayLabel(Number(d)); }).join("、");
+      bdayFeedback.className = "wb-feedback show ok";
+      bdayFeedback.innerHTML = "<b>这次出现了重复：</b>" + names + "。在 " + n + " 人中，理论概率是 " + Math.round(birthdayProb(n) * 100) + "%。再生成几次，你会看到有时有、有时没有——单次结果不能推翻概率。";
+    } else {
+      bdayFeedback.className = "wb-feedback show";
+      bdayFeedback.innerHTML = "<b>这次没有重复。</b>这并不矛盾：理论概率是 " + Math.round(birthdayProb(n) * 100) + "%，不是 100%。概率描述的是长期频率，不是每一次结果。再试一次，或者把人数调大。";
+    }
+  }
+
+  bdayN.addEventListener("input", updateBirthdayProb);
+  bdayGen.addEventListener("click", generateClass);
+  updateBirthdayProb();
+  generateClass();
+
+  /* ---------- 连续命中 ---------- */
+  const coinRow = document.getElementById("coinRow");
+  const coinLongest = document.getElementById("coinLongest");
+  const coinHeads = document.getElementById("coinHeads");
+  const coinPick = document.getElementById("coinPick");
+  const coinFeedback = document.getElementById("coinFeedback");
+  const coinFlip = document.getElementById("coinFlip");
+  const guessBtns = Array.prototype.slice.call(document.querySelectorAll("#coinGuess button"));
+  let pick = null;
+  let flips = [];
+
+  function renderCoins() {
+    let maxLen = 1, curLen = 1, curStart = 0, maxStart = 0;
+    for (let i = 1; i < flips.length; i++) {
+      if (flips[i] === flips[i - 1]) { curLen++; }
+      else { curLen = 1; curStart = i; }
+      if (curLen > maxLen) { maxLen = curLen; maxStart = curStart; }
+    }
+    coinRow.innerHTML = flips.map(function (f, i) {
+      const inBest = i >= maxStart && i < maxStart + maxLen && maxLen >= 4;
+      return '<span class="coin ' + (f === "H" ? "h" : "t") + (inBest ? " streak" : "") + '">' + (f === "H" ? "正" : "反") + "</span>";
+    }).join("");
+    coinLongest.textContent = maxLen + " 次";
+    coinHeads.textContent = flips.filter(function (f) { return f === "H"; }).length;
+    if (pick !== null) {
+      const diff = Math.abs(pick - maxLen);
+      coinFeedback.className = "wb-feedback show " + (diff <= 1 ? "ok" : "");
+      coinFeedback.innerHTML = "<b>你猜 " + pick + " 次，实际最长连击是 " + maxLen + " 次。</b>" +
+        (diff <= 1 ? " 很接近。真正的随机序列里，长连击比直觉更常见。" : " 差得有点多。人类直觉倾向于低估随机序列中的连击长度；我们总以为「随机」应该看起来很均匀。") +
+        " 100 次公平抛掷中，最长连击通常在 5–8 次左右，出现 7 连并不罕见。";
+    } else {
+      coinFeedback.className = "wb-feedback show";
+      coinFeedback.innerHTML = "<b>这次最长连击是 " + maxLen + " 次。</b>你猜的是多少？点击上面的按钮先猜，再抛下一次。";
+    }
+  }
+
+  function flip() {
+    if (pick === null) {
+      coinFeedback.className = "wb-feedback show no";
+      coinFeedback.innerHTML = "先选一个猜测，再抛 100 次。这样你才能体验「直觉 vs 真实随机」的差距。";
+      return;
+    }
+    flips = [];
+    for (let i = 0; i < 100; i++) flips.push(Math.random() < 0.5 ? "H" : "T");
+    renderCoins();
+    status.textContent = "连续命中 · 已抛 100 次";
+  }
+
+  guessBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      pick = Number(btn.dataset.g);
+      coinPick.textContent = pick + " 次";
+      guessBtns.forEach(function (b) { b.classList.toggle("selected", b === btn); });
+      if (flips.length) {
+        renderCoins();
+      } else {
+        coinFeedback.className = "wb-feedback show";
+        coinFeedback.innerHTML = "<b>已记录你的猜测：" + pick + " 次。</b>现在点击「抛 100 次」，看看真实随机序列里的最长连击是多少。";
+      }
+    });
+  });
+
+  coinFlip.addEventListener("click", flip);
+  coinRow.innerHTML = "";
+  coinLongest.textContent = "—";
+  coinHeads.textContent = "—";
+  coinPick.textContent = "—";
+  coinFeedback.className = "wb-feedback show";
+  coinFeedback.innerHTML = "先在上面选一个猜测（3 / 5 / 7 / 10 次），再点「抛 100 次」。";
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      if (tab.dataset.tab === "tabBirthday") {
+        updateBirthdayProb();
+      } else {
+        status.textContent = flips.length ? "连续命中 · 已抛 100 次" : "连续命中 · 先猜后抛";
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

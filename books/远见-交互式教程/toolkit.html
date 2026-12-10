@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具舱 · 五件仪器与速查表 — 《远见》长航线</title>
+<meta name="description" content="《远见》长航线工具舱：远见体检表、燃料盘点器、四问记分卡、100 小时账户、决策对照表，五件可保存、可清空的仪器，加六张速查表。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* 工具舱私有样式 tk- */
+.tk-jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.tk-jump a{text-decoration:none;font-family:var(--kai)}
+.tk-jump a:hover{background:var(--paper-2);border-color:var(--qing);color:var(--ink)}
+.tk-say{margin-left:auto}
+.tk-ok{color:var(--dian)!important}
+.tk-warn{color:var(--zhu)!important}
+.tk-intro{font-size:15px;line-height:1.9;color:var(--ink-2);margin:0 0 14px;max-width:860px}
+.tk-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tk-check{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);background:var(--card);padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.tk-check:hover{border-color:var(--ink-3);background:var(--paper-2)}
+.tk-check input{width:17px;height:17px;margin:3px 0 0;accent-color:var(--dian);cursor:pointer}
+.tk-check-t{min-width:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.tk-check-t b{display:block;margin-bottom:2px;font-family:var(--serif);font-size:13.5px;color:var(--ink)}
+.tk-check-t small{display:block;font-size:11.5px;line-height:1.55;color:var(--ink-3)}
+.tk-check.is-on{border-color:var(--dian);background:color-mix(in srgb,var(--dian-soft) 62%,var(--card))}
+.tk-check:focus-within{border-color:var(--qing);box-shadow:0 0 0 2px var(--qing-soft)}
+.tk-result{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;padding:12px 14px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--paper-2) 55%,var(--card))}
+.tk-result.tk-single{grid-template-columns:minmax(0,1fr)}
+.tk-score{display:flex;align-items:baseline;gap:4px;font-family:var(--serif)}
+.tk-score b{font-size:38px;line-height:1;color:var(--ink)}
+.tk-score span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tk-diag{margin:0;font-family:var(--kai);font-size:13px;line-height:1.8;color:var(--ink-2)}
+.tk-diag b{color:var(--zhu)}
+.tk-fuelgroup{border:1px solid var(--line);background:color-mix(in srgb,var(--paper-2) 42%,var(--card));padding:12px 13px 10px;margin:0 0 11px}
+.tk-fuelgroup h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;margin:0 0 4px;font-size:14.5px}
+.tk-fuelgroup p{margin:0 0 8px;font-size:11.5px;line-height:1.6;color:var(--ink-3)}
+.tk-en{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--jin-2);font-weight:400}
+.tk-fuellist{display:grid;gap:6px}
+.tk-fuellist .tk-check{padding:8px 11px}
+.tk-fuelrows{margin:2px 0 12px;padding:11px 13px 6px;border:1px solid var(--line);background:var(--card)}
+.tk-fuelrows h4{margin:0 0 5px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;font-weight:400;color:var(--muted)}
+.tk-gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.tk-totalbox{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:12px 0 0;padding:11px 14px;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--jin-soft) 30%,var(--card))}
+.tk-tlabel{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--jin-2)}
+.tk-total{display:flex;align-items:baseline;gap:4px;font-family:var(--serif)}
+.tk-total b{font-size:38px;line-height:1;color:var(--ink)}
+.tk-total span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tk-weightline{margin:0;font-family:var(--mono);font-size:10px;line-height:1.7;color:var(--ink-3)}
+.tk-sliders{display:grid;gap:10px}
+.tk-slider{display:grid;grid-template-columns:178px minmax(0,1fr) 38px;gap:11px;align-items:center}
+.tk-slider label{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.tk-slider label small{display:block;font-size:10.5px;color:var(--muted)}
+.tk-slider input[type=range]{width:100%;accent-color:var(--dian)}
+.tk-slider output{font-family:var(--mono);font-size:14px;text-align:right;color:var(--qing-2)}
+.tk-fieldrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0}
+.tk-fieldrow label{font-size:12.5px;color:var(--ink-2)}
+.tk-fieldrow select{padding:6px 9px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-size:12.5px}
+.tk-timegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.tk-numrow{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:8px;align-items:center;padding:6px 9px;border:1px solid var(--line);background:var(--card)}
+.tk-numrow label{font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.tk-numrow label small{display:block;font-size:10.5px;color:var(--muted)}
+.tk-numrow input{width:100%;padding:4px 6px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-family:var(--mono);font-size:12.5px;text-align:right}
+.tk-numrow input:focus{outline:none;border-color:var(--qing);box-shadow:0 0 0 2px var(--qing-soft)}
+.tk-timebars{margin:10px 0 0;padding:11px 13px 6px;border:1px solid var(--line);background:var(--card)}
+.tk-total-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:8px 0 0;font-family:var(--kai);font-size:12px;color:var(--ink-3)}
+.tk-total-line b{font-family:var(--serif);font-size:22px;color:var(--ink)}
+.tk-refnote{margin:5px 0;font-size:11px;line-height:1.65;color:var(--muted)}
+.tk-tablewrap{margin:14px 0 0}
+.tk-tablewrap caption{caption-side:top;text-align:left;padding:0 0 7px;font-family:var(--kai);font-size:12px;color:var(--muted)}
+.tk-cmp th,.tk-cmp td{padding:6px 8px}
+.tk-cmp th{white-space:normal;letter-spacing:.05em}
+.tk-cmp td small{display:block;font-size:10px;line-height:1.45;color:var(--muted)}
+.tk-cmp input[type=number]{width:46px;padding:3px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-family:var(--mono);font-size:12px;text-align:center}
+.tk-cmp input[type=number]:focus{outline:none;border-color:var(--qing);box-shadow:0 0 0 2px var(--qing-soft)}
+.tk-cmp input[type=checkbox]{width:15px;height:15px;accent-color:var(--dian)}
+.tk-cmpnote{margin:7px 0 0;font-family:var(--kai);font-size:11.5px;line-height:1.7;color:var(--muted)}
+.tk-verdict{margin:12px 0 0;padding:12px 14px 8px;border:1px solid var(--line-strong);border-left:3px solid var(--qing);background:color-mix(in srgb,var(--qing-soft) 34%,var(--card))}
+.tk-verdict h4{margin:0 0 6px;font-size:14.5px}
+.tk-verdict p{margin:0 0 6px;font-size:13px;line-height:1.8;color:var(--ink-2)}
+.tk-vnums{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.tk-ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:16px 0 0}
+.tk-ref-card{border:1px solid var(--line-strong);background:var(--card);padding:14px 15px 8px;box-shadow:var(--shadow-soft)}
+.tk-ref-k{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--zhu);margin-bottom:3px}
+.tk-ref-card h3{font-size:16px;margin:0 0 2px}
+.tk-ref-card .hint{font-size:11.5px;display:block;margin-bottom:4px}
+.tk-ref-card .table-wrap{margin:7px 0 4px}
+.tk-ref-card table.tbl{font-size:12px}
+.tk-ref-card table.tbl th,.tk-ref-card table.tbl td{padding:5px 7px}
+.tk-ref-card table.tbl th{white-space:normal}
+.tk-reflist{margin:4px 0;padding-left:1.1em}
+.tk-reflist li{margin:4px 0;font-size:12px;line-height:1.7;color:var(--ink-2)}
+.tk-return-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.tk-return{display:block;padding:13px 15px;border:1px solid var(--line);background:var(--card);text-decoration:none;box-shadow:var(--shadow-soft);transition:border-color .15s,transform .15s}
+.tk-return:hover{border-color:var(--qing);transform:translateY(-2px)}
+.tk-return-k{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--qing-2);margin-bottom:3px}
+.tk-return b{display:block;font-family:var(--serif);font-size:16px;color:var(--ink);margin-bottom:2px}
+.tk-return-d{display:block;font-size:12px;line-height:1.65;color:var(--ink-3)}
+.tk-foot p{margin:0 0 8px}
+@media(max-width:860px){.tk-return-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.tk-check-grid,.tk-timegrid{grid-template-columns:1fr}.tk-result{grid-template-columns:1fr;gap:6px}.tk-slider{grid-template-columns:minmax(0,1fr) 38px;gap:2px 8px}.tk-slider label{grid-column:1/-1}.tk-slider label small{display:inline;margin-left:5px}.tk-gauges{grid-template-columns:1fr 1fr}.tk-fuelgroup{padding:10px}}
+@media(max-width:560px){.tk-total b,.tk-score b{font-size:30px}.tk-ref-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tk-return:hover{transform:none}}
+</style>
+</head>
+<body data-page="toolkit">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">远见</span> <span class="bs">长航线</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 工具舱</span>
+<span class="tb-title">工具舱</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener" id="tk-top">
+<p class="kicker">TOOLKIT · CAREER INSTRUMENTS</p>
+<p class="chapno">长航线职业工作室 · 工具舱 · <span class="coords">五件仪器 · 随时取用 · 不必按课序</span></p>
+<h1>工具舱：五件仪器，六张速查表</h1>
+<p class="lede">读完一课，最容易发生的事是：点头，然后忘掉。工具舱要解决的正是这件事——它把散在八课里的动作收进一页：先用八项体检看清自己缺的是技能、经验、关系还是时间，再盘点三类职场燃料，给职业价值打一次分，把每周一百小时的去向画出来，最后用一张六维对照表把两个选项摆上桌面。五件仪器都能直接填、实时出结果，自动存在你本机浏览器里，也可以一键清空重来。它不替你做决定：体检表只告诉你哪里空着，记分卡只暴露结构问题，对照表只把你自己的权重算给你看。真正要动笔的，还是你。</p>
+<p class="bookmap">覆盖全课：<b>第 01–08 课</b> · 45 年 · 三阶段 · 三大燃料 · 五个数字 · 四问 · 100 小时 · 路径向导</p>
+<nav class="tk-jump" aria-label="本页工具目录">
+<a class="chip" href="#audit">01 体检表</a>
+<a class="chip" href="#fuel">02 燃料</a>
+<a class="chip" href="#score">03 四问</a>
+<a class="chip" href="#time">04 100 小时</a>
+<a class="chip" href="#path">05 对照表</a>
+<a class="chip" href="#cheat">06 速查表</a>
+<a class="chip" href="#links">07 继续</a>
+</nav>
+<div class="callout note"><span class="tag">使用说明</span><p>本页的评分公式、权重、时间类别与参考比例都是教学简化，不是费瑟斯通豪原书的公式或原文；条目按原书框架转述，标为「大意」或「教学示例」。数据只写入本机五个 longview-* 键，不联网、不同步。</p></div>
+</header>
+
+<!-- 工具 01 -->
+<section class="station" id="audit">
+<div class="station-head"><span class="station-no">工具 01</span><h2>远见体检表</h2><span class="station-sub">THE LONG-VIEW CHECK-UP</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>八问，问的是「做过没有」</h3><p class="mini">八项对应八课的核心动作：阶段、技能、经验、关系、数字、时间、价值、长期。勾选标准只有一个——能拿出证据。条目为教学概括。</p></div>
+<p class="tk-intro">拿五分钟，对着最近一年如实勾选：勾上的项要能说出一件具体的事；勾不上的，就是下一步的施工图。勾选结果自动存在本机。</p>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">CHECK-UP</span><span class="wb-title">远见体检 · 八项自检</span><span class="wb-status" id="tk-audit-status" aria-live="polite">0 / 8 · 待体检</span></div>
+<div class="wb-body">
+<div class="tk-check-grid" id="tk-audit-list"></div>
+<div class="tk-result"><div class="tk-score"><b id="tk-audit-score">0</b><span>/ 8</span></div><p class="tk-diag" id="tk-audit-diag" aria-live="polite">八件都还空着。别一次全补——今天只做一件：写下你当前阶段的一句话任务。</p></div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-audit-clear" type="button">清空勾选</button><span class="hint tk-say" id="tk-audit-say" aria-live="polite">勾选会自动保存在本机浏览器。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>得分高不等于职业好，只说明你在用长期尺度经营职业；分数低只说明有些动作还没做过。</p>
+</div>
+</section>
+
+<!-- 工具 02 -->
+<section class="station" id="fuel">
+<div class="station-head"><span class="station-no">工具 02</span><h2>燃料盘点器</h2><span class="station-sub">CAREER FUEL INVENTORY</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>燃料只算「带得走」的</h3><p class="mini">三类各六条，勾的是已经做到的证据。只重复同一种方法会「有效率但脆弱」，所以经验类特别看重离开舒适圈。条目为教学示例。</p></div>
+<p class="tk-intro">盘点最容易犯的错，是把「我在做什么」当成「我有什么」。换个问法：明天离开这家公司，什么会跟着你走？</p>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">INVENTORY</span><span class="wb-title">燃料盘点 · 十八条细目</span><span class="wb-status" id="tk-fuel-status" aria-live="polite">三类合计 0 / 18 · 还有空栏</span></div>
+<div class="wb-body">
+<div id="tk-fuel-list"></div>
+<div class="tk-fuelrows" id="tk-fuel-rows"><h4>三类燃料的实时读数 · 每类满分 6 条</h4></div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-fuel-out" aria-live="polite"><b>三类都还没勾。</b>不必按顺序来：哪一类能马上拿出一条证据，就先从那一类开始。</p></div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-fuel-clear" type="button">清空清单</button><span class="hint tk-say" id="tk-fuel-say" aria-live="polite">勾选会自动保存在本机浏览器。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>燃料不等于简历。简历记你去过哪里，燃料记你带走什么：「做了五年同样的报表」是熟练，「带过一个从零到一的项目」才是燃料。</p>
+</div>
+</section>
+
+<!-- 工具 03 -->
+<section class="station" id="score">
+<div class="station-head"><span class="station-no">工具 03</span><h2>四问记分卡</h2><span class="station-sub">THE FOUR QUESTIONS SCORECARD</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>四问不是四个 KPI</h3><p class="mini">四项各打 0–10 分，再按阶段套一组教学权重。原书的做法是权重合计 100%、每年看变化；0–100 是本页的展示换算，不是原书公式。</p></div>
+<p class="tk-intro">四个问题每年问一次：我在学习成长吗？我对谁有影响力？我体验到乐趣了吗？我得到了适当奖励并创造了价值吗？先打分，再看结构。</p>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">SCORECARD</span><span class="wb-title">职业价值四问 · 打分与加权</span><span class="wb-status" id="tk-score-status" aria-live="polite">总分 60 / 100 · 第一阶段 · 强势开局</span></div>
+<div class="wb-body">
+<div class="tk-sliders" id="tk-score-list">
+<div class="tk-slider"><label for="tk-score-g">学习成长<small>新技能、新经验、新关系</small></label><input type="range" id="tk-score-g" data-q="g" min="0" max="10" step="1" value="6"><output for="tk-score-g">6</output></div>
+<div class="tk-slider"><label for="tk-score-i">影响力<small>你让谁的日子变好了</small></label><input type="range" id="tk-score-i" data-q="i" min="0" max="10" step="1" value="6"><output for="tk-score-i">6</output></div>
+<div class="tk-slider"><label for="tk-score-f">乐趣<small>愿不愿意持续投入</small></label><input type="range" id="tk-score-f" data-q="f" min="0" max="10" step="1" value="6"><output for="tk-score-f">6</output></div>
+<div class="tk-slider"><label for="tk-score-r">奖励<small>薪酬、福利与经济价值</small></label><input type="range" id="tk-score-r" data-q="r" min="0" max="10" step="1" value="6"><output for="tk-score-r">6</output></div>
+</div>
+<div class="tk-fieldrow">
+<label for="tk-score-stage">你现在更接近哪个阶段：</label>
+<select id="tk-score-stage">
+<option value="p1">第一阶段 · 强势开局（学习权重最高）</option>
+<option value="p2">第二阶段 · 聚焦长板（影响力与奖励抬升）</option>
+<option value="p3">第三阶段 · 持续影响（影响与乐趣优先）</option>
+</select>
+</div>
+<div class="tk-totalbox">
+<span class="tk-tlabel">WEIGHTED SCORE</span>
+<div class="tk-total"><b id="tk-score-total">60</b><span>/ 100</span></div>
+<p class="tk-weightline" id="tk-score-weights">当前权重（教学预设）：学习 40% · 影响力 20% · 乐趣 20% · 奖励 20%</p>
+</div>
+<div class="tk-gauges">
+<div class="gauge g2" data-gauge="g" style="--v:60"><span class="gauge-num">6</span><span class="gauge-cap">学习</span></div>
+<div class="gauge g4" data-gauge="i" style="--v:60"><span class="gauge-num">6</span><span class="gauge-cap">影响</span></div>
+<div class="gauge g1" data-gauge="f" style="--v:60"><span class="gauge-num">6</span><span class="gauge-cap">乐趣</span></div>
+<div class="gauge g3" data-gauge="r" style="--v:60"><span class="gauge-num">6</span><span class="gauge-cap">奖励</span></div>
+</div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-score-diag" aria-live="polite">没有单项告急，但总分只有 60：多半是四项都「还行、不够」。先挑权重最高的一项加两分。</p></div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-score-reset" type="button">重置打分</button><span class="hint tk-say" id="tk-score-say" aria-live="polite">拖动滑杆或换阶段都会自动保存。</span></div>
+</div>
+<div class="callout note"><span class="tag">公式边界</span><p>加权总分 = Σ（单项 0–10 分 × 权重）÷ 10；满分 100 是展示用的归一化，不是原书公式。原书强调把四项权重合计到 100%、每项 10 分自评，然后<strong>长期看「权重、自我评分、总分」的变化</strong>，别纠结某个绝对数字。三套阶段权重也只是教学起点。</p></div>
+<p class="station-note"><b>关键区分：</b>总分不等于满意度。一项 3 分撑着的 78 分，和四项都 7 分的 70 分，是两种完全不同的处境。</p>
+</div>
+</section>
+
+<!-- 工具 04 -->
+<section class="station" id="time">
+<div class="station-head"><span class="station-no">工具 04</span><h2>100 小时账户</h2><span class="station-sub">THE 100-HOUR LEDGER</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>先记账，再迁移</h3><p class="mini">口径是「每周清醒 100 小时」，不是 168 小时。六类划分来自读者整理，是教学示例；原书的硬规则是——可以削减，但尽量别完全删除。</p></div>
+<p class="tk-intro">「我没时间」通常不是事实，是没算过账。把一周 100 小时分给六类，先如实记，再判断，最后迁移；合计不等于 100 时不给结论。</p>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">LEDGER</span><span class="wb-title">一周 100 小时的去向</span><span class="wb-status" id="tk-time-status" aria-live="polite">合计 0 / 100 · 还差 100 小时</span></div>
+<div class="wb-body">
+<div class="tk-timegrid" id="tk-time-list"></div>
+<div class="tk-timebars" id="tk-time-bars">
+<p class="tk-total-line">合计 <b id="tk-time-total">0</b> / 100 小时 · 条形按小时数显示，超过 100 按 100% 封顶。</p>
+</div>
+<div class="tk-result tk-single"><p class="tk-diag" id="tk-time-diag" aria-live="polite"><b>先把合计调到 100 小时。</b>账不平的时候，任何诊断都是错的。</p></div>
+</div>
+<div class="wb-foot">
+<button class="btn solid small" id="tk-time-move" type="button">前摄迁移：杂务、浅社交各挪 3 小时</button>
+<button class="btn ghost small" id="tk-time-ref" type="button">填入教学参考分配</button>
+<button class="btn ghost small" id="tk-time-reset" type="button">重置账本</button>
+<span class="hint tk-say" id="tk-time-say" aria-live="polite">改动会自动保存在本机浏览器。</span>
+</div>
+</div>
+<p class="station-note"><b>关键区分：</b>记录不等于计划。先如实记下已经发生的时间，再谈迁移；前摄迁移是不让当下的日程替你决定优先级。</p>
+</div>
+</section>
+
+<!-- 工具 05 -->
+<section class="station" id="path">
+<div class="station-head"><span class="station-no">工具 05</span><h2>决策对照表</h2><span class="station-sub">THE DECISION MATRIX</span></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>把「感觉」拆成六个可比的维度</h3><p class="mini">两个选项各打 1–5 分，分数越高越有利；「风险」按可控程度、「生活成本」按可承受程度打。权重只来自你勾的三个维度。</p></div>
+<p class="tk-intro">两个 offer、一次转岗、一个转行念头，差别往往不在薪水，而在六件事。先把 A、B 对应到真实选项，再逐维打分，勾出这三年最看重的三维。</p>
+<div class="workbench">
+<div class="wb-head"><span class="wb-label">MATRIX</span><span class="wb-title">两个选项 · 六维对照</span><span class="wb-status" id="tk-path-status" aria-live="polite">已勾 0 / 3 个看重维度</span></div>
+<div class="wb-body">
+<div class="table-wrap tk-tablewrap">
+<table class="tbl tk-cmp" id="tk-path-table">
+<caption>打分口径：1–5 分，分数越高越有利；「风险」按可控程度打，「生活成本」按可承受程度打。</caption>
+<thead><tr><th scope="col">维度</th><th scope="col">选项 A</th><th scope="col">选项 B</th><th scope="col">最看重</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p class="tk-cmpnote">六维是教学拆解，不是原书评分表。「最看重」最多勾 3 个：勾中的维度按 2 倍、其余按 1 倍计入加权均分。本页不保存选项名称。</p>
+<div class="tk-verdict" id="tk-path-out" aria-live="polite">
+<h4>还差 3 个维度</h4>
+<p>在表格最右一列勾出你这三年最看重的 3 个维度——权重就是这么来的。勾满 3 个，这里会给出加权对比结论。</p>
+</div>
+</div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-path-reset" type="button">重置对照表</button><span class="hint tk-say" id="tk-path-say" aria-live="polite">打分与勾选会自动保存在本机。</span></div>
+</div>
+<p class="station-note"><b>关键区分：</b>加权分高不等于该选它。分数不知道你的家庭、健康和运气；平手时，选那个给你留下更多选择权的选项。判据是「打开还是关闭更多的门」。</p>
+</div>
+</section>
+
+<!-- 速查表 -->
+<section class="tk-sec" id="cheat">
+<div class="section-head"><span class="no">速查 · REFERENCE</span><h2>六张表，随时可查</h2><span class="hint">手动版 · 覆盖全课</span></div>
+<p class="tk-intro">六张表是前面五件仪器的「手动版」：赶时间时扫一眼，就能回到判断框架。每张表都标了置信口径——原书框架、大意转述或读者整理；引用原书请以原书为准。</p>
+<div class="exhibit"><span class="ex-no">EXHIBIT TK-A</span><b>速查表 · 六格</b><span class="ex-note">教学概括</span></div>
+<div class="tk-ref-grid" id="tk-ref-grid"></div>
+</section>
+
+<!-- 链接 -->
+<section class="tk-sec" id="links">
+<div class="section-head"><span class="no">继续 · NEXT</span><h2>带上结果，回到课程</h2><span class="hint">三条路 · 随时往返</span></div>
+<p class="tk-intro">工具是脚手架，判断仍要你自己下。把结果写进笔记，回课程把某个判断做深；或去星图馆对齐术语与误区，再回来重填。</p>
+<div class="tk-return-grid">
+<a class="tk-return" href="index.html"><span class="tk-return-k">HOME · 课程目录</span><b>回到首页</b><span class="tk-return-d">八课目录、45 年航线图与三条练习路线。</span></a>
+<a class="tk-return" href="glossary.html"><span class="tk-return-k">REFERENCE · 星图馆</span><b>查术语与总测验</b><span class="tk-return-d">术语表、误区对照、十题总测验与航海日志归档。</span></a>
+<a class="tk-return" href="chapters/ch01-yuanjian.html"><span class="tk-return-k">LESSON 01 · 起点</span><b>从第一课读起</b><span class="tk-return-d">45 年定位仪：先把自己的位置标出来，再谈选择。</span></a>
+</div>
+</section>
+
+<footer class="pagefoot">
+<div class="tk-foot">
+<p class="small"><b>免责声明：</b>本页是《远见》长航线的教学工具页。体检项、燃料条目、四问权重、时间六类、决策六维与所有评分公式，都是本教程为了练习可操作而做的教学简化与教学示例，不是费瑟斯通豪原书的公式或原文；涉及原书框架处按「大意」转述，引用请以原书为准。原书：布赖恩·费瑟斯通豪《远见：如何规划职业生涯3大阶段》，苏健 译，湛庐文化 / 北京联合出版公司 2018 年版。</p>
+<p class="small"><b>隐私与离线：</b>本页不联网、不加载外部字体、图片或脚本。填写内容只写入本机 localStorage（longview-audit、longview-fuel、longview-score、longview-time、longview-path），清除浏览器数据会一并删除，换设备不同步。</p>
+<p class="small"><a href="#tk-top">↑ 回到顶部</a> · <a href="index.html">课程目录</a> · <a href="glossary.html">星图馆</a> · <a href="chapters/ch01-yuanjian.html">第 01 课</a></p>
+</div>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var K = { audit: "longview-audit", fuel: "longview-fuel", score: "longview-score", time: "longview-time", path: "longview-path" };
+var reduced = !!(window.LONGVIEW && window.LONGVIEW.reduced);
+
+function $(id) { return document.getElementById(id); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function get(k, f) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
+function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+function clock(d) {
+  d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
+  return pad2(d.getMonth() + 1) + "/" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function stamp(iso) { var d = iso ? new Date(iso) : null; return d && !isNaN(d.getTime()) ? clock(d) : "刚刚"; }
+function say(el, msg, kind) {
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("tk-ok", "tk-warn");
+  if (kind) el.classList.add("tk-" + kind);
+}
+function clampInt(v, lo, hi, dflt) {
+  var n = parseInt(v, 10);
+  if (isNaN(n)) n = dflt;
+  return Math.max(lo, Math.min(hi, n));
+}
+function sum(arr) { return arr.reduce(function (s, n) { return s + n; }, 0); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function saveSay(key, data, init, sayId) {
+  var ok = set(K[key], data);
+  if (init === true) say($(sayId), ok ? "✓ 已自动保存到本机 · " + clock() : "本机存储不可用，本次结果不会保留。", ok ? "ok" : "warn");
+}
+
+/* ========== 01 远见体检表 ========== */
+var AUDIT = [
+  ["能说清当前的阶段任务", "不看课表也知道现在最该做的一件事。"],
+  ["一项技能到「被咨询」水平", "同事遇到这类问题会先来问你。"],
+  ["过去一年离开过舒适圈", "换过项目、客户、城市或岗位。"],
+  ["有 3–5 位支持者", "关键时刻会替你说话的人，不是通讯录。"],
+  ["算过自己的职业年限", "用 45 年或「62 − 年龄」算过。"],
+  ["做过一次 100 小时盘点", "记录过一周清醒时间的去向。"],
+  ["用四问复盘过职业价值", "学习、影响、乐趣、奖励都打过分。"],
+  ["有一张可执行的年度策略卡", "两个燃料动作、一个关系动作、一个检查点。"]
+];
+var AUDIT_DIAG = [
+  "八件都还空着。别一次全补——今天只做一件：写下你当前阶段的一句话任务。",
+  "起点刚立起来。先补「能说清阶段任务」和「一项被咨询的技能」这两格，它们决定后面的落脚点。",
+  "有基础，但还停在「知道」层面。挑一个已经做到的动作，把证据写下来，再补下一格。",
+  "过半了。最该补的是「离开舒适圈」或「关系」这类需要外部行动的一格。",
+  "只差一格。把那格拆成 30 天内能做完的动作，做完再回来勾。",
+  "八项齐全。下一步不是继续体检，而是把它变成一年一次的固定动作。"
+];
+function auditDiag(n) {
+  if (n === 8) return AUDIT_DIAG[5];
+  if (n >= 6) return AUDIT_DIAG[4];
+  if (n >= 4) return AUDIT_DIAG[3];
+  if (n >= 2) return AUDIT_DIAG[2];
+  if (n >= 1) return AUDIT_DIAG[1];
+  return AUDIT_DIAG[0];
+}
+$("tk-audit-list").innerHTML = AUDIT.map(function (it, i) {
+  return '<label class="tk-check"><input type="checkbox" value="a' + (i + 1) + '"><span class="tk-check-t"><b>' + esc(it[0]) + '</b><small>' + esc(it[1]) + '</small></span></label>';
+}).join("");
+var auditBoxes = $$("#tk-audit-list input");
+function auditChecked() { return auditBoxes.filter(function (b) { return b.checked; }); }
+function auditPaint(doSave) {
+  var n = auditChecked().length;
+  auditBoxes.forEach(function (b) { b.parentNode.classList.toggle("is-on", b.checked); });
+  $("tk-audit-score").textContent = n;
+  $("tk-audit-diag").textContent = auditDiag(n);
+  $("tk-audit-status").textContent = n + " / 8 · " + (n === 8 ? "八项齐全" : n === 0 ? "待体检" : "还差 " + (8 - n) + " 项");
+  if (doSave !== false) saveSay("audit", { on: auditChecked().map(function (b) { return b.value; }), score: n, savedAt: new Date().toISOString() }, doSave, "tk-audit-say");
+}
+var savedAudit = get(K.audit, null);
+if (savedAudit && savedAudit.on && typeof savedAudit.on.length === "number") {
+  auditBoxes.forEach(function (b) { b.checked = savedAudit.on.indexOf(b.value) >= 0; });
+  auditPaint(false);
+  say($("tk-audit-say"), "已载入上次体检（" + stamp(savedAudit.savedAt) + "）。", "ok");
+} else auditPaint(false);
+auditBoxes.forEach(function (b) { b.addEventListener("change", function () { auditPaint(true); }); });
+$("tk-audit-clear").addEventListener("click", function () {
+  auditBoxes.forEach(function (b) { b.checked = false; });
+  del(K.audit);
+  auditPaint(false);
+  say($("tk-audit-say"), "已清空勾选与本机存档。");
+});
+
+/* ========== 02 燃料盘点器 ========== */
+var FUEL = [
+  { k: "skill", name: "可迁移技能", en: "TRANSFERABLE SKILLS", hint: "换公司、换行业都还能依靠的能力。",
+    items: [["解决问题", "拿到模糊问题能拆成步骤"], ["说服式沟通", "三句话讲清一个复杂判断"], ["完成任务", "靠流程交付，不靠临时加班"], ["人才引力", "合作过的人愿意再合作"], ["帮助与求助", "能开口要资源，也愿先帮人"], ["情商", "读得懂会议室里的情绪"]] },
+  { k: "exp", name: "有意义的经验", en: "MEANINGFUL EXPERIENCES", hint: "让你离开舒适圈、建立新技能的经历。",
+    items: [["换过环境", "换过公司、行业、城市或国家"], ["从零发起", "把一个新项目从想法推到跑起来"], ["处理危机", "客户投诉、项目崩盘或突发事故"], ["风险交付", "担着个人风险完成一次关键交付"], ["教与讲", "教学、咨询、演讲或写作"], ["工作之外", "志愿、社区、第二语言、个人项目"]] },
+  { k: "rel", name: "持久的关系", en: "ENDURING RELATIONSHIPS", hint: "会先帮别人、也会在关键时刻替你说话的人。",
+    items: [["支持者", "3–5 位会在关键时刻替你说话的人"], ["导师", "愿意对你说真话的人：明星、贤者或策动者"], ["和上司对话", "和当前上司坦诚聊过一次职业"], ["年度盘点", "每年盘点联系人、专家团、关键同事"], ["先帮别人", "帮过三个人以上，没指望回报"], ["旧同事", "和前同事能互相推荐机会"]] }
+];
+var FUEL_TIP = {
+  skill: "30 天：挑一项技能，主动接一个需要它的任务，再请一个比你强的人给一次具体反馈。",
+  exp: "30 天：申请一次跨部门、跨城市或面向客户的活；腾不出手，就把志愿活动排进日历。",
+  rel: "30 天：向一位支持者报进展、约一位关键同事吃饭、帮一个欣赏的人一个小忙。"
+};
+$("tk-fuel-list").innerHTML = FUEL.map(function (g) {
+  return '<div class="tk-fuelgroup" data-fuel="' + g.k + '"><h4>' + esc(g.name) + ' <span class="tk-en">' + g.en + '</span></h4><p>' + esc(g.hint) + '</p><div class="tk-fuellist">' +
+    g.items.map(function (it, i) {
+      return '<label class="tk-check"><input type="checkbox" value="' + g.k + i + '"><span class="tk-check-t"><b>' + esc(it[0]) + '</b><small>' + esc(it[1]) + '</small></span></label>';
+    }).join("") + '</div></div>';
+}).join("");
+$("tk-fuel-rows").insertAdjacentHTML("beforeend", FUEL.map(function (g, i) {
+  return '<div class="fuelrow fuel-' + (i + 1) + '" data-fuel-row="' + g.k + '"><span class="fuel-name">' + esc(g.name) + '</span><span class="fuel-track"><i style="width:0%"></i></span><span class="fuel-val">0 / 6</span></div>';
+}).join(""));
+function fuelState() {
+  return $$("[data-fuel]").map(function (g) {
+    var boxes = $$("input[type=checkbox]", g);
+    return { key: g.getAttribute("data-fuel"), boxes: boxes, on: boxes.filter(function (b) { return b.checked; }).length, total: boxes.length };
+  });
+}
+function fuelPaint(doSave) {
+  var cs = fuelState();
+  cs.forEach(function (c) {
+    var row = document.querySelector('[data-fuel-row="' + c.key + '"]');
+    if (row) {
+      row.querySelector(".fuel-track i").style.width = Math.round(c.on / c.total * 100) + "%";
+      row.querySelector(".fuel-val").textContent = c.on + " / " + c.total;
+    }
+    c.boxes.forEach(function (b) { b.parentNode.classList.toggle("is-on", b.checked); });
+  });
+  var totalOn = sum(cs.map(function (c) { return c.on; }));
+  var min = Math.min.apply(null, cs.map(function (c) { return c.on; }));
+  var tie = cs.filter(function (c) { return c.on === min; });
+  var allFull = cs.every(function (c) { return c.on === c.total; });
+  var out = $("tk-fuel-out");
+  if (totalOn === 0) {
+    out.innerHTML = "<b>三类都还没勾。</b>不必按顺序来：哪一类能马上拿出一条证据，就先从那一类开始。";
+  } else if (allFull) {
+    out.innerHTML = "<b>三类都满（6 / 6）。</b>燃料够用一阵子了，但注意它会折旧——把「每年更新一次」写进日历。";
+  } else if (tie.length > 1) {
+    out.innerHTML = "<b>并列最薄：" + tie.map(function (c) { return esc(FUEL_NAME[c.key]) + "（" + c.on + " / " + c.total + "）"; }).join("、") + "。</b>挑与下一步方向最相关的一类补。" + FUEL_TIP[tie[0].key];
+  } else {
+    var thin = cs.filter(function (c) { return c.on === min; })[0];
+    out.innerHTML = "<b>最薄的一项：" + esc(FUEL_NAME[thin.key]) + "（" + thin.on + " / " + thin.total + "）。</b>" + FUEL_TIP[thin.key];
+  }
+  $("tk-fuel-status").textContent = "三类合计 " + totalOn + " / 18 · " + (totalOn === 18 ? "三类都满" : min === 0 ? "还有空栏" : "最薄一项 " + min + " 条");
+  if (doSave !== false) {
+    var on = [];
+    cs.forEach(function (c) { c.boxes.forEach(function (b) { if (b.checked) on.push(b.value); }); });
+    saveSay("fuel", { on: on, savedAt: new Date().toISOString() }, doSave, "tk-fuel-say");
+  }
+}
+var FUEL_NAME = { skill: "可迁移技能", exp: "有意义的经验", rel: "持久的关系" };
+var savedFuel = get(K.fuel, null);
+if (savedFuel && savedFuel.on && typeof savedFuel.on.length === "number") {
+  $$("[data-fuel] input[type=checkbox]").forEach(function (b) { b.checked = savedFuel.on.indexOf(b.value) >= 0; });
+  fuelPaint(false);
+  say($("tk-fuel-say"), "已载入上次盘点（" + stamp(savedFuel.savedAt) + "）。", "ok");
+} else fuelPaint(false);
+$$("[data-fuel] input[type=checkbox]").forEach(function (b) { b.addEventListener("change", function () { fuelPaint(true); }); });
+$("tk-fuel-clear").addEventListener("click", function () {
+  $$("[data-fuel] input[type=checkbox]").forEach(function (b) { b.checked = false; });
+  del(K.fuel);
+  fuelPaint(false);
+  say($("tk-fuel-say"), "已清空清单与本机存档。");
+});
+
+/* ========== 03 四问记分卡 ========== */
+var SCORE_Q = ["g", "i", "f", "r"];
+var SCORE_PRESET = {
+  p1: { label: "第一阶段 · 强势开局", w: { g: 40, i: 25, f: 20, r: 15 } },
+  p2: { label: "第二阶段 · 聚焦长板", w: { g: 25, i: 30, f: 25, r: 20 } },
+  p3: { label: "第三阶段 · 持续影响", w: { g: 20, i: 30, f: 25, r: 25 } }
+};
+var scoreSliders = $$("#tk-score-list input[type=range]");
+var scoreDiagEl = $("tk-score-diag"), scoreTotalEl = $("tk-score-total"),
+    scoreWeightsEl = $("tk-score-weights"), scoreStatus = $("tk-score-status"),
+    scoreSay = $("tk-score-say"), scoreStageEl = $("tk-score-stage");
+function scoreVals() {
+  var v = {};
+  scoreSliders.forEach(function (s) { v[s.getAttribute("data-q")] = clampInt(s.value, 0, 10, 5); });
+  return v;
+}
+function scoreDiag(v, w, total) {
+  var m = [];
+  if (v.r >= 7 && v.g <= 4) m.push("奖励不低、学习偏低：钱在涨，燃料在折旧。给这份工作设个期限，比如两年内长出一项能迁移的技能。");
+  if (v.g >= 7 && v.r <= 4) m.push("学习还行、奖励偏低：别急着走，把「谈条件」当练习——列出你创造的价值，约一次正式对话，并设期限。");
+  if (v.f <= 4 && v.i >= 7) m.push("乐趣低、影响力高：检查是不是透支。影响力是复利，倦怠是断供，先砍掉最耗人的一件事。");
+  if (v.i <= 4 && v.f >= 7) m.push("乐趣够、影响力低：小心把「轻松」当成「好」，把「我让谁的日子变好了」写成具体人名和事。");
+  if (v.g <= 4 && v.i <= 4) m.push("学习与影响力都在低位：这不是打分问题，是结构问题——先确认这份工作还值不值得留。");
+  if (!m.length) {
+    if (total >= 75) m.push("四项没有结构短板，总分 " + total + "。把今年高分的来源写下来，明年照着它找下一份。");
+    else if (total >= 55) m.push("没有单项告急，总分只有 " + total + "：多半是四项都「还行、不够」，先挑权重最高的一项加两分。");
+    else m.push("四项都不高，总分 " + total + "。先做减法：找出最耗你的一件事，看它值不值得。");
+  }
+  if (w.g >= 40 && v.g < 7) m.push("学习权重 40%，这项不到 7 分就是警报。");
+  return m.slice(0, 2).join(" ");
+}
+function scorePaint(doSave) {
+  var v = scoreVals();
+  scoreSliders.forEach(function (s) {
+    var out = document.querySelector('output[for="' + s.id + '"]');
+    if (out) out.textContent = v[s.getAttribute("data-q")];
+  });
+  var preset = SCORE_PRESET[scoreStageEl.value] || SCORE_PRESET.p1;
+  var w = preset.w;
+  var total = Math.round((v.g * w.g + v.i * w.i + v.f * w.f + v.r * w.r) / 10);
+  scoreTotalEl.textContent = total;
+  SCORE_Q.forEach(function (q) {
+    var g = document.querySelector('[data-gauge="' + q + '"]');
+    if (!g) return;
+    g.style.setProperty("--v", v[q] * 10);
+    g.querySelector(".gauge-num").textContent = v[q];
+  });
+  scoreWeightsEl.textContent = "当前权重（教学预设）：学习 " + w.g + "% · 影响力 " + w.i + "% · 乐趣 " + w.f + "% · 奖励 " + w.r + "%";
+  scoreDiagEl.textContent = scoreDiag(v, w, total);
+  scoreStatus.textContent = "总分 " + total + " / 100 · " + preset.label;
+  if (doSave !== false) saveSay("score", { vals: v, stage: scoreStageEl.value, total: total, savedAt: new Date().toISOString() }, doSave, "tk-score-say");
+}
+var savedScore = get(K.score, null);
+if (savedScore && savedScore.vals) {
+  scoreSliders.forEach(function (s) {
+    var q = s.getAttribute("data-q");
+    if (typeof savedScore.vals[q] === "number") s.value = savedScore.vals[q];
+  });
+  if (savedScore.stage && SCORE_PRESET[savedScore.stage]) scoreStageEl.value = savedScore.stage;
+  scorePaint(false);
+  say(scoreSay, "已载入上次打分（" + stamp(savedScore.savedAt) + "）。", "ok");
+} else scorePaint(false);
+scoreSliders.forEach(function (s) { s.addEventListener("input", function () { scorePaint(true); }); });
+scoreStageEl.addEventListener("change", function () { scorePaint(true); });
+$("tk-score-reset").addEventListener("click", function () {
+  scoreSliders.forEach(function (s) { s.value = 6; });
+  scoreStageEl.value = "p1";
+  del(K.score);
+  scorePaint(false);
+  say(scoreSay, "已重置：四项各 6 分，权重回到第一阶段。");
+});
+
+/* ========== 04 100 小时账户 ========== */
+var TIME = [
+  ["work", "工作与学习", "主业、加班、刻意练习"],
+  ["family", "深度关系与家庭", "伴侣、孩子、父母、挚友"],
+  ["health", "健康", "运动、饮食、就医（睡眠另计）"],
+  ["social", "浅社交与休闲", "刷手机、聚会、剧集与游戏"],
+  ["help", "助人与社区", "志愿、教学、带人、邻里"],
+  ["chore", "杂务与通勤", "通勤、家务、跑腿、行政"]
+];
+var TIME_SHORT = { work: "工作学习", family: "家庭关系", health: "健康", social: "浅社交", help: "助人社区", chore: "杂务通勤" };
+$("tk-time-list").innerHTML = TIME.map(function (c) {
+  return '<div class="tk-numrow"><label for="tk-time-' + c[0] + '">' + esc(c[1]) + '<small>' + esc(c[2]) + '</small></label><input type="number" id="tk-time-' + c[0] + '" data-cat="' + c[0] + '" min="0" max="100" step="1" value="0" inputmode="numeric"></div>';
+}).join("");
+$("tk-time-bars").insertAdjacentHTML("afterbegin", TIME.map(function (c) {
+  return '<div class="meter"><span class="m-label">' + esc(TIME_SHORT[c[0]]) + '</span><span class="m-track"><i data-time-bar="' + c[0] + '" style="width:0%"></i></span><span class="m-val" data-time-val="' + c[0] + '">0 h</span></div>';
+}).join(""));
+var TIME_KEYS = ["work", "family", "health", "social", "help", "chore"];
+var timeInputs = $$("#tk-time-list input[type=number]");
+var timeDiagEl = $("tk-time-diag"), timeTotalEl = $("tk-time-total"),
+    timeStatus = $("tk-time-status"), timeSay = $("tk-time-say");
+function timeVals() {
+  var v = {};
+  timeInputs.forEach(function (inp) { v[inp.getAttribute("data-cat")] = clampInt(inp.value, 0, 100, 0); });
+  TIME_KEYS.forEach(function (k) { if (typeof v[k] !== "number") v[k] = 0; });
+  return v;
+}
+function timeWrite(v) {
+  timeInputs.forEach(function (inp) {
+    var k = inp.getAttribute("data-cat");
+    if (typeof v[k] === "number") inp.value = v[k];
+  });
+}
+function timeDiag(v) {
+  var t = [];
+  if (v.health < 5) t.push("健康只有 " + v.health + " 小时，低于「最低限度的健康投资」——睡眠、饮食、锻炼是别人替不了的三件事。");
+  if (v.work < 10) t.push("工作与学习只有 " + v.work + " 小时：先确认不是被通勤和杂务吃掉了。");
+  if (v.work > 60) t.push("工作与学习占了 " + v.work + " 小时：短期可以，长期要问——你在用时间换什么，换回来的带得走吗？");
+  if (v.family < 15) t.push("深度关系与家庭只有 " + v.family + " 小时：这不是道德提醒，是风险提醒——关系也会折旧。");
+  if (v.chore > 15) t.push("杂务与通勤 " + v.chore + " 小时：看看哪类能外包、合并或搬到线上，这类时间最容易悄悄膨胀。");
+  if (v.help < 3) t.push("助人与社区不足 3 小时：志愿、教学、带人这类高效能部分，一点点变化都会带来很大不同。");
+  if (v.social > 20) t.push("浅社交与休闲 " + v.social + " 小时：休息不是罪，但想补学习或健康时，这里通常是第一笔可挪的钱。");
+  if (!t.length) t.push("六类没有触发提醒，结构是稳的。下一步做一次前摄迁移：把两个重要但不紧急的整块时间提前写进日历，并公开告知。");
+  return "<b>诊断：</b>" + t.slice(0, 3).join(" ") + " <b>硬规则：</b>削减某项非工作的重要活动时，可以削，但尽量不要完全删除。";
+}
+function timePaint(doSave) {
+  var v = timeVals();
+  var total = sum(TIME_KEYS.map(function (k) { return v[k]; }));
+  TIME_KEYS.forEach(function (k) {
+    var bar = document.querySelector('[data-time-bar="' + k + '"]');
+    var val = document.querySelector('[data-time-val="' + k + '"]');
+    if (bar) bar.style.width = Math.min(100, v[k]) + "%";
+    if (val) val.textContent = v[k] + " h";
+  });
+  timeTotalEl.textContent = total;
+  timeStatus.textContent = "合计 " + total + " / 100" + (total === 100 ? " · 账平了" : total > 100 ? " · 超出 " + (total - 100) + " 小时" : " · 还差 " + (100 - total) + " 小时");
+  timeDiagEl.innerHTML = total === 100
+    ? timeDiag(v)
+    : "<b>先把合计调到 100 小时。</b>现在是 " + total + " 小时，" + (total > 100 ? "超出 " + (total - 100) : "还差 " + (100 - total)) + " 小时。账不平的时候，任何诊断都是错的。";
+  if (doSave !== false) saveSay("time", { vals: v, savedAt: new Date().toISOString() }, doSave, "tk-time-say");
+}
+var savedTime = get(K.time, null);
+if (savedTime && savedTime.vals) {
+  timeWrite(savedTime.vals);
+  timePaint(false);
+  say(timeSay, "已载入上次账本（" + stamp(savedTime.savedAt) + "）。", "ok");
+} else timePaint(false);
+timeInputs.forEach(function (inp) {
+  inp.addEventListener("input", function () { timePaint(true); });
+  inp.addEventListener("change", function () { timeWrite(timeVals()); timePaint(true); });
+});
+$("tk-time-move").addEventListener("click", function () {
+  var v = timeVals();
+  if (sum(TIME_KEYS.map(function (k) { return v[k]; })) !== 100) {
+    say(timeSay, "先让合计等于 100 再迁移，不然挪完账还是不平。", "warn");
+    return;
+  }
+  var mc = Math.min(3, v.chore), ms = Math.min(3, v.social);
+  if (mc + ms === 0) {
+    say(timeSay, "杂务与浅社交都没有可挪的时间——先手动调一下上面六类。", "warn");
+    return;
+  }
+  v.chore -= mc; v.work += mc; v.social -= ms; v.health += ms;
+  timeWrite(v);
+  timePaint(true);
+  var parts = [];
+  if (mc) parts.push("杂务 → 工作与学习 " + mc + " 小时");
+  if (ms) parts.push("浅社交 → 健康 " + ms + " 小时");
+  say(timeSay, "✓ 已迁移：" + parts.join("，") + "。合计仍是 100，看看诊断变了什么。", "ok");
+});
+$("tk-time-ref").addEventListener("click", function () {
+  timeWrite({ work: 60, family: 20, health: 5, social: 5, help: 5, chore: 5 });
+  timePaint(true);
+  say(timeSay, "已填入读者整理的参考分配（工作学习 60 / 家庭 20 / 其余各 5）。这是教学示例，请按你真实的一周改。", "ok");
+});
+$("tk-time-reset").addEventListener("click", function () {
+  timeWrite({ work: 0, family: 0, health: 0, social: 0, help: 0, chore: 0 });
+  del(K.time);
+  timePaint(false);
+  say(timeSay, "已重置：六类全部归零，可以按真实的一周重新填。");
+});
+
+/* ========== 05 决策对照表 ========== */
+var DIMS = [
+  ["learn", "学习曲线", "还能不能持续学到新东西"],
+  ["growth", "成长速度", "三五年后能力会不会明显不同"],
+  ["ceiling", "上限", "这条路的顶点有多高"],
+  ["risk", "风险", "是否可控（5 = 更可控）"],
+  ["pay", "回报", "薪酬、福利与长期回报"],
+  ["life", "生活成本", "通勤、加班、城市成本（5 = 更可承受）"]
+];
+document.querySelector("#tk-path-table tbody").innerHTML = DIMS.map(function (d) {
+  return '<tr><td>' + esc(d[1]) + '<small>' + esc(d[2]) + '</small></td>' +
+    '<td><input type="number" id="tk-path-a-' + d[0] + '" data-opt="a" data-dim="' + d[0] + '" min="1" max="5" step="1" value="3" aria-label="选项 A 的' + esc(d[1]) + '评分"></td>' +
+    '<td><input type="number" id="tk-path-b-' + d[0] + '" data-opt="b" data-dim="' + d[0] + '" min="1" max="5" step="1" value="3" aria-label="选项 B 的' + esc(d[1]) + '评分"></td>' +
+    '<td><input type="checkbox" id="tk-path-top-' + d[0] + '" data-top="' + d[0] + '" aria-label="最看重：' + esc(d[1]) + '"></td></tr>';
+}).join("");
+var pathInputs = $$("#tk-path-table input[type=number]");
+var pathTops = $$("#tk-path-table input[type=checkbox]");
+var pathOut = $("tk-path-out"), pathStatus = $("tk-path-status"), pathSay = $("tk-path-say");
+function pathName(key) {
+  for (var i = 0; i < DIMS.length; i++) if (DIMS[i][0] === key) return DIMS[i][1];
+  return key;
+}
+function pathState() {
+  var s = { a: {}, b: {}, top: [] };
+  pathInputs.forEach(function (inp) {
+    var opt = inp.getAttribute("data-opt"), dim = inp.getAttribute("data-dim");
+    if (!s[opt]) return;
+    s[opt][dim] = clampInt(inp.value, 1, 5, 3);
+  });
+  pathTops.forEach(function (cb) { if (cb.checked) s.top.push(cb.getAttribute("data-top")); });
+  return s;
+}
+function pathPaint(doSave) {
+  var s = pathState();
+  if (s.top.length !== 3) {
+    pathOut.innerHTML = "<h4>还差 " + (3 - s.top.length) + " 个维度</h4><p>在表格最右一列勾出你这三年最看重的 3 个维度——权重就是这么来的。勾满 3 个，这里会给出加权对比结论。</p>";
+    pathStatus.textContent = "已勾 " + s.top.length + " / 3 个看重维度";
+  } else {
+    var wsum = 0, wa = 0, wb = 0;
+    DIMS.forEach(function (d) {
+      var w = s.top.indexOf(d[0]) >= 0 ? 2 : 1;
+      wsum += w; wa += s.a[d[0]] * w; wb += s.b[d[0]] * w;
+    });
+    var avgA = wa / wsum, avgB = wb / wsum;
+    var diff = avgA - avgB, abs = Math.abs(diff);
+    var lead = diff > 0 ? "A" : diff < 0 ? "B" : "平手";
+    var head, body = [];
+    if (abs >= 0.6) head = "按你自己的权重，选项 " + lead + " 明显更匹配。";
+    else if (abs >= 0.25) head = "选项 " + lead + " 略优，但优势不大。";
+    else head = "两个选项几乎打平。";
+    body.push("分数只处理你写下来的六个维度，它不知道你的家庭、健康和运气。最后一步是补信息，不是再算一遍。");
+    if (s.top.indexOf("life") < 0) body.push("生活成本只拿到 1 倍权重。通勤、加班与城市成本，是最常见的「当时算得过、后来后悔」——换算成每周小时数再看一遍。");
+    if (s.top.indexOf("learn") < 0) body.push("学习曲线也只拿到 1 倍权重。如果你还在第一阶段，这个设置可能反了：第一阶段最贵的不是薪水，是停止学习。");
+    if (s.top.indexOf("risk") >= 0) body.push("你把风险放进了前三：确认你算的是「最坏情况能不能承受」，不是「坏情况会不会发生」。");
+    if (abs < 0.25) body.push("平手时别用分数决定：选那个会为你打开更多的门、留下更多选择权的选项。");
+    if (abs >= 0.6) body.push("差距这么大，先核对两边是不是按同一口径打的，尤其「上限」和「回报」。");
+    pathOut.innerHTML = "<h4>" + head + "</h4><p class=\"tk-vnums\">选项 A 加权均分 " + avgA.toFixed(1) + " / 5 · 选项 B " + avgB.toFixed(1) + " / 5 · 看重：" + s.top.map(pathName).join("、") + "</p>" +
+      body.slice(0, 3).map(function (t) { return "<p>" + t + "</p>"; }).join("");
+    pathStatus.textContent = "A " + avgA.toFixed(1) + " vs B " + avgB.toFixed(1) + " / 5";
+  }
+  if (doSave !== false) saveSay("path", { a: s.a, b: s.b, top: s.top, savedAt: new Date().toISOString() }, doSave, "tk-path-say");
+}
+var savedPath = get(K.path, null);
+if (savedPath && savedPath.a && savedPath.b) {
+  pathInputs.forEach(function (inp) {
+    var opt = inp.getAttribute("data-opt"), dim = inp.getAttribute("data-dim");
+    if (savedPath[opt] && typeof savedPath[opt][dim] === "number") inp.value = savedPath[opt][dim];
+  });
+  pathTops.forEach(function (cb) { cb.checked = !!(savedPath.top && savedPath.top.indexOf(cb.getAttribute("data-top")) >= 0); });
+  pathPaint(false);
+  say(pathSay, "已载入上次对照（" + stamp(savedPath.savedAt) + "）。", "ok");
+} else pathPaint(false);
+pathTops.forEach(function (cb) {
+  cb.addEventListener("change", function () {
+    var n = pathTops.filter(function (c) { return c.checked; }).length;
+    if (n > 3) { cb.checked = false; say(pathSay, "最多勾 3 个维度：先取消一个已勾的，再勾这个。", "warn"); return; }
+    pathPaint(true);
+  });
+});
+pathInputs.forEach(function (inp) {
+  inp.addEventListener("input", function () { pathPaint(true); });
+  inp.addEventListener("change", function () { inp.value = clampInt(inp.value, 1, 5, 3); pathPaint(true); });
+});
+$("tk-path-reset").addEventListener("click", function () {
+  pathInputs.forEach(function (inp) { inp.value = 3; });
+  pathTops.forEach(function (cb) { cb.checked = false; });
+  del(K.path);
+  pathPaint(false);
+  say(pathSay, "已重置：六维都回到 3 分，看重维度清空。");
+});
+
+/* ========== 06 速查表 ========== */
+var REF = [
+  ["REF-01 · 三阶段", "三阶段任务", "阶段说的是任务，不是日历；年龄是「约」的换算。",
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>阶段</th><th>主任务</th><th>陷阱</th></tr></thead><tbody>' +
+    '<tr><td>一 · 强势开局<br><small>约前 15 年</small></td><td>学习曲线优先于职位与薪水；探索擅长与不擅长。</td><td>熬年限，燃料中途耗尽。</td></tr>' +
+    '<tr><td>二 · 聚焦长板<br><small>约第 16–30 年</small></td><td>在擅长 × 热爱 × 世界需要的交集里做差异；转领导者。</td><td>还在补短板；用旧方法做管理。</td></tr>' +
+    '<tr><td>三 · 持续影响<br><small>约第 31 年起</small></td><td>继任与传承；保持关联性与学习曲线。</td><td>停车太突然，失去关联性。</td></tr>' +
+    '</tbody></table></div><p class="tk-refnote">第 12 章章名大意是「在 45 岁之前不要关上任何一扇门」。</p>'],
+  ["REF-02 · 三燃料", "三大燃料判别", "三个问句，各管一种燃料。",
+    '<ul class="tk-reflist">' +
+    '<li><b>1 号 可迁移技能：</b>换公司、换行业还带得走吗？——解决问题、说服式沟通、完成任务、人才引力、帮助与求助、情商。</li>' +
+    '<li><b>2 号 有意义的经验：</b>离开过舒适圈、建立了新技能吗？——跨国与跨城、发起新项目、处理危机、教学与演讲、工作之外。</li>' +
+    '<li><b>3 号 持久的关系：</b>是先帮人的关系，还是交易性的通讯录？——支持者 3–5 人、关键同事 5–10 人、专家团、联系人。</li>' +
+    '<li><b>口诀：</b>带得走、换得来、找得到人。用法是：第一阶段积累，第二阶段使用，第三阶段更新与维护。</li></ul>' +
+    '<p class="tk-refnote">人数口径来自原书框架；燃料换来的是选择权（optionality）与自主权，不只是更高薪资。</p>'],
+  ["REF-03 · 五个数字", "五个数字", "五个校准直觉的问题，不是五个 KPI。",
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>数字</th><th>含义</th><th>别误读</th></tr></thead><tbody>' +
+    '<tr><td>45 年</td><td>职业期的大致长度；「62 − 年龄」= 距离提前退休的年数。</td><td>不是人人必须走满，也不是政策预测。</td></tr>' +
+    '<tr><td>1 万小时</td><td>达到「精通」的密集训练量级；超级精通约 2 万小时。</td><td>不是成功保证，熬时间≠刻意练习。</td></tr>' +
+    '<tr><td>85%–90%</td><td>40 岁之后能赚到的个人财富比例，约 65 岁达峰。</td><td>不是年轻时不必理财，是别太早放弃长期投入。</td></tr>' +
+    '<tr><td>社交货币</td><td>你有多少社交网络好友——并不是越多越好。</td><td>好友数不等于关系质量。</td></tr>' +
+    '<tr><td>3–5 位</td><td>真正能称为导师、会在背后替你说话的支持者。</td><td>不是人脉越多越好。</td></tr></tbody></table></div>' +
+    '<p class="tk-refnote">数字是量级参考，不是精确预测；框架属原书，换算与提醒为大意转述。</p>'],
+  ["REF-04 · 四问", "四大黄金问题", "每年问一次，重点看变化。",
+    '<ol class="tk-reflist"><li>我是否正在学习和成长？</li><li>我是否正在对某些人、现在的公司乃至整个社会拥有影响力？</li><li>我体验到乐趣了吗？</li><li>我是否得到了适当的奖励，并创造了经济价值？</li></ol>' +
+    '<p class="tk-refnote">机制（大意）：四项权重合计 100%，每项 10 分自评，长期看「权重、自我评分、总分」的逐年变化，别纠结绝对数字。学习和影响力都不错的工作，别为钱轻易放弃。</p>'],
+  ["REF-05 · 100 小时", "100 小时测试步骤", "一年做一次，产物是个人时间档案。",
+    '<ol class="tk-reflist"><li><b>定口径：</b>以「每周清醒 100 小时」记账，不是 168 小时。</li>' +
+    '<li><b>记录：</b>挑一到两周，按小时记去向，别追求精确到分钟。</li>' +
+    '<li><b>归类：</b>工作学习 / 关系家庭 / 健康 / 浅社交 / 助人社区 / 杂务通勤。</li>' +
+    '<li><b>看图：</b>找出「高效能部分」，以及被挤掉的那一块。</li>' +
+    '<li><b>迁移：</b>用前摄时间迁移法，把重要但不紧急的整块时间提前锁定并公开告知。</li></ol>' +
+    '<p class="tk-refnote">硬规则：削减某项非工作的重要活动时，可以削，但尽量不要完全删除。六类比例是读者整理，仅供教学参照。</p>'],
+  ["REF-06 · 路径向导", "路径向导检查单", "选之前先问：它打开门，还是关上门？",
+    '<ul class="tk-reflist"><li>写下终极理想，或至少一个假想的可达目标。</li>' +
+    '<li>盘点手上燃料，再列出目标所需的燃料。</li>' +
+    '<li>两个选项按六维打分，勾出最看重的三维。</li>' +
+    '<li>快速成长三问：周围人比你聪明吗？有失败的机会吗？公司让年轻人扛事吗？</li>' +
+    '<li>跳槽前四项（读者笔记归纳，非原书条款）：与三个不同领域的人聊过 / 算过 12 个月现金流 / 写清离开的真实原因 / 想过留下把事做成的可能。</li>' +
+    '<li>离开要优雅：勤勉交接、适当弥补损失、把感谢说出来。</li></ul>' +
+    '<p class="tk-refnote">判据不是「哪个薪水高」，是「哪个为我打开更多的门」。</p>']
+];
+$("tk-ref-grid").innerHTML = REF.map(function (c) {
+  return '<div class="tk-ref-card"><span class="tk-ref-k">' + c[0] + '</span><h3>' + esc(c[1]) + '</h3><span class="hint">' + esc(c[2]) + '</span>' + c[3] + '</div>';
+}).join("");
+
+/* ========== 目录平滑滚动 ========== */
+$$(".tk-jump a[href^='#']").forEach(function (a) {
+  a.addEventListener("click", function (ev) {
+    var target = document.getElementById(a.getAttribute("href").slice(1));
+    if (!target) return;
+    ev.preventDefault();
+    try { target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }
+    catch (e) { target.scrollIntoView(); }
+    if (history.replaceState) history.replaceState(null, "", a.getAttribute("href"));
+  });
+});
+})();</script>
+</body>
+</html>

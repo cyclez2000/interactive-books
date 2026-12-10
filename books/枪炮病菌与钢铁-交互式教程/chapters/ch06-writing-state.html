@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 站 · 文字、技术与国家 — 《枪炮、病菌与钢铁》终极因勘测局</title>
+<meta name="description" content="十项技术与制度，哪些是独立发明、哪些是借来的？从文字、字母表、火药到轮子，再搭出国家形成的阶梯，看国家怎样组织暴力与再分配，又为什么被叫作「盗贼统治」。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 06 站私有样式 c06- ===== */
+.c06-off { display: none; }
+.c06-conclusion { margin: 22px 0 0; padding: 16px 20px 8px; border: 1px solid var(--line-strong); border-left: 4px solid var(--zhu); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c06-conclusion h4 { margin: 0 0 9px; font-size: 16px; }
+.c06-conclusion p { margin: 0 0 9px; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
+.c06-conclusion p:last-child { margin-bottom: 0; }
+.c06-conclusion b { color: var(--ink); }
+.c06-records { display: grid; gap: 8px; margin: 12px 0 4px; }
+.c06-rec { border: 1px solid var(--line); border-left: 3px solid var(--line); background: var(--card); padding: 10px 13px 9px; }
+.c06-rec.ok { border-left-color: var(--dian); }
+.c06-rec.bad { border-left-color: var(--zhu); }
+.c06-rec-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 10px; }
+.c06-rec-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
+.c06-rec-h b { font-family: var(--serif); font-size: 16px; color: var(--ink); }
+.c06-rec-tag { font-family: var(--kai); font-size: 11px; color: var(--ink-3); border: 1px solid var(--line); padding: 1px 7px; margin-left: auto; }
+.c06-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.c06-chips .chip { font-size: 13px; padding: 4px 11px; }
+.c06-chips .chip:disabled { cursor: default; opacity: 0.9; }
+.c06-chips .chip:disabled:hover { border-color: var(--line-strong); }
+.c06-chips .chip.right:hover { border-color: var(--dian-2); }
+.c06-chips .chip.wrong:hover { border-color: var(--zhu); }
+.c06-rec-exp { display: none; margin: 9px 0 0; padding: 8px 12px; border-left: 3px solid var(--jin); background: var(--jin-soft); font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c06-rec.show-exp .c06-rec-exp { display: block; }
+.c06-sliders { margin: 10px 0 6px; padding: 10px 12px 4px; border: 1px solid var(--line); background: var(--paper-2); }
+.c06-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.c06-presets .chip { font-size: 12.5px; padding: 4px 10px; }
+.c06-ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.c06-step { border: 1px solid var(--line); background: var(--paper-2); padding: 10px 11px 9px; position: relative; }
+.c06-step .k { position: absolute; top: 8px; right: 9px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.c06-step h4 { font-size: 14.5px; margin: 0 0 5px; padding-right: 16px; }
+.c06-step p { font-size: 12px; line-height: 1.65; color: var(--ink-3); margin: 0 0 6px; }
+.c06-step.cur { border-color: var(--zhu); background: var(--zhu-soft); box-shadow: inset 0 0 0 1px var(--zhu); }
+.c06-step.cur h4 { color: var(--zhu-2); }
+.c06-step.past { opacity: 0.72; }
+.c06-gates { display: grid; gap: 2px; }
+.c06-gate { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.02em; line-height: 1.5; color: var(--muted); }
+.c06-gate.ok { color: var(--dian); }
+.c06-gate.no { color: var(--zhu); }
+.c06-caps-wrap { margin: 14px 0; }
+.c06-cap-table { margin: 0; font-size: 12.5px; }
+.c06-cap-table th, .c06-cap-table td { padding: 6px 8px; }
+.c06-cap-table td.c06-cur, .c06-cap-table th.c06-cur { background: var(--jin-soft); color: var(--ink); font-weight: 700; }
+.c06-costs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; }
+.c06-cost { border: 1px solid var(--line); background: var(--card); padding: 10px 12px 9px; }
+.c06-cost b { display: block; font-family: var(--serif); font-size: 14px; margin-bottom: 3px; }
+.c06-cost span { display: block; font-size: 12px; line-height: 1.65; color: var(--ink-3); }
+.c06-costs.on .c06-cost { border-color: color-mix(in srgb, var(--zhu) 55%, var(--line)); background: var(--zhu-soft); }
+.c06-inca { margin: 14px 0 0; }
+.c06-inca b { color: var(--ink); }
+#c06-panelA .wb-feedback, #c06-panelB .wb-feedback { margin: 14px 0 0; }
+#c06-panelA .wb-foot, #c06-panelB .wb-foot { margin-top: 14px; }
+@media (max-width: 900px) {
+  .c06-ladder { grid-template-columns: repeat(2, 1fr); }
+  .c06-costs { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .c06-ladder { grid-template-columns: 1fr; }
+  .c06-rec-tag { display: none; }
+  .c06-step .k { position: static; float: right; }
+}
+</style>
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">因</span><span><span class="bt">枪炮、病菌与钢铁</span> <span class="bs">终极因勘测局</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SITE 06 / 08 · PART III</span>
+<span class="tb-title">文字、技术与国家</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">SITE 06 · BLUEPRINTS AND KLEPTOCRACY</p>
+<p class="chapno">第 <b>06</b> / 08 站 · PART III · 机制 · <span class="coords">约 25 分钟</span></p>
+<h1>文字、技术与国家</h1>
+<p class="lede">1450 年前后，世界上已经摆着几样后来改变格局的东西：中国的印刷术、伊斯兰世界的数学与医学、西欧的造船术、印加的道路与驿站。它们很少是各自凭空发明的，更多是发明一次、被借用、被改造、再传播——「借来的」不是贬义，它说明传播本身就需要社会能力去承接。这一站做两件事：把十项技术与制度的来源模式判一判，看看「独立发明」到底有多稀有；再用人口、粮食剩余与战争压力三个变量，把国家这台机器从部落里推演出来，并看清它要收的代价——秩序、平等与自由，常常是它先收走的东西。</p>
+<p class="bookmap">原书对应：<b>第 12–14 章「文字、技术与国家的演变」</b> · 蓝本与借来的字母 · 需要是发明之母？ · 从平等主义到盗贼统治</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">勘测台 06</span>
+<h2>发明档案台</h2>
+<span class="station-sub">BLUEPRINTS · TECHNOLOGY · KLEPTOCRACY</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>两台仪器，一条论证链</h3>
+<p class="mini">A 台判十项技术/制度的来源：独立发明、借用传播，还是证据不足。B 台用人口、粮食剩余与战争压力，看社会能升到哪一级。A 台取史学共识的大方向；B 台是教学示意模型，门槛数字不是史学数据，只演示「多因素同时到位」的逻辑。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>案卷 · 十五世纪前后的世界</span><span>EXHIBIT 06 · 教学转述</span></div>
+<p class="quote">佛罗伦萨的印刷商在排字，明朝的官员在批奏折，印加的信使跑在安第斯山的驿道上，西非的冶铁匠人守着炉子。他们手里的东西，有的是自己造的，有的是从别人那里学来的。</p>
+<p>要解释后来的「枪炮、病菌与钢铁」，得先回答两个上游问题：这些技术是各自长出来的，还是沿商路一站站传开的？能把数万人组织起来的社会，又是怎样从几十人的游群里长出来的？</p>
+</div>
+
+<div class="workbench" id="c06-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">双台勘测 · 先判来源，再看阶梯</span>
+<span class="wb-status" id="c06-status" aria-live="polite">A 台 0 / 10 已判 · B 台未运行</span>
+</div>
+<div class="wb-body">
+<div data-tabs>
+<div class="tabs">
+<button class="tab active" type="button" data-tab="c06-panelA">A · 十项发明档案</button>
+<button class="tab" type="button" data-tab="c06-panelB">B · 国家形成阶梯</button>
+</div>
+
+<div class="tab-panel show" id="c06-panelA">
+<p class="small">给每一项选一个来源模式：<b>独立发明</b>（多个地区各自发明）、<b>借用传播</b>（有一个清晰源头，主要靠传播）、<b>不确定</b>（学界对起源仍有争论）。十项都判定后提交，系统逐项揭示判断与理由。先凭直觉选，不要急着猜「标准答案」。</p>
+<div class="c06-records" id="c06-records"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c06-submit" type="button" disabled>提交判断 · 揭示档案</button>
+<button class="btn ghost small" id="c06-reset" type="button">重置</button>
+<span class="hint" id="c06-hint">十项都判定后提交；提交后逐项揭示。</span>
+</div>
+<div class="wb-feedback" id="c06-feedback" aria-live="polite"></div>
+</div>
+
+<div class="tab-panel" id="c06-panelB">
+<p class="small">拖动三个滑杆，看社会形态停在哪一级。每一级都有进入门槛，卡片上写着门槛值，方便你看出自己卡在哪个条件上。<b>教学示意模型：门槛数字不是史学数据，只用来演示「多因素同时到位」的逻辑。</b></p>
+<div class="c06-sliders">
+<div class="slider-row"><label for="c06-pop">人口规模</label><input class="range" type="range" id="c06-pop" min="0" max="100" step="5" value="30" aria-label="人口规模，0 到 100"><span class="readout" id="c06-pop-v">30</span></div>
+<div class="slider-row"><label for="c06-food">粮食剩余</label><input class="range" type="range" id="c06-food" min="0" max="100" step="5" value="25" aria-label="粮食剩余，0 到 100"><span class="readout" id="c06-food-v">25</span></div>
+<div class="slider-row"><label for="c06-press">战争 / 灌溉压力</label><input class="range" type="range" id="c06-press" min="0" max="100" step="5" value="20" aria-label="战争与灌溉压力，0 到 100"><span class="readout" id="c06-press-v">20</span></div>
+</div>
+<div class="c06-presets" id="c06-presets" aria-label="情景预设">
+<button type="button" class="chip" data-preset="small">情景：小游群</button>
+<button type="button" class="chip" data-preset="irrigation">情景：灌溉与战争</button>
+<button type="button" class="chip" data-preset="empire">情景：大型帝国</button>
+<button type="button" class="chip" data-preset="richpeace">情景：富饶而和平</button>
+<button type="button" class="chip" data-preset="pressure">情景：高压而缺粮</button>
+</div>
+<div class="c06-ladder" id="c06-ladder"></div>
+<div class="wb-panel c06-caps-wrap">
+<h4>国家能做什么：能力随形态升级</h4>
+<table class="tbl c06-cap-table" id="c06-caps"></table>
+</div>
+<div class="c06-costs" id="c06-costs">
+<div class="c06-cost"><b>不平等</b><span>等级、世袭与财产分化随规模扩大；再分配的另一面，是有人决定怎么分。</span></div>
+<div class="c06-cost"><b>暴力垄断</b><span>国家用常备军与法律垄断暴力：内部可能更和平，对外更有能力征服。</span></div>
+<div class="c06-cost"><b>盗贼统治 kleptocracy</b><span>戴蒙德的用法强调统治者抽取社会剩余；批评者提醒，国家也提供公共品，制度差异很关键。</span></div>
+</div>
+<p class="note-strip c06-inca"><b>两个反例：</b>印加有国家、道路与仓储，却没有文字；新几内亚高地有早期农业，却没有国家与文字。条件提高概率，不签发必然。</p>
+<div class="wb-foot">
+<button class="btn solid small" id="c06-brun" type="button">运行 · 读出瓶颈</button>
+<button class="btn ghost small" id="c06-breset" type="button">重置滑杆</button>
+<span class="hint" id="c06-bhint">先试「小游群」，再试「灌溉与战争」，比较两个结果。</span>
+</div>
+<div class="wb-feedback" id="c06-feedback-b" aria-live="polite"></div>
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="c06-conclusion c06-off" id="c06-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>十项档案里，真正被独立发明的只有文字这一项，而且只在少数几个地区各自起源；字母表基本只被发明过一次。其余各项，要么是发明一次、沿商路传播，要么起源仍有争论。<b>大多数技术是借来的</b>——这句听起来不平等的判断，恰恰是戴蒙德解释「为什么欧亚的技术包更大」的起点。</p>
+<p>B 台的阶梯则说：国家不是道德进步的终点，而是人口、剩余与压力同时到位后，社会长出的组织机器。它能征税、征兵、修工程、养书记，也制造不平等、暴力垄断与「盗贼统治」。</p>
+<p><b>边界：</b>「盗贼统治」是戴蒙德的修辞，不是完整的国家理论；它能提醒你注意抽取与强制，却不能替代对制度好坏的分析。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>文字、技术、国家是「近因制造者」，不是终极因。它们把深层的地理与生物地理差异，转化成可以动员的枪炮、病菌与钢铁；把这台机器本身当成原因，就会漏掉它也是被塑造的。</p>
+
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">6.1</span>文字：蓝本与借来的字母</h2>
+<p>文字史最容易被讲成一个「聪明人发明文字」的故事，但考古记录支持另一种讲法：文字在少数几个地方被发明出来，然后被大量借用、改造、再传播。已知最早的成熟文字约在公元前 3300 年出现于美索不达米亚，最初的用途是记账和配给，不是写诗。埃及的圣书字、中国的甲骨文（约公元前 1300 年）、中美洲的文字，也在各自的时间点上独立形成；印度河流域的符号系统常被列为可能的独立起源，但它的解读与源流至今仍有争论。</p>
+<p>独立起源只有少数几个点，文字一旦出现，扩散就开始了。腓尼基字母演化出希腊字母，希腊字母又派生出拉丁字母与西里尔字母；日本借用汉字发展出假名；朝鲜王朝在 15 世纪创制训民正音，形式上另起一套，但「用文字记录语言」这个观念已经在那里了；19 世纪的切罗基人塞阔雅造音节文字，也是在看到白人使用文字之后。借来的不只是符号，还有整套关于文字能做什么的想象。</p>
+<p>字母表是「独立发明极少」最干净的例证：它基本只被发明过一次——东地中海一带的闪米特辅音字母（约公元前第二千纪），此后遍及欧亚的字母几乎都是它的后代。戴蒙德用这个例子提醒读者：不要把每个文明的社会成就都想象成各自独立的创造；更常见的图景是「一个源头、多条支流」。</p>
+<p>戴蒙德还提出一个因果猜测：文字的出现和国家的需要密切相关。税收、仓储、劳役、命令、祭祀都需要记录，而国家也需要文字来管理人口与资源。这个说法有支持也有争议：美索不达米亚最早的泥板确实多为账目，但文字后来的用途远超行政。反过来，印加有庞大的国家与道路系统，却没有文字（结绳记事 quipu 是否算文字仍有争论），说明文字不是国家的必要条件，却是极有用的工具。</p>
+<div class="callout tip"><span class="tag">读法</span><p>判断一项技术的来源，可以问三个问题：时间上谁最早？传播路径上有没有中间站？形态上它是被改造的，还是另起炉灶的？「不确定」不是偷懒——在证据不足处标出不确定，比为了答案整齐而强行二选一更接近学术诚实。</p></div>
+
+<h2><span class="h2no">6.2</span>技术：需要不是发明之母</h2>
+<p>教科书常说「需要是发明之母」。戴蒙德把这句话倒了过来：很多技术先被发明出来，社会后来才决定要不要用、拿它做什么。发明者常常不知道自己的东西将来有什么用；旧技术也不会因为有了更好的替代品就自动退场。技术史更像一场试错与选择，而不是一条由需求牵引的生产线。</p>
+<p>他举的例子里有清晰的「采用—放弃」模式。日本在 16 世纪从葡萄牙人那里学会火器，很快组织起大规模火枪队；到了 17 世纪，又逐步限制火器生产与使用，回到以刀为中心的武备体系。中国明代一度拥有远洋航行能力，后来收缩海疆（第 07 站会再谈郑和）；而欧洲的一些社会接受并放大了从东方传来的技术，最终把它们组合成远洋扩张的技术包。</p>
+<p>技术扩散是常态，而且有方向：欧亚大陆上，作物、畜力、冶金、文字、火药沿商路、迁徙与征服传播；相对孤立的大陆，技术组合更少——不是那里的人不聪明，而是可借的东西少、传播的阻隔多。大陆轴线（第 04 站）在这里再次发挥作用：东西向的欧亚大陆，让同一套技术包更容易在相似纬度上找到落脚点。</p>
+<p>借用也不是被动照抄，而是一次再创造。阿拉伯世界保存并发展了希腊的数学与医学，欧洲人从中世纪后期起把这些知识学回来；印刷、火药、指南针进入欧洲后，被整合进新的造船、金融与国家组织里。同一件技术，在不同社会里长出的用途可以完全不同——这正是「技术是社会选择」的另一半。</p>
+<p>这里要小心两个方向的过度简化。一个方向是把「借用」说成「没有原创性」：吸收、改造、规模化生产同样是能力。另一个方向是把「什么都是借来的」当成结论：非洲的冶铁、安第斯的冶金、中美洲的文字，起源问题至今仍在争论。「借用为主」是一种统计倾向，不是对每个案例的判决。</p>
+
+<h2><span class="h2no">6.3</span>国家：从平等主义到盗贼统治</h2>
+<p>游群到国家不是一部自动扶梯。几十人的游群里，人人认识彼此，冲突靠调停、回避与再分配解决；人口一多，面对面的调解失效，就需要仲裁者、规则与强制。酋邦的首领靠再分配与仪式权威维持秩序；国家则更进一步：科层制、征税、常备军，以及对合法暴力的垄断。</p>
+<p>戴蒙德列出的驱动因素包括人口规模、粮食剩余、战争、灌溉与再分配的需要。这些变量互相喂养：农业带来剩余，剩余供养更多人口与专职者，人口压力又要求更大的组织；战争迫使社会集中指挥，灌溉需要协调，协调产生权力。没有哪个单一因素「导致」国家，但几个因素同时到位时，国家出现的概率会显著上升。</p>
+<p>戴蒙德用「kleptocracy」（盗贼统治）形容国家，这个词很刺眼，也很容易误读。他的意思是：国家统治者会抽取社会的剩余——税收、劳役、征兵——并用它供养官僚、军队与工程；国家提供公共品，但它同时是一台抽取机器。这个比喻抓住了一部分真相，却也把国家的复杂性压扁了。</p>
+<p>批评者认为制度才是关键：阿西莫格鲁与罗宾逊（Daron Acemoglu &amp; James A. Robinson）用包容性/榨取性制度解释国家间的分化，并举例说同一片地理可以走向完全不同的结果；詹姆斯·斯科特（James C. Scott）则提醒，早期国家与谷物、征税、可读性（legibility）绑定——能被数清、能被征收的东西，才容易被国家统治。这些批评并没有取消「国家能力」的问题，只是把「国家为什么形成」和「国家为什么有好有坏」分成了两个问题。</p>
+<p>所以，国家不是道德进步的产物，也不是纯粹的恶。它组织大规模暴力，也提供秩序与公共品；它制造不平等，也养活文字、技术与市场。把国家读成「文明的高级阶段」，会看不见它的强制与代价；把国家读成「黑帮」，又会漏掉它真实的治理能力。戴蒙德的关键判断是：国家既抽取又供给，而这两种功能常常由同一套机器完成。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「盗贼统治」是修辞，不是完整的国家理论。它能提醒你注意抽取与强制，却不能替代对制度、法治、公共品与政治参与的分析；否则就会滑向「所有国家都一样黑」的犬儒结论。戴蒙德在 2003 年后记里也承认，文化与制度会改变具体结果。</p></div>
+
+<h2><span class="h2no">6.4</span>两个反例：新几内亚高地与印加</h2>
+<p>新几内亚高地是戴蒙德最熟悉的田野，也是最难被简单框架安放的地方。这里有早期农业：芋头、香蕉、薯蓣等作物被栽培，部分区域还有排水与轮作；但直到 20 世纪，这里没有国家、没有文字。猪是后来从亚洲传入的，本地没有大型可驯化哺乳动物；地形破碎、人群分散，战争频繁但规模有限。</p>
+<p>印加则是另一个方向的例外：它有国家、道路、驿站、仓储与人口管理，却没有文字（quipu 是否算文字仍有争论），也没有轮式运输和铁器。它提醒我们，文字不是国家的必要条件；国家的组织能力可以靠别的记账与通讯方式支撑。</p>
+<p>两个反例合起来校准框架：农业、家畜、人口密度等因素提高国家出现的概率，但不签发必然性。条件—概率，不是条件—命运。戴蒙德的框架如果说得通，也应当允许「同样的条件、不同的政治结果」存在——否则它就退化成了地理宿命论。</p>
+
+<h2><span class="h2no">6.5</span>近因制造者：文字、技术、国家的位置</h2>
+<p>回到全书的论证链：地理与生物地理条件 → 可驯化的动植物 → 农业剩余与人口 → 专职者与复杂组织 → 文字、技术、国家、病菌 → 枪炮、病菌与钢铁 → 一方对另一方的征服。文字、技术、国家是「近因制造者」：它们把深层条件转化成可以动员的力量，但它们自己也是被塑造的。</p>
+<p>这个区分很要紧。看到欧洲人带着枪炮来，不等于找到原因；要问枪炮是谁造的、谁付钱、谁组织生产与使用——那是国家、文字与技术体系。反过来，只谈「地理」也不够：地理从不直接杀人，它通过可驯化物种、剩余、组织与病菌这些中间环节起作用。</p>
+<p>边界也在这里。戴蒙德的「借用传播」叙事很有力，但史学界对具体起源仍有争论；「技术是社会选择」也可能低估发明者的能动性与偶然事件。更重要的是，「国家是盗贼统治」是一个带修辞的判断，不能代替对具体制度的分析。</p>
+<blockquote class="quote-block">戴蒙德的表述大意是：需求往往不是发明之母——发明先出现，社会随后决定要不要用它，以及用它来做什么。<span class="src">—— 原书第 13 章大意（非逐字引文）</span></blockquote>
+<p>把文字、技术、国家与病菌摆在一起，就能看出它们是同一台机器的零件。下一站把这台机器抬到五个大陆上，看它在哪儿运转顺畅，在哪儿开始漏风。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">6.Q</span>小测：把事实钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">戴蒙德说文字只在少数地区被独立发明，下面哪一组最接近他的说法？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只有美索不达米亚一处，其余文字都是从那里直接抄来的</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>美索不达米亚、埃及、中国、中美洲等少数几处；印度河流域可能也算，但仍有争论</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>每个大洲各独立发明了一次，加起来有七八次</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有文字都源自苏美尔字母，字母表是最早的文字</span></button>
+<p class="explain">文字独立起源只有少数几处：美索不达米亚、埃及、中国、中美洲，印度河流域常被列入但仍有争论。A 项把多起源压缩成单一起源；C 项夸大了独立发明的次数；D 项错在顺序——字母表是后来从闪米特字母系统派生的，不是所有文字的源头。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">戴蒙德说「需要是发明之母」需要反转，他的意思最接近哪一句？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>社会需要完全不起作用，发明纯属偶然</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>技术一旦被发明，就一定会被社会自动采用</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>需求越大，发明就必然越多、越快</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>发明常常先出现，能否被采用取决于社会价值与竞争压力，需求不保证发明，也不保证采用</span></button>
+<p class="explain">D 项抓住了反转的要害：技术先被做出来，社会再决定用不用。A 项把「先于需求」推成「与需求无关」；B 项忽略了放弃与限制技术的历史；C 项是典型的线性需求观，无法解释日本限枪、明代收缩这类「有技术却不采用」的案例。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">戴蒙德用「盗贼统治（kleptocracy）」描述国家，最准确的概括是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>国家是抽取剩余并组织大规模暴力的机器，同时提供一些公共品；「盗贼」强调其强制抽取的一面</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>国家是道德进步的产物，统治者只为人民服务</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>国家只靠暴力存在，没有任何公共职能</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有国家都是黑帮，二者在分析上没有区别</span></button>
+<p class="explain">A 项保留了「抽取与公共品并存」的张力，也点明「盗贼」是修辞。B 项把国家理想化；C 项否认国家的公共职能；D 项把比喻当定义，忽略了法治、制度与公共品的差异。戴蒙德自己也知道这个词情绪很强，批评者也认为它压扁了国家间的制度差异。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">档案笔记</span>
+<span class="wb-title">你的勘测记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">选一项你熟悉的当代技术（手机支付、疫苗、集装箱都行），判断它的扩散更像「独立发明」还是「借用传播」，再写一个让它被采用或被拒绝的社会条件。</p>
+<textarea class="memo" data-note="ch06-note" rows="6" placeholder="我选的技术是：……&#10;它的来源模式更像：独立发明 / 借用传播 / 不确定，因为……&#10;让它被采用（或被拒绝）的社会条件是：……&#10;这说明了戴蒙德哪个论点，或修正了它：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本站完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch05-germs.html"><span class="dir">← 上一站</span><span class="t">病菌：牧场的意外遗产</span></a>
+<a class="next" href="ch07-world.html"><span class="dir">下一站 →</span><span class="t">五洲走查：框架的边界</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+/* ============================================================
+   工作台 06：A 十项发明档案台 / B 国家形成阶梯
+   ============================================================ */
+var LABELS = { ind: "独立发明", borrow: "借用传播", unclear: "不确定" };
+var RECORDS = [
+  { id: "r1", n: "文字", tag: "书写系统", a: "ind", e: "文字至少被独立发明过四次：美索不达米亚的楔形文字、埃及圣书字、中国甲骨文、中美洲文字；印度河流域也常被列入，但起源与解读仍有争论。文字的「起源」是少数几个独立的点，之后主要靠借用与改造。" },
+  { id: "r2", n: "字母表", tag: "书写技术", a: "borrow", e: "字母表基本只被发明过一次：东地中海一带的闪米特辅音字母（约公元前第二千纪）。希腊字母、拉丁字母、西里尔字母，以及后来的许多字母系统，都是从它派生出来的。" },
+  { id: "r3", n: "纸", tag: "材料", a: "borrow", e: "造纸术起源于中国（约公元 2 世纪，蔡伦改进是常被引用的节点），后经中亚传入伊斯兰世界，再传入欧洲。它不是各地各自发明，而是沿商路一站一站传播。" },
+  { id: "r4", n: "印刷术", tag: "复制技术", a: "borrow", e: "据戴蒙德叙述，印刷术（雕版与活字）在中国出现后向西传播，纸、油墨与压印技术共同构成印刷的整套条件。欧洲 15 世纪的活字印刷是否有独立来源，学界仍有讨论；本书采用的是「从中国向西扩散」的叙述。" },
+  { id: "r5", n: "火药", tag: "军事技术", a: "borrow", e: "火药在中国唐代前后出现，约 13 世纪经蒙古与伊斯兰世界传入欧洲。欧洲人后来在火炮与枪械上做得更精，但发明源头在东亚。" },
+  { id: "r6", n: "指南针", tag: "航海技术", a: "borrow", e: "磁针导航在中国宋代已有记载，经阿拉伯商人与航海者传入欧洲。罗盘是航海革命的关键部件，但它不是欧洲独立发明的。" },
+  { id: "r7", n: "铁器（冶铁）", tag: "冶金技术", a: "unclear", e: "冶铁最早出现在安纳托利亚一带并向外传播；但撒哈拉以南非洲的冶铁是否独立起源，学界长期争论，年代与传播路线都有分歧。这一项最稳妥的判断是「不确定」。" },
+  { id: "r8", n: "轮子", tag: "运输技术", a: "borrow", e: "轮子与轮轴在近东一带出现后向欧亚各地传播；美洲只留下轮形玩具，没有发展出轮式运输。轮子不是「想得到就造得出」的东西——它需要道路、牵引力与地形条件。" },
+  { id: "r9", n: "马镫", tag: "骑乘技术", a: "unclear", e: "马镫最早出现于公元后最初几个世纪，具体地点（中国北方、中亚或印度一带）与年代学界仍有争论；它随后迅速向西传播。起源不定，传播路径清楚。" },
+  { id: "r10", n: "印度-阿拉伯数字", tag: "数学 / 记录", a: "borrow", e: "我们今天说的「阿拉伯数字」其实起源于印度（位值制与零的概念），经阿拉伯世界传入欧洲。欧洲人用「阿拉伯」称呼它，恰好说明了传播路径。" }
+];
+
+var picks = {};
+var revealed = false;
+var correctCount = 0;
+var bRan = false;
+
+var statusEl = document.getElementById("c06-status");
+var recordsHost = document.getElementById("c06-records");
+var feedbackA = document.getElementById("c06-feedback");
+var submitA = document.getElementById("c06-submit");
+var hintA = document.getElementById("c06-hint");
+var resetA = document.getElementById("c06-reset");
+var conclusion = document.getElementById("c06-conclusion");
+var feedbackB = document.getElementById("c06-feedback-b");
+var hintB = document.getElementById("c06-bhint");
+
+function setStatus() {
+  var a = revealed ? ("A " + correctCount + " / 10 正确") : ("A " + Object.keys(picks).length + " / 10 已判");
+  var b = bRan ? ("B 已运行 · " + LEVELS[bLevel].n) : "B 未运行";
+  statusEl.textContent = a + " · " + b;
+}
+
+/* ---------- A 台 ---------- */
+function buildRecords() {
+  var html = "";
+  RECORDS.forEach(function (r, i) {
+    var no = (i < 9 ? "0" : "") + (i + 1);
+    html += '<div class="c06-rec" id="c06-rec-' + r.id + '">' +
+      '<div class="c06-rec-h"><span class="c06-rec-no">' + no + '</span><b>' + r.n + '</b><span class="c06-rec-tag">' + r.tag + "</span></div>" +
+      '<div class="c06-chips" role="group" aria-label="' + r.n + '的来源判断">' +
+      Object.keys(LABELS).map(function (k) {
+        return '<button type="button" class="chip" data-id="' + r.id + '" data-v="' + k + '" aria-pressed="false">' + LABELS[k] + "</button>";
+      }).join("") +
+      '</div><p class="c06-rec-exp"></p></div>';
+  });
+  recordsHost.innerHTML = html;
+}
+
+function paintRecords() {
+  RECORDS.forEach(function (r) {
+    var rec = document.getElementById("c06-rec-" + r.id);
+    var chips = rec.querySelectorAll(".chip");
+    Array.prototype.forEach.call(chips, function (b) {
+      var v = b.getAttribute("data-v");
+      var chosen = picks[r.id] === v;
+      b.classList.toggle("active", !!chosen && !revealed);
+      b.setAttribute("aria-pressed", chosen && !revealed ? "true" : "false");
+      b.classList.remove("right", "wrong");
+      b.disabled = revealed;
+      if (revealed) {
+        if (v === r.a) b.classList.add("right");
+        else if (chosen) b.classList.add("wrong");
+        b.setAttribute("aria-pressed", v === r.a ? "true" : "false");
+      }
+    });
+    rec.classList.remove("ok", "bad");
+    rec.classList.toggle("show-exp", revealed);
+    if (revealed) {
+      rec.classList.add(picks[r.id] === r.a ? "ok" : "bad");
+      var exp = rec.querySelector(".c06-rec-exp");
+      exp.innerHTML = (picks[r.id] === r.a ? "<b>✓ 判断正确。</b>" : "<b>✗ 正确判断是「" + LABELS[r.a] + "」。</b>") + r.e;
+    }
+  });
+  submitA.disabled = revealed || Object.keys(picks).length !== RECORDS.length;
+  if (!revealed) {
+    hintA.textContent = Object.keys(picks).length === RECORDS.length
+      ? "十项都判定了，可以提交。"
+      : "还有 " + (RECORDS.length - Object.keys(picks).length) + " 项未判定。";
+  }
+  setStatus();
+}
+
+recordsHost.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button.chip") : null;
+  if (!b || revealed) return;
+  picks[b.getAttribute("data-id")] = b.getAttribute("data-v");
+  paintRecords();
+});
+
+submitA.addEventListener("click", function () {
+  if (revealed || Object.keys(picks).length !== RECORDS.length) return;
+  revealed = true;
+  correctCount = 0;
+  var wrong = [];
+  RECORDS.forEach(function (r) {
+    if (picks[r.id] === r.a) correctCount += 1;
+    else wrong.push(r.n);
+  });
+  paintRecords();
+  var html = "<p><b>" + correctCount + " / 10 项判断正确。</b>" +
+    (correctCount === RECORDS.length ? "你把「独立发明很少、借用传播是常态」这条规律抓准了。" : "需要修正的：" + wrong.join("、") + "。看每一项下面的解析，再想想自己是被哪条直觉带偏的。") + "</p>";
+  html += "<ul>" +
+    "<li><b>独立发明只有 1 项（文字），而且只在少数几个地区独立起源。</b>把它当成每个文明各自长出来的东西，高估了独立发明的频率。</li>" +
+    "<li><b>字母表基本只被发明过一次。</b>此后所有字母文字几乎都是它的后代——这是「借用传播」最干净的样本。</li>" +
+    "<li><b>纸、印刷术、火药、指南针：四个常被并列的「中国发明」，路径都是发明一次、向西传播。</b>欧洲人接手后改造、组合、放大，但这不等于欧洲人发明了它们。</li>" +
+    "<li>「不确定」不是偷懒：铁器与马镫的起源争论是真实存在的；证据不足时把判断标为不确定，比强行二选一更接近学术诚实。</li>" +
+    "</ul>";
+  html += "<p>戴蒙德的论点在这里很直接：<b>大多数技术是借来的，独立发明极少。</b>这也解释了为什么相对孤立的大陆技术组合更少——不是因为那里的人不聪明，而是因为可借的东西少、传播的阻隔多。</p>";
+  html += '<p class="small">本档案库的答案取史学共识的大方向；印刷术、铁器两项的细节争议已在解析中注明。</p>';
+  feedbackA.className = "wb-feedback show";
+  feedbackA.innerHTML = html;
+  hintA.textContent = "已揭示。可以点「重置」重判一遍，或切到 B 台。";
+  conclusion.classList.remove("c06-off");
+});
+
+resetA.addEventListener("click", function () {
+  picks = {};
+  revealed = false;
+  correctCount = 0;
+  feedbackA.className = "wb-feedback";
+  feedbackA.innerHTML = "";
+  paintRecords();
+  hintA.textContent = "已重置。十项都判定后提交；提交后逐项揭示。";
+  setStatus();
+});
+
+/* ---------- B 台 ---------- */
+var LEVELS = [
+  { n: "游群 band", d: "几十人，平等；采集、狩猎或简单园艺；没有常设权威，冲突靠面对面调停。", gates: [] },
+  { n: "部落 tribe", d: "数百人；村落与亲属网络；有头人和仪式权威，但没有征税与常备军。", gates: [{ key: "pop", min: 20, label: "人口规模" }, { key: "food", min: 15, label: "粮食剩余" }] },
+  { n: "酋邦 chiefdom", d: "数千人；世袭首领；再分配、公共工程与吞并战争开始出现。", gates: [{ key: "pop", min: 40, label: "人口规模" }, { key: "food", min: 35, label: "粮食剩余" }] },
+  { n: "国家 state", d: "数万人以上；科层制、征税、常备军与暴力垄断；文字常相伴，但不是必要条件。", gates: [{ key: "pop", min: 60, label: "人口规模" }, { key: "food", min: 55, label: "粮食剩余" }, { key: "press", min: 45, label: "战争 / 灌溉压力" }] }
+];
+var CAPS = [
+  ["征收剩余（税 / 贡）", "—", "互惠与宴请", "首领再分配", "经常性税收"],
+  ["组织暴力（军队）", "临时自卫", "临时战士", "常备武士", "常备军与征兵"],
+  ["大型公共工程", "—", "小型仪式设施", "灌溉与祭祀工程", "道路、水利、城墙"],
+  ["文字与档案", "—", "—", "一般无文字", "常与文字相伴"]
+];
+var PRESETS = {
+  small: { pop: 12, food: 10, press: 8 },
+  irrigation: { pop: 65, food: 65, press: 80 },
+  empire: { pop: 90, food: 85, press: 90 },
+  richpeace: { pop: 45, food: 85, press: 20 },
+  pressure: { pop: 70, food: 20, press: 85 }
+};
+var sliderEls = {
+  pop: document.getElementById("c06-pop"),
+  food: document.getElementById("c06-food"),
+  press: document.getElementById("c06-press")
+};
+var readEls = {
+  pop: document.getElementById("c06-pop-v"),
+  food: document.getElementById("c06-food-v"),
+  press: document.getElementById("c06-press-v")
+};
+var ladderEl = document.getElementById("c06-ladder");
+var capsEl = document.getElementById("c06-caps");
+var costsEl = document.getElementById("c06-costs");
+var bLevel = 1;
+
+function readValues() {
+  return {
+    pop: Number(sliderEls.pop.value),
+    food: Number(sliderEls.food.value),
+    press: Number(sliderEls.press.value)
+  };
+}
+function levelOf(v) {
+  var idx = 0;
+  LEVELS.forEach(function (L, i) {
+    if (!L.gates.length) return;
+    var ok = L.gates.every(function (g) { return v[g.key] >= g.min; });
+    if (ok) idx = i;
+  });
+  return idx;
+}
+function paintLadder(v, cur) {
+  var html = "";
+  LEVELS.forEach(function (L, i) {
+    var cls = i === cur ? "cur" : (i < cur ? "past" : "");
+    var gates = "";
+    if (!L.gates.length) {
+      gates = '<span class="c06-gate ok">起点：无需门槛</span>';
+    } else {
+      L.gates.forEach(function (g) {
+        var ok = v[g.key] >= g.min;
+        gates += '<span class="c06-gate ' + (ok ? "ok" : "no") + '">' + (ok ? "✓" : "✗") + " " + g.label + " ≥ " + g.min + "（现 " + v[g.key] + "）</span>";
+      });
+    }
+    html += '<div class="c06-step ' + cls + '"><span class="k">0' + (i + 1) + '</span><h4>' + L.n + '</h4><p>' + L.d + '</p><div class="c06-gates">' + gates + "</div></div>";
+  });
+  ladderEl.innerHTML = html;
+}
+function paintCaps(cur) {
+  var head = '<thead><tr><th>能力 / 形态</th><th' + (cur === 0 ? ' class="c06-cur"' : "") + '>游群</th><th' + (cur === 1 ? ' class="c06-cur"' : "") + '>部落</th><th' + (cur === 2 ? ' class="c06-cur"' : "") + '>酋邦</th><th' + (cur === 3 ? ' class="c06-cur"' : "") + ">国家</th></tr></thead><tbody>";
+  var body = "";
+  CAPS.forEach(function (row) {
+    body += "<tr><th scope=\"row\">" + row[0] + "</th>";
+    for (var c = 0; c < 4; c++) {
+      body += "<td" + (cur === c ? ' class="c06-cur"' : "") + ">" + row[c + 1] + "</td>";
+    }
+    body += "</tr>";
+  });
+  capsEl.innerHTML = head + body + "</tbody>";
+}
+function paintB() {
+  var v = readValues();
+  bLevel = levelOf(v);
+  Object.keys(readEls).forEach(function (k) { readEls[k].textContent = v[k]; });
+  paintLadder(v, bLevel);
+  paintCaps(bLevel);
+  costsEl.classList.toggle("on", bLevel === 3);
+  setStatus();
+}
+function runB() {
+  var v = readValues();
+  var cur = levelOf(v);
+  bLevel = cur;
+  bRan = true;
+  var html = "<b>当前形态：" + LEVELS[cur].n + "。</b>";
+  var next = LEVELS[cur + 1];
+  if (next) {
+    var fails = next.gates.filter(function (g) { return v[g.key] < g.min; });
+    if (fails.length) {
+      html += "<p>要升到「" + next.n + "」，还差：" + fails.map(function (g) {
+        return g.label + "从 " + v[g.key] + " 提到 ≥ " + g.min;
+      }).join("；") + "。</p>";
+    } else {
+      html += "<p>进入「" + next.n + "」的门槛都已经满足——但现实里的社会为什么没有自动升级？这就是模型之外的问题。</p>";
+    }
+  } else {
+    html += "<p>已经到达国家一级。这是组织能力的一次跃迁，不是道德进步的终点。</p>";
+  }
+  html += "<p><b>戴蒙德式读法：</b>人口增长带来粮食需求，粮食剩余养活专职者，战争与灌溉的需要推动集中指挥；三个变量同时到位，国家才可能出现。单一因素不够。</p>";
+  html += "<p><b>国家能做什么：</b>征税、征兵、修工程、养书记——这些能力把剩余变成军队、把人口变成权力，也让「枪炮、病菌与钢铁」得以被大规模制造出来。</p>";
+  html += "<p><b>代价：</b>不平等、暴力垄断与盗贼统治。国家既抽取又供给，这两件事往往由同一套机器完成。</p>";
+  html += '<p class="small">教学示意模型：门槛数值为演示而设，不是史学数据；现实中还有地理、生态与外部竞争等变量。</p>';
+  feedbackB.className = "wb-feedback show";
+  feedbackB.innerHTML = html;
+  paintB();
+}
+
+Object.keys(sliderEls).forEach(function (k) {
+  sliderEls[k].addEventListener("input", function () {
+    bRan = false;
+    paintB();
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll("#c06-presets .chip"), function (btn) {
+  btn.addEventListener("click", function () {
+    var p = PRESETS[btn.getAttribute("data-preset")];
+    if (!p) return;
+    sliderEls.pop.value = p.pop;
+    sliderEls.food.value = p.food;
+    sliderEls.press.value = p.press;
+    bRan = false;
+    feedbackB.className = "wb-feedback";
+    feedbackB.innerHTML = "";
+    paintB();
+    hintB.textContent = "已载入情景，滑杆仍可继续调；点「运行 · 读出瓶颈」看分析。";
+  });
+});
+document.getElementById("c06-brun").addEventListener("click", runB);
+document.getElementById("c06-breset").addEventListener("click", function () {
+  sliderEls.pop.value = 30;
+  sliderEls.food.value = 25;
+  sliderEls.press.value = 20;
+  bRan = false;
+  feedbackB.className = "wb-feedback";
+  feedbackB.innerHTML = "";
+  hintB.textContent = "已重置。先试「小游群」，再试「灌溉与战争」。";
+  paintB();
+});
+
+buildRecords();
+paintRecords();
+paintB();
+})();</script>
+</body>
+</html>

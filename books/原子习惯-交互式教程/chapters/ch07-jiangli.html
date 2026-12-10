@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 课 · 奖励：让它令人愉悦 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="从《原子习惯》第 15–17 章出发，用一台奖励接线台给好习惯接上即时回报：设计奖励、记录 21 天网格、写一份自愿的问责契约。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  .c07-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: end;
+    margin: 14px 0 6px;
+  }
+  .c07-field { display: grid; gap: 5px; min-width: 0; }
+  .c07-field label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .c07-field input[type="text"],
+  .c07-field select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .c07-field input[type="text"]:focus,
+  .c07-field select:focus {
+    outline: none;
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px var(--indigo-soft);
+  }
+  .c07-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .c07-reward-list { display: grid; gap: 8px; margin: 12px 0 2px; }
+  .c07-rrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 10px;
+    align-items: center;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .c07-rh { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .c07-rh b { font-size: 13px; color: var(--ink); }
+  .c07-rh span { font-size: 11.5px; color: var(--muted); }
+  .c07-rrow select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 12.5px;
+  }
+  .c07-rrow select:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+  .c07-wire { display: block; width: 100%; height: auto; margin: 12px 0 6px; }
+  .c07-wire .c07-flow { stroke: var(--line-strong); transition: stroke 0.2s ease; }
+  .c07-wire .c07-flowfill { fill: var(--line-strong); transition: fill 0.2s ease; }
+  .c07-wire.c07-live .c07-flow { stroke: var(--moss); }
+  .c07-wire.c07-live .c07-flowfill { fill: var(--moss); }
+  .c07-qrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+  .c07-qbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink-3);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: left;
+  }
+  .c07-qbtn:hover { border-color: var(--indigo); color: var(--indigo-2); }
+  .c07-qbtn.c07-on { border-color: var(--moss); background: var(--moss-soft); color: var(--moss-2); }
+  .c07-qbtn .c07-qi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    flex: 0 0 auto;
+  }
+  .c07-qbtn.c07-on .c07-qi { border-color: var(--moss); color: var(--moss-2); }
+  .c07-out {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .c07-out h4 { margin: 0 0 8px; font-size: 14.5px; }
+  .c07-out-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+  .c07-copy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .c07-note { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+  .c07-track-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 8px; }
+  .c07-track-head label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .c07-track-head input {
+    flex: 1 1 220px;
+    max-width: 320px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+  }
+  .c07-track-head input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+  .c07-weeklabels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0 6px; }
+  .c07-weeklabels span {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .c07-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .c07-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    aspect-ratio: 1 / 1;
+    min-height: 46px;
+    padding: 3px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .c07-day:hover { border-color: var(--indigo); color: var(--indigo-2); }
+  .c07-day.c07-done {
+    border-style: solid;
+    border-color: var(--moss);
+    background: var(--moss-soft);
+    color: var(--moss-2);
+  }
+  .c07-day .c07-dk { font-size: 9px; color: var(--muted); }
+  .c07-day.c07-done .c07-dk { color: var(--moss-2); }
+  .c07-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
+  .c07-stat {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-2);
+    text-align: center;
+  }
+  .c07-stat b { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.2; color: var(--indigo-2); }
+  .c07-stat span { font-size: 10.5px; color: var(--muted); }
+  .c07-chain { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--amber); border-radius: 0 9px 9px 0; background: var(--amber-soft); font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+  .c07-chain b { color: var(--ink-2); }
+  .c07-contract {
+    position: relative;
+    margin-top: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .c07-contract::after {
+    content: "自愿";
+    position: absolute;
+    right: 16px;
+    bottom: 10px;
+    font-family: var(--kai);
+    font-size: 26px;
+    letter-spacing: 0.2em;
+    color: var(--moss);
+    opacity: 0.3;
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+  .c07-contract h4 { margin: 0 0 9px; font-family: var(--serif); font-size: 17px; }
+  .c07-contract .c07-out-text { font-family: var(--kai); }
+  .c07-conclusion {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--plum-soft);
+    border: 1px solid var(--plum);
+    border-left: 4px solid var(--plum);
+    border-radius: 0 12px 12px 0;
+  }
+  .c07-conclusion h4 { margin: 0 0 8px; font-size: 16px; color: var(--plum-2); }
+  .c07-conclusion p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .c07-conclusion p:last-child { margin-bottom: 0; }
+  .c07-conclusion b { color: var(--ink); }
+  @media (max-width: 720px) {
+    .c07-form { grid-template-columns: 1fr; }
+    .c07-grid { gap: 5px; }
+    .c07-day { min-height: 40px; font-size: 11.5px; }
+    .c07-day .c07-dk { display: none; }
+    .c07-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body data-chapter="ch07">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 07 / 08 · 第四定律</span>
+<span class="tb-title">奖励接线台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 07 · REWARD</p>
+<p class="chapno">第 <b>07</b> / 08 课 · 第四定律 · <span class="coords">约 25–35 分钟</span></p>
+<h1>奖励：让它令人愉悦</h1>
+<p class="lede">好习惯的回报几乎总在将来：体重三个月后才变，存款年底才看得见，作品要写完才有人读。坏习惯的回报却在当下：再刷五分钟、再来一瓶、今天先算了。人被即时的东西推着走，这不是品格缺陷，是回路的设计。这一课要做的，是给正确的事接上一个现在就能感觉到的信号——一次打勾、一句确认、一个自愿的约定——再配一条「绝不连续错过两次」的底线。练完你会知道：奖励不是贿赂，是让回路闭合。</p>
+<p class="bookmap">原书对应：<b>第 15–17 章（第四定律）</b> · 即时奖励 · 习惯追踪 · 问责契约</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station" data-law="4">
+<div class="station-head">
+<span class="station-no">实验台 07</span>
+<h2>奖励接线台</h2>
+<span class="station-sub">THE REWARD PANEL</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：奖励接线台</h3>
+<p class="mini">这件工具只训练一个动作：<b>给正确的事接上一个即时的、不反噬的回报</b>。三页是一条线：A 设计奖励，让「做完」马上有感觉；B 用 21 天网格留下证据；C 用一份自愿契约，在你想缺席时有人问一句。台上的句子、分值、网格与契约都是教学示例，不是原书案例；原书讲的是原理，接不接得上要你自己试。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 07 · 教学示例</span></div>
+<p class="quote">「我晨跑了两周：体重没变，工作也没变好，第三周就不想去了。」<br>「后来我改了一件事：跑完不急着看体重，而是在日历上打一个勾，再写下跑完脑子里冒出来的第一个念头。打勾的满足感，比体重秤诚实得多。」</p>
+<p>同一件事，回报的时间点不同。这份材料要你回答的不是「他够不够自律」，而是：如果真正的好处要三个月后才出现，这两个月靠什么撑过去？</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">三个标签页 · 让回路闭合</span>
+<span class="wb-status" id="c07-status" aria-live="polite">A 待接线 · B 完成 0/21 · C 待生成</span>
+</div>
+<div class="wb-body">
+<div class="c07-tabs" data-tabs>
+<div class="tabs" role="tablist" aria-label="奖励接线台的三个标签页">
+<button class="tab active" type="button" role="tab" data-tab="a" aria-selected="true">A · 即时奖励设计</button>
+<button class="tab" type="button" role="tab" data-tab="b" aria-selected="false">B · 21 天追踪网格</button>
+<button class="tab" type="button" role="tab" data-tab="c" aria-selected="false">C · 问责契约生成器</button>
+</div>
+
+<!-- ===== A ===== -->
+<div class="tab-panel show" data-panel="a">
+<p class="small">下面四个习惯来自教学示例。给每一个配一种「不反噬」的即时奖励，三条接线条件都亮了，回路才算接上；缺一条，奖励就可能变成干扰。</p>
+<div class="c07-reward-list">
+  <div class="c07-rrow" data-habit="每天读 20 页书">
+    <div class="c07-rh"><b>阅读</b><span>每天读 20 页书</span></div>
+    <select class="c07-rsel" aria-label="为阅读选择即时奖励">
+      <option value="record">记录型 · 打勾 + 写一句</option>
+      <option value="sense">感官型 · 一杯好茶 / 热水澡</option>
+      <option value="social">社交型 · 告诉一个也在练的人</option>
+      <option value="identity">身份型 · 说一句「我是……」</option>
+      <option value="treat">特权型 · 看一集想看的剧</option>
+    </select>
+  </div>
+  <div class="c07-rrow" data-habit="每周运动三次">
+    <div class="c07-rh"><b>运动</b><span>每周运动三次</span></div>
+    <select class="c07-rsel" aria-label="为运动选择即时奖励">
+      <option value="record">记录型 · 打勾 + 写一句</option>
+      <option value="sense">感官型 · 一杯好茶 / 热水澡</option>
+      <option value="social">社交型 · 告诉一个也在练的人</option>
+      <option value="identity">身份型 · 说一句「我是……」</option>
+      <option value="treat">特权型 · 看一集想看的剧</option>
+    </select>
+  </div>
+  <div class="c07-rrow" data-habit="每天写一句话">
+    <div class="c07-rh"><b>写作</b><span>每天写一句话</span></div>
+    <select class="c07-rsel" aria-label="为写作选择即时奖励">
+      <option value="record">记录型 · 打勾 + 写一句</option>
+      <option value="sense">感官型 · 一杯好茶 / 热水澡</option>
+      <option value="social">社交型 · 告诉一个也在练的人</option>
+      <option value="identity">身份型 · 说一句「我是……」</option>
+      <option value="treat">特权型 · 看一集想看的剧</option>
+    </select>
+  </div>
+  <div class="c07-rrow" data-habit="每月自动转存 50 元">
+    <div class="c07-rh"><b>存钱</b><span>每月自动转存 50 元</span></div>
+    <select class="c07-rsel" aria-label="为存钱选择即时奖励">
+      <option value="record">记录型 · 打勾 + 写一句</option>
+      <option value="sense">感官型 · 一杯好茶 / 热水澡</option>
+      <option value="social">社交型 · 告诉一个也在练的人</option>
+      <option value="identity">身份型 · 说一句「我是……」</option>
+      <option value="treat">特权型 · 看一集想看的剧</option>
+    </select>
+  </div>
+</div>
+<svg class="c07-wire" id="c07-wire" viewBox="0 0 640 118" role="img" aria-label="奖励接线示意：完成动作之后接上一个即时奖励，回路重新指向下一次重复">
+  <rect x="14" y="30" width="164" height="56" rx="11" fill="var(--paper-2)" stroke="var(--line-strong)"></rect>
+  <text x="96" y="53" text-anchor="middle" fill="var(--ink)" font-size="14" style="font-family:var(--sans)">完成一次</text>
+  <text x="96" y="72" text-anchor="middle" fill="var(--muted)" font-size="10" style="font-family:var(--mono)">READ / RUN / WRITE</text>
+  <rect x="238" y="30" width="164" height="56" rx="11" fill="var(--paper-2)" stroke="var(--line-strong)"></rect>
+  <text x="320" y="53" text-anchor="middle" fill="var(--ink)" font-size="14" style="font-family:var(--sans)">即时奖励</text>
+  <text x="320" y="72" text-anchor="middle" fill="var(--muted)" font-size="10" style="font-family:var(--mono)">NOW, NOT LATER</text>
+  <rect x="462" y="30" width="164" height="56" rx="11" fill="var(--paper-2)" stroke="var(--line-strong)"></rect>
+  <text x="544" y="53" text-anchor="middle" fill="var(--ink)" font-size="14" style="font-family:var(--sans)">回路闭合</text>
+  <text x="544" y="72" text-anchor="middle" fill="var(--muted)" font-size="10" style="font-family:var(--mono)">REPEAT TOMORROW</text>
+  <path class="c07-flow" d="M178 58 H230" fill="none" stroke-width="2"></path>
+  <path class="c07-flowfill" d="M230 51 L242 58 L230 65 Z"></path>
+  <path class="c07-flow" d="M402 58 H454" fill="none" stroke-width="2"></path>
+  <path class="c07-flowfill" d="M454 51 L466 58 L454 65 Z"></path>
+  <path class="c07-flow" d="M544 86 C544 112 96 112 96 86" fill="none" stroke-width="1.6" stroke-dasharray="4 5"></path>
+  <path class="c07-flowfill" d="M91 86 L96 78 L101 86 Z"></path>
+</svg>
+<div class="c07-qrow" role="group" aria-label="奖励接线条件">
+  <button class="c07-qbtn" type="button" data-q="fast" aria-pressed="false"><span class="c07-qi">1</span>一分钟内就能发生</button>
+  <button class="c07-qbtn" type="button" data-q="align" aria-pressed="false"><span class="c07-qi">2</span>不再和你的目标打架</button>
+  <button class="c07-qbtn" type="button" data-q="identity" aria-pressed="false"><span class="c07-qi">3</span>强化身份，而不是贿赂自己</button>
+</div>
+<div class="c07-actions">
+  <button class="btn solid small" id="c07-r-build" type="button">接上这四条线</button>
+  <span class="hint" id="c07-r-wirestate">接线状态：待接通 0 / 3</span>
+</div>
+<div class="c07-out is-off" id="c07-r-out">
+  <h4>我的即时奖励接线</h4>
+  <p class="c07-out-text" id="c07-r-text"></p>
+  <div class="c07-copy-row">
+    <button class="btn ghost small" id="c07-r-copy" type="button" disabled>复制这条接线</button>
+    <span class="hint">今晚做完就用一次，别等「有感觉」。</span>
+  </div>
+</div>
+<p class="c07-note">奖励不是越大越好。能把「完成」和「一点好感觉」连起来的，通常是最小、最稳定、最不费事的那一个。</p>
+</div>
+
+<!-- ===== B ===== -->
+<div class="tab-panel" data-panel="b">
+<p class="small">这是一个 21 天的观察窗口，不是「21 天养成」的保证。点格子记录当天做没做；记录存在本机浏览器里，刷新不会丢。第一周的作用只是让你看见：到底哪一天最容易断。</p>
+<div class="c07-track-head">
+  <label for="c07-track-habit">你要追踪的动作</label>
+  <input id="c07-track-habit" type="text" maxlength="40" placeholder="例：晚饭后读一页" value="晚饭后读一页">
+  <span class="hint" id="c07-track-state" aria-live="polite">自动保存在本机</span>
+</div>
+<div class="c07-weeklabels" aria-hidden="true">
+  <span>第 1 天</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>第 7 天</span>
+</div>
+<div class="c07-grid" id="c07-grid" role="group" aria-label="21 天习惯追踪网格：点击格子切换完成状态"></div>
+<div class="progress" style="margin-top:12px" role="progressbar" aria-label="21 天完成进度"><div class="progress-fill" id="c07-track-fill"></div></div>
+<div class="c07-stats">
+  <div class="c07-stat"><b id="c07-track-done">0 / 21</b><span>完成天数</span></div>
+  <div class="c07-stat"><b id="c07-track-streak">0 天</b><span>最长连续</span></div>
+  <div class="c07-stat"><b id="c07-track-gap">0 天</b><span>最长连续空白</span></div>
+</div>
+<div class="c07-chain" id="c07-chain">还没有记录。先开始第一天——空白本身不算失败，把空白拖成两周才算。</div>
+<div class="c07-copy-row">
+  <button class="btn ghost small" id="c07-track-copy" type="button">复制我的 21 天记录</button>
+  <button class="btn ghost small" id="c07-track-clear" type="button">清空网格</button>
+</div>
+<p class="c07-note">原则只有一条：<b>绝不连续错过两次</b>。错过一天是意外，连续两天开始变成新的模式；这时要做的不是补三天的债，而是今天只做一次最小的版本。</p>
+</div>
+
+<!-- ===== C ===== -->
+<div class="tab-panel" data-panel="c">
+<p class="small">问责不是找个人盯着你，而是提前约好：谁会问、多久问一次、做不到时发生什么。好的契约自愿、对等、有期限、能退出；它用来减少遗忘，不用来羞辱。</p>
+<div class="c07-form">
+  <div class="c07-field">
+    <label for="c07-c-habit">要约定的习惯</label>
+    <input id="c07-c-habit" type="text" maxlength="40" placeholder="例：每周运动三次" value="每周运动三次">
+  </div>
+  <div class="c07-field">
+    <label for="c07-c-who">监督人</label>
+    <select id="c07-c-who">
+      <option value="一个愿意支持我的朋友">一个愿意支持我的朋友</option>
+      <option value="伴侣">伴侣</option>
+      <option value="同事">同事</option>
+      <option value="公开社群">公开社群</option>
+      <option value="我自己（公开记录）">我自己（公开记录）</option>
+    </select>
+  </div>
+  <div class="c07-field">
+    <label for="c07-c-freq">检查频率</label>
+    <select id="c07-c-freq">
+      <option value="每天一次">每天一次</option>
+      <option value="每周两次">每周两次</option>
+      <option value="每周一次">每周一次</option>
+    </select>
+  </div>
+  <div class="c07-field">
+    <label for="c07-c-costtype">做不到的代价</label>
+    <select id="c07-c-costtype">
+      <option value="转一笔小钱给监督人">转一笔小钱给监督人</option>
+      <option value="做一件家务">做一件家务</option>
+      <option value="在群里公开说明">在群里公开说明</option>
+      <option value="失去一项小特权">失去一项小特权</option>
+      <option value="只记录，不设代价">只记录，不设代价</option>
+    </select>
+  </div>
+  <div class="c07-field">
+    <label for="c07-c-term">约定期限</label>
+    <select id="c07-c-term">
+      <option value="14 天">14 天</option>
+      <option value="30 天" selected>30 天</option>
+      <option value="90 天">90 天</option>
+    </select>
+  </div>
+  <div class="c07-field">
+    <label for="c07-c-cost">具体代价（写清楚，才不会被自己赖掉）</label>
+    <input id="c07-c-cost" type="text" maxlength="50" placeholder="例：漏一次给朋友转 20 元">
+  </div>
+</div>
+<div class="c07-actions">
+  <button class="btn solid small" id="c07-c-build" type="button">生成问责契约</button>
+</div>
+<div class="c07-contract is-off" id="c07-c-contract">
+  <h4 id="c07-c-title">问责契约 · 自愿版</h4>
+  <p class="c07-out-text" id="c07-c-text"></p>
+  <div class="c07-copy-row">
+    <button class="btn ghost small" id="c07-c-copy" type="button" disabled>复制这份契约</button>
+    <span class="hint">任何一方都可以提出暂停或修改——这是契约，不是控制。</span>
+  </div>
+</div>
+<p class="c07-note">别把契约用在没有同意的人身上。对伴侣、孩子或下属搞「惩罚性监督」，换来的通常是隐瞒，不是改变。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c07-submit" type="button">汇总这台接线</button>
+<button class="btn ghost small" id="c07-reset" type="button">重置接线台</button>
+<span class="hint" id="c07-hint">先接一条奖励线，再点几天网格，最后生成一份契约。</span>
+</div>
+</div>
+
+<div class="c07-conclusion is-off" id="c07-conclusion">
+<h4>收束 · 让正确的事在今天就有回声</h4>
+<p>这台接线台交给你的不是「给自己发糖」，而是把延迟的好处接上一个即时的证据：一次打勾、一句身份确认、一次小小的庆祝。即时奖励负责让回路闭合，追踪负责让证据累积，问责负责在你想缺席时有人问一句。三样都不是贿赂，是让行为在今天就有回声。</p>
+<p><b>边界：</b>奖励不能替代行为本身的价值。如果你必须靠越来越大的奖励才能开始，要检查的不是奖励，而是这件事是否真的值得、或者环境阻力是否已经大到你该改设计。另外，奖励是油门，不是方向盘——它负责重复，不负责判断。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「即时奖励」不是「即时满足」。奖励要立刻发生，但最好顺着目标的方向——记录、身份、身体感受；如果奖励与目标相反（减肥成功就用蛋糕庆祝），你等于在给错误的行为发钱。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>即时回报：大脑只认「现在」</h2>
+<p>第 15 章讲「行为转变的基本准则」，大意是：被即时奖励的行为会被重复，被即时惩罚的行为会被回避。这句话听起来像常识，却解释了大多数习惯的成败。好习惯的回报几乎总在未来——健康、存款、作品、关系的改善；坏习惯的回报却当场就到——多巴胺、放松、逃避。人被眼前的东西推着走，不是因为短视，而是因为身体本来就这么设计。</p>
+<p>所以「知道该做」和「真的去做」之间，常常隔着一整个时间差。你知道读书好，但读书的好处要几个月后才有感觉；刷手机的好处在三秒内就兑现。你不是在跟自己的懒惰作战，你是在跟一个偏爱即时反馈的神经系统作战。理解这一点，才有资格谈设计。</p>
+<p>设计的第一步不是「给自己打鸡血」，而是承认：如果正确的事在当下完全没有任何回报，它很难被重复。你需要给它接一个当下就能感知的信号——不必很大，但必须真的发生。打一个勾、写完一句话、冲一个热水澡，都算。它们的意义不是「犒劳」，而是告诉身体：这件事值得再做一次。</p>
+<p>反过来，坏习惯之所以顽固，也常常因为它有即时的好处。想戒掉它，就要让它当场多一点成本、少一点顺滑；这部分第 06 课已经练过，这一课的重点在「给好习惯补上奖励」。</p>
+
+<h2><span class="h2no">7.2</span>给好习惯接上看得见的奖励</h2>
+<p>第 15 章的说法是：即时奖励要与你的身份一致，而不是与目标冲突。这句话是整条设计的分水岭。目标是减肥，却用蛋糕当奖励，等于每次运动都在教大脑「运动是为了吃蛋糕」；目标是存钱，却用「花一笔钱」庆祝省下钱，回路就接反了。奖励应该强化你想成为的那种人，而不是补偿你受的苦。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th>类型</th><th>即时奖励示例（教学示例）</th><th>它在强化什么</th></tr></thead>
+<tbody>
+<tr><td>记录型</td><td>在日历上打勾，写一句今天的感受</td><td>「我做到了」的证据</td></tr>
+<tr><td>感官型</td><td>跑完冲一个热水澡，泡一杯喜欢的茶</td><td>身体与完成动作的联结</td></tr>
+<tr><td>社交型</td><td>给一起练的朋友发一句「今天做了」</td><td>被看见、被回应</td></tr>
+<tr><td>身份型</td><td>对自己说「我是一个会按时出现的人」</td><td>身份认同，而非外在交换</td></tr>
+<tr><td>特权型</td><td>完成后看一集想看的剧</td><td>把想做的事接在必须做的事后面</td></tr>
+</tbody>
+</table>
+</div>
+<p>选择时先问三个问题。第一，它能不能在一分钟内发生？等周末再奖励，效果已经过期。第二，它会不会和你的目标打架？如果会，换一个。第三，它是在强化身份，还是在贿赂自己？如果每次都要靠奖品才肯开始，那你真正需要的可能不是更大的奖品，而是更小的启动门槛（第 06 课）。</p>
+<div class="callout tip"><span class="tag">练习要点</span><p>今晚就接一条最小的线：完成动作后，立刻做一个不超过一分钟的动作——打勾、说一句、喝口水都行。<b>不要等「有感觉」再奖励</b>；奖励的功能是制造感觉，不是等感觉来了才行动。连续做七天，再决定要不要调整。</p></div>
+
+<h2><span class="h2no">7.3</span>追踪：让进步可见，让身份有证据</h2>
+<p>第 16 章讲习惯追踪。它的作用不只是「提醒你今天做没做」，更重要的是三件事：第一，提醒——看到日历上的空格，你会想起那个动作；第二，证据——连续的勾是「我是这种人」的物证；第三，满足感——打勾本身就是一个即时的、微小的奖励。三者叠在一起，追踪才不只是打卡。</p>
+<p>追踪有一个著名的原则，大意是：不要中断连续记录；如果不小心断了，那就「绝不连续错过两次」。第一次错过是意外，第二次错过才开始变成新的模式。所以真正要守的不是「全勤」，而是「断一天之后，第二天回来」。这条原则比任何完美主义都更接近长期。</p>
+<p>追踪也有陷阱。最常见的是把数字当目标：为了让连续记录好看，降低标准、补记、或者干脆糊弄自己。第二种是把打卡当成已经行动：在日历上打勾带来的满足感，有时会替代真正的练习。第三种是断链之后的自责：一次中断被解释成「我不行」，然后彻底放弃。追踪是工具，不是审判。</p>
+<blockquote class="quote-block">「绝不连续错过两次。」<span class="src">——第 16 章，书中讲</span></blockquote>
+<p>还要说清一件事：本教程的 21 天网格是一个观察窗口，不是「21 天养成习惯」的科学承诺。习惯形成更依赖重复的频率与稳定的情境，时间长短因人而异；21 天只够你看到自己的模式，不够你宣布成功或失败。把它当实验记录，而不是倒计时。</p>
+
+<h2><span class="h2no">7.4</span>问责：把「不想让人失望」变成结构</h2>
+<p>第 17 章讨论问责伙伴与习惯契约。它的力量来自一个朴素的事实：社会成本是即时的。你不想让朋友失望，不想在群里解释，不想损失一笔小钱——这些感受在当下就发生，比三个月后的健康收益更能推动今天的行动。所以问责不是道德施压，而是把「在乎的人」接进你的回路。</p>
+<p>有效的问责契约通常具备几个特征。第一，自愿：你是为了自己加入，不是被逼的。第二，对等：双方都能提要求，也都能退出。第三，具体：谁问、多久问一次、做不到时发生什么，都写清楚。第四，代价小而有感：一次二十元、一件家务、一次公开说明，足以让你在犹豫时多想一秒，又不至于让你恐惧。第五，有期限：三十天的约定结束后重新评估，不把临时脚手架变成永久牢笼。</p>
+<p>对象的选择比条款更重要。找一个愿意支持你、也敢于说实话的人，而不是一个想控制你、或者会拿你的失败取笑你的人。对伴侣、孩子、下属用「惩罚性监督」尤其危险：权力不对等时，契约很容易变成控制，对方学会的是隐瞒，而不是改变。</p>
+
+<h2><span class="h2no">7.5</span>奖励不是贿赂，追踪不是表演，契约不是控制</h2>
+<p>第一个误读：把奖励当贿赂。贿赂是「你替我做了我不想要的事，我给你好处」；奖励是「我为自己的选择留下一个庆祝」。区别在于动机的方向：前者服从别人，后者确认自己。如果你必须靠不断加码的奖励才能维持一个习惯，问题往往不在奖励太小，而在这件事对你没有真实价值，或阻力已经大到不合理。</p>
+<p>第二个误读：把追踪当表演。打卡给别人看，数字越来越漂亮，行为却没有变多；或者为了连续记录，把标准降到没有意义。这些都是把「证据」当成了「结果」。好的追踪是私人的、轻量的、诚实的——它记录你实际做了什么，而不是你希望别人以为你做了什么。</p>
+<p>第三个误读：把追责当控制。真正的问责是「我请你在我想缺席时问我一句」，不是「你必须按我的方式做」。当契约让你焦虑、撒谎、躲避，或者让另一个人获得惩罚你的权力，设计就已经失败了。停下来改设计，比硬撑更负责任。</p>
+<p>还有一个更隐蔽的误读：把惩罚当动力。惩罚确实能让人立刻停下，但它教给大脑的是「避免被抓」，而不是「我想要这个」；长期靠惩罚维持的习惯，一旦监督消失就会崩。更糟的是，它会把一件本来可以喜欢的事，变成一场需要逃避的审判。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「奖励」这套话最容易被讲成成功学：只要给自己发糖，什么都能坚持。但奖励、追踪、问责都只是<b>回路工程</b>，它们能让一件事更容易重复，却不能替你判断这件事值不值得。<b>如果环境、健康或处境根本不支持这个习惯，先改环境，不要靠奖励硬扛</b>；如果问题是结构性的，别把「没坚持」算成品格问题。</p></div>
+<p>最后回到那个晨跑的人：他没有突然变得更有毅力，只是把「体重秤上的回报」换成了「日历上的勾」和「写完的一句话」。奖励提前了，回路闭上了，行为才有可能被重复。下一课要处理的是更长期的问题：习惯把你送上去之后，怎么不把你锁死。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">「行为转变的基本准则」最接近下面哪一句？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要目标足够大，行为自然会发生</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>人只对远期收益有反应</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>被即时奖励的行为会重复，被即时惩罚的行为会回避</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>奖励越大，习惯越容易养成</span></button>
+<p class="explain"><b>C。</b>这条准则讲的是「即时性」而非「大小」。A 把目标当成动力；B 说反了，人恰恰对远期收益反应弱；D 忽略了奖励与身份、目标是否一致——与目标冲突的大奖励可能起反作用。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">「绝不连续错过两次」的意思是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>一次都不能错过，否则这一轮就失败了</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>错过一次后，第二次一定要做到，避免把意外变成模式</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>连续错过两次后应该加倍惩罚自己</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>必须连续打卡两次才算完成</span></button>
+<p class="explain"><b>B。</b>这条原则防的是「一次意外滑成新习惯」，不是要求全勤。A 是完美主义；C 把问责变成新的自责，容易导致放弃；D 与原则无关。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「21 天追踪网格」，哪种说法最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>坚持 21 天就一定能养成习惯</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>21 天是被科学证明的统一养成周期</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>打卡数字比实际行为更重要</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>21 天是本教程的观察窗口，习惯形成看重复频率与情境，时间因人而异</span></button>
+<p class="explain"><b>D。</b>网格是让你看见自己模式的工具，不是倒计时承诺。A 和 B 把「21 天」当成保证；C 把证据当结果，正是这一课提醒要避免的陷阱。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下一个你希望「今天就有回声」的习惯：完成后你准备给自己什么即时奖励？它会不会和你的目标打架？再写一句：本月如果连续两天没做，你的「绝不连续错过两次」预案是什么？</p>
+<textarea class="memo" data-note="ch07-note" rows="6" placeholder="要接线的习惯：……&#10;即时奖励（1 分钟内 / 顺着目标）：……&#10;连续两天没做时的预案：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-fanying.html"><span class="dir">← 上一课</span><span class="t">第 06 课 反应</span></a>
+<a class="next" href="ch08-changjiu.html"><span class="dir">下一课 →</span><span class="t">第 08 课 长期</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+  function $(id) { return document.getElementById(id); }
+
+  var fb = $("c07-feedback");
+  var status = $("c07-status");
+  var conclusion = $("c07-conclusion");
+  var state = { a: null, c: null };
+
+  function setFeedback(kind, html) {
+    fb.className = "wb-feedback " + kind;
+    fb.innerHTML = html;
+  }
+  function clearFeedback() {
+    fb.className = "wb-feedback";
+    fb.innerHTML = "";
+  }
+
+  /* ---------- A · 即时奖励设计 ---------- */
+  var REWARDS = {
+    record: {
+      label: "记录型",
+      text: "在日历上打一个勾，并写一句今天做到时的感受。",
+      why: "它把「我做到了」变成看得见的证据，一分钟内就能完成。"
+    },
+    sense: {
+      label: "感官型",
+      text: "给自己泡一杯喜欢的茶，或者冲一个热水澡，用身体记住完成的感觉。",
+      why: "身体记忆比口号更直接，但它必须和完成动作绑在一起。"
+    },
+    social: {
+      label: "社交型",
+      text: "给一个也在练这件事的朋友发一条消息：「今天做了」。",
+      why: "被看见是即时的回报，也顺手增加了承诺感。"
+    },
+    identity: {
+      label: "身份型",
+      text: "对自己说一句：「我是一个会按时开始的人。」",
+      why: "它强化的是身份，而不是一次交换；这最不容易反噬。"
+    },
+    treat: {
+      label: "特权型",
+      text: "允许自己看一集想看的剧，但只在完成之后，而且不加倍。",
+      why: "把想做的事接在必须做的事后面，但别让它变成每天必须的筹码。"
+    }
+  };
+
+  var rRows = Array.prototype.slice.call(document.querySelectorAll(".c07-rrow"));
+  var rOut = $("c07-r-out");
+  var rText = $("c07-r-text");
+  var copyA = $("c07-r-copy");
+  var wire = $("c07-wire");
+  var wireState = $("c07-r-wirestate");
+  var qbtns = Array.prototype.slice.call(document.querySelectorAll(".c07-qbtn"));
+
+  function qState() {
+    return qbtns.map(function (b) { return b.classList.contains("c07-on"); });
+  }
+  function checkedCount() {
+    return qState().filter(Boolean).length;
+  }
+  function renderWire() {
+    var n = checkedCount();
+    wire.classList.toggle("c07-live", n === 3);
+    wireState.textContent = "接线状态：" + (n === 3 ? "已接通 3 / 3" : "待接通 " + n + " / 3");
+  }
+
+  qbtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var on = !btn.classList.contains("c07-on");
+      btn.classList.toggle("c07-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      renderWire();
+      refreshStatus();
+    });
+  });
+
+  $("c07-r-build").addEventListener("click", function () {
+    if (!rRows.length) return;
+    var n = checkedCount();
+    var all = qState();
+    var lines = [];
+    var labels = [];
+    rRows.forEach(function (row) {
+      var habit = row.getAttribute("data-habit") || "这个习惯";
+      var sel = row.querySelector(".c07-rsel");
+      var reward = REWARDS[sel ? sel.value : "record"] || REWARDS.record;
+      labels.push(reward.label);
+      lines.push("• 「" + habit + "」完成后，立刻：" + reward.text + "（" + reward.label + "）");
+    });
+    var text =
+      "我给自己接上这四条即时奖励线：\n" +
+      lines.join("\n") + "\n\n" +
+      "然后对自己说一句：「我正在成为一个会为它每天出现的人。」\n\n" +
+      "接线检查：\n" +
+      "① 一分钟内发生：" + (all[0] ? "是" : "还没确认——奖励拖到明天，效果已经过期。") + "\n" +
+      "② 不与目标打架：" + (all[1] ? "是" : "还没确认——想想这个奖励会不会反过来奖励错误行为。") + "\n" +
+      "③ 强化身份：" + (all[2] ? "是" : "还没确认——如果只为奖品才做，要回头改启动门槛。") + "\n\n" +
+      (n === 3
+        ? "四条线都接上了。选一个最小的开始，别四个一起上。"
+        : "接线还缺 " + (3 - n) + " 条条件。条件不全时，奖励很容易变成干扰。") + "\n\n" +
+      "为什么这些奖励算「不反噬」：它们都发生在一分钟内，顺着身体、关系或身份，而不是用与目标相反的东西（比如减肥成功后吃蛋糕）来奖励自己。奖励负责让回路闭合，不负责替你判断这件事值不值得。";
+
+    rText.textContent = text;
+    rOut.classList.remove("is-off");
+    copyA.disabled = false;
+    state.a = { text: text, label: labels.join(" / "), checked: n };
+    clearFeedback();
+    refreshStatus();
+  });
+
+  copyA.addEventListener("click", function () {
+    if (state.a) H.copyText(state.a.text);
+  });
+
+  /* ---------- B · 21 天追踪网格 ---------- */
+  var TRACK_KEY = "ch07-tracker";
+  var trackHabit = $("c07-track-habit");
+  var grid = $("c07-grid");
+  var trackState = $("c07-track-state");
+  var doneDays = [];
+  var dayButtons = [];
+
+  function loadTracker() {
+    try {
+      var raw = window.localStorage.getItem(TRACK_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== "object") return null;
+      var done = Array.isArray(obj.done) ? obj.done.filter(function (d) {
+        return typeof d === "number" && d >= 1 && d <= 21;
+      }) : [];
+      return { done: done, habit: typeof obj.habit === "string" ? obj.habit : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveTracker() {
+    try {
+      window.localStorage.setItem(TRACK_KEY, JSON.stringify({
+        habit: trackHabit.value.trim(),
+        done: doneDays.slice().sort(function (a, b) { return a - b; }),
+        updated: new Date().toISOString()
+      }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildGrid() {
+    for (var d = 1; d <= 21; d++) {
+      (function (day) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "c07-day";
+        b.setAttribute("data-day", String(day));
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", "第 " + day + " 天：切换完成状态");
+        var num = document.createElement("span");
+        num.textContent = day < 10 ? "0" + day : String(day);
+        var k = document.createElement("span");
+        k.className = "c07-dk";
+        k.textContent = "D" + day;
+        b.appendChild(num);
+        b.appendChild(k);
+        b.addEventListener("click", function () {
+          toggleDay(day);
+        });
+        grid.appendChild(b);
+        dayButtons.push(b);
+      })(d);
+    }
+  }
+
+  function hasDay(day) {
+    return doneDays.indexOf(day) !== -1;
+  }
+
+  function toggleDay(day) {
+    if (hasDay(day)) {
+      doneDays = doneDays.filter(function (d) { return d !== day; });
+    } else {
+      doneDays.push(day);
+    }
+    var saved = saveTracker();
+    trackState.textContent = saved ? "已保存 · 本机" : "本机存储不可用，仅本次有效";
+    renderGrid();
+    refreshStatus();
+  }
+
+  function streakInfo() {
+    var total = doneDays.length;
+    var longest = 0, run = 0, lastDone = 0;
+    doneDays.forEach(function (d) { if (d > lastDone) lastDone = d; });
+    var gapRun = 0, gapStart = 0;
+    var bestGap = { len: 0, start: 0, end: 0 };
+    for (var d = 1; d <= lastDone; d++) {
+      if (hasDay(d)) {
+        run += 1;
+        if (run > longest) longest = run;
+        gapRun = 0;
+      } else {
+        run = 0;
+        gapRun += 1;
+        if (gapRun === 1) gapStart = d;
+        if (gapRun > bestGap.len) bestGap = { len: gapRun, start: gapStart, end: d };
+      }
+    }
+    return { total: total, longest: longest, lastDone: lastDone, gap: bestGap.len, gapStart: bestGap.start, gapEnd: bestGap.end };
+  }
+
+  function renderGrid() {
+    dayButtons.forEach(function (b) {
+      var day = parseInt(b.getAttribute("data-day"), 10);
+      var on = hasDay(day);
+      b.classList.toggle("c07-done", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var s = streakInfo();
+    $("c07-track-done").textContent = s.total + " / 21";
+    $("c07-track-streak").textContent = s.longest + " 天";
+    $("c07-track-gap").textContent = s.gap + " 天";
+    $("c07-track-fill").style.width = Math.round((s.total / 21) * 100) + "%";
+
+    var chain = $("c07-chain");
+    if (s.total === 0) {
+      chain.innerHTML = "还没有记录。先开始第一天——空白本身不算失败，把空白拖成两周才算。";
+      return;
+    }
+    if (s.gap >= 2) {
+      chain.innerHTML = "<b>第 " + s.gapStart + "–" + s.gapEnd + " 天连续空白。</b>按「绝不连续错过两次」，今天只补一天，不要补三天的债；明天回到原来的节奏。";
+    } else {
+      chain.innerHTML = "<b>已记录的范围内，没有连续两次空白。</b>保持这条线，比追求全勤更实际。" +
+        (s.lastDone < 21 ? "记录到第 " + s.lastDone + " 天；后面的格子按天补记，没到的日子先不算。" : "");
+    }
+  }
+
+  trackHabit.addEventListener("input", function () {
+    saveTracker();
+  });
+
+  $("c07-track-copy").addEventListener("click", function () {
+    var s = streakInfo();
+    var lines = [];
+    lines.push("21 天追踪记录（教学示例）");
+    lines.push("动作：" + (trackHabit.value.trim() || "未填写"));
+    lines.push("完成：" + s.total + " / 21；最长连续：" + s.longest + " 天；最长连续空白：" + s.gap + " 天");
+    for (var w = 0; w < 3; w++) {
+      var row = [];
+      for (var d = w * 7 + 1; d <= w * 7 + 7; d++) {
+        row.push(hasDay(d) ? "✓" : "·");
+      }
+      lines.push("第 " + (w + 1) + " 周：" + row.join(" "));
+    }
+    H.copyText(lines.join("\n"));
+  });
+
+  $("c07-track-clear").addEventListener("click", function () {
+    doneDays = [];
+    saveTracker();
+    renderGrid();
+    trackState.textContent = "已清空 · 本机";
+    refreshStatus();
+  });
+
+  /* ---------- C · 问责契约 ---------- */
+  var cHabit = $("c07-c-habit");
+  var cWho = $("c07-c-who");
+  var cFreq = $("c07-c-freq");
+  var cCostType = $("c07-c-costtype");
+  var cTerm = $("c07-c-term");
+  var cCost = $("c07-c-cost");
+  var contract = $("c07-c-contract");
+  var copyC = $("c07-c-copy");
+
+  $("c07-c-build").addEventListener("click", function () {
+    var habit = cHabit.value.trim();
+    if (!habit) {
+      setFeedback("info", "C 页缺一个习惯：先写下你要约定的动作，例：每周运动三次。");
+      cHabit.focus();
+      return;
+    }
+    var who = cWho.value;
+    var freq = cFreq.value;
+    var term = cTerm.value;
+    var costType = cCostType.value;
+    var costDetail = cCost.value.trim() || costType;
+    var costLine = costType === "只记录，不设代价"
+      ? "只记录，不设代价；我请监督人每周问我一次「这周怎么样」。"
+      : "漏掉一次，" + costDetail + "（" + costType + "）。";
+
+    var text =
+      "【问责契约 · 自愿版】\n" +
+      "我，____________，计划在 " + term + " 内保持「" + habit + "」。\n" +
+      "监督人：" + who + "；检查频率：" + freq + "。\n" +
+      "如果我漏掉：" + costLine + "\n" +
+      "如果我连续漏掉两次：我和监督人一起改设计，而不是加码惩罚。\n\n" +
+      "本契约自愿加入；任何一方都可以随时提出暂停、修改或退出。\n" +
+      "它用来减少遗忘，不用来羞辱任何人。\n\n" +
+      "签名：____________　监督人：____________\n" +
+      "日期：______ 年 __ 月 __ 日";
+
+    $("c07-c-title").textContent = "问责契约 · " + who + " · " + term;
+    $("c07-c-text").textContent = text;
+    contract.classList.remove("is-off");
+    copyC.disabled = false;
+    state.c = { text: text, who: who, term: term };
+    clearFeedback();
+    refreshStatus();
+  });
+
+  copyC.addEventListener("click", function () {
+    if (state.c) H.copyText(state.c.text);
+  });
+
+  /* ---------- 状态 / 汇总 / 重置 ---------- */
+  function refreshStatus() {
+    var s = streakInfo();
+    status.textContent =
+      (state.a ? "A 已接线" : "A 待接线") +
+      " · B 完成 " + s.total + "/21" +
+      " · " + (state.c ? "C 已生成" : "C 待生成");
+  }
+
+  $("c07-submit").addEventListener("click", function () {
+    var s = streakInfo();
+    var html = "<b>这台接线台给你的三个结论：</b><br>";
+    html += state.a
+      ? "A｜即时奖励（" + H.esc(state.a.label) + "）：" + H.esc(state.a.text.replace(/\n\n[\s\S]*$/, "").replace(/\n/g, "；"))
+      : "A｜还没接线。回到 A 页，给完成动作接一个一分钟内能发生的奖励。";
+    html += "<br>B｜21 天窗口完成 " + s.total + "/21，最长连续 " + s.longest + " 天" +
+      (s.gap >= 2 ? "；有连续 " + s.gap + " 天空白，今天先补一天。" : "；没有连续两次空白。");
+    html += "<br>C｜" + (state.c
+      ? "问责契约：" + H.esc(state.c.who) + "，期限 " + H.esc(state.c.term) + "。"
+      : "还没生成。找一个人，约好谁问、多久问、做不到时怎么办。");
+    setFeedback(state.a && state.c ? "good" : "info", html);
+    conclusion.classList.remove("is-off");
+    status.textContent = "已汇总 · 可以继续调整";
+  });
+
+  $("c07-reset").addEventListener("click", function () {
+    state = { a: null, c: null };
+
+    rRows.forEach(function (row) {
+      var sel = row.querySelector(".c07-rsel");
+      if (sel) sel.selectedIndex = 0;
+    });
+    rOut.classList.add("is-off");
+    copyA.disabled = true;
+    qbtns.forEach(function (b) {
+      b.classList.remove("c07-on");
+      b.setAttribute("aria-pressed", "false");
+    });
+    renderWire();
+
+    doneDays = [];
+    trackHabit.value = "";
+    try { window.localStorage.removeItem(TRACK_KEY); } catch (e) { /* 忽略存储不可用 */ }
+    renderGrid();
+    trackState.textContent = "自动保存在本机";
+
+    cHabit.value = "";
+    cWho.selectedIndex = 0;
+    cFreq.selectedIndex = 0;
+    cCostType.selectedIndex = 0;
+    cTerm.value = "30 天";
+    cCost.value = "";
+    contract.classList.add("is-off");
+    copyC.disabled = true;
+
+    clearFeedback();
+    conclusion.classList.add("is-off");
+    refreshStatus();
+  });
+
+  /* ---------- 初始化 ---------- */
+  buildGrid();
+  var saved = loadTracker();
+  if (saved) {
+    doneDays = saved.done.slice();
+    if (saved.habit) trackHabit.value = saved.habit;
+    trackState.textContent = "已载入上次的记录";
+  }
+  renderGrid();
+  renderWire();
+  refreshStatus();
+})();
+</script>
+</body>
+</html>

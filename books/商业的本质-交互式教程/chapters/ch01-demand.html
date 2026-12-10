@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 章 · 需求：谁真的会掏钱 — 《商业的本质》实验工场</title>
+<meta name="description" content="《商业的本质》第 01 章：抱怨不是需求，问卷上的「会买」也不是。用「需求筛」拨动痛点、频率、支付意愿与替代方案，看一个念头到底值不值得做。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 章私有样式 c01- ===== */
+.c01-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c01-presets .chip { font-size: 12px; }
+.c01-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 2.4em; }
+.c01-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c01-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu-2); text-transform: uppercase; }
+.c01-predict .chip { font-size: 12px; }
+.c01-predict .c01-pnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c01-stats { grid-template-columns: repeat(3, 1fr); }
+.c01-stats .stat-num { font-size: 21px; }
+.c01-stats .stat-num.c01-k { font-family: var(--sans); font-size: 15px; letter-spacing: 0.02em; }
+.c01-matrix-wrap { margin: 12px 0 0; }
+.c01-matrix {
+  position: relative; height: 238px;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  border: 1px solid var(--line-strong); background: var(--card);
+}
+.c01-q { position: relative; padding: 10px 12px; border-right: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+.c01-q:nth-child(2n) { border-right: 0; }
+.c01-q:nth-child(n+3) { border-bottom: 0; }
+.c01-q b { position: relative; z-index: 2; display: block; width: fit-content; background: inherit; padding-right: 5px; font-family: var(--sans); font-size: 11.5px; line-height: 1.5; color: var(--ink-2); }
+.c01-q span { position: relative; z-index: 2; display: block; width: fit-content; background: inherit; padding-right: 5px; margin-top: 3px; font-family: var(--kai); font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+.c01-q.q-good { background: color-mix(in srgb, var(--dian-soft) 36%, var(--card)); }
+.c01-q.q-up { background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c01-q.q-bad { background: color-mix(in srgb, var(--zhu-soft) 30%, var(--card)); }
+.c01-cross { position: absolute; z-index: 1; display: none; pointer-events: none; background: color-mix(in srgb, var(--zhu) 40%, transparent); }
+.c01-cross.show { display: block; }
+.c01-cross-x { left: 0; right: 0; height: 1px; margin-bottom: -0.5px; }
+.c01-cross-y { top: 0; bottom: 0; width: 1px; margin-left: -0.5px; }
+.c01-dot {
+  position: absolute; z-index: 3; width: 10px; height: 10px; margin: 0 0 -5px -5px;
+  border-radius: 50%; background: var(--zhu); border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--zhu); display: none;
+  pointer-events: none;
+}
+.c01-dot.show { display: block; }
+.c01-axis { display: flex; justify-content: space-between; margin: 5px 2px 0; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--muted); }
+.c01-verdict { margin: 14px 0 0; padding: 13px 15px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c01-verdict h4 { margin: 0 0 5px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--jin-2); text-transform: uppercase; }
+.c01-verdict p { margin: 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c01-verdict p b { color: var(--ink); }
+.c01-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+.c01-actions .hint { margin: 0; }
+.c01-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--dian-soft) 28%, var(--card)); }
+.c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c01-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c01-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c01-stats .stat { padding: 9px 8px 8px; }
+  .c01-stats .stat-num { font-size: 18px; }
+  .c01-stats .stat-label { font-size: 10px; }
+  .c01-matrix { height: 214px; }
+  .c01-q { padding: 8px 9px; }
+  .c01-q b { font-size: 10.5px; }
+  .c01-q span { font-size: 9.5px; }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">验</span><span><span class="bt">商业的本质</span> <span class="bs">实验工场</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">EXP 01 / 09 · PART I</span>
+<span class="tb-title">谁真的会掏钱</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">EXP 01 · DEMAND</p>
+<p class="chapno">第 <b>01</b> / 09 个实验 · PART I · 算账 · <span class="coords">约 25 分钟</span></p>
+<h1>需求：<br>谁真的会掏钱</h1>
+<p class="lede">每个创业者都能讲出一个「大家都说好」的点子。你把原型拿给十个朋友看，九个人说有意思，八个人说会用，七个人说「出了我一定买」。然后你上线，收到三笔订单，其中两笔来自你表姐。问题出在哪？不是他们撒谎，是你把「愿望」当成了「需求」。这一章只练一个动作：把一句「这个不错」，拆成痛点、频率、支付意愿与替代方案，然后判断它到底值不值得做。判断可能是「不做」——那也是收获。</p>
+<p class="bookmap">参考坐标：<b>彼得·德鲁克《管理的实践》</b> · 企业的目的是创造顾客（大意） · 本章补充：支付意愿、替代方案与四种假信号</p>
+</header>
+
+<!-- ================= 实验台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验 01</span>
+<h2>需求筛</h2>
+<span class="station-sub">DEMAND SIEVE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先把「想要」筛成「会买」</h3>
+<p class="mini">这件工具站在五问的第一问「客」：不问「这个东西好不好」，只问「谁在什么场景下，愿意为它付多少钱，而现在他用什么凑合」。先选一个预置，押一个判断，再拨四个数字做一次「访谈」。所有分数与判词都是教学示意模型，不是市场调研，也不预测任何真实生意。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案材料</span><span>EXHIBIT 01 · 公开事实 / 教学转述</span></div>
+<p class="quote">1908 年，福特 T 型车上市，早期售价约 850 美元。到 1920 年代中期，价格降到约 260 美元。1909 年，它的年产量约 1.8 万辆；到 1920 年代，年产量达到两百万辆左右。（常见记述，具体数字因车型与年份而异）</p>
+<p>福特并没有「发现」一个原本不存在的需求。他做的是把价格降到更多人付得起的位置，同时让维修、加油与道路跟着铺开。需求不是一个固定的水池，它随价格、替代方案与使用条件移动。这就是本章要练的事。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">需求筛 · 给一个念头做一次压力测试</span>
+<span class="wb-status" id="c01-status" aria-live="polite">已载入「白领午餐」· 待押注</span>
+</div>
+<div class="wb-body">
+
+<div class="c01-presets" role="group" aria-label="预置场景">
+<button class="chip active" type="button" data-preset="lunch">白领午餐</button>
+<button class="chip" type="button" data-preset="grocery">社区买菜</button>
+<button class="chip" type="button" data-preset="accounting">小企业记账</button>
+<button class="chip" type="button" data-preset="pet">宠物智能项圈</button>
+</div>
+<p class="c01-note" id="c01-case-note">白领午餐：天天发生，痛点中等，替代方案很多（带饭、外卖、便利店）。</p>
+
+<div class="c01-predict" role="group" aria-label="访谈前先押一个判断">
+<span class="c01-plabel">访谈前先押：</span>
+<button class="chip" type="button" data-predict="real">真需求</button>
+<button class="chip" type="button" data-predict="fake">伪需求</button>
+<button class="chip" type="button" data-predict="unsure">说不清</button>
+<p class="c01-pnote">不押也能访谈；押了才知道自己错在哪一层。判词按「需求分 + 支付意愿 + 替代方案」归类，不按你的直觉归类。</p>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>四个输入</h4>
+<div class="slider-row">
+<label for="c01-pain">痛点强度：不解决会怎样 <span class="readout" id="c01-pain-out">62</span></label>
+<input class="range" type="range" id="c01-pain" min="0" max="100" step="1" value="62">
+<span class="scale-ends"><span>0 · 无所谓</span><span>100 · 影响生计</span></span>
+</div>
+<div class="slider-row">
+<label for="c01-freq">发生频率：一年会碰到几次 <span class="readout" id="c01-freq-out">88</span></label>
+<input class="range" type="range" id="c01-freq" min="0" max="100" step="1" value="88">
+<span class="scale-ends"><span>0 · 一辈子一次</span><span>100 · 每天</span></span>
+</div>
+<div class="slider-row">
+<label for="c01-pay">支付意愿：愿意为它掏多少钱 <span class="readout" id="c01-pay-out">55</span></label>
+<input class="range" type="range" id="c01-pay" min="0" max="100" step="1" value="55">
+<span class="scale-ends"><span>0 · 白送也不要</span><span>100 · 立刻付全款</span></span>
+</div>
+<div class="slider-row">
+<label for="c01-alt">替代方案：现在凑合的办法有多好用 <span class="readout" id="c01-alt-out">72</span></label>
+<input class="range" type="range" id="c01-alt" min="0" max="100" step="1" value="72">
+<span class="scale-ends"><span>0 · 完全没辙</span><span>100 · 已经很顺手</span></span>
+</div>
+<label class="switch" for="c01-urgent"><input type="checkbox" id="c01-urgent"> 这件事现在就得解决（不是「以后再说」）</label>
+<p class="mini" style="margin:10px 0 0">「替代方案」是本章最容易被忽略的一格：客户不买你，通常不是不买，而是继续用旧办法、自己动手，或者干脆忍着。</p>
+</div>
+
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats c01-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="c01-score">—</span><span class="stat-label">需求分 / 100</span></div>
+<div class="stat"><span class="stat-num" id="c01-altdiff">—</span><span class="stat-label">替代难度 / 100</span></div>
+<div class="stat"><span class="stat-num c01-k" id="c01-gap">—</span><span class="stat-label">最缺的证据</span></div>
+</div>
+
+<div class="c01-matrix-wrap">
+<div class="c01-matrix" id="c01-matrix" aria-hidden="true">
+<div class="c01-q q-good"><b>替代差 · 愿付高</b><span>真机会：先卖一次</span></div>
+<div class="c01-q q-up"><b>替代好 · 愿付高</b><span>升级生意：得明显更好</span></div>
+<div class="c01-q q-bad"><b>替代差 · 愿付低</b><span>叫好不叫座</span></div>
+<div class="c01-q"><b>替代好 · 愿付低</b><span>别做：客户没有理由换</span></div>
+<span class="c01-cross c01-cross-x" id="c01-cross-x"></span>
+<span class="c01-cross c01-cross-y" id="c01-cross-y"></span>
+<span class="c01-dot" id="c01-dot"></span>
+</div>
+<div class="c01-axis"><span>← 替代方案差</span><span>替代方案好 →</span></div>
+</div>
+
+<div class="c01-verdict" id="c01-verdict">
+<h4>判词</h4>
+<p id="c01-verdict-text">还没做访谈。先选一个预置，押一个判断，再按「做一次访谈」。</p>
+</div>
+</div>
+</div>
+
+<p class="small" style="margin:12px 0 0">模型把「痛点 × 频率 × 支付意愿 ÷ 替代方案」写成了一个简单加权分数；它不包含渠道、信任、法规、竞争与运气，也不代表任何真实市场调研。它只帮你把「我觉得有需求」拆成四个可以追问的数字。</p>
+
+<div class="c01-actions">
+<button class="btn primary" id="c01-run" type="button">做一次访谈 →</button>
+<span class="hint" id="c01-hint">先押一个，再按访谈；改参数后需要重新访谈。</span>
+</div>
+
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint">重置回到「白领午餐」，并清掉押注与结果。</span>
+</div>
+</div>
+
+<div class="c01-conclusion" id="c01-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个顺序：先看客户现在怎么凑合，再看他多久碰到一次，最后才问他愿意付多少。三个答案里，最值钱的是第三个——因为它只能用行为证明，不能用嘴证明。一个点子如果过不了这三关，做得再漂亮也只是作品，不是生意。</p>
+<p>边界：需求判断永远是概率，不是真理。价格、渠道、信任、法规、技术变化，都会让同一个需求从「不存在」变成「成立」，也会让它反过来。这个筛子只能帮你决定「先花小钱验证哪一条」，不能替你决定「一定成」。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「痛点」是问题有多疼，「支付意愿」是有人愿意为解决它掏多少钱。两者常常不重合：社区买菜很疼，但愿意为代买付的钱很少；小企业记账不常发生，但一出错代价很高，付费意愿反而强。把这两个数分开，是本章最重要的一步。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>需求不是「有人要」</h2>
+<p>「有人要」是一句几乎没有信息量的话。谁都想要更健康的身体、更便宜的房租、更省心的孩子教育。想要是无限的，钱是有限的。商业只在两者交叉的地方发生：一个人愿意放弃一部分钱，换你提供的某个具体结果。</p>
+<p>所以，判断需求不能问「这个东西好不好」，要问四个更笨的问题：他在什么场景下会用到？这个场景一年出现几次？不解决会损失什么？现在他用什么办法凑合？四个问题的答案，决定了这是一门生意，还是一个爱好。</p>
+<p>这四个问题对应本章实验台的四个输入：痛点、频率、支付意愿、替代方案。它们不是并列的。支付意愿最硬，替代方案最容易被忽略，频率决定生意的大小，痛点决定客户会不会主动找你。</p>
+<p>这也是为什么「市场规模」这个词容易骗人。一个一百亿的市场，如果由一百个细分场景组成，每个场景的痛点、频次与付费人都不一样，那它对你就不是一百亿，而是其中一个格子。先从最小的格子做起，比先画一张大饼有用。</p>
+
+<h2><span class="h2no">1.2</span>三种假信号：抱怨、夸奖、问卷</h2>
+<p><b>第一种假信号是抱怨。</b>抱怨是免费的。一个人在群里说「这个东西太麻烦了」，并不代表他愿意为解决方案付钱；他可能只是需要一个人听见他。抱怨越多的地方，越容易聚集一群「问题爱好者」，而不是客户。</p>
+<p><b>第二种假信号是夸奖。</b>你把原型拿给朋友看，他们说「这个想法真好」。这句话翻译过来通常是：「我不想打击你。」夸奖是一种社交礼貌，不是购买承诺。真正的承诺有成本：留电话、付定金、签意向、把现在的供应商换掉。</p>
+<p><b>第三种假信号是问卷。</b>问卷问的是「如果……你会不会……」，回答的是一个人在想象中的自己。想象里的自己更健康、更有钱、更有时间；真实场景里的自己会算价格、会拖延、会继续用旧办法。这不是受访者撒谎，而是「说的偏好」和「做的选择」本来就不是一回事。</p>
+<p>那什么信号可信？行为。他有没有为类似的东西付过钱？有没有自己动手做过一个土办法？有没有在深夜搜索过解决方案？有没有因为这个问题换过供应商、搬过家、辞过职？行为有成本，成本会筛掉客气。</p>
+
+<h2><span class="h2no">1.3</span>替代方案才是你的对手</h2>
+<p>创业者常以为自己在和同行竞争。多数时候，客户真正的替代方案是「什么都不做」。带饭、忍一忍、让实习生做、用 Excel、把问题推给下个季度——这些办法不优雅，但便宜、熟悉、没有学习成本。</p>
+<p>你的产品要赢得客户，不是比同行好一点，而是要比「继续凑合」好到值得他改变习惯。这个「好到值得」的门槛，往往比想像的高。客户要付出：钱、时间、学习成本、切换风险、被同事嘲笑的风险。你只降低价格，不一定能跨过这道门槛。</p>
+<p>B2B 生意里，替代方案还多一层：客户的组织习惯。一个采购流程、一张审批表、一个用了十年的供应商关系，都是替代方案。你的产品即便更好，也要有人愿意为它去改流程、担责任。这也是为什么企业软件的销售周期常常比消费产品长得多。</p>
+<p>所以实验台里「替代方案好用度」是反向计分的：替代方案越好用，你的需求分越低。这不是说替代方案好就不能做，而是说你必须回答一个更具体的问题：现有办法在哪一个环节让人最难受？你能不能只把那一个环节做得明显更好？</p>
+<blockquote class="quote-block">企业的目的只有一个有效定义：创造顾客。顾客决定企业是什么，顾客愿意为商品或服务付钱，是把资源变成财富的唯一途径。<span class="src">—— 彼得·德鲁克《管理的实践》，1954，大意 / 教学概括</span></blockquote>
+
+<h2><span class="h2no">1.4</span>价格是一把筛子：T 型车的启示</h2>
+<p>福特 T 型车的故事常被讲成「流水线降低了成本」。这只讲了一半。另一半是：成本下降之后，福特不断降价，把原本买不起车的人变成了顾客。1908 年约 850 美元的售价，对当时的普通家庭是一笔巨款；到 1920 年代中期降到约 260 美元，市场就从「有钱人的玩具」变成了「普通人的工具」。</p>
+<p>价格不只是你赚多少，它也是你在筛选谁进来。定价高，你服务少数人，单位毛利厚；定价低，你服务多数人，必须靠规模、效率或后续收入把钱赚回来。两种都可能是好生意，但它们要求完全不同的能力。最危险的是「按少数人的成本定价，却想服务多数人」。</p>
+<p>福特还做了一件配套的事：建立经销商与维修网络，让「买了车之后怎么办」有答案。没有加油、维修、道路，低价车也只是一个昂贵的铁壳。需求从来不是单一产品的事，它是一整套使用条件的事。</p>
+<p>这也解释了为什么「需求」不是固定的。同样的产品，价格降一半，可能多出十倍买得起的人；渠道换一个，可能多出一批从没听过你的人；把安装、维修、教学一并解决，可能让一批「想买但不会用」的人变成客户。需求会随条件移动，判断需求时要把条件一起看。</p>
+<div class="callout tip"><span class="tag">做法</span><p>把「访谈」换成「预售」。找十个真正有这个问题的人，不讲愿景，只讲一个具体结果、一个价格、一个交付时间，看有几个人愿意付定金。定金是最便宜的市场调研：它同时测试了痛点、支付意愿和信任。十个人里没有一个愿意付，不代表永远不行，但至少说明你还没找到那个「愿意现在付」的场景。</p></div>
+
+<h2><span class="h2no">1.5</span>反例与边界：需求可以被创造</h2>
+<p>「先做调研」不是万能药。iPhone 发布前，没有一份问卷能问出「你想要一台没有键盘、能装进口袋的电脑」。亨利·福特那句被传烂了的话——「如果我问人们想要什么，他们会说想要更快的马」——不管他有没有真的说过，都指向一个事实：顾客通常只能在你给出的选项里选择，没法替你发明选项。</p>
+<p>但「需求可以被创造」这句话有一半是幸存者偏差。我们记住了 iPhone，没记住同样试图教育市场、最后把钱烧光的几千个项目。创造需求的人，通常要同时承担三件事：教育市场的成本、等待市场成熟的现金、以及被后来者摘桃子的风险。苹果能承担，是因为它有品牌、渠道、现金和一批愿意尝鲜的用户；多数创业者没有。</p>
+<p>所以更稳的做法不是「创造需求」或「跟随需求」二选一，而是分清哪一部分是已有的、哪一部分是你要教育的。已有的部分，用预售和访谈验证；要教育的部分，先算清楚你能撑多久。撑不住的教育，不叫远见，叫赌。</p>
+<p>判断「谁在创造需求、谁在跟随需求」有一个笨办法：看谁在付教育市场的账。第一个做智能手环的人要教用户为什么需要它；等到市场成熟，跟随者可以用更低的价格进来，因为他们不用再付这笔学费。先发不一定是优势，除非你能把教育成本变成品牌资产。</p>
+<p>还有一种反向错误：把「没人买」直接当成「没有需求」。也可能是价格错了、渠道错了、信任不够、时机太早。需求判断不是一次判决，是一串可修正的假设。你要做的不是给它下一个终极结论，而是设计一个又一个便宜的小实验，让假设更快地暴露。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「这个市场很大」不是需求证据，是行业报告的结论；「用户说会买」不是需求证据，是社交礼貌；「我们已经投入了这么多」更不是需求证据，是沉没成本。唯一值得信的证据，是有人在没有你催促的情况下，为类似的结果付过钱，或者愿意为你承诺的结果先付一笔。</p></div>
+<p>下一章，我们假设你已经找到了一个愿意付钱的人。接下来要算的是：这一单，你到底赚不赚钱。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把这一章钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">下面哪一种信号，最接近「真需求」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>十个朋友里有八个说「这个想法不错」</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>目标客户已经在为类似的解决方案付钱，或者愿意先付定金</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>行业报告说这个市场规模有几百亿</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>问卷里 70% 的人勾了「会购买」</span></button>
+<p class="explain">朋友的好评是社交礼貌，行业报告是别人的汇总，问卷勾选是「说的偏好」。只有带成本的行动——已经为替代方案付钱、愿意付定金、愿意换供应商——才接近「做的选择」。注意：这不是说问卷没用，而是说问卷只能用来发现问题、测试措辞，不能用来证明购买意愿。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">为什么「问卷里说会买」常常不可靠？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为样本量总是不够大</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为受访者一定会故意撒谎</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为问卷问的是想象，掏钱发生在具体价格、场景与替代方案里</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为问卷只能问年轻人</span></button>
+<p class="explain">受访者通常没有撒谎，他们只是在想象一个更理想的自己。真正的购买发生在具体情境里：这个月有没有预算、现在的东西还能不能用、同事会不会反对、出了问题谁负责。问卷能帮你找到问题，不能替你完成交易。把「会买」当成「已买」，是小生意最常见的死法之一。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">福特 T 型车不断降价，最直接说明了什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>需求的总量是固定的，降价只是抢同行的客户</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>价格下降会把「买不起」的人变成顾客，需求随条件移动</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要价格足够低，任何产品都能卖出去</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>低价一定比高价更赚钱</span></button>
+<p class="explain">T 型车的降价把汽车从少数人的玩具变成普通人的工具，买得起的人群随价格扩大。这不等于「低价万能」：降价能否持续，取决于成本、规模与后续收入；也不等于「需求无限」，只是说明需求曲线会随价格、渠道与配套条件移动。A 把市场看成固定蛋糕，C、D 把低价当成充分条件，都过度了。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写一个你亲历或观察过的「伪需求」：当时谁在抱怨？谁真的付了钱？你忽略了哪一个替代方案？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch01-note" rows="6" aria-label="第 01 章实验记录：一个伪需求" placeholder="例如：我们做过一个「帮大学生整理课堂笔记」的工具，问卷里 80% 的人说需要。上线后才发现，多数人期末才需要，而且已经有学长笔记、群文件和拍照存档。真正愿意付钱的是少数要考研的人，他们要的不是「整理」，是「押题」。我们忽略了替代方案有多顺手，也忽略了「谁在什么时间真的会掏钱」。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本实验完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 回到总览</span><span class="t">九个实验与五问</span></a>
+<a class="next" href="ch02-unit.html"><span class="dir">下一章 →</span><span class="t">单位经济：一单生意赚不赚钱</span></a>
+</nav>
+<p class="small">本页是商业学习材料，不构成投资、法律或财务建议。所有读数与评分均为教学示意，不代表任何真实企业的经营数据。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var PRESETS = {
+  lunch: {
+    pain: 62, freq: 88, pay: 55, alt: 72, urgent: false,
+    name: "白领午餐",
+    note: "白领午餐：天天发生，痛点中等，替代方案很多（带饭、外卖、便利店）。"
+  },
+  grocery: {
+    pain: 74, freq: 92, pay: 38, alt: 55, urgent: true,
+    name: "社区买菜",
+    note: "社区买菜：痛感强、频率高，但愿意为「代买」付的钱很少。"
+  },
+  accounting: {
+    pain: 90, freq: 35, pay: 85, alt: 45, urgent: true,
+    name: "小企业记账",
+    note: "小企业记账：不常发生，但一旦出错代价高，付费意愿反而强。"
+  },
+  pet: {
+    pain: 32, freq: 20, pay: 48, alt: 78, urgent: false,
+    name: "宠物智能项圈",
+    note: "宠物智能项圈：听起来新鲜，痛点和频率都弱，普通项圈加手机已经够用。"
+  }
+};
+
+var state = { preset: "lunch", prediction: null, ran: false, result: null };
+
+var painEl = document.getElementById("c01-pain");
+var freqEl = document.getElementById("c01-freq");
+var payEl = document.getElementById("c01-pay");
+var altEl = document.getElementById("c01-alt");
+var urgentEl = document.getElementById("c01-urgent");
+var painOut = document.getElementById("c01-pain-out");
+var freqOut = document.getElementById("c01-freq-out");
+var payOut = document.getElementById("c01-pay-out");
+var altOut = document.getElementById("c01-alt-out");
+var statusEl = document.getElementById("c01-status");
+var feedback = document.getElementById("c01-feedback");
+var caseNote = document.getElementById("c01-case-note");
+var hint = document.getElementById("c01-hint");
+var runBtn = document.getElementById("c01-run");
+var scoreEl = document.getElementById("c01-score");
+var altDiffEl = document.getElementById("c01-altdiff");
+var gapEl = document.getElementById("c01-gap");
+var verdictText = document.getElementById("c01-verdict-text");
+var dot = document.getElementById("c01-dot");
+var crossX = document.getElementById("c01-cross-x");
+var crossY = document.getElementById("c01-cross-y");
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var predictBtns = Array.prototype.slice.call(document.querySelectorAll("[data-predict]"));
+
+var LABELS = { real: "真需求", fake: "伪需求", unsure: "说不清" };
+var CAT_WORD = { real: "真需求", fake: "伪需求", wait: "待验证", weak: "弱需求" };
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function readInputs() {
+  return {
+    pain: Number(painEl.value),
+    freq: Number(freqEl.value),
+    pay: Number(payEl.value),
+    alt: Number(altEl.value),
+    urgent: urgentEl.checked
+  };
+}
+
+function scoreOf(p) {
+  var base = p.pain * 0.34 + p.freq * 0.20 + p.pay * 0.31 + (100 - p.alt) * 0.15;
+  if (!p.urgent) base *= 0.82;
+  return Math.round(clamp(base, 0, 100));
+}
+
+function classify(score, p) {
+  if (p.pay < 40) {
+    return {
+      key: "fake",
+      label: "伪需求 · 有人喊，没人付",
+      body: "痛点也许是真的，但支付意愿太低。客户愿意抱怨，不等于愿意掏钱；这类需求通常要靠广告、补贴或政策来维持，一旦停止投入就会消失。先别扩产品，先去找一个「愿意现在付」的细分人群。"
+    };
+  }
+  if (p.alt >= 70 && p.pain < 60) {
+    return {
+      key: "fake",
+      label: "伪需求 · 现有方案够用",
+      body: "客户的问题不够疼，而现有办法已经够顺手。你的产品要好到「值得他改变习惯」，而不是只好一点点。要么找到一个现有方案明显失效的场景，要么把价格降到接近零、把麻烦降到接近零。"
+    };
+  }
+  if (score >= 70) {
+    return {
+      key: "real",
+      label: "真需求 · 值得小规模测试",
+      body: "四个条件里至少有三个站得住：够疼、够频繁、有人愿意付，而且现有方案不够好。下一步不是融资、不是扩团队，是尽快卖一次：用真实价格、真实交付，验证「愿意付」不是问卷里的一句话。"
+    };
+  }
+  if (score >= 55) {
+    return {
+      key: "wait",
+      label: "待验证 · 先卖一次再投入",
+      body: "方向不算错，但证据还不够。最可能的短板是支付意愿或替代方案：客户可能觉得「有更好，但没有也行」。别急着做完整产品，先做一个只解决最疼那一步的最小版本，向十个人收一次钱。"
+    };
+  }
+  return {
+    key: "weak",
+    label: "弱需求 · 先别做",
+    body: "痛点、频率、支付意愿里至少有两项偏弱，替代方案又够用。这不是说永远不能做，而是说现在做，大概率是在为一个不存在的市场付学费。把参数改一改，看看要满足什么条件，它才值得做；那些条件就是你的下一组假设。"
+  };
+}
+
+function gapOf(p) {
+  if (p.pay < 45) return { key: "付费", text: "付费证据：有没有人已经为类似的东西掏过钱？" };
+  if (p.pain < 50) return { key: "痛点", text: "痛点证据：不解决会损失什么？损失由谁承担？" };
+  if (p.freq < 45) return { key: "频率", text: "频率证据：一年会发生几次？低频生意靠什么复购？" };
+  if (p.alt > 65) return { key: "替代", text: "替代证据：现有办法在哪一个环节最让人难受？" };
+  return { key: "成交", text: "成交证据：先卖出十单，再谈市场有多大。" };
+}
+
+function nextStepOf(p, gap) {
+  if (gap.key === "付费") return "下一步：做一个预售页，写清价格与交付时间，只投给二十个目标客户，看有几个人付定金。";
+  if (gap.key === "痛点") return "下一步：找五个「最近真的被这件事坑过」的人，问他们上次损失了什么、怎么处理的，不要问「你会不会买」。";
+  if (gap.key === "频率") return "下一步：先判断这是一次性生意还是重复生意；一次性生意要靠客单价与转介绍，重复生意才谈留存。";
+  if (gap.key === "替代") return "下一步：把现有替代方案的步骤写下来，圈出最麻烦的一步；只做那一步，别做全套。";
+  return "下一步：用真实价格卖十单。卖不动，再回来改参数；卖得动，再谈放大。";
+}
+
+function paintInputs() {
+  painOut.textContent = painEl.value;
+  freqOut.textContent = freqEl.value;
+  payOut.textContent = payEl.value;
+  altOut.textContent = altEl.value;
+}
+
+function paintPrediction() {
+  predictBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-predict") === state.prediction);
+  });
+}
+
+function clearRun(msg) {
+  state.ran = false;
+  state.result = null;
+  scoreEl.textContent = "—";
+  altDiffEl.textContent = "—";
+  gapEl.textContent = "—";
+  dot.classList.remove("show");
+  crossX.classList.remove("show");
+  crossY.classList.remove("show");
+  verdictText.innerHTML = "还没做访谈。先选一个预置，押一个判断，再按「做一次访谈」。";
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  statusEl.textContent = msg || "参数已改 · 重新押注";
+}
+
+function paintResult(r, p) {
+  scoreEl.textContent = String(r.score);
+  altDiffEl.textContent = String(100 - p.alt);
+  gapEl.textContent = r.gap.key;
+  dot.classList.add("show");
+  crossX.classList.add("show");
+  crossY.classList.add("show");
+  var left = clamp(5 + p.alt * 0.9, 5, 95);
+  var bottom = clamp(5 + p.pay * 0.9, 5, 95);
+  dot.style.left = left + "%";
+  dot.style.bottom = bottom + "%";
+  crossX.style.bottom = bottom + "%";
+  crossY.style.left = left + "%";
+  verdictText.innerHTML = "<b>" + r.verdict.label + "</b>　需求分 " + r.score + " / 100。替代难度 " + (100 - p.alt) + " / 100。" + r.gap.text;
+  statusEl.textContent = "访谈完成 · 需求分 " + r.score + " · " + r.verdict.label;
+}
+
+function run() {
+  var p = readInputs();
+  var score = scoreOf(p);
+  var verdict = classify(score, p);
+  var gap = gapOf(p);
+  var r = { score: score, verdict: verdict, gap: gap };
+  state.ran = true;
+  state.result = r;
+  paintResult(r, p);
+
+  var cat = verdict.key;
+  var predMatch = state.prediction === cat || (state.prediction === "unsure" && cat === "wait");
+  var predLine;
+  var cls = "wb-feedback show";
+  if (state.prediction) {
+    if (predMatch) {
+      predLine = "你押的「" + LABELS[state.prediction] + "」" + (state.prediction === "unsure" ? "方向对了" : "押中了") + "。";
+      cls += " ok";
+    } else {
+      predLine = "你押的是「" + LABELS[state.prediction] + "」，模型把它归到「" + (CAT_WORD[cat] || "说不清") + "」。";
+      cls += " no";
+    }
+  } else {
+    predLine = "这次没有押注，所以没有「押中/押错」可谈。";
+  }
+
+  feedback.className = cls;
+  feedback.innerHTML = "<b>需求分 " + score + " / 100 · " + verdict.label + "。</b>" + predLine +
+    "<br>" + verdict.body +
+    "<br><b>" + gap.text + "</b>" +
+    "<br><span class=\"small\">" + nextStepOf(p, gap) + " 模型只做教学示意，不对应任何真实市场调研。</span>";
+  hint.textContent = "改参数或换预置，再押一次；注意判词在哪一层改口。";
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.prediction = null;
+  painEl.value = p.pain;
+  freqEl.value = p.freq;
+  payEl.value = p.pay;
+  altEl.value = p.alt;
+  urgentEl.checked = p.urgent;
+  caseNote.textContent = p.note;
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === key);
+  });
+  paintInputs();
+  paintPrediction();
+  clearRun("已载入「" + p.name + "」· 待押注");
+  hint.textContent = "先押一个，再按访谈；改参数后需要重新访谈。";
+}
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+predictBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.prediction = b.getAttribute("data-predict");
+    if (state.ran) clearRun("押注已改 · 重新访谈");
+    paintPrediction();
+    statusEl.textContent = "已押「" + LABELS[state.prediction] + "」· 按访谈看结果";
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+  });
+});
+
+[painEl, freqEl, payEl, altEl].forEach(function (el) {
+  el.addEventListener("input", function () {
+    state.preset = "custom";
+    state.prediction = null;
+    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+    caseNote.textContent = "自定义参数：四个数字由你拨。没有标准答案，只有你能不能解释判词。";
+    paintInputs();
+    paintPrediction();
+    clearRun("自定义参数 · 先押注，再访谈");
+  });
+});
+
+urgentEl.addEventListener("change", function () {
+  state.prediction = null;
+  paintPrediction();
+  clearRun("紧急度开关已改 · 先押注，再访谈");
+});
+
+runBtn.addEventListener("click", run);
+
+document.getElementById("c01-reset").addEventListener("click", function () {
+  setPreset("lunch");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>回到「白领午餐」，押注与结果都清空了。重置不是回到「正确答案」，而是让你重新押一次，看看判断在哪一层偏了。";
+});
+
+setPreset("lunch");
+})();</script>
+</body>
+</html>

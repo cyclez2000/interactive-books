@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第七章 · 归纳法的问题 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 07 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">归纳法的问题</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第七章 · THE PROBLEM OF INDUCTION</p>
+    <span class="opener-num" aria-hidden="true">07</span>
+    <h1>归纳法的问题</h1>
+    <p class="lede">火鸡每天都被喂养。它观察了一千天，每一天都验证了“主人会来”这个规律；它的信心与日俱增，甚至写下了自己的归纳模型。然后，感恩节到了。<strong>归纳法的问题不在于过去的观察太少，而在于它永远无法保证下一天。</strong></p>
+    <p class="bookmap">原书对应：<b>第一部《梭伦的警告》</b>第 7 章「归纳法的问题」——从培根到休谟、黑天鹅、波普尔的回答、开放社会</p>
+  </header>
+
+  <!-- ============ 实验 07A：火鸡日历 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 07A · 火鸡日历 — 一千天的证据，挡不住第一千零一天</h2>
+      <span class="panel-sub">每天的投喂量几乎不变 · 火鸡的“历史吻合度”随天数上升 · 感恩节固定在观测期之后</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="turkeyCalendar" aria-label="上图是每天的投喂量，几乎是一条水平线；下图是火鸡对“明天会被投喂”的信心，随观察天数上升。第1001天出现红色断崖，投喂归零，信心崩塌"></canvas>
+      <p class="figcap">上图是火鸡看到的证据：每天都有食物，数量稳定，偶尔有一点噪声。下图是它根据这些证据建立的信心：观察得越久，信心越高，模型拟合得越好。<b>在第 1000 天，它的归纳法几乎是完美的</b>——数据支持、统计显著、没有反例。可第 1001 天是感恩节。塔勒布要说的不是“火鸡很笨”，而是：<b>再多的正面证据，也无法逻辑地推出“下一天一定一样”</b>。你只能证伪，不能证实。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="tkDays">已经观察的天数</label><input id="tkDays" type="range" min="50" max="1000" step="10" value="1000"><output>1000 天</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="tkShock">让第 1001 天到来</button>
+        <button class="chip" type="button" id="tkReset">重置</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">已观察天数<b class="plain" id="tkSeen">—</b></span>
+      <span class="stat">历史吻合度<b class="cyan" id="tkFit">—</b></span>
+      <span class="stat">火鸡的信心<b class="amber" id="tkConf">—</b></span>
+      <span class="stat">感恩节<b class="red" id="tkLeft">—</b></span>
+      <span class="stat">实际投喂（感恩节）<b id="tkDay1001">—</b></span>
+    </div>
+    <p class="panel-note">玩法：拖动「已经观察的天数」，看火鸡的信心如何随证据增加。100 天时它还有点犹豫，1000 天时它已经“确定”了。然后点「让第 1001 天到来」——<b>注意，前面的数据一个都没变</b>，变的只是“下一天”。这就是归纳法的裂缝：它不是被反例打败的，而是被<b>时间</b>打败的。再试一次：把观察天数调到 50，感恩节依然在观测期的下一天，但火鸡的信心会低很多——信心来自样本，不来自真相。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">7.1</span>从培根到休谟</h2>
+    <p>培根相信，观察足够多的正面例子，就能归纳出规律。休谟泼了一盆冷水：<strong>无论你观察了多少次“太阳升起”，都不能逻辑地证明“明天太阳一定升起”。</strong>归纳法依赖一个未经证明的假设——未来会像过去。而这个假设本身，只能靠归纳法来证明，于是循环。</p>
+    <p>塔勒布不是要我们放弃归纳。生活必须依赖经验，否则寸步难行。他要提醒的是：<em>归纳给出的只是“到目前为止成立”，不是“必然成立”</em>。把前者当成后者，就是火鸡的错误。</p>
+
+    <h2><span class="h2no">7.2</span>火鸡的感恩节</h2>
+    <p>书里最著名的思想实验之一：一只火鸡被喂养了 1000 天。它观察、记录、建模，发现“每天都有食物”这个规律的可信度越来越高。它甚至可能得出结论：主人爱它。第 1001 天，主人带来了刀，而不是食物。</p>
+    <p>这个故事的可怕之处在于：<strong>火鸡的归纳在它被宰杀之前，是“正确”的。</strong>它的数据没有错、模型没有错、统计显著性也没有错。错的是它把“过去 1000 天”当成了“未来所有天”的代表。塔勒布说，很多专家就是这只火鸡：他们的模型在危机前表现完美，因为危机还没来。</p>
+
+    <h2><span class="h2no">7.3</span>波普尔的回答：证伪</h2>
+    <p>波普尔给出的方案不是“收集更多正面证据”，而是<strong>寻找反例</strong>。一个理论之所以科学，不是因为它被证实了多少次，而是因为它<em>可以被证伪</em>：你能说出在什么情况下它会错。不能说出“什么情况下我会错”的理论，不是科学，是信仰。</p>
+    <p>塔勒布把这条原则用在金融上：不要问“这个策略过去赚了多少”，要问“它在什么情况下会爆掉”。前者是火鸡的统计，后者是风险的结构。<strong>知道自己的理论会在哪里死，比知道它过去活得多好更重要。</strong></p>
+
+    <h2><span class="h2no">7.4</span>开放社会与“没有人是完美的”</h2>
+    <p>波普尔还把证伪原则推到政治：一个开放社会不追求“永远正确”的真理，而是保留<em>纠错机制</em>——选举、言论自由、独立司法、可以质疑的权威。塔勒布把这叫“开放社会”：不是没有错误，而是错误可以被发现、被替换。</p>
+    <p>这与火鸡的故事是一体两面：火鸡的问题不是“模型不够好”，而是<strong>没有纠错机制</strong>。它无法测试“主人会不会杀我”，因为它没有反例、没有替代假设、没有退出选项。一个健康的系统，应该让人能在感恩节之前发现不对劲。</p>
+    <div class="quote">
+      “火鸡在感恩节之前，每天都过得很好。”
+      <cite>归纳法问题的经典表述 · 原书第 7 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验里的“历史吻合度”是一个教学指标：观察天数越多，投喂序列越稳定，拟合度越高。它不是严格的统计检验，而是想让你看到<b>信心如何随样本增加</b>。感恩节是人为固定的——在真实世界里，你往往不知道它在哪一天。</p>
+    </div>
+    <p>下一章把“样本”推到社会层面：为什么你总觉得“隔壁的百万富翁”比自己厉害？因为街区、媒体和朋友圈，都在做同一件事——筛选。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">7.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">火鸡的故事最核心的寓意是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>火鸡不够聪明，数据收集得太少</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>主人一定是坏人</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>再多的正面证据也无法逻辑地保证未来；归纳法无法排除“第 1001 天”的结构性变化</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有统计模型都没有价值</span></button>
+    <p class="explain">火鸡的问题不是数据少，而是<b>归纳的结构</b>：过去成立不能推出未来必然成立，尤其是当系统存在“感恩节”这种看不见的机制时。C 正确。A 是常见的误读；B 道德化；D 过度否定。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">波普尔认为，一个理论“科学”的标志是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>被尽可能多的人相信</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它可以被证伪：你能说出在什么情况下它会错</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它使用了复杂的数学</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它解释了所有已知现象</span></button>
+    <p class="explain">证伪主义的核心是<b>可错性</b>：理论必须冒被推翻的风险。B 正确。A 是诉诸群众；C 是形式；D 恰恰是危险信号——能解释一切的理论，往往什么也预测不了。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在实验 07A 里，把观察天数从 1000 调到 50，主要改变了什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>火鸡的信心/拟合度下降，但“第 1001 天”的结构性风险并没有消失</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>感恩节被取消了</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>投喂量真的变了</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>归纳法变得有效了</span></button>
+    <p class="explain">观察天数只改变<b>证据的多少</b>，不改变世界是否存在“感恩节”。样本少时信心低，样本多时信心高，但两者都可能错——A 正确。B、C 不在模型里；D 与题意相反。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>归纳法给你的是“过去成立”，不是“未来必然”。下一章把这个问题放到人群里：当样本被媒体、街区和朋友圈筛选过，你看到的“成功”还剩下多少信息？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch06-skewness.html"><span class="dir">← 上一章</span><span class="t">偏态与不对称</span></a>
+      <a class="next" href="ch08-millionaires.html"><span class="dir">下一章 →</span><span class="t">隔壁的百万富翁</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 07A：火鸡日历
+   投喂量 = 10 + 小噪声；火鸡信心 = 1 − 1/(天数+1)。
+   观测期结束于第 n 天；感恩节固定在第 1001 天。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("turkeyCalendar");
+  if (!cv) return;
+  const LW = 960, LH = 500;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", AMBER = "#d9a441", RED = "#e06a55";
+  const CYAN = "#6fc3b0", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  let days = 1000, shock = false;
+  let food = [], conf = [];
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function build() {
+    food = [];
+    conf = [];
+    for (let d = 1; d <= days; d++) {
+      food.push(10 + 0.35 * gauss());
+      conf.push(1 - 1 / (d + 1));
+    }
+    if (shock) {
+      food.push(0);
+      conf.push(0);
+    }
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("tkSeen")) return;
+    const c = 1 - 1 / (days + 1);
+    $("tkSeen").textContent = days + " 天";
+    $("tkFit").textContent = (c * 100).toFixed(1) + "%";
+    $("tkConf").textContent = (c * 100).toFixed(1) + "%";
+    $("tkLeft").textContent = "第 " + (days + 1) + " 天";
+    $("tkDay1001").textContent = shock ? "0" : "未发生";
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("火鸡看到的证据", 28, 30, TXT, "600 12.5px " + MONO);
+    label("每天的投喂量几乎不变 · 观察 " + days + " 天 · 第 " + (days + 1) + " 天是感恩节", 28, 48, DIM, "10px " + MONO);
+
+    const X0 = 70, X1 = 910;
+    function xOf(d) { return X0 + (X1 - X0) * (d - 1) / days; }
+
+    /* —— 上：投喂量 —— */
+    const FY0 = 80, FY1 = 240;
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(X0 + 0.5, FY0 + 0.5, X1 - X0, FY1 - FY0);
+    for (let g = 1; g <= 3; g++) {
+      const y = FY1 - (FY1 - FY0) * g / 3;
+      ctx.beginPath(); ctx.moveTo(X0, y + 0.5); ctx.lineTo(X1, y + 0.5); ctx.stroke();
+    }
+    ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("10", X0 - 6, FY1 - (FY1 - FY0) * 10 / 12);
+    ctx.fillText("0", X0 - 6, FY1);
+
+    ctx.beginPath();
+    ctx.strokeStyle = MINT; ctx.lineWidth = 1.6;
+    for (let i = 0; i < food.length; i++) {
+      const d = i + 1;
+      const y = FY1 - Math.max(0, Math.min(12, food[i])) / 12 * (FY1 - FY0);
+      if (i === 0) ctx.moveTo(xOf(d), y); else ctx.lineTo(xOf(d), y);
+    }
+    ctx.stroke();
+
+    /* 观测结束线 */
+    const xe = xOf(days);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(201,214,205,.35)";
+    ctx.beginPath(); ctx.moveTo(xe, FY0); ctx.lineTo(xe, 430); ctx.stroke();
+    ctx.setLineDash([]);
+    label("观测到这里", xe - 4, FY0 + 14, "rgba(201,214,205,.55)", "9px " + MONO, "right");
+
+    /* 感恩节：观测期的下一天 */
+    const xs = xOf(days + 1);
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = RED;
+    ctx.beginPath(); ctx.moveTo(xs, FY0); ctx.lineTo(xs, 430); ctx.stroke();
+    ctx.setLineDash([]);
+    label("感恩节", xs - 6, FY0 - 6, RED, "9.5px " + MONO, "right");
+
+    if (shock) {
+      const y0 = FY1 - 10 / 12 * (FY1 - FY0);
+      ctx.strokeStyle = RED; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(xOf(days), y0); ctx.lineTo(xs, FY1); ctx.stroke();
+      ctx.fillStyle = RED;
+      ctx.beginPath(); ctx.arc(xs, FY1, 4, 0, Math.PI * 2); ctx.fill();
+      label("归零", xs - 6, FY1 - 8, RED, "10px " + MONO, "right");
+    }
+
+    /* —— 下：信心 —— */
+    label("火鸡的信心：明天还会被投喂", 28, 280, TXT, "600 12.5px " + MONO);
+    const CY0 = 300, CY1 = 430;
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(X0 + 0.5, CY0 + 0.5, X1 - X0, CY1 - CY0);
+    for (let g = 0; g <= 4; g++) {
+      const y = CY1 - (CY1 - CY0) * g / 4;
+      ctx.beginPath(); ctx.moveTo(X0, y + 0.5); ctx.lineTo(X1, y + 0.5); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText((g * 25) + "%", X0 - 6, y);
+    }
+
+    ctx.beginPath();
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 2;
+    for (let i = 0; i < conf.length; i++) {
+      const d = i + 1;
+      const y = CY1 - conf[i] * (CY1 - CY0);
+      if (i === 0) ctx.moveTo(xOf(d), y); else ctx.lineTo(xOf(d), y);
+    }
+    ctx.stroke();
+
+    if (shock) {
+      const yPre = CY1 - (1 - 1 / (days + 1)) * (CY1 - CY0);
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = RED;
+      ctx.beginPath(); ctx.moveTo(xs, yPre); ctx.lineTo(xs, CY1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = RED;
+      ctx.beginPath(); ctx.arc(xs, CY1, 4, 0, Math.PI * 2); ctx.fill();
+      label("信心崩塌", xs - 6, CY1 - 12, RED, "9.5px " + MONO, "right");
+    }
+
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+    ctx.fillText("第 1 天", X0, CY1 + 8);
+    ctx.fillText("第 " + days + " 天", xe, CY1 + 8);
+    ctx.fillText("第 " + (days + 1) + " 天", xs, CY1 + 8);
+
+    label("正面证据越多，信心越高；但归纳法无法证明“下一天”", 28, LH - 20, DIM, "10px " + MONO);
+  }
+
+  CT.range("tkDays", function (v) { days = Math.round(v); shock = false; build(); draw(); return days + " 天"; });
+  document.getElementById("tkShock").addEventListener("click", function () {
+    shock = true; build(); draw();
+  });
+  document.getElementById("tkReset").addEventListener("click", function () {
+    shock = false; build(); draw();
+  });
+
+  build();
+  draw();
+  window.addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>
+

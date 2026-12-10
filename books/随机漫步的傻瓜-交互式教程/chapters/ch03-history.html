@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第三章 · 从数学角度看历史 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 03 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">从数学角度看历史</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第三章 · A MATHEMATICAL MEDITATION ON HISTORY</p>
+    <span class="opener-num" aria-hidden="true">03</span>
+    <h1>从数学角度看历史</h1>
+    <p class="lede">历史只发生一次，所以我们很容易把它当成“必然”。塔勒布提出一个冒犯性的做法：<strong>用蒙特卡洛生成很多段可能的历史，再回头看你手里这一段。</strong>你会发现，同样的漂移与波动，可以长出完全不同的故事；而我们对“为什么会这样”的解释，往往只是给一条随机路径补写的旁白。</p>
+    <p class="bookmap">原书对应：<b>第一部《梭伦的警告》</b>第 3 章「从数学角度看历史」——蒙特卡洛数学、历史的分层、温度计与新闻、菲洛斯特拉托斯在蒙特卡洛</p>
+  </header>
+
+  <!-- ============ 实验 03A：噪声显微镜 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 03A · 噪声显微镜 — 同一段历史，按天、按月、按年看</h2>
+      <span class="panel-sub">三段曲线来自同一条日收益序列 · 只是采样频率不同</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="noiseScope" aria-label="三幅并排的累计收益曲线：左图按天采样，剧烈震荡；中图按月采样，较平滑；右图按年采样，接近一条上升的缓坡。三者使用同一条底层日收益序列"></canvas>
+      <p class="figcap">三幅图画的是<strong>同一段历史</strong>：左边每天一个点，中间每月一个点，右边每年一个点。底层过程完全相同——年化漂移与波动都没变。<b>越往左，噪声越响；越往右，信号越清楚。</b>每天看盘的人，大部分时间是在对噪声做反应；每年看一次的人，才有机会看见漂移。塔勒布说，新闻是“噪声的放大器”，原因就在这里：它把高频的随机波动，包装成了每日的因果关系。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="nsYears">观察年数</label><input id="nsYears" type="range" min="5" max="30" step="1" value="15"><output>15 年</output></div>
+        <div class="ctl"><label for="nsMu">年化漂移</label><input id="nsMu" type="range" min="0" max="15" step="1" value="8"><output>8%</output></div>
+        <div class="ctl"><label for="nsVol">年化波动</label><input id="nsVol" type="range" min="5" max="60" step="1" value="20"><output>20%</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="nsAgain">换一段历史</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">最终净值<b class="amber" id="nsFinal">—</b></span>
+      <span class="stat">日频信号占比<b class="cyan" id="nsSignal">—</b></span>
+      <span class="stat">正收益天数占比<b class="plain" id="nsUpDays">—</b></span>
+      <span class="stat">年度胜率<b id="nsYearWin">—</b></span>
+      <span class="stat">最大回撤<b class="red" id="nsDrawdown">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先把「年化漂移」拉到 <b>0</b>，再换几段历史——三幅图依然会长成“有趋势”的样子，但终点只是随机游走。然后把漂移拉到 8%，观察一个反直觉的事实：<b>日线仍然像心电图，年线却稳稳向上</b>。这不是因为日线“更真实”，而是因为你把同一个信号切得太碎，噪声在每一片里都占了上风。最后看「日频信号占比」：它大致等于 (漂移 / 波动) ÷ √252。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">3.1</span>历史是一台生成器的一次抽样</h2>
+    <p>塔勒布把蒙特卡洛方法比作一台“历史生成器”：给定漂移、波动、跳跃概率，它可以吐出无数条可能的历史。你手里这条，只是其中一条。这个想法之所以重要，是因为我们太容易把“已经发生”当成“本来就会发生”。</p>
+    <p>他尤其反感一种历史学：从结果倒推原因，把每一个拐点都解释成必然。用他的话说，历史是<strong>分层</strong>的：有些东西是结构（地理、生物、制度），有些东西是噪声（某一天的新闻、某个人的情绪）。我们却常常把噪声层的故事，当成结构层的规律。</p>
+
+    <h2><span class="h2no">3.2</span>噪声与信息：你观察得越勤，噪声越多</h2>
+    <p>书里有一个很实用的换算：如果年化漂移是 8%，年化波动是 20%，那么<strong>日频的“信号/噪声”比大约只有 2.5%</strong>。换句话说，你每天看到的涨跌，九成七以上是噪声。按月看，信噪比会提高；按年看，信号才开始显形。</p>
+    <p>这不是说高频数据没有价值，而是说：<em>观察频率本身会改变你看到的世界</em>。每天盯盘的人，会被日频噪声训练成“解释一切”的人；每年看一次的人，才有机会把注意力放在漂移与风险上。塔勒布把前者称为“被噪声愚弄”，把后者称为“用时间过滤”。</p>
+
+    <h2><span class="h2no">3.3</span>为什么我们学不到历史的教训</h2>
+    <p>书里有一句很狠的话：人类从历史中学到的唯一教训，就是人类学不到教训。他给出的解释不是“人太笨”，而是<strong>历史的样本结构有问题</strong>：一次事件只发生一次，因果关系被噪声包裹，反馈又来得太晚。于是我们记住的是故事，不是机制。</p>
+    <p>他举“炉子很烫”的例子：孩子摸一次就知道疼，因为反馈即时、重复、代价可控；而金融、政治、战争里的错误，反馈往往延迟几十年，代价由别人承担。没有即时反馈，就没有真正的学习。塔勒布认为，这也是为什么“亲历者”常常不如“模拟者”：亲历者只有一条历史，模拟者可以生成一千条。</p>
+
+    <h2><span class="h2no">3.4</span>用“如果”代替“为什么”</h2>
+    <p>所以蒙特卡洛在这里不是预测工具，而是一种<strong>怀疑工具</strong>。它不告诉你明天会怎样，它告诉你：你现在看到的这条路径，在多少种可能的世界里也会出现？如果答案是“很多种”，那么你对“为什么”的解释就该谦虚一点。</p>
+    <p>塔勒布自己的做法很朴素：先假设世界是随机的，再看哪些结论在随机世界里依然成立。这个顺序很重要——<em>先承认噪声，再寻找信号</em>，而不是先找到故事，再把它当成信号。</p>
+    <div class="quote">
+      “历史不会爬行，它会跳跃。”
+      <cite>对塔勒布历史观的概括 · 参见原书第 3 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验里的三段曲线来自<b>同一条日收益序列</b>，不是三次独立模拟。左图的每一次抖动、右图的每一个年度涨跌，都能在底层数据里对上。它想让你看到的是：<b>改变采样频率，不改变历史，却改变了历史看起来的样子</b>。</p>
+    </div>
+    <p>下一章更进一步：如果历史本身就是随机的，那么那些每天为它提供“因果解释”的人，到底在做什么？</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">3.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">为什么“每天看盘”容易让人高估自己的判断力？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为日频数据一定是假的</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为采样频率越高，噪声在观测中占比越大；人会把随机波动误当成有意义的信号</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为每天看盘会提高交易成本，除此之外没有别的影响</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为年线一定比日线更准确</span></button>
+    <p class="explain">关键在于<b>信噪比随频率变化</b>。日频里噪声占绝对多数，人却天生喜欢给波动找原因，于是“看盘”变成了“给噪声编故事”。A 把数据说成假的，过头了；C 只说了成本；D 也不对——年线不是“更准确”，只是<b>噪声被平均掉更多</b>。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">蒙特卡洛方法在这本书里的主要作用，最准确的描述是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>精确预测下一次危机的日期</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>证明历史有确定的因果规律</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>生成大量可能的平行历史，用来检验“已发生的结果”到底有多特殊</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>替代真实数据，所以不需要历史</span></button>
+    <p class="explain">蒙特卡洛是<b>怀疑工具</b>，不是水晶球：它通过生成替代历史，让你看到结果的分布，从而判断一条已实现路径是否值得大惊小怪。A 是预测妄想；B 与塔勒布的立场相反；D 也错——它恰恰需要真实数据来校准参数。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">“人类从历史中学不到教训”的深层原因，塔勒布最强调的是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>历史的反馈延迟、样本稀少、因果被噪声包裹，而且代价常常由别人承担</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>历史书都是假的</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>人类记忆力太差</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>历史规律太多，人记不住</span></button>
+    <p class="explain">塔勒布的解释是<b>学习机制</b>出了问题：反馈慢、样本少、噪声大、代价外部化。孩子摸炉子能学会，是因为反馈即时且疼；金融与政治的反馈则经常延迟到下一代。B、C、D 都只是表面原因。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你已经看到：同一段历史，换个频率就换个样子。下一章要问的是——那些每天为历史提供“原因”的人，究竟是在解释世界，还是在给噪声配旁白？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch02-accounting.html"><span class="dir">← 上一章</span><span class="t">奇特的结算方法</span></a>
+      <a class="next" href="ch04-nonsense.html"><span class="dir">下一章 →</span><span class="t">随机性、胡言乱语与科学知识分子</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 03A：噪声显微镜
+   生成一条日收益序列（252 天/年），再按日 / 月 / 年采样，
+   三幅图共享同一段历史与同一个纵轴。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("noiseScope");
+  if (!cv) return;
+  const LW = 960, LH = 520;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", AMBER = "#d9a441", CYAN = "#6fc3b0";
+  const RED = "#e06a55", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+  const DAYS = 252;
+
+  let years = 15, mu = 0.08, vol = 0.20;
+  let daily = [], monthly = [], yearly = [], stats = null;
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function simulate() {
+    daily = [1]; monthly = [1]; yearly = [1];
+    const muD = mu / DAYS;
+    const sdD = vol / Math.sqrt(DAYS);
+    let w = 1, peak = 1, maxDD = 0;
+    let up = 0, total = 0;
+    for (let y = 0; y < years; y++) {
+      for (let m = 0; m < 12; m++) {
+        for (let d = 0; d < 21; d++) {
+          const r = muD + sdD * gauss();
+          w *= Math.exp(r);
+          daily.push(w);
+          total++;
+          if (r > 0) up++;
+          if (w > peak) peak = w;
+          if (1 - w / peak > maxDD) maxDD = 1 - w / peak;
+        }
+        monthly.push(w);
+      }
+      yearly.push(w);
+    }
+    stats = {
+      final: w,
+      upDays: up / total,
+      yearWin: 0,
+      dd: maxDD,
+      signal: vol > 0 ? (mu / vol) / Math.sqrt(DAYS) : 1
+    };
+    for (let i = 1; i < yearly.length; i++) if (yearly[i] > yearly[i - 1]) stats.yearWin++;
+    stats.yearWin /= Math.max(1, yearly.length - 1);
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("nsFinal") || !stats) return;
+    $("nsFinal").textContent = stats.final.toFixed(2) + "×";
+    $("nsSignal").textContent = (Math.min(1, stats.signal) * 100).toFixed(1) + "%";
+    $("nsUpDays").textContent = (stats.upDays * 100).toFixed(0) + "%";
+    $("nsYearWin").textContent = (stats.yearWin * 100).toFixed(0) + "%";
+    $("nsDrawdown").textContent = (stats.dd * 100).toFixed(0) + "%";
+  }
+
+  function minMax(arrs) {
+    let lo = Infinity, hi = -Infinity;
+    for (let k = 0; k < arrs.length; k++) {
+      const a = arrs[k];
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] < lo) lo = a[i];
+        if (a[i] > hi) hi = a[i];
+      }
+    }
+    if (!isFinite(lo)) { lo = 0.8; hi = 1.2; }
+    const pad = (hi - lo) * 0.12 + 0.02;
+    return { lo: Math.max(0.01, lo - pad), hi: hi + pad };
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function panel(x, w, series, title, color, range, totalYears, showX) {
+    const y0 = 100, y1 = 408;
+    label(title, x, 82, TXT, "11px " + MONO);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y0 + 0.5, w, y1 - y0);
+
+    for (let g = 0; g <= 4; g++) {
+      const y = y1 - (y1 - y0) * g / 4 + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      const v = range.lo + (range.hi - range.lo) * g / 4;
+      ctx.fillText(v.toFixed(2) + "×", x - 5, y);
+    }
+
+    /* 1.0 基准线 */
+    if (range.lo < 1 && range.hi > 1) {
+      const y = y1 - (1 - range.lo) / (range.hi - range.lo) * (y1 - y0);
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(201,214,205,.22)";
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const n = series.length - 1;
+    ctx.beginPath();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.8;
+    for (let i = 0; i <= n; i++) {
+      const px = x + w * i / n;
+      const py = y1 - (series[i] - range.lo) / (range.hi - range.lo) * (y1 - y0);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    /* 终点 */
+    const endY = y1 - (series[n] - range.lo) / (range.hi - range.lo) * (y1 - y0);
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x + w, endY, 3, 0, Math.PI * 2); ctx.fill();
+    label(series[n].toFixed(2) + "×", x + w - 4, endY - 10, color, "9.5px " + MONO, "right");
+
+    if (showX) {
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+      ctx.fillText("第 0 年", x + 2, y1 + 8);
+      ctx.fillText("第 " + totalYears + " 年", x + w - 2, y1 + 8);
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("同一段历史，三种采样频率", 28, 32, TXT, "600 13px " + MONO);
+    label("底层：年化漂移 " + (mu * 100).toFixed(0) + "% · 年化波动 " + (vol * 100).toFixed(0) + "% · 共 " + years + " 年", 28, 50, DIM, "10.5px " + MONO);
+
+    if (!daily.length) return;
+    const range = minMax([daily, monthly, yearly]);
+    const gap = 22, w = (LW - 56 - gap * 2) / 3;
+    panel(28, w, daily, "每天看：252 × " + years + " 个点", "rgba(224,106,85,.9)", range, years, true);
+    panel(28 + w + gap, w, monthly, "每月看：" + (12 * years) + " 个点", AMBER, range, years, true);
+    panel(28 + (w + gap) * 2, w, yearly, "每年看：" + years + " 个点", MINT, range, years, true);
+
+    const sig = Math.min(1, stats.signal) * 100;
+    label("日频里，漂移只占观测波动的约 " + sig.toFixed(1) + "%——其余都是噪声", 28, LH - 42, DIM, "10.5px " + MONO);
+    label("观察频率越高，越容易把噪声当成信号；年度曲线不是“更真”，只是噪声被平均掉了", 28, LH - 22, DIM, "10px " + MONO);
+  }
+
+  CT.range("nsYears", function (v) { years = Math.round(v); simulate(); return years + " 年"; });
+  CT.range("nsMu", function (v) { mu = v / 100; simulate(); return v + "%"; });
+  CT.range("nsVol", function (v) { vol = v / 100; simulate(); return v + "%"; });
+  document.getElementById("nsAgain").addEventListener("click", simulate);
+
+  simulate();
+  draw();
+  window.addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>
+

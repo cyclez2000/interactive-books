@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章 · 用当下的惊喜修正预期：时间差分与强化学习 — 《心智的10大模型》</title>
+<meta name="description" content="《心智的10大模型》第 10 章交互式实验：调节训练轮次、学习率与折扣因子，亲手观察多巴胺时间差分误差 δ(t) 如何从果汁奖励迁移到声音线索。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 10 章私有样式 c10- ===== */
+.c10-controls {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.c10-box {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 48%, var(--card));
+  padding: 14px 16px;
+}
+.c10-box h4 {
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--serif);
+}
+.c10-presets {
+  margin-bottom: 14px;
+}
+.c10-switch-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.c10-scope {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  padding: 12px 14px 10px;
+}
+.c10-scope-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+.c10-scope-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--jin-2);
+  text-transform: uppercase;
+}
+.c10-scope svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.c10-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.c10-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.c10-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+}
+.c10-lg-v i { background: var(--qing); }
+.c10-lg-pos i { background: var(--dian); height: 9px; width: 9px; }
+.c10-lg-neg i { background: var(--zhu); height: 9px; width: 9px; }
+.c10-lg-cue i { background: var(--jin); }
+.c10-num-pos { color: var(--dian) !important; }
+.c10-num-neg { color: var(--zhu) !important; }
+@media (max-width: 860px) {
+  .c10-controls {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body data-chapter="ch10">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">MODEL 10 · TEMPORAL DIFFERENCE &amp; RL</span>
+  <span class="tb-title">第 10 章 · 时间差分与强化学习</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+  <p class="kicker">PART IV · 推断、奖励与决策 · MODEL 10</p>
+  <p class="chapno">第 <b>10</b> 章 · 强化学习与时间差分 · <span class="coords">SCALE 5 · 行为与奖赏回路</span></p>
+  <h1>用当下的惊喜修正预期：<br>时间差分与强化学习</h1>
+  <p class="lede">上一章我们用贝叶斯概率解释大脑如何把模糊的感官证据推演成对世界的判断；但生物不只是静坐观察的哲学家，还要行动、觅食并避开危险。可自然界从不在你迈出第一步时立刻打分，奖赏往往在几秒甚至几分钟之后才落下。大脑究竟靠什么信号，把遥远结局的成败准确分摊到当下的每一次预测上？答案藏在中脑深处那束曾被误解为“快乐开关”的<b>多巴胺神经元</b>里。</p>
+  <p class="bookmap">关联原书：<b>第 10 章《在奖励中学习：强化学习》</b> + 呼应 <b>结语《大脑的大统一理论》</b></p>
+</header>
+
+<section class="station">
+  <div class="station-head">
+    <span class="station-no">实验台 10</span>
+    <h2>多巴胺 TD 误差实验台</h2>
+    <span class="station-sub">TD(0) DOPAMINE OSCILLOSCOPE</span>
+  </div>
+  <div class="station-body">
+    <div class="toolcard" data-label="工具卡">
+      <h3>把“比预期好多少”画成示波器脉冲</h3>
+      <p class="mini">下方是一套<strong>教学示意模型</strong>：在 10 步离散时间轴（<code>t = 0..9</code>）上，第 2 步出现“声音线索”，第 8 步原本设定送出“果汁奖励”（<code>r = 1.0</code>）。系统真实运行 TD(0) 时间差分更新循环，同步绘出每一步的预期价值 <code>V(t)</code> 与多巴胺预测误差 <code>δ(t) = r<sub>t</sub> + γ·V(t+1) - V(t)</code>。拨动训练轮次，观察“惊喜”如何从奖励时刻一步步倒流回线索时刻。</p>
+    </div>
+
+    <div class="case">
+      <div class="case-meta">
+        <span>经典电生理实验档案 · 1997</span>
+        <span>沃尔夫勒姆·舒尔茨（Wolfram Schultz）· 恒河猴腹侧被盖区（VTA）</span>
+      </div>
+      <p class="quote">起初，每次意外滴落苹果汁，猴子的中脑多巴胺神经元就爆发一簇密集脉冲；经过几十轮“声音提示后送果汁”的训练，神经元不再对准时到达的果汁有反应，反而把那簇脉冲提前到声音响起的瞬间；而一旦声音响过却迟迟不给果汁，原本平稳的基线放电竟在预期送汁的时刻陡然跌入谷底。</p>
+      <p>这三张波形图几乎与计算机科学家萨顿与巴托提出的<b>时间差分误差（TD Error）</b>严丝合缝，成为计算神经科学史上最经典的理论与实验会师。</p>
+    </div>
+
+    <div class="workbench" id="c10-wb">
+      <div class="wb-head">
+        <span class="wb-label">WORKBENCH</span>
+        <span class="wb-title">10 步时间轴 TD(0) 更新与多巴胺示波器（教学示意模型）</span>
+        <span class="wb-status" id="c10-status" aria-live="polite">轮次 1 · 未学习</span>
+      </div>
+
+      <div class="wb-body">
+        <div class="c10-presets">
+          <p class="chip-row-label">STEP 1 · 选择三个经典实验场景（或用右侧滑杆细调）</p>
+          <div class="chips" id="c10-presets">
+            <button class="chip active" type="button" data-preset="naive">初见果汁（未学习，t=8惊喜）</button>
+            <button class="chip" type="button" data-preset="learned">学会条件反射（t=2惊喜前移，t=8无波澜）</button>
+            <button class="chip" type="button" data-preset="omitted">突然断供（学会后取消t=8奖励，出现负向谷底）</button>
+          </div>
+        </div>
+
+        <div class="c10-controls">
+          <div class="c10-box">
+            <h4>STEP 2 · 调节 TD(0) 学习参数</h4>
+            <div class="slider-row">
+              <label for="c10-ep"><span>训练轮次 episode（真实迭代前 E−1 轮后观测第 E 轮）</span><span class="readout" id="c10-ep-val">第 1 轮</span></label>
+              <input class="range" id="c10-ep" type="range" min="1" max="50" step="1" value="1">
+              <div class="scale-ends"><span>1 · 初遇</span><span>20 · 信用回传中</span><span>50 · 收敛稳定</span></div>
+            </div>
+
+            <div class="slider-row">
+              <label for="c10-alpha"><span>学习率 α（每次用多少比例的惊喜改写预期）</span><span class="readout" id="c10-alpha-val">0.40</span></label>
+              <input class="range" id="c10-alpha" type="range" min="0.05" max="0.80" step="0.05" value="0.40">
+              <div class="scale-ends"><span>0.05 · 谨慎缓慢</span><span>0.40 · 适中</span><span>0.80 · 剧烈改写</span></div>
+            </div>
+
+            <div class="slider-row" style="margin-bottom:4px;">
+              <label for="c10-gamma"><span>折扣因子 γ（未来奖励跨过每一步打几折）</span><span class="readout" id="c10-gamma-val">0.90</span></label>
+              <input class="range" id="c10-gamma" type="range" min="0.50" max="0.98" step="0.02" value="0.90">
+              <div class="scale-ends"><span>0.50 · 短视急躁</span><span>0.90 · 稳健远见</span><span>0.98 · 极少折现</span></div>
+            </div>
+
+            <div class="c10-switch-row">
+              <label class="switch" for="c10-omit">
+                <input id="c10-omit" type="checkbox">
+                <span>取消第 8 步实际奖励（测试预期落空）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="c10-box">
+            <h4>STEP 3 · 关键时间步实时读数</h4>
+            <div class="stats" style="margin-top:4px;">
+              <div class="stat">
+                <span class="stat-num" id="c10-d2">+0.00</span>
+                <span class="stat-label">线索时刻误差 δ(2)<br>t=2 听到声音</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num" id="c10-d8">+1.00</span>
+                <span class="stat-label">奖赏时刻误差 δ(8)<br>t=8 果汁结果</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num" id="c10-v3">0.00</span>
+                <span class="stat-label">线索后初始预期 V(3)<br>能否传递远期价值</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num" id="c10-v8">0.00</span>
+                <span class="stat-label">临门预期 V(8)<br>对果汁的把握度</span>
+              </div>
+            </div>
+            <p class="mini" style="margin-top:8px;">时间轴约定：<code>t=0,1</code> 为线索前基线（线索随机降临，无法提前预测）；<code>t=2</code> 声音线索出现；<code>t=3..8</code> 为记忆追踪期；<code>t=8</code> 送出果汁（除非开启断供开关）；<code>t=9</code> 试次结束。</p>
+          </div>
+        </div>
+
+        <div class="c10-scope">
+          <div class="c10-scope-head">
+            <span class="c10-scope-title">DUAL-TRACE OSCILLOSCOPE · 上行：价值函数 V(t) ／ 下行：TD 误差 δ(t)</span>
+            <span class="mini" id="c10-phase-tag">当前状态：未建立线索-奖赏联结</span>
+          </div>
+          <svg id="c10-svg" viewBox="0 0 760 390" role="img" aria-label="时间差分价值函数与多巴胺误差双行示波图"></svg>
+          <div class="c10-legend">
+            <span class="c10-lg-v"><i></i>预期价值 V(t)（从 t=2 后爬升至 t=8）</span>
+            <span class="c10-lg-pos"><i></i>正向 TD 误差 δ(t) &gt; 0（高于预期 · 多巴胺爆发）</span>
+            <span class="c10-lg-neg"><i></i>负向 TD 误差 δ(t) &lt; 0（低于预期 · 低于基线抑制）</span>
+            <span class="c10-lg-cue"><i></i>关键事件标记（t=2 线索 / t=8 果汁）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-feedback show" id="c10-feedback" aria-live="polite"></div>
+
+      <div class="wb-foot">
+        <button class="btn ghost small" id="c10-reset" type="button">重置</button>
+        <span class="hint" id="c10-hint">试试把训练轮次从 1 缓慢拖到 35，亲眼看蓝色脉冲波如何一站一站倒流回 t=2。</span>
+      </div>
+    </div>
+
+    <div class="c-conclusion">
+      <h4>收束 · 为什么成瘾药物会劫持这套更新律？</h4>
+      <p>从实验台可见，健康大脑的多巴胺峰值会随着学习完成而自动“消退”——当果汁完全符合预期时，<code>r<sub>8</sub> = 1.0</code> 与 <code>V(8) = 1.0</code> 相互抵消，<code>δ(8) = 0</code>，大脑随即停止盲目拔高当前行为的价值，转而去探索新的线索。可卡因、苯丙胺等成瘾物质之所以制造顽固强迫行为，正是因为它们直接阻断突触间隙的多巴胺重吸收或强行诱发释放，相当于在生理上伪造了一个永远无法被预期抵消的 <b>“人为正误差 δ &gt; 0”</b>：即便大脑对药物效果早已了如指掌，神经化学层面的误差信号仍不断宣称“这比预期还好得多”，于是价值函数 <code>V(s)</code> 被无限推高，把其他自然奖赏全部挤出决策视野。</p>
+    </div>
+
+    <p class="station-note"><b>关键区分：</b>多巴胺编码的不是“我有多喜欢这口果汁”（享乐体验），而是“现实比我刚才的预期好多少或差多少”（<b>奖赏预测误差</b>）。没有意外，就没有多巴胺爆发。</p>
+  </div>
+</section>
+
+<section class="prose">
+  <h2><span class="h2no">10.1</span>从巴甫洛夫的铃声到桑代克的木箱：行为如何被后果塑形</h2>
+  <p>在前面几章里，我们见过的学习规则大多“有标准答案”：感知机出错时，老师会直接递来真值标签；视觉卷积网络训练时，损失函数会精确算出每个像素的梯度方向。但走出实验室的动物却没这么幸运。一只狐狸在雪地里听到枯枝断裂、屏息扑击，直到十秒后咬到猎物或扑了个空，才算知道刚才那一连串动作值不值得。</p>
+  <p>早在神经计算语言诞生前一个世纪，心理学与生理学就从两端摸到了这条规律的轮廓。俄国生理学家伊万·巴甫洛夫在研究狗的消化反射时发现，只要铃声反复先于肉粉出现，原本对铃声毫无反应的中性线索就会接管唾液分泌——动物学会了用先发事件<strong>预测</strong>后续奖赏，这便是<strong>经典条件反射</strong>。几乎同一时期，美国心理学家爱德华·桑代克把饥饿的猫放进插销木箱里，观察它们胡乱抓挠直到碰巧压下踏板逃出吃鱼；随着试次增加，猫逃脱的耗时骤减。桑代克将此总结为<strong>效果律（Law of Effect）</strong>：凡是能带来满意结果的行为，它与当前情境的联结就会被强化；带来不适结果的行为则被削弱。</p>
+  <p>巴甫洛夫解释了“如何把旧线索与未来价值挂钩”，桑代克解释了“如何按后果筛选动作”。但两者合在一起，马上撞上了一个极其棘手的计算难题：结果往往来得太晚，行为与奖励之间横亘着漫长的时间鸿沟。</p>
+
+  <h2><span class="h2no">10.2</span>贝尔曼的折现账本：把漫长未来压进此刻的价值</h2>
+  <p>要让大脑不必在每个瞬间都把未来所有可能分支穷举一遍，第一步需要一种压缩工具：把遥远未来的一连串潜在奖励，折算成当下状态的一个单一数字。二十世纪五十年代，美国应用数学家理查德·贝尔曼（Richard Bellman）在研究多阶段最优控制与动态规划时，写下了至今统治强化学习的<strong>价值函数（Value Function）</strong>与自洽递归方程。</p>
+  <p>假设个体处于状态 <code>s<sub>t</sub></code>，它关心的不是眼前这一步的即时收益 <code>r<sub>t</sub></code>，而是从此刻起往后累计能拿到多少“折现总回报”——每往后推一步，未来奖励的价值就乘以一个介于 0 和 1 之间的折扣因子 <code>γ</code>。这既符合生物的现实处境（明天才能到手的食物，永远不如眼前这一口保险），也让无穷时间序列的求和在数学上保证收敛。更妙的是，贝尔曼注意到“此刻的总预期”可以拆成两半：眼下这一步拿到的即时奖励，加上下一步新状态的预期价值乘以折扣因子。这一拆解免去了对整棵时间树做全局盘点的算力灾难。</p>
+
+  <div class="formula-box">
+    <span class="f-label">EQUATION · 贝尔曼自洽关系与 TD(0) 更新律</span>
+    <div>贝尔曼价值分解：  V(s<sub>t</sub>) = E[ r<sub>t</sub> + γ · V(s<sub>t+1</sub>) ]</div>
+    <div>时间差分误差：    δ<sub>t</sub> = r<sub>t</sub> + γ · V(s<sub>t+1</sub>) − V(s<sub>t</sub>)</div>
+    <div>预期价值修正：    V(s<sub>t</sub>) ← V(s<sub>t</sub>) + α · δ<sub>t</sub></div>
+  </div>
+
+  <p>仔细盯着上面第二行：如果大脑对世界的估值已经完全准确，那么“实际刚发生的即时奖励 <code>r<sub>t</sub></code> + 折现后的下一刻预期 <code>γ·V(s<sub>t+1</sub>)</code>”，应当刚好等于刚才在 <code>t</code> 时刻打下的“旧预期 <code>V(s<sub>t</sub>)</code>”。只要两者不相等，差值 <code>δ<sub>t</sub></code> 就成了一面报警器——它精准量出了“现实和预期之间差了多少”。</p>
+
+  <h2><span class="h2no">10.3</span>用猜测修正猜测：时间差分如何破解信用分配</h2>
+  <p>当一个孩子下完一盘长达四十步的围棋终于赢了，他怎么知道是第 12 步的那手拐角立了大功，还是第 35 步的劫材救了命？这就是强化学习最核心的<strong>时间信用分配问题（Temporal Credit Assignment Problem）</strong>。</p>
+  <p>最笨的办法叫蒙特卡洛回溯：硬生生等整盘棋或整个试次彻底结束，算出最终总分，再回头把分摊给前面走过的每一步。这样做虽然无偏，但对生物体极其致命——如果每次都非要等结局尘埃落定才能学习，在漫长旅途中早就饿死或被捕食者吃掉了。二十世纪八十年代，理查德·萨顿与安德鲁·巴托（Sutton &amp; Barto）系统提出了<strong>时间差分（Temporal Difference, TD）学习</strong>：不必等到最终奖励真正落地，只要迈出一步进入新状态 <code>s<sub>t+1</sub></code>，就立刻拿新状态自带的估值 <code>V(s<sub>t+1</sub>)</code> 去检验和修正旧状态的估值 <code>V(s<sub>t</sub>)</code>。</p>
+
+  <div class="callout tip">
+    <span class="tag">TIP · 为什么脉冲会一步步“倒流”？</span>
+    <p>这常被称为“用猜测修正猜测（Bootstrapping）”。在上方实验台里，第 1 轮只有第 8 步尝到果汁时 <code>V(8)</code> 才被抬高一点点；第 2 轮走到第 7 步时，系统刚一抬头望见已经升高的 <code>V(8)</code>，立刻算出 <code>δ(7) &gt; 0</code> 顺势抬高 <code>V(7)</code>。于是价值像接力棒一样每轮倒退一格，直到撞上完全不可预测的声音线索 <code>t=2</code> 才停下脚步。</p>
+  </div>
+
+  <p>正是这种局部自举机制，让生物只需在相邻两个时间步之间比对差值，就能把几秒乃至几分钟后的远期奖励，稳稳折叠进早期线索的预期价值里，完全不需要长时程的完美记忆缓冲区。</p>
+
+  <h2><span class="h2no">10.4</span>舒尔茨的猴子与“惊喜分子”：从公式到中脑脉冲</h2>
+  <p>起初，时间差分还只是机器学习论文里的精巧算法；与此同时，神经科学家们正对着猴子中脑腹侧被盖区（VTA）和黑质致密部（SNc）的多巴胺神经元发愁——人们长期以为多巴胺就是“快乐分子”，可记录电极却频频看到怪事：猴子喝到一模一样甜度的果汁，有时神经元狂放脉冲，有时却纹丝不动，甚至提前在提示灯亮起时就放电。</p>
+  <p>直到 1990 年代中期，沃尔夫勒姆·舒尔茨与理论学家彼得·达扬、里德·蒙塔古等人把电生理记录与 TD 算法并排放在桌面上，所有困惑瞬间对齐。多巴胺神经元在三个截然不同的情境下表现出与 <code>δ<sub>t</sub></code> 完全一致的符号与时序：意外得奖时，<code>r<sub>t</sub></code> 大于预期零，<code>δ<sub>t</sub> &gt; 0</code>，神经元爆发；线索反复配对学会后，线索出现把未来预期从 0 拉高到 <code>γ<sup>k</sup></code>，于是 <code>δ<sub>cue</sub> &gt; 0</code>，而到真正喝果汁那一刻，奖励恰好兑现了预期，<code>δ<sub>reward</sub> = 0</code>，多巴胺不再波澜；最致命的证据是<strong>预期落空</strong>——听见提示却没拿到果汁，<code>r<sub>t</sub> = 0</code> 减去高企的 <code>V(t)</code> 得到负值 <code>δ<sub>t</sub> &lt; 0</code>，多巴胺发放率真的跌破基线陷入静默。</p>
+
+  <blockquote class="quote-block">
+    中脑多巴胺神经元并不是在报告“刚才发生的事有多好”，而是在向纹状体和前额叶广播“刚才发生的事比我原本预料的更好还是更坏”。（大意）
+    <span class="src">—— 改写自 W. Schultz, P. Dayan &amp; P. R. Montague（1997）《奖赏预测与学习的多巴胺神经基础》</span>
+  </blockquote>
+
+  <p>这个标量广播信号随后涌入基底神经节（尤其是纹状体），像一把全局可塑性钥匙，调高或调低刚刚被激活过的突触权重，把“预测误差”直接刻进动作选择回路之中。</p>
+
+  <h2><span class="h2no">10.5</span>无模型学习的代价与全书结语：每个模型都有它的焦距</h2>
+  <p>既然 TD 学习如此简洁又贴合大脑，是不是所有智能决策都只需要这一条公式就够了？实验很快给出了否定的反例。把“突然断供”开关打开后你或许注意到了一个细节：在第 8 步奖励被取消的那一轮里，虽然 <code>δ(8)</code> 立刻跌成 <code>−1.00</code>，但前面 <code>V(3)</code> 到 <code>V(7)</code> 的估值仍然顽固地停在高位，必须再经历很多轮亲身试错、一格一格把失望往回传，动物才会真正“死心”。</p>
+
+  <div class="callout crit">
+    <span class="tag">CRIT · 模型边界：无模型（Model-Free）TD 的迟钝与世界地图的缺席</span>
+    <p>标准 TD 学习属于<strong>无模型强化学习</strong>：它把过去的经验压缩成干巴巴的状态估值 <code>V(s)</code>，彻底扔掉了“世界是如何运转”的因果结构（例如“声音后面跟着推杆，推杆后面才是果汁”）。这带来极高的执行速度——习惯成型后不必思考就能秒速反应；但代价是<strong>环境一旦突变就转身极慢</strong>。相反，心理学家爱德华·托尔曼早年证明老鼠脑中有“认知地图”：如果熟悉迷宫的某条路被堵死，或某块食物突然被下药致吐（奖励贬值），动物无需再次踩雷十次就能立刻绕道或拒食。这需要前额叶与海马体参与的<strong>基于模型（Model-Based）规划</strong>——在脑中预演状态转移 <code>P(s' | s, a)</code>，用算力换取灵活。</p>
+  </div>
+
+  <p>把视线从这一章拉远，回望全书走过的十站旅程，我们会发现这恰恰是计算神经科学最核心的方法论：<b>没有哪一个数学模型能够脱离自己的适用尺度。</b>单细胞电导的霍奇金-赫胥黎方程精确无比，却算不动千亿突触；贝叶斯推断揭示了最佳概率融合，却没写明动作如何跨越时间去讨赏；时间差分用一条简洁的预测误差连通了巴甫洛夫与中脑多巴胺，却仍需与基于模型的世界地图携手，才能兼顾习惯的敏捷与思考的远见。</p>
+  <p>正如格蕾丝·林赛在全书结语谈到“大脑大统一理论”时指出的那样：即便像自由能原理这样雄心勃勃的框架试图把感知、学习与行动统统收进同一道变分不等式，在真正拆解具体电路时，研究者依然要回到不同焦距的“球形奶牛”——离子通道、脉冲阈值、吸引子能量谷、E/I 平衡、信息熵、低维流形、小世界图谱、先验精度与 TD 误差。懂得每一把尺子的威力，也清楚它的盲区，这才是用物理、工程与数学理解心智的真正起点。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2><span class="h2no">10.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">Q1 / 3</span>
+  <p class="q-text">猴子已经彻底学会“声音响后固定送果汁”的条件反射。在一次正常试次中，声音如期响起，6 秒后果汁也准时送达。此时中脑多巴胺神经元最典型的反应是？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>声音响起时保持基线不动，喝到果汁时才爆发高脉冲</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>声音响起时爆发高脉冲（δ &gt; 0），准时喝到果汁时反而接近基线（δ ≈ 0）</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>声音响起与喝到果汁时都保持全程静默，因为没有学习任务</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>声音响起时跌破基线，喝到果汁时剧烈爆发以补偿等待</span></button>
+  <div class="explain">在学会条件反射后，不可预测的声音线索突然把未来预期价值从 0 抬升，产生了正向 TD 误差 δ(2) &gt; 0，因此多巴胺脉冲前移至线索时刻；而果汁准时到达恰好兑现了预期价值 V(8)，r<sub>8</sub> 与 V(8) 相抵使 δ(8) ≈ 0。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">Q2 / 3</span>
+  <p class="q-text">在时间差分误差公式 δ<sub>t</sub> = r<sub>t</sub> + γ·V(s<sub>t+1</sub>) − V(s<sub>t</sub>) 中，如果将折扣因子 γ 调得很小（例如 0.50 而非 0.95），实验台上的曲线会发生什么变化？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>第 8 步临近果汁时的 V(8) 变为 0，彻底学不会任何奖赏</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>学习率自动翻倍，第 1 轮就能把价值直接传回 t=2</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>一旦取消果汁奖励，δ(8) 会变成比原本更大的正脉冲</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>每往回退一步价值衰减更猛烈，t=2 线索处得到的预期价值与多巴胺峰值显著变小</span></button>
+  <div class="explain">由于没有即时奖励时稳态价值满足 V(t) ≈ γ<sup>8−t</sup>·r<sub>8</sub>，当 γ = 0.50 且从 t=8 倒退 5～6 步到线索附近时，0.5<sup>6</sup> ≈ 0.016，远期果汁被严重折现，导致线索触发的期待和 δ(2) 脉冲变得微弱。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">Q3 / 3</span>
+  <p class="q-text">某款实验设计突然在毫无预兆的情况下把原本熟悉的奖励位置改换或取消（奖励贬值/断供），哪种策略通常比标准“无模型 TD 学习”适应得更快？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>基于模型（Model-Based）的规划：利用大脑内部的因果转移地图直接重算路径价值</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>把折扣因子 γ 固定设成 0，彻底忽略所有后续状态</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>用霍普菲尔德能量矩阵直接替代全部多巴胺神经元</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>人为锁定正向 TD 误差 δ &gt; 0，阻止预期价值随错误下调</span></button>
+  <div class="explain">无模型 TD 只存储压缩后的标量预期 V(s)，环境规则突变时必须靠反复踩空把负向 δ 一格格倒传回去；而基于模型的规划保留了状态转移结构 P(s'|s,a)，一旦得知终点改变就能立刻在内部重算并绕道（选项 D 反而正是成瘾药物劫持大脑、导致行为僵化的机制）。</div>
+</div>
+
+<div class="workbench" style="margin-top:26px;">
+  <div class="wb-head">
+    <span class="wb-label">LOGBOOK</span>
+    <span class="wb-title">第 10 章实验批注（自动保存在本机）</span>
+    <span class="wb-status" data-note-status>等待记录</span>
+  </div>
+  <div class="wb-body">
+    <label for="c10-memo" class="sr-only">第 10 章实验批注</label>
+    <textarea class="memo" id="c10-memo" data-note="ch10-note" rows="5" placeholder="记下你在多巴胺实验台上的观察：例如训练第几轮时脉冲刚好接力到 t=2？为什么“没有惊喜就没有多巴胺”能解释许多日常习惯与成瘾陷阱？这里的内容会自动归档到「概念词典与实验日志」。"></textarea>
+  </div>
+  <div class="wb-foot">
+    <button class="btn ghost small" type="button" data-note-clear="ch10-note">清空本页批注</button>
+    <span class="hint">批注仅缓存在当前浏览器的 localStorage 中，可在下一页导出为 Markdown 实验记录。</span>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="翻页">
+    <a href="ch09-bayes.html"><span class="dir">← 上一站</span><span class="t">第 09 章 · 概率论与贝叶斯大脑</span></a>
+    <a class="next" href="../glossary.html"><span class="dir">下一站 · 全书索引 →</span><span class="t">概念词典与实验日志</span></a>
+  </nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var M = window.MIND;
+  var NS = "http://www.w3.org/2000/svg";
+
+  var presets = {
+    naive: { ep: 1, alpha: 0.40, gamma: 0.90, omit: false },
+    learned: { ep: 45, alpha: 0.40, gamma: 0.90, omit: false },
+    omitted: { ep: 45, alpha: 0.40, gamma: 0.90, omit: true }
+  };
+
+  var state = {
+    ep: 1,
+    alpha: 0.40,
+    gamma: 0.90,
+    omit: false
+  };
+
+  var epEl = document.getElementById("c10-ep");
+  var alphaEl = document.getElementById("c10-alpha");
+  var gammaEl = document.getElementById("c10-gamma");
+  var omitEl = document.getElementById("c10-omit");
+
+  var epValEl = document.getElementById("c10-ep-val");
+  var alphaValEl = document.getElementById("c10-alpha-val");
+  var gammaValEl = document.getElementById("c10-gamma-val");
+
+  var statusEl = document.getElementById("c10-status");
+  var phaseTagEl = document.getElementById("c10-phase-tag");
+  var feedbackEl = document.getElementById("c10-feedback");
+  var svgEl = document.getElementById("c10-svg");
+
+  var d2El = document.getElementById("c10-d2");
+  var d8El = document.getElementById("c10-d8");
+  var v3El = document.getElementById("c10-v3");
+  var v8El = document.getElementById("c10-v8");
+
+  var presetBtns = document.querySelectorAll("#c10-presets .chip");
+  var resetBtn = document.getElementById("c10-reset");
+
+  function elSvg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        node.setAttribute(k, attrs[k]);
+      });
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function simulateTD(ep, alpha, gamma, omit) {
+    var V = [];
+    var rTrain = [];
+    var rTest = [];
+    var t;
+    for (t = 0; t <= 10; t++) V.push(0);
+    for (t = 0; t < 10; t++) {
+      rTrain.push(t === 8 ? 1.0 : 0.0);
+      rTest.push(t === 8 && !omit ? 1.0 : 0.0);
+    }
+
+    var e, d;
+    // 运行前 ep - 1 轮正常配对训练（t=2 声音线索，t=8 送果汁 r=1.0）
+    // t=0,1,2 为线索尚未完全开启前的未预测时段，t=3..8 为线索激活期内的时序表征
+    for (e = 1; e < ep; e++) {
+      for (t = 0; t < 10; t++) {
+        d = rTrain[t] + gamma * V[t + 1] - V[t];
+        if (t >= 3 && t <= 8) {
+          V[t] = V[t] + alpha * d;
+        }
+      }
+    }
+
+    var delta = [];
+    for (t = 0; t < 10; t++) {
+      delta.push(rTest[t] + gamma * V[t + 1] - V[t]);
+    }
+
+    return {
+      V: V.slice(0, 10),
+      delta: delta
+    };
+  }
+
+  function signedFmt(v) {
+    var s = M.fmt(v, 2);
+    return v > 0.004 ? "+" + s : (v < -0.004 ? s : "0.00");
+  }
+
+  function drawScope(V, delta, omit) {
+    while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+
+    var W = 760;
+    var padL = 62;
+    var padR = 24;
+    var plotW = W - padL - padR;
+    var stepW = plotW / 10;
+
+    function xAt(t) { return padL + (t + 0.5) * stepW; }
+
+    // 顶部面板：V(t) in [0, 1.05]
+    var vTop = 40;
+    var vBot = 156;
+    var vH = vBot - vTop;
+    function yV(val) { return vBot - M.clamp(val, 0, 1.1) * vH; }
+
+    // 底部面板：delta(t) in [-1.05, +1.05]
+    var dZero = 278;
+    var dScale = 64; // 1.0 => 64px
+    function yD(val) { return dZero - M.clamp(val, -1.1, 1.1) * dScale; }
+
+    // 背景网格与分隔标题
+    svgEl.appendChild(elSvg("text", {
+      x: padL, y: 22,
+      fill: "var(--qing-2)",
+      "font-family": "var(--mono)",
+      "font-size": "11",
+      "letter-spacing": "0.08em"
+    }, "预期价值函数 V(t)  [0.0 → 1.0]"));
+
+    [0, 0.5, 1.0].forEach(function (tick) {
+      var yy = yV(tick);
+      svgEl.appendChild(elSvg("line", {
+        x1: padL, y1: yy, x2: W - padR, y2: yy,
+        stroke: tick === 0 ? "var(--line-strong)" : "var(--line)",
+        "stroke-width": tick === 0 ? "1.2" : "1",
+        "stroke-dasharray": tick === 0 ? "" : "3,4"
+      }));
+      svgEl.appendChild(elSvg("text", {
+        x: padL - 8, y: yy + 4,
+        "text-anchor": "end",
+        fill: "var(--muted)",
+        "font-family": "var(--mono)",
+        "font-size": "10"
+      }, tick.toFixed(1)));
+    });
+
+    svgEl.appendChild(elSvg("text", {
+      x: padL, y: 194,
+      fill: "var(--dian-2)",
+      "font-family": "var(--mono)",
+      "font-size": "11",
+      "letter-spacing": "0.08em"
+    }, "多巴胺时间差分误差 δ(t) = r_t + γ·V(t+1) − V(t)  [−1.0 ↔ +1.0]"));
+
+    [1.0, 0.5, 0, -0.5, -1.0].forEach(function (tick) {
+      var yy = yD(tick);
+      svgEl.appendChild(elSvg("line", {
+        x1: padL, y1: yy, x2: W - padR, y2: yy,
+        stroke: tick === 0 ? "var(--line-strong)" : "var(--line)",
+        "stroke-width": tick === 0 ? "1.4" : "1",
+        "stroke-dasharray": tick === 0 ? "" : "3,4"
+      }));
+      svgEl.appendChild(elSvg("text", {
+        x: padL - 8, y: yy + 4,
+        "text-anchor": "end",
+        fill: tick === 0 ? "var(--ink-2)" : "var(--muted)",
+        "font-family": "var(--mono)",
+        "font-size": "10"
+      }, (tick > 0 ? "+" : "") + tick.toFixed(1)));
+    });
+
+    // t=2 线索与 t=8 果汁垂直辅助线
+    var xCue = xAt(2);
+    var xRew = xAt(8);
+    svgEl.appendChild(elSvg("line", {
+      x1: xCue, y1: 30, x2: xCue, y2: 352,
+      stroke: "var(--jin)",
+      "stroke-width": "1.3",
+      "stroke-dasharray": "4,4",
+      opacity: "0.85"
+    }));
+    svgEl.appendChild(elSvg("text", {
+      x: xCue, y: 22,
+      "text-anchor": "middle",
+      fill: "var(--jin-2)",
+      "font-family": "var(--sans)",
+      "font-size": "11",
+      "font-weight": "700"
+    }, "t=2 声音线索"));
+
+    svgEl.appendChild(elSvg("line", {
+      x1: xRew, y1: 30, x2: xRew, y2: 352,
+      stroke: omit ? "var(--zhu)" : "var(--dian)",
+      "stroke-width": "1.3",
+      "stroke-dasharray": "4,4",
+      opacity: "0.85"
+    }));
+    svgEl.appendChild(elSvg("text", {
+      x: xRew, y: 22,
+      "text-anchor": "middle",
+      fill: omit ? "var(--zhu)" : "var(--dian-2)",
+      "font-family": "var(--sans)",
+      "font-size": "11",
+      "font-weight": "700"
+    }, omit ? "t=8 果汁取消！" : "t=8 果汁奖励"));
+
+    // 绘制 V(t) 面积与阶梯折线
+    var areaPts = [xAt(0) + "," + vBot];
+    var linePts = [];
+    var t;
+    for (t = 0; t < 10; t++) {
+      var xx = xAt(t);
+      var yy = yV(V[t]);
+      areaPts.push(xx + "," + yy);
+      linePts.push(xx + "," + yy);
+    }
+    areaPts.push(xAt(9) + "," + vBot);
+
+    svgEl.appendChild(elSvg("polygon", {
+      points: areaPts.join(" "),
+      fill: "var(--qing)",
+      opacity: "0.14"
+    }));
+    svgEl.appendChild(elSvg("polyline", {
+      points: linePts.join(" "),
+      fill: "none",
+      stroke: "var(--qing)",
+      "stroke-width": "2.6",
+      "stroke-linejoin": "round"
+    }));
+
+    for (t = 0; t < 10; t++) {
+      var vx = xAt(t);
+      var vy = yV(V[t]);
+      svgEl.appendChild(elSvg("circle", {
+        cx: vx, cy: vy, r: t >= 3 && t <= 8 ? "4.3" : "3.2",
+        fill: V[t] > 0.01 ? "var(--qing)" : "var(--card)",
+        stroke: "var(--qing)",
+        "stroke-width": "2"
+      }));
+      if (V[t] > 0.02) {
+        svgEl.appendChild(elSvg("text", {
+          x: vx, y: vy - 9,
+          "text-anchor": "middle",
+          fill: "var(--qing-2)",
+          "font-family": "var(--mono)",
+          "font-size": "10"
+        }, V[t].toFixed(2)));
+      }
+    }
+
+    // 绘制 δ(t) 脉冲柱状图
+    var barW = 24;
+    for (t = 0; t < 10; t++) {
+      var dx = xAt(t);
+      var val = delta[t];
+      var isPos = val >= 0;
+      var absV = Math.abs(val);
+      if (absV < 0.008) {
+        svgEl.appendChild(elSvg("rect", {
+          x: dx - barW / 2, y: dZero - 1.5, width: barW, height: 3,
+          fill: "var(--line-strong)", rx: "1"
+        }));
+      } else {
+        var h = Math.max(3, absV * dScale);
+        var by = isPos ? (dZero - h) : dZero;
+        var col = isPos ? "var(--dian)" : "var(--zhu)";
+        svgEl.appendChild(elSvg("rect", {
+          x: dx - barW / 2, y: by, width: barW, height: h,
+          fill: col, opacity: "0.88", rx: "1.5"
+        }));
+        svgEl.appendChild(elSvg("text", {
+          x: dx, y: isPos ? (by - 6) : (by + h + 13),
+          "text-anchor": "middle",
+          fill: isPos ? "var(--dian-2)" : "var(--zhu)",
+          "font-family": "var(--mono)",
+          "font-size": "10.5",
+          "font-weight": "700"
+        }, signedFmt(val)));
+      }
+
+      // X 轴时间刻度
+      svgEl.appendChild(elSvg("text", {
+        x: dx, y: 374,
+        "text-anchor": "middle",
+        fill: (t === 2 || t === 8) ? "var(--ink)" : "var(--muted)",
+        "font-family": "var(--mono)",
+        "font-size": "11",
+        "font-weight": (t === 2 || t === 8) ? "700" : "400"
+      }, "t=" + t));
+    }
+  }
+
+  function updatePresetHighlight() {
+    presetBtns.forEach(function (btn) {
+      var p = presets[btn.dataset.preset];
+      var match = p &&
+        p.ep === state.ep &&
+        Math.abs(p.alpha - state.alpha) < 0.001 &&
+        Math.abs(p.gamma - state.gamma) < 0.001 &&
+        p.omit === state.omit;
+      btn.classList.toggle("active", !!match);
+    });
+  }
+
+  function buildFeedback(V, delta) {
+    var d2 = delta[2];
+    var d8 = delta[8];
+    var v8 = V[8];
+    var v3 = V[3];
+    var midMax = 0;
+    var t;
+    for (t = 3; t <= 7; t++) {
+      if (delta[t] > midMax) midMax = delta[t];
+    }
+
+    feedbackEl.classList.remove("ok", "no");
+
+    if (state.omit && v8 > 0.25) {
+      feedbackEl.classList.add("no");
+      statusEl.textContent = "轮次 " + state.ep + " · 预期落空（负向谷底）";
+      phaseTagEl.textContent = "当前状态：学会后遭遇断供，t=8 跌入抑制谷底";
+      return "<p><b>预期落空时刻（负预测误差 δ(8) = " + signedFmt(d8) + "）：</b>经过 " + (state.ep - 1) + " 轮训练，大脑早已顺着声音线索把 <code>V(t)</code> 一路抬高到 <code>V(8) = " + M.fmt(v8, 2) + "</code>。第 2 步听到声音时多巴胺仍如常跃升（<code>δ(2) = " + signedFmt(d2) + "</code>），但第 8 步果汁没有出现（<code>r<sub>8</sub> = 0</code>），于是公式算出 <code>0 + 0 − " + M.fmt(v8, 2) + " = " + signedFmt(d8) + "</code>，多巴胺放电陡然跌破基线！</p>" +
+        "<p>这正是舒尔茨在恒河猴身上看到的关键反证：<b>多巴胺编码的不是单纯的快乐，而是“现实与预期之间的落差”。</b></p>";
+    }
+
+    if (state.omit && v8 <= 0.25) {
+      statusEl.textContent = "轮次 " + state.ep + " · 无预期且无奖励";
+      phaseTagEl.textContent = "当前状态：尚未形成预期，断供不会产生强烈落空感";
+      return "<p><b>尚未期待，也就谈不上失望：</b>当前训练轮次只有 " + state.ep + " 轮（<code>V(8) = " + M.fmt(v8, 2) + "</code>），大脑还没把声音和果汁绑在一起。此时即便取消第 8 步奖励，<code>δ(8) = " + signedFmt(d8) + "</code> 也几乎贴近零线。先把训练轮次拉高到 30 以上再打开断供开关，负向谷底才会深不见底。</p>";
+    }
+
+    if (state.ep === 1 || v8 < 0.05) {
+      statusEl.textContent = "轮次 " + state.ep + " · 初遇意外奖赏";
+      phaseTagEl.textContent = "当前状态：未学习，惊喜全部发生在 t=8 果汁入口瞬间";
+      return "<p><b>初见果汁（意外奖赏 δ(8) = " + signedFmt(d8) + "）：</b>第 1 轮开始前，猴子对声音线索毫无概念，整条价值函数 <code>V(t)</code> 贴地为零。第 2 步听见声音时毫无波澜（<code>δ(2) = 0.00</code>）；直到第 8 步苹果汁突然落入口中，现实远超“零预期”，中脑多巴胺立刻在 <code>t=8</code> 爆发一个完整的正向脉冲。</p>" +
+        "<p>试着把训练轮次往右拖，看这束脉冲如何逐轮倒退。</p>";
+    }
+
+    if (d2 >= 0.30 && Math.abs(d8) < 0.06 && midMax < 0.08) {
+      feedbackEl.classList.add("ok");
+      statusEl.textContent = "轮次 " + state.ep + " · 条件反射成熟";
+      phaseTagEl.textContent = "当前状态：惊喜完全前移至 t=2 声音线索，t=8 风平浪静";
+      return "<p><b>惊喜前移完成（δ(2) = " + signedFmt(d2) + "，δ(8) = " + signedFmt(d8) + "）：</b>经过 " + (state.ep - 1) + " 轮更新，预期价值 <code>V(t)</code> 已经沿时间轴从 <code>V(3) = " + M.fmt(v3, 2) + "</code> 平滑爬升到 <code>V(8) = " + M.fmt(v8, 2) + "</code>。如今唯一“意料之外”的事件是随机响起的声音本身，因此多巴胺峰值全部迁移到 <code>t=2</code>；而第 8 步果汁送到时刚好与预期持平，<code>δ(8) ≈ 0</code>。</p>" +
+        "<p><b>成瘾的漏洞也在这里：</b>正常奖赏学会后会自动让 <code>δ(8) → 0</code> 给学习踩刹车；而成瘾药物在突触强行阻断多巴胺回收，等于硬生生在 <code>t=8</code> 塞入永不归零的假正误差，驱使价值函数失控膨胀。</p>";
+    }
+
+    statusEl.textContent = "轮次 " + state.ep + " · 信用向后回传中";
+    phaseTagEl.textContent = "当前状态：TD 误差波正从 t=8 一站一站倒流向 t=2";
+    return "<p><b>信用分配进行中（δ(2) = " + signedFmt(d2) + "，δ(8) = " + signedFmt(d8) + "）：</b>现在正处于“半熟不熟”的中间阶段！由于 TD(0) 每次只向相邻的前一步借用估值，你可以看到绿色正误差正像接力浪潮一样从 <code>t=8</code> 一步步倒退回 <code>t=2</code>。如果觉得传播太慢，可以把学习率 <code>α</code> 调大；如果觉得线索处的峰值太弱，留意是不是折扣因子 <code>γ</code> 太小导致远期奖励被连打五六折（当前 <code>γ<sup>5</sup> = " + M.fmt(Math.pow(state.gamma, 5), 2) + "</code>）。</p>";
+  }
+
+  function render() {
+    epEl.value = state.ep;
+    alphaEl.value = state.alpha;
+    gammaEl.value = state.gamma;
+    omitEl.checked = state.omit;
+
+    epValEl.textContent = "第 " + state.ep + " 轮";
+    alphaValEl.textContent = M.fmt(state.alpha, 2);
+    gammaValEl.textContent = M.fmt(state.gamma, 2);
+
+    var res = simulateTD(state.ep, state.alpha, state.gamma, state.omit);
+    drawScope(res.V, res.delta, state.omit);
+
+    d2El.textContent = signedFmt(res.delta[2]);
+    d2El.className = "stat-num " + (res.delta[2] > 0.02 ? "c10-num-pos" : (res.delta[2] < -0.02 ? "c10-num-neg" : ""));
+
+    d8El.textContent = signedFmt(res.delta[8]);
+    d8El.className = "stat-num " + (res.delta[8] > 0.02 ? "c10-num-pos" : (res.delta[8] < -0.02 ? "c10-num-neg" : ""));
+
+    v3El.textContent = M.fmt(res.V[3], 2);
+    v8El.textContent = M.fmt(res.V[8], 2);
+
+    feedbackEl.innerHTML = buildFeedback(res.V, res.delta);
+    updatePresetHighlight();
+  }
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = presets[btn.dataset.preset];
+      if (!p) return;
+      state.ep = p.ep;
+      state.alpha = p.alpha;
+      state.gamma = p.gamma;
+      state.omit = p.omit;
+      render();
+    });
+  });
+
+  epEl.addEventListener("input", function () {
+    state.ep = parseInt(epEl.value, 10) || 1;
+    render();
+  });
+  alphaEl.addEventListener("input", function () {
+    state.alpha = parseFloat(alphaEl.value) || 0.4;
+    render();
+  });
+  gammaEl.addEventListener("input", function () {
+    state.gamma = parseFloat(gammaEl.value) || 0.9;
+    render();
+  });
+  omitEl.addEventListener("change", function () {
+    state.omit = !!omitEl.checked;
+    render();
+  });
+  resetBtn.addEventListener("click", function () {
+    state.ep = 1;
+    state.alpha = 0.40;
+    state.gamma = 0.90;
+    state.omit = false;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

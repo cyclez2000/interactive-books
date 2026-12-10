@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 站 · 随机漫步：明天的价格，今天知道吗 — 《漫步华尔街》漫步者手册</title>
+<meta name="description" content="《漫步华尔街》第 01 站：用「漫步发生器」拨动漂移、波动与年限，走两百条模拟路径，看短期方向为何难以预测、长期亏损概率为何下降却不归零。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 站私有样式 c01- ===== */
+.c01-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c01-presets .chip { font-size: 12px; }
+.c01-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 2.4em; }
+.c01-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c01-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu-2); text-transform: uppercase; }
+.c01-predict .chip { font-size: 12px; }
+.c01-predict .c01-pnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c01-horizon-label { margin: 4px 0 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.c01-horizon { margin: 0 0 10px; }
+.c01-stats { grid-template-columns: repeat(2, 1fr); }
+.c01-stats .stat-num { font-size: 22px; }
+.c01-chart { margin: 12px 0 0; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); padding: 10px 12px 8px; }
+.c01-chart-head { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.c01-chart-head span:last-child { color: var(--zhu-2); text-align: right; }
+.c01-fan { display: block; width: 100%; height: auto; min-height: 170px; }
+.c01-fan .c01-grid-line { stroke: var(--line); stroke-width: 1; }
+.c01-fan .c01-grid-major { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 6; }
+.c01-fan .c01-band95 { fill: var(--qing-soft); opacity: 0.62; }
+.c01-fan .c01-band50 { fill: var(--dian-soft); opacity: 0.9; }
+.c01-fan .c01-median { fill: none; stroke: var(--dian); stroke-width: 2; }
+.c01-fan .c01-walk { fill: none; stroke: var(--zhu); stroke-width: 1.4; opacity: 0.9; }
+.c01-fan .c01-axis-text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.c01-fan .c01-empty { fill: var(--muted); font-family: var(--kai); font-size: 13px; }
+.c01-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; font-size: 11px; color: var(--ink-3); }
+.c01-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.c01-legend i { display: inline-block; width: 13px; height: 8px; border: 1px solid var(--line-strong); }
+.c01-legend .c01-lg95 { background: var(--qing-soft); }
+.c01-legend .c01-lg50 { background: var(--dian-soft); }
+.c01-legend .c01-lgmed { height: 2px; border: 0; background: var(--dian); }
+.c01-legend .c01-lgwalk { height: 2px; border: 0; background: var(--zhu); }
+.c01-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+.c01-actions .hint { margin: 0; }
+.c01-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c01-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c01-stats { grid-template-columns: 1fr 1fr; }
+  .c01-chart { padding: 9px 9px 6px; }
+  .c01-predict .c01-pnote { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c01-fan * { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">漫</span><span><span class="bt">漫步华尔街</span> <span class="bs">漫步者手册</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">STOP 01 / 09 · PART I</span>
+<span class="tb-title">明天的价格</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜航</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">STOP 01 · THE RANDOM WALK</p>
+<p class="chapno">第 <b>01</b> / 09 站 · PART I · 价格与故事 · <span class="coords">约 22 分钟</span></p>
+<h1>随机漫步：<br>明天的价格，今天知道吗</h1>
+<p class="lede">先做一个思想实验：明天开盘，你手里有一只股票，它能涨还是会跌？你当然可以找到理由——利率、财报、新闻、图表。但如果你必须在按下按钮前说出方向，并且连续说二十次，你会发现自己越来越像在抛硬币。1973 年，伯顿·马尔基尔把这件事写成了书名：股价的短期变化像一场随机漫步。这一站不劝你放弃判断，也不说市场永远正确；它只让你先看清：哪些判断能被检验，哪些只是事后叙事。</p>
+<p class="bookmap">原书对应：开篇对「随机漫步」与有效市场的讨论 · 1973 年初版以来的核心命题 · 关键词：独立、漂移、波动、时间（大意）</p>
+</header>
+
+<!-- ================= 第 01 站 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">第 01 站</span>
+<h2>漫步发生器</h2>
+<span class="station-sub">RANDOM WALK GENERATOR</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先押一个概率，再走两百条路</h3>
+<p class="mini">这件工具站在五步走法的第一步「随机」：它不预测任何真实指数，只把「漂移」与「波动」两个参数写成一个教学模型，让你亲眼看见同一组参数能长出多少条完全不同的路。所有读数都是教学示意，不是历史回测，也不是对未来收益的估计。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本站材料</span><span>EXHIBIT 01 · 原书命题 / 教学模型</span></div>
+<p class="quote">「随机漫步」在书里不是一个修辞，而是一个可检验的命题：如果价格已经反映了可得的信息，那么下一步的方向就不该能从过去的步子推出来。（大意）</p>
+<p>这句话最容易被误读成「市场没有规律」或「价格永远正确」。它其实只说了一件更窄的事：<b>短期方向难以稳定预测</b>。窄，所以能被检验；也正因为窄，它才值得认真对付。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">漫步发生器 · 两百条路，一个概率</span>
+<span class="wb-status" id="c01-status" aria-live="polite">已载入「长期股票」· 先押一个概率</span>
+</div>
+<div class="wb-body">
+
+<div class="c01-presets" role="group" aria-label="预置参数">
+<button class="chip active" type="button" data-preset="stock">长期股票 · 7% / 18%</button>
+<button class="chip" type="button" data-preset="bond">债券 · 4% / 6%</button>
+<button class="chip" type="button" data-preset="high">高波动 · 3% / 35%</button>
+<button class="chip" type="button" data-preset="flat">横盘 · 0% / 15%</button>
+</div>
+<p class="c01-note" id="c01-case-note">长期股票参数：年化漂移 7%、年化波动 18%、持有 10 年。真实市场的漂移与波动都随时间变化；这里固定不变，是为了让差异看得清。</p>
+
+<div class="c01-predict" role="group" aria-label="走之前先押一个亏损概率">
+<span class="c01-plabel">走之前先押：</span>
+<button class="chip" type="button" data-predict="lt10">亏损概率 &lt; 10%</button>
+<button class="chip" type="button" data-predict="b10">10–25%</button>
+<button class="chip" type="button" data-predict="b25">25–45%</button>
+<button class="chip" type="button" data-predict="gt45">&gt; 45%</button>
+<p class="c01-pnote">「亏损」指期末低于起点，不是某一年下跌。先凭直觉押一个，再看两百条路里有多少条真的亏了。</p>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>两个参数，一段时间</h4>
+<div class="slider-row">
+<label for="c01-drift">年化漂移：长期平均每年往哪走 <span class="readout" id="c01-drift-out">7%</span></label>
+<input class="range" type="range" id="c01-drift" min="0" max="12" step="0.5" value="7">
+<span class="scale-ends"><span>0% · 不涨不跌</span><span>12% · 很乐观</span></span>
+</div>
+<div class="slider-row">
+<label for="c01-vol">年化波动：一年里上下摆动的幅度 <span class="readout" id="c01-vol-out">18%</span></label>
+<input class="range" type="range" id="c01-vol" min="4" max="40" step="1" value="18">
+<span class="scale-ends"><span>4% · 像存款</span><span>40% · 像小盘股</span></span>
+</div>
+<p class="c01-horizon-label">持有时长</p>
+<div class="seg c01-horizon" id="c01-horizon" role="group" aria-label="持有时长">
+<button class="seg-btn" type="button" data-years="1">1 年</button>
+<button class="seg-btn active" type="button" data-years="10">10 年</button>
+<button class="seg-btn" type="button" data-years="30">30 年</button>
+</div>
+<p class="mini" style="margin:8px 0 0">漂移是「平均方向」，波动是「路上有多颠」。真实收益不沿着平均线走；模型每年抽一次随机数，再把它们连起来。</p>
+</div>
+
+<div class="wb-panel">
+<h4>读数 · 200 条路</h4>
+<div class="stats c01-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="c01-stat-med">—</span><span class="stat-label">期末中位数</span></div>
+<div class="stat"><span class="stat-num" id="c01-stat-loss">—</span><span class="stat-label">亏损概率</span></div>
+<div class="stat"><span class="stat-num" id="c01-stat-p5">—</span><span class="stat-label">最差 5%</span></div>
+<div class="stat"><span class="stat-num" id="c01-stat-p95">—</span><span class="stat-label">最好 5%</span></div>
+</div>
+<div class="c01-chart">
+<div class="c01-chart-head"><span>200 条模拟路径 · 5–95% 区间</span><span id="c01-chart-cap">待运行</span></div>
+<div id="c01-fan" role="img" aria-label="尚未运行模拟">
+<svg class="c01-fan" viewBox="0 0 720 250" preserveAspectRatio="none" aria-hidden="true">
+<line class="c01-grid-line" x1="44" y1="216" x2="708" y2="216"></line>
+<line class="c01-grid-line" x1="44" y1="128" x2="708" y2="128"></line>
+<line class="c01-grid-line" x1="44" y1="40" x2="708" y2="40"></line>
+<text class="c01-empty" x="360" y="130" text-anchor="middle">按下方按钮，走 200 条路</text>
+<text class="c01-axis-text" x="44" y="236">起点</text>
+<text class="c01-axis-text" x="708" y="236" text-anchor="end">终点</text>
+</svg>
+</div>
+<div class="c01-legend">
+<span><i class="c01-lg95"></i>5–95% 区间</span>
+<span><i class="c01-lg50"></i>25–75% 区间</span>
+<span><i class="c01-lgmed"></i>中位数</span>
+<span><i class="c01-lgwalk"></i>一条典型路径</span>
+</div>
+</div>
+</div>
+</div>
+
+<p class="small" style="margin:12px 0 0">模型：按月抽取对数正态收益，漂移与波动固定，200 条独立路径；不含税费、通胀、交易成本与参数漂移。真实收益有肥尾与波动聚集，极端日比这张图更常见。</p>
+
+<div class="c01-actions">
+<button class="btn primary" id="c01-run" type="button">走 200 条路 →</button>
+<button class="btn ghost small" id="c01-again" type="button">换一批路径</button>
+<span class="hint" id="c01-hint">先押一个亏损概率，再按按钮；改参数后需要重走。</span>
+</div>
+
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint">重置回到「长期股票 / 10 年」，清掉押注与结果。</span>
+</div>
+</div>
+
+<div class="c01-conclusion" id="c01-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个判断「预测」的起点：先问这个预测要跨过多长的路、路上有多颠。一年的涨跌可以被一条新闻改写；三十年的结果更接近漂移，但仍然有一条不可忽略的尾巴。把「方向」和「幅度」分开，把「概率」和「结果」分开，你就不会再拿一次正确的预测当成本事，也不会拿一次错误的结果否定整套方法。</p>
+<p>边界：这是一个对数正态模型，不是市场本身。它假设收益独立、波动恒定，而真实市场会聚集波动、放大尾部、在危机里让相关性一起上升。它能帮你建立概率感，不能帮你择时。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「不可预测」不等于「不可解释」。事后我们总能为一次涨跌找到原因，但原因清单是在结果之后才写出来的；随机漫步说的是「事前无法稳定地推出方向」，不是「事后没有原因」。把这两件事混在一起，就会把「叙事能力强」误当成「预测能力强」。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>一只醉汉，和一条价格线</h2>
+<p>想象一个喝多了的人站在路灯下。下一步他往左还是往右，取决于这一秒的重心、风、脚下的石子；你看见了他之前走的十步，仍然没法可靠地算出第十一步。数学家把这种「下一步与来路无关」的过程叫随机漫步。它不表示没有原因，只表示原因太碎、太快、太相互抵消，无法被稳定地用来预测。</p>
+<p>把价格线放进去，就是《漫步华尔街》开篇的那个比喻：股价的短期变化像随机漫步，过去的涨跌不能告诉你下一步往哪走（大意）。这个想法并不新。1900 年，法国数学家路易·巴舍利耶（Louis Bachelier）在博士论文里就用随机过程描述过证券价格；二十世纪六十年代，萨缪尔森等人把它重新带回经济学。马尔基尔做的，是把这个数学命题写成一本普通人读得懂、也做得到的书。</p>
+<blockquote class="quote-block">随机漫步的含义是：未来的方向，无法根据过去的路径推断。<span class="src">——《漫步华尔街》开篇定义，大意 / 教学概括</span></blockquote>
+<p>注意这句话的窄。它没有说价格没有价值，没有说公司不重要，也没有说市场不会出错。它只说：<b>如果你只知道过去的价格，你就不足以稳定地知道下一步。</b>这是一个可以被数据检验的命题，而不是一句关于人性的感慨。</p>
+
+<h2><span class="h2no">1.2</span>为什么价格会像随机</h2>
+<p>第一层原因在信息。价格变动，是因为出现了新的信息：一份财报、一次加息、一条监管消息、一个竞争对手的意外。新信息的定义就是「事先不知道」；如果它事先能被知道，它早就被交易进价格了。于是，价格的下一步在很大程度上取决于「下一步会有什么消息」，而这件事本身不可预知。</p>
+<p>第二层原因在竞争。市场上有足够多的人盯着同一组信息，任何容易发现的规律都会被更快地交易掉。你看见「连续三天下跌后第四天上涨」，别人也看见了；买盘提前出现，规律就被削弱。不是因为大家更聪明，而是因为<em>发现规律这件事本身会改变规律</em>。这就是有效市场假说最朴素的内核。</p>
+<p>第三层原因在预期。价格不是对「现在」的定价，是对「未来」的贴现。未来是一个分布，不是一条线；当分布的形状变化时，价格会跳。你无法从今天的价格反推出明天分布会怎么变，就像你无法从昨天的天气反推出明天。于是价格看起来像随机游走：不是因为没有逻辑，而是因为逻辑的输入端在明天。</p>
+<p>这也解释了为什么「原因」总是事后才显得清楚。下跌之后，分析师会列出三条理由；上涨之后，同一批人也能列出三条。叙事能力很强，预测能力很弱。这两件事经常被混为一谈。</p>
+
+<h2><span class="h2no">1.3</span>漂移与波动：随机漫步不是原地打转</h2>
+<p>随机漫步有两个参数。一个是<b>漂移</b>：长期平均每年往哪个方向走，比如企业盈利增长、股息、通胀。另一个是<b>波动</b>：路上有多颠，比如一年 15% 或 35%。把这两个参数放在一起，你会得到一张扇形图：中间一条缓慢向上的中位线，两边是越走越宽的可能性。</p>
+<p>这里有一个容易被忽略的算术。收益大致按年数累积，波动大致按年数的平方根扩散。十年后，平均收益可能是初始的 1.9 倍，但好年份与坏年份的差距也被放大；三十年后，中位数更接近漂移，可最差的那 5% 仍然可能亏钱。时间能降低亏损的概率，却不能把它变成零，也不能保证你一定跑赢通胀。</p>
+<p>日本是一个常被引用的反例。日经指数在 1989 年底见顶，此后跌了十几年，直到三十多年后才重新回到那个水平（常见记述）。对在那一年入场的人来说，「长期一定涨」不是一条自然规律，而是一种需要运气与分散来配合的判断。美国市场在过去一个世纪里整体向上，也不代表每一个三十年的窗口都向上。</p>
+<p>所以「长期持有」不是一句咒语，而是一个条件句：<b>如果你持有的是一个足够分散、成本足够低、能活过冬天的组合，时间才站在你这边。</b>单押一家公司、加上杠杆、再加上一个短的钱包，时间会变成敌人。</p>
+
+<h2><span class="h2no">1.4</span>随机不等于不可解释</h2>
+<p>随机漫步经常被推到两个极端。一个极端是「市场永远正确」：既然价格已经反映信息，那就不该质疑任何价格。另一个极端是「一切都是运气」：既然方向不可预测，那研究和判断都没有意义。两个极端都不是书里的意思。</p>
+<p>市场会出错。十七世纪的郁金香、1720 年的南海、2000 年的互联网、2008 年的房地产，都出现过价格远远离开现金流的日子。1987 年 10 月 19 日，道指单日下跌约 22.6%，这样的事件在「波动恒定」的模型里几乎不会出现。随机漫步是一个简化模型，不是世界本身；它解释「为什么大多数时候难以预测」，不解释「为什么偶尔会集体发疯」。</p>
+<p>但「市场会出错」也不等于「你能稳定地从中赚钱」。识别泡沫是一回事，知道它什么时候破、以什么方式破、在破之前还能涨多久，是另一回事。做空泡沫的人可能在泡沫破裂前先被追加保证金；错过泡沫的人可能在最后一年才入场。知道与赚到之间，隔着时间、杠杆与成本。</p>
+<p>这也是为什么书里反复强调「足够」而不是「完全」。完全有效的市场里不会有泡沫，也不会有便宜货；完全无效的市场里，价格与价值毫无关系。真实市场在两者之间：多数时候接近有效，偶尔偏离得很远，而偏离持续的时间足以让正确的人先破产。判断一个市场是否有效，不是看它有没有错误，而是看错误是否容易被稳定地利用。</p>
+<p>书里的立场更接近中间：市场不是每时每刻都完全有效，但它有效到足以让大多数主动管理者在扣除费用后跑不赢基准（大意）。这个立场不漂亮，却可操作：它把注意力从「猜对方向」转向「控制能控制的东西」——分散、成本、税、纪律与时间。</p>
+
+<h2><span class="h2no">1.5</span>反例与边界</h2>
+<p><b>随机漫步是模型，不是法律。</b>真实收益有肥尾：极端日比正态分布更频繁；有波动聚集：大跌之后往往还有大跌；有相关性上升：危机里所有资产一起跌。模型能训练概率感，不能替代压力测试。</p>
+<p><b>异象确实存在。</b>小盘股、价值股、动量等效应在历史上被反复发现；它们是否能在扣除交易成本后稳定获利，学界仍有争论。把「有异象」直接等同于「有免费的钱」，是另一种省事。</p>
+<p><b>主动管理并非全无价值。</b>有些基金经理在很长的时间里跑赢过基准；问题在于事前识别他们，比事后赞美他们难得多。幸存者偏差会让这份名单看起来比实际更长。</p>
+<p><b>还有一个样本边界。</b>我们读到的历史，是已经活下来的市场、公司与策略；那些归零的、被合并的、没人再提起的，不在图里。用一张只包含幸存者的图去证明「长期有效」，结论会比证据更稳。</p>
+<div class="callout tip"><span class="tag">做法</span><p>给自己建一份「预测日记」：每次想预测方向时，写下日期、标的、方向、时间窗口、理由，以及「什么情况算我错了」。三个月后回看，你会发现两件事：你的理由比你的准确率高，而你的准确率比你的记忆低。这份日记比任何模型都更能校准自信。</p></div>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「随机」不等于「没有风险」，也不等于「价格永远合理」。它只说短期方向难以稳定预测。把「不可预测」听成「不可知」，或把「市场会犯错」听成「我能抓住错误」，都是从同一个窄命题滑向了两个过宽的结论。</p></div>
+<p>下一站，我们把随机放到一边，去看那些「不随机」的时刻：一个故事如何长成价格，又如何在音乐停止时塌下来。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把这一站的判断钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">随机漫步假说最直接的含义是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>股价没有任何原因，纯粹是运气</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>仅凭过去的价格，无法稳定预测下一步方向</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>市场永远有效，价格永远正确</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>长期持有一定赚钱</span></button>
+<p class="explain">随机漫步是一个关于「可预测性」的窄命题：给定过去的价格，下一步方向不能被稳定推出。它不否认每笔交易都有原因，也不保证价格永远正确；长期持有是否赚钱，还取决于分散、成本、通胀与入场时点。把窄命题读成 A、C、D 中的任何一个，都会得到一个无法检验的结论。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">年化漂移 7%、年化波动 18%，持有 30 年。为什么亏损概率会下降，却不会归零？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为波动率会随时间自动下降</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为长期一定跑赢通胀</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为收益按年累积、波动按平方根扩散，但极端路径仍然存在</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为持有时间越长，交易成本越低</span></button>
+<p class="explain">在独立同分布的模型里，收益的均值按年数累积，标准差按年数的平方根增长，所以「均值/标准差」随时间变大，亏损概率下降。但这是一个概率分布，不是保证：尾部路径、参数漂移、通胀与真实市场的肥尾都可能让三十年末仍然亏损。A、B 把概率说成了保证；D 与亏损概率无关。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">市场大跌后，一位评论员给出了三条下跌原因。最该警惕的是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>原因是在结果之后整理出来的，无法证明事前可预测</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>三条原因太多，应该只保留一条</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>评论员没有内部消息，所以一定错</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>下跌不需要原因，市场是纯随机的</span></button>
+<p class="explain">事后叙事的问题不在「条数」，而在不可检验：它能解释已经发生的事，却不能在事前给出可被推翻的预测。B 把问题当成数量问题；C 把「没有内部消息」当成「一定错」，也不成立；D 则把随机漫步误读成「没有原因」。判断一条解释，要问它能不能在下次事件前说出「什么情况算我错」。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">路书</span>
+<span class="wb-title">你的步行日志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下一个你曾经「很有把握」的预测：当时你依据什么？如果重来一次，你会把哪一部分标成「不可检验」？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch01-note" rows="6" aria-label="第 01 站路书：一个很有把握的预测" placeholder="例如：2021 年我认定某只新能源基金还会涨，因为「政策支持、销量增长、身边人都在买」。现在回看，政策与销量是事实，但「还会涨」没有时间窗口，也没有证伪条件。如果重来一次，我会写下：12 个月内、相对沪深 300、涨 20% 算对，跌 10% 算错。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本段已走完</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 回到总览</span><span class="t">九站目录与五步走法</span></a>
+<a class="next" href="ch02-bubble.html"><span class="dir">下一站 →</span><span class="t">空中楼阁：故事如何长成价格</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是读书与思维训练材料，不构成投资建议。所有读数、概率与模拟均为教学示意，不代表真实市场或未来收益。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var PRESETS = {
+  stock: { drift: 7, vol: 18, years: 10, name: "长期股票", note: "长期股票参数：年化漂移 7%、年化波动 18%、持有 10 年。真实市场的漂移与波动都随时间变化；这里固定不变，是为了让差异看得清。" },
+  bond: { drift: 4, vol: 6, years: 10, name: "债券", note: "债券参数：漂移 4%、波动 6%。路更平，但终点也更低；低波动不等于没有亏损。" },
+  high: { drift: 3, vol: 35, years: 10, name: "高波动", note: "高波动参数：漂移只有 3%，波动 35%。颠簸足以盖过方向，十年后的分布会拉得很开。" },
+  flat: { drift: 0, vol: 15, years: 10, name: "横盘", note: "横盘参数：漂移为 0。没有方向，只有波动；两百条路的中位数会停在起点附近。" }
+};
+
+var state = { preset: "stock", drift: 7, vol: 18, years: 10, prediction: null, ran: false, shuffle: 0, result: null };
+
+var driftEl = document.getElementById("c01-drift");
+var volEl = document.getElementById("c01-vol");
+var driftOut = document.getElementById("c01-drift-out");
+var volOut = document.getElementById("c01-vol-out");
+var statusEl = document.getElementById("c01-status");
+var feedback = document.getElementById("c01-feedback");
+var caseNote = document.getElementById("c01-case-note");
+var hint = document.getElementById("c01-hint");
+var runBtn = document.getElementById("c01-run");
+var againBtn = document.getElementById("c01-again");
+var fanMount = document.getElementById("c01-fan");
+var chartCap = document.getElementById("c01-chart-cap");
+var statMed = document.getElementById("c01-stat-med");
+var statLoss = document.getElementById("c01-stat-loss");
+var statP5 = document.getElementById("c01-stat-p5");
+var statP95 = document.getElementById("c01-stat-p95");
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var predictBtns = Array.prototype.slice.call(document.querySelectorAll("[data-predict]"));
+var yearBtns = Array.prototype.slice.call(document.querySelectorAll("[data-years]"));
+
+var LABELS = { lt10: "亏损概率 < 10%", b10: "亏损概率 10–25%", b25: "亏损概率 25–45%", gt45: "亏损概率 > 45%" };
+
+function fmtPct(v) { return (v * 100).toFixed(1) + "%"; }
+function fmtMult(v) { return (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + "×"; }
+
+function pct(sorted, q) {
+  if (!sorted.length) return 1;
+  var pos = (sorted.length - 1) * q;
+  var lo = Math.floor(pos), hi = Math.ceil(pos);
+  if (lo === hi) return sorted[lo];
+  return sorted[lo] * (hi - pos) + sorted[hi] * (pos - lo);
+}
+
+function seedFor() {
+  return (20260101 + state.drift * 7919 + state.vol * 104729 + state.years * 1299709 + state.shuffle * 15485863) >>> 0;
+}
+
+function simulate() {
+  var months = state.years * 12;
+  var mu = state.drift / 100;
+  var sigma = state.vol / 100;
+  var rng = window.RW.mulberry32(seedFor());
+  var paths = [];
+  var terminals = [];
+  var i, m, v, arr, z, r;
+  for (i = 0; i < 200; i++) {
+    v = 1; arr = [1];
+    for (m = 0; m < months; m++) {
+      z = window.RW.gaussian(rng, 0, 1);
+      r = (mu - 0.5 * sigma * sigma) / 12 + (sigma / Math.sqrt(12)) * z;
+      v *= Math.exp(r);
+      arr.push(v);
+    }
+    paths.push(arr);
+    terminals.push(v);
+  }
+  var series = { p5: [], p25: [], p50: [], p75: [], p95: [] };
+  var bucketv = [];
+  for (m = 0; m <= months; m++) {
+    bucketv = [];
+    for (i = 0; i < 200; i++) bucketv.push(paths[i][m]);
+    bucketv.sort(function (a, b) { return a - b; });
+    series.p5.push(pct(bucketv, 0.05));
+    series.p25.push(pct(bucketv, 0.25));
+    series.p50.push(pct(bucketv, 0.5));
+    series.p75.push(pct(bucketv, 0.75));
+    series.p95.push(pct(bucketv, 0.95));
+  }
+  var sortedTerm = terminals.slice().sort(function (a, b) { return a - b; });
+  var median = pct(sortedTerm, 0.5);
+  var typical = 0, bestDiff = Infinity;
+  for (i = 0; i < terminals.length; i++) {
+    var d = Math.abs(terminals[i] - median);
+    if (d < bestDiff) { bestDiff = d; typical = i; }
+  }
+  var losses = terminals.filter(function (x) { return x < 1; }).length;
+  return {
+    months: months,
+    series: series,
+    path: paths[typical],
+    median: median,
+    p5: pct(sortedTerm, 0.05),
+    p95: pct(sortedTerm, 0.95),
+    loss: losses / 200,
+    years: state.years,
+    drift: state.drift,
+    vol: state.vol
+  };
+}
+
+function buildLine(arr, x, y) {
+  var d = "", i;
+  for (i = 0; i < arr.length; i++) {
+    d += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(arr[i]).toFixed(1);
+  }
+  return d;
+}
+
+function drawFan(r) {
+  var W = 720, H = 250, L = 44, R = 12, T = 16, B = 28;
+  var n = r.months;
+  var hi = Math.max(r.series.p95[n], 1.12);
+  var lo = Math.min(r.series.p5[n], 0.88);
+  var pad = (hi - lo) * 0.08;
+  hi += pad; lo = Math.max(0.02, lo - pad);
+  function x(i) { return L + (i / n) * (W - L - R); }
+  function y(v) { return T + (hi - v) / (hi - lo) * (H - T - B); }
+  function band(a, b) {
+    var d = buildLine(a, x, y), i;
+    for (i = b.length - 1; i >= 0; i--) d += "L" + x(i).toFixed(1) + " " + y(b[i]).toFixed(1);
+    return d + "Z";
+  }
+  var grid = "", k;
+  for (k = 0; k < 4; k++) {
+    var gv = lo + (hi - lo) * k / 3;
+    grid += '<line class="c01-grid-line" x1="' + L + '" y1="' + y(gv).toFixed(1) + '" x2="' + (W - R) + '" y2="' + y(gv).toFixed(1) + '"></line>';
+  }
+  var labels = "";
+  labels += '<text class="c01-axis-text" x="' + (L - 6) + '" y="' + (y(hi) + 4) + '" text-anchor="end">' + fmtMult(hi) + "</text>";
+  labels += '<text class="c01-axis-text" x="' + (L - 6) + '" y="' + (y(lo) + 4) + '" text-anchor="end">' + fmtMult(lo) + "</text>";
+  labels += '<text class="c01-axis-text" x="' + L + '" y="' + (H - 8) + '">起点</text>';
+  labels += '<text class="c01-axis-text" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">第 ' + r.years + " 年</text>";
+
+  var svg = '<svg class="c01-fan" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="200 条模拟路径的分位区间">';
+  svg += grid + labels;
+  svg += '<path class="c01-band95" d="' + band(r.series.p95, r.series.p5) + '"></path>';
+  svg += '<path class="c01-band50" d="' + band(r.series.p75, r.series.p25) + '"></path>';
+  svg += '<path class="c01-median" d="' + buildLine(r.series.p50, x, y) + '"></path>';
+  svg += '<path class="c01-walk" d="' + buildLine(r.path, x, y) + '"></path>';
+  svg += "</svg>";
+  fanMount.innerHTML = svg;
+  fanMount.setAttribute("aria-label", "200 条模拟路径：期末中位数 " + fmtMult(r.median) + "，5% 分位 " + fmtMult(r.p5) + "，95% 分位 " + fmtMult(r.p95) + "，亏损概率 " + fmtPct(r.loss));
+  chartCap.textContent = "中位数 " + fmtMult(r.median);
+}
+
+function paintInputs() {
+  driftOut.textContent = state.drift + "%";
+  volOut.textContent = state.vol + "%";
+}
+
+function paintPrediction() {
+  predictBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-predict") === state.prediction);
+  });
+}
+
+function paintYears() {
+  yearBtns.forEach(function (b) {
+    b.classList.toggle("active", Number(b.getAttribute("data-years")) === state.years);
+  });
+}
+
+function clearRun(msg) {
+  state.ran = false;
+  state.result = null;
+  statMed.textContent = "—";
+  statLoss.textContent = "—";
+  statP5.textContent = "—";
+  statP95.textContent = "—";
+  chartCap.textContent = "待运行";
+  fanMount.innerHTML = '<svg class="c01-fan" viewBox="0 0 720 250" preserveAspectRatio="none" aria-hidden="true">' +
+    '<line class="c01-grid-line" x1="44" y1="216" x2="708" y2="216"></line>' +
+    '<line class="c01-grid-line" x1="44" y1="128" x2="708" y2="128"></line>' +
+    '<line class="c01-grid-line" x1="44" y1="40" x2="708" y2="40"></line>' +
+    '<text class="c01-empty" x="360" y="130" text-anchor="middle">按下方按钮，走 200 条路</text>' +
+    '<text class="c01-axis-text" x="44" y="236">起点</text>' +
+    '<text class="c01-axis-text" x="708" y="236" text-anchor="end">终点</text></svg>';
+  fanMount.setAttribute("aria-label", "尚未运行模拟");
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  statusEl.textContent = msg || "参数已改 · 先押一个概率";
+}
+
+function run() {
+  var r = simulate();
+  state.ran = true;
+  state.result = r;
+  statMed.textContent = fmtMult(r.median);
+  statLoss.textContent = fmtPct(r.loss);
+  statP5.textContent = fmtMult(r.p5);
+  statP95.textContent = fmtMult(r.p95);
+  drawFan(r);
+  statusEl.textContent = "已走 200 条 · 中位数 " + fmtMult(r.median) + " · 亏损 " + fmtPct(r.loss);
+
+  var head = "200 条路里，期末中位数是 " + fmtMult(r.median) + "，最差 5% 是 " + fmtMult(r.p5) + "，最好 5% 是 " + fmtMult(r.p95) + "；期末低于起点的路径占 " + fmtPct(r.loss) + "。";
+  var bucket = r.loss < 0.10 ? "lt10" : r.loss < 0.25 ? "b10" : r.loss < 0.45 ? "b25" : "gt45";
+  var predLine, cls = "wb-feedback show";
+  if (state.prediction) {
+    if (state.prediction === bucket) {
+      predLine = "你押的「" + LABELS[state.prediction] + "」落在正确区间。";
+      cls += " ok";
+    } else {
+      predLine = "你押的是「" + LABELS[state.prediction] + "」，实际落在「" + LABELS[bucket] + "」。";
+      cls += " no";
+    }
+  } else {
+    predLine = "这次没有押注，所以没有「押中/押错」可谈。";
+  }
+
+  var body;
+  if (r.vol >= 30 && r.drift <= 4) {
+    body = "高波动把漂移吃掉了：方向很弱，颠簸很大，分布被拉得很开。亏钱的路径并不需要「世界变坏」，只需要一次足够长的坏运气。";
+  } else if (r.years === 1) {
+    body = "一年的窗口里，波动足以盖过漂移。正收益不是默认结果；短期看，随机性比方向更有存在感。";
+  } else if (r.years >= 30) {
+    body = "年限拉长，漂移按年累积、波动按平方根扩散，所以中位数明显高于起点，亏损概率下降。但最差的那一小撮路径仍然存在；概率下降不等于风险消失。";
+  } else {
+    body = "十年的窗口已经能让漂移显现，也让尾部保留下来。中位数与最差 5% 之间的差距，就是「同一组参数、不同路径」的代价。";
+  }
+  var boundary = "模型假设收益独立、波动恒定、对数正态；真实市场有肥尾、波动聚集与相关性上升，极端日比这里更频繁。";
+  var histLine = "这不是任何真实指数。真实历史里，日本 1989 年后的三十多年就是一个反例：方向、入场点与时间窗口都会改写结局。";
+
+  feedback.className = cls;
+  feedback.innerHTML = "<b>" + head + "</b>" + predLine + "<br>" + body + " " + boundary + '<br><span class="small">' + histLine + "</span>";
+  hint.textContent = "换个年限或波动，再押一次；看判词在哪一刻改口。";
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.drift = p.drift;
+  state.vol = p.vol;
+  state.years = p.years;
+  state.prediction = null;
+  state.shuffle = 0;
+  driftEl.value = p.drift;
+  volEl.value = p.vol;
+  caseNote.textContent = p.note;
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === key);
+  });
+  paintInputs();
+  paintPrediction();
+  paintYears();
+  clearRun("已载入「" + p.name + "」· 先押一个概率");
+  hint.textContent = "先押一个亏损概率，再按按钮；改参数后需要重走。";
+}
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+predictBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.prediction = b.getAttribute("data-predict");
+    if (state.ran) clearRun("押注已改 · 重新走 200 条路");
+    paintPrediction();
+    statusEl.textContent = "已押「" + LABELS[state.prediction] + "」· 按按钮看结果";
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+  });
+});
+
+[driftEl, volEl].forEach(function (el) {
+  el.addEventListener("input", function () {
+    state.preset = "custom";
+    state.drift = Number(driftEl.value);
+    state.vol = Number(volEl.value);
+    state.prediction = null;
+    state.shuffle = 0;
+    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+    caseNote.textContent = "自定义参数：漂移 " + state.drift + "%、波动 " + state.vol + "%、持有 " + state.years + " 年。没有标准答案，只有你能不能解释这张扇形图。";
+    paintInputs();
+    paintPrediction();
+    clearRun("自定义参数 · 先押一个概率");
+  });
+});
+
+yearBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.years = Number(b.getAttribute("data-years"));
+    state.prediction = null;
+    state.shuffle = 0;
+    paintYears();
+    paintPrediction();
+    caseNote.textContent = "当前：漂移 " + state.drift + "%、波动 " + state.vol + "%、持有 " + state.years + " 年。";
+    clearRun("已改为 " + state.years + " 年 · 先押一个概率");
+  });
+});
+
+runBtn.addEventListener("click", run);
+
+againBtn.addEventListener("click", function () {
+  state.shuffle++;
+  run();
+});
+
+document.getElementById("c01-reset").addEventListener("click", function () {
+  setPreset("stock");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>回到「长期股票 / 10 年」，押注与结果都清空了。重置不是回到「正确答案」，而是让你重新押一次，看看自己的概率感偏在哪一边。";
+});
+
+setPreset("stock");
+})();</script>
+</body>
+</html>

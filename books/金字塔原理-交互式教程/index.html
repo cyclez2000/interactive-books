@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《金字塔原理》· 表达工坊 — 八堂把话说清楚的练习课</title>
+<meta name="description" content="把芭芭拉·明托《金字塔原理》的写作逻辑拆成八张可以动手的工作台：电梯测试、疑问接线、序言拼装、MECE 分拣、顺序诊断、推理辨认、问题界定、金字塔搭建。不背术语，每课动手。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ================= 首页私有样式 home- ================= */
+.home-hero { padding: clamp(36px, 6vw, 66px) 0 14px; }
+.home-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: clamp(28px, 4vw, 52px); align-items: start; }
+.home-kicker { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--jin-2); text-transform: uppercase; margin: 0 0 10px; }
+.home-h1 { font-size: clamp(38px, 5.1vw, 62px); line-height: 1.14; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
+.home-sub { margin: 16px 0 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--muted); }
+.home-h1 .hl { position: relative; white-space: nowrap; }
+.home-h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.06em; height: 0.18em; background: color-mix(in srgb, var(--jin) 48%, transparent); z-index: -1; }
+.home-lede { margin: 22px 0 0; max-width: 680px; font-size: 16.5px; line-height: 1.95; color: var(--ink-2); }
+.home-lede b { color: var(--ink); }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 14px; }
+.home-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--muted); line-height: 1.7; }
+.home-stats { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 20px 0 0; padding: 12px 0 0; border-top: 1px dashed var(--line-strong); }
+.home-stat { font-family: var(--kai); font-size: 13px; color: var(--ink-3); letter-spacing: 0.04em; }
+.home-stat b { font-family: var(--serif); font-size: 20px; color: var(--qing-2); margin-right: 4px; }
+
+/* 卷宗卡：一份报告骨架 */
+.home-file { position: relative; border: 1px solid var(--line-strong); background: var(--card); padding: 22px 22px 18px; box-shadow: var(--shadow); }
+.home-file::before { content: ""; position: absolute; inset: 7px; border: 1px solid color-mix(in srgb, var(--line) 78%, transparent); pointer-events: none; }
+.home-file-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 14px; }
+.home-file-top b { color: var(--jin-2); font-weight: 400; }
+.home-figure { padding: 12px 2px 6px; }
+.home-figure .pyr-node { font-size: 11.5px; padding: 7px 9px; min-width: 0; }
+.home-figure .pyr-node.is-top { font-size: 12.5px; min-width: 62%; max-width: none; }
+.home-figure .pyr-lv .pyr-node { flex: 1 1 0; }
+.home-file-meta { margin: 14px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+.home-file-meta b { color: var(--ink-2); }
+.home-file-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted); }
+.home-stamp { display: inline-block; transform: rotate(-2deg); border: 1.5px solid var(--zhu); color: var(--zhu); padding: 2px 9px; font-family: var(--kai); font-size: 12.5px; font-weight: 700; letter-spacing: 0.14em; }
+
+/* 试笔 */
+.home-try { padding: 16px 18px 6px; }
+.home-try p.small { margin: 0 0 10px; }
+.home-quote-sm { font-family: var(--kai); font-size: 14.5px; line-height: 1.9; color: var(--ink-2); background: var(--paper-2); border-left: 3px solid var(--qing); padding: 11px 15px; margin: 0 0 14px; }
+.home-choice { display: grid; gap: 8px; }
+.home-choice .choice { font-family: var(--sans); }
+.home-choice .choice .k { flex: none; }
+.home-fb { margin: 12px 0 0; padding: 11px 14px; border-left: 3px solid var(--zhu); background: var(--zhu-soft); font-size: 13.5px; line-height: 1.85; color: var(--ink-2); display: none; }
+.home-fb.show { display: block; }
+.home-fb.ok { border-left-color: var(--dian); background: var(--dian-soft); }
+.home-fb b { color: var(--ink); }
+.home-try-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* 四原则 */
+.home-method { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 0; }
+.home-step { position: relative; border: 1px solid var(--line); background: var(--card); padding: 16px 14px 14px; min-height: 208px; display: flex; flex-direction: column; }
+.home-step .zi { font-family: var(--serif); font-size: 32px; line-height: 1; color: var(--qing-2); font-weight: 700; }
+.home-step .en { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; color: var(--muted); margin: 8px 0 8px; }
+.home-step h4 { font-size: 14.5px; margin: 0 0 6px; }
+.home-step p { font-size: 11.5px; line-height: 1.7; color: var(--ink-3); margin: 0 0 10px; }
+.home-step .eg { font-family: var(--kai); font-size: 11px; line-height: 1.6; color: var(--ink-2); background: var(--paper-2); padding: 6px 8px; margin: 0 0 10px; }
+.home-step a { margin-top: auto; font-size: 11px; font-family: var(--mono); letter-spacing: 0.03em; color: var(--qing-2); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--qing) 40%, transparent); align-self: flex-start; }
+.home-step a:hover { color: var(--zhu); border-color: var(--zhu); }
+
+/* 三条路线 */
+.home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.home-route { border: 1px solid var(--line); background: var(--card); padding: 18px 16px; display: flex; flex-direction: column; }
+.home-route .tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--muted); }
+.home-route h3 { font-size: 18px; margin: 6px 0 2px; }
+.home-route .dur { font-family: var(--mono); font-size: 11px; color: var(--qing-2); letter-spacing: 0.05em; }
+.home-route p { font-size: 12.5px; line-height: 1.75; color: var(--ink-3); margin: 10px 0 0; }
+.home-route .out { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--ink-3); }
+.home-route .out b { color: var(--ink); font-weight: 400; }
+.home-route:hover { border-color: var(--line-strong); }
+
+/* 承诺 */
+.home-pledge { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.home-box { border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 72%, transparent); padding: 18px 18px 14px; }
+.home-box h3 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
+.home-box h3 .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); }
+.home-list { list-style: none; padding: 0; margin: 0; }
+.home-list li { position: relative; padding-left: 20px; font-size: 13px; line-height: 1.8; color: var(--ink-2); margin: 0 0 9px; }
+.home-list li::before { content: "×"; position: absolute; left: 2px; top: 0; color: var(--zhu); font-family: var(--mono); }
+.home-list.ok li::before { content: "→"; color: var(--dian); }
+
+/* 页脚 */
+.home-foot { margin: 54px auto 0; max-width: 860px; border-top: 1px solid var(--line-strong); padding-top: 18px; }
+.home-foot p { font-size: 12px; line-height: 1.8; color: var(--muted); }
+.home-foot-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font-size: 12.5px; }
+.home-foot-nav a { color: var(--ink-3); }
+.home-foot-nav a:hover { color: var(--zhu); }
+
+@media (max-width: 980px) {
+  .home-method { grid-template-columns: repeat(2, 1fr); }
+  .home-grid { grid-template-columns: 1fr; }
+  .home-routes { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .home-method { grid-template-columns: 1fr; }
+  .home-step { min-height: 0; }
+  .home-pledge { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">△</span><span><span class="bt">金字塔</span> <span class="bs">表达工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">MINTO · PYRAMID WRITING STUDIO</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= 开篇 ================= -->
+<header class="home-hero">
+<div class="home-grid">
+<div>
+<p class="home-kicker">A HANDS-ON WRITING STUDIO FOR BARBARA MINTO'S PYRAMID PRINCIPLE</p>
+<h1 class="home-h1">先说结论，<br><span class="hl">再搭金字塔。</span></h1>
+<p class="home-sub">结论先行 · 以上统下 · 归类分组 · 逻辑递进</p>
+<p class="home-lede">芭芭拉·明托在《金字塔原理》里讲的不是排版术，而是一条写作纪律：<b>先想清楚结论与支撑，再按读者的疑问顺序表达</b>。这套教程把书里的功夫拆成 <b>八张可以亲手操作的工作台</b>——电梯测试、疑问接线、序言拼装、MECE 分拣、顺序诊断、推理辨认、问题界定、金字塔搭建。每课一个动作，先做后讲；八课走完，你会拥有一份自己的「一页纸汇报」。</p>
+<div class="home-actions">
+<a class="btn primary" href="chapters/ch01-jielun.html">从第 01 课开始 →</a>
+<a class="btn" href="#try">先做三十秒试笔</a>
+<a class="btn ghost" href="toolkit.html">一页纸工具间</a>
+<a class="btn ghost" href="glossary.html">参考室</a>
+</div>
+<p class="home-note">全部离线运行 · 双击即开 · 无需安装与联网 · 进度与札记存在本机浏览器</p>
+<div class="home-stats">
+<span class="home-stat"><b>8</b>张工作台</span>
+<span class="home-stat"><b>4</b>条基本原则</span>
+<span class="home-stat"><b>6</b>个动手动作</span>
+<span class="home-stat"><b>0</b>外部依赖</span>
+</div>
+</div>
+
+<aside class="home-file" aria-label="卷宗：一份金字塔报告的骨架">
+<div class="home-file-top"><span>CASE FILE 00 · 咨询报告</span><b>教学示例</b></div>
+<div class="home-figure">
+<div class="pyr">
+<div class="pyr-lv"><div class="pyr-node is-top">结论：三项风险未关，建议下周优先处理</div></div>
+<div class="pyr-lv">
+<div class="pyr-node">A 客户续约未定</div>
+<div class="pyr-node">B 客户接口超时</div>
+<div class="pyr-node">华东区培训未覆盖</div>
+</div>
+</div>
+</div>
+<p class="home-file-meta"><b>芭芭拉·明托《金字塔原理》</b>的核心提醒，大意是：思考可以自下而上，表达必须自上而下。读者的注意力有限，会先找一句结论安放信息；把结论、理由、证据分层放好，他才愿意跟你往下走。</p>
+<div><span class="home-stamp">先说结论</span></div>
+<div class="home-file-foot"><span>READER FIRST</span><span>结论 → 支撑 → 顺序 → 交付</span></div>
+</aside>
+</div>
+</header>
+
+<!-- ================= 试笔：三十秒选结论 ================= -->
+<div class="section-head" id="try">
+<span class="no">试笔 / 30 秒</span>
+<h2>哪一句，能在三十秒内让老板听懂？</h2>
+<span class="hint">先自己选，再看反馈</span>
+</div>
+<p class="small" style="max-width:800px;margin:0 0 4px">你是一家 SaaS 公司的客户成功负责人，要在电梯里向老板汇报本周情况。材料：A 客户续约谈不拢、B 客户接口超时、华东区培训没覆盖；你希望下周集中处理。下面三句话，你选哪句开头？</p>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TRY IT</span>
+<span class="wb-title">三十秒试笔 · 选一句开场</span>
+<span class="wb-status" id="homeTryStatus" aria-live="polite">选一个说法</span>
+</div>
+<div class="home-try">
+<div class="home-choice" id="homeChoice">
+<button class="choice" type="button" data-k="a"><span class="k">A</span><span>本周团队完成了续约材料整理、工单排查和培训准备，整体比较忙，我分三点向您汇报。</span></button>
+<button class="choice" type="button" data-k="b"><span class="k">B</span><span>本周三项风险还没关掉，我建议下周优先处理：A 客户续约、B 客户接口超时、华东区培训覆盖。</span></button>
+<button class="choice" type="button" data-k="c"><span class="k">C</span><span>本周的情况比较复杂，既有做得不错的地方，也暴露了一些问题，需要向您专门汇报一下。</span></button>
+</div>
+<div class="home-fb" id="homeFb" aria-live="polite"></div>
+<div class="home-try-foot">
+<button class="btn ghost small" id="homeTryReset" type="button">再选一次</button>
+<a class="btn ghost small" href="chapters/ch01-jielun.html">去第 01 课学完整做法 →</a>
+<span class="hint" id="homeTryHint">三选一，点一下即可。</span>
+</div>
+</div>
+</div>
+
+<!-- ================= 四原则 ================= -->
+<div class="section-head" id="method">
+<span class="no">方法 / 四条原则</span>
+<h2>结论先行 → 以上统下 → 归类分组 → 逻辑递进</h2>
+<span class="hint">每一课都在练其中一条</span>
+</div>
+<p class="small" style="max-width:820px;margin:0 0 2px">金字塔原理的四项基本原则，不是四句口号，而是四个可以被检查的动作。前两条管「先说什么、什么支撑什么」，后两条管「怎么分组、按什么顺序」。八课按这条链排，但你不必按顺序做——可以先从最疼的那一课开始。</p>
+<div class="home-method">
+<div class="home-step"><div class="zi">断</div><div class="en">ANSWER FIRST</div><h4>结论先行</h4><p>先说判断，再解释为什么。读者的三十秒只够听一句结论。</p><div class="eg">「三项风险未关，建议下周优先处理……」</div><a href="chapters/ch01-jielun.html">第 01 课 · 结论先行 →</a></div>
+<div class="home-step"><div class="zi">撑</div><div class="en">SUMMARY &amp; SUPPORT</div><h4>以上统下</h4><p>上一层概括下一层，下一层回答上一层引出的疑问。</p><div class="eg">「为什么这么说？」→ 三条理由 → 证据</div><a href="chapters/ch02-zongxiang.html">第 02 课 · 以上统下 →</a></div>
+<div class="home-step"><div class="zi">分</div><div class="en">GROUPING · MECE</div><h4>归类分组</h4><p>同组只放同一类东西；分得开、分得全，读者才不用替你想漏项。</p><div class="eg">客流 / 客单价 / 复购率，各管一段</div><a href="chapters/ch04-fenzu.html">第 04 课 · MECE →</a></div>
+<div class="home-step"><div class="zi">排</div><div class="en">LOGICAL ORDER</div><h4>逻辑递进</h4><p>时间、结构、重要性、演绎——顺序对了，同一组材料才说得出结论。</p><div class="eg">上线步骤按时间，风险清单按重要性</div><a href="chapters/ch05-shunxu.html">第 05 课 · 逻辑顺序 →</a></div>
+</div>
+<p class="small" style="margin-top:12px">完整方法见 <a href="glossary.html">参考室 · 术语表</a>；想直接拿模板动手，去 <a href="toolkit.html">一页纸工具间</a>。</p>
+
+<!-- ================= 三条路线 ================= -->
+<div class="section-head" id="routes">
+<span class="no">路线 / 三种节奏</span>
+<h2>按你有多少时间，选一条走法</h2>
+<span class="hint">都不要求从头读到尾</span>
+</div>
+<div class="home-routes">
+<div class="home-route">
+<span class="tag">ROUTE A · 急救</span>
+<h3>7 天：补齐最疼的七课</h3>
+<span class="dur">每天 30–40 分钟 · 约 4 小时</span>
+<p>每天只做一课工作台 + 读正文。适合下周就要汇报、写方案、参加评审的人。先练 01、02、04、05，再补 03、06、08。</p>
+<div class="out"><b>产出：</b>7 条札记 + 1 份改到能用的汇报</div>
+</div>
+<div class="home-route">
+<span class="tag">ROUTE B · 系统</span>
+<h3>21 天：八课 + 原书复盘</h3>
+<span class="dur">每天 25–45 分钟 · 约 3 周</span>
+<p>第一遍做八课工作台，第二遍带着问题回读原书对应篇章。适合想把「结构表达」变成长期习惯的人。</p>
+<div class="out"><b>产出：</b>8 条札记 + 1 份一页纸大纲 + 1 次真实改稿</div>
+</div>
+<div class="home-route">
+<span class="tag">ROUTE C · 团队</span>
+<h3>4 次工作坊：把标准拉到一起</h3>
+<span class="dur">每次 90 分钟 · 4 次</span>
+<p>每人先做 01、02、04、08，现场用同一份真实材料做金字塔搭建与互评。适合项目组、部门例会、读书会。</p>
+<div class="out"><b>产出：</b>团队共用的一页纸模板 + 评审清单</div>
+</div>
+</div>
+
+<!-- ================= 目录 ================= -->
+<div class="section-head" id="lessons">
+<span class="no">目录 / 8 课</span>
+<h2>从电梯测试，到一页纸交付</h2>
+<span class="hint">建议顺序练习 · 每课 25–35 分钟</span>
+</div>
+<div class="progress">
+<span class="pct" data-progress-pct>0%</span>
+<span class="bar"><i data-progress-bar></i></span>
+<span class="label" data-progress-label>0 / 8 课已练</span>
+</div>
+<div class="toc-list" data-toc><!-- 由 assets/app.js 生成 --></div>
+<p class="small" style="margin-top:12px" data-notes-count>札记还是空的</p>
+
+<!-- ================= 承诺与能力 ================= -->
+<div class="section-head">
+<span class="no">写在动身之前</span>
+<h2>这套教程不承诺什么，以及走完你能做什么</h2>
+<span class="hint">把期待放对位置</span>
+</div>
+<div class="home-pledge">
+<div class="home-box">
+<h3><span class="k">NOT THIS</span>它不承诺</h3>
+<ul class="home-list">
+<li>不是原书摘要。八课借《金字塔原理》练表达，不替你读完原书，也不考你背定义。</li>
+<li>不是「万能汇报模板」。它训练的是判断与结构，不是套句；模板在工具间，判断要你自己下。</li>
+<li>不是速成口才课。结构能让你说得清楚，说不说得动人，还取决于内容与场合。</li>
+<li>不是所有文体的通则。小说、演讲稿、个人叙事不必套金字塔；工具用错地方比不用更糟。</li>
+</ul>
+</div>
+<div class="home-box">
+<h3><span class="k">AFTER THIS</span>你能做到</h3>
+<ul class="home-list ok">
+<li>拿到一堆材料，先问「一句话结论是什么」，再决定哪些留、哪些后置。</li>
+<li>把结论拆成三条站得住的理由，每条理由都能被追问到证据。</li>
+<li>用 SCQA 把不了解背景的读者请进来，而不是一上来就抛方案。</li>
+<li>检查自己的分组是否 MECE、顺序是否唯一、概括句是否只是一句标签。</li>
+<li>把结构与判断落到一页纸、一页 PPT、一次三十秒口头汇报上。</li>
+</ul>
+</div>
+</div>
+
+<footer class="home-foot">
+<p><b>免责声明：</b>本教程是非官方学习材料，为帮助读者练习《金字塔原理》（芭芭拉·明托著，The Minto Pyramid Principle: Logic in Writing, Thinking, and Problem Solving）所讲的表达功夫而作。页面中的公司、客户、数据、对话与改写示例均为教学示例，不是原书原文或真实事件；涉及原书观点处以「大意」标注并注出中译本篇章，不同中译本标题与字句可能存在差异。原书版权归作者与出版方所有。</p>
+<nav class="home-foot-nav" aria-label="页脚导航">
+<a href="chapters/ch01-jielun.html">开始第 01 课</a>
+<a href="toolkit.html">工具间</a>
+<a href="glossary.html">参考室</a>
+<a href="chapters/ch08-jiaofu.html">第 08 课 · 交付</a>
+</nav>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var ANSWERS = {
+    a: { ok: false, why: "这是过程式开场：先讲做了什么，读者仍然不知道你的判断。老板要在三十秒内听到「风险」和「要我做什么」，这段开场把结论留在了最后。" },
+    b: { ok: true, why: "这是结论式开场：一句判断（三项风险未关）＋三件具体事＋下一步（下周优先处理）。覆盖全篇、有判断、指向行动，后面每一条理由都能被它罩住。" },
+    c: { ok: false, why: "这是悬念式开场：「比较复杂」「既有好也有问题」听起来谨慎，其实什么也没说。读者会追问「所以呢」，你还要重新组织一遍。" }
+  };
+  var wrap = document.getElementById("homeChoice");
+  var fb = document.getElementById("homeFb");
+  var status = document.getElementById("homeTryStatus");
+  var hint = document.getElementById("homeTryHint");
+  var chosen = false;
+
+  function reset() {
+    chosen = false;
+    Array.prototype.slice.call(wrap.querySelectorAll(".choice")).forEach(function (b) {
+      b.classList.remove("right", "wrong", "active");
+      b.disabled = false;
+    });
+    fb.className = "home-fb";
+    fb.innerHTML = "";
+    status.textContent = "选一个说法";
+    hint.textContent = "三选一，点一下即可。";
+  }
+
+  Array.prototype.slice.call(wrap.querySelectorAll(".choice")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (chosen) return;
+      chosen = true;
+      var k = btn.getAttribute("data-k");
+      var data = ANSWERS[k];
+      var btns = Array.prototype.slice.call(wrap.querySelectorAll(".choice"));
+      btns.forEach(function (b) { b.disabled = true; });
+      btn.classList.add(data.ok ? "right" : "wrong");
+      if (!data.ok) {
+        btns.forEach(function (b) {
+          if (b.getAttribute("data-k") === "b") b.classList.add("right");
+        });
+      }
+      fb.className = "home-fb show" + (data.ok ? " ok" : "");
+      fb.innerHTML = "<b>" + (data.ok ? "选对了。" : "还差一步。") + "</b>" + data.why + (data.ok ? "" : " 正确的开场是 B：结论先行。");
+      status.textContent = data.ok ? "结论先行 · 通过" : "再看一眼 B 的说法";
+      hint.textContent = "可以再选一次。";
+    });
+  });
+
+  document.getElementById("homeTryReset").addEventListener("click", reset);
+  reset();
+})();</script>
+</body>
+</html>

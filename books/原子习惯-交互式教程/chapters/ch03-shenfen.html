@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课 · 身份：每一次投票 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="你想成为谁？把「我要……」改写成「我是……的人」，给四个身份配最小投票动作，再生成一张可复制的身份—投票卡。身份靠证据，不靠宣言。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  .c03-tabsbox { margin-top: 6px; }
+  .c03-rw {
+    margin: 14px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--card);
+  }
+  .c03-rw-goal { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+  .c03-rw-goal b {
+    margin-right: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--rust);
+  }
+  .c03-memo { min-height: 58px; padding: 10px 12px; font-size: 13.5px; line-height: 1.8; }
+  .c03-rw-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .c03-ref-p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+  .c03-ref-p b { color: var(--moss-2); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; }
+  .c03-bank {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 9px;
+    margin: 12px 0 4px;
+  }
+  .c03-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.65;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease;
+  }
+  .c03-card:hover { border-color: var(--indigo); }
+  .c03-card[aria-pressed="true"] { border-color: var(--indigo); box-shadow: inset 0 0 0 1px var(--indigo); }
+  .c03-card.c03-right { border-color: var(--good); background: var(--moss-soft); }
+  .c03-card.c03-wrong { border-color: var(--bad); background: var(--rust-soft); }
+  .c03-why {
+    display: none;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dotted var(--line-strong);
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+  .c03-done .c03-why { display: block; }
+  .c03-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 6px; }
+  .c03-bucket {
+    min-height: 96px;
+    padding: 9px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .c03-bhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  .c03-bhead b { font-family: var(--mono); color: var(--indigo-2); }
+  .c03-drop {
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--ink-3);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .c03-drop:hover { border-color: var(--indigo); color: var(--indigo-2); }
+  .c03-list { display: grid; gap: 8px; }
+  .c03-empty { margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  .c03-list:not(:empty) + .c03-empty { display: none; }
+  .c03-fb-list { margin: 8px 0 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.75; }
+  .c03-fb-list li { margin: 4px 0; }
+  .c03-gen {
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .c03-field { display: block; margin: 0 0 10px; }
+  .c03-field > span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: .02em;
+  }
+  .c03-gen-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .c03-cardout {
+    margin: 14px 0 0;
+    padding: 18px 20px;
+    border: 1px solid var(--indigo);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+  }
+  .c03-cardout-h {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .16em;
+    color: var(--muted);
+  }
+  .c03-cardtext {
+    margin: 8px 0 12px;
+    font-family: var(--kai);
+    font-size: 16px;
+    line-height: 2;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+  }
+  .c03-week { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .c03-wcell {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--paper-2);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+  .c03-wcell.on { background: var(--moss-soft); border-color: var(--moss); color: var(--moss-2); }
+  .c03-cardout-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px dotted var(--line);
+  }
+  .c03-cardout-foot .c03-hint-mini { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+  .c03-conclusion {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--indigo-soft);
+    border: 1px solid var(--indigo);
+    border-left: 4px solid var(--indigo);
+    border-radius: 0 12px 12px 0;
+  }
+  .c03-conclusion h4 { margin: 0 0 8px; font-size: 16px; color: var(--indigo-2); }
+  .c03-conclusion p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .c03-conclusion p:last-child { margin-bottom: 0; }
+  .c03-conclusion b { color: var(--ink); }
+  @media (max-width: 980px) {
+    .c03-cols { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .c03-cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-chapter="ch03">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 03 / 08 · 原理</span>
+<span class="tb-title">身份投票台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 03 · IDENTITY</p>
+<p class="chapno">第 <b>03</b> / 08 课 · 原理 · <span class="coords">约 25–35 分钟</span></p>
+<h1>身份：每一次投票</h1>
+<p class="lede">你可能对自己说过「我想成为一个早起的人」，然后连续三天设了五个闹钟。问题不在愿望不够强，而在身份的证据不够：你说的是「我想要」，做的是另一套行为。身份不是宣言，是票数——每一次行动，都在为一个「我是谁」的版本投票。这一课不讲「相信就能做到」，而是把身份拆成可操作的投票：先把「我要……」改写成「我是……的人」，再给身份配上最小的一票，最后做成一张能贴出来的投票卡。练完，你会知道明天该投哪一票。</p>
+<p class="bookmap">原书对应：<b>第 2 章「习惯与身份」</b>（章名大意）· 每一次投票 · 证据 · 身份认同</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 03</span>
+<h2>身份投票台</h2>
+<span class="station-sub">THE IDENTITY BALLOT</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：身份投票台</h3>
+<p class="mini">这件工具训练一个动作：<b>把「我想成为谁」落成一张能投的票</b>。三页递进：A 把三句「我要……」改写成「我是……的人」（对照参考，不判分）；B 给四个身份配最小投票动作，并识别消费、准备、宣言这些干扰项；C 生成一张可复制的身份—投票卡。分类与模板是教学整理，不是原书原文。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 03 · 教学示例</span></div>
+<p class="quote">「A 说：『我在戒夜宵。』 B 说：『我不是一个会在睡前吃东西的人。』」<br>「前两周两个人都忍住了。第三周都加班到十点：A 在回家路上买了炸鸡，说『今天破例』；B 也饿，但回家洗了澡就睡了——她不是忍住了，是没把自己当成会吃夜宵的人。」</p>
+<p>差别不在意志力。A 的每次拒绝都在说「我在对抗一个坏习惯」；B 的每次拒绝都在说「我不是那种人」。这份材料要用投票台：看清同一个行为，在为什么身份投票。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">身份投票台 · 三页：改写 / 配票 / 生成</span>
+<span class="wb-status" id="c03-status" aria-live="polite">已配 0 / 8</span>
+</div>
+<div class="wb-body">
+<div class="c03-tabsbox" data-tabs>
+<div class="tabs" role="tablist" aria-label="身份投票台的三个阶段">
+<button class="tab active" type="button" data-tab="rewrite" role="tab">A 改写：我是谁</button>
+<button class="tab" type="button" data-tab="pair" role="tab">B 配票：最小动作</button>
+<button class="tab" type="button" data-tab="card" role="tab">C 生成：投票卡</button>
+</div>
+
+<div class="tab-panel show" data-panel="rewrite">
+<p class="small">这一页不判分。把三句「我要……」改写成「我是一个……的人」，注意把形容词换成能被摄像头拍到的行为。写完点「对照参考」，看看差别在哪。</p>
+
+<div class="c03-rw">
+  <p class="c03-rw-goal"><b>原句 01</b>我要减肥</p>
+  <label class="sr-only" for="c03-rw-1">把原句 01 改写成身份句</label>
+  <textarea class="memo c03-memo" id="c03-rw-1" rows="2" placeholder="我是一个……的人"></textarea>
+  <div class="c03-rw-bar"><button class="btn ghost small" type="button" data-reveal="#c03-ref-1">对照参考</button></div>
+  <div class="reveal" id="c03-ref-1"><p class="c03-ref-p"><b>参考</b>我是一个每天午饭后走十分钟的人。不是「我要瘦十斤」，而是「我每天会走十分钟」——能被拍到的行为，才是票。</p></div>
+</div>
+
+<div class="c03-rw">
+  <p class="c03-rw-goal"><b>原句 02</b>我要多读书</p>
+  <label class="sr-only" for="c03-rw-2">把原句 02 改写成身份句</label>
+  <textarea class="memo c03-memo" id="c03-rw-2" rows="2" placeholder="我是一个……的人"></textarea>
+  <div class="c03-rw-bar"><button class="btn ghost small" type="button" data-reveal="#c03-ref-2">对照参考</button></div>
+  <div class="reveal" id="c03-ref-2"><p class="c03-ref-p"><b>参考</b>我是一个每天睡前读一页的人。身份句可以很小，但不能虚：小到明天就能投，具体到做没做一看就知道。</p></div>
+</div>
+
+<div class="c03-rw">
+  <p class="c03-rw-goal"><b>原句 03</b>我要少刷手机</p>
+  <label class="sr-only" for="c03-rw-3">把原句 03 改写成身份句</label>
+  <textarea class="memo c03-memo" id="c03-rw-3" rows="2" placeholder="我是一个……的人"></textarea>
+  <div class="c03-rw-bar"><button class="btn ghost small" type="button" data-reveal="#c03-ref-3">对照参考</button></div>
+  <div class="reveal" id="c03-ref-3"><p class="c03-ref-p"><b>参考</b>我是一个睡前把手机放在客厅的人。改写时避开形容词（自律、有毅力），它们没法投票。</p></div>
+</div>
+</div>
+
+<div class="tab-panel" data-panel="pair">
+<p class="small">四个身份句要配四个「最小投票动作」：两分钟内能开始、不依赖心情、做完能判断。把卡池里的动作卡放进对应的身份栏；卡池里另有四个干扰项（消费、宣言、太大的动作），让它们留在卡池里。</p>
+<div class="c03-bank" id="c03-bank" aria-label="待配对的行动卡"></div>
+<div class="c03-cols">
+  <div class="c03-bucket" data-bucket="read">
+    <div class="c03-bhead"><span>阅读的人 · <b id="c03-count-read">0</b></span><button class="c03-drop" type="button" data-bucket="read">放入</button></div>
+    <div class="c03-list" id="c03-list-read"></div>
+    <p class="c03-empty">我是一个每天阅读的人。</p>
+  </div>
+  <div class="c03-bucket" data-bucket="move">
+    <div class="c03-bhead"><span>运动的人 · <b id="c03-count-move">0</b></span><button class="c03-drop" type="button" data-bucket="move">放入</button></div>
+    <div class="c03-list" id="c03-list-move"></div>
+    <p class="c03-empty">我是一个每天运动的人。</p>
+  </div>
+  <div class="c03-bucket" data-bucket="sleep">
+    <div class="c03-bhead"><span>按时睡觉的人 · <b id="c03-count-sleep">0</b></span><button class="c03-drop" type="button" data-bucket="sleep">放入</button></div>
+    <div class="c03-list" id="c03-list-sleep"></div>
+    <p class="c03-empty">我是一个每天按时睡觉的人。</p>
+  </div>
+  <div class="c03-bucket" data-bucket="write">
+    <div class="c03-bhead"><span>会写作的人 · <b id="c03-count-write">0</b></span><button class="c03-drop" type="button" data-bucket="write">放入</button></div>
+    <div class="c03-list" id="c03-list-write"></div>
+    <p class="c03-empty">我是一个会写作的人。</p>
+  </div>
+</div>
+</div>
+
+<div class="tab-panel" data-panel="card">
+<p class="small">这一页不判分。用你刚才的改写和配票，生成一张「身份—投票卡」：身份句 + 最小投票 + 触发场景。生成后可以复制走，贴在你看得见的地方。</p>
+<div class="c03-gen">
+  <label class="c03-field" for="c03-g-id"><span>身份句（我是……的人）</span>
+    <input id="c03-g-id" type="text" placeholder="我是一个每天阅读的人">
+  </label>
+  <label class="c03-field" for="c03-g-vote"><span>最小投票（动词开头，两分钟内能做完）</span>
+    <input id="c03-g-vote" type="text" placeholder="读一页">
+  </label>
+  <label class="c03-field" for="c03-g-when"><span>触发场景（何时 / 何地）</span>
+    <input id="c03-g-when" type="text" placeholder="每晚 22:40，床头">
+  </label>
+  <div class="c03-gen-bar">
+    <button class="btn solid small" id="c03-gen" type="button">生成投票卡</button>
+    <button class="btn ghost small" id="c03-gen-reset" type="button">清空</button>
+  </div>
+</div>
+<div class="c03-cardout is-off" id="c03-cardout">
+  <div class="c03-cardout-h">IDENTITY BALLOT · 身份投票卡</div>
+  <p class="c03-cardtext" id="c03-cardtext"></p>
+  <div class="c03-week" id="c03-week" aria-hidden="true"></div>
+  <div class="c03-cardout-foot">
+    <span class="c03-hint-mini">一格＝一天；先投三格，不用全勤，别连续空两天。</span>
+    <button class="btn ghost small" type="button" data-copy="#c03-cardtext">复制这张卡</button>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c03-submit" type="button">提交配票</button>
+<button class="btn ghost small" id="c03-reset" type="button">重置</button>
+<span class="hint" id="c03-hint">B 页把四张动作卡配给四个身份；A、C 页不判分。</span>
+</div>
+</div>
+
+<div class="c03-conclusion is-off" id="c03-conclusion">
+<h4>收束 · 身份是证据的汇总，不是宣言的回声</h4>
+<p>你不是先成为某种人，然后才做出那些行为；更多时候，你是先反复做出那些行为，才慢慢相信自己是那种人。<b>每一票都不足以改变身份，但它会改变证据；证据变了，自我判断才会变。</b></p>
+<p><b>边界：</b>身份也会僵化。「我就是不擅长」「我天生这样」可以变成不行动的许可证。身份是当前证据的汇总，不是终审判决。另外，身份练习不是纯心理建设：环境、身体、资源和他人的反馈都会影响你能不能投票——投不出票时，先检查条件，不要先审判人格。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「我是谁」是身份句，「我每天做什么」是投票动作。最容易混的是把身份句写得很大、把投票动作留得很小：句子只说明你想成为谁，票才提供证据。身份句必须能被摄像头验证，否则它只是宣言。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>三个层次：结果、过程、身份</h2>
+<p>改变习惯时，大多数人从「结果」开始：我想瘦八公斤、想读二十四本书、想存五万块。结果是最外层，它告诉你想要什么，却不告诉你怎么得到。第二层是「过程」：每天做什么、几点做、做多少。最里面一层是「身份」：你相信自己是什么样的人。</p>
+<p>书里讲（大意是）：习惯的改变分三层，最外层是结果，中间层是过程，最内层是身份；多数人从外往里改，改得很累，更稳的顺序是从里往外——先决定想成为哪种人，再用一次次小行动去证明。</p>
+<figure class="diagram">
+<svg viewBox="0 0 620 252" role="img" aria-label="习惯改变的三层：结果、过程、身份，以及两种改变顺序">
+<rect x="36" y="20" width="548" height="46" rx="9" fill="var(--rust-soft)" stroke="var(--rust)"/>
+<text x="56" y="40" fill="var(--rust-2)" font-size="10" letter-spacing="1.5" style="font-family:var(--mono)">LAYER 1 · RESULT</text>
+<text x="56" y="57" fill="var(--ink)" font-size="14" style="font-family:var(--sans)">结果：我想得到什么（瘦八公斤、读二十四本书、存五万块）</text>
+<rect x="86" y="88" width="448" height="46" rx="9" fill="var(--amber-soft)" stroke="var(--amber)"/>
+<text x="106" y="108" fill="var(--amber-2)" font-size="10" letter-spacing="1.5" style="font-family:var(--mono)">LAYER 2 · PROCESS</text>
+<text x="106" y="125" fill="var(--ink)" font-size="14" style="font-family:var(--sans)">过程：我每天做什么（几点、在哪、先做哪一步）</text>
+<rect x="150" y="156" width="320" height="46" rx="9" fill="var(--moss-soft)" stroke="var(--moss)"/>
+<text x="170" y="176" fill="var(--moss-2)" font-size="10" letter-spacing="1.5" style="font-family:var(--mono)">LAYER 3 · IDENTITY</text>
+<text x="170" y="193" fill="var(--ink)" font-size="14" style="font-family:var(--sans)">身份：我相信自己是什么样的人</text>
+<path d="M470 216 L470 232" stroke="none"/>
+<path d="M56 78 C56 92 90 84 120 88" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 4"/>
+<path d="M556 66 C590 100 590 140 470 156" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text x="500" y="74" fill="var(--muted)" font-size="10.5" style="font-family:var(--sans)">多数人：从外往里推</text>
+<path d="M150 178 C110 170 96 120 120 78" fill="none" stroke="var(--indigo)" stroke-width="2" marker-end="url(#c03-arr)"/>
+<text x="66" y="220" fill="var(--indigo-2)" font-size="10.5" style="font-family:var(--sans)">更稳的路径：从身份出发，用行动投票</text>
+<defs><marker id="c03-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="var(--indigo)"/></marker></defs>
+</svg>
+<figcaption>教学整理：习惯改变的三层结构。从外往里是「追结果」，容易停在想要；从里往外是「先成为，再证明」，行动才有稳定的理由。</figcaption>
+</figure>
+<p>这不是玄学。你现在的习惯，其实是你对自己身份判断的产物：一个认定自己「不擅长运动」的人，会把运动当成惩罚；一个认定自己「是跑步的人」的人，下雨天也会想办法出门，因为不出门会让他觉得自己不像自己。身份像一张过滤网，决定哪些行为看起来「像我」，哪些看起来「不像我」。</p>
+<p>所以真正的问题不是「我要做什么」，而是「我想成为谁」。但注意：身份不是喊出来的，是投出来的。</p>
+<p>书里还有一个说法：目标不是读一本书，而是成为读者。换成这一课的语言——重点不是把某件事做完，而是让「做这件事的人」慢慢成为你。这个说法不是文字游戏，它决定了你把注意力放在哪里：是盯着还没完成的数字，还是盯着今天有没有投出一票。</p>
+<p>顺带说一句：从结果出发不是错，只是容易停在「想要」。把结果当成方向，把身份当成桥，把系统当成每天过桥的动作——三者各归其位，改变才不会只停在朋友圈里。</p>
+
+<h2><span class="h2no">3.2</span>每一票都很小，但票数会说话</h2>
+<p>书里讲（大意是）：每一次行动，都是为你想成为的那种人投下的一票。单次投票改变不了信念，但票数累积起来，证据就变了。</p>
+<p>举个具体的例子。一个想成为「会写作的人」的人，第一天写一百五十字，什么感觉都没有；第十天写两百字；第三十天，别人问「你平时做什么」，他会说「我写点东西」——不是因为他写出了作品，而是因为他有一叠证据。身份的变化，常常就是这样悄悄发生的。</p>
+<p>投票有三个特点。第一，票可以很小：读一页、走十分钟、写一句话。第二，票数比单票大小重要：一次跑十公里，不如十次各跑一公里；一次通宵读完一本书，不如每天睡前读一页。第三，反向票也算数：每晚刷手机到两点，是在为「夜猫子」投票，不管你白天怎么说。</p>
+<p>为什么小票有效？因为它把「我是谁」从抽象信念变成可核对的事实。人不太相信自己喊出来的话，但会相信自己做过的事。你不需要先充满信心再行动；你先行动，信心跟着证据来。</p>
+<p>这里还有一个常见误解：以为要先「成为」才能「做」。事实上，身份和行动是互相喂养的循环——你做了什么，会改变你对自己的判断；你对自己的判断，又会改变你下一次做什么。想启动这个循环，先做一票比先想清楚便宜得多，因为行动会产生新的信息，空想只会重复旧的自我描述。</p>
+<div class="callout tip"><span class="tag">实验要点</span><p>不要问「这一票够不够大」，问「这一票明天还能不能投」。能重复的票才有累积效应；一次性的英雄行为，往往只是给旧身份放了一天假。想不清楚该投什么票时，就把它缩到两分钟内能完成的程度——小到失败都显得荒谬。</p></div>
+
+<h2><span class="h2no">3.3</span>宣言、消费、准备都不是票</h2>
+<p>有三种东西特别容易被误认成票。第一种是宣言：发朋友圈、立 flag、对朋友说「我决定了」。宣言有时能借来一点外部承诺，但它本身不是证据；说得越多，有时做得越少——因为被看见的快感，提前把「我已经是那种人了」的感觉兑现了。</p>
+<p>第二种是消费。买书、买课、买跑鞋、办健身卡。消费会带来「我已经开始了」的错觉，但书买了不等于读了，鞋买了不等于跑了。消费买的是可能性，不是证据。第三种是准备：整理书桌、做计划、研究工具、挑一个完美的开始日期。准备很重要，它让下一票更容易投出去；但准备本身不是票。准备做到完美却从不开始，是效率最高的一种拖延。</p>
+<p>判断方法很简单：这件事有没有真的发生那个行为？没有，就只是准备或表演。另一个更扎心的问题是：你是在为身份投票，还是在为「别人眼中的你」投票？如果动力主要来自展示，没人看见的时候，票就会停。</p>
+<blockquote class="quote-block">「每一次行动都是为你想要成为的人投一票。」<span class="src">——原书第 2 章，书中讲</span></blockquote>
+
+<h2><span class="h2no">3.4</span>身份也会变成牢笼</h2>
+<p>身份也会变成牢笼，这是这一课最需要说清楚的反面。第一，身份标签会僵化。「我数学不好」「我是夜猫子」「我就是没毅力」——这些话一旦被当成固定事实，就变成了不行动的理由。你开始回避所有会证明自己「能」的场合，只留下能证明自己「不能」的证据。书里讲（大意是）：身份可以成为自我实现的预言，好的坏的都一样。</p>
+<p>第二，过度认同会让人变脆。「我是完美主义者」可以当借口，「我是自律的人」可以变成优越感，「我是受伤的人」也可能被固定成一个位置。身份一旦变成必须时刻维护的形象，任何一次失败都像是对整个人的否定。第三，把身份当成本质，而不是当前证据的汇总：身份不是终身判决，是你目前票数的临时统计，它可以被下一票改写。今天投了一票反的，不代表你就是反的；它只说明这一票投反了。</p>
+<p>还有一个常见误读：以为「相信自己是某种人，就会变成那种人」。这是鸡汤版。更接近事实的顺序是：做出那种人的行为，才会慢慢相信。不能倒过来——先给自己封一个身份，再等行为跟上，通常等不到。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>这也是这本书最容易被批评的地方：把改变说得太个人化。身份不是纯心理建设——它受环境、资源、身体、他人反馈和社会结构的影响。一个每天打两份工、住在合租房里、正在抑郁的人，缺的往往不是身份认同，而是睡眠、钱和支持。<b>身份练习不能替代心理治疗、医疗与社会支持；对处在暴力和剥削中的人，先离开、求助，比「改变身份」重要得多。</b></p></div>
+<p>但反过来，也不能因为结构限制就完全放弃能动性。身份练习能做的是：在你能控制的一小块里，积累一点证据，让你下一次更容易动。它不是万能钥匙，但也不是没有用的口号。</p>
+
+<h2><span class="h2no">3.5</span>怎么投第一票</h2>
+<p>第一步，选身份，但要具体。不要选形容词（「我是一个健康的人」太宽），选能落到动作的（「我是一个每天走十分钟的人」）。身份越具体，越容易判断一票投得对不对。第二步，选最小票：两分钟内能完成、不依赖心情、不需要特殊设备。第三步，绑定固定场景，然后明天再投一次——这一步接的是上一课的系统：身份需要票，系统负责让票每天都能投出去。</p>
+<p>给几个改写：把「我要减肥」改成「我是一个每天午饭后走十分钟的人」；把「我要多读书」改成「我是一个每天睡前读一页的人」；把「我要少刷手机」改成「我是一个睡前把手机放在客厅的人」。注意这些句子都不是形容词，而是能被摄像头拍到的行为——这样你才知道今天有没有投票。写的时候可以顺便自检：这句话是写给自己看的，还是写给朋友圈看的？如果是后者，先把发布键放一放。</p>
+<p>身份也需要容错。漏一天不会让证据归零，连续漏才说明系统要改。允许自己断，但别把「断了」当成不再投的理由；第二天照旧投一票，不补课，也不加罚。身份不是全勤奖，它看的是长期票数的方向。</p>
+<p>别一次选五个身份。先一个，投三十天，看证据变不变。如果三十天后你开始自然地用「我是那种人」介绍自己，那说明票数够了；如果没有，先别改身份，改系统：把票改小、把场景固定、把中断预案补上。</p>
+<p>身份不是你想出来的，是你一票一票投出来的。下一课进入四定律的第一条：让提示显而易见——因为再好的身份，也需要一个能提醒你投票的 cue。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「身份」与「行动」的关系，下面哪种说法最接近本课？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>先有足够的自信，行动才会发生</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>身份是天生的，行动只能顺应它</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>行动为身份投票，票数累积成「我是谁」的证据</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要宣布一个新身份，行动就会自动跟上</span></button>
+<p class="explain"><b>C。</b>身份是证据的汇总，不是宣言的回声。A 把顺序倒成了「先有信心」；B 把身份当成本质；D 混淆了宣言与行动——宣布不会自动带来行为，反而可能提前消耗动力。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">对「我是一个每天阅读的人」这个身份，下面哪一项不算证据票？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>睡前翻开书读了一页</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>买了四本书并发朋友圈宣布要读</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>通勤路上读了十分钟</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>午休时翻开书读了两段</span></button>
+<p class="explain"><b>B。</b>买书是消费，发朋友圈是宣言，两者都让人感觉「已经开始了」，但没有发生阅读行为，所以不算证据票。A、C、D 都是真的读了，只是时长和场景不同——证据票看的是行为有没有发生。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">本课怎么看待「身份标签」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>身份是当前证据的汇总，可以修正，也可能变成自我限制的标签</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>身份一旦形成就固定了，基本改不了</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>身份只是表演，只要说得好听就行</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>身份比行动重要，行动失败不影响身份</span></button>
+<p class="explain"><b>A。</b>标签能提供方向，也能变成牢笼；身份是当前证据的临时统计，下一票可以改写它。B 把身份当本质；C 是表演式的误读；D 把身份与行动切开了——没有行动的证据，身份就只剩一句自我描述。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你想成为的那个人的一句话：要具体到行为，不要用形容词（写成「我是一个每天……的人」）。再写：明天你能投的第一票是什么？最近有哪一票，其实投给了相反的身份？</p>
+<textarea class="memo" data-note="ch03-note" rows="6" placeholder="身份句（我是一个每天……的人）：……&#10;明天要投的第一票：……&#10;最近投反的一票，以及它想投给谁：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-xitong.html"><span class="dir">← 上一课</span><span class="t">第 02 课 系统</span></a>
+<a class="next" href="ch04-tishi.html"><span class="dir">下一课 →</span><span class="t">第 04 课 提示</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+  var wb = document.getElementById("c03-wb");
+  var bank = document.getElementById("c03-bank");
+  var statusEl = document.getElementById("c03-status");
+  var feedback = document.getElementById("c03-feedback");
+  var conclusion = document.getElementById("c03-conclusion");
+  var submitBtn = document.getElementById("c03-submit");
+  var resetBtn = document.getElementById("c03-reset");
+
+  var BUCKETS = ["read", "move", "sleep", "write"];
+  var BUCKET_NAMES = { read: "阅读的人", move: "运动的人", sleep: "按时睡觉的人", write: "会写作的人" };
+  var CARDS = [
+    { id: "r1", t: "睡前翻开书读一页再关灯", ans: "read", why: "这是目标行为本身，哪怕只有一页，也是证据票。" },
+    { id: "m1", t: "午饭后出门走十分钟", ans: "move", why: "行走也是运动，行为真的发生了，就是一张票。" },
+    { id: "s1", t: "22:50 把手机放到客厅，23:00 关灯", ans: "sleep", why: "固定时间、关灯躺下，是睡眠行为本身。" },
+    { id: "w1", t: "每天早上写 50 个字", ans: "write", why: "小到能每天做；写出来了，就是证据。" },
+    { id: "d1", t: "买一双跑鞋", ans: "none", why: "消费买的是可能性，不是证据；跑鞋不会替你走路。" },
+    { id: "d2", t: "办一张健身年卡", ans: "none", why: "办卡是准备，不是运动；它让下一票更容易，但本身不算票。" },
+    { id: "d3", t: "等有灵感了再一次写一整篇", ans: "none", why: "既靠心情，动作又太大，不是「最小投票动作」。" },
+    { id: "d4", t: "读完一本才允许换下一本", ans: "none", why: "这是加码的完成标准，不是最小动作；累的那天会直接卡住。" }
+  ];
+
+  var lists = {};
+  var countEls = {};
+  BUCKETS.forEach(function (k) {
+    lists[k] = document.getElementById("c03-list-" + k);
+    countEls[k] = document.getElementById("c03-count-" + k);
+  });
+
+  var placed = {};
+  var selectedCard = null;
+  var cards = [];
+
+  function bankCount() {
+    return cards.filter(function (c) { return c.parentElement === bank; }).length;
+  }
+
+  function updateCounts() {
+    BUCKETS.forEach(function (k) {
+      countEls[k].textContent = lists[k].children.length;
+    });
+  }
+
+  function updateStatus() {
+    if (wb.classList.contains("c03-done")) return;
+    statusEl.textContent = "已配 " + (cards.length - bankCount()) + " / " + cards.length;
+  }
+
+  function setFeedback(kind, html) {
+    feedback.className = "wb-feedback " + (kind || "");
+    feedback.innerHTML = html || "";
+  }
+
+  function makeCard(c) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "c03-card";
+    btn.setAttribute("data-id", c.id);
+    btn.setAttribute("data-ans", c.ans);
+    btn.setAttribute("aria-pressed", "false");
+    var t = document.createElement("span");
+    t.className = "c03-card-t";
+    t.textContent = c.t;
+    var w = document.createElement("span");
+    w.className = "c03-why";
+    w.textContent = c.why;
+    btn.appendChild(t);
+    btn.appendChild(w);
+    btn.addEventListener("click", function () { onCardClick(btn); });
+    return btn;
+  }
+
+  function onCardClick(card) {
+    if (wb.classList.contains("c03-done")) return;
+    if (card.parentElement !== bank) {
+      bank.appendChild(card);
+      delete placed[card.getAttribute("data-id")];
+      card.classList.remove("c03-picked");
+      card.setAttribute("aria-pressed", "false");
+      if (selectedCard === card) selectedCard = null;
+      updateCounts();
+      updateStatus();
+      return;
+    }
+    if (selectedCard === card) {
+      card.classList.remove("c03-picked");
+      card.setAttribute("aria-pressed", "false");
+      selectedCard = null;
+      return;
+    }
+    if (selectedCard) {
+      selectedCard.classList.remove("c03-picked");
+      selectedCard.setAttribute("aria-pressed", "false");
+    }
+    selectedCard = card;
+    card.classList.add("c03-picked");
+    card.setAttribute("aria-pressed", "true");
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll(".c03-drop")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!selectedCard) {
+        setFeedback("info", "先在卡池里点一张动作卡，再点这里的「放入」。放错可以点卡片拿回卡池。");
+        return;
+      }
+      if (wb.classList.contains("c03-done")) return;
+      var key = btn.getAttribute("data-bucket");
+      lists[key].appendChild(selectedCard);
+      placed[selectedCard.getAttribute("data-id")] = key;
+      selectedCard.classList.remove("c03-picked");
+      selectedCard.setAttribute("aria-pressed", "false");
+      selectedCard = null;
+      updateCounts();
+      updateStatus();
+    });
+  });
+
+  function renderCards() {
+    while (bank.firstChild) bank.removeChild(bank.firstChild);
+    BUCKETS.forEach(function (k) {
+      while (lists[k].firstChild) lists[k].removeChild(lists[k].firstChild);
+    });
+    placed = {};
+    selectedCard = null;
+    cards = [];
+    CARDS.forEach(function (c) {
+      var el = makeCard(c);
+      cards.push(el);
+      bank.appendChild(el);
+    });
+    updateCounts();
+    updateStatus();
+  }
+
+  /* ---------- C 页：投票卡生成器 ---------- */
+  var genId = document.getElementById("c03-g-id");
+  var genVote = document.getElementById("c03-g-vote");
+  var genWhen = document.getElementById("c03-g-when");
+  var genBtn = document.getElementById("c03-gen");
+  var genReset = document.getElementById("c03-gen-reset");
+  var cardout = document.getElementById("c03-cardout");
+  var cardtext = document.getElementById("c03-cardtext");
+  var week = document.getElementById("c03-week");
+
+  function buildWeek() {
+    while (week.firstChild) week.removeChild(week.firstChild);
+    for (var i = 0; i < 7; i++) {
+      var cell = document.createElement("span");
+      cell.className = i < 3 ? "c03-wcell on" : "c03-wcell";
+      cell.textContent = String(i + 1);
+      week.appendChild(cell);
+    }
+  }
+
+  genBtn.addEventListener("click", function () {
+    var id = genId.value.trim() || "我是一个每天阅读的人";
+    var vote = genVote.value.trim() || "读一页";
+    var when = genWhen.value.trim() || "每晚 22:40，床头";
+    cardtext.textContent = "身份：" + id + "\n投票：" + when + "，" + vote + "。\n中断预案：断了一天，第二天照旧投一票，不补课。";
+    buildWeek();
+    cardout.classList.remove("is-off");
+  });
+
+  genReset.addEventListener("click", function () {
+    genId.value = "";
+    genVote.value = "";
+    genWhen.value = "";
+    cardout.classList.add("is-off");
+    cardtext.textContent = "";
+  });
+
+  /* ---------- 提交 ---------- */
+  function submit() {
+    var total = CARDS.length;
+    var unplaced = cards.filter(function (c) { return c.parentElement === bank; });
+    var correct = 0;
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      var ans = card.getAttribute("data-ans");
+      var bucket = placed[id];
+      card.classList.remove("c03-right", "c03-wrong");
+      if (!bucket) {
+        if (ans === "none") {
+          correct++;
+        } else {
+          card.classList.add("c03-wrong");
+        }
+        return;
+      }
+      if (bucket === ans) {
+        correct++;
+        card.classList.add("c03-right");
+      } else {
+        card.classList.add("c03-wrong");
+      }
+    });
+    wb.classList.add("c03-done");
+
+    var parts = [];
+    parts.push("<b>结果：配票 " + correct + " / " + total + "。</b>");
+    parts.push("标准：最小投票动作要两分钟内能开始、不依赖心情、做完能判断；消费、准备、宣言、过大的动作都不算票。");
+
+    var detail = "";
+    var wrongList = [];
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      var ans = card.getAttribute("data-ans");
+      var bucket = placed[id];
+      var text = card.querySelector(".c03-card-t").textContent;
+      if (bucket && bucket !== ans) {
+        if (ans === "none") {
+          wrongList.push("「" + text + "」是干扰项，" + card.querySelector(".c03-why").textContent + " 它不该放进任何身份栏。");
+        } else {
+          wrongList.push("「" + text + "」被放进了「" + BUCKET_NAMES[bucket] + "」，它属于「" + BUCKET_NAMES[ans] + "」：" + card.querySelector(".c03-why").textContent);
+        }
+      } else if (!bucket && ans !== "none") {
+        wrongList.push("「" + text + "」还留在卡池里，它应该配给「" + BUCKET_NAMES[ans] + "」：" + card.querySelector(".c03-why").textContent);
+      }
+    });
+    if (wrongList.length) {
+      detail += "<ul class=\"c03-fb-list\">";
+      wrongList.forEach(function (line) { detail += "<li>" + H.esc(line) + "</li>"; });
+      detail += "</ul>";
+    } else {
+      detail += "<p style=\"margin:8px 0 0\">八张全对。留出四个干扰项，和配出四个最小动作同样重要——能认出「这不是票」，才不会被消费和宣言骗过去。</p>";
+    }
+
+    var aEmpty = Array.prototype.slice.call(document.querySelectorAll(".c03-memo")).every(function (t) { return !t.value.trim(); });
+    if (aEmpty) {
+      detail += "<p style=\"margin:8px 0 0\">A 页三句都还没写。改写不判分，但值得写一句：写不出来，通常说明「身份」还停在形容词上。</p>";
+    }
+
+    var kind = (correct === total) ? "good" : (correct >= 6 ? "info" : "bad");
+    setFeedback(kind, parts.join(" ") + detail);
+    statusEl.textContent = "已提交 · 配票 " + correct + " / " + total;
+    conclusion.classList.remove("is-off");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "已提交";
+  }
+
+  /* ---------- 重置 ---------- */
+  function resetAll() {
+    renderCards();
+    Array.prototype.slice.call(document.querySelectorAll(".c03-memo")).forEach(function (t) { t.value = ""; });
+    Array.prototype.slice.call(document.querySelectorAll(".c03-rw .reveal")).forEach(function (r) { r.classList.remove("show"); });
+    Array.prototype.slice.call(document.querySelectorAll(".c03-rw [data-reveal]")).forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+    genId.value = "";
+    genVote.value = "";
+    genWhen.value = "";
+    cardout.classList.add("is-off");
+    cardtext.textContent = "";
+    wb.classList.remove("c03-done");
+    setFeedback("", "");
+    conclusion.classList.add("is-off");
+    submitBtn.disabled = false;
+    submitBtn.textContent = "提交配票";
+    statusEl.textContent = "已配 0 / " + CARDS.length;
+  }
+
+  submitBtn.addEventListener("click", submit);
+  resetBtn.addEventListener("click", resetAll);
+
+  /* ---------- 初始化 ---------- */
+  renderCards();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 · 最不宽容者获胜：顽固的少数派 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 03 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">最不宽容者获胜：顽固的少数派</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第三章 · THE MOST INTOLERANT WINS</p>
+    <span class="opener-num" aria-hidden="true">03</span>
+    <h1>最不宽容者获胜：顽固的少数派</h1>
+    <p class="lede">在书里，塔勒布管一群对花生过敏的孩子叫“罪犯”——因为他们根本不可收买。只要班里有一个这样的孩子，整班零食都必须无花生；没人觉得这是暴政，因为对其他人来说，换一种零食几乎零成本。<strong>世界不是被多数人的共识推动的，而是被少数“决不让步”的人重新设定的。</strong>这一章要给这个机制装一台显微镜：人数、代价、坚定程度，各自扮演什么角色。</p>
+    <p class="bookmap">原书对应：<b>第三卷《最大的非对称性》第 2 章</b>「最不宽容者获胜：顽固少数派的主导地位」</p>
+  </header>
+
+  <!-- ============ 实验 03A：少数派主导网格 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 03A · 少数派主导网格 — 百分之几的人，如何改写整条市场</h2>
+      <span class="panel-sub">网格 = 摊位 · 圆点 = 顾客（青色 = 不宽容的少数派）· 翻转条件：k×坚定度 ＞ 合规成本</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="minor" aria-label="一个由摊位组成的市场：琥珀色摊位按多数派标准经营，绿色摊位改成少数派认可的版本；青色圆点代表绝不妥协的少数派顾客，它们会绕开琥珀色摊位；当不会式条件满足时整片市场翻转成绿色，并在越过阈值后固化"></canvas>
+      <p class="figcap">每个方块是一个摊位，菲薄的白线是它的客流。 <b>青色圆点</b>是“罪犯”：他们绝不购买不合规的商品——圆点撞上琥珀色摊位会立刻折返。 <b>灰色圆点</b>是宽容的多数派：他们无所谓，哪家都行。摊位的迁移规则只有一条算术：<b>普通摊位服务不了少数派（少收 k）</b>；<b>合规摊位多付一份成本（c）却能服务所有人</b>。当 <b>k×坚定度 ＞ 合规成本</b>，换算就会把整条市场推向绿色——多数派的人数甚至不在式子里。股份达到 98% 后市场<b>固化</b>：默认设置被改写，回不去了。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="选择场景">
+          <button class="chip" type="button" data-scene="0" aria-pressed="true">花生过敏</button>
+          <button class="chip" type="button" data-scene="1" aria-pressed="false">清真 / 洁食</button>
+          <button class="chip" type="button" data-scene="2" aria-pressed="false">无麸质</button>
+          <button class="chip" type="button" data-scene="3" aria-pressed="false">通用语</button>
+        </div>
+        <button class="chip" type="button" id="mnReset">重设市场</button>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="mnK">少数派占比 k</label><input id="mnK" type="range" min="5" max="250" step="5" value="20"><output>2.0%</output></div>
+        <div class="ctl"><label for="mnD">少数派坚定度</label><input id="mnD" type="range" min="20" max="100" step="5" value="100"><output>100%</output></div>
+        <div class="ctl"><label for="mnC">合规的额外成本 c</label><input id="mnC" type="range" min="5" max="250" step="5" value="10"><output>1.0%</output></div>
+        <div class="ctl"><label for="mnS">规模效应（越大越易雪崩）</label><input id="mnS" type="range" min="0" max="100" step="5" value="80"><output>0.80</output></div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">合规摊位占比<b class="cyan" id="mnShare">—</b></span>
+      <span class="stat">少数派实际力量 k×d<b class="amber" id="mnForce">—</b></span>
+      <span class="stat">合规的实际成本 c<sub>eff</sub>（随规模效应下降）<b class="plain" id="mnCeff">—</b></span>
+      <span class="stat">少数派被拒次数（累计）<b class="red" id="mnRej">—</b></span>
+      <span class="stat">市场状态<b class="plain" id="mnState">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先按一遍四个场景。<b>花生过敏</b>只靠 2% 的人改写全班零食；<b>清真 / 洁食</b>里 6% 的人配上很低的代价，整条供应链跟着换；<b>无麸质</b>数字不变但代价高过人数——少数派赢不了，除非你把成本拖低。<b>通用语</b>展示了最微妙的一格：把「坚定度」滑到 70%——人数仍是 12% 不变，但实际力量缩水成 8.4%；再滑回 100%，看它重新翻转。<b>坚定程度和人数一样是货币</b>。最后注意 98% 处的那道锁：一旦默认设置被改写，「宽裕的多数派」不会为改回去组织起来——固化，正是少数派主导最厉害的部分。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">3.1</span>不可收买的人与“重整化”</h2>
+    <p>花生的故事之所以被放在一章的开头，是因为它太不像政治了：没有暴动、没有投票、没有舆论战，只是学校和厂家“觉得没必要为这点小事较劲”。塔勒布的论证是：<strong>少数派主导的关键，从来不在少数派人多，而在他们“不能容忍”以及“多数派无所谓”</strong>。不可收买的人拥有否决权；可收买的人是诚实的拍卖品，出价合理就成交。</p>
+    <p>他讲了一个物理学词：<em>重整化</em>。你改变了观察的尺度，但系统看起来仍是同一套规律——微观上的“几%”被系统的其它部分放大之后，成为宏观上的默认设置。市场上的对应版本是这样的：大多数人对吃什么、喝什么、用什么牌子其实无感；当供应链意识到“全部做成合规版”最省事的时候，个别人的禁忌就变成了所有人的默认。</p>
+
+    <h2><span class="h2no">3.2</span>否决权、通用语与基因</h2>
+    <p>书里给了两串漂亮的例子。语言：世界上说英语的人不是最多的，但英国人几乎不为学中文而学中文，而很多别的族群必须学英语——交流的一端“不肯让步”，通用语就落到了英语头上。塔勒布把这个现象和基因放在一起对比：基因可以双向混合，语言却常常单向流逝。同样的单向性也出现在宗教里：一个不肯改变教规的少数派可以在不同社会里顽强存在，而一个“什么都好说”的信仰则很容易被稀释掉。</p>
+    <p>这个机制最反直觉的地方，在于它与直觉中的“人多力量大”完全相反：<strong>不是人数多的一方赢得市场，而是最不让步的一方赢得市场</strong>。原因不是道德，而是账目——对多数派来说，让步的成本接近零；对少数派来说，不让步的成本却是“信誉、身份、还能不能算是自己”。两边的代价不对称，博弈的均衡就会偏下去。</p>
+
+    <h2><span class="h2no">3.3</span>科学和市场的「无礼」：不宽容也是一种制度</h2>
+    <p>塔勒布顺手把这个概念翻了面：<strong>科学和市场之所以比大多数制度可靠，正是因为它们“不宽容”</strong>。市场不容忍错误的预测——错了就亏损，亏损就出局；科学不容忍反例——一个能杀死理论的实验，胜过一千个说好话的同行。它们的力量不来自多数派的共识，而来自那些“绝不让步”的少数派：事实、反例、以及不允许出错的人。</p>
+    <p>他还借波普的悖论说了一句警告：一个无限宽容的社会，会把“宽容”变成不宽容者的武器。<strong>认不出这个机制的人，会因为它护住了自己不喜欢的方向才第一次注意到它——通常已经太晚。</strong>同一台机器既能送来更好的零食政策，也能送来更坏的政治与暴力；它是中性的，只看谁最早、最狠地抓住了它。</p>
+
+    <h2><span class="h2no">3.4</span>一头狮子就够了</h2>
+    <p>章节的小标题来自一句话：<em>Unus sed Leo</em>——“一个，但它是狮子”。希伯来语里的“一”与“狮子”只差一个字母，塔勒布用它做收束：改变世界的常常是一小撮“不肯接受现状”的人——一个不可收买的会计、一个不肯沉默的受害者、一个真的会离场的买家。数量不重要；<strong>忠诚于原则的程度，就是他们的兵力</strong>。</p>
+    <p>他也把这个结论推向了另一边：既然少数派主导是中性的机制，它同样意味着，<strong>少数“最顽固”的人也能把系统推向你看不见的方向</strong>。所以真正要练的本事不是“站在多数一边”，而是能一眼认出：现在这条默认设置，是被几个不可收买的人在维持？他们为它付出了什么？如果答案都是“零”——那这台机器，迟早会换人。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>模型里的摊位只做一道除法：<b>少赚少数派，还是多付合规费</b>。现实中的少数派主导要更复杂：供应链有多个环节、顾客有品牌偏好、舆论会反噬；也正因如此，真实的翻转经常发生得比模型更晚，却比模型更彻底。请把「k×坚定度 ＞ 代价」当作一把<b>直觉尺</b>，而不是社会工程的公式。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">3.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">“最不宽容者获胜”之所以成立，最关键的结构条件是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>少数派的人数其实很多，只是伪装成少数</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>少数派不可收买（让步对它代价极高），而多数派无所谓（让步对它代价极低）——两边代价不对称</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>多数派被少数派欺骗了，只要识破就不再成立</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>少数派掌握执法权，可以强制多数派</span></button>
+    <p class="explain">花生例子里没有强制、没有欺骗：多数派只是“无所谓”。获胜的不是“人多/人多/更强大”，而是<b>代价的不对称</b>：少数派往后退一步就等于背叛自己的身份，多数派往前让一步几乎免费。A、C、D 都把它误解成了某种阴谋或强权。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">塔勒布说科学和市场“不宽容”，这为什么是件好事？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为它们拒绝一切不同意见，也就避免了一切争议</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为多数科学家与多数商人总能达成共识</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为存在“绝不让步的反对者”——亏损与反例：它们不必被说服，就能淘汰错误</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为科学和市场从不犯错</span></button>
+    <p class="explain">这里的“不宽容”指的<b>不是压制异见，而是存在能“杀死”错误的东西</b>：市场里是亏损，科学里是反例。它们像那位过敏的孩子一样不可收买——你没法用“整体考虑”说服一次实验失败。这种机制不依赖参与者的品德或聪明，这也是塔勒布欣赏它的原因（对比之下，A、B、D 都是误解）。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在实验中把少数派“坚定度”从 100% 滑到 70%，市场上发生了什么，意味着什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>实际力量 k×坚定度 缩水，原本翻转的场景可能停在中途：人数不变，胜负改变——坚定程度与人数同权</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>什么都没有发生，坚定度只是装饰</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>多数派的人数上升了，抵消了少数派</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>合规成本自动下降了</span></button>
+    <p class="explain">少数派的“兵力”不是人头数，而是 <b>k×坚定度</b>：一个 12% 的族群如果只有 70% 的人真的寸步不让，其实际力量就退回到 8.4%。这解释了一个常见现象：同样比例的群体，组织度高、立场坚定的那批人往往赢得更多——成事的是“不可收买”的部分，而不是总人数。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你刚看清楚一种“非对称”如何不靠暴力、只靠纸笔和账目改写世界。接下来换一个更贴身的问题：在现代生活里，<b>是谁在合法地拥有你</b>——工资、房贷、期权与竞业条款，各自在把你与谁绑在一起？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch02-turtles.html"><span class="dir">← 上一章</span><span class="t">吃掉自己的海龟：不确定性的平等</span></a>
+      <a class="next" href="ch04-agency.html"><span class="dir">下一章 →</span><span class="t">狗群中的狼：谁在合法地拥有你</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 03A：少数派主导网格
+   摊位在「普通 / 合规」之间按单位收益迁移：
+     普通摊位收益 = 1 − k·d      （失去不宽容者的客流）
+     合规摊位收益 = 1 − c_eff     （多付合规成本，服务所有人）
+   c_eff 随合规比例下降（规模效应 / 重整化）。
+   96% 以上固化（现实的棘轮效应）。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("minor");
+  if (!cv) return;
+  const LW = 960, LH = 520;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  const COLS = 76, ROWS = 21, N = COLS * ROWS;
+  const GX0 = 24, GY0 = 40, GW = 912, GH = 252;
+  const CX0 = 64, CX1 = 470, CY0 = 352, CY1 = 468;   // 合规占比曲线
+  const BX = 560, BY0 = 352, BY1 = 468, BW = 340;     // 收益对比条
+
+  const SCENES = [
+    { k: 2,  c: 1,  d: 100, sc: 0.8 },   // 花生过敏
+    { k: 6,  c: 3,  d: 100, sc: 0.8 },   // 清真 / 洁食
+    { k: 8,  c: 14, d: 100, sc: 1.0 },   // 无麸质
+    { k: 12, c: 6,  d: 70,  sc: 0.9 },   // 通用语
+  ];
+  let k = 2, c0 = 1, d = 100, sc = 0.8;
+  let share = 0, seed = 0.06;
+  let locked = false, flipAt = -1, simT = 0, t = 0, rejCount = 0, rejShown = 0;
+  let touched = false;
+  const scene = { idx: 0 };
+
+  const state = new Uint8Array(N);
+  const flash = new Float32Array(N);
+  const hShare = [];
+  const WINDOW = 200;
+
+  /* —— 顾客圆点 —— */
+  const ND = 120;
+  const dots = [];
+  let dotsK = -1;
+  function initDots() {
+    dots.length = 0;
+    dotsK = k;
+    const nMin = Math.max(3, Math.round(ND * k / 100));
+    for (let i = 0; i < ND; i++) {
+      dots.push({
+        x: Math.random() * COLS, y: Math.random() * ROWS,
+        vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+        min: i < nMin,
+      });
+    }
+  }
+
+  const off = document.createElement("canvas");
+  off.width = COLS; off.height = ROWS;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(COLS, ROWS);
+
+  function kEff() { return k * d / 100; }
+  function cEff() { return c0 * (1 - sc * Math.pow(share, 1.4)); }
+  function pR() { return 1 - kEff() / 100; }
+  function pK() { return 1 - cEff() / 100; }
+
+  function start(reseed) {
+    if (reseed !== false) {
+      let cnt = 0;
+      for (let i = 0; i < N; i++) {
+        const on = Math.random() < seed ? 1 : 0;
+        state[i] = on; cnt += on;
+        flash[i] = 0;
+      }
+      share = cnt / N;
+      initDots();
+      hShare.length = 0;
+      locked = false; flipAt = -1; simT = 0; rejCount = 0;
+    }
+  }
+  function resetScene(i) {
+    scene.idx = i;
+    const s2 = SCENES[i];
+    if (!touched) { k = s2.k; c0 = s2.c; d = s2.d; sc = s2.sc; syncCtl(); }
+    start(true);
+    syncChips();
+    paint();
+  }
+  function syncCtl() {
+    setR("mnK", k * 10); setR("mnD", d); setR("mnC", c0 * 10); setR("mnS", sc * 100);
+  }
+  function setR(id, v) { const el = document.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new Event("input")); } }
+  function syncChips() {
+    document.querySelectorAll("[data-scene]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseInt(b.dataset.scene, 10) === scene.idx));
+    });
+  }
+
+  /* —— 演化 —— */
+  function step() {
+    if (locked) return;
+    const dR = pR(), dK = pK();
+    const batch = Math.max(3, Math.round(N * 0.005));
+    for (let n = 0; n < batch; n++) {
+      const i = (Math.random() * N) | 0;
+      if (state[i] === 0 && dK > dR + 0.0012) { state[i] = 1; flash[i] = 1; share += 1 / N; }
+      else if (state[i] === 1 && dR > dK + 0.0012) { state[i] = 0; flash[i] = 1; share -= 1 / N; }
+    }
+    if (!locked && share > 0.985) { locked = true; }
+  }
+
+  /* —— 顾客移动 —— */
+  function stepDots() {
+    for (let i = 0; i < dots.length; i++) {
+      const p = dots[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0.3) { p.x = 0.3; p.vx = Math.abs(p.vx); }
+      if (p.x > COLS - 0.3) { p.x = COLS - 0.3; p.vx = -Math.abs(p.vx); }
+      if (p.y < 0.3) { p.y = 0.3; p.vy = Math.abs(p.vy); }
+      if (p.y > ROWS - 0.3) { p.y = ROWS - 0.3; p.vy = -Math.abs(p.vy); }
+      if (Math.random() < 0.02) {                    // 轻微随机转向
+        p.vx += (Math.random() - 0.5) * 0.08;
+        p.vy += (Math.random() - 0.5) * 0.08;
+        p.vx = Math.max(-0.5, Math.min(0.5, p.vx));
+        p.vy = Math.max(-0.5, Math.min(0.5, p.vy));
+      }
+      if (p.min) {
+        const ci = Math.min(COLS - 1, Math.max(0, p.x | 0));
+        const ri = Math.min(ROWS - 1, Math.max(0, p.y | 0));
+        const idx = ri * COLS + ci;
+        if (state[idx] === 0) {                       // 撞上普通摊位：折返
+          p.vx = -p.vx * 1.2; p.vy = (Math.random() - 0.5) * 0.4;
+          rejCount++;
+        }
+      }
+    }
+  }
+
+  /* —— 渲染 —— */
+  const R_COL = [233, 165, 76], K_COL = [92, 217, 160], W = [235, 245, 250];
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    /* 网格 */
+    const d2 = img.data;
+    for (let i = 0, q = 0; i < N; i++, q += 4) {
+      const f = flash[i];
+      const c = state[i] ? K_COL : R_COL;
+      d2[q]     = c[0] + (W[0] - c[0]) * f;
+      d2[q + 1] = c[1] + (W[1] - c[1]) * f;
+      d2[q + 2] = c[2] + (W[2] - c[2]) * f;
+      d2[q + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, COLS, ROWS, GX0, GY0, GW, GH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(GX0 + 0.5, GY0 + 0.5, GW - 1, GH - 1);
+
+    /* 顾客圆点 */
+    for (let i = 0; i < dots.length; i++) {
+      const p = dots[i];
+      const px = GX0 + p.x / COLS * GW;
+      const py = GY0 + p.y / ROWS * GH;
+      ctx.beginPath();
+      if (p.min) {
+        ctx.fillStyle = SKY;
+        ctx.arc(px, py, 3.4, 0, Math.PI * 2);
+      } else {
+        ctx.fillStyle = "rgba(200,214,228,.5)";
+        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    /* 顶部标签 */
+    ctx.font = "10.5px " + MONO;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = DIM;
+    ctx.fillText("琥珀 = 普通摊位 · 绿色 = 少数派认可的合规摊位 · 青色圆点 = 不宽容的顾客（撞上普通摊位会折返）", GX0, GY0 - 10);
+    ctx.textAlign = "right";
+    ctx.fillStyle = locked ? MINT : TXT;
+    ctx.fillText(locked ? "已固化：默认设置被改写（96%+）" : (pK() > pR() ? "合规更划算：翻转进行中……" : "合规不划算：少数派赢不了"), GX0 + GW, GY0 - 10);
+
+    /* —— 左下：合规占比曲线 —— */
+    ctx.font = "600 11px " + MONO;
+    ctx.textAlign = "left";
+    ctx.fillStyle = TXT;
+    ctx.fillText("合规摊位占比（近 200 步）", CX0, CY0 - 12);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = LINE;
+    for (let g = 0; g <= 2; g++) {
+      const y = CY1 - (CY1 - CY0) * g / 2 + 0.5;
+      ctx.beginPath(); ctx.moveTo(CX0, y); ctx.lineTo(CX1, y); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "10px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(g === 2 ? "100%" : (g === 1 ? "50%" : "0"), CX0 - 8, y);
+    }
+    ctx.strokeRect(CX0 + 0.5, CY0 + 0.5, CX1 - CX0 - 1, CY1 - CY0 - 1);
+    if (hShare.length > 1) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(CX0, CY0, CX1 - CX0, CY1 - CY0); ctx.clip();
+      ctx.strokeStyle = MINT; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < hShare.length; i++) {
+        const x = CX0 + (i + WINDOW - hShare.length) / WINDOW * (CX1 - CX0);
+        const y = CY1 - hShare[i] * (CY1 - CY0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* —— 右下：收益对比条 —— */
+    ctx.font = "600 11px " + MONO;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = TXT;
+    ctx.fillText("两种摊位的单位收益", BX, BY0 - 12);
+    const rows = [
+      { label: "普通摊位  1 − k×d", v: Math.max(0, pR()), col: AMBER },
+      { label: "合规摊位  1 − c_eff", v: Math.max(0, pK()), col: MINT },
+    ];
+    rows.forEach(function (r, i) {
+      const y = BY0 + 18 + i * 56;
+      ctx.font = "10.5px " + MONO;
+      ctx.textAlign = "left";
+      ctx.fillStyle = DIM;
+      ctx.fillText(r.label, BX, y - 6);
+      ctx.fillStyle = "#141c26";
+      ctx.fillRect(BX, y + 4, BW, 16);
+      ctx.fillStyle = r.col;
+      ctx.fillRect(BX, y + 4, Math.max(3, BW * r.v), 16);
+      ctx.fillStyle = TXT;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText((r.v * 100).toFixed(1) + "%", BX + BW, y + 12);
+      ctx.textBaseline = "alphabetic";
+    });
+    const better = pK() > pR();
+    ctx.font = "600 11px " + MONO;
+    ctx.textAlign = "left";
+    ctx.fillStyle = better ? MINT : AMBER;
+    ctx.fillText(better ? "⇒ k×d ＞ c_eff：整片市场正在倒向少数派" : "⇒ k×d ≤ c_eff：市场保持多数派默认", BX, BY1 + 2);
+  }
+
+  /* —— DOM 读数 —— */
+  let paintAcc = 0;
+  function paint() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("mnShare")) return;
+    $("mnShare").textContent = (share * 100).toFixed(1) + "%";
+    $("mnForce").textContent = kEff().toFixed(1) + "%";
+    $("mnCeff").textContent = cEff().toFixed(2) + "%";
+    $("mnRej").textContent = Math.round(rejCount).toLocaleString("en-US");
+    $("mnState").textContent = locked ? "已固化" : (pK() > pR() ? (flipAt >= 0 ? "翻转中（过半用时 " + flipAt.toFixed(1) + " 秒）" : "翻转中") : "稳定");
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    t += dt; simT += dt;
+    step();
+    stepDots();
+    for (let i = 0; i < N; i++) if (flash[i] > 0) flash[i] = Math.max(0, flash[i] - dt * 2.6);
+    if (flipAt < 0 && share > 0.5) flipAt = simT;
+    hShare.push(share);
+    if (hShare.length > WINDOW) hShare.shift();
+    paintAcc += dt;
+    if (paintAcc > 0.2) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  CT.range("mnK", function (v) { k = v / 10; if (Math.abs(k - dotsK) > 1.5) initDots(); return k.toFixed(1) + "%"; });
+  CT.range("mnD", function (v) { d = v; return d + "%"; });
+  CT.range("mnC", function (v) { c0 = v / 10; return c0.toFixed(1) + "%"; });
+  CT.range("mnS", function (v) { sc = v / 100; return sc.toFixed(2); });
+  /* 只有真实用户输入才冻结场景预设（合成事件 isTrusted 为 false） */
+  ["mnK", "mnD", "mnC", "mnS"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", function (e) { if (e.isTrusted) touched = true; });
+  });
+  document.querySelectorAll("[data-scene]").forEach(function (b) {
+    b.addEventListener("click", function () { touched = false; resetScene(parseInt(b.dataset.scene, 10)); });
+  });
+  document.getElementById("mnReset").addEventListener("click", function () { start(true); paint(); });
+
+  resetScene(0);
+  draw();
+})();
+</script>
+</body>
+</html>

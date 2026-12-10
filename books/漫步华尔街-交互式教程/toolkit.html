@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随身仪器 — 《漫步华尔街》漫步者手册</title>
+<meta name="description" content="六件可以随手操作的小仪器，加六张速查表：五步卡、复利、费率、配置、随机路径与偏差清单。全部是教学示意，不构成投资建议。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 工具台私有样式 tk- ===== */
+.tk-use { margin: 0 0 14px; font-family: var(--kai); font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.tk-tag {
+  display: inline-block; margin-right: 7px; padding: 0 6px 1px;
+  border: 1px solid color-mix(in srgb, var(--jin) 52%, transparent);
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em;
+  color: var(--jin-2); text-transform: uppercase; vertical-align: 1px;
+}
+.tk-note { margin: 10px 0 0; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); }
+.tk-subhead { margin: 16px 0 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--jin-2); text-transform: uppercase; }
+.tk-stats .stat-num { font-size: 20px; }
+.tk-meters .meter { grid-template-columns: minmax(76px, 104px) minmax(0, 1fr) 54px; }
+.tk-presets { margin: 0 0 14px; }
+.tk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 13px 0 0; }
+.tk-actions .hint { margin: 0; }
+.tk-five-list { display: grid; gap: 8px; }
+.tk-five-list .check { font-size: 13px; }
+.tk-caption {
+  margin: 14px 0 0; padding: 9px 12px;
+  border-left: 3px solid var(--jin);
+  background: color-mix(in srgb, var(--jin-soft) 38%, var(--card));
+  font-family: var(--kai); font-size: 13px; line-height: 1.85; color: var(--ink-2);
+}
+.tk-chart {
+  margin: 0; padding: 9px 10px 6px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 46%, var(--card));
+}
+.tk-random-chart { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
+.tk-grid-line { stroke: var(--line); stroke-width: 1; }
+.tk-walk-base { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 5; }
+.tk-walk-line { fill: none; stroke: var(--zhu); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.tk-walk-dot { fill: var(--zhu); }
+.tk-axis { fill: var(--muted); font-family: var(--mono); font-size: 13.5px; }
+.tk-allocbar {
+  display: flex; width: 100%; height: 18px; margin: 2px 0 7px;
+  border: 1px solid var(--line-strong); background: var(--paper-3); overflow: hidden;
+}
+.tk-allocbar i { display: block; height: 100%; width: 0; transition: width 0.25s ease; }
+.tk-bar-stock { background: var(--qing); }
+.tk-bar-bond { background: var(--jin); }
+.tk-bar-cash { background: var(--dian); }
+.tk-alloclegend { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.tk-alloclegend span { display: inline-flex; align-items: center; gap: 5px; }
+.tk-alloclegend i { display: inline-block; width: 9px; height: 9px; }
+.tk-dot-stock { background: var(--qing); }
+.tk-dot-bond { background: var(--jin); }
+.tk-dot-cash { background: var(--dian); }
+.tk-bias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.tk-bias-grid .check { font-size: 12.5px; line-height: 1.65; }
+.tk-sheets { margin: 40px 0 0; }
+.tk-sheets-head { margin-top: 0; }
+.tk-intro { max-width: 820px; font-size: 13.5px; line-height: 1.9; color: var(--ink-3); margin: 0 0 8px; }
+.tk-sheet { margin: 30px 0 0; }
+.tk-sheet-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+  margin: 0 0 10px; padding: 0 0 8px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+.tk-sheet-no { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--jin-2); text-transform: uppercase; }
+.tk-sheet-head h3 { font-size: 20px; }
+.tk-sheet-meta { margin-left: auto; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em; color: var(--muted); }
+.tk-sheet p { font-size: 13px; line-height: 1.85; color: var(--ink-3); }
+.tk-template { max-width: 760px; }
+.tk-sheet .tk-template { font-size: 13.5px; line-height: 1.95; color: var(--ink-2); }
+.tk-sheet .tk-template b { color: var(--ink); }
+.tk-sheet .tk-template-note { margin: 10px 0 0; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); }
+.tk-foot-note { margin: 14px 0 0; }
+.tk-foot-sub { margin: 6px 0 0; }
+@media (max-width: 760px) {
+  .tk-bias-grid { grid-template-columns: 1fr; }
+  .tk-sheet-meta { margin-left: 0; }
+  .tk-actions .hint { width: 100%; margin-left: 0; }
+  .tk-stats .stat-num { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">漫</span><span><span class="bt">漫步华尔街</span> <span class="bs">漫步者手册</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 六件仪器</span>
+<span class="tb-title">随身仪器</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜航</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">TOOLKIT · 六件仪器</p>
+<p class="chapno">漫步者手册 · 工具台 · <span class="coords">不占九站进度 · 随时可用</span></p>
+<h1>随身仪器</h1>
+<p class="lede">九站走完，判断不会自动留在手上。被带走的通常是几个可以反复做的动作：把一句预测拆成可证伪的条件，把一笔投入放进复利，把费率从毛收益里先扣掉，把配置调到自己睡得着的比例，再在噪声里认出自己看见的「趋势」。这一页把五个动作做成六件仪器：五步卡、复利、费用、配置、随机路径、偏差清单。它们不占九站进度，也不要求按顺序使用；每次只拿一件，带着一个具体问题来，做完在读数旁边停三秒。所有读数、概率与模拟都是教学示意，不是对真实市场的预测。</p>
+<p class="bookmap">原书对应：随机漫步、复利与成本、资产配置、行为偏差的讨论 · 关键词：概率感、费率、再平衡、清单 · 教学概括（大意）</p>
+</header>
+
+<!-- ================= 仪器 01 ================= -->
+<section class="station" id="tk-five">
+<div class="station-head">
+<span class="station-no">仪器 01</span>
+<h2>五步卡</h2>
+<span class="station-sub">THE FIVE-STEP CARD</span>
+</div>
+<div class="station-body">
+
+<p class="tk-use"><span class="tk-tag">用法</span>任何一条投资说法，先按「随、事、证、费、配」过一遍；只勾今天真正答得上来的，不勾听起来对的。</p>
+
+<div class="workbench" id="tk-five-wb">
+<div class="wb-head">
+<span class="wb-label">CHECKLIST</span>
+<span class="wb-title">五步卡 · 随身过一遍</span>
+<span class="wb-status" id="tk-five-status" aria-live="polite">已勾 0 / 5 · 自动保存</span>
+</div>
+<div class="wb-body">
+<div class="tk-five-list" data-tk-five>
+<label class="check"><input type="checkbox" data-tk-five-item="随" value="随"><span><b>随</b>｜这段涨跌里，有多少是噪音、多少是信息？<span class="ck-note">先分清随机与可解释，别把短期结果当能力。</span></span></label>
+<label class="check"><input type="checkbox" data-tk-five-item="事" value="事"><span><b>事</b>｜上涨靠的是现金流，还是下一个愿意出更高价的人？<span class="ck-note">故事能推高价格，也能在音乐停止时消失。</span></span></label>
+<label class="check"><input type="checkbox" data-tk-five-item="证" value="证"><span><b>证</b>｜这个判断能不能被数据推翻？什么情况算我错？<span class="ck-note">没有证伪条件的判断，只能算立场。</span></span></label>
+<label class="check"><input type="checkbox" data-tk-five-item="费" value="费"><span><b>费</b>｜费率、交易、税与顾问费，每年先拿走多少？<span class="ck-note">成本不预测方向，却每年都在拿走结果。</span></span></label>
+<label class="check"><input type="checkbox" data-tk-five-item="配" value="配"><span><b>配</b>｜这笔钱多久不用？比例与再平衡规则写下来了吗？<span class="ck-note">期限与回撤承受力，比精确比例更重要。</span></span></label>
+</div>
+<p class="tk-note">勾选会自动存进本机浏览器（localStorage，键名 <code>rw-tk-five</code>），换设备不会同步。</p>
+</div>
+<div class="wb-feedback" id="tk-five-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-five-reset" type="button">清空这张卡</button>
+<span class="hint">清空只清五步卡，不影响其他仪器。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>勾上表示「我今天答得上来」，不表示「这条说法成立」；五步卡是减速带，不是评分表。</p>
+</div>
+</section>
+
+<!-- ================= 仪器 02 ================= -->
+<section class="station" id="tk-compound">
+<div class="station-head">
+<span class="station-no">仪器 02</span>
+<h2>复利计算器</h2>
+<span class="station-sub">COMPOUND CALCULATOR</span>
+</div>
+<div class="station-body">
+
+<p class="tk-use"><span class="tk-tag">用法</span>把本金与每月投入放进同一条时间轴，看期末金额里有多少是投入、多少是收益。</p>
+
+<div class="workbench" id="tk-compound-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">复利计算器 · 四个假设，一条曲线</span>
+<span class="wb-status" id="tk-compound-status" aria-live="polite">20 年 · 年化 6.0% · 每月 1,000 元</span>
+</div>
+<div class="wb-body">
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>四个假设</h4>
+<div class="slider-row">
+<label for="tk-compound-principal">初始本金 · 今天一次性投入 <span class="readout" id="tk-compound-principal-out">5.0 万</span></label>
+<input class="range" type="range" id="tk-compound-principal" min="0" max="1000000" step="10000" value="50000">
+<span class="scale-ends"><span>0</span><span>100 万</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-compound-monthly">每月投入 · 月末追加 <span class="readout" id="tk-compound-monthly-out">1,000 元</span></label>
+<input class="range" type="range" id="tk-compound-monthly" min="0" max="10000" step="100" value="1000">
+<span class="scale-ends"><span>0</span><span>1 万 / 月</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-compound-years">年限 · 钱放多久 <span class="readout" id="tk-compound-years-out">20 年</span></label>
+<input class="range" type="range" id="tk-compound-years" min="1" max="40" step="1" value="20">
+<span class="scale-ends"><span>1 年</span><span>40 年</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-compound-rate">年化收益 · 一个假设 <span class="readout" id="tk-compound-rate-out">6.0%</span></label>
+<input class="range" type="range" id="tk-compound-rate" min="0" max="12" step="0.5" value="6">
+<span class="scale-ends"><span>0%</span><span>12%</span></span>
+</div>
+<p class="tk-note">按月复利，每月末投入；收益固定，不含税、通胀与费率。所有数字都是教学示意。</p>
+</div>
+
+<div class="wb-panel">
+<h4>读数 · 期末拆分</h4>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-compound-fv">—</span><span class="stat-label">期末金额</span></div>
+<div class="stat"><span class="stat-num" id="tk-compound-invested">—</span><span class="stat-label">总投入</span></div>
+<div class="stat"><span class="stat-num" id="tk-compound-gain">—</span><span class="stat-label">收益部分</span></div>
+<div class="stat"><span class="stat-num" id="tk-compound-share">—</span><span class="stat-label">收益占终值</span></div>
+</div>
+<div class="meters tk-meters">
+<div class="meter"><span class="m-label">初始本金</span><span class="m-track"><i id="tk-compound-bar-p"></i></span><span class="m-val" id="tk-compound-val-p">—</span></div>
+<div class="meter"><span class="m-label">月投累计</span><span class="m-track"><i id="tk-compound-bar-c"></i></span><span class="m-val" id="tk-compound-val-c">—</span></div>
+<div class="meter"><span class="m-label">收益部分</span><span class="m-track"><i id="tk-compound-bar-g"></i></span><span class="m-val" id="tk-compound-val-g">—</span></div>
+</div>
+<p class="tk-note">条形是三块占期末金额的比例，不是三条独立的收益曲线。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="tk-compound-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-compound-reset" type="button">重置</button>
+<span class="hint">重置回到「5 万本金 / 每月 1,000 元 / 20 年 / 6%」。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>复利是算术，收益是假设。算得准，不代表猜得中；把年化从 6% 拉到 10%，期末会变，现实不会因此变得确定。</p>
+</div>
+</section>
+
+<!-- ================= 仪器 03 ================= -->
+<section class="station" id="tk-fee">
+<div class="station-head">
+<span class="station-no">仪器 03</span>
+<h2>费用比较器</h2>
+<span class="station-sub">FEE COMPARATOR</span>
+</div>
+<div class="station-body">
+
+<p class="tk-use"><span class="tk-tag">用法</span>同一笔本金、同一段年限、同一个毛收益，只改两只基金的费率；看差额如何被时间放大。</p>
+
+<div class="workbench" id="tk-fee-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">费用比较器 · 只改一个变量</span>
+<span class="wb-status" id="tk-fee-status" aria-live="polite">30 年 · 毛收益 7.0% · 0.05% vs 1.20%</span>
+</div>
+<div class="wb-body">
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>共同条件</h4>
+<div class="slider-row">
+<label for="tk-fee-principal">本金 · 一次性投入 <span class="readout" id="tk-fee-principal-out">10.0 万</span></label>
+<input class="range" type="range" id="tk-fee-principal" min="10000" max="1000000" step="10000" value="100000">
+<span class="scale-ends"><span>1 万</span><span>100 万</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-fee-years">年限 <span class="readout" id="tk-fee-years-out">30 年</span></label>
+<input class="range" type="range" id="tk-fee-years" min="5" max="40" step="1" value="30">
+<span class="scale-ends"><span>5 年</span><span>40 年</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-fee-gross">毛收益 · 未扣费率 <span class="readout" id="tk-fee-gross-out">7.0%</span></label>
+<input class="range" type="range" id="tk-fee-gross" min="3" max="10" step="0.5" value="7">
+<span class="scale-ends"><span>3%</span><span>10%</span></span>
+</div>
+<h4 class="tk-subhead">两只基金的费率</h4>
+<div class="slider-row">
+<label for="tk-fee-low">低费率基金 <span class="readout" id="tk-fee-low-out">0.05%</span></label>
+<input class="range" type="range" id="tk-fee-low" min="0.02" max="0.5" step="0.01" value="0.05">
+<span class="scale-ends"><span>0.02%</span><span>0.50%</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-fee-high">高费率基金 <span class="readout" id="tk-fee-high-out">1.20%</span></label>
+<input class="range" type="range" id="tk-fee-high" min="0.6" max="2.5" step="0.05" value="1.2">
+<span class="scale-ends"><span>0.60%</span><span>2.50%</span></span>
+</div>
+</div>
+
+<div class="wb-panel">
+<h4>读数 · 时间放大了什么</h4>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-fee-low-fv">—</span><span class="stat-label">低费率终值</span></div>
+<div class="stat"><span class="stat-num" id="tk-fee-high-fv">—</span><span class="stat-label">高费率终值</span></div>
+<div class="stat"><span class="stat-num" id="tk-fee-diff">—</span><span class="stat-label">终值差额</span></div>
+<div class="stat"><span class="stat-num" id="tk-fee-diffpct">—</span><span class="stat-label">差额占低费率终值</span></div>
+</div>
+<p class="tk-note"><b>费率是确定的，收益不是。</b>默认示例的 0.05% 与 1.20% 是参数，不指向任何真实产品。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="tk-fee-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-fee-reset" type="button">重置</button>
+<span class="hint">重置回到「10 万 / 30 年 / 7% / 0.05% vs 1.20%」。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>费率差是「确定的成本」，毛收益是「不确定的结果」；把两者放在同一张表里，是为了看清哪一个能被你控制。</p>
+</div>
+</section>
+
+<!-- ================= 仪器 04 ================= -->
+<section class="station" id="tk-alloc">
+<div class="station-head">
+<span class="station-no">仪器 04</span>
+<h2>配置检查器</h2>
+<span class="station-sub">ALLOCATION CHECK</span>
+</div>
+<div class="station-body">
+
+<p class="tk-use"><span class="tk-tag">用法</span>把股、债、现金的相对权重推到你想放的位置，看这套组合大致要承受多大的颠簸。</p>
+
+<div class="workbench" id="tk-alloc-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">配置检查器 · 三个权重，一张体检单</span>
+<span class="wb-status" id="tk-alloc-status" aria-live="polite">股票 60.0% · 债券 30.0% · 现金 10.0%</span>
+</div>
+<div class="wb-body">
+
+<div class="chips tk-presets" role="group" aria-label="配置预置">
+<button class="chip" type="button" data-alloc-preset="sixty">60-40</button>
+<button class="chip" type="button" data-alloc-preset="allstock">全股票</button>
+<button class="chip" type="button" data-alloc-preset="conservative">保守</button>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>三个相对权重</h4>
+<div class="slider-row">
+<label for="tk-alloc-stock">股票 · 相对权重 <span class="readout" id="tk-alloc-stock-out">60</span></label>
+<input class="range" type="range" id="tk-alloc-stock" min="0" max="100" step="1" value="60">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-alloc-bond">债券 · 相对权重 <span class="readout" id="tk-alloc-bond-out">30</span></label>
+<input class="range" type="range" id="tk-alloc-bond" min="0" max="100" step="1" value="30">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<div class="slider-row">
+<label for="tk-alloc-cash">现金 · 相对权重 <span class="readout" id="tk-alloc-cash-out">10</span></label>
+<input class="range" type="range" id="tk-alloc-cash" min="0" max="100" step="1" value="10">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<p class="tk-note">滑杆读数是相对权重；下方比例与读数已自动归一化到 100%。</p>
+</div>
+
+<div class="wb-panel">
+<h4>归一化后的组合</h4>
+<div class="tk-allocbar" aria-hidden="true"><i class="tk-bar-stock" id="tk-alloc-bar-stock"></i><i class="tk-bar-bond" id="tk-alloc-bar-bond"></i><i class="tk-bar-cash" id="tk-alloc-bar-cash"></i></div>
+<div class="tk-alloclegend">
+<span><i class="tk-dot-stock"></i>股票 <b id="tk-alloc-share-stock">60.0%</b></span>
+<span><i class="tk-dot-bond"></i>债券 <b id="tk-alloc-share-bond">30.0%</b></span>
+<span><i class="tk-dot-cash"></i>现金 <b id="tk-alloc-share-cash">10.0%</b></span>
+</div>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-alloc-vol">—</span><span class="stat-label">粗略年化波动</span></div>
+<div class="stat"><span class="stat-num" id="tk-alloc-mdd">—</span><span class="stat-label">最大回撤估计</span></div>
+<div class="stat"><span class="stat-num" id="tk-alloc-stockpct">—</span><span class="stat-label">股票占比</span></div>
+<div class="stat"><span class="stat-num" id="tk-alloc-bondpct">—</span><span class="stat-label">债券占比</span></div>
+</div>
+<p class="tk-note">教学示意：股票按 18%、债券按 6%、现金按 1% 的年化波动估算，股债相关性取 0.1；回撤按波动的 2.2 倍粗估。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="tk-alloc-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-alloc-reset" type="button">重置</button>
+<span class="hint">重置回到 60 / 30 / 10；预置只是教学示例。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>波动率与回撤是估算，不是承诺；相关性在危机中会上升，真实回撤可能比读数更深。</p>
+</div>
+</section>
+
+<!-- ================= 仪器 05 ================= -->
+<section class="station" id="tk-random">
+<div class="station-head">
+<span class="station-no">仪器 05</span>
+<h2>随机路径生成器</h2>
+<span class="station-sub">RANDOM PATH GENERATOR</span>
+</div>
+<div class="station-body">
+
+<p class="tk-use"><span class="tk-tag">用法</span>按一次，生成一条 120 步的随机路径；再按一次，只换种子，不换规则。</p>
+
+<div class="workbench" id="tk-random-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">随机路径 · 看「趋势」如何出现</span>
+<span class="wb-status" id="tk-random-status" aria-live="polite">第 1 条 · 种子 20260101 · 120 步</span>
+</div>
+<div class="wb-body">
+<div class="tk-chart">
+<div id="tk-random-mount" role="img" aria-label="一条 120 步随机路径"></div>
+</div>
+<div class="stats tk-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk-random-end">—</span><span class="stat-label">终点（起点 100）</span></div>
+<div class="stat"><span class="stat-num" id="tk-random-high">—</span><span class="stat-label">区间最高</span></div>
+<div class="stat"><span class="stat-num" id="tk-random-low">—</span><span class="stat-label">区间最低</span></div>
+<div class="stat"><span class="stat-num" id="tk-random-seed">—</span><span class="stat-label">种子</span></div>
+</div>
+<div class="tk-actions">
+<button class="btn primary" id="tk-random-run" type="button">换一条 →</button>
+<span class="hint">每次只换种子；没有漂移，也没有真实资产。</span>
+</div>
+<p class="tk-caption">这条路看起来有趋势，但它只是随机数。它不预测任何真实资产。</p>
+</div>
+<div class="wb-feedback" id="tk-random-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-random-reset" type="button">重置</button>
+<span class="hint">重置回到第一条路径，种子从 20260101 重新开始。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>路径像趋势，不等于存在趋势；眼睛擅长在噪声里找形状，这正是事后叙事最舒服的地方。</p>
+</div>
+</section>
+
+<!-- ================= 仪器 06 ================= -->
+<section class="station" id="tk-bias">
+<div class="station-head">
+<span class="station-no">仪器 06</span>
+<h2>偏差清单</h2>
+<span class="station-sub">BIAS CHECKLIST</span>
+</div>
+<div class="station-body">
+
+<p class="tk-use"><span class="tk-tag">用法</span>十条自查，每勾一条就多一个提醒；清单不替你判断，只让你慢一点。</p>
+
+<div class="workbench" id="tk-bias-wb">
+<div class="wb-head">
+<span class="wb-label">CHECKLIST</span>
+<span class="wb-title">偏差清单 · 十句真话</span>
+<span class="wb-status" id="tk-bias-status" aria-live="polite">命中 0 / 10</span>
+</div>
+<div class="wb-body">
+<div class="tk-bias-grid">
+<label class="check"><input type="checkbox" data-bias-item="1"><span>我最近一次买卖的理由，主要是「它一直在涨」。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="2"><span>我说不出这笔投资在什么情况下算我错了。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="3"><span>我持有的标的很多，但说不出它们各自承担什么角色。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="4"><span>我上一次调仓，是因为当天的新闻，而不是因为计划。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="5"><span>我把「过去三年的收益」当成未来收益的证据。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="6"><span>我更愿意看支持自己判断的信息，看到反例会快速跳过。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="7"><span>我用「身边人都在买」当作理由之一。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="8"><span>我把一笔钱分成「本金」和「赚来的钱」，用两套规则对待。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="9"><span>我愿意为一个听起来很确定的预测支付溢价。</span></label>
+<label class="check"><input type="checkbox" data-bias-item="10"><span>我在下跌后急于「做点什么」，而不是先看期限与应急金。</span></label>
+</div>
+<p class="tk-note">这不是心理测量，也不给你贴标签；它只是把常见偏差翻译成十个可以点头的句子。</p>
+</div>
+<div class="wb-feedback" id="tk-bias-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk-bias-reset" type="button">清空自查</button>
+<span class="hint">清空后回到 0 / 10；勾选状态不会保存。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>清单降低的是速度，不是偏差本身；知道自己有偏差，不等于当场能躲开。</p>
+</div>
+</section>
+
+<!-- ================= 六张速查表 ================= -->
+<section class="tk-sheets" id="tk-sheets">
+<div class="section-head tk-sheets-head">
+<span class="no">REFERENCE · 六张速查表</span>
+<h2>把判断压成一张纸</h2>
+<span class="hint">公开史实 / 常见记述 / 教学示意，分开看</span>
+</div>
+<p class="tk-intro">原书观点在这里一律用「大意 / 教学概括」转述；年份、事件与机制按公开史实写；页面里的收益率、费率、波动率、回撤与评分都是教学示意，不是历史回测，也不是对未来的估计。遇到有争议的规模或细节，标「常见记述」，不把它写成定论。</p>
+
+<!-- 表 01 -->
+<section class="tk-sheet" id="tk-sheet-timeline">
+<div class="tk-sheet-head">
+<span class="tk-sheet-no">SHEET 01</span>
+<h3>时间线：十五个坐标</h3>
+<span class="tk-sheet-meta">PUBLIC RECORD · 年份可查，规模有争议处标明</span>
+</div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>时间</th><th>事件</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>1630s</td><td>郁金香狂热（荷兰）：稀有球茎被投机交易，1637 年 2 月前后崩盘。</td><td>常见记述；规模有争议</td></tr>
+<tr><td>1719–20</td><td>密西西比泡沫（法国）：约翰·劳、纸币与股价互相推动，1720 年崩盘。</td><td>公开史实</td></tr>
+<tr><td>1720</td><td>南海泡沫（英国）：南海公司承接国债，股价暴涨后崩盘；同年《泡沫法案》。</td><td>公开史实</td></tr>
+<tr><td>1900</td><td>巴舍利耶在博士论文中用随机过程描述证券价格。</td><td>公开史实</td></tr>
+<tr><td>1929</td><td>道指 9 月 3 日见顶 381.17 点；1932 年低点约 41.22 点，最大跌幅约 89%。</td><td>公开史实（有日期与口径）</td></tr>
+<tr><td>1965</td><td>萨缪尔森论证「被恰当预期的价格会随机波动」。</td><td>公开史实</td></tr>
+<tr><td>1970</td><td>法马系统提出有效市场假说，区分弱式、半强式、强式。</td><td>公开史实</td></tr>
+<tr><td>1973</td><td>《漫步华尔街》初版。</td><td>公开史实</td></tr>
+<tr><td>1976</td><td>先锋集团推出第一只面向个人的指数共同基金，跟踪标普 500。</td><td>公开史实</td></tr>
+<tr><td>1979</td><td>卡尼曼与特沃斯基提出前景理论。</td><td>公开史实</td></tr>
+<tr><td>1987</td><td>10 月 19 日，道指单日下跌约 22.6%。</td><td>公开史实</td></tr>
+<tr><td>1989</td><td>日经 225 于 12 月 29 日见顶 38,915.87 点；直到 2024 年才重新越过。</td><td>公开史实</td></tr>
+<tr><td>2000</td><td>纳斯达克综合指数 3 月 10 日见顶 5,048.62 点；到 2002 年 10 月最大跌幅约 78%。</td><td>公开史实</td></tr>
+<tr><td>2008</td><td>美国房价约在 2006 年见顶；9 月雷曼兄弟破产；标普 500 从 2007 年 10 月到 2009 年 3 月最大跌幅约 57%。</td><td>公开史实</td></tr>
+<tr><td>2020</td><td>新冠疫情引发快速下跌与快速反弹。</td><td>公开史实；具体幅度不写</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- 表 02 -->
+<section class="tk-sheet" id="tk-sheet-people">
+<div class="tk-sheet-head">
+<span class="tk-sheet-no">SHEET 02</span>
+<h3>人物与概念：八条线索</h3>
+<span class="tk-sheet-meta">ONE PERSON, ONE SENTENCE · 不写名言</span>
+</div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>人物</th><th>一句话</th><th>关联概念</th></tr></thead>
+<tbody>
+<tr><td>伯顿·马尔基尔</td><td>普林斯顿大学经济学教授；1973 年出版《漫步华尔街》，把随机漫步、成本与生命周期写成普通人可读的语言（大意）。</td><td>随机漫步、指数化、生命周期</td></tr>
+<tr><td>路易·巴舍利耶</td><td>1900 年在博士论文中用随机过程描述证券价格，比现代金融学更早。</td><td>随机过程</td></tr>
+<tr><td>保罗·萨缪尔森</td><td>1965 年论证被恰当预期的价格会随机波动。</td><td>有效预期</td></tr>
+<tr><td>尤金·法马</td><td>1970 年系统提出有效市场假说，区分弱式、半强式与强式。</td><td>EMH、因子</td></tr>
+<tr><td>威廉·夏普</td><td>1964 年前后与另几位研究者各自提出 CAPM 的核心思想。</td><td>CAPM、贝塔</td></tr>
+<tr><td>卡尼曼 / 特沃斯基</td><td>1979 年提出前景理论，用参照点与损失厌恶描述决策。</td><td>前景理论、损失厌恶</td></tr>
+<tr><td>罗伯特·席勒</td><td>长期研究估值与市场波动，提醒叙事与情绪会把价格推离基本面；对「市场总是有效」持批评态度。</td><td>行为金融、泡沫</td></tr>
+<tr><td>约翰·博格（John Bogle）</td><td>先锋集团创始人；1976 年先锋推出第一只面向个人的指数共同基金；长期主张低成本与长期持有（教学概括）。</td><td>指数基金、费率</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- 表 03 -->
+<section class="tk-sheet" id="tk-sheet-five">
+<div class="tk-sheet-head">
+<span class="tk-sheet-no">SHEET 03</span>
+<h3>五步表：一个问题，一个常见错误</h3>
+<span class="tk-sheet-meta">THE FIVE STEPS · 随身带走的顺序</span>
+</div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>步骤</th><th>自问</th><th>常见错误</th></tr></thead>
+<tbody>
+<tr><td><b>随</b></td><td>这段涨跌里，有多少是噪音？</td><td>把一次上涨当成规律，把短期结果当成能力。</td></tr>
+<tr><td><b>事</b></td><td>价格靠现金流，还是靠下一个接盘者？</td><td>听见好故事，就忘了问「谁在最后接」。</td></tr>
+<tr><td><b>证</b></td><td>这个判断能不能被推翻？</td><td>只找支持自己的证据，不写证伪条件。</td></tr>
+<tr><td><b>费</b></td><td>费率、税、交易与顾问费先拿走多少？</td><td>只比毛收益，不算自己实际拿到手的。</td></tr>
+<tr><td><b>配</b></td><td>这笔钱多久不用？能承受多大回撤？</td><td>把「买了很多只」当成分散，把配置交给情绪。</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- 表 04 -->
+<section class="tk-sheet" id="tk-sheet-misread">
+<div class="tk-sheet-head">
+<span class="tk-sheet-no">SHEET 04</span>
+<h3>常见误读：十句更准确的说法</h3>
+<span class="tk-sheet-meta">MISREADINGS · 每一条都值得念出声</span>
+</div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>常见误读</th><th>更准确的说法</th></tr></thead>
+<tbody>
+<tr><td>随机 = 纯运气</td><td>随机指短期方向难以稳定预测，不表示没有原因，也不表示研究没有用。</td></tr>
+<tr><td>有效 = 价格永远正确</td><td>有效指信息已大量进入价格；市场会犯错，只是错误难以被稳定套利。</td></tr>
+<tr><td>指数 = 躺着赚</td><td>指数化是低成本、少判断的工具，仍会下跌、会长期落后，也需要配置与纪律。</td></tr>
+<tr><td>长期 = 一定赚</td><td>长期能改变概率，不保证结果；日本 1989 年后的三十多年说明入场点与时间窗口会改写结局。</td></tr>
+<tr><td>分散 = 买很多只</td><td>分散看相关性，不看数量；很多同质资产放在一起，不构成分散。</td></tr>
+<tr><td>低费率 = 唯一重要</td><td>费率可控且重要，但跟踪误差、税、流动性与配置同样影响你拿到手的结果。</td></tr>
+<tr><td>估值 = 精确目标价</td><td>估值是假设的函数；参数稍变，结果可以差一倍，先看敏感度。</td></tr>
+<tr><td>行为金融 = 能套利</td><td>解释别人的偏差，不等于你能稳定下注；套利受成本、杠杆与时间限制。</td></tr>
+<tr><td>泡沫 = 涨得快</td><td>涨得快只是线索；泡沫还要看叙事、信贷与供给，而且事前识别极难。</td></tr>
+<tr><td>过去 = 未来</td><td>历史收益是样本，不是承诺；幸存者偏差与均值回归都会改写结论。</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- 表 05 -->
+<section class="tk-sheet" id="tk-sheet-numbers">
+<div class="tk-sheet-head">
+<span class="tk-sheet-no">SHEET 05</span>
+<h3>数字与口径：一眼分清三种句子</h3>
+<span class="tk-sheet-meta">FACT / MODEL / COMMON ACCOUNT</span>
+</div>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>对象</th><th>性质</th><th>怎么读</th></tr></thead>
+<tbody>
+<tr><td>1634–1637、1719–20、1720 等年份</td><td>公开史实</td><td>事件与大致时间可查；具体价格与规模不写。</td></tr>
+<tr><td>1929 年道指 381.17 点</td><td>公开史实（有日期与口径）</td><td>只说明那个市场、那个时点，不外推到所有市场。</td></tr>
+<tr><td>1973 年初版、1976 年第一只指数基金</td><td>公开史实</td><td>可查的年份；不用来证明收益或产品优劣。</td></tr>
+<tr><td>「一株郁金香换一栋房」</td><td>常见记述，规模有争议</td><td>可以用来说明投机气氛，不能当精确数据。</td></tr>
+<tr><td>复利计算器的 6% 年化、配置检查器的 18% 波动</td><td>教学示意</td><td>固定参数，用来比较模型内部的差异。</td></tr>
+<tr><td>0.05% / 1.20% 费率</td><td>教学示例参数</td><td>不指向任何真实产品，也不代表行业平均。</td></tr>
+<tr><td>随机路径生成器</td><td>教学示意（纯随机数）</td><td>不映射任何真实指数、资产或未来。</td></tr>
+<tr><td>偏差清单命中数</td><td>自查提示</td><td>不是心理测量，也不是诊断。</td></tr>
+<tr><td>复利计算器的期末金额</td><td>教学示意</td><td>按月复利、收益固定，不含税、通胀与费率。</td></tr>
+<tr><td>「长期一定涨」</td><td>常见误读</td><td>历史样本不支持保证；日本 1989 年后的窗口就是反例之一。</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- 表 06 -->
+<section class="tk-sheet" id="tk-sheet-template">
+<div class="tk-sheet-head">
+<span class="tk-sheet-no">SHEET 06</span>
+<h3>配置说明：300 字模板</h3>
+<span class="tk-sheet-meta">TEMPLATE · 把六个问题写在同一页</span>
+</div>
+<div class="grid-cards">
+<div class="mini-card">
+<h4>一段可以直接改的说明</h4>
+<p class="tk-template">我的目标是<b>【在 15 年后为子女教育准备一笔钱，同时保留 6 个月应急金】</b>。这笔钱的投资期限是<b>【15 年】</b>，期间不用于买房、还贷或短期消费。我能承受的最大回撤是<b>【账户一度下跌 35%，并且不被迫卖出】</b>；如果回撤超过这个数，我先检查期限与应急金，而不是在当天做决定。目标比例是股票<b>【60%】</b>、债券<b>【30%】</b>、现金<b>【10%】</b>；每年<b>【1 月】</b>再平衡一次，偏离目标超过<b>【5 个百分点】</b>时提前调整。只有在<b>【收入、负债、期限或风险承受力发生变化】</b>时才改配置，不为新闻、排名或短期涨跌改。如果我说不出<b>【什么情况下算我错】</b>，就先把这笔钱放在现金里，等条件写清楚再动。这份说明不写「看好什么」，只写「我准备怎么持有、什么情况下改」；它不需要正确，只需要具体到可以在下一次波动里执行。这份说明写于<b>【日期】</b>，下一次复核是<b>【日期】</b>。写下来不是为了预测，而是为了在下一次下跌时有一个不依赖情绪的参照。</p>
+</div>
+</div>
+<p class="tk-template-note">模板不是建议，只是把六个问题写在同一页上。填不出【】里的内容，说明还缺一个条件，不是缺一个代码。</p>
+</section>
+
+</section>
+
+<footer class="pagefoot">
+<nav class="pager" aria-label="翻页">
+<a href="index.html"><span class="dir">← 回到首页</span><span class="t">漫步者手册 · 九站总览</span></a>
+<a class="next" href="index.html#toc"><span class="dir">九站目录 →</span><span class="t">九站目录与五步走法</span></a>
+</nav>
+<p class="small tk-foot-note">本页是读书与思维训练材料，不构成投资建议。所有读数、概率与模拟均为教学示意，不代表真实市场、任何资产或未来收益。</p>
+<p class="small tk-foot-sub"><a href="index.html#disclaimer">材料说明与边界</a> · 本页不占九站进度，也不需要按顺序阅读。</p>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var FIVE_KEY = "rw-tk-five";
+
+function byId(id) { return document.getElementById(id); }
+function num(el) { return Number(el.value); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function fmtMoney(v) {
+  if (!isFinite(v)) return "—";
+  if (v >= 100000000) return (v / 100000000).toFixed(2) + " 亿";
+  if (v >= 10000) return (v / 10000).toFixed(1) + " 万";
+  return Math.round(v) + " 元";
+}
+
+/* ---------- 01 五步卡 ---------- */
+(function initFive() {
+  var inputs = Array.prototype.slice.call(document.querySelectorAll("[data-tk-five-item]"));
+  var status = byId("tk-five-status");
+  var feedback = byId("tk-five-feedback");
+  var reset = byId("tk-five-reset");
+  var keys = ["随", "事", "证", "费", "配"];
+  var state = [];
+
+  function save() {
+    try { localStorage.setItem(FIVE_KEY, JSON.stringify(state)); } catch (e) { /* 静默降级 */ }
+  }
+
+  function load() {
+    var raw;
+    try { raw = localStorage.getItem(FIVE_KEY); } catch (e) { return []; }
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      if (Object.prototype.toString.call(arr) !== "[object Array]") return [];
+      return keys.filter(function (k) { return arr.indexOf(k) !== -1; });
+    } catch (e) { return []; }
+  }
+
+  function paint(message) {
+    var n = state.length;
+    inputs.forEach(function (input) {
+      input.checked = state.indexOf(input.getAttribute("data-tk-five-item")) !== -1;
+    });
+    status.textContent = "已勾 " + n + " / 5 · 自动保存";
+    var missing = keys.filter(function (k) { return state.indexOf(k) === -1; });
+    var line;
+    if (n === 0) {
+      line = "还没有勾。先挑一条你此刻答不上来的，比全部勾上更有用。";
+    } else if (n < 5) {
+      line = "还差「" + missing.join("、") + "」。勾上的 " + n + " 条，只表示你今天答得上来；不表示这条说法成立。";
+    } else {
+      line = "五格都答上来了。下一步不是继续打勾，而是把每一条写成一句可以被推翻的话。";
+    }
+    feedback.innerHTML = "<b>" + line + "</b>" + (message ? "<br>" + message : "");
+    feedback.className = "wb-feedback show";
+  }
+
+  inputs.forEach(function (input) {
+    input.addEventListener("change", function () {
+      state = inputs.filter(function (i) { return i.checked; }).map(function (i) {
+        return i.getAttribute("data-tk-five-item");
+      });
+      save();
+      paint("已自动保存到本机；清空按钮只清这张卡。");
+    });
+  });
+
+  reset.addEventListener("click", function () {
+    state = [];
+    save();
+    paint("已清空。五步卡可以每天重来一次，不必一次答完。");
+  });
+
+  state = load();
+  paint(state.length ? "已从本机恢复上次的勾选。" : "");
+})();
+
+/* ---------- 02 复利计算器 ---------- */
+(function initCompound() {
+  var principal = byId("tk-compound-principal");
+  var monthly = byId("tk-compound-monthly");
+  var years = byId("tk-compound-years");
+  var rate = byId("tk-compound-rate");
+  var principalOut = byId("tk-compound-principal-out");
+  var monthlyOut = byId("tk-compound-monthly-out");
+  var yearsOut = byId("tk-compound-years-out");
+  var rateOut = byId("tk-compound-rate-out");
+  var status = byId("tk-compound-status");
+  var feedback = byId("tk-compound-feedback");
+  var reset = byId("tk-compound-reset");
+  var fvEl = byId("tk-compound-fv");
+  var investedEl = byId("tk-compound-invested");
+  var gainEl = byId("tk-compound-gain");
+  var shareEl = byId("tk-compound-share");
+  var barP = byId("tk-compound-bar-p");
+  var barC = byId("tk-compound-bar-c");
+  var barG = byId("tk-compound-bar-g");
+  var valP = byId("tk-compound-val-p");
+  var valC = byId("tk-compound-val-c");
+  var valG = byId("tk-compound-val-g");
+  var defaults = { principal: 50000, monthly: 1000, years: 20, rate: 6 };
+
+  function setWidth(el, share) {
+    el.style.width = (clamp(share, 0, 1) * 100).toFixed(1) + "%";
+  }
+
+  function update() {
+    var p = num(principal);
+    var c = num(monthly);
+    var y = num(years);
+    var r = num(rate) / 100;
+    var months = Math.round(y * 12);
+    var mr = r / 12;
+    var growth = Math.pow(1 + mr, months);
+    var fv = p * growth + (mr === 0 ? c * months : c * (growth - 1) / mr);
+    var invested = p + c * months;
+    var gain = fv - invested;
+    var gainShare = fv > 0 ? gain / fv : 0;
+
+    principalOut.textContent = fmtMoney(p);
+    monthlyOut.textContent = fmtMoney(c) + " / 月";
+    yearsOut.textContent = Math.round(y) + " 年";
+    rateOut.textContent = Number(rate.value).toFixed(1) + "%";
+    fvEl.textContent = fmtMoney(fv);
+    investedEl.textContent = fmtMoney(invested);
+    gainEl.textContent = fmtMoney(gain);
+    shareEl.textContent = (gainShare * 100).toFixed(1) + "%";
+    valP.textContent = fmtMoney(p);
+    valC.textContent = fmtMoney(c * months);
+    valG.textContent = fmtMoney(gain);
+    setWidth(barP, fv > 0 ? p / fv : 0);
+    setWidth(barC, fv > 0 ? (c * months) / fv : 0);
+    setWidth(barG, fv > 0 ? gain / fv : 0);
+    status.textContent = Math.round(y) + " 年 · 年化 " + Number(rate.value).toFixed(1) + "% · 每月 " + fmtMoney(c);
+
+    var head = Math.round(y) + " 年后，期末约 " + fmtMoney(fv) + "；总投入 " + fmtMoney(invested) + "，其中收益部分 " + fmtMoney(gain) + "。";
+    var body;
+    if (fv <= 0) {
+      body = "没有本金也没有月投，终值为零；把任意一个参数推上去，曲线才会出现。";
+    } else if (gainShare >= 0.5) {
+      body = "收益部分已经超过终值的一半，时间是这里最贵的变量；同样值得注意的是，结果对年化假设非常敏感。";
+    } else if (gain > 0) {
+      body = "投入仍是主体，收益还没有超过一半；把年限拉长或月投提高，复利才会明显弯起来。";
+    } else {
+      body = "在零收益假设下，终值等于投入；这不是保守，而是把复利关掉了。";
+    }
+    feedback.innerHTML = "<b>" + head + "</b><br>" + body + '<br><span class="small">教学示意：按月复利，年化收益固定，每月末投入；不含税、通胀、费率与收益波动。</span>';
+    feedback.className = "wb-feedback show";
+  }
+
+  [principal, monthly, years, rate].forEach(function (el) {
+    el.addEventListener("input", update);
+  });
+
+  reset.addEventListener("click", function () {
+    principal.value = defaults.principal;
+    monthly.value = defaults.monthly;
+    years.value = defaults.years;
+    rate.value = defaults.rate;
+    update();
+  });
+
+  update();
+})();
+
+/* ---------- 03 费用比较器 ---------- */
+(function initFee() {
+  var principal = byId("tk-fee-principal");
+  var years = byId("tk-fee-years");
+  var gross = byId("tk-fee-gross");
+  var low = byId("tk-fee-low");
+  var high = byId("tk-fee-high");
+  var principalOut = byId("tk-fee-principal-out");
+  var yearsOut = byId("tk-fee-years-out");
+  var grossOut = byId("tk-fee-gross-out");
+  var lowOut = byId("tk-fee-low-out");
+  var highOut = byId("tk-fee-high-out");
+  var status = byId("tk-fee-status");
+  var feedback = byId("tk-fee-feedback");
+  var reset = byId("tk-fee-reset");
+  var lowFvEl = byId("tk-fee-low-fv");
+  var highFvEl = byId("tk-fee-high-fv");
+  var diffEl = byId("tk-fee-diff");
+  var diffPctEl = byId("tk-fee-diffpct");
+  var defaults = { principal: 100000, years: 30, gross: 7, low: 0.05, high: 1.2 };
+
+  function update() {
+    var p = num(principal);
+    var y = Math.round(num(years));
+    var g = num(gross);
+    var l = num(low);
+    var h = num(high);
+    var lowFv = p * Math.pow(1 + (g - l) / 100, y);
+    var highFv = p * Math.pow(1 + (g - h) / 100, y);
+    var diff = lowFv - highFv;
+    var diffPct = lowFv > 0 ? (diff / lowFv) * 100 : 0;
+
+    principalOut.textContent = fmtMoney(p);
+    yearsOut.textContent = y + " 年";
+    grossOut.textContent = g.toFixed(1) + "%";
+    lowOut.textContent = l.toFixed(2) + "%";
+    highOut.textContent = h.toFixed(2) + "%";
+    lowFvEl.textContent = fmtMoney(lowFv);
+    highFvEl.textContent = fmtMoney(highFv);
+    diffEl.textContent = fmtMoney(diff);
+    diffPctEl.textContent = diffPct.toFixed(1) + "%";
+    status.textContent = y + " 年 · 毛收益 " + g.toFixed(1) + "% · " + l.toFixed(2) + "% vs " + h.toFixed(2) + "%";
+
+    var head = "低费率终值 " + fmtMoney(lowFv) + "，高费率终值 " + fmtMoney(highFv) + "；差额 " + fmtMoney(diff) + "，相当于低费率终值的 " + diffPct.toFixed(1) + "%。";
+    var body;
+    if (p <= 0) {
+      body = "本金为零时，任何费率都拿不走东西；先把本金推上去，再看时间与费率的合力。";
+    } else if (diff <= 0) {
+      body = "两只基金的费率相同或更低，差额为零；把高费率推高，再看差额如何随年限放大。费率是确定的，收益不是。";
+    } else {
+      body = "费率是确定的，收益不是。两只基金的费率是参数，不指向任何真实产品；差额会随毛收益与年限改变，长期看，确定的那一边更值得盯住。";
+    }
+    feedback.innerHTML = "<b>" + head + "</b><br>" + body + '<br><span class="small">教学示意：按年复利，费率直接从毛收益中扣除；不含税、交易成本与跟踪误差。</span>';
+    feedback.className = "wb-feedback show";
+  }
+
+  [principal, years, gross, low, high].forEach(function (el) {
+    el.addEventListener("input", update);
+  });
+
+  reset.addEventListener("click", function () {
+    principal.value = defaults.principal;
+    years.value = defaults.years;
+    gross.value = defaults.gross;
+    low.value = defaults.low;
+    high.value = defaults.high;
+    update();
+  });
+
+  update();
+})();
+
+/* ---------- 04 配置检查器 ---------- */
+(function initAlloc() {
+  var stock = byId("tk-alloc-stock");
+  var bond = byId("tk-alloc-bond");
+  var cash = byId("tk-alloc-cash");
+  var stockOut = byId("tk-alloc-stock-out");
+  var bondOut = byId("tk-alloc-bond-out");
+  var cashOut = byId("tk-alloc-cash-out");
+  var status = byId("tk-alloc-status");
+  var feedback = byId("tk-alloc-feedback");
+  var reset = byId("tk-alloc-reset");
+  var barStock = byId("tk-alloc-bar-stock");
+  var barBond = byId("tk-alloc-bar-bond");
+  var barCash = byId("tk-alloc-bar-cash");
+  var shareStock = byId("tk-alloc-share-stock");
+  var shareBond = byId("tk-alloc-share-bond");
+  var shareCash = byId("tk-alloc-share-cash");
+  var volEl = byId("tk-alloc-vol");
+  var mddEl = byId("tk-alloc-mdd");
+  var stockPctEl = byId("tk-alloc-stockpct");
+  var bondPctEl = byId("tk-alloc-bondpct");
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-alloc-preset]"));
+  var defaults = { stock: 60, bond: 30, cash: 10 };
+  var presets = {
+    sixty: { stock: 60, bond: 40, cash: 0 },
+    allstock: { stock: 100, bond: 0, cash: 0 },
+    conservative: { stock: 20, bond: 50, cash: 30 }
+  };
+
+  function clearPresets() {
+    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+  }
+
+  function update() {
+    var s = num(stock);
+    var b = num(bond);
+    var c = num(cash);
+    var total = s + b + c;
+    var ws = total > 0 ? s / total : 0;
+    var wb = total > 0 ? b / total : 0;
+    var wc = total > 0 ? c / total : 0;
+
+    stockOut.textContent = String(Math.round(s));
+    bondOut.textContent = String(Math.round(b));
+    cashOut.textContent = String(Math.round(c));
+    barStock.style.width = (ws * 100).toFixed(1) + "%";
+    barBond.style.width = (wb * 100).toFixed(1) + "%";
+    barCash.style.width = (wc * 100).toFixed(1) + "%";
+    shareStock.textContent = (ws * 100).toFixed(1) + "%";
+    shareBond.textContent = (wb * 100).toFixed(1) + "%";
+    shareCash.textContent = (wc * 100).toFixed(1) + "%";
+
+    if (total <= 0) {
+      status.textContent = "三个权重都是 0 · 无法归一化";
+      volEl.textContent = "—";
+      mddEl.textContent = "—";
+      stockPctEl.textContent = "—";
+      bondPctEl.textContent = "—";
+      feedback.innerHTML = "<b>三个滑杆都在零位，没有组合可评估。</b><br>把任意一个权重推上去，比例、波动与回撤才会出现。" +
+        '<br><span class="small">教学示意：模型假设股票 18%、债券 6%、现金 1% 的年化波动，股债相关性 0.1；真实市场不保证这些参数。</span>';
+      feedback.className = "wb-feedback show";
+      return;
+    }
+
+    var vol = Math.sqrt(
+      Math.pow(ws * 0.18, 2) +
+      Math.pow(wb * 0.06, 2) +
+      Math.pow(wc * 0.01, 2) +
+      2 * 0.10 * (ws * 0.18) * (wb * 0.06)
+    );
+    var mdd = Math.min(0.65, vol * 2.2);
+    volEl.textContent = (vol * 100).toFixed(1) + "%";
+    mddEl.textContent = "-" + (mdd * 100).toFixed(0) + "%";
+    stockPctEl.textContent = (ws * 100).toFixed(1) + "%";
+    bondPctEl.textContent = (wb * 100).toFixed(1) + "%";
+    status.textContent = "股票 " + (ws * 100).toFixed(1) + "% · 债券 " + (wb * 100).toFixed(1) + "% · 现金 " + (wc * 100).toFixed(1) + "%";
+
+    var verdict;
+    if (ws < 0.20) {
+      verdict = "偏保守：颠簸小，但长期购买力风险更突出；这个比例是否合适，取决于这笔钱的期限与用途。";
+    } else if (ws < 0.45) {
+      verdict = "偏稳健：波动与回撤在中间地带；坏年份能不能守住，比精确到小数点的比例更重要。";
+    } else if (ws <= 0.75) {
+      verdict = "中间地带：股票负责增长，债券与现金负责缓冲；再平衡规则比精确比例更重要。";
+    } else {
+      verdict = "偏进取：波动与回撤都排在前面；期限不够长时，比例本身就会变成风险。";
+    }
+    feedback.innerHTML = "<b>判词：</b>" + verdict +
+      '<br><span class="small">教学示意：波动率按固定假设估算，回撤按波动的 2.2 倍粗估；相关性在危机中会上升，真实回撤可能更深。</span>';
+    feedback.className = "wb-feedback show";
+  }
+
+  [stock, bond, cash].forEach(function (el) {
+    el.addEventListener("input", function () {
+      clearPresets();
+      update();
+    });
+  });
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-alloc-preset");
+      var p = presets[key];
+      if (!p) return;
+      stock.value = p.stock;
+      bond.value = p.bond;
+      cash.value = p.cash;
+      clearPresets();
+      btn.classList.add("active");
+      update();
+    });
+  });
+
+  reset.addEventListener("click", function () {
+    stock.value = defaults.stock;
+    bond.value = defaults.bond;
+    cash.value = defaults.cash;
+    clearPresets();
+    update();
+  });
+
+  update();
+})();
+
+/* ---------- 05 随机路径生成器 ---------- */
+(function initRandom() {
+  var mount = byId("tk-random-mount");
+  var status = byId("tk-random-status");
+  var feedback = byId("tk-random-feedback");
+  var runBtn = byId("tk-random-run");
+  var reset = byId("tk-random-reset");
+  var endEl = byId("tk-random-end");
+  var highEl = byId("tk-random-high");
+  var lowEl = byId("tk-random-low");
+  var seedEl = byId("tk-random-seed");
+  var BASE = 20260101;
+  var runCount = 0;
+
+  function walk(seed) {
+    var rng = window.RW.mulberry32(seed);
+    var arr = [100];
+    var v = 100;
+    var i, z;
+    for (i = 0; i < 120; i++) {
+      z = window.RW.gaussian(rng, 0, 1);
+      v *= Math.exp(0.012 * z);
+      arr.push(v);
+    }
+    return arr;
+  }
+
+  function draw(seed) {
+    var arr = walk(seed);
+    var W = 300, H = 195, L = 46, R = 10, T = 14, B = 25;
+    var i, vmax = arr[0], vmin = arr[0];
+    for (i = 1; i < arr.length; i++) {
+      if (arr[i] > vmax) vmax = arr[i];
+      if (arr[i] < vmin) vmin = arr[i];
+    }
+    var pad = (vmax - vmin) * 0.12;
+    if (!(pad > 0)) pad = 1;
+    var top = vmax + pad;
+    var bottom = vmin - pad;
+    var baseY = T + (top - 100) / (top - bottom) * (H - T - B);
+    function x(i2) { return L + (i2 / 120) * (W - L - R); }
+    function y(v) { return T + (top - v) / (top - bottom) * (H - T - B); }
+
+    var d = "", k;
+    for (i = 0; i < arr.length; i++) {
+      d += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(arr[i]).toFixed(1);
+    }
+    var grid = "";
+    for (k = 0; k < 3; k++) {
+      var gv = bottom + (top - bottom) * k / 2;
+      grid += '<line class="tk-grid-line" x1="' + L + '" y1="' + y(gv).toFixed(1) + '" x2="' + (W - R) + '" y2="' + y(gv).toFixed(1) + '" vector-effect="non-scaling-stroke"></line>';
+    }
+    var svg = '<svg class="tk-random-chart" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+      grid +
+      '<line class="tk-walk-base" x1="' + L + '" y1="' + baseY.toFixed(1) + '" x2="' + (W - R) + '" y2="' + baseY.toFixed(1) + '" vector-effect="non-scaling-stroke"></line>' +
+      '<path class="tk-walk-line" d="' + d + '" vector-effect="non-scaling-stroke"></path>' +
+      '<circle class="tk-walk-dot" cx="' + x(120).toFixed(1) + '" cy="' + y(arr[120]).toFixed(1) + '" r="3"></circle>' +
+      '<text class="tk-axis" x="' + L + '" y="' + (H - 8) + '">起点</text>' +
+      '<text class="tk-axis" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">第 120 步</text>' +
+      '<text class="tk-axis" x="4" y="' + (y(vmax) + 4).toFixed(1) + '">' + vmax.toFixed(1) + '</text>' +
+      '<text class="tk-axis" x="4" y="' + (y(vmin) + 4).toFixed(1) + '">' + vmin.toFixed(1) + '</text>' +
+      '</svg>';
+    mount.innerHTML = svg;
+    mount.setAttribute("aria-label", "一条 120 步随机路径，起点 100，终点 " + arr[120].toFixed(1) + "，区间最高 " + vmax.toFixed(1) + "，最低 " + vmin.toFixed(1) + "。这是随机数，不投射任何真实资产。");
+    endEl.textContent = arr[120].toFixed(1);
+    highEl.textContent = vmax.toFixed(1);
+    lowEl.textContent = vmin.toFixed(1);
+    seedEl.textContent = String(seed);
+  }
+
+  function seedFor(n) {
+    return (BASE + n * 7919) >>> 0;
+  }
+
+  runBtn.addEventListener("click", function () {
+    runCount += 1;
+    var seed = seedFor(runCount);
+    draw(seed);
+    status.textContent = "第 " + (runCount + 1) + " 条 · 种子 " + seed + " · 120 步";
+    feedback.innerHTML = "<b>第 " + (runCount + 1) + " 条路。</b>同样的规则、不同的种子，会长出完全不同的形状；你看见的「趋势」，在生成之前并不存在。" +
+      '<br><span class="small">这是纯随机数，不映射任何真实指数、资产或未来。</span>';
+    feedback.className = "wb-feedback show";
+  });
+
+  reset.addEventListener("click", function () {
+    runCount = 0;
+    var seed = seedFor(0);
+    draw(seed);
+    status.textContent = "已重置 · 种子 " + seed + " · 120 步";
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+  });
+
+  draw(seedFor(0));
+})();
+
+/* ---------- 06 偏差清单 ---------- */
+(function initBias() {
+  var inputs = Array.prototype.slice.call(document.querySelectorAll("[data-bias-item]"));
+  var status = byId("tk-bias-status");
+  var feedback = byId("tk-bias-feedback");
+  var reset = byId("tk-bias-reset");
+
+  function paint(message) {
+    var n = inputs.filter(function (i) { return i.checked; }).length;
+    status.textContent = "命中 " + n + " / 10";
+    var tier, text;
+    if (n <= 3) {
+      tier = "0–3";
+      text = "低命中不等于免疫：这份清单只覆盖常见偏差的一小部分，而且人在最有把握的时候，最容易跳过自查。";
+    } else if (n <= 6) {
+      tier = "4–6";
+      text = "已经足够让「按计划执行」变难。挑一条最常出现的，写成一个具体动作，而不是提醒自己「下次注意」。";
+    } else {
+      tier = "7–10";
+      text = "先别急着做新的决定。翻出最近三次交易的理由，看哪几条在重复；把下一次操作推迟 24 小时，往往比再读一遍清单有用。";
+    }
+    feedback.innerHTML = "<b>命中 " + n + " / 10（第 " + tier + " 档）。</b>" + text +
+      '<br><span class="small">清单不能消除偏差，只能让你慢一点。</span>' + (message ? "<br>" + message : "");
+    feedback.className = "wb-feedback show";
+  }
+
+  inputs.forEach(function (input) {
+    input.addEventListener("change", function () { paint(""); });
+  });
+
+  reset.addEventListener("click", function () {
+    inputs.forEach(function (input) { input.checked = false; });
+    paint("已清空。下一次勾选前，先停三秒。");
+  });
+
+  paint("");
+})();
+})();</script>
+</body>
+</html>

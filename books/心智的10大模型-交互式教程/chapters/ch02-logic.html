@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 章 · 粉色逻辑机：麦卡洛克-皮茨与感知机 — 《心智的10大模型》</title>
+<meta name="description" content="麦卡洛克-皮茨逻辑神经元与罗森布拉特感知机交互实验：在二维特征平面亲手拨动权重与偏置，看清一条直线如何切出 AND、OR、NAND，又为何必然败在 XOR。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 02 章私有样式 c02- ===== */
+.c02-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 18px;
+  align-items: start;
+}
+.c02-plane-box {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  padding: 12px 14px 10px;
+}
+.c02-plane-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.c02-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.c02-lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.c02-dot-1 {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dian);
+  border: 2px solid var(--dian-2);
+}
+.c02-dot-0 {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--ink-2);
+}
+.c02-sw-pos {
+  width: 12px;
+  height: 10px;
+  background: color-mix(in srgb, var(--dian-soft) 85%, var(--card));
+  border: 1px solid var(--dian);
+}
+.c02-sw-err {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px dashed var(--zhu);
+}
+.c02-ctrl-panel {
+  display: grid;
+  gap: 12px;
+}
+.c02-eq-card {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--panel-ink);
+  padding: 11px 14px;
+  font-family: var(--mono);
+}
+.c02-eq-k {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--jin-on-panel);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.c02-eq-v {
+  font-size: 13.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.c02-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.c02-actions .btn {
+  flex: 1 1 160px;
+}
+.c02-tt-wrap {
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+.c02-tt {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: var(--card);
+}
+.c02-tt th {
+  text-align: center;
+  padding: 7px 6px;
+  background: color-mix(in srgb, var(--panel) 92%, var(--card));
+  color: var(--panel-ink);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.c02-tt td {
+  text-align: center;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.c02-tt tr.c02-row-err td {
+  background: color-mix(in srgb, var(--zhu-soft) 72%, var(--card));
+  color: var(--zhu-2);
+  font-weight: 700;
+}
+.c02-tt tr.c02-row-ok td:last-child {
+  color: var(--dian-2);
+  font-weight: 700;
+}
+.c02-mlp-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .c02-layout {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">MODEL 02 · MCCULLOCH-PITTS &amp; PERCEPTRON</span>
+  <span class="tb-title">粉色逻辑机</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+  <p class="kicker">PART I · 单神经元与脉冲计算</p>
+  <p class="chapno">第 <b>02</b> 章 · 麦卡洛克-皮茨与感知机 · <span class="coords">MODEL 02 / 10</span></p>
+  <h1>粉色逻辑机：<br>当神经元变成电路与直线</h1>
+  <p class="lede">如果把细胞膜上的钠钾离子通道统统删掉，只留下一句「输入够不够多，够了就发、不够就沉默」，一颗湿润柔软的生物神经元瞬间就变成了一枚干脆利落的逻辑开关。更奇妙的是，只要给开关的每条输入配上一枚可调旋钮，这颗神经元还能自己画出一刀切开世界的分界线——直到它撞上那个把整整一代人工智能学者拉入寒冬的小小反例：<b>异或（XOR）</b>。</p>
+  <p class="bookmap">对应原书：<b>第 2 章《粉色逻辑机》</b> · 前承第 01 章全或无脉冲，后启第 03 章多神经元联想记忆</p>
+</header>
+
+<section class="station">
+  <div class="station-head">
+    <span class="station-no">实验台 02</span>
+    <h2>感知机决策线台</h2>
+    <span class="station-sub">MCCULLOCH-PITTS &amp; PERCEPTRON</span>
+  </div>
+  <div class="station-body">
+    <div class="toolcard" data-label="工具卡">
+      <h3>把「激发还是沉默」画成二维平面上的一刀</h3>
+      <p class="mini">麦卡洛克-皮茨神经元与罗森布拉特感知机共享同一个判别核：只要加权和满足 <code>w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b ≥ 0</code> 就输出 <code>1</code>（激活），否则输出 <code>0</code>（抑制）。在二维平面上，<code>w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b = 0</code> 就是一条直线。选择四种布尔逻辑门，亲自拨动权重与偏置，或点击感知机自动学习，检验一条直线能切出哪些逻辑，又为何会在 <code>XOR</code> 处陷入死角。<strong>本实验台为教学示意模型。</strong></p>
+    </div>
+
+    <div class="case">
+      <div class="case-meta"><span>HISTORICAL CASE · 1958–1969</span><span>MARK I PERCEPTRON VS. XOR</span></div>
+      <p class="quote">「设想眼前有两盏信号灯 x<sub>1</sub> 与 x<sub>2</sub>。你能否仅用一颗单层感知机，学会在『两盏灯亮起的状态恰好不同』时亮起警报，而在全亮或全暗时保持沉默？」</p>
+      <p>1958 年，弗兰克·罗森布拉特用电动机与电位器造出第一台能从错误中调整权重的硬件感知机 Mark I；1969 年，马文·明斯基与西摩·佩珀特在《感知机》中证明：任何单层线性边界都无法完成上述被称为「异或（XOR）」的任务。</p>
+    </div>
+
+    <div class="workbench" id="c02-wb">
+      <div class="wb-head">
+        <span class="wb-label">WORKBENCH</span>
+        <span class="wb-title">感知机决策线台（教学示意模型）</span>
+        <span class="wb-status" id="c02-status" aria-live="polite">目标：AND · 正确 2 / 4</span>
+      </div>
+      <div class="wb-body">
+        <p class="chip-row-label">STEP 1 · 切换目标布尔逻辑门</p>
+        <div class="chips" id="c02-gates" style="margin-bottom:16px;">
+          <button class="chip active" type="button" data-gate="AND">AND（与门 · 同为 1 才输出 1）</button>
+          <button class="chip" type="button" data-gate="OR">OR（或门 · 任一为 1 即输出 1）</button>
+          <button class="chip" type="button" data-gate="NAND">NAND（与非门 · 仅 (1,1) 输出 0）</button>
+          <button class="chip" type="button" data-gate="XOR">XOR（异或门 · 相异为 1 相同为 0）</button>
+        </div>
+
+        <div class="c02-layout">
+          <div class="c02-plane-box">
+            <svg id="c02-svg" viewBox="0 0 420 370" role="img" aria-label="二维特征平面与感知机决策边界">
+              <defs>
+                <pattern id="c02-grid-pat" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--line)" stroke-width="0.6" opacity="0.55"/>
+                </pattern>
+              </defs>
+              <rect x="64" y="24" width="320" height="300" fill="var(--paper-2)"/>
+              <rect x="64" y="24" width="320" height="300" fill="url(#c02-grid-pat)"/>
+              <polygon id="c02-neg-poly" points="" fill="var(--paper-3)" fill-opacity="0.45"/>
+              <polygon id="c02-pos-poly" points="" fill="var(--dian-soft)" fill-opacity="0.72"/>
+              <rect id="c02-unit-box" x="135.1" y="90.7" width="177.8" height="166.7" fill="none" stroke="var(--line-strong)" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <g id="c02-xor-cross" opacity="0">
+                <line x1="135.1" y1="257.3" x2="312.9" y2="90.7" stroke="var(--zhu)" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.7"/>
+                <line x1="135.1" y1="90.7" x2="312.9" y2="257.3" stroke="var(--dian)" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.7"/>
+                <text x="224" y="166" text-anchor="middle" font-family="var(--kai)" font-size="11" fill="var(--zhu)">对角交叉冲突</text>
+              </g>
+              <g font-family="var(--mono)" font-size="10" fill="var(--muted)">
+                <text x="135.1" y="342" text-anchor="middle">x₁ = 0</text>
+                <text x="312.9" y="342" text-anchor="middle">x₁ = 1</text>
+                <text x="224" y="358" text-anchor="middle" fill="var(--ink-3)">输入特征 x₁ →</text>
+                <text x="54" y="261" text-anchor="end">0</text>
+                <text x="54" y="94" text-anchor="end">1</text>
+                <text x="24" y="174" text-anchor="middle" transform="rotate(-90 24 174)" fill="var(--ink-3)">输入特征 x₂ →</text>
+              </g>
+              <line id="c02-line" x1="0" y1="0" x2="0" y2="0" stroke="var(--ink)" stroke-width="2.6"/>
+              <line id="c02-normal" x1="0" y1="0" x2="0" y2="0" stroke="var(--dian-2)" stroke-width="1.8"/>
+              <polygon id="c02-arrow" points="" fill="var(--dian-2)"/>
+              <text id="c02-pos-tag" x="0" y="0" font-family="var(--kai)" font-size="11" font-weight="700" fill="var(--dian-2)">激活区 (ŷ=1)</text>
+              <g id="c02-points"></g>
+              <rect x="64" y="24" width="320" height="300" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+            </svg>
+            <div class="c02-legend">
+              <span class="c02-lg-item"><i class="c02-dot-1" aria-hidden="true"></i>期望输出 1（实心）</span>
+              <span class="c02-lg-item"><i class="c02-dot-0" aria-hidden="true"></i>期望输出 0（空心）</span>
+              <span class="c02-lg-item"><i class="c02-sw-pos" aria-hidden="true"></i>激活半平面 (ŷ=1)</span>
+              <span class="c02-lg-item"><i class="c02-sw-err" aria-hidden="true"></i>误分类 / 线性死角</span>
+            </div>
+          </div>
+
+          <div class="c02-ctrl-panel">
+            <div class="wb-panel">
+              <h4>STEP 2 · 调节直线参数或启动学习</h4>
+              <div class="slider-row">
+                <label for="c02-w1"><span>突触权重 w<sub>1</sub>（x<sub>1</sub> 方向斜率贡献）</span><span class="readout" id="c02-w1-val">0.4</span></label>
+                <input class="range" id="c02-w1" type="range" min="-2.0" max="2.0" step="0.1" value="0.4">
+                <div class="scale-ends"><span>-2.0（强抑制）</span><span>0</span><span>+2.0（强兴奋）</span></div>
+              </div>
+              <div class="slider-row">
+                <label for="c02-w2"><span>突触权重 w<sub>2</sub>（x<sub>2</sub> 方向斜率贡献）</span><span class="readout" id="c02-w2-val">0.5</span></label>
+                <input class="range" id="c02-w2" type="range" min="-2.0" max="2.0" step="0.1" value="0.5">
+                <div class="scale-ends"><span>-2.0（强抑制）</span><span>0</span><span>+2.0（强兴奋）</span></div>
+              </div>
+              <div class="slider-row" style="margin-bottom:12px;">
+                <label for="c02-b"><span>偏置项 b（等于负阈值 -θ，平移直线）</span><span class="readout" id="c02-b-val">-0.2</span></label>
+                <input class="range" id="c02-b" type="range" min="-2.5" max="2.5" step="0.1" value="-0.2">
+                <div class="scale-ends"><span>-2.5（高门槛）</span><span>0</span><span>+2.5（易发放）</span></div>
+              </div>
+              <div class="c02-actions">
+                <button class="btn primary small" id="c02-step" type="button">单步感知机学习（1 轮）</button>
+                <button class="btn solid small" id="c02-auto" type="button">自动寻找最优直线（收敛学习）</button>
+              </div>
+            </div>
+
+            <div class="c02-eq-card">
+              <span class="c02-eq-k">LINEAR BOUNDARY · 当前判别方程</span>
+              <div class="c02-eq-v" id="c02-eq">0.4·x₁ + 0.5·x₂ - 0.2 = 0</div>
+            </div>
+
+            <div class="stats" style="margin:0;">
+              <div class="stat">
+                <span class="stat-num" id="c02-acc">2 / 4</span>
+                <span class="stat-label">正确分类点数</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num" id="c02-err" style="font-size:17px;line-height:1.4;">(0,1), (1,0)</span>
+                <span class="stat-label">当前误分类点</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num" id="c02-epoch">0</span>
+                <span class="stat-label">感知机学习轮次</span>
+              </div>
+            </div>
+
+            <div class="c02-tt-wrap">
+              <table class="c02-tt" aria-label="四个布尔输入真值与预测对比表">
+                <thead>
+                  <tr><th>输入 (x₁,x₂)</th><th>期望 y</th><th>加权和 z</th><th>预测 ŷ</th><th>状态</th></tr>
+                </thead>
+                <tbody id="c02-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-feedback show" id="c02-feedback" aria-live="polite"></div>
+      <div class="wb-foot">
+        <button class="btn ghost small" id="c02-reset" type="button">重置</button>
+        <span class="hint" id="c02-hint">试着把目标切到 XOR，点击「自动寻找最优直线」，观察为何无论迭代多少轮都无法跨过 3/4 死角。</span>
+      </div>
+    </div>
+
+    <div class="c-conclusion">
+      <h4>收束 · 一条直线的能力与边界</h4>
+      <p>在刚才的推演里，你已经亲眼看到了单层神经元与几何直线的等价性：<code>w<sub>1</sub></code> 与 <code>w<sub>2</sub></code> 决定直线的朝向和倾斜度，<code>b</code> 决定直线离原点的距离；只要四点可以被一刀切成两半（如 <code>AND</code>、<code>OR</code>、<code>NAND</code>），感知机纠错律就能靠「错一次挪一步」稳稳收敛到完美边界。而一旦遇到对角交叉的 <code>XOR</code>，任何单一超平面都会顾此失彼——要想越过这道门槛，网络必须从「单刀直入」升级为「多层折叠」。</p>
+    </div>
+
+    <p class="station-note"><b>关键区分：</b>麦卡洛克-皮茨神经元（1943）关心的是「怎样用固定门槛的开关组合出任意逻辑运算」；感知机（1958）则引入了可连续调节的权重和「根据误差自动改参」的学习规则。两者虽然分别站在理论逻辑与统计学习的起点，但在单层形态下受制于同一道几何天花板——只能划出一条线性边界。</p>
+  </div>
+</section>
+
+<section class="prose">
+  <h2><span class="h2no">2.1</span>粉色逻辑机：从湿润肉块到布尔开关</h2>
+  <p>第 01 章里，我们把神经元看作一只随电流充放电的漏电电容，细致描摹钠离子与钾离子如何在几毫秒内冲开膜门、点燃一记动作电位。但如果你想知道亿万颗细胞合在一起如何做推理、认面孔或下判断，紧盯每一条蛋白通道的微分方程反而会让你迷失在微秒级的细节泥潭里。格蕾丝·林赛将第 2 章命名为「粉色逻辑机」，正是为了突出计算神经科学史上最大胆的一次「球形奶牛」式简化：把大脑这团湿润、粉红、充满化学反应的肉块，抽象成一架由纯逻辑开关组成的推理机器。</p>
+  <p>迈出这一步的，是两位气质迥异的合作者——年长的神经生理学家沃伦·麦卡洛克与年仅二十岁的数学奇才沃尔特·皮茨。1943 年，他们在《数学生物物理学通报》发表了划时代的论文《神经活动中内在思想的逻辑演算》。在他们的笔下，真实神经元的一切波形起伏与离子浓度统统被压缩成一句话：在每一个离散时间步，神经元要么安静（<code>0</code>），要么发放脉冲（<code>1</code>）。来自上游的兴奋性输入会累积票数，一旦总和达到或超过预设阈值 <code>θ</code>，神经元就向下游输出 <code>1</code>；而只要有一条强力的抑制性突触正在活动，哪怕兴奋输入再多，它也会被一票否决而保持沉默。</p>
+  <blockquote class="quote-block">
+    由于神经活动具有「全或无」的阶跃特性，神经事件及其彼此之间的关联，都可以作为命题逻辑中的真假命题来加以处理。
+    <span class="src">—— 沃伦·麦卡洛克、沃尔特·皮茨，《神经活动中内在思想的逻辑演算》（1943 年核心命题大意）</span>
+  </blockquote>
+  <p>一旦把脉冲翻译成真假值，奇迹便顺理成章地发生了。调节阈值 <code>θ</code> 与连接方式，几个简陋的二值神经元立刻能拼出数字电路里的全部基本零件：把两个输入各自给 <code>1</code> 票、阈值设为 <code>2</code>，它就只在两路同时活跃时点火，这正是「与门」（<code>AND</code>）；把阈值降到 <code>1</code>，任一输入活跃就能过关，这就成了「或门」（<code>OR</code>）；再借助抑制性连接把高电平翻转为低电平，就得到了「非门」（<code>NOT</code>）。大脑的思考第一次在纸面上露出了可被精确演算的骨架。</p>
+
+  <h2><span class="h2no">2.2</span>图灵与冯·诺依曼：大脑与计算机的双向奔赴</h2>
+  <p>麦卡洛克和皮茨并不满足于拼出几个孤立的逻辑门。皮茨深受数学家艾伦·图灵（Alan Turing）1936 年论文的影响：图灵证明，一台极其简单的纸带读写机器，只要配备足够长的纸带和状态转移表，就能模拟一切可被算法描述的计算过程。麦卡洛克与皮茨顺着这条思路继续推演，指出只要允许逻辑神经元之间形成循环记忆回路，由这些理想化神经元搭成的网络，其计算能力原则上等价于通用图灵机。</p>
+  <p>更有意思的回响发生在工程界。两年后的 1945 年，数学家约翰·冯·诺依曼正在为美国早期电子计算机 EDVAC 起草架构方案。在著名的《EDVAC 报告书初稿》中，冯·诺依曼直接借用了麦卡洛克与皮茨的神经元符号来绘制真空管逻辑部件，并将运算器、控制器与存储器类比为生物神经系统的中枢与突触通路。换句话说，人们今天常说「大脑像一台计算机」，在历史源头上其实是「早期的电子计算机被特意设计成像简化版的大脑」。</p>
+  <div class="callout tip">
+    <span class="tag">建模视角 · 抽象的代价与红利</span>
+    <p>麦卡洛克-皮茨模型最锋利的一刀，是把连续变化的膜电位与精确脉冲时刻全部扔掉，只保留「发与不发」的布尔逻辑。这让我们第一次看清生物组织与通用计算之间的桥梁，但也埋下了一笔隐形债务：在真实皮层里，脉冲频率、发放的先后毫秒差以及突触强度的连续渐变，往往承载着大量并非纯逻辑的信息。</p>
+  </div>
+
+  <h2><span class="h2no">2.3</span>罗森布拉特的感知机：给电路装上可学习的权重</h2>
+  <p>麦卡洛克-皮茨网络虽然在理论上无所不能，却有一个让工程师抓狂的缺口：每条线路怎么连、阈值设多少，全得由人类科学家像焊电路板一样事先算好，网络自己不会从经验里学会任何新本领。到了 1957 年至 1958 年，康奈尔航空实验室的心理学家弗兰克·罗森布拉特（Frank Rosenblatt）决定把「学习」塞进这枚开关里，提出了至今仍回响在深度学习教科书开篇的<b>感知机（Perceptron）</b>。</p>
+  <p>罗森布拉特做了一个看似微小的改动：不再要求所有兴奋突触贡献同等的一票，而是给每条输入通路分配一个可正可负、连续变化的权重 <code>w<sub>i</sub></code>，再用一个可调偏置项 <code>b</code>（等价于负阈值 <code>-θ</code>）控制整体松紧。随后，他甚至拉来电工与机械师，用四百个光电管模拟视网膜像素，配上由电动机驱动旋转的电位器来记录权重，造出了重达数吨的实体机器 Mark I。每当机器把一张字母卡片认错，电动机就嗡嗡转动，把连向错误像素的电位器拧低一点，把该亮的连线拧高一点。</p>
+  <div class="formula-box">
+    <span class="f-label">PERCEPTRON · 判别方程与纠错学习律</span>
+    判别输出： ŷ = 1 （若 ∑<sub>i</sub> w<sub>i</sub>x<sub>i</sub> + b ≥ 0），否则 ŷ = 0<br>
+    更新规则： w<sub>i</sub> ← w<sub>i</sub> + η · (y - ŷ) · x<sub>i</sub> ， b ← b + η · (y - ŷ)
+  </div>
+  <p>公式里的 <code>η</code> 是学习率，<code>y</code> 是标准答案，<code>ŷ</code> 是模型当前猜出的结果。注意它的精妙之处：如果猜对了，<code>y - ŷ = 0</code>，权重纹丝不动；如果本该输出 <code>1</code> 却猜了 <code>0</code>，所有处于活跃状态（<code>x<sub>i</sub> = 1</code>）的权重都会得到正奖励，把判别直线往提高分数的一侧拉近；反之则把权重调小。在几何上，这个过程就像在空间里不断轻推一块直尺，直到它把两类点干净利落地隔在两边。罗森布拉特随后证明了著名的「感知机收敛定理」：只要两类样本之间确实存在一条可分离的直线，这套笨拙而诚实的纠错规则就保证在有限步之内停在一条完美的分界线上。</p>
+
+  <h2><span class="h2no">2.4</span>异或死角与首次 AI 寒冬</h2>
+  <p>早期媒体对感知机报以近乎科幻的热情，甚至宣称机器很快就能像人一样行走、交谈与产生自我意识。然而，冷峻的数学很快给这场狂欢泼了一盆冰水。1969 年，麻省理工学院的人工智能先驱马文·明斯基（也是罗森布拉特高中时期的校友）与数学家西摩·佩珀特联手出版了专著《感知机》（<i>Perceptrons</i>）。他们没有去挑剔硬件故障或算力不足，而是像几何学家一样，用严格定理划出了单层感知机的绝对边界。</p>
+  <p>他们指出，单层感知机能够胜任的，全部属于「线性可分」问题——在二维平面上，就是能被一刀切开的图形。然而，布尔逻辑里最常见的一个基本门却恰好落在这把直尺之外，那就是「异或门」（<code>XOR</code>）：两个输入不同时输出 <code>1</code>，相同时输出 <code>0</code>。只要把四个角落画在坐标纸上就会发现，两个期望输出 <code>1</code> 的点 <code>(0,1)</code> 与 <code>(1,0)</code> 占住了一条对角线，两个期望输出 <code>0</code> 的点 <code>(0,0)</code> 与 <code>(1,1)</code> 占住了另一条交叉的对角线。你可以把实验台上的直线转过三百六十度、上下平移任意距离，最多也只能答对三个点，第四个点永远被错划到对岸。</p>
+  <p>更让生物视觉研究者感到刺痛的是，《感知机》还证明单层网络甚至连「图像里的线条是否连成一片」（连通性）这类极其朴素的整体几何性质都算不出来。这本书的出版像一纸判决书，军事资助方与科研基金迅速撤资，连接主义研究陷入沉寂，史称「第一次人工智能寒冬」。</p>
+
+  <h2><span class="h2no">2.5</span>跨过异或门槛，以及大脑为何不是同步时钟电路</h2>
+  <div class="callout crit">
+    <span class="tag">正面拆解局限 · 多层网络如何把直线折成多边形</span>
+    <p>明斯基与佩珀特的数学证明完全正确，但后世常被误读为「神经网络永远做不到 XOR」。事实上，只要在输入层与输出层之间加进一层<b>隐藏单元（构成多层感知机 MLP）</b>，异或死角立刻迎刃而解：第一个隐藏神经元学会 <code>OR</code> 门，划出一条直线保留 <code>(0,1),(1,0),(1,1)</code>；第二个隐藏神经元学会 <code>NAND</code> 门，划出另一条平行直线只挡掉 <code>(1,1)</code>；最后输出层的 <code>AND</code> 神经元把两者汇总，等于用两条直线在平面上折出一条狭长走廊，恰好把 <code>(0,1)</code> 和 <code>(1,0)</code> 夹在中间而将另外两点排除在外。</p>
+    <p>不过，跨越 XOR 只是技术关卡，把神经元当成「粉色逻辑机」还有更深层的生物学局限：现代电脑靠石英晶体发出每纳秒一次的全局同步时钟信号，全机逻辑门在节拍下齐步翻转；而真实大脑里没有中央节拍器，八百多亿个神经元异步工作、脉冲抵达时间差几毫秒就会改写突触可塑性（STDP），单个树突分支本身就带有复杂的非线性计算，化学神经调质更会瞬间重塑整个回路的增益。</p>
+  </div>
+  <figure class="figure c02-mlp-fig">
+    <div class="fig-body">
+      <svg viewBox="0 0 680 156" role="img" aria-label="两层感知机用两条直线折叠切出 XOR 的几何示意">
+        <rect x="8" y="8" width="184" height="140" fill="var(--paper-2)" stroke="var(--line-strong)"/>
+        <text x="100" y="26" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-2)">隐藏元 H₁: OR 门</text>
+        <polygon points="24,132 176,132 176,38 24,38" fill="var(--dian-soft)" opacity="0.72"/>
+        <polygon points="24,132 102,132 24,66" fill="var(--paper-3)" opacity="0.92"/>
+        <line x1="22" y1="64" x2="104" y2="134" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="54" cy="112" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="54" cy="54" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <circle cx="146" cy="112" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <circle cx="146" cy="54" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <text x="208" y="84" font-family="var(--serif)" font-size="20" fill="var(--jin-2)">+</text>
+        <rect x="230" y="8" width="184" height="140" fill="var(--paper-2)" stroke="var(--line-strong)"/>
+        <text x="322" y="26" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-2)">隐藏元 H₂: NAND 门</text>
+        <polygon points="246,132 398,132 398,38 246,38" fill="var(--dian-soft)" opacity="0.72"/>
+        <polygon points="320,38 398,38 398,102" fill="var(--paper-3)" opacity="0.92"/>
+        <line x1="318" y1="36" x2="400" y2="104" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="276" cy="112" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="276" cy="54" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <circle cx="368" cy="112" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <circle cx="368" cy="54" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="430" y="84" font-family="var(--serif)" font-size="20" fill="var(--jin-2)">=</text>
+        <rect x="454" y="8" width="218" height="140" fill="var(--paper-2)" stroke="var(--line-strong)"/>
+        <text x="563" y="26" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-2)">输出元 AND(H₁, H₂) → XOR</text>
+        <polygon points="470,62 554,134 654,134 654,108 570,36 470,36" fill="var(--dian-soft)" opacity="0.88"/>
+        <polygon points="470,134 554,134 470,62" fill="var(--paper-3)" opacity="0.92"/>
+        <polygon points="570,36 654,36 654,108" fill="var(--paper-3)" opacity="0.92"/>
+        <line x1="468" y1="60" x2="556" y2="136" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="568" y1="34" x2="656" y2="110" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="502" cy="112" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="502" cy="54" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <circle cx="622" cy="112" r="5" fill="var(--dian)" stroke="var(--dian-2)" stroke-width="2"/>
+        <circle cx="622" cy="54" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+      </svg>
+    </div>
+    <figcaption class="fig-cap"><b>图 2-1 · 多层网络如何折出 XOR 带状走廊（教学示意）：</b>单个感知机只能画一条直线；两层网络先由两个隐藏元分别切去左下角 (0,0) 与右上角 (1,1)，再交由输出层做「与」汇总，从而稳稳圈住对角上的两个 1。</figcaption>
+  </figure>
+  <p>既然多层前馈网络能跨过异或门槛，那大脑里另一件同样基础的事又该如何解释——记忆究竟存在哪里？在没有外部硬盘的大脑皮层里，神经元之间不仅单向传递逻辑，还彼此织成错综复杂的双向回环。下一章，我们将离开前馈分类器，走进赫布学习与霍普菲尔德的能量谷。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2><span class="h2no">2.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">QUIZ 01 · 模型演进</span>
+  <p class="q-text">对比 1943 年麦卡洛克-皮茨神经元与 1958 年罗森布拉特感知机，两者最核心的架构差异在于什么？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>麦卡洛克-皮茨模型输出连续电压曲线，感知机则退化为只输出 0 或 1 的开关</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>麦卡洛克-皮茨模型依赖人工事先写死连接与阈值，感知机引入了连续权重与根据错误自动改参的学习规则</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>麦卡洛克-皮茨模型原生就能解决 XOR 问题，感知机因为去掉了抑制输入而失去了该能力</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>感知机完整保留了钠钾离子通道微分方程，麦卡洛克-皮茨模型则忽略了离子通道</span></button>
+  <div class="explain"><b>解析：</b>两者都将输出简化为阶跃（<code>0/1</code>），也都没有保留离子通道微分方程。麦卡洛克-皮茨的重点是用固定逻辑元件证明神经元可做通用布尔计算；罗森布拉特的关键跃迁在于引入了可连续调节的突触权重 <code>w<sub>i</sub></code> 与纠错更新规则，让系统可以自己从样本中学会分界线。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">QUIZ 02 · 几何死角</span>
+  <p class="q-text">在二维特征平面 <code>[0, 1] × [0, 1]</code> 上，为什么单层感知机永远无法学会完整的 XOR（异或）函数？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为 XOR 的真值表包含 4 个输入点，超出了单层感知机最多处理 3 个样本的容量限制</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为感知机的学习率 η 必须设为固定常数，无法在二维平面上旋转直线的斜率</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为感知机缺少偏置项 b，所有决策直线都必须死死穿过坐标原点 (0,0)</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为输出为 1 的 (0,1)、(1,0) 与输出为 0 的 (0,0)、(1,1) 分别位于两条交叉的对角线上，不存在能把两类分开的单一直线</span></button>
+  <div class="explain"><b>解析：</b>单层感知机有偏置项 <code>b</code>（可自由平移直线），也能通过权重调整任意斜率；它的根本局限在于判别边界永远只是一条直线（线性超平面）。XOR 的正负两类在平面上形成交叉对角线，在几何上属于「线性不可分」，因此单层直线最多答对 3 个点。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">QUIZ 03 · 科学边界</span>
+  <p class="q-text">尽管麦卡洛克-皮茨模型启发了现代电子计算机架构，但当我们用它反观真实生物大脑时，下列哪一项是最关键的失真之处？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>真实大脑神经元异步并行活动、没有全局同步时钟，且树突整合与突触传递富含连续模拟与时间动力学细节</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>真实大脑完全不存在「兴奋」与「抑制」两类作用相反的突触连接</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>真实大脑只处理前馈信号，不可能形成任何包含记忆循环的反馈回路</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>单颗生物神经元的输出永远是随机噪音，根本没有任何阈值发放现象</span></button>
+  <div class="explain"><b>解析：</b>大脑当然有兴奋/抑制突触、阈值发放现象以及庞大的反馈回路；「粉色逻辑机」最大的抽象失真，是把大脑当成跟数字芯片一样靠统一时钟节拍同步翻转的离散布尔电路，抹去了异步时序、树突非线性与连续模拟调制。</div>
+</div>
+
+<div class="workbench" style="margin-top:26px;">
+  <div class="wb-head">
+    <span class="wb-label">LAB LOG</span>
+    <span class="wb-title">第 02 章实验批注（自动保存至本机浏览器）</span>
+    <span class="wb-status" data-note-status aria-live="polite">未修改</span>
+  </div>
+  <div class="wb-body">
+    <label for="ch02-memo" class="sr-only">第 02 章实验批注</label>
+    <textarea class="memo" id="ch02-memo" data-note="ch02-note" rows="5" placeholder="记下你在感知机实验台上的观察：比如切换到 XOR 时哪些点总是互相扯后腿，或者如果让你设计两个隐藏神经元，它们各自应该切掉哪个角落？"></textarea>
+  </div>
+  <div class="wb-foot">
+    <button class="btn ghost small" type="button" data-note-clear="ch02-note">清空本章批注</button>
+    <span class="hint">批注会自动汇总到「概念词典与实验日志」页面，可一键导出为 Markdown。</span>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="章节翻页">
+    <a href="ch01-spike.html"><span class="dir">← 上一章</span><span class="t">01 · 火树银花：神经元如何发放脉冲</span></a>
+    <a class="next" href="ch03-memory.html"><span class="dir">下一章 →</span><span class="t">03 · 相处与记忆：赫布学习与霍普菲尔德</span></a>
+  </nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var POINTS = [
+    { id: "00", x1: 0, x2: 0, label: "(0,0)" },
+    { id: "01", x1: 0, x2: 1, label: "(0,1)" },
+    { id: "10", x1: 1, x2: 0, label: "(1,0)" },
+    { id: "11", x1: 1, x2: 1, label: "(1,1)" }
+  ];
+
+  var GATES = {
+    AND:  { targets: [0, 0, 0, 1], desc: "仅当两路输入同时为 1 时才激发（(1,1) → 1）" },
+    OR:   { targets: [0, 1, 1, 1], desc: "只要至少有一路输入为 1 就激发（仅 (0,0) → 0）" },
+    NAND: { targets: [1, 1, 1, 0], desc: "与非门：仅当 (1,1) 时被抑制，其余三点输出 1" },
+    XOR:  { targets: [0, 1, 1, 0], desc: "异或门：两输入不同时输出 1，相同时输出 0" }
+  };
+
+  /* 绘图坐标范围 [-0.4, 1.4] × [-0.4, 1.4] 映射到 SVG (64..384, 24..324) */
+  var DOM_MIN = -0.4;
+  var DOM_MAX = 1.4;
+  var DOM_SPAN = DOM_MAX - DOM_MIN;
+  var PX0 = 64, PY0 = 24, PW = 320, PH = 300;
+
+  function toSvgX(x) { return PX0 + ((x - DOM_MIN) / DOM_SPAN) * PW; }
+  function toSvgY(y) { return PY0 + ((DOM_MAX - y) / DOM_SPAN) * PH; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function fmtSigned(v) {
+    var s = r1(v).toFixed(1);
+    return Number(s) >= 0 ? "+ " + s : "- " + Math.abs(Number(s)).toFixed(1);
+  }
+
+  /* Sutherland-Hodgman 多边形半平面裁剪：保留 sign * (w1*x + w2*y + b) >= 0 */
+  function clipHalfPlane(poly, w1, w2, b, sign) {
+    var out = [];
+    if (!poly.length) return out;
+    function val(pt) { return sign * (w1 * pt.x + w2 * pt.y + b); }
+    for (var i = 0; i < poly.length; i++) {
+      var cur = poly[i];
+      var nxt = poly[(i + 1) % poly.length];
+      var vc = val(cur);
+      var vn = val(nxt);
+      var inC = vc >= -1e-9;
+      var inN = vn >= -1e-9;
+      if (inC && inN) {
+        out.push(nxt);
+      } else if (inC && !inN) {
+        var t1 = vc / (vc - vn);
+        out.push({ x: cur.x + t1 * (nxt.x - cur.x), y: cur.y + t1 * (nxt.y - cur.y) });
+      } else if (!inC && inN) {
+        var t2 = vc / (vc - vn);
+        out.push({ x: cur.x + t2 * (nxt.x - cur.x), y: cur.y + t2 * (nxt.y - cur.y) });
+        out.push(nxt);
+      }
+    }
+    return out;
+  }
+
+  function polyToAttr(poly) {
+    return poly.map(function (p) {
+      return toSvgX(p.x).toFixed(1) + "," + toSvgY(p.y).toFixed(1);
+    }).join(" ");
+  }
+
+  /* 计算直线 w1*x + w2*y + b = 0 与绘图矩形边界的交点 */
+  function lineSegmentInBox(w1, w2, b) {
+    var pts = [];
+    function addUnique(x, y) {
+      if (x < DOM_MIN - 1e-6 || x > DOM_MAX + 1e-6 || y < DOM_MIN - 1e-6 || y > DOM_MAX + 1e-6) return;
+      for (var i = 0; i < pts.length; i++) {
+        if (Math.hypot(pts[i].x - x, pts[i].y - y) < 1e-4) return;
+      }
+      pts.push({ x: x, y: y });
+    }
+    if (Math.abs(w2) > 1e-7) {
+      addUnique(DOM_MIN, -(w1 * DOM_MIN + b) / w2);
+      addUnique(DOM_MAX, -(w1 * DOM_MAX + b) / w2);
+    }
+    if (Math.abs(w1) > 1e-7) {
+      addUnique(-(w2 * DOM_MIN + b) / w1, DOM_MIN);
+      addUnique(-(w2 * DOM_MAX + b) / w1, DOM_MAX);
+    }
+    return pts.length >= 2 ? [pts[0], pts[1]] : null;
+  }
+
+  var state = {
+    gate: "AND",
+    w1: 0.4,
+    w2: 0.5,
+    b: -0.2,
+    epochs: 0,
+    lastLog: ""
+  };
+
+  var w1El = document.getElementById("c02-w1");
+  var w2El = document.getElementById("c02-w2");
+  var bEl = document.getElementById("c02-b");
+  var w1Val = document.getElementById("c02-w1-val");
+  var w2Val = document.getElementById("c02-w2-val");
+  var bVal = document.getElementById("c02-b-val");
+  var statusEl = document.getElementById("c02-status");
+  var eqEl = document.getElementById("c02-eq");
+  var accEl = document.getElementById("c02-acc");
+  var errEl = document.getElementById("c02-err");
+  var epochEl = document.getElementById("c02-epoch");
+  var tbodyEl = document.getElementById("c02-tbody");
+  var fbEl = document.getElementById("c02-feedback");
+  var posPolyEl = document.getElementById("c02-pos-poly");
+  var negPolyEl = document.getElementById("c02-neg-poly");
+  var lineEl = document.getElementById("c02-line");
+  var normalEl = document.getElementById("c02-normal");
+  var arrowEl = document.getElementById("c02-arrow");
+  var posTagEl = document.getElementById("c02-pos-tag");
+  var pointsG = document.getElementById("c02-points");
+  var xorCross = document.getElementById("c02-xor-cross");
+  var gateBtns = document.querySelectorAll("#c02-gates .chip");
+  var stepBtn = document.getElementById("c02-step");
+  var autoBtn = document.getElementById("c02-auto");
+  var resetBtn = document.getElementById("c02-reset");
+
+  function syncSliders() {
+    w1El.value = state.w1.toFixed(1);
+    w2El.value = state.w2.toFixed(1);
+    bEl.value = state.b.toFixed(1);
+    w1Val.textContent = state.w1.toFixed(1);
+    w2Val.textContent = state.w2.toFixed(1);
+    bVal.textContent = state.b.toFixed(1);
+  }
+
+  function evaluate() {
+    var targets = GATES[state.gate].targets;
+    var rows = [];
+    var correct = 0;
+    var misList = [];
+    for (var i = 0; i < POINTS.length; i++) {
+      var p = POINTS[i];
+      var z = state.w1 * p.x1 + state.w2 * p.x2 + state.b;
+      var pred = z >= -1e-9 ? 1 : 0;
+      var tgt = targets[i];
+      var ok = pred === tgt;
+      if (ok) correct++;
+      else misList.push(p.label);
+      rows.push({ p: p, target: tgt, z: z, pred: pred, ok: ok });
+    }
+    return { rows: rows, correct: correct, misList: misList };
+  }
+
+  function runOneEpoch() {
+    var targets = GATES[state.gate].targets;
+    var eta = 0.2;
+    var updates = 0;
+    for (var i = 0; i < POINTS.length; i++) {
+      var p = POINTS[i];
+      var z = state.w1 * p.x1 + state.w2 * p.x2 + state.b;
+      var pred = z >= -1e-9 ? 1 : 0;
+      var err = targets[i] - pred;
+      if (err !== 0) {
+        state.w1 = window.MIND.clamp(r1(state.w1 + eta * err * p.x1), -2.0, 2.0);
+        state.w2 = window.MIND.clamp(r1(state.w2 + eta * err * p.x2), -2.0, 2.0);
+        state.b = window.MIND.clamp(r1(state.b + eta * err), -2.5, 2.5);
+        updates++;
+      }
+    }
+    state.epochs++;
+    return updates;
+  }
+
+  function renderSvg(evalRes) {
+    var box = [
+      { x: DOM_MIN, y: DOM_MIN },
+      { x: DOM_MAX, y: DOM_MIN },
+      { x: DOM_MAX, y: DOM_MAX },
+      { x: DOM_MIN, y: DOM_MAX }
+    ];
+    var zeroNorm = Math.abs(state.w1) < 1e-7 && Math.abs(state.w2) < 1e-7;
+    if (zeroNorm) {
+      if (state.b >= 0) {
+        posPolyEl.setAttribute("points", polyToAttr(box));
+        negPolyEl.setAttribute("points", "");
+      } else {
+        posPolyEl.setAttribute("points", "");
+        negPolyEl.setAttribute("points", polyToAttr(box));
+      }
+      lineEl.setAttribute("opacity", "0");
+      normalEl.setAttribute("opacity", "0");
+      arrowEl.setAttribute("opacity", "0");
+      posTagEl.setAttribute("x", String(toSvgX(0.5)));
+      posTagEl.setAttribute("y", String(toSvgY(0.5)));
+      posTagEl.textContent = state.b >= 0 ? "全平面激活 (ŷ=1)" : "全平面抑制 (ŷ=0)";
+    } else {
+      var posPoly = clipHalfPlane(box, state.w1, state.w2, state.b, 1);
+      var negPoly = clipHalfPlane(box, state.w1, state.w2, state.b, -1);
+      posPolyEl.setAttribute("points", polyToAttr(posPoly));
+      negPolyEl.setAttribute("points", polyToAttr(negPoly));
+
+      var seg = lineSegmentInBox(state.w1, state.w2, state.b);
+      if (seg) {
+        var sx1 = toSvgX(seg[0].x), sy1 = toSvgY(seg[0].y);
+        var sx2 = toSvgX(seg[1].x), sy2 = toSvgY(seg[1].y);
+        lineEl.setAttribute("x1", sx1.toFixed(1));
+        lineEl.setAttribute("y1", sy1.toFixed(1));
+        lineEl.setAttribute("x2", sx2.toFixed(1));
+        lineEl.setAttribute("y2", sy2.toFixed(1));
+        lineEl.setAttribute("opacity", "1");
+
+        var mx = (seg[0].x + seg[1].x) / 2;
+        var my = (seg[0].y + seg[1].y) / 2;
+        var normLen = Math.hypot(state.w1, state.w2);
+        var ux = state.w1 / normLen;
+        var uy = state.w2 / normLen;
+        var tipDataX = mx + ux * 0.18;
+        var tipDataY = my + uy * 0.18;
+        var msx = toSvgX(mx), msy = toSvgY(my);
+        var tsx = toSvgX(tipDataX), tsy = toSvgY(tipDataY);
+        normalEl.setAttribute("x1", msx.toFixed(1));
+        normalEl.setAttribute("y1", msy.toFixed(1));
+        normalEl.setAttribute("x2", tsx.toFixed(1));
+        normalEl.setAttribute("y2", tsy.toFixed(1));
+        normalEl.setAttribute("opacity", "1");
+
+        var dx = tsx - msx, dy = tsy - msy;
+        var dl = Math.hypot(dx, dy) || 1;
+        var vx = dx / dl, vy = dy / dl;
+        var px = -vy, py = vx;
+        var aPts = [
+          (tsx + vx * 5).toFixed(1) + "," + (tsy + vy * 5).toFixed(1),
+          (tsx - vx * 3 + px * 4).toFixed(1) + "," + (tsy - vy * 3 + py * 4).toFixed(1),
+          (tsx - vx * 3 - px * 4).toFixed(1) + "," + (tsy - vy * 3 - py * 4).toFixed(1)
+        ].join(" ");
+        arrowEl.setAttribute("points", aPts);
+        arrowEl.setAttribute("opacity", "1");
+
+        var tagX = window.MIND.clamp(toSvgX(mx + ux * 0.30), 108, 336);
+        var tagY = window.MIND.clamp(toSvgY(my + uy * 0.30), 42, 314);
+        posTagEl.setAttribute("x", tagX.toFixed(1));
+        posTagEl.setAttribute("y", tagY.toFixed(1));
+        posTagEl.setAttribute("text-anchor", "middle");
+        posTagEl.textContent = "激活区 (ŷ=1)";
+      } else {
+        lineEl.setAttribute("opacity", "0");
+        normalEl.setAttribute("opacity", "0");
+        arrowEl.setAttribute("opacity", "0");
+        var allPos = (state.w1 * 0.5 + state.w2 * 0.5 + state.b) >= 0;
+        posTagEl.setAttribute("x", String(toSvgX(0.5)));
+        posTagEl.setAttribute("y", String(toSvgY(0.5)));
+        posTagEl.textContent = allPos ? "激活区覆盖全图 (ŷ=1)" : "抑制区覆盖全图 (ŷ=0)";
+      }
+    }
+
+    xorCross.setAttribute("opacity", state.gate === "XOR" ? "1" : "0");
+
+    /* 绘制四个布尔输入点及误差高亮 */
+    var svgHtml = "";
+    for (var i = 0; i < evalRes.rows.length; i++) {
+      var r = evalRes.rows[i];
+      var cx = toSvgX(r.p.x1);
+      var cy = toSvgY(r.p.x2);
+      var fillCol = r.target === 1 ? "var(--dian)" : "var(--card)";
+      var strokeCol = r.target === 1 ? "var(--dian-2)" : "var(--ink)";
+      var lblX = r.p.x1 === 0 ? cx - 14 : cx + 14;
+      var anchor = r.p.x1 === 0 ? "end" : "start";
+      var lblY = r.p.x2 === 1 ? cy - 14 : cy + 20;
+
+      svgHtml += '<g>';
+      if (!r.ok) {
+        svgHtml += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="15" fill="var(--zhu-soft)" fill-opacity="0.72" stroke="var(--zhu)" stroke-width="2" stroke-dasharray="4 3"/>';
+      }
+      svgHtml += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8.5" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="2.4"/>';
+      svgHtml += '<text x="' + lblX.toFixed(1) + '" y="' + lblY.toFixed(1) + '" text-anchor="' + anchor + '" font-family="var(--mono)" font-size="10.5" fill="' + (r.ok ? "var(--ink-2)" : "var(--zhu-2)") + '" font-weight="' + (r.ok ? "400" : "700") + '">' + r.p.label + ' → ' + r.target + (r.ok ? " ✓" : " ✗ 误分") + '</text>';
+      if (!r.ok && state.gate === "XOR") {
+        var tagDy = r.p.x2 === 1 ? cy - 28 : cy + 33;
+        svgHtml += '<text x="' + lblX.toFixed(1) + '" y="' + tagDy.toFixed(1) + '" text-anchor="' + anchor + '" font-family="var(--kai)" font-size="10.5" fill="var(--zhu)">线性死角</text>';
+      }
+      svgHtml += '</g>';
+    }
+    pointsG.innerHTML = svgHtml;
+  }
+
+  function render() {
+    syncSliders();
+    var res = evaluate();
+    renderSvg(res);
+
+    statusEl.textContent = "目标：" + state.gate + " · 正确 " + res.correct + " / 4";
+    eqEl.textContent = state.w1.toFixed(1) + "·x₁ " + fmtSigned(state.w2) + "·x₂ " + fmtSigned(state.b) + " = 0";
+    accEl.textContent = res.correct + " / 4";
+    errEl.textContent = res.misList.length ? res.misList.join(", ") : "无";
+    epochEl.textContent = String(state.epochs);
+
+    var tbHtml = "";
+    for (var i = 0; i < res.rows.length; i++) {
+      var r = res.rows[i];
+      tbHtml += '<tr class="' + (r.ok ? "c02-row-ok" : "c02-row-err") + '">' +
+        '<td>' + r.p.label + '</td>' +
+        '<td>' + r.target + '</td>' +
+        '<td>' + r.z.toFixed(2) + '</td>' +
+        '<td>' + r.pred + '</td>' +
+        '<td>' + (r.ok ? "✓ 正确" : "✗ 误分") + '</td>' +
+        '</tr>';
+    }
+    tbodyEl.innerHTML = tbHtml;
+
+    var fb = "";
+    if (state.gate === "XOR") {
+      fbEl.className = "wb-feedback show no";
+      fb += "<p><b>XOR 线性不可分死角：</b>当前正确分类 <b>" + res.correct + " / 4</b>，误分类点为 <b>" + res.misList.join("、") + "</b>（已在图中用朱红虚线环高亮）。</p>";
+      fb += "<p><b>明斯基与佩珀特（1969）《感知机》几何证明：</b>在平面上，期望输出为 1 的 <code>(0,1)</code>、<code>(1,0)</code> 与期望输出为 0 的 <code>(0,0)</code>、<code>(1,1)</code> 各自占住一条交叉的对角线。若要单条直线 <code>w₁x₁ + w₂x₂ + b ≥ 0</code> 同时满足这四点，必须满足 <code>b &lt; 0</code>、<code>w₁ + b ≥ 0</code>、<code>w₂ + b ≥ 0</code> 与 <code>w₁ + w₂ + b &lt; 0</code>——然而把中间两式相加得 <code>w₁ + w₂ + 2b ≥ 0</code>，与前式 <code>b &lt; 0</code> 及末式矛盾。因此任何单层线性边界都必然留下至少 1 个无法正确切分的死角。</p>";
+    } else if (res.correct === 4) {
+      fbEl.className = "wb-feedback show ok";
+      fb += "<p><b>完美切分 " + state.gate + "（4 / 4）！</b>" + GATES[state.gate].desc + "。当前直线干净地将所有实心点（期望 1）划进了青绿激活半平面，所有空心圈（期望 0）留在了抑制区。</p>";
+    } else {
+      fbEl.className = "wb-feedback show";
+      fb += "<p><b>当前分类 " + res.correct + " / 4（线性可分，尚未对齐）：</b>" + GATES[state.gate].desc + "。目前点 <b>" + res.misList.join("、") + "</b> 落在了分界线错误的一侧。</p>";
+      fb += "<p>可以手动拖动 <code>w₁</code>、<code>w₂</code> 旋转法向量方向，调节 <code>b</code> 平移直线，或点击「单步 / 自动寻找最优直线」观察感知机纠错律如何消除这些误差。</p>";
+    }
+    if (state.lastLog) {
+      fb += "<p><b>学习追踪：</b>" + state.lastLog + "</p>";
+    }
+    fbEl.innerHTML = fb;
+  }
+
+  gateBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.gate = btn.dataset.gate;
+      state.epochs = 0;
+      state.lastLog = "";
+      gateBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+      render();
+    });
+  });
+
+  [w1El, w2El, bEl].forEach(function (el) {
+    el.addEventListener("input", function () {
+      state.w1 = Number(w1El.value);
+      state.w2 = Number(w2El.value);
+      state.b = Number(bEl.value);
+      state.lastLog = "";
+      render();
+    });
+  });
+
+  stepBtn.addEventListener("click", function () {
+    var updates = runOneEpoch();
+    var res = evaluate();
+    if (updates === 0) {
+      state.lastLog = "第 " + state.epochs + " 轮遍历 4 个样本均无误差（4/4），权重保持不变。";
+    } else if (state.gate === "XOR") {
+      state.lastLog = "完成第 " + state.epochs + " 轮感知机更新（修正 " + updates + " 次），但对角样本互相扯皮，仍只能得到 " + res.correct + "/4。";
+    } else {
+      state.lastLog = "完成第 " + state.epochs + " 轮感知机更新（共修正 " + updates + " 个错题点），当前正确率 " + res.correct + "/4。";
+    }
+    render();
+  });
+
+  autoBtn.addEventListener("click", function () {
+    var startEp = state.epochs;
+    var maxRounds = 30;
+    var converged = false;
+    for (var k = 0; k < maxRounds; k++) {
+      var resBefore = evaluate();
+      if (resBefore.correct === 4) {
+        converged = true;
+        break;
+      }
+      runOneEpoch();
+      var resAfter = evaluate();
+      if (resAfter.correct === 4) {
+        converged = true;
+        break;
+      }
+    }
+    var finalRes = evaluate();
+    var ran = state.epochs - startEp;
+    if (converged && finalRes.correct === 4) {
+      state.lastLog = ran === 0
+        ? "当前直线已完美切分 " + state.gate + "（4/4），无需再迭代。"
+        : "经过 " + ran + " 轮真实感知机权重更新后成功收敛至 4/4！";
+    } else {
+      state.lastLog = "连续执行 " + ran + " 轮真实感知机更新仍无法收敛（当前 " + finalRes.correct + "/4）——权重在几组边界间循环震荡，实证单层直线无法切开 XOR。";
+    }
+    render();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    state.gate = "AND";
+    state.w1 = 0.4;
+    state.w2 = 0.5;
+    state.b = -0.2;
+    state.epochs = 0;
+    state.lastLog = "";
+    gateBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.gate === "AND"); });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

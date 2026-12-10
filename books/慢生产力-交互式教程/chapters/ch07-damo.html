@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 课 · 打磨：把一件作品磨到能拿出手 — 《慢生产力》慢工房</title>
+<meta name="description" content="《慢生产力》第七课：为什么你的作品总差一口气？用打磨工序台把 12 个修改动作归入结构、内容、细节与发布前，练习打磨顺序与停手判断。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 课私有样式 c07- ===== */
+.c07-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 12px; color: var(--ink-3); }
+.c07-legend .c07-lg { display: inline-flex; align-items: center; gap: 6px; }
+.c07-legend .c07-lg::before { content: ""; width: 9px; height: 9px; background: var(--line-strong); }
+.c07-legend .c07-lg-structure::before { background: var(--ph4); }
+.c07-legend .c07-lg-content::before { background: var(--ph1); }
+.c07-legend .c07-lg-detail::before { background: var(--ph2); }
+.c07-legend .c07-lg-release::before { background: var(--ph3); }
+.c07-bank { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 48%, transparent); }
+.c07-bank .sort-item { font-size: 12.5px; max-width: 100%; text-align: left; }
+.c07-card.picked { border-color: var(--zhu); background: var(--zhu-soft); color: var(--ink); }
+.c07-buckets { margin-top: 14px; }
+.c07-bucket { cursor: pointer; border-top-width: 3px; border-top-style: solid; transition: border-color 0.15s ease, background 0.15s ease; }
+.c07-bucket:hover, .c07-bucket:focus-visible { border-color: var(--jin); }
+.c07-bucket[data-stage="structure"] { border-top-color: var(--ph4); }
+.c07-bucket[data-stage="content"] { border-top-color: var(--ph1); }
+.c07-bucket[data-stage="detail"] { border-top-color: var(--ph2); }
+.c07-bucket[data-stage="release"] { border-top-color: var(--ph3); }
+.c07-bucket .bucket-list { min-height: 56px; }
+.c07-bucket .bucket-list .sort-item { width: 100%; text-align: left; }
+.c07-drop { margin-top: 8px; width: 100%; }
+.c07-bucket .c07-empty { font-family: var(--kai); font-size: 11.5px; color: var(--muted); padding: 6px 2px; margin: 0; }
+.c07-count { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font-size: 12px; color: var(--ink-3); }
+.c07-count b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.c07-result { margin: 14px 0 0; padding: 13px 15px; border: 1px solid var(--line-strong); background: var(--card); }
+.c07-result h4 { margin: 0 0 7px; font-size: 14.5px; }
+.c07-result p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-result p:last-child { margin-bottom: 0; }
+.c07-result ul { margin: 6px 0 8px; padding-left: 1.2em; }
+.c07-result li { font-size: 12.5px; line-height: 1.8; color: var(--ink-2); margin: 0 0 5px; }
+.c07-result li b { color: var(--ink); }
+.c07-order, .c07-rules { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+.c07-order h5, .c07-rules h5 { margin: 0 0 8px; font-family: var(--serif); font-size: 13.5px; color: var(--ink); }
+.c07-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c07-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 45%, var(--card)); padding: 8px 10px; }
+.c07-steps .c07-stepno { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--jin-2); padding-top: 2px; }
+.c07-steps b { display: block; font-size: 12.5px; color: var(--ink); }
+.c07-steps .c07-stepdesc { display: block; font-size: 11px; line-height: 1.7; color: var(--ink-3); margin-top: 2px; }
+.c07-rules ul { margin: 0; padding-left: 1.2em; }
+.c07-rules li { font-size: 12px; line-height: 1.8; color: var(--ink-2); margin: 0 0 4px; }
+.c07-step2 { margin: 16px 0 0; padding: 14px 15px; border: 1px solid var(--line-strong); border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 22%, var(--card)); }
+.c07-step2 h4 { margin: 0 0 6px; font-size: 14.5px; }
+.c07-step2 .c07-step-lead { margin: 0 0 10px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c07-stop-feedback { margin: 10px 0 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c07-stop-ok { color: var(--dian-2); }
+.c07-stop-no { color: var(--zhu-2); }
+.c07-off { display: none; }
+.c07-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c07-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c07-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 860px) {
+  .c07-steps { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">❧</span><span><span class="bt">慢生产力</span> <span class="bs">慢工房</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 07 / 08 · PART IV</span>
+<span class="tb-title">打磨</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 07 · THE CRAFT</p>
+<p class="chapno">第 <b>07</b> / 08 课 · PART IV · 原则三：对质量着迷 · <span class="coords">约 30 分钟</span></p>
+<h1>打磨：<br>把一件作品磨到能拿出手</h1>
+<p class="lede">顾青做内容策略九年（教学示例），手上那份行业报告改到第四稿，仍然「差一口气」。她每天打开文档先改第一段，改完觉得顺了，第二天再看又觉得不行——她说不出哪里不对，只知道还不能交。这一课要处理的正是这种熟悉的卡顿：不是你不努力，而是打磨没有工序，于是力气都花在最先看见的地方。工位 07 的打磨工序台把 12 个修改动作分进结构、内容、细节与发布前，提交后你会得到一套打磨顺序和停手规则；再做一个停手判断，练习在「还能改」和「该交了」之间做选择。</p>
+<p class="bookmap">原书对应：<b>第三部「对质量着迷」</b> · 质量是工序不是灵感 · 停手点与边际收益 · 反馈回路 · 发布标准</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 07</span>
+<h2>打磨工序台</h2>
+<span class="station-sub">THE CRAFT WORKBENCH</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先分清「现在该做哪一种修改」</h3>
+<p class="mini">这件工具只做一件事：把打磨从一种态度拆成四道工序——结构、内容、细节、发布前。你要练习的不是背顺序，而是拿起一个修改动作时，判断它属于哪道工序、现在该不该做。下面的分类与停手点是本教程的教学概括，不是原书的流程规定，也不是唯一的打磨方法。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一份改了四周的报告</span><span>EXHIBIT 07 · 教学示例</span></div>
+<p class="quote">「我知道它还不够好，但我说不清差在哪。每次打开文档，我先改开头那一段；改完读着顺了，第二天再看又觉得不行。最难受的是，我明明每天都在改，却不知道离『能交』还有多远。」——顾青，工作九年的内容策略顾问，在一次同行复盘里这样说（教学示例）。</p>
+<p>这句话里有三个信号：改动集中在开头（最先看见的地方）、每天在改（没有阶段）、说不清离「能交」多远（没有停手标准）。它们正好对应这一课的三块内容：工序、顺序与停手点。</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">打磨工序台 · 把 12 个动作归到四道工序</span>
+<span class="wb-status" id="c07-status" aria-live="polite">已放入 0 / 12</span>
+</div>
+<div class="wb-body">
+
+<div class="c07-legend">
+<span class="c07-lg c07-lg-structure">结构：说的是不是这件事——主张、章节、顺序</span>
+<span class="c07-lg c07-lg-content">内容：说得对不对、站不站得住——论据、反例、结论</span>
+<span class="c07-lg c07-lg-detail">细节：读起来费不费劲——术语、标点、句长</span>
+<span class="c07-lg c07-lg-release">发布前：能不能交出去——试读、FAQ、截止时间</span>
+</div>
+
+<p class="small" style="margin:0 0 8px"><b>卡池</b>：先点一张卡，再点下面的一个阶段桶；放错了，点已放入的卡片可以拿回来。</p>
+<div class="c07-bank" id="c07-bank" aria-label="修改动作卡池"></div>
+
+<div class="buckets c07-buckets" id="c07-buckets">
+<div class="bucket c07-bucket" data-stage="structure">
+<h4>结构 <span class="cnt">0</span></h4>
+<p class="hint">先问「这一篇到底要说什么」：核心主张、章节取舍、每节的小标题。</p>
+<div class="bucket-list" data-list="structure"></div>
+<button class="btn ghost small c07-drop" type="button" data-drop="structure">放入结构</button>
+</div>
+<div class="bucket c07-bucket" data-stage="content">
+<h4>内容 <span class="cnt">0</span></h4>
+<p class="hint">再问「站不站得住」：论据是否可验证、反例是否被回应、结论能否被转述。</p>
+<div class="bucket-list" data-list="content"></div>
+<button class="btn ghost small c07-drop" type="button" data-drop="content">放入内容</button>
+</div>
+<div class="bucket c07-bucket" data-stage="detail">
+<h4>细节 <span class="cnt">0</span></h4>
+<p class="hint">最后问「读起来顺不顺」：术语与标点是否统一、句子是否太长、有没有可删的词。</p>
+<div class="bucket-list" data-list="detail"></div>
+<button class="btn ghost small c07-drop" type="button" data-drop="detail">放入细节</button>
+</div>
+<div class="bucket c07-bucket" data-stage="release">
+<h4>发布前 <span class="cnt">0</span></h4>
+<p class="hint">交出去之前问「能不能被用」：目标读者试读、FAQ、以及一个不再改的截止时间。</p>
+<div class="bucket-list" data-list="release"></div>
+<button class="btn ghost small c07-drop" type="button" data-drop="release">放入发布前</button>
+</div>
+</div>
+
+<div class="c07-count">
+<span>已放入 <b id="c07-placed">0</b> / 12</span>
+<span>结构 <b id="c07-structure">0</b></span>
+<span>内容 <b id="c07-content">0</b></span>
+<span>细节 <b id="c07-detail">0</b></span>
+<span>发布前 <b id="c07-release">0</b></span>
+</div>
+
+<div class="c07-result c07-off" id="c07-result" aria-live="polite"></div>
+
+<div class="c07-step2 c07-off" id="c07-step2">
+<h4>第二步 · 停手判断</h4>
+<p class="c07-step-lead">你的方案已经改到第 4 版，明早要交。目标读者试读后说「能用，但第 2 页有点绕」；你还能想起五处可以更好的细节。接下来最合理的一步是？</p>
+<div class="choice-list" id="c07-stop-list">
+<button class="choice" type="button" data-k="a" disabled><span class="k">A</span><span>再改一轮，把五处细节都改掉，交一份没有遗憾的版本。</span></button>
+<button class="choice" type="button" data-k="b" disabled><span class="k">B</span><span>先确认第 2 页的「绕」是否真的卡住读者；改掉关键处，其余五处记进下一版清单，明早按时交。</span></button>
+<button class="choice" type="button" data-k="c" disabled><span class="k">C</span><span>把两个版本和五处细节一起发给老板，让他决定交不交。</span></button>
+</div>
+<p class="c07-stop-feedback" id="c07-stop-feedback" aria-live="polite">提交工序、看到打磨顺序之后，这里会解锁。</p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c07-submit" type="button">提交工序</button>
+<button class="btn ghost small" id="c07-reset" type="button">重置</button>
+<span class="hint" id="c07-hint">先把 12 张卡都放进某个阶段，再提交。</span>
+</div>
+</div>
+
+<div class="c07-conclusion c07-off" id="c07-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>打磨不是「再改一遍」的形容词，而是四道有顺序的工序：<b>结构</b>先把话说对，<b>内容</b>把话说住，<b>细节</b>把话说顺，<b>发布前</b>把话交出去。顺序的价值在于省下返工——在最贵的地方先做最便宜的判断：先问「说的是不是这件事」，比先改十个句子划算得多。</p>
+<p>边界要说清楚：四道工序是本教程的教学概括，不同体裁各有自己的工序；有些作品必须长期打磨，有些必须按时交出。真正的停手标准不是「还能不能更好」，而是三个刻度同时成立：<b>使用者能用、截止时间到了、继续改的边际收益已经很小</b>。缺一个，你都该再走一步；三个都成立，就该把这一版发出去。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「打磨」与「拖延」都表现为反复修改，区别在停手标准：打磨知道自己在哪一道工序、要回答哪个问题、什么时候停；拖延不知道终点，只能靠感觉判断「还不够好」——而感觉永远可以说「再改一版」。把停手标准写下来，是这两者之间最实际的一条分界线。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>「差一口气」不是玄学，是工序没走完</h2>
+<p>顾青做内容策略九年（教学示例）。那份行业报告按计划三周前就该交给客户，现在还在第四稿。她每天打开文档的第一件事，是回到开头改第一段；改到读起来顺了，心里松一口气，第二天再打开，又觉得不行。她说不清哪里不对，只知道「还差一口气」。这口气不是玄学：它通常是某一道工序没有走完，而她在最不该动手的地方反复动手。</p>
+<p>多数人理解的打磨，是「再改一遍」：从头到尾再读一遍，挑出毛病就改。这更像一种态度，而不是一道工序。真正的打磨有顺序：先确认结构，再确认内容，最后处理细节，发布前再做一次检查。顺序错了，努力会互相抵消——你在句子上花的功夫，可能因为下一轮删掉整章而全部作废。这也解释了为什么反复改第一段如此常见：它离你最近、最安全、也最容易看见进步，却恰恰是最不该先动的地方。</p>
+<p>第一稿的问题几乎总是结构问题。写作时你是边想边写的，思路会在中途转弯，材料会临时加入，第一稿因此更像「想法的记录」，而不是「为读者组织的作品」。到这一步，句子再漂亮也不解决问题：读者读完不知道你要说什么；或者知道你想说什么，却不知道为什么该信。这也是为什么很多人的第二稿比第一稿更乱：新想法不断加进来，旧结构却一直没动过。先修结构不是不重视文笔，而是把返工的成本降到最低。</p>
+
+<h2><span class="h2no">7.2</span>四道工序，一道也别跳</h2>
+<p>本教程把打磨分成四道工序：结构、内容、细节、发布前。这是教学概括，不是原书规定的流程，也不是唯一正确的做法；但它在写作、方案、设计说明这类作品上大体成立。每道工序只回答一个问题，答完了就进入下一道。</p>
+<p>结构回答「说的是不是这件事」。先逼自己写出一页纸的核心主张：这份作品要让读者记住哪一句话？然后把章节摊开，删掉不服务这句主张的部分——删掉一半章节，常常比改一百个句子更有效。给每节写一句小标题，是检验结构最便宜的办法：写不出来，说明这一节的主张还没想清楚。结构阶段的停手点很硬：你能用一句话说清核心主张，并且每一节都在为它服务。</p>
+<p>内容回答「说得对不对、站不站得住」。把形容词换成可验证的事实，把「效果很好」换成可复核的数据；主动找一个最强的反例攻击自己，看论据撑不撑得住；把结论改写成对方能转述的一句话——如果转述之后只剩一堆信息，说明结论还没收拢。内容阶段的停手点：每个主张都有证据，最强的反例你能正面回应。</p>
+<p>细节回答「读起来费不费劲」。统一术语与标点，通读只删词，把长句拆短；这一阶段做的是减法与一致性，不新增观点。细节最诱人，因为它立刻能看到改善；但它必须放在结构与内容稳定之后，否则只是给要拆的墙刷漆。发布前回答「能不能交出去」：请一位目标读者试读并记录卡点，准备一页 FAQ，定一个「不再改」的截止时间。四道工序的停手点都写在工序里，而不是写在心情里。</p>
+
+<h2><span class="h2no">7.3</span>够好不是形容词，是三个刻度</h2>
+<p>「够好」最容易被当成一种感觉：今天觉得够了，明天又觉得不行。要让打磨可停，得把「够好」拆成三个能回答的刻度：使用者视角、截止时间、边际收益递减。</p>
+<p>使用者视角：谁会用这份作品、用它完成什么任务？标准要落到行为上——读者能不能不追问就读懂并行动，用户能不能顺畅完成那一步。不是「我觉得挺好」，而是「目标读者卡不卡」。截止时间：先把它定死。没有截止时间的打磨会自动膨胀，因为「更好」没有尽头；截止时间不是打磨的敌人，而是它的边界。边际收益递减：每一轮改动带来的提升会越来越小，当下一轮只能改出「我自己才看得出来」的差别时，投入的时间就该转给下一件作品。</p>
+<p>三个刻度同时成立，才是可以停手的时候。少一个都不行：只有使用者满意而没有截止时间，会陷入无限打磨；只有截止时间而没有使用者检验，会变成按时交差；只盯边际收益，则容易在还差关键一步时提前收手。这也是为什么很多人改了很多版却没有变得更好：不是不够努力，而是没有回答这三个刻度。</p>
+
+<div class="callout tip"><span class="tag">做法</span><p>在作品最上面写三个格子——「使用者的任务」「截止时间」「这一版必须解决的问题」。每次想再改，先看这三个格子：使用者的任务完成了、截止时间到了、再改的提升已经很小，就把这一版发出去，把新想法记进下一版清单。停手不是放弃，是把「更好」分配给下一件作品。</p></div>
+
+<h2><span class="h2no">7.4</span>反馈要问对问题</h2>
+<p>打磨离不开反馈，但大多数反馈之所以没用，是因为问题问错了。「你觉得怎么样」换回来的通常是礼貌、印象或偏好；对方不想打击你，于是说「挺好的」，你带着一句安慰继续改。有用的反馈来自具体的问题：你在哪一页停了下来？这个结论你信不信？如果让你转述给同事，你会怎么说？哪一段你觉得我在绕？问题越具体，对方越容易给出事实；问题越笼统，你越容易收到礼貌。</p>
+<p>找对读者也很重要。优先找两类人：真正的目标读者，以及比你更早走过这一步的人。不要只找会夸你的人，也不要一次问十个人——两三位足够，人多了你会在互相矛盾的意见里失去判断。收到反馈后，先记录「卡点」，再决定改不改：卡点是读者真实停下来的位置，是数据；「我觉得应该加个图表」是意见，是对方替你下判断。判断仍然要你自己做。</p>
+<p>留白也是反馈的一部分。把稿子放一晚再读，你常常能看见昨天看不见的结构问题——不是因为你变聪明了，而是因为注意力从「我刚写的」里退了出来。但留白要算进截止时间：留一晚可以，留一个月就是拖延。反馈和留白都是为了让判断更准，而不是为了把发布无限推迟。</p>
+
+<h2><span class="h2no">7.5</span>停手、发布，然后进入下一轮</h2>
+<p>打磨的终点不是「完美」，而是「可以交出去」。发布这个动作会带来你在桌前永远得不到的信息：真实的使用、真实的误解、真实的追问。把它们记下来，就是下一版的结构材料。第 06 课说过质量会复利：作品 → 声誉 → 机会 → 更好的作品。复利的前提是作品真的被交出去，而不是永远停在草稿里。</p>
+<p>所以这一课真正要你带走的是一个动作：给你的作品写一张「三格停手表」，并约一位目标读者做二十分钟试读，只记录卡点、不急着改。做完这两件事，你多半会发现，「差一口气」往往不是能力问题，而是流程问题：你一直在同一道工序里打转，却以为自己在打磨。如果一件作品已经改了很久、你却说不清下一步该做什么，那多半是工序卡住了，而不是才华不够。</p>
+
+<blockquote class="quote-block">大意是：把质量当成一门手艺，愿意为它多花时间；但手艺里有工序，也有该停手的地方——质量是对使用者有价值，而不是对自己形象的无限修补。<span class="src">——纽波特论「对质量着迷」（大意，见原书第三部）</span></blockquote>
+
+<div class="callout crit"><span class="tag">反例与边界</span><p>打磨不等于无限拖延。反复改第一段、把「再改一版」当成安全感、追求别人眼中的完美，都不是打磨，而是用忙碌回避发布。边界也要说清：有些作品确实需要长期打磨（长篇小说、基础设施、需要多年验证的研究），有些必须在截止日交出去（提案、公告、故障复盘）；区分标准不是「你还想不想改」，而是使用者能不能用、你承诺的时间到没到。</p></div>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 1 题</span>
+<p class="q-text">为什么第一稿的修改通常应该从结构开始？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为结构改起来最快，能立刻看到效果。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为句子和细节都不重要，可以最后随便处理。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为读者只看目录和小标题，不看正文。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为结构一旦改变，后面的内容与细节常常要重排，先改字句容易白费。</span></button>
+<p class="explain">第一稿最大的风险通常不是句子糙，而是主张没立住、材料堆在一起。结构一变，段落与论据往往要重排；先抠字句，结构一动就白改。先结构不是不重视细节，而是把返工成本降到最低——这也解释了 A 为什么错：结构恰恰是改起来最慢、最费脑的一步。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪种情况说明这件作品可以「停手」了？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>你已经连续改了三天，实在改不动了。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>你问同事「你觉得怎么样」，对方说「挺好的」。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>目标读者能顺畅使用，截止时间到了，再改一版的提升已经很小。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>你还能找出至少五个可以改的细节，但决定先不改了。</span></button>
+<p class="explain">停手不是「改不动了」（A 是耗尽），也不是「别人说好」（B 没有具体标准），而是三个刻度同时成立：从使用者视角看够用、截止时间到了、继续改的边际收益已经变小。D 说明你还有提升空间，但没提使用者与时间——单凭这一条不足以判断该不该交。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">请人给作品提反馈时，下面哪种问法最有用？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>「第 3 页的结论你信不信？如果让你转述给同事，你会怎么说？」</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>「你觉得怎么样？随便说，不用客气。」</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>「帮我看看有没有错别字就行。」</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>「你喜不喜欢这个风格？」</span></button>
+<p class="explain">具体问题才能换回具体信息：对方信不信、能不能转述，直接检验结论是否清楚、是否站得住。「你觉得怎么样」换回的多是礼貌与印象；错别字只是细节阶段的一道工序，替代不了内容反馈；喜不喜欢是偏好，不是使用者的真实反应。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">慢工志</span>
+<span class="wb-title">你的慢工志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一件你正在做的作品，写下三件事：它现在处在哪一道工序（结构 / 内容 / 细节 / 发布前）、下一步只做哪一件事、以及你的停手标准是什么。（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch07-note" rows="6" aria-label="第 07 课慢工志：作品的当前工序、下一步与停手标准" placeholder="例如：我手上是一份给客户的方案，现在还在「结构」——核心主张写不出第二句，说明还没收拢。下一步只做一件事：写一页纸的核心主张，再把章节删到三节。停手标准：客户能在十分钟内看懂要做什么，明早十点交；之后再改只动细节，不再动结构。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-zhiliang.html"><span class="dir">← 上一课</span><span class="t">质量罗盘：让质量决定取舍</span></a>
+<a class="next" href="ch08-manzhou.html"><span class="dir">下一课 →</span><span class="t">慢周：把三条原则装进一周</span></a>
+</nav>
+<p class="small" style="text-align:center;margin:14px 0 0">本课的方法与顺序为本教程的教学概括，不是原书流程；请结合自己的工作与岗位调整。</p>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+/* ---------- 数据：12 个修改动作，固定顺序 ---------- */
+var STAGES = {
+  structure: { name: "结构" },
+  content: { name: "内容" },
+  detail: { name: "细节" },
+  release: { name: "发布前" }
+};
+var STAGE_ORDER = ["structure", "content", "detail", "release"];
+
+var CARDS = [
+  { id: "k01", stage: "structure", text: "列出一页纸的核心主张", why: "结构阶段的第一个动作：先逼自己回答「这份作品要让读者记住哪一句」。主张不清，后面所有打磨都没有落点。" },
+  { id: "k02", stage: "detail", text: "把长句拆短、把拗口的词换掉", why: "细节阶段处理的是句子层面的可读性。它值得做，但要放在结构与内容稳定之后——否则段落一重排，拆句的工作会白费。" },
+  { id: "k03", stage: "content", text: "找一个反例攻击自己的结论", why: "内容阶段最值钱、也最容易被跳过的一步：主动找最强的反例，检验论据能不能撑住结论，而不是等读者替你发现。" },
+  { id: "k04", stage: "release", text: "请一位目标读者试读并记录卡点", why: "发布前阶段的试读不是为了打分，而是为了发现「读者会在哪里停下来」。这些卡点决定交出去之前最后一轮只改什么。" },
+  { id: "k05", stage: "structure", text: "删掉一半章节", why: "结构阶段做减法：先看哪些章节不服务核心主张，而不是先看哪一句写得不好。删掉不服务的部分，剩下的主张才立得住。" },
+  { id: "k06", stage: "content", text: "把论据换成可验证的数据", why: "内容阶段的核心动作：把「效果很好」换成可复核的事实。数据要能被别人核对，结论才站得住。" },
+  { id: "k07", stage: "detail", text: "统一术语与标点", why: "细节阶段的一致性问题：同一个概念只用一个词、中英文标点不混用。它影响阅读的信任感，但只有放在结构与内容稳定后做，才能只做一遍。" },
+  { id: "k08", stage: "release", text: "定一个「不再改」的截止时间", why: "发布前阶段必须立的一根桩：没有截止时间的打磨会退化成拖延。截止时间不是敌人，是让打磨有边界的东西。" },
+  { id: "k09", stage: "structure", text: "给每节写一句小标题", why: "结构阶段的显影液：小标题写不出来，说明这一节的主张还没想清楚。它检验的是结构，而不是文采。" },
+  { id: "k10", stage: "content", text: "把结论改写成对方能转述的一句话", why: "内容阶段的收拢动作：如果对方转述之后只剩一堆信息，说明结论还没成型。能被转述，才有可能被采用。" },
+  { id: "k11", stage: "detail", text: "通读一遍，只删词不加词", why: "细节阶段最有效的减法练习：只删不加，逼自己面对真正多余的字。它也能暴露结构问题，但改结构要留到下一轮。" },
+  { id: "k12", stage: "release", text: "准备一页 FAQ，预判读者会问什么", why: "发布前阶段的防线：预判最可能被问的三个问题，既能减少发布后的来回沟通，也能反过来检验内容是否自洽。" }
+];
+var TOTAL = CARDS.length;
+var STOP_ANSWER = "b";
+
+var bank = document.getElementById("c07-bank");
+var buckets = document.getElementById("c07-buckets");
+var feedback = document.getElementById("c07-feedback");
+var result = document.getElementById("c07-result");
+var conclusion = document.getElementById("c07-conclusion");
+var statusEl = document.getElementById("c07-status");
+var hint = document.getElementById("c07-hint");
+var submit = document.getElementById("c07-submit");
+var reset = document.getElementById("c07-reset");
+var step2 = document.getElementById("c07-step2");
+var stopList = document.getElementById("c07-stop-list");
+var stopFeedback = document.getElementById("c07-stop-feedback");
+var placedEl = document.getElementById("c07-placed");
+var countEls = {
+  structure: document.getElementById("c07-structure"),
+  content: document.getElementById("c07-content"),
+  detail: document.getElementById("c07-detail"),
+  release: document.getElementById("c07-release")
+};
+var stopChoices = Array.prototype.slice.call(stopList.querySelectorAll(".choice"));
+var picked = null;
+var submitted = false;
+var stopAnswered = false;
+var STOP_IDLE = "提交工序、看到打磨顺序之后，这里会解锁。";
+
+/* ---------- 卡池与放桶 ---------- */
+function makeCard(c) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "sort-item c07-card";
+  b.setAttribute("data-id", c.id);
+  b.setAttribute("data-stage", c.stage);
+  b.textContent = c.text;
+  b.addEventListener("click", function () { onCard(b); });
+  return b;
+}
+
+function onCard(btn) {
+  if (submitted) return;
+  if (btn.parentElement && btn.parentElement.getAttribute("data-list")) {
+    btn.classList.remove("settled", "picked", "right", "wrong");
+    bank.appendChild(btn);
+    picked = null;
+    paintCounts();
+    statusEl.textContent = "已放入 " + countPlaced() + " / 12";
+    hint.textContent = "已拿回卡池。再点一张卡，然后点一个阶段桶。";
+    return;
+  }
+  if (picked === btn) {
+    btn.classList.remove("picked");
+    picked = null;
+    hint.textContent = "已取消选择。点一张卡，再点一个阶段桶。";
+    return;
+  }
+  if (picked) picked.classList.remove("picked");
+  picked = btn;
+  btn.classList.add("picked");
+  hint.textContent = "已选一张卡，现在点一个阶段桶把它放进去。";
+}
+
+function place(bucketEl) {
+  if (submitted || !picked) return;
+  var list = bucketEl.querySelector(".bucket-list");
+  if (!list) return;
+  picked.classList.remove("picked");
+  picked.classList.add("settled");
+  list.appendChild(picked);
+  picked = null;
+  paintCounts();
+  statusEl.textContent = "已放入 " + countPlaced() + " / 12";
+  hint.textContent = "继续放，或点「提交工序」看结果。";
+}
+
+function countPlaced() {
+  return buckets.querySelectorAll(".bucket-list .sort-item").length;
+}
+
+function paintCounts() {
+  var counts = { structure: 0, content: 0, detail: 0, release: 0 };
+  Array.prototype.forEach.call(buckets.querySelectorAll(".bucket-list .sort-item"), function (b) {
+    var stage = b.parentElement.getAttribute("data-list");
+    counts[stage] = (counts[stage] || 0) + 1;
+  });
+  placedEl.textContent = String(countPlaced());
+  STAGE_ORDER.forEach(function (s) {
+    if (countEls[s]) countEls[s].textContent = String(counts[s]);
+  });
+  Array.prototype.forEach.call(buckets.querySelectorAll(".bucket"), function (bucket) {
+    var stage = bucket.getAttribute("data-stage");
+    var cnt = bucket.querySelector(".cnt");
+    if (cnt) cnt.textContent = String(counts[stage] || 0);
+    var list = bucket.querySelector(".bucket-list");
+    if (!list) return;
+    var empty = list.querySelector(".c07-empty");
+    if (!list.querySelector(".sort-item")) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "c07-empty";
+        empty.textContent = "把卡片放进来";
+        list.appendChild(empty);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  });
+}
+
+function build() {
+  bank.innerHTML = "";
+  Array.prototype.forEach.call(buckets.querySelectorAll(".bucket-list"), function (l) { l.innerHTML = ""; });
+  CARDS.forEach(function (c) { bank.appendChild(makeCard(c)); });
+  paintCounts();
+}
+
+/* ---------- 提交与逐卡反馈 ---------- */
+function judge() {
+  var placed = countPlaced();
+  if (placed < TOTAL) {
+    feedback.className = "wb-feedback show no";
+    feedback.innerHTML = "<b>还差 " + (TOTAL - placed) + " 张。</b>把卡池里的卡片全部放进四个阶段桶里，再提交工序。分类的目的不是答对题，而是让你拿起一个修改动作时，先问「它属于哪道工序」。";
+    statusEl.textContent = "还有 " + (TOTAL - placed) + " 张没放";
+    hint.textContent = "继续把卡片放进对应的阶段。";
+    return;
+  }
+  submitted = true;
+  var right = 0;
+  var wrongList = [];
+  Array.prototype.forEach.call(buckets.querySelectorAll(".bucket-list .sort-item"), function (b) {
+    var stage = b.parentElement.getAttribute("data-list");
+    var card = CARDS.filter(function (c) { return c.id === b.getAttribute("data-id"); })[0];
+    if (stage === b.getAttribute("data-stage")) {
+      right++;
+      b.classList.add("right");
+    } else {
+      b.classList.add("wrong");
+      wrongList.push({ card: card, placed: STAGES[stage] ? STAGES[stage].name : stage });
+    }
+  });
+
+  var head = "<h4>工序结果</h4><p>12 个动作，归对 <b>" + right + " / " + TOTAL + "</b>。" +
+    (right === TOTAL
+      ? "全部归对：你已经能分清一个修改动作属于哪道工序。"
+      : "有 " + wrongList.length + " 张放错了——不用急着改，先看它们的判断依据。") + "</p>";
+
+  var wrongHtml = "";
+  if (wrongList.length) {
+    wrongHtml = "<ul>";
+    wrongList.forEach(function (w) {
+      wrongHtml += "<li><b>「" + w.card.text + "」</b>你放进了「" + w.placed + "」，它属于「" + STAGES[w.card.stage].name + "」：" + w.card.why + "</li>";
+    });
+    wrongHtml += "</ul>";
+  }
+
+  var orderHtml = "<div class=\"c07-order\"><h5>打磨顺序：结构 → 内容 → 细节 → 发布前</h5><ol class=\"c07-steps\">" +
+    "<li><span class=\"c07-stepno\">01</span><div><b>结构</b><span class=\"c07-stepdesc\">先确认说的是不是这件事。停手点：一句话说清核心主张，且每一节都在为它服务。</span></div></li>" +
+    "<li><span class=\"c07-stepno\">02</span><div><b>内容</b><span class=\"c07-stepdesc\">再确认说得对不对、站不站得住。停手点：每个主张都有证据，最强反例能正面回应。</span></div></li>" +
+    "<li><span class=\"c07-stepno\">03</span><div><b>细节</b><span class=\"c07-stepdesc\">最后处理读起来顺不顺。停手点：只做减法与一致性，不再新增观点。</span></div></li>" +
+    "<li><span class=\"c07-stepno\">04</span><div><b>发布前</b><span class=\"c07-stepdesc\">确认能不能交出去。停手点：目标读者试读完毕，截止时间到了，不再开新战线。</span></div></li>" +
+    "</ol></div>";
+
+  var rulesHtml = "<div class=\"c07-rules\"><h5>三条停手规则</h5><ul>" +
+    "<li>上一道工序没结束，不动下一道的工具：结构没定，不改字句。</li>" +
+    "<li>每道工序先回答它自己的问题，答完就换下一道，不在原地找安全感。</li>" +
+    "<li>三个刻度同时成立才停手：使用者能用、截止时间到、继续改的边际收益已经很小。</li>" +
+    "</ul></div>";
+
+  result.className = "c07-result";
+  result.innerHTML = head + wrongHtml + orderHtml + rulesHtml;
+  feedback.className = "wb-feedback show " + (right === TOTAL ? "ok" : "no");
+  feedback.innerHTML = "<b>" + (right === TOTAL ? "工序完成，全部归对。" : "工序完成，还有可改进的判断。") +
+    "</b>打磨顺序与停手规则在下方；接着做「停手判断」，再点「重置」可以重来一次。";
+  conclusion.className = "c07-conclusion";
+  statusEl.textContent = "归对 " + right + " / " + TOTAL + " · 工序完成";
+  hint.textContent = "看下方的打磨顺序与停手判断；也可以点「重置」重来。";
+  enableStep2();
+}
+
+/* ---------- 第二步：停手判断（三选一） ---------- */
+function enableStep2() {
+  step2.classList.remove("c07-off");
+  stopAnswered = false;
+  stopChoices.forEach(function (c) {
+    c.disabled = false;
+    c.classList.remove("right", "wrong");
+  });
+  stopFeedback.className = "c07-stop-feedback";
+  stopFeedback.textContent = "选一个，马上看到判断依据。";
+}
+
+function answerStop(choice) {
+  if (!submitted || stopAnswered || choice.disabled) return;
+  stopAnswered = true;
+  var ok = choice.getAttribute("data-k") === STOP_ANSWER;
+  stopChoices.forEach(function (c) {
+    c.disabled = true;
+    if (c.getAttribute("data-k") === STOP_ANSWER) c.classList.add("right");
+  });
+  if (!ok) choice.classList.add("wrong");
+  stopFeedback.className = "c07-stop-feedback " + (ok ? "c07-stop-ok" : "c07-stop-no");
+  if (ok) {
+    stopFeedback.innerHTML = "判断对了。够好的标准是三个刻度同时成立：<b>使用者视角</b>（第 2 页若真卡住读者，就改那一处）、<b>截止时间</b>（明早要交）、<b>边际收益</b>（其余五处留到下一版，提升已经很小）。这不是降低标准，而是把「更好」留给下一版，把「能交」交给这一版。";
+  } else if (choice.getAttribute("data-k") === "a") {
+    stopFeedback.innerHTML = "A 是完美主义的版本：你还能找出五处细节，恰恰说明边际收益已经变小；把五处都改完，明早的截止时间只会更危险。够好不是「没有遗憾」，而是使用者能用、时间够用。";
+  } else {
+    stopFeedback.innerHTML = "C 把判断外包了：请示本身没有错，但三个刻度你都掌握——读者卡在哪、明早要交、其余五处提升很小。先按标准自己做判断，再带着结论去沟通，比把两个版本丢给对方更专业。";
+  }
+  statusEl.textContent = "停手判断：" + (ok ? "正确" : "再看一遍解释");
+}
+
+/* ---------- 重置 ---------- */
+function resetAll() {
+  submitted = false;
+  picked = null;
+  stopAnswered = false;
+  build();
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  result.className = "c07-result c07-off";
+  result.innerHTML = "";
+  conclusion.className = "c07-conclusion c07-off";
+  step2.classList.add("c07-off");
+  stopChoices.forEach(function (c) {
+    c.disabled = true;
+    c.classList.remove("right", "wrong");
+  });
+  stopFeedback.className = "c07-stop-feedback";
+  stopFeedback.textContent = STOP_IDLE;
+  statusEl.textContent = "已放入 0 / 12";
+  hint.textContent = "先把 12 张卡都放进某个阶段，再提交。";
+}
+
+/* ---------- 事件绑定 ---------- */
+Array.prototype.forEach.call(buckets.querySelectorAll(".bucket"), function (bucket) {
+  bucket.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".sort-item")) return;
+    place(bucket);
+  });
+});
+Array.prototype.forEach.call(buckets.querySelectorAll("[data-drop]"), function (btn) {
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var bucket = btn.closest(".bucket");
+    if (bucket) place(bucket);
+  });
+});
+stopChoices.forEach(function (c) {
+  c.addEventListener("click", function () { answerStop(c); });
+});
+submit.addEventListener("click", judge);
+reset.addEventListener("click", resetAll);
+build();
+})();</script>
+</body>
+</html>
+

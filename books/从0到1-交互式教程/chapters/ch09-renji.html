@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 09 课 · 人与机器：最后一课，以及你的一页纸 — 《从0到1》零点工坊</title>
+<meta name="description" content="《从0到1》第九课：机器擅长可重复、数据密集、边界清晰的任务，人擅长判断、语境与责任。用「人机分工台」分六个任务，再把九课收成一页纸。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 09 课私有样式 c09- ===== */
+.c09-tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.c09-task { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 55%, var(--card)); padding: 11px 13px 12px; }
+.c09-task.ok { border-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 42%, var(--card)); }
+.c09-task.bad { border-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 42%, var(--card)); }
+.c09-th { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+.c09-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted); }
+.c09-name { font-family: var(--serif); font-weight: 700; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.c09-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.c09-opt {
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-3);
+  padding: 5px 13px; font-size: 12.5px; line-height: 1.4; border-radius: 2px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.c09-opt:hover:not(:disabled) { border-color: var(--ink-3); color: var(--ink); }
+.c09-opt[aria-pressed="true"] { background: var(--panel); border-color: var(--panel); color: var(--panel-ink); }
+.c09-opt.right { background: var(--dian); border-color: var(--dian-2); color: var(--on-accent); }
+.c09-opt.wrong { background: var(--zhu-soft); border-color: var(--zhu); color: var(--zhu-2); }
+.c09-opt:disabled { cursor: default; }
+.c09-v { display: none; margin: 9px 0 0; padding-top: 8px; border-top: 1px dashed var(--line-strong); font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+.c09-v.show { display: block; }
+.c09-v b { color: var(--ink); }
+.c09-v .c09-hit { color: var(--dian-2); }
+.c09-v .c09-miss { color: var(--zhu-2); }
+.c09-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 4px 0 0; }
+.c09-f { display: grid; gap: 3px; }
+.c09-f span { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c09-f input {
+  width: 100%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  padding: 6px 9px; font-family: var(--sans); font-size: 13px; line-height: 1.5; border-radius: 2px;
+}
+.c09-f input:focus { outline: none; border-color: var(--dian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dian) 16%, transparent); }
+.c09-f.wide { grid-column: 1 / -1; }
+.c09-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c09-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c09-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c09-conclusion p:last-child { margin-bottom: 0; }
+.c09-paper-tip { margin: 12px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.75; color: var(--muted); }
+@media (max-width: 900px) { .c09-tasks { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .c09-form { grid-template-columns: 1fr; } .c09-f.wide { grid-column: auto; } }
+</style>
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">09</span><span><span class="bt">从0到1</span> <span class="bs">零点工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 09 / 09 · PART V</span>
+<span class="tb-title">人与机器</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜班</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 09 · MAN AND MACHINE</p>
+<p class="chapno">第 <b>09</b> / 09 课 · PART V · 收束：人与机器 · <span class="coords">约 25 分钟</span></p>
+<h1>人与机器：<br>最后一课，以及你的一页纸</h1>
+<p class="lede">假设明天你团队里多了一个不知疲倦的同事：它不睡觉、不抱怨、读过的文件比你多一万倍，但它不知道为什么要做这件事，也不能在出事之后承担责任。你会把哪些活交给它？这个问题的答案，正在决定下一轮从 0 到 1 的公司长什么样。蒂尔在书里给过一个判断（大意）：机器与人是互补，不是替代——机器擅长可重复、数据密集、边界清晰的任务，人擅长判断、语境、因果与责任。但这个判断有边界，边界还在移动。这一课做两件事：把六个任务分给人、机器或协作，然后把前八课的判断收成一页纸。</p>
+<p class="bookmap">原书对应：<b>第 12 章「人类和机器」</b> · 互补与替代 · 结语「停滞还是奇点」（大意）</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 09</span>
+<h2>人机分工台</h2>
+<span class="station-sub">MAN AND MACHINE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>按任务分，不按岗位分</h3>
+<p class="mini">这件工具站在最后一个工位，也是全站的收束：它不问你「AI 能做什么」，只问「这个任务该归谁」。六个任务，每个三选一。互补性评分是教学示意，衡量的是你有没有把必须由人承担的那部分留下来，不是能力测评，也不预测任何岗位的未来。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 09 · 教学示例</span></div>
+<p class="quote">「一家四十人的公司，半年里买了三套 AI 工具：客服自动回复、合同自动审阅、简历自动筛选。老板在全员会上说：以后每个岗位都要有 AI。六个月后，客服的投诉升级率翻倍，合同漏掉了两个付款条款，招聘筛掉了唯一一个懂这个行业的人。」（教学示例）</p>
+<p>问题不在于用了 AI，而在于它默认「任务可以整块交出去」。真实的任务里总有一部分是判断、语境和责任——那部分交出去，剩下的自动化只会更快地把错误放大。</p>
+</div>
+
+<div class="workbench" id="c09-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">人机分工台 · 六个任务，各归谁</span>
+<span class="wb-status" id="c09-status" aria-live="polite">已选 0 / 6</span>
+</div>
+<div class="wb-body">
+<p class="mini" style="margin:0 0 12px">每个任务三选一：整块交给人、整块交给机器，还是拆开协作。全部选完，再点下面的「提交分工」——先做判断，后看判词。</p>
+
+<div class="c09-tasks" id="c09-tasks">
+<div class="c09-task" data-task="fraud">
+<div class="c09-th"><span class="c09-no">01</span><span class="c09-name">反欺诈审核</span></div>
+<div class="c09-opts" role="group" aria-label="反欺诈审核：交给谁">
+<button class="c09-opt" type="button" data-k="human" aria-pressed="false">人</button>
+<button class="c09-opt" type="button" data-k="machine" aria-pressed="false">机器</button>
+<button class="c09-opt" type="button" data-k="both" aria-pressed="false">协作</button>
+</div>
+<p class="c09-v"></p>
+</div>
+
+<div class="c09-task" data-task="scan">
+<div class="c09-th"><span class="c09-no">02</span><span class="c09-name">影像初筛</span></div>
+<div class="c09-opts" role="group" aria-label="影像初筛：交给谁">
+<button class="c09-opt" type="button" data-k="human" aria-pressed="false">人</button>
+<button class="c09-opt" type="button" data-k="machine" aria-pressed="false">机器</button>
+<button class="c09-opt" type="button" data-k="both" aria-pressed="false">协作</button>
+</div>
+<p class="c09-v"></p>
+</div>
+
+<div class="c09-task" data-task="contract">
+<div class="c09-th"><span class="c09-no">03</span><span class="c09-name">合同条款比对</span></div>
+<div class="c09-opts" role="group" aria-label="合同条款比对：交给谁">
+<button class="c09-opt" type="button" data-k="human" aria-pressed="false">人</button>
+<button class="c09-opt" type="button" data-k="machine" aria-pressed="false">机器</button>
+<button class="c09-opt" type="button" data-k="both" aria-pressed="false">协作</button>
+</div>
+<p class="c09-v"></p>
+</div>
+
+<div class="c09-task" data-task="complain">
+<div class="c09-th"><span class="c09-no">04</span><span class="c09-name">客户投诉安抚</span></div>
+<div class="c09-opts" role="group" aria-label="客户投诉安抚：交给谁">
+<button class="c09-opt" type="button" data-k="human" aria-pressed="false">人</button>
+<button class="c09-opt" type="button" data-k="machine" aria-pressed="false">机器</button>
+<button class="c09-opt" type="button" data-k="both" aria-pressed="false">协作</button>
+</div>
+<p class="c09-v"></p>
+</div>
+
+<div class="c09-task" data-task="drug">
+<div class="c09-th"><span class="c09-no">05</span><span class="c09-name">新药候选分子生成</span></div>
+<div class="c09-opts" role="group" aria-label="新药候选分子生成：交给谁">
+<button class="c09-opt" type="button" data-k="human" aria-pressed="false">人</button>
+<button class="c09-opt" type="button" data-k="machine" aria-pressed="false">机器</button>
+<button class="c09-opt" type="button" data-k="both" aria-pressed="false">协作</button>
+</div>
+<p class="c09-v"></p>
+</div>
+
+<div class="c09-task" data-task="strategy">
+<div class="c09-th"><span class="c09-no">06</span><span class="c09-name">战略取舍：要不要砍掉一条产品线</span></div>
+<div class="c09-opts" role="group" aria-label="战略取舍：交给谁">
+<button class="c09-opt" type="button" data-k="human" aria-pressed="false">人</button>
+<button class="c09-opt" type="button" data-k="machine" aria-pressed="false">机器</button>
+<button class="c09-opt" type="button" data-k="both" aria-pressed="false">协作</button>
+</div>
+<p class="c09-v"></p>
+</div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c09-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn primary small" id="c09-submit" type="button">提交分工</button>
+<button class="btn ghost small" id="c09-reset" type="button">重置</button>
+<span class="hint" id="c09-hint">六项都选完，再提交。</span>
+</div>
+</div>
+
+<div class="c09-conclusion" id="c09-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一条可以反复使用的分界线：看任务，不看岗位。可重复、数据密集、边界清晰的那一段，交给机器；需要判断、语境、因果与责任的那一段，留给人。真正的分工不是「用它还是用他」，而是把一件事拆到能被这样切开为止。</p>
+<p>边界：这条线是动态的。今天边界清晰的任务，明天可能因为模型变强而扩张；今天说不清的任务，也可能因为有了足够的标注而变得可拆。所以它不是一张永久的分工表，而是一个每年都要重问一遍的问题——而且答案由你承担。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「互补」还是「替代」，不是态度问题，是任务粒度问题。一个岗位整块看，很可能被替代；拆成任务看，几乎总有一部分留下——通常是判断、例外处理和签字。把「互补」当结论的人会停止拆解，把「替代」当结论的人会停止设计。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">9.1</span>机器算得快，但它不知道要算什么</h2>
+<p>有两个关于机器的想象，都错得很贵。第一个：机器什么都能做，所以把活整块交出去；第二个：机器只会做重复劳动，所以不关我事。真实的分工不在这两端，它在任务内部——同一个岗位，一部分该给机器，一部分必须留给人。</p>
+<p>判据可以写得很朴素。机器擅长的任务有三个特征：<b>可重复</b>，同一件事做一万遍不累；<b>数据密集</b>，判断依赖大量输入；<b>边界清晰</b>，什么算对、什么算错说得清。人擅长的任务也有三个：<b>判断</b>，没有标准答案；<b>语境</b>，知道这件事此刻为什么重要；<b>责任</b>，出事之后谁承担。</p>
+<p>第三个特征最容易被忽略：责任不能转移给模型。模型可以在几毫秒里给出结论，但它不能在事故报告上签字，也不能在董事会上解释当时为什么那么决定。这不是法律细节，是分工的地基。</p>
+<div class="callout tip"><span class="tag">做法</span><p>把你手上的工作拆成一张任务清单，一条一行，每条后面标四件事：是否可重复、是否数据密集、边界是否清晰、出错之后谁签字。前三项打勾越多，越该交给机器；最后一项只要写着人的名字，就必须留一个人。别按岗位分，按任务分——岗位是给组织看的，任务是给分工用的。</p></div>
+<p>还要注意，「边界清晰」不等于「简单」。给医学影像做初筛，规则清楚、结果可复核，但技术上极难；安抚一个愤怒的客户，听上去只是说话，边界却模糊得没法写成规则。难易和归属是两件事，混在一起，就会得出「难的交给人、简单的交给机器」这种错误的结论。</p>
+<p>举个例子。一个会计岗位，拆开看是四件事：把发票录进系统、核对科目、判断某笔支出该不该计入成本、在审计时解释为什么这么记。前两件是标准的可重复任务，机器做得比人快也比人稳；后两件没有标准答案，还带着责任。同一个岗位，一半在收缩，一半在变贵。</p>
+
+<h2><span class="h2no">9.2</span>PayPal 的反欺诈：人定规则，算法跑量</h2>
+<p>2000 年前后，PayPal 面对一个典型的两难：交易量增长得比审核团队快，人工逐笔看根本看不过来；全交给规则又会误伤大量正常用户（大意；公开事实：PayPal 1998 年成立，2000 年与 X.com 合并）。</p>
+<p>他们最后用的是组合。结构是这样的：算法在海量交易里把「可疑」从百万级缩到几百级；人只看这几百件，决定哪几笔是真的欺诈、哪几条规则误伤了老客户、赔偿怎么处理；处理完的结果再回到规则里。机器负责缩量，人负责定性。</p>
+<p>关键不在算法有多聪明，而在流程被设计成了一个能自我修正的循环：机器出候选、人做裁决、裁决再变成新规则。缺了第三步，人就成了算法的橡皮图章；缺了第二步，算法就成了没人敢改的黑箱。</p>
+<p>这个结构可以搬到很多地方，但它有三个前提：量大，样本够；可标注，对错能被事后确认；后果可控，误判的代价不至于毁掉公司。缺一个，组合就会退化成「机器先筛、人背锅」——那是最坏的分工，因为它把责任留给了人，却没把判断权留给人。</p>
+<p>这也是为什么人机互补在金融、医疗这些领域落地最快：它们的共同点是高频、有标签，而且早就有一套「人必须签字」的问责制度。制度先存在，分工才装得进去。</p>
+
+<h2><span class="h2no">9.3</span>补充，还是替代</h2>
+<p>蒂尔有一句话被引用得很多（大意）：技术是补充，不是替代。这句话在 2014 年是对未来的判断；放到今天，需要打一个补丁。</p>
+<p>补丁在哪？有些岗位确实被替代了，而且替代得很干净：总机、数据录入、基础翻译、初级排版。它们的共同点是输入输出可以被完整描述、质量可以自动校验、错误的后果有限且可回滚。用「人机互补」去安慰这些岗位，是不诚实的。</p>
+<p>所以正确的问法不是「AI 会不会取代我」，而是「我这份工作里，哪一部分是可被完整描述的任务，哪一部分是判断与责任」。前一部分大概率会被拿走；后一部分会被放大——前提是你能把它单独拎出来，并且让别人看见它的价值。</p>
+<p>这里有一个反直觉的地方：越是被称作「高级」的岗位，可被描述的部分往往越多。一个资深分析师的日常，可能有一大半是取数、清洗、套模板；一个前台接待的日常，反而充满了写不进流程的例外。头衔不决定可替代性，任务结构才决定。</p>
+<p>反过来说，把 AI 当万能药的公司会死得很快，机制很具体：先买工具，再找场景；把流程里本来就没想清楚的模糊处交给模型；模型的错误被自动化放大，而且没人负责。它不是被 AI 打败的，是被自己没想清楚的那部分打败的。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>判断一个岗位会不会被替代，看三件事：输入输出能不能被完整描述、质量能不能自动校验、错误的后果谁来承担。三条都过，替代只是时间问题；有一条过不去，人就有位置。但「有位置」不等于「位置不变」——留下来的是判断与责任，不是原来那套动作。守着动作不放的人，和被替代的人结局一样。</p></div>
+
+<h2><span class="h2no">9.4</span>创始人的悖论，以及四种未来</h2>
+<p>最后一层，回到人。蒂尔在结尾讲「创始人的悖论」（大意）：做出极端事情的人，往往本身是极端的；这种极端既是发动机，也是风险源。同一个特质，在公司需要赌一把的时候叫远见，在需要刹车的时候叫灾难。</p>
+<p>这不是道德评价，是结构判断。它有一个很实际的用法：判断一个人（包括你自己）适不适合做某件事时，别只看他的强项有多强，要看他强项的反面会在什么时候伤到公司。</p>
+<p>这件事在创业公司里尤其明显：能把公司从零带到一的人，未必是能把它从一带到一百的人。不是他变差了，是同一个特质在新阶段开始计价。承认这一点，比给自己贴一个「偏执」的标签有用。</p>
+<p>关于未来，蒂尔在结语里列了四种可能（大意）：反复崩溃、平台期、灭绝、起飞。他本人偏向起飞，但那是判断，不是预测。这里不展开——你只需要知道，你对未来的假设，决定了你敢把多少任务交给机器：相信起飞的人会更激进，相信平台期的人会更保守。两种选择都有代价。</p>
+<p>四种未来听上去像科幻，其实是一个很具体的变量：你假设世界会变好还是变坏、会变得确定还是不确定。这个假设会渗进你每一个决定——包括你愿不愿意把核心流程，交给一个你无法完全解释的模型。</p>
+<p>所以人机分工最后不是一个技术问题，是一个你相信什么的问题。技术清单可以抄，信念不能。</p>
+
+<h2><span class="h2no">9.5</span>一页纸：把九课收成七栏</h2>
+<p>九课走到这里，该收了。下面这张纸不是总结，是一个必须自己填的模板：七个栏目，每栏一到三句。它同时也是九课的验收标准——写不出来，说明那一课还没过关；写得出来但全是形容词，说明还没真的做过。</p>
+<p>① <b>工程</b>：你做的事比现有方案好在哪里、好多少？说不出「好 10 倍」的那一处，就先别谈垄断。② <b>时机</b>：为什么是现在？哪个成本、政策或行为的变化，让这件事此刻成立？③ <b>垄断</b>：你从哪个小市场的大份额开始？那个市场小到能赢、又大到能长吗？④ <b>团队</b>：缺的那个人是谁，他为什么愿意来？所有权、经营权、控制权写清了吗？⑤ <b>分销</b>：客单价多少、客户多少个、走哪条渠道，第一单的毛利能不能盖住获客成本？⑥ <b>持久</b>：十年后这门生意为什么还在，四道护城河里哪一条真的成立？⑦ <b>秘密</b>：有什么重要的事，很少有人同意你？</p>
+<p>七栏的顺序不是随意的：前两栏决定值不值得做，中间三栏决定能不能赢，后两栏决定能活多久。很多人从第五栏开始想——怎么卖、招什么人——却从来没填过第一栏。那不是执行问题，是方向问题。</p>
+<p>也不要一个人关起门填。让最靠近客户的人填第五栏，让写代码的人填第一栏，让管钱的人填第六栏，然后交换着读。意见不一致的那一栏，往往就是公司真正的分歧——不是执行上的分歧，是对「这门生意到底是什么」的分歧。把它贴在墙上，每季度改一次；改不动的那一栏，就是这一年的主战场。</p>
+<p>如果七栏里有一栏是空的，别急着找答案。那一栏就是你下一步要去做的事：去找客户、去算一笔账、去问一个你不敢问的人。这一页纸的价值不在于写得多漂亮，而在于它让你看见自己哪里是空的。</p>
+<p>写完去词条柜导出。那份文件里不会有权威答案，只有你在九个工位上留下的判断。过一年再看，你会知道自己当时错在哪——这比当时写得对更重要。</p>
+<blockquote class="quote-block">最反主流的事，不是反对人群，而是自己思考。<span class="src">—— 蒂尔《从0到1》，直译</span></blockquote>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">9.Q</span>小测：把判断钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">下面哪一类任务，最应该整体交给机器？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>判断一条产品线明年该不该砍掉。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>在十万份合同里找出与标准模板不一致的条款。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>安抚一个因为系统故障损失了订单的客户。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>决定公司要不要进入一个新市场。</span></button>
+<p class="explain">判据不是「难不难」，而是「边界清不清、数据密不密、要不要担责」。在十万份合同里做一致性比对，规则可写、结果可验、量大且重复，机器明显更强。A 与 D 没有标准答案、后果由人承担；C 需要语境与「我可以为你改」的授权。注意：找出不一致之后，「这条改动能不能接受」仍然是人的判断。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">「人机互补」这个说法，最大的误用是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它高估了机器的能力。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它低估了人的判断。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它假设所有行业的情况都一样。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它被当成万能话术，用来回避「有些岗位确实会被替代」这个事实。</span></button>
+<p class="explain">互补是真的，但不是对每个岗位都成立。总机、数据录入、基础翻译这类任务，输入输出清楚、质量可自动校验、错误可回滚，被替代是已经发生的事。把互补当口号，会让组织既不敢承认裁员，也不去重新设计岗位。正确的问法是：这个岗位里哪一部分是判断与责任，那一部分能不能被单独留下来并放大。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 3 题</span>
+<p class="q-text">一页纸的七栏里，哪一栏最容易被写成愿望而不是判断？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>团队：写起来最像招聘广告，所以最空。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>秘密：因为它天然无法被验证。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>时机：成了可以说风口来了，没成也可以说太早了，事后几乎总能编出理由。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>分销：因为渠道只要花钱就能买到。</span></button>
+<p class="explain">时机最容易被事后合理化：成了就说「风口来了」，没成也能说「太早了」，两头都对，所以它最容易被写成愿望。写这一栏要用可被否证的说法——某个成本降到多少、某项政策何时生效、某种行为何时成为常态，而不是「行业正在快速增长」。团队、分销、秘密都可能写得空，但它们至少有可对照的事实。</p>
+</div>
+
+<div class="workbench" id="c09-paper">
+<div class="wb-head">
+<span class="wb-label">一页纸</span>
+<span class="wb-title">七栏速记 · 每栏一句</span>
+<span class="wb-status" id="c09-paper-status" aria-live="polite">0 / 7 栏已填</span>
+</div>
+<p class="small" style="margin-top:14px">七个栏目就是九课的全部判断。先在这里写短句，写完点「汇总到下方手记」，它会变成一段可以直接导出的文字；也可以直接在下面的手记里写长版。两种写法都只存在你自己的浏览器里。</p>
+<div class="wb-body" style="padding-top:0">
+<div class="c09-form">
+<label class="c09-f" for="c09-p1"><span>① 工程</span><input type="text" id="c09-p1" data-paper="工程" placeholder="好 10 倍在哪一处？好多少？"></label>
+<label class="c09-f" for="c09-p2"><span>② 时机</span><input type="text" id="c09-p2" data-paper="时机" placeholder="为什么是现在，什么变了？"></label>
+<label class="c09-f" for="c09-p3"><span>③ 垄断</span><input type="text" id="c09-p3" data-paper="垄断" placeholder="从哪个小市场的大份额开始？"></label>
+<label class="c09-f" for="c09-p4"><span>④ 团队</span><input type="text" id="c09-p4" data-paper="团队" placeholder="缺的那个人是谁，凭什么来？"></label>
+<label class="c09-f" for="c09-p5"><span>⑤ 分销</span><input type="text" id="c09-p5" data-paper="分销" placeholder="客单价、客户数、哪条渠道？"></label>
+<label class="c09-f" for="c09-p6"><span>⑥ 持久</span><input type="text" id="c09-p6" data-paper="持久" placeholder="十年后为什么还在？"></label>
+<label class="c09-f wide" for="c09-p7"><span>⑦ 秘密</span><input type="text" id="c09-p7" data-paper="秘密" placeholder="什么重要的事，很少有人同意你？"></label>
+</div>
+<p class="c09-paper-tip">七栏里空着的那一栏，就是你下一步要做的事，不是一句待补的文案。</p>
+</div>
+<div class="wb-foot">
+<button class="btn solid small" id="c09-paper-fill" type="button">汇总到下方手记</button>
+<button class="btn ghost small" id="c09-paper-clear" type="button">清空速记</button>
+<span class="hint" id="c09-paper-hint">速记存在本机，不上传。</span>
+</div>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">手记</span>
+<span class="wb-title">你的创业手记 · 一页纸</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">这是全站唯一的作业：把九课的判断写成你自己的七栏。写完之后可以去 <a href="../glossary.html">词条柜</a> 导出全部手记（含这一页），过一年再看。只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch09-note" rows="12" aria-label="第 09 课手记：一页纸七栏" placeholder="一页纸 · 七栏
+
+① 工程：我们做的事，比现有方案好 10 倍的那一处是——
+② 时机：为什么是现在，哪个成本 / 政策 / 行为的变化让这件事此刻成立——
+③ 垄断：我们从小市场的哪个缝隙开始，能占到多大份额——
+④ 团队：缺的那个人是谁，他为什么愿意来；所有权、经营权、控制权怎么分——
+⑤ 分销：客单价多少、目标客户多少个、走哪条渠道；第一单的毛利能不能盖住获客成本——
+⑥ 持久：十年后这门生意为什么还在，四道护城河里哪一条真的成立——
+⑦ 秘密：有什么重要的事，很少有人同意我们——
+
+写完可以去词条柜导出。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本工位完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch08-fenxiao.html"><span class="dir">← 上一课</span><span class="t">分销：好产品不会自己长脚</span></a>
+<a class="next" href="../glossary.html"><span class="dir">下一站 →</span><span class="t">去词条柜</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成投资建议，也不构成任何岗位或人事建议。人机分工台的评分是教学示意，用于练习判断，不构成对任何职业前景的预测。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+function $(id) { return document.getElementById(id); }
+
+var TASKS = [
+  {
+    id: "fraud", name: "反欺诈审核", right: "both",
+    why: "PayPal 在 2000 年前后就是这么做的（大意）：算法把可疑交易从百万级缩到几百级，人只看那几百件，并回头改规则。机器负责缩量，人负责定性——哪一笔是误伤、哪条规则要放宽，只有人能担这个责任。"
+  },
+  {
+    id: "scan", name: "影像初筛", right: "machine",
+    why: "这是「初筛」：从一万张影像里把明显正常的放过去，把可疑的挑出来。边界清楚、量大、结果可以对照复核，是机器最擅长的形态。注意任务粒度——最终诊断仍然要人签字，那已经是另一个任务。"
+  },
+  {
+    id: "contract", name: "合同条款比对", right: "both",
+    why: "比对本身是机器的活：十万份合同和标准模板逐条对照，又快又不会累。但「这一条改动意味着什么、能不能接受」不是比对问题，是判断和风险承担。把整件事交给机器，你得到的是一份没人看得懂的差异清单。"
+  },
+  {
+    id: "complain", name: "客户投诉安抚", right: "human",
+    why: "客户要的不是一段得体的文字，是「有人为这件事负责、并且能改」。道歉、补偿、承诺都需要授权，而机器不能承担后果。这类任务里，情绪本身就是信息，读它要求在场。"
+  },
+  {
+    id: "drug", name: "新药候选分子生成", right: "machine",
+    why: "在一个巨大的候选空间里按已知规律做搜索和打分，是机器的强项：它不怕组合爆炸，也不会因为前一千次失败而失去耐心。人决定的是靶点选哪个、什么算成功、临床怎么设计——那些是判断，不是搜索。"
+  },
+  {
+    id: "strategy", name: "战略取舍（要不要砍掉一条产品线）", right: "human",
+    why: "要不要砍掉一条产品线，没有标准答案，也没有可回滚的试验：它牵涉因果判断、组织承受力和后果归属。机器可以给你十种情景分析，但签字的人必须是人。判断可以借助模型，责任不能外包。"
+  }
+];
+
+var LABEL = { human: "人", machine: "机器", both: "协作" };
+var MOST_TRICKY = "contract";
+var MOST_WHY = "本课认为最容易分错的是「合同条款比对」：「比对」听起来是纯机械动作，人容易把它整块交给机器。但比对之后还有一个问题——这条改动意味着什么、能不能接受——那一步是判断与风险承担，机器替不了。";
+
+var picks = {};
+var locked = false;
+
+var statusEl = $("c09-status");
+var feedback = $("c09-feedback");
+var hint = $("c09-hint");
+var submitBtn = $("c09-submit");
+var taskEls = document.querySelectorAll(".c09-task");
+
+function taskById(id) {
+  for (var i = 0; i < TASKS.length; i++) if (TASKS[i].id === id) return TASKS[i];
+  return null;
+}
+function elById(id) {
+  for (var i = 0; i < taskEls.length; i++) {
+    if (taskEls[i].getAttribute("data-task") === id) return taskEls[i];
+  }
+  return null;
+}
+function countPicked() {
+  var n = 0;
+  for (var k in picks) { if (picks.hasOwnProperty(k)) n++; }
+  return n;
+}
+
+Array.prototype.slice.call(taskEls).forEach(function (box) {
+  var id = box.getAttribute("data-task");
+  Array.prototype.slice.call(box.querySelectorAll(".c09-opt")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (locked) return;
+      picks[id] = btn.getAttribute("data-k");
+      Array.prototype.slice.call(box.querySelectorAll(".c09-opt")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      var n = countPicked();
+      statusEl.textContent = "已选 " + n + " / 6";
+      hint.textContent = n < 6 ? "还差 " + (6 - n) + " 项，选完再提交。" : "六项都选完了，可以提交。";
+      if (feedback.className.indexOf("show") >= 0) {
+        feedback.className = "wb-feedback";
+        feedback.innerHTML = "";
+      }
+    });
+  });
+});
+
+function grade() {
+  var correct = 0;
+  var wrong = [];
+  TASKS.forEach(function (t) {
+    var box = elById(t.id);
+    var picked = picks[t.id];
+    var ok = picked === t.right;
+    if (ok) correct++; else wrong.push(t);
+
+    Array.prototype.slice.call(box.querySelectorAll(".c09-opt")).forEach(function (b) {
+      b.disabled = true;
+      var k = b.getAttribute("data-k");
+      b.classList.remove("right", "wrong");
+      if (k === t.right) b.classList.add("right");
+      if (k === picked && !ok) b.classList.add("wrong");
+    });
+
+    box.classList.remove("ok", "bad");
+    box.classList.add(ok ? "ok" : "bad");
+
+    var v = box.querySelector(".c09-v");
+    v.className = "c09-v show";
+    v.innerHTML = (ok
+      ? '<b class="c09-hit">✓ 分对了</b>'
+      : '<b class="c09-miss">✗ 你选的是「' + LABEL[picked] + '」</b>') + t.why;
+  });
+
+  var score = Math.round(correct / TASKS.length * 100);
+  var html = "<b>互补性评分 " + score + " / 100</b>（六项里分对 " + correct + " 项）。这个分数是教学示意，衡量的不是「你懂不懂 AI」，而是你有没有把必须由人承担的那部分留下来。";
+
+  if (wrong.length === 0) {
+    html += "<p>六项全对。但真正难的不是这一次，是下一次任务变形的时候——同一条边界，明年可能就不在原来的位置。</p>";
+  } else {
+    html += "<ul>";
+    wrong.forEach(function (t) {
+      html += "<li>分错：<b>" + t.name + "</b>，正确答案是「" + LABEL[t.right] + "」。</li>";
+    });
+    html += "</ul>";
+    var missed = false;
+    for (var i = 0; i < wrong.length; i++) if (wrong[i].id === MOST_TRICKY) missed = true;
+    html += "<p>" + MOST_WHY + (missed ? "（你这次也分在了这一项上。）" : "") + "</p>";
+  }
+
+  feedback.className = "wb-feedback " + (wrong.length === 0 ? "ok show" : "no show");
+  feedback.innerHTML = html;
+  statusEl.textContent = "已提交 · " + correct + " / 6 分对 · 评分 " + score;
+  hint.textContent = "想重来就点重置；六项会一起清空。";
+  submitBtn.textContent = "已提交";
+  submitBtn.disabled = true;
+  locked = true;
+}
+
+submitBtn.addEventListener("click", function () {
+  var n = countPicked();
+  if (n < TASKS.length) {
+    feedback.className = "wb-feedback show";
+    feedback.innerHTML = "<b>还有 " + (TASKS.length - n) + " 项没选。</b>先全部选完再提交——这个工具要的是整张分工表，不是零散的态度。";
+    return;
+  }
+  grade();
+});
+
+$("c09-reset").addEventListener("click", function () {
+  picks = {};
+  locked = false;
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  taskEls.forEach(function (box) {
+    box.classList.remove("ok", "bad");
+    Array.prototype.slice.call(box.querySelectorAll(".c09-opt")).forEach(function (b) {
+      b.disabled = false;
+      b.classList.remove("right", "wrong");
+      b.setAttribute("aria-pressed", "false");
+    });
+    var v = box.querySelector(".c09-v");
+    v.className = "c09-v";
+    v.innerHTML = "";
+  });
+  statusEl.textContent = "已重置 · 0 / 6";
+  hint.textContent = "六项都选完，再提交。";
+  submitBtn.disabled = false;
+  submitBtn.textContent = "提交分工";
+});
+
+/* ---------- 一页纸：七栏速记 ---------- */
+var PAPER_KEY = "zero-ch09-paper";
+var paperFields = document.querySelectorAll("[data-paper]");
+var paperStatus = $("c09-paper-status");
+var memo = document.querySelector('[data-note="ch09-note"]');
+var paperTimer = null;
+
+function readPaper() {
+  try {
+    var raw = localStorage.getItem(PAPER_KEY);
+    if (!raw) return {};
+    var o = JSON.parse(raw);
+    return o && typeof o === "object" ? o : {};
+  } catch (e) { return {}; }
+}
+function writePaper(o) {
+  try { localStorage.setItem(PAPER_KEY, JSON.stringify(o)); } catch (e) { /* 静默降级 */ }
+}
+function paperCount() {
+  var n = 0;
+  Array.prototype.slice.call(paperFields).forEach(function (f) {
+    if (f.value.replace(/\s/g, "")) n++;
+  });
+  return n;
+}
+function paintPaper() {
+  paperStatus.textContent = paperCount() + " / 7 栏已填";
+}
+function collectPaper() {
+  var o = {};
+  Array.prototype.slice.call(paperFields).forEach(function (f) {
+    var v = f.value.replace(/^\s+|\s+$/g, "");
+    if (v) o[f.getAttribute("data-paper")] = v;
+  });
+  return o;
+}
+
+(function loadPaper() {
+  var saved = readPaper();
+  Array.prototype.slice.call(paperFields).forEach(function (f) {
+    var k = f.getAttribute("data-paper");
+    if (saved[k]) f.value = saved[k];
+  });
+  paintPaper();
+})();
+
+Array.prototype.slice.call(paperFields).forEach(function (f) {
+  f.addEventListener("input", function () {
+    paintPaper();
+    clearTimeout(paperTimer);
+    paperTimer = setTimeout(function () { writePaper(collectPaper()); }, 400);
+  });
+});
+
+$("c09-paper-fill").addEventListener("click", function () {
+  var o = collectPaper();
+  var order = ["工程", "时机", "垄断", "团队", "分销", "持久", "秘密"];
+  var marks = ["①", "②", "③", "④", "⑤", "⑥", "⑦"];
+  var lines = ["一页纸 · 七栏", ""];
+  for (var i = 0; i < order.length; i++) {
+    lines.push(marks[i] + " " + order[i] + "：" + (o[order[i]] || "（待填）"));
+  }
+  var text = lines.join("\n");
+
+  if (memo && memo.value.replace(/\s/g, "") && memo.value.indexOf("① 工程") < 0) {
+    if (!window.confirm("手记里已经有内容，用这七栏覆盖它？")) return;
+  }
+  if (memo) {
+    memo.value = text;
+    try {
+      var evt;
+      if (typeof window.Event === "function") {
+        evt = new window.Event("input", { bubbles: true });
+      } else {
+        evt = document.createEvent("HTMLEvents");
+        evt.initEvent("input", true, false);
+      }
+      memo.dispatchEvent(evt);
+    } catch (e) { /* 派发失败也不影响已经写入的文本，手动改一下就会保存 */ }
+  }
+  writePaper(o);
+  paperStatus.textContent = "已汇总到下方手记 · " + paperCount() + " / 7 栏";
+  $("c09-paper-hint").textContent = "已写入手记，可继续编辑后去词条柜导出。";
+});
+
+$("c09-paper-clear").addEventListener("click", function () {
+  Array.prototype.slice.call(paperFields).forEach(function (f) { f.value = ""; });
+  writePaper({});
+  paintPaper();
+  $("c09-paper-hint").textContent = "已清空速记；手记里的文字不受影响。";
+});
+})();</script>
+</body>
+</html>

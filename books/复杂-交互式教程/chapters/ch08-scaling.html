@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第八章 · 幂律与标度 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 08 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">幂律与标度</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第八章 · THE MYSTERY OF SCALING</p>
+    <span class="opener-num" aria-hidden="true">08</span>
+    <h1>幂律与标度：一条直线，跨过生命的 20 个数量级</h1>
+    <p class="lede">把 20 克的老鼠和 4 吨重的大象放在同一张图上，横轴相差 20 万倍；但它们的"每日饭量"竟然精确地落在同一条直线上。这条直线的斜率，藏着一个至今争论不休的常数。</p>
+    <p class="bookmap">原书对应：<b>第 17 章 The Mystery of Scaling</b></p>
+  </header>
+
+  <!-- ============ 实验一：幂律生成器 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 08A · 幂律生成器</h2>
+      <span class="panel-sub">左边线性坐标，右边双对数坐标，同一批数据</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="plaw" aria-label="左侧线性的幂律直方图，右侧为双对数坐标下的生存函数"></canvas>
+      <p class="figcap">从"幂律分布"里抽 3000 个样本：<b>线性坐标（左）几乎只能看到平均值附近的极端；双对数坐标（右）里，分布变成一条直线</b>——这就是科学家判断幂律的标准姿势。</p>
+    </div>
+    <footer class="panel-foot">
+      <div class="row">
+        <div class="ctl"><label for="plA">指数 α</label><input id="plA" type="range" min="1.3" max="3" step="0.05" value="2.1"><output>2.10</output></div>
+        <button class="btn small" type="button" id="plResample">重新抽样</button>
+        <button class="chip" type="button" id="plExp" aria-pressed="true">对照：指数分布（同均值）</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">最大值 / 均值<b class="plain" id="plMax">—</b></span>
+      <span class="stat">前 1% 样本的份额<b class="amber" id="plShare">—</b></span>
+      <span class="stat">双对数拟合斜率<b class="cyan" id="plFit">—</b></span>
+    </div>
+    <p class="panel-note">把 α 调到 1.3：尾巴变得极肥，"前 1% 拿走了大部分蛋糕"。再点掉"指数分布"对照——青色的指数分布曲线在双对数坐标下<b>向下弯曲</b>，一眼就能和幂律区分开。</p>
+  </section>
+
+  <!-- ============ 实验二：Kleiber 定律 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 08B · Kleiber 定律：动物的饭量与体重</h2>
+      <span class="panel-sub">双对数坐标下，十个物种落在一条直线上</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="kleiber" aria-label="双对数坐标下的动物体重与基础代谢率散点图及拟合直线"></canvas>
+      <p class="figcap">横轴 = 体重（千克，跨度 20 万倍），纵轴 = 基础代谢率（瓦特）。<b>琥珀</b> = 数据的最小二乘拟合；<b>绿</b> = 理论 3/4 幂律；<b>青虚</b> = 经典"表面积假说"的 2/3 幂律。看看数据跟谁更亲近。</p>
+    </div>
+    <footer class="panel-foot">
+      <div class="row">
+        <button class="chip" type="button" id="kb34" aria-pressed="true">3/4 幂律线（输运网络理论）</button>
+        <button class="chip" type="button" id="kb23" aria-pressed="false">2/3 幂律线（表面积假说）</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">拟合斜率<b class="amber" id="kbSlope">—</b></span>
+      <span class="stat">3/4 幂定律<b class="plain">0.750</b></span>
+      <span class="stat">2/3 表面积假说<b class="plain">0.667</b></span>
+    </div>
+    <p class="panel-note">数据横跨约 <b>5.3 个数量级</b>（从 21 克到 4 吨）。若代谢只是按体表面积散热，斜率该是 2/3；而实测数据几乎（但不完全）贴着 3/4——这个"几乎"为何存在，正是本节故事的主角。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">8.1</span>幂律：一个横跨学科的"签名"</h2>
+    <p>如果一个量 <code>x</code> 出现的频率按</p>
+    <p style="text-align:center"><code>P(x) ∝ x⁻ᵅ</code></p>
+    <p>衰减——即"大值稀有，但比你以为的更常见"——就称为<strong>幂律</strong>。它的最佳身份证是双对数坐标：在 log–log 图上，幂律必是直线，斜率就是 −α。上面实验的第一台仪器让你亲手体验这个"从弯曲到笔直"的魔术。</p>
+    <p>幂律奇怪地普遍：地震的能量（古登堡–里氏定律）、城市的人口（齐普夫定律）、个人财富（帕累托分布）、网页被链接的次数、战争伤亡的规模、单词的出现频率……这些来自物理、经济、语言的分布，长得惊人的相似。</p>
+
+    <h2><span class="h2no">8.2</span>肥尾的世界观：平均值失去意义</h2>
+    <p>与幂律相对的，是熟悉的<strong>正态分布</strong>：钟形曲线告诉你"大多数情况在平均值附近，极端情况极为罕见"。幂律恰恰相反：它没有"典型大小"的概念——你把 x 放大 10 倍，分布的形状（按比例看）一成不变，这叫<strong>尺度不变性</strong>。你也没法问"地震的典型震级是多少"，因为最大的那次地震可能比过去所有地震加起来还大。</p>
+    <p>更要命的是统计后果：当 α 足够小，幂律分布的方差、甚至均值都可能<strong>发散</strong>——样本越多，"样本均值"越不稳定。这解释了许多现实困惑：为什么"百年一遇"的灾害频繁出现（它根本不是按正态分布来的）；为什么金融市场里"重大新闻在解释市场走势"（塔勒布把这叫黑天鹅）。</p>
+    <div class="note warn">
+      <span class="note-t">当心"幂律一切论"</span>
+      <p>幂律的流行也带来了滥用：很多数据在双对数坐标上"看起来是直线"，但换一套统计检验就不成立了（第 7 章已经埋过这个伏笔）。更微妙的是——<strong>同一种数据可以既服从幂律，又能被别的分布很好地拟合</strong>。判断一个分布是不是幂律，是需要严格的统计方法学的，不只是一支笔和一张 log-log 纸。</p>
+    </div>
+
+    <h2><span class="h2no">8.3</span>Kleiber 定律：老鼠与大象的同一张饭票</h2>
+    <p>1932 年，农业科学家马克斯·克莱伯（Max Kleiber）发现：哺乳动物的基础代谢率 P，与体重 M 的关系近似</p>
+    <p style="text-align:center"><code>P ≈ 4.1 · M^0.75</code></p>
+    <p>从老鼠到大象，体重相差近 6 个数量级（实验里是 20 万倍），这条公式却保持惊人的精度。"3/4 从哪来"成了生理学几十年的悬案。最朴素的猜想是表面积假说：生物体发热靠体积，散热靠表面积，面积∝M^(2/3)，所以代谢也应∝M^(2/3)——但数据固执地指向 3/4，而不是 2/3。</p>
+    <p>1997 年，杰弗里·韦斯特（Geoffrey West）、詹姆斯·布朗（James Brown）与布莱恩·恩奎斯特（Brian Enquist）给出了一个漂亮（也有争议）的解释：生物体内输送氧气与养料的网络（血管、气管）是<strong>分形填充空间的最优输运网络</strong>，它与所有体型"自相似"——为了给三维身体供料，网络被迫长出接近四维的动力学，最终精确地给出指数 3/4。这套"<strong>WBE 模型</strong>"后来成为复杂性科学最著名的跨界成果之一，也被同行用更严格的数据持续质疑与检验。<em>一个理论既漂亮又被争论——这是这门学科的正常体温。</em></p>
+
+    <h2><span class="h2no">8.4</span>城市也是"生物"？标度律的延伸</h2>
+    <p>2007 年，韦斯特团队把同一把尺子量到了城市：随着城市人口 N 增长，基础设施（道路、电缆）呈<strong>亚线性</strong>（∝ N^0.85，规模经济），而创新、专利、财富乃至犯罪呈<strong>超线性</strong>（∝ N^1.15，规模放大）。同样的指数、不同的效应——"城市放大一切"，这句双关语背后是有斜率的。</p>
+    <p>无论你对这些具体数字打几分折扣，标度律的思想已经写下：<strong>复杂性科学最有名的"定律"几乎都不是精确的守恒律，而是统计规律；不是"必然如此"，而是"跨越尺度地近似如此"</strong>。寻找这种跨尺度的规律性，依然是对"有组织的复杂性"最有力的回答方式之一。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">8.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">判断一组数据是否近似服从幂律，最常用的第一步是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 算它的平均值正不正常</button>
+    <button class="opt" type="button" data-k="b">B. 画双对数坐标图，看生存函数是否近似为直线</button>
+    <button class="opt" type="button" data-k="c">C. 直接假设是幂律，不必检验</button>
+    <button class="opt" type="button" data-k="d">D. 用正态分布拟合</button>
+    <p class="explain">log–log 直线是幂律的"身份证"，但只是第一步——严格的判断需要统计检验与其他候选分布的对比。实验中你能同时看到幂律（直线）与指数分布（下弯曲线）的区别。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">对 Kleiber 定律（代谢率 ∝ 体重^0.75）的"输运网络解释"说了什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 代谢率与体重无关</button>
+    <button class="opt" type="button" data-k="b">B. 斜率 0.75 就是表面积假说的 2/3</button>
+    <button class="opt" type="button" data-k="c">C. 生物体内部分是自相似的分形输运网络，为三维身体供料所需的"最优设计"恰好给出 3/4 指数——同时也是有争议的理论</button>
+    <button class="opt" type="button" data-k="d">D. 纯属巧合，没有生物学含义</button>
+    <p class="explain">WBE 模型把血管的"自相似"网络结构与 3/4 指数联系起来，是复杂性科学最著名的跨界成果之一；但它至今仍在被数据和方法学家检验、修正——好理论的标志是值得被检验。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么对于肥尾的幂律分布（α 接近 1.x），"平均值"常常没有意义？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 因为删掉极值就没事了</button>
+    <button class="opt" type="button" data-k="b">B. 因为这种分布根本不存在平均值，无法计算</button>
+    <button class="opt" type="button" data-k="c">C. 因为平均值总是等于最大值</button>
+    <button class="opt" type="button" data-k="d">D. 因为极端样本对总和的贡献极大：均值、方差可能不收敛，样本越多，"样本均值"越不稳定——"典型值"这个概念本身失效了</button>
+    <p class="explain">实验里把 α 调小，你会看到最大值/均值之比暴涨（如 10⁴ 倍）。此时经验均值被个别极端样本挟持，"百年一遇"会扎堆出现——这不是数据出错了，是分布本身的脾气。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>标度律是我们"俯视"复杂系统的一条捷径。下一章折返地面，钻进泥土里：认识真正的自组织工程师——蚂蚁。没有任何一只蚂蚁知道"最短路径"的存在，但蚁群会自己找到它。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch07-networks.html"><span class="dir">← 上一章</span><span class="t">网络：六度与枢纽</span></a>
+      <a class="next" href="ch09-ants.html"><span class="dir">下一章 →</span><span class="t">蚁群与群体智能</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 08A：幂律生成器
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("plaw");
+  if (!cv) return;
+  const LW = 960, LH = 360;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  let alpha = 2.1, xs = [], mean = 0, maxX = 1, fitSlope = 0, showExp = true;
+
+  function sample() {
+    xs = [];
+    for (let i = 0; i < 3000; i++) {
+      const u = Math.random();
+      let x = Math.pow(1 - u, -1 / (alpha - 1));
+      if (!isFinite(x) || x > 1e7) x = 1e7;
+      xs.push(x);
+    }
+    xs.sort(function (a, b) { return a - b; });
+    let sum = 0;
+    for (let i = 0; i < xs.length; i++) sum += xs[i];
+    mean = sum / xs.length;
+    maxX = xs[xs.length - 1];
+
+    // 前 1% 份额
+    const k = Math.max(1, Math.floor(xs.length * 0.01));
+    let topSum = 0;
+    for (let i = xs.length - k; i < xs.length; i++) topSum += xs[i];
+    document.getElementById("plShare").textContent = (topSum / sum * 100).toFixed(0) + "%";
+    document.getElementById("plMax").textContent =
+      (maxX >= 10000 ? maxX.toExponential(1) : Math.round(maxX)) + " / " + mean.toFixed(1);
+
+    // 双对数拟合（P ∈ [0.02, 0.9] 的生存函数段）
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i = 0; i < xs.length; i += 3) {
+      const P = (xs.length - i) / xs.length;
+      if (P > 0.9 || P < 0.02 || xs[i] <= 0) continue;
+      const lx = Math.log10(xs[i]), ly = Math.log10(P);
+      n++; sx += lx; sy += ly; sxx += lx * lx; sxy += lx * ly;
+    }
+    fitSlope = n > 2 ? (n * sxy - sx * sy) / (n * sxx - sx * sx) : 0;
+    document.getElementById("plFit").textContent =
+      fitSlope.toFixed(2) + "  (理论 -" + (alpha - 1).toFixed(2) + ")";
+    draw();
+  }
+
+  function draw() {
+    ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, LW, LH);
+    ctx.font = "11px Consolas, monospace";
+
+    /* —— 左：线性直方图 —— */
+    const L1 = 40, R1 = 430, T1 = 42, B1 = 320;
+    ctx.strokeStyle = "#223040";
+    ctx.strokeRect(L1, T1, R1 - L1, B1 - T1);
+    const BINS = 30;
+    const counts = new Array(BINS).fill(0);
+    for (let i = 0; i < xs.length; i++) {
+      let b = Math.floor(xs[i] / maxX * BINS);
+      if (b >= BINS) b = BINS - 1;
+      counts[b]++;
+    }
+    let maxC = 1;
+    for (let b = 0; b < BINS; b++) if (counts[b] > maxC) maxC = counts[b];
+    const bw = (R1 - L1) / BINS;
+    for (let b = 0; b < BINS; b++) {
+      const h = (B1 - T1 - 20) * counts[b] / maxC;
+      ctx.fillStyle = "#5fc8e8";
+      ctx.fillRect(L1 + b * bw + 1, B1 - h - 12, bw - 2, h);
+    }
+    ctx.fillStyle = "#74889b";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("线性坐标：横轴 0 → " + (maxX >= 10000 ? maxX.toExponential(1) : Math.round(maxX)), L1, T1 - 18);
+    ctx.fillText("几乎所有样本挤在最左侧——细节全在看不见的尺子里", L1, B1 + 6);
+
+    /* —— 右：双对数生存函数 —— */
+    const L2 = 520, R2 = 930, T2 = 42, B2 = 320;
+    const LXMAX = Math.max(2, Math.ceil(Math.log10(maxX)));
+    const LPMIN = -4;
+    function px(x) { return L2 + (Math.log10(x)) / LXMAX * (R2 - L2); }
+    function py(p) { return B2 - (Math.log10(p) - LPMIN) / (0 - LPMIN) * (B2 - T2); }
+    ctx.strokeStyle = "#223040";
+    ctx.strokeRect(L2, T2, R2 - L2, B2 - T2);
+    // 网格：10 的幂
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let d = 0; d <= LXMAX; d++) {
+      const x = px(Math.pow(10, d));
+      ctx.strokeStyle = "rgba(34,48,64,0.55)";
+      ctx.beginPath(); ctx.moveTo(x, T2); ctx.lineTo(x, B2); ctx.stroke();
+      ctx.fillStyle = "#74889b";
+      ctx.fillText("10" + (d === 0 ? "⁰" : "＾" + d), x, B2 + 6);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let e = 0; e >= LPMIN; e--) {
+      const y = py(Math.pow(10, e));
+      ctx.strokeStyle = "rgba(34,48,64,0.55)";
+      ctx.beginPath(); ctx.moveTo(L2, y); ctx.lineTo(R2, y); ctx.stroke();
+      ctx.fillStyle = "#74889b";
+      ctx.fillText("10" + (e === 0 ? "⁰" : "＾" + e), L2 - 8, y);
+    }
+    // 指数分布对照
+    if (showExp) {
+      ctx.strokeStyle = "rgba(95,200,232,0.75)";
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const x = Math.pow(10, LXMAX * i / 160);
+        const p = Math.exp(-(x - 1) / mean);
+        if (p < 1e-4) break;
+        const X = px(x), Y = py(p);
+        if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    // 幂律数据点
+    ctx.fillStyle = "rgba(240,169,76,0.9)";
+    for (let i = 0; i < xs.length; i += 3) {
+      const P = (xs.length - i) / xs.length;
+      if (P < 1e-4 || xs[i] <= 0) continue;
+      ctx.fillRect(px(xs[i]) - 1.2, py(P) - 1.2, 2.4, 2.4);
+    }
+    // 拟合线（裁剪到画布范围）
+    ctx.strokeStyle = "rgba(87,217,139,0.9)";
+    const x1 = 1, p1 = 0.9;
+    const lx1 = Math.log10(x1), lp1 = Math.log10(p1);
+    let lxe = LXMAX;
+    const lpe = lp1 + fitSlope * (lxe - lx1);
+    if (lpe < LPMIN) lxe = lx1 + (LPMIN - lp1) / fitSlope;
+    if (lxe > lx1 + 0.2) {
+      ctx.beginPath();
+      ctx.moveTo(px(Math.pow(10, lx1)), py(Math.pow(10, lp1)));
+      ctx.lineTo(px(Math.pow(10, lxe)), py(Math.pow(10, Math.max(LPMIN, lp1 + fitSlope * (lxe - lx1)))));
+      ctx.stroke();
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#57d98b";
+    ctx.fillText("拟合斜率 " + fitSlope.toFixed(2), L2 + 6, T2 + 8);
+    ctx.fillStyle = "#74889b";
+    ctx.fillText("双对数坐标：P(X ≥ x)  vs  x", L2, T2 - 18);
+  }
+
+  CT.range("plA", function (v) { alpha = v; sample(); return v.toFixed(2); });
+  document.getElementById("plResample").addEventListener("click", sample);
+  const expBtn = document.getElementById("plExp");
+  expBtn.addEventListener("click", function () {
+    showExp = !showExp;
+    expBtn.setAttribute("aria-pressed", String(showExp));
+    draw();
+  });
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  sample();
+})();
+
+/* ============================================================
+   实验 08B：Kleiber 定律
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("kleiber");
+  if (!cv) return;
+  const LW = 960, LH = 460;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  // 物种、体重(kg)、基础代谢率(W) —— 近似文献值
+  const DATA = [
+    ["小鼠", 0.021, 0.17],
+    ["大鼠", 0.3, 1.3],
+    ["豚鼠", 0.45, 1.85],
+    ["兔", 2.5, 7.4],
+    ["猫", 4, 10.6],
+    ["狗", 15, 31],
+    ["绵羊", 50, 75],
+    ["人", 70, 95],
+    ["牛", 600, 480],
+    ["大象", 4000, 2100],
+  ];
+
+  const LX0 = -2, LX1 = 4, LY0 = -1.2, LY1 = 4;
+  const MX = 84, MT = 40, MB = 58, MR = 36;
+  const PW = LW - MX - MR, PH = LH - MT - MB;
+  let show34 = true, show23 = false;
+  let slope = 0, intercept = 0;
+
+  function X(lx) { return MX + (lx - LX0) / (LX1 - LX0) * PW; }
+  function Y(ly) { return MT + PH - (ly - LY0) / (LY1 - LY0) * PH; }
+
+  function regress() {
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    DATA.forEach(function (d) {
+      const lx = Math.log10(d[1]), ly = Math.log10(d[2]);
+      n++; sx += lx; sy += ly; sxx += lx * lx; sxy += lx * ly;
+    });
+    slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    intercept = (sy - slope * sx) / n;
+    document.getElementById("kbSlope").textContent = slope.toFixed(3);
+  }
+
+  function draw() {
+    ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, LW, LH);
+    ctx.font = "11px Consolas, monospace";
+
+    // 网格（十年一格）
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let d = LX0; d <= LX1; d++) {
+      const x = X(d);
+      ctx.strokeStyle = "rgba(34,48,64,0.6)";
+      ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x, MT + PH); ctx.stroke();
+      ctx.fillStyle = "#74889b";
+      const lbl = d < 0 ? "0." + "0".repeat(-d - 1) + "1" : String(Math.pow(10, d));
+      ctx.fillText(lbl, x, MT + PH + 8);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let e = Math.ceil(LY0); e <= LY1; e++) {
+      const y = Y(e);
+      ctx.strokeStyle = "rgba(34,48,64,0.6)";
+      ctx.beginPath(); ctx.moveTo(MX, y); ctx.lineTo(MX + PW, y); ctx.stroke();
+      ctx.fillStyle = "#74889b";
+      ctx.fillText("10" + (e === 0 ? "⁰" : "＾" + e), MX - 8, y);
+    }
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillStyle = "#74889b";
+    ctx.fillText("纵轴：基础代谢率 P（瓦特）", MX, MT - 22);
+    ctx.textAlign = "right";
+    ctx.fillText("横轴：体重 M（千克）", MX + PW, MT + PH + 30);
+
+    // 参考线：锚在"人"的位置
+    const anchorX = Math.log10(70), anchorY = Math.log10(95);
+    function refLine(sl, color, dash) {
+      const lx1 = LX0, lx2 = LX1;
+      const lyAt = function (lx) { return anchorY + sl * (lx - anchorX); };
+      ctx.strokeStyle = color;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(X(lx1), Y(lyAt(lx1)));
+      ctx.lineTo(X(lx2), Y(lyAt(lx2)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (show34) refLine(0.75, "rgba(87,217,139,0.85)", [6, 5]);
+    if (show23) refLine(0.6667, "rgba(95,200,232,0.85)", [3, 4]);
+
+    // 回归线
+    ctx.strokeStyle = "rgba(240,169,76,0.95)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(X(LX0), Y(intercept + slope * LX0));
+    ctx.lineTo(X(LX1), Y(intercept + slope * LX1));
+    ctx.stroke();
+    ctx.lineWidth = 1;
+
+    // 数据点与标签
+    DATA.forEach(function (d) {
+      const lx = Math.log10(d[1]), ly = Math.log10(d[2]);
+      const x = X(lx), y = Y(ly);
+      ctx.fillStyle = "#f0a94c";
+      ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#c7d3df";
+      ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      ctx.fillText(d[0], x + 7, y - 5);
+      ctx.fillStyle = "#74889b";
+      ctx.textBaseline = "top";
+      ctx.fillText(d[1] + "kg", x + 7, y + 4);
+    });
+
+    // 斜率标注
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.font = "13px Consolas, monospace";
+    ctx.fillStyle = "#f0a94c";
+    ctx.fillText("数据拟合斜率 ≈ " + slope.toFixed(3), MX + 10, MT + 12);
+    ctx.font = "11px Consolas, monospace";
+  }
+
+  document.getElementById("kb34").addEventListener("click", function () {
+    show34 = !show34;
+    this.setAttribute("aria-pressed", String(show34));
+    draw();
+  });
+  document.getElementById("kb23").addEventListener("click", function () {
+    show23 = !show23;
+    this.setAttribute("aria-pressed", String(show23));
+    draw();
+  });
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+
+  regress();
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 课 · 归类分组：MECE 的分法 — 《金字塔原理》表达工坊</title>
+<meta name="description" content="《金字塔原理》第四课：把九条门店举措按「客流 / 客单价 / 复购」分拣一遍，用待判筐处理跨组与标准外卡，再比较两套备选分组，练成先定标准再做归类的 MECE 纪律。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 课私有样式 c04- ===== */
+.c04-step { margin: 0 0 20px; }
+.c04-step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px dashed var(--line-strong); }
+.c04-step-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: var(--jin-2); border: 1px solid var(--line-strong); padding: 2px 7px; }
+.c04-step-head h4 { margin: 0; font-size: 15.5px; }
+.c04-step-hint { margin-left: auto; font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.c04-off { display: none; }
+.c04-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.c04-bank.c04-empty { display: block; border-style: dashed; }
+.c04-bank.c04-empty::after { content: "卡池已清空 · 九张卡都已归位"; display: block; padding: 8px 0; text-align: center; font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.c04-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; }
+.c04-item-t { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c04-item-x { font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+.c04-item.picked { outline: 2px solid var(--zhu); outline-offset: 1px; }
+.c04-mark { margin-top: 4px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em; }
+.c04-ok .c04-mark { color: var(--dian); }
+.c04-no .c04-mark { color: var(--zhu); }
+.c04-cross { box-shadow: inset 0 0 0 1px var(--jin); }
+.c04-cross .c04-mark { color: var(--jin-2); }
+.c04-buckets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
+.c04-bucket { display: flex; flex-direction: column; min-height: 118px; }
+.c04-bucket h4 { margin: 0 0 3px; display: flex; gap: 6px; align-items: baseline; justify-content: space-between; }
+.c04-bucket h4 small { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--muted); font-weight: 400; }
+.c04-bucket-hint { margin: 0 0 8px; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); }
+.c04-bucket .bucket-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.c04-bucket .bucket-list:empty::after { content: "空栏位"; font-size: 10.5px; color: var(--muted); border: 1px dashed var(--line); padding: 9px 8px; text-align: center; }
+.c04-drop { align-self: flex-start; }
+.c04-tray { margin: 14px 0 0; padding: 12px 14px; border: 1px dashed var(--jin); background: var(--jin-soft); }
+.c04-tray-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 4px; }
+.c04-tray-head h4 { margin: 0; font-size: 14px; color: var(--ink); }
+.c04-tray-head small { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; color: var(--jin-2); }
+.c04-tray-head .cnt { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--jin-2); }
+.c04-tray-hint { margin: 0 0 8px; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); }
+.c04-tray .bucket-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; }
+.c04-tray .bucket-list:empty::after { content: "暂无 · 放不进三组的卡先放这里"; font-size: 10.5px; color: var(--muted); border: 1px dashed var(--line-strong); padding: 8px; width: 100%; text-align: center; }
+.c04-tray .c04-item { width: 100%; }
+.c04-fb { margin: 8px 0 0; padding-left: 18px; }
+.c04-fb li { margin: 6px 0; font-size: 12px; line-height: 1.7; }
+.c04-why { color: var(--ink-3); display: block; margin-top: 2px; }
+.c04-miss { color: var(--zhu); font-weight: 700; }
+.c04-hit { color: var(--dian); font-weight: 700; }
+.c04-diag { margin: 12px 0 0; padding: 12px 14px; border: 1px dashed var(--line-strong); background: var(--paper-2); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c04-diag h5 { margin: 0 0 7px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--jin-2); font-weight: 400; text-transform: uppercase; }
+.c04-diag ul { margin: 0; padding-left: 1.1em; }
+.c04-diag li { margin: 0.4em 0; }
+.c04-diag b { color: var(--ink); }
+.c04-alt-fb { display: none; margin: 12px 0 0; padding: 12px 15px; font-size: 13px; line-height: 1.8; border-left: 3px solid var(--zhu); background: var(--zhu-soft); color: var(--ink-2); }
+.c04-alt-fb.show { display: block; }
+.c04-alt-fb.c04-okfb { border-left-color: var(--dian); background: var(--dian-soft); }
+.c04-alt-fb b { color: var(--ink); }
+.c04-txt { line-height: 1.75; }
+.c04-txt b { color: var(--ink); }
+.c04-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c04-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c04-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c04-conclusion p:last-child { margin-bottom: 0; }
+.c04-conclusion b { color: var(--ink); }
+@media (max-width: 860px) {
+  .c04-bank { grid-template-columns: 1fr; }
+  .c04-buckets { grid-template-columns: 1fr; }
+  .c04-step-hint { margin-left: 0; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">△</span><span><span class="bt">金字塔</span> <span class="bs">表达工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 04 / 08 · PART I</span>
+<span class="tb-title">归类分组</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 04 · MUTUALLY EXCLUSIVE, COLLECTIVELY EXHAUSTIVE</p>
+<p class="chapno">第 <b>04</b> / 08 课 · PART I · 结构与表达 · <span class="coords">约 30 分钟</span></p>
+<h1>归类分组：<br>MECE 的分法</h1>
+<p class="lede">季度复盘会上，你提出三条举措：加大投放、提升客单、做好会员。老板问了两个问题：第一条和第三条是不是都在拉新？为什么没有提门店人手不够？会议室安静了两秒。三条里没有一条是错的，但它们不是一组：前两条重叠，门店供给整块漏在外面。归类分组（grouping）不是把想法排整齐，而是先选定一把尺子，再把材料量进去——让每张卡只能落进一个格子，且没有一个格子空着。本课先把九条门店举措按同一把尺子分拣一次，再比较两套备选分组；你会看到，MECE（相互独立、完全穷尽）真正考验的不是分类技巧，是你敢不敢先把标准说清楚。</p>
+<p class="bookmap">原书对应：<b>第一篇 写作的逻辑</b> · 横向关系 · 归类分组 · MECE</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 04</span>
+<h2>MECE 分拣台</h2>
+<span class="station-sub">SORT BY ONE RULER, NOT BY FEELING</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>一把尺子，一次分完</h3>
+<p class="mini">分拣标准只有一句话：按「单店营收 = 来的人 × 每单买多少 × 还来不来」，把九条举措分进客流、客单价、复购三组。放不进三组的卡，放进待判筐——那说明标准有边界，不是你在认输。下面的分法与判词是本教程的教学概括，不是原书原话。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 区域门店</span><span>EXHIBIT 04 · 教学示例</span></div>
+<p class="quote">下季度，我们要把 8 家门店的月均营收提升 12%。路径分三组：让更多人来、让每单买得更多、让来过的人再来。市场部据此列了九条举措，请你按这个标准归类。</p>
+<p>九条举措听起来都有道理，但它们不在同一个层面上：有的拉新，有的抬单价，有的让人回头，还有一条其实在动门店数量。先别急着排优先级——第一件事是让每张卡只能落进一个格子。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">MECE 分拣台 · 九条举措，三组加一个待判筐</span>
+<span class="wb-status" id="c04-status" aria-live="polite">待分拣 · 0 / 9 已归位</span>
+</div>
+<div class="wb-body">
+
+<div class="c04-step" id="c04-step1">
+<div class="c04-step-head">
+<span class="c04-step-no">STEP 1</span>
+<h4>按「单店营收驱动」把九张卡分进三组</h4>
+<span class="c04-step-hint">先点一张卡，再点栏位的「放入」</span>
+</div>
+<p class="note-strip"><b>本轮标准：</b>来的人多不多（客流）、每单买多少（客单价）、来过的人还来不来（复购）。放不进这三组的，放进下面的待判筐；一张卡只能在一个地方。</p>
+
+<h4 style="margin:14px 0 8px;font-size:13.5px">举措卡池</h4>
+<div class="sort-bank c04-bank" id="c04-bank">
+<button class="sort-item c04-item" type="button" data-id="k3"><span class="c04-item-t">CARD 01</span><span class="c04-item-x">连续 7 天到店签到送一杯，第 7 天可兑。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k7"><span class="c04-item-t">CARD 02</span><span class="c04-item-x">关停 2 家持续亏损门店，把 4 名店员集中到 6 家高潜门店。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k1"><span class="c04-item-t">CARD 03</span><span class="c04-item-x">工作日午间到周边写字楼做企业团购地推，首单五折。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k5"><span class="c04-item-t">CARD 04</span><span class="c04-item-x">每周三会员日，第二杯半价。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k9"><span class="c04-item-t">CARD 05</span><span class="c04-item-x">在小红书投放「9.9 元早餐套餐」的探店内容。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k2"><span class="c04-item-t">CARD 06</span><span class="c04-item-x">默认杯型改为大杯（+3 元），点单页加推「加浓」。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k4"><span class="c04-item-t">CARD 07</span><span class="c04-item-x">小程序首页「附近门店」排序提前，新客首单免配送。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k6"><span class="c04-item-t">CARD 08</span><span class="c04-item-x">上线「咖啡 + 现烤可颂」套餐，套餐价比单点低 4 元。</span></button>
+<button class="sort-item c04-item" type="button" data-id="k8"><span class="c04-item-t">CARD 09</span><span class="c04-item-x">对 30 天未到店会员发一张 8 折召回券。</span></button>
+</div>
+
+<div class="buckets c04-buckets">
+<div class="bucket c04-bucket" data-bucket="traffic">
+<h4>客流 <small>TRAFFIC</small><span class="cnt" data-cnt="traffic">0 张</span></h4>
+<p class="c04-bucket-hint">让更多人来：拉新、引流、降低第一次到店的门槛。</p>
+<button class="btn small c04-drop" type="button" data-drop="traffic">放入「客流」</button>
+<div class="bucket-list" data-list="traffic"></div>
+</div>
+<div class="bucket c04-bucket" data-bucket="ticket">
+<h4>客单价 <small>TICKET</small><span class="cnt" data-cnt="ticket">0 张</span></h4>
+<p class="c04-bucket-hint">让每单买得更多、更贵：杯型、套餐、加料。</p>
+<button class="btn small c04-drop" type="button" data-drop="ticket">放入「客单价」</button>
+<div class="bucket-list" data-list="ticket"></div>
+</div>
+<div class="bucket c04-bucket" data-bucket="repeat">
+<h4>复购 <small>REPEAT</small><span class="cnt" data-cnt="repeat">0 张</span></h4>
+<p class="c04-bucket-hint">让来过的人再来：签到、召回、会员日。</p>
+<button class="btn small c04-drop" type="button" data-drop="repeat">放入「复购」</button>
+<div class="bucket-list" data-list="repeat"></div>
+</div>
+</div>
+
+<div class="c04-tray" data-bucket="other">
+<div class="c04-tray-head">
+<h4>待判筐 · 标准之外</h4>
+<small>OUT OF SCOPE</small>
+<span class="cnt" data-cnt="other">0 张</span>
+</div>
+<p class="c04-tray-hint">放不进三组的卡先放这里。放进去不是认输，是承认标准有边界——但要在交结果时说明白。</p>
+<button class="btn small ghost c04-drop" type="button" data-drop="other">放入「待判筐」</button>
+<div class="bucket-list" data-list="other"></div>
+</div>
+</div>
+
+<div class="c04-step c04-off" id="c04-step2">
+<div class="c04-step-head">
+<span class="c04-step-no">STEP 2</span>
+<h4>同一个主结论，两套备选分组，哪一套更 MECE？</h4>
+<span class="c04-step-hint">选好之后点下面的「提交判断」</span>
+</div>
+<p class="small" style="margin:0 0 10px">有人把同样的九条举措换了个分法。两套方案都说得通，但只有一套经得起「有没有重叠、有没有遗漏」这两个追问。</p>
+<div class="choice-list c04-alt" id="c04-alt">
+<button class="choice" type="button" data-k="a"><span class="k">甲</span><span class="c04-txt"><b>按目的分：</b>拉新（让更多人来） / 提客单（让每单更贵） / 留客（让来过的人再来）</span></button>
+<button class="choice" type="button" data-k="b"><span class="k">乙</span><span class="c04-txt"><b>按渠道分：</b>线上动作 / 线下动作 / 会员动作</span></button>
+</div>
+<div class="c04-alt-fb" id="c04-alt-fb" aria-live="polite"></div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c04-submit" type="button" disabled>提交分拣</button>
+<button class="btn ghost small" id="c04-reset" type="button">重新开始</button>
+<span class="hint" id="c04-hint">先读标准，再点卡、点栏位放入。</span>
+</div>
+</div>
+
+<div class="c04-conclusion c04-off" id="c04-conclusion">
+<h4>收束 · 分组之前，先说标准</h4>
+<p>MECE 分拣真正训练的，不是把卡片放进格子的手速，而是<b>先写下标准</b>的习惯：一次分组只用一把尺子，让每张卡只能归属一组，并在交出结果时补一句「这个标准不覆盖什么」。</p>
+<p>边界也要说清楚：MECE 是检查遗漏的纪律，不是数学证明。真实问题里总会有归不进去的东西——正确做法是把它放进显式的「暂未归类」，说明它为什么不在标准内、打算怎么处理，而不是硬塞进某一组，或悄悄删掉。读者追问「还有呢」时，你能拿出边界，比能背出三组名字有用。</p>
+<p>下一步：三组卡已经有了，接下来决定它们的<b>顺序</b>——同一组理由换个顺序，读者理解的成本完全不同。第 05 课把顺序和概括句一起练。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「MECE」与「分得平均」不是一回事：三组可以是 5/2/2，只要每组只用一个标准、合起来覆盖你声明的范围。也别把「暂未归类」藏掉——显式的例外比假装穷尽更诚实，追问时也接得住。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>三条建议，为什么不能是一堆</h2>
+<p>你大概听过这样的汇报：对方说「关于这件事，我想讲三点」，然后三点各说各的，第一点讲客户，第二点讲流程，第三点讲预算。你听完会觉得「信息不少」，可让你复述，你只能说出「他讲了三件事」。</p>
+<p>问题不在三点，在它们不是一个组。同一组里的思想，必须属于同一个逻辑范畴（logical category）：要么都在回答同一个问题，要么都是同一个整体的组成部分，要么都指向同一个结果。三句都在讲「怎么让新客第一次进店」，它们是一组；一句讲拉新、一句讲装修、一句讲排班，即使都用「建议」开头，也只是三个句子排在一起。</p>
+<p>人的工作记忆很有限，这是一句被说滥了的话；真正有用的是后半句：大脑会主动把零散信息归组，归不了组就记不住。你给三件不属于同一类的事，听的人得一边听一边替你分类，这份力气本该你在开口前花掉。分组（grouping）做的就是这件事：替读者把材料先归好类，让他把注意力放在判断上，而不是放在整理上。</p>
+<p>有一个很笨但有效的检验：把一组的标题盖住，只看里面三条，问自己「它们能不能被同一句话概括」。能，说明它们在同一范畴；不能，说明你只是把它们排在了相邻的位置。</p>
+
+<h2><span class="h2no">4.2</span>先定标准，再放材料</h2>
+<p>多数人的写法是反的：先把材料摆出来，再给每组安一个标题。于是标题跟着材料走——第一组叫「市场动作」，第二组叫「内部动作」，第三组叫「其他」。这样分出来的组，看起来齐，一被追问就散。</p>
+<p>正确的顺序是先定标准，再放材料。标准是一句话，必须能在放第一张卡之前说出来。比如这一课的标准是「单店营收的驱动因素」：营收大致等于来的人 × 每单买多少 × 还来不来。三组于是确定为客流、客单价、复购。这句话一出口，每张卡该去哪，就有了依据，不再靠感觉。</p>
+<div class="figure">
+<div class="exhibit"><span class="ex-no">EXHIBIT 04-B</span><b>一个主结论，三个驱动</b><span class="ex-note">教学示例</span></div>
+<div class="fig-body">
+<div class="pyr">
+<div class="pyr-lv"><div class="pyr-node is-top">月均营收提升 12%（现有八家门店）</div></div>
+<div class="pyr-lv">
+<div class="pyr-node">客流：让更多人来</div>
+<div class="pyr-node">客单价：让每单更贵</div>
+<div class="pyr-node">复购：让来过的人再来</div>
+</div>
+</div>
+</div>
+<p class="figure-cap">分组标准决定骨架：三个驱动各占一层，互不重叠。图里的公司、数字与举措都是教学示例；门店数量与组合不在这个骨架里，要另写一句边界。</p>
+</div>
+<p>找不到标准时，有个捷径：先写下你希望读者看完之后做出的那个决定，再问「要他下这个决心，材料该按什么归组」。决定清楚了，标准往往自己就浮出来——这也是同一批材料给财务看和给运营看，该用的分法不一样的原因。</p>
+<p>标准从哪里来？通常有三个来源。一是对象：你分的是客户、举措还是问题，对象本身有天然维度（行业、环节、层级）。二是目的：读者拿这组分类去做什么判断——要批预算，就按花钱的科目分；要排优先级，就按影响大小分。三是读者的疑问：他听完最想追问什么，你就按那个问题的答案来分。三者之中，目的最容易被忽略，也最有用；先问「读者要拿它做什么」，标准通常就定了。</p>
+<p>标准一旦定了，中途就不能换。你在「客流」组里放一张「延长营业时间」，这一张依据的其实是「营业能力」，不是「客流驱动」——听的人会立刻察觉这组混进了第二种东西。标准唯一性是 MECE 的前提：一份分组里只能有一把尺子。时间、结构、重要性、因果都可以当尺子，但一次只能用一把（第 05 课展开这四种顺序）。</p>
+
+<h2><span class="h2no">4.3</span>MECE 的两个检查动作</h2>
+<p>MECE（mutually exclusive, collectively exhaustive）常译作「相互独立、完全穷尽」，它不是一个分类方法，而是两个检查动作。</p>
+<p>第一个动作问相互独立：有没有一张卡能同时落进两个格子？如果能，先别怪卡，怪标准。比如把客户投诉分成「产品质量」「服务态度」「物流速度」，标准是「出问题的环节」，看上去互斥；可一旦出现「因为物流慢，咖啡送到时凉了」，它同时踩中两组。这时候要么把判定规则写清楚（以第一责任环节为准），要么承认这条投诉得拆成两条。互斥不是靠愿望，是靠判定规则。</p>
+<p>第二个动作问完全穷尽：按这个标准，还有哪些东西存在，却没有出现在任何一组里？注意，穷尽不等于穷举细节。没人能列完所有细节，也不需要；你要穷尽的是「你声明的那一层」。如果这组分类的对象是「现有八家门店的营收动作」，那么关店、迁址、改加盟模式都不在这一层——它们不是遗漏，是边界外。真正要补的是：在声明的范围内，有没有明明存在、却没人认领的动作。</p>
+<div class="callout tip"><span class="tag">做法</span><p><b>两分钟自查：</b>拿一份你写过的「三点建议」，做三个动作。① 每组用一句话说出共同点，说不出来，说明这组是拼的；② 把任意两张卡对调位置，看会不会出现「放哪组都行」——会，就是重叠；③ 问「按这个标准，还有什么是存在但没被我提到的」——答不上来，就是遗漏。</p></div>
+<p>两个动作之外，还要拆掉两个误解。MECE 不等于平均：三组可以是 5/2/2，只要每组只用一个标准。MECE 也不等于「更细更好」：组越细，重叠与遗漏的机会越多，读者也越难记住；三到五组通常已经够用，再多就该考虑分层。</p>
+
+<h2><span class="h2no">4.4</span>三种假分组</h2>
+<p>第一种是按重要性分，却混进时间。比如三组叫「短期见效」「中期布局」「长期投入」，名字像时间，排序依据却是「多久见效」和「投入多少」两个维度。读者会发现「短期」那组里既有便宜的、也有贵的，于是追问：到底按什么分的？</p>
+<p>第二种是留下一个垃圾筐。前两组认真分完，剩下的都塞进「其他」。问题是「其他」里的东西往往不属于同一范畴：一条渠道问题、一条人事问题、一条数据问题，只因为「没被前两组收走」而待在一起。这样的组比不分更糟，它让读者以为你处理过了。</p>
+<p>第三种是硬凑。为了让三点看起来整齐，把一件完整的事拆成三条：「建立机制」「明确责任」「定期复盘」——这三条其实是同一件事的三个零件，任何一条单独拿出来都不成立，顺序也无从谈起。硬凑出来的结构，读者一句追问就能拆穿。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>有人批评 MECE 是咨询公司的形式主义，一套正确的废话。这个批评有一半是对的：MECE 不是数学证明，它是一条检查纪律。你不可能真的证明「穷尽」，只能说明在你的范围与前提下没有明显缺口。真正危险的从来不是「暂时归不进去」，而是把归不进去的东西藏起来——硬塞进某一组，或者假装它不存在。显式的「暂未归类」比虚假的完美好用，它让读者知道边界在哪，也给了你下一轮继续分的入口。</p></div>
+<p>所以判断一份分组好不好，别只看它是否整齐，要看它经不经得起两个追问：这一组的共同点是什么？不在这三组里的东西去哪了？两个问题都能答，分组才是可用的；答不上来，说明你只是把材料挪了挪位置。</p>
+
+<h2><span class="h2no">4.5</span>交出去之前，补一句边界</h2>
+<p>一份分组结果交出去之前，至少补两句：我按什么标准分的，这个标准不覆盖什么。第一句让读者知道你不是随手分的；第二句替你挡住「还有呢」的追问。</p>
+<p>举例。同一份门店营收分组，可以在标题下写一行小字：「本组按单店营收驱动划分，只覆盖现有八家门店的营收动作；关店、迁址、加盟模式调整属于门店组合决策，另行讨论。」这一行不是免责声明，是分组的说明书。有了它，「关店」那张卡被放进「暂未归类」就不是遗漏，而是边界；读者即使不同意，也知道该在哪里跟你讨论。</p>
+<p>「暂未归类」也要写清楚打算怎么办：这一轮不做，下一轮单开一组，还是需要补数据才能判断。三种处理方式对应三种责任，含糊的「后续再看」等于没处理。</p>
+<p>一个可以当天就用的动作：在分组结果最上面加两行，第一行写标准，第二行写边界；再回头检查九张卡，凡是落在第二行排除范围里的，都放进「暂未归类」，别悄悄删掉。这两行只花两分钟，却能省掉会议里一半的「还有呢」。</p>
+<p>分组完成之后，才轮到排序与概括。三组卡已经各就各位，接下来要决定组内按什么顺序讲、每组的标题怎么写——顺序不对，读者理解的成本会翻倍；概括句不对，整组会被读成清单。第 05 课接着练这两件事。</p>
+<blockquote class="quote-block">明托的提醒，大意是：同一组里的思想必须属于同一逻辑范畴，并且能被一句概括句统一起来；先分组，再谈顺序，顺序乱了，往往是因为分组本来就不干净。<span class="src">——明托论横向关系中的归类分组（大意，见中译本第一篇「写作的逻辑」相关章节）</span></blockquote>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">MECE 里说的「相互独立」，最接近下面哪个意思？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>每组内部的条目互不相关，各讲各的</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>同一张卡不能同时属于两组，条目之间不重叠</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>每组的大小应该大致相等，三组各占三分之一</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每组必须包含同样数量的细节，才算完整</span></button>
+<p class="explain">B 正确：相互独立说的是归属的唯一性——一张卡只能进一个格子，两张卡不能在同一个问题上重叠。A 把「独立」误解成「互不相关」，可同一组的思想恰恰要相关；C 是「MECE 等于平均分」的误读，三组可以是 5/2/2；D 把穷尽误解成穷举细节，细节再多也不等于分类清楚。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪种分组最可能不 MECE？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>项目进度分为：已完成 / 进行中 / 未开始</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>客户反馈分为：产品问题 / 服务问题 / 价格问题</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>待办事项分为：重要问题 / 紧急问题 / 其他问题</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>培训安排分为：第一周 / 第二周 / 第三周</span></button>
+<p class="explain">C 正确：「重要」和「紧急」是两个维度（影响大小与时间压力），同一件事可以既重要又紧急；「其他」又成了垃圾筐，装进去的东西往往不属于同一范畴。A 按进度状态分、B 按问题环节分、D 按时间分，都是单一标准、彼此不重叠，覆盖范围也说得清。判断 MECE，先问「标准是不是只有一个」。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">你要向管理层说明「下季度该做哪三件事」，下面哪种分组标准最合适？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>按负责人分：张三负责的 / 李四负责的 / 王五负责的</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>按投入金额分：50 万以上 / 20 到 50 万 / 20 万以下</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>按提出时间分：三月提出的 / 四月提出的 / 五月提出的</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>按「见效速度 × 资源代价」分：本周就能做且不花钱 / 需要预算但本季度见效 / 下季度再评估</span></button>
+<p class="explain">D 正确：分组标准要服务读者的判断。管理层要决定「先做哪件、资源怎么给」，按见效速度与资源代价分，正好对上这个决策。A 与 B 虽然是单一口径，但分完读者仍不知道先做哪件；C 的时间维度回答不了优先级。标准没有绝对的对错，只有「是否服务这次判断」的区别。</p>
+</div>
+
+<!-- ================= 札记 ================= -->
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">札记</span>
+<span class="wb-title">你的表达札记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">把你最近一次写过的「三点建议」拿出来做一次 MECE 自查：先写下这三点的分组标准（一句话），再各找一处重叠（两张卡能塞进同一组）和一处遗漏（明显存在、却没被任何一组覆盖的东西），最后补一句：这个标准不覆盖什么。</p>
+<textarea class="memo" data-note="ch04-note" aria-label="第 04 课表达札记" rows="6" placeholder="分组标准：……&#10;重叠一处：……&#10;遗漏一处：……&#10;这个标准不覆盖：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-xuyan.html"><span class="dir">← 上一课</span><span class="t">序言：用 SCQA 把读者请进来</span></a>
+<a class="next" href="ch05-shunxu.html"><span class="dir">下一课 →</span><span class="t">逻辑递进：顺序与概括句</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var LABELS = { traffic: "客流", ticket: "客单价", repeat: "复购", other: "待判筐" };
+  var CARD_INFO = {
+    k1: { name: "团购地推", best: ["traffic"], why: "工作日午间做企业团购地推，直接把新客带到店里，动的是客流。" },
+    k2: { name: "默认大杯", best: ["ticket"], why: "改默认杯型、加推加浓，动的是每一单的金额，属于客单价。" },
+    k3: { name: "签到送杯", best: ["repeat"], why: "连续签到与兑换都在提高到店频次，属于复购。" },
+    k4: { name: "附近门店排序", best: ["traffic"], why: "排序靠前、新客免配送，都是在降低第一次到店的门槛，属于客流。" },
+    k5: { name: "会员日第二杯半价", best: ["repeat", "ticket"], cross: true, why: "「会员日」拉常客回店（复购），「第二杯半价」抬每单杯数（客单价）——一张卡叠了两个驱动，放哪一组都能解释，说明它要么该拆开，要么要注明主次。" },
+    k6: { name: "咖啡套餐", best: ["ticket"], why: "把两件商品捆成更高的一单，动的是客单价。" },
+    k7: { name: "关停亏损门店", best: ["other"], why: "它不动单店客流、客单价、复购，动的是「门店组合」。三组装不下它，不是你的错，是标准少写了一句边界。" },
+    k8: { name: "召回券", best: ["repeat"], why: "召回券针对的是已经来过、但正在流失的人，属于复购。" },
+    k9: { name: "9.9 元套餐探店", best: ["traffic", "ticket"], cross: true, why: "投放拉新是客流；9.9 元套餐改的是每单的价格结构（客单价）。两条路径同时动，属于跨组卡。" }
+  };
+  var ALT = {
+    a: { ok: true, why: "甲按「目的」分：拉新、提客单、留客，每组只有一个目的，判定规则清楚，九条动作几乎都能落进去。它也不完美——关店这类门店组合动作仍要放进「暂未归类」，但那属于边界，不是遗漏。" },
+    b: { ok: false, why: "乙把两个维度混在一起：「线上 / 线下」是渠道，「会员」是人群对象。小程序新客券既算线上、又算会员动作，两张卡抢同一个位置；关店、租金谈判则落在三组之外。这是典型的「标准不唯一 + 垃圾筐」。" }
+  };
+
+  var bank = document.getElementById("c04-bank");
+  var feedback = document.getElementById("c04-feedback");
+  var status = document.getElementById("c04-status");
+  var hint = document.getElementById("c04-hint");
+  var conclusion = document.getElementById("c04-conclusion");
+  var submit = document.getElementById("c04-submit");
+  var reset = document.getElementById("c04-reset");
+  var step2 = document.getElementById("c04-step2");
+  var altWrap = document.getElementById("c04-alt");
+  var altFb = document.getElementById("c04-alt-fb");
+  var selected = null;
+  var phase = 1;
+  var altChoice = null;
+  var done = false;
+
+  function items() { return Array.prototype.slice.call(document.querySelectorAll(".c04-item")); }
+  function altBtns() { return Array.prototype.slice.call(document.querySelectorAll("#c04-alt .choice")); }
+  function bucketOf(item) {
+    var list = item.parentElement;
+    if (!list || !list.classList.contains("bucket-list")) return null;
+    return list.parentElement.getAttribute("data-bucket");
+  }
+  function countPlaced() {
+    return items().filter(function (it) { return bucketOf(it) !== null; }).length;
+  }
+  function labelsFor(best) {
+    return best.map(function (k) { return "「" + LABELS[k] + "」"; }).join("或");
+  }
+  function updateCounts() {
+    ["traffic", "ticket", "repeat", "other"].forEach(function (k) {
+      var el = document.querySelector('[data-cnt="' + k + '"]');
+      var list = document.querySelector('[data-list="' + k + '"]');
+      if (el && list) el.textContent = list.querySelectorAll(".c04-item").length + " 张";
+    });
+    bank.classList.toggle("c04-empty", bank.querySelectorAll(".c04-item").length === 0);
+  }
+  function setStatus() {
+    if (phase === 2) { status.textContent = "第 2 步 · 判断备选分组"; return; }
+    var n = countPlaced();
+    status.textContent = n === 0 ? "待分拣 · 0 / 9 已归位" : "已归位 " + n + " / 9";
+  }
+  function refreshSubmit() {
+    if (phase === 1) submit.disabled = countPlaced() < items().length;
+    else submit.disabled = !altChoice;
+  }
+
+  function clearMarks(item) {
+    item.classList.remove("c04-ok", "c04-no", "c04-cross");
+    var m = item.querySelector(".c04-mark");
+    if (m) m.parentNode.removeChild(m);
+  }
+  function clearSelection() {
+    items().forEach(function (it) { it.classList.remove("picked"); });
+    selected = null;
+  }
+  function clearAltMarks() {
+    altBtns().forEach(function (b) { b.classList.remove("wrong", "right", "active"); });
+  }
+
+  function selectItem(item) {
+    if (selected === item) { clearSelection(); hint.textContent = "已取消选择。"; return; }
+    clearSelection();
+    selected = item;
+    item.classList.add("picked");
+    hint.textContent = "已选中一张卡，选择三个组或待判筐。";
+  }
+  function place(binKey) {
+    if (phase !== 1) return;
+    if (!selected) { hint.textContent = "先点一张卡，再点栏位。"; return; }
+    var list = document.querySelector('[data-list="' + binKey + '"]');
+    if (!list) return;
+    if (bucketOf(selected) === binKey) { hint.textContent = "它已经在这里了。"; return; }
+    clearMarks(selected);
+    list.appendChild(selected);
+    selected.classList.remove("picked");
+    selected = null;
+    hint.textContent = "已放入「" + LABELS[binKey] + "」。点栏位里的卡可以取回。";
+    updateCounts();
+    setStatus();
+    refreshSubmit();
+  }
+
+  items().forEach(function (item) {
+    item.addEventListener("click", function () {
+      if (phase !== 1) return;
+      if (bucketOf(item) !== null) {
+        clearMarks(item);
+        item.classList.remove("picked");
+        bank.appendChild(item);
+        selected = null;
+        hint.textContent = "已取回卡池。";
+        updateCounts();
+        setStatus();
+        refreshSubmit();
+        return;
+      }
+      selectItem(item);
+    });
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".c04-drop")).forEach(function (btn) {
+    btn.addEventListener("click", function () { place(btn.getAttribute("data-drop")); });
+  });
+
+  function buildDiag() {
+    var crossPlaced = [];
+    var trayClean = [];
+    var trayTotal = 0;
+    items().forEach(function (item) {
+      var id = item.getAttribute("data-id");
+      var info = CARD_INFO[id];
+      var placed = bucketOf(item);
+      if (placed === null) return;
+      if (placed === "other") {
+        trayTotal += 1;
+        if (info.best[0] !== "other") trayClean.push(info.name);
+      } else if (info.cross) {
+        crossPlaced.push("「" + LABELS[placed] + "」里的「" + info.name + "」");
+      }
+    });
+    var html = '<div class="c04-diag"><h5>分组诊断 · 重复与遗漏</h5><ul>';
+    if (crossPlaced.length) {
+      html += "<li><b>重复风险：</b>" + crossPlaced.length + " 张跨组卡被放进了组里（" + crossPlaced.join("；") + "）。它们同时牵动两个驱动，你替它选了主次——这个判断可以接受，但要在正文里交代另一半，否则读者会问「它到底算不算这一组」。</li>";
+    } else {
+      html += "<li><b>重复 0：</b>三组各自只收一个驱动，没有一张卡同时踩两组。</li>";
+    }
+    if (trayClean.length) {
+      html += "<li><b>遗漏风险：</b>待判筐里有 " + trayClean.length + " 张其实属于三组的卡（" + trayClean.join("、") + "）。把归不进去的卡塞进例外筐，不等于它被覆盖了。</li>";
+    } else if (trayTotal) {
+      html += "<li><b>遗漏 0（在已声明范围内）：</b>待判筐里只剩真正的标准外卡，它不在标准内，属于边界，不属于遗漏。</li>";
+    } else {
+      html += "<li><b>遗漏待查：</b>待判筐空着。九条里确实有一张不属于三组，把它找出来。</li>";
+    }
+    html += "<li><b>标准边界：</b>这一轮只处理「现有门店的单店营收」，门店数量与组合不在内。把「关停门店」标成标准外之后，记得在分组结果里补一句边界说明，否则读者会以为你漏了它。</li>";
+    html += "</ul></div>";
+    return html;
+  }
+
+  function gradeStep1() {
+    var correct = 0;
+    var wrong = [];
+    items().forEach(function (item) {
+      clearMarks(item);
+      var id = item.getAttribute("data-id");
+      var info = CARD_INFO[id];
+      var placed = bucketOf(item);
+      var ok = placed !== null && info.best.indexOf(placed) >= 0;
+      if (ok) correct += 1;
+      item.classList.add(ok ? "c04-ok" : "c04-no");
+      if (ok && info.cross) item.classList.add("c04-cross");
+      var mark = document.createElement("span");
+      mark.className = "c04-mark";
+      if (ok) {
+        mark.textContent = "✓ 归入「" + LABELS[placed] + "」" + (info.cross ? " · 跨组" : "");
+      } else {
+        mark.textContent = "✗ 应归入" + labelsFor(info.best);
+        var txt = item.querySelector(".c04-item-x").textContent;
+        wrong.push('<li><span class="c04-miss">✗ ' + txt + '</span><span class="c04-why">' + info.why + "</span></li>");
+      }
+      item.appendChild(mark);
+    });
+    var head = "<p><b>" + correct + " / " + items().length + " 张归位。</b>" + (correct === items().length
+      ? "六张单一归属、两张跨组、一张标准外——都放到你判断的位置了。看下面的诊断，再判断两套备选分组。"
+      : "先看标红的卡：点它可以取回卡池，重新判断后再提交。") + "</p>";
+    var listHtml = wrong.length ? '<ul class="c04-fb">' + wrong.join("") + "</ul>" : "";
+    feedback.innerHTML = head + listHtml + buildDiag();
+    feedback.className = "wb-feedback show " + (correct === items().length ? "ok" : "no");
+    if (correct === items().length) {
+      phase = 2;
+      step2.classList.remove("c04-off");
+      submit.textContent = "提交判断";
+      feedback.innerHTML = head + buildDiag();
+      setStatus();
+      refreshSubmit();
+      hint.textContent = "第 2 步：选一套更 MECE 的分法，再点「提交判断」。";
+    } else {
+      conclusion.classList.add("c04-off");
+      hint.textContent = "取回标红的卡，重新判断后再提交。";
+    }
+  }
+
+  function gradeStep2() {
+    clearAltMarks();
+    var data = ALT[altChoice];
+    var chosen = document.querySelector('#c04-alt .choice[data-k="' + altChoice + '"]');
+    if (!chosen) return;
+    if (data.ok) {
+      chosen.classList.add("right");
+      altFb.className = "c04-alt-fb show c04-okfb";
+      altFb.innerHTML = "<b>选对了。</b>" + data.why + " 下面看收束：这套分法带走的到底是什么。";
+      conclusion.classList.remove("c04-off");
+      submit.disabled = true;
+      done = true;
+      status.textContent = "完成 · 9 / 9 + 判断正确";
+      hint.textContent = "全部完成。往下看收束。";
+    } else {
+      chosen.classList.add("wrong");
+      altFb.className = "c04-alt-fb show";
+      altFb.innerHTML = "<b>再想想。</b>" + data.why;
+      altChoice = null;
+      hint.textContent = "重新选一套分组，再点「提交判断」。";
+      refreshSubmit();
+    }
+  }
+
+  submit.addEventListener("click", function () {
+    if (done) return;
+    if (phase === 1) gradeStep1(); else gradeStep2();
+  });
+
+  altBtns().forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (phase !== 2 || done) return;
+      clearAltMarks();
+      altChoice = btn.getAttribute("data-k");
+      btn.classList.add("active");
+      altFb.className = "c04-alt-fb";
+      altFb.innerHTML = "";
+      refreshSubmit();
+    });
+  });
+
+  reset.addEventListener("click", function () {
+    phase = 1;
+    altChoice = null;
+    selected = null;
+    done = false;
+    step2.classList.add("c04-off");
+    clearAltMarks();
+    altFb.className = "c04-alt-fb";
+    altFb.innerHTML = "";
+    items().forEach(function (item) {
+      clearMarks(item);
+      item.classList.remove("picked");
+      bank.appendChild(item);
+    });
+    feedback.className = "wb-feedback";
+    feedback.innerHTML = "";
+    conclusion.classList.add("c04-off");
+    submit.textContent = "提交分拣";
+    submit.disabled = true;
+    updateCounts();
+    setStatus();
+    hint.textContent = "先读标准，再点卡、点栏位放入。";
+  });
+
+  if (window.PYRAMID && window.PYRAMID.reduced) {
+    document.documentElement.classList.add("c04-reduced-motion");
+  }
+  updateCounts();
+  setStatus();
+  refreshSubmit();
+})();</script>
+</body>
+</html>
+

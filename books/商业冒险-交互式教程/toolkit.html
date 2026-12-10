@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具台 — 《商业冒险》档案室</title>
+<meta name="description" content="《商业冒险》档案室工具台：五问速查卡、行情压力计、披露时钟、卡特尔稳定性、投票权计算器、汇率防线，六件可操作的教学示意仪器，附六张速查表与 Markdown 导出。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 工具台私有样式 tk- ===== */
+.tk-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.tk-nav .btn{font-size:12px;padding:6px 11px}
+.tk-tool{margin:38px 0 0}
+.tk-intro{max-width:820px;margin:0 0 14px;font-size:13.5px;line-height:1.88;color:var(--ink-3)}
+.tk-intro b{color:var(--ink-2)}
+.tk-five{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.tk-field{display:grid;gap:4px;min-width:0}
+.tk-field.tk-wide{grid-column:1/-1}
+.tk-field label{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.tk-field label b{font-family:var(--serif);font-size:15px;color:var(--zhu)}
+.tk-field label i{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.tk-ta{min-height:64px;padding:8px 10px;font-size:13.5px}
+.tk-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.tk-actions .hint{margin-left:auto}
+.tk-verdict{display:none;margin:12px 0 0;padding:11px 13px;border-left:3px solid var(--jin);background:color-mix(in srgb,var(--jin-soft) 30%,var(--card));font-size:13px;line-height:1.88;color:var(--ink-2)}
+.tk-verdict.show{display:block}
+.tk-verdict b{color:var(--ink)}
+.tk-verdict.is-ok{border-left-color:var(--dian);background:color-mix(in srgb,var(--dian-soft) 52%,var(--card))}
+.tk-verdict.is-mid{border-left-color:var(--qing);background:color-mix(in srgb,var(--qing-soft) 40%,var(--card))}
+.tk-verdict.is-bad{border-left-color:var(--zhu);background:color-mix(in srgb,var(--zhu-soft) 54%,var(--card))}
+.tk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.tk-three label{display:block;margin:0 0 4px;font-size:12px;color:var(--ink-3)}
+.tk-num{width:100%;padding:8px 10px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-family:var(--mono);font-size:15px;border-radius:2px}
+.tk-quarters{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:14px 0 0}
+.tk-q{height:26px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper-2) 60%,var(--card))}
+.tk-q.q-ok{background:color-mix(in srgb,var(--dian-soft) 88%,var(--card));border-color:var(--dian)}
+.tk-q.q-warn{background:color-mix(in srgb,var(--jin-soft) 88%,var(--card));border-color:var(--jin)}
+.tk-q.q-fail{background:var(--zhu);border-color:var(--zhu-2)}
+.tk-qcap{display:flex;justify-content:space-between;gap:8px;margin:5px 0 0;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--muted)}
+.tk-th{margin:34px 0 2px;font-size:19px}
+.tk-thcap{margin:0 0 4px;font-size:12.5px;color:var(--muted)}
+.tk-tpl{min-height:190px;font-family:var(--mono);font-size:12px;line-height:1.95}
+.tk-hint{margin:10px 0 0;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.tk-hint.bad{color:var(--zhu-2)}
+.tk-hint.good{color:var(--dian-2)}
+@media (max-width:760px){.tk-tool .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.tk-five{grid-template-columns:1fr}.tk-field.tk-wide{grid-column:auto}.tk-three{grid-template-columns:1fr}.tk-actions .hint{margin-left:0;flex:1 1 100%}.tk-q{height:22px}.tk-th{font-size:17.5px}}
+</style>
+</head>
+<body data-page="toolkit">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">档</span><span><span class="bt">商业冒险</span> <span class="bs">档案室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 六件仪器</span>
+<span class="tb-title">工具台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">TOOLKIT · SIX INSTRUMENTS</p>
+<p class="chapno">工具台 · 六件仪器 + 六张速查表 · <span class="coords">按需使用，不必按序</span></p>
+<h1>工具台：<br>把五问摊在桌上</h1>
+<p class="lede">九卷读完，留下来的不是九个故事，而是几个可以反复用的动作：拆五问、给下跌日做压力测试、算一次披露风险、估一估同盟能撑多久、看一张股权表、推一条汇率防线。六件小仪器，另附六张速查表。它们给顺序和变量，不给答案；所有读数都是教学示意。</p>
+<p class="bookmap">对应材料：<b>九个卷宗的推演台</b> · 1923–1969 · 价 / 人 / 构 / 制 / 余</p>
+</header>
+
+<div class="note-strip">三种句子要分清：① 原书内容用「大意 / 教学概括」转述；② 人、公司、年份、判决是公开史实；③ 滑杆读数、评分与判词是教学模型。混在一起，是读商业案例最常见的错。</div>
+
+<nav class="tk-nav" aria-label="本页导航">
+<a class="btn ghost small" href="#tool-1">01 五问速查卡</a>
+<a class="btn ghost small" href="#tool-2">02 行情压力计</a>
+<a class="btn ghost small" href="#tool-3">03 披露时钟</a>
+<a class="btn ghost small" href="#tool-4">04 卡特尔稳定性</a>
+<a class="btn ghost small" href="#tool-5">05 投票权计算器</a>
+<a class="btn ghost small" href="#tool-6">06 汇率防线</a>
+<a class="btn ghost small" href="#tables">速查表</a>
+<a class="btn ghost small" href="#export">导出</a>
+</nav>
+
+<!-- ================= 工具 01 ================= -->
+<section class="tk-tool" id="tool-1">
+<div class="section-head"><span class="no">TOOL 01 · FIVE QUESTIONS</span><h2>五问速查卡</h2></div>
+<p class="tk-intro">五问的最后一环：把判断压成五句话，每格不超过 120 字。写不出来，通常不是文笔问题，是还没想清楚。五格自动存在本机，清空就是重置。</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TOOL 01</span>
+<span class="wb-title">五问速查卡 · 一句话一格</span>
+<span class="wb-status" id="tk1-status" aria-live="polite">自动保存在本机</span>
+</div>
+<div class="wb-body">
+<div class="tk-five">
+<div class="tk-field">
+<label for="tk1-price"><b>价</b> · 这个数字是怎么交易出来的？<i id="tk1-price-count">0 / 120</i></label>
+<textarea class="memo tk-ta" id="tk1-price" rows="2" maxlength="120" placeholder="谁必须卖，谁还有能力接？"></textarea>
+</div>
+<div class="tk-field">
+<label for="tk1-people"><b>人</b> · 谁做了决定？他知道什么、怕什么？<i id="tk1-people-count">0 / 120</i></label>
+<textarea class="memo tk-ta" id="tk1-people" rows="2" maxlength="120" placeholder="动机不是借口，但必须被看见。"></textarea>
+</div>
+<div class="tk-field">
+<label for="tk1-structure"><b>构</b> · 什么结构允许了它？<i id="tk1-structure-count">0 / 120</i></label>
+<textarea class="memo tk-ta" id="tk1-structure" rows="2" maxlength="120" placeholder="换一批人，事情还会发生吗？"></textarea>
+</div>
+<div class="tk-field">
+<label for="tk1-rules"><b>制</b> · 规则怎么回应？谁承担代价？<i id="tk1-rules-count">0 / 120</i></label>
+<textarea class="memo tk-ta" id="tk1-rules" rows="2" maxlength="120" placeholder="谁定规则，谁被排除在外？"></textarea>
+</div>
+<div class="tk-field tk-wide">
+<label for="tk1-after"><b>余</b> · 风波之后留下什么？<i id="tk1-after-count">0 / 120</i></label>
+<textarea class="memo tk-ta" id="tk1-after" rows="2" maxlength="120" placeholder="制度改了没有？换到今天，哪一环变了？"></textarea>
+</div>
+</div>
+<div class="tk-actions">
+<button class="btn primary small" id="tk1-copy" type="button">复制为 Markdown</button>
+<button class="btn ghost small" id="tk1-clear" type="button">清空</button>
+<span class="hint">清空会先问一次。</span>
+</div>
+</div>
+<div class="wb-feedback" id="tk1-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk1-reset" type="button">重置</button>
+<span class="hint">重置 = 清空五格。落笔前先想一句：这一格里最容易写错的是什么？</span>
+</div>
+</div>
+</section>
+
+<!-- ================= 工具 02 ================= -->
+<section class="tk-tool" id="tool-2">
+<div class="section-head"><span class="no">TOOL 02 · MARKET STRESS</span><h2>行情压力计</h2></div>
+<p class="tk-intro">三个变量，一个下午。<b>消息解释方向，条件解释幅度</b>；读数不是回测，也不预测真实市场。默认值接近 1962 年的教学近似。</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TOOL 02</span>
+<span class="wb-title">行情压力计 · 给一个下午做压力测试</span>
+<span class="wb-status" id="tk2-status" aria-live="polite">已载入教学参数 · 待计算</span>
+</div>
+<div class="wb-body">
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>三个输入</h4>
+<div class="slider-row">
+<label for="tk2-lev">杠杆水位：有多少钱是借来买股票的 <span class="readout" id="tk2-lev-out">62</span></label>
+<input class="range" type="range" id="tk2-lev" min="0" max="100" step="1" value="62">
+<span class="scale-ends"><span>0 · 全是自有资金</span><span>100 · 人人满仓借钱</span></span>
+</div>
+<div class="slider-row">
+<label for="tk2-liq">买盘厚度：下跌时还有多少资本愿意接 <span class="readout" id="tk2-liq-out">20</span></label>
+<input class="range" type="range" id="tk2-liq" min="0" max="100" step="1" value="20">
+<span class="scale-ends"><span>0 · 没人接</span><span>100 · 现金很厚</span></span>
+</div>
+<div class="slider-row">
+<label for="tk2-news">坏消息强度：这一天传来的消息有多重 <span class="readout" id="tk2-news-out">80</span></label>
+<input class="range" type="range" id="tk2-news" min="0" max="100" step="1" value="80">
+<span class="scale-ends"><span>0 · 无事发生</span><span>100 · 战争与破产</span></span>
+</div>
+<p class="mini" style="margin:10px 0 0">三个变量都是解释性的，不是 1962 年的真实参数；模型里没有央行、监管与国际资本。</p>
+</div>
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk2-close">—</span><span class="stat-label">收盘跌幅</span></div>
+<div class="stat"><span class="stat-num" id="tk2-low">—</span><span class="stat-label">盘中最低</span></div>
+<div class="stat"><span class="stat-num" id="tk2-bounce">—</span><span class="stat-label">从最低点反弹</span></div>
+</div>
+<div class="tk-verdict" id="tk2-verdict"></div>
+<div class="tk-actions">
+<button class="btn primary" id="tk2-calc" type="button">计算 →</button>
+<span class="hint" id="tk2-hint">改完参数按一次；读数会先清空。</span>
+</div>
+<p class="mini" style="margin:14px 0 0">读数都相对开盘：先看最低，再看反弹，最后看收盘。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="tk2-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk2-reset" type="button">重置</button>
+<span class="hint">重置回到默认参数，清掉读数。</span>
+</div>
+</div>
+</section>
+
+<!-- ================= 工具 03 ================= -->
+<section class="tk-tool" id="tool-3">
+<div class="section-head"><span class="no">TOOL 03 · DISCLOSURE CLOCK</span><h2>披露时钟</h2></div>
+<p class="tk-intro">两段时间和三个角色，换一个 0–100 的风险读数。它不给「安全小时数」，因为法律上没有那个数；一切是教学简化，<b>不是法律意见</b>。</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TOOL 03</span>
+<span class="wb-title">披露时钟 · 公告前后各一段</span>
+<span class="wb-status" id="tk3-status" aria-live="polite">已载入默认时间 · 待评估</span>
+</div>
+<div class="wb-body">
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>两段时间</h4>
+<div class="slider-row">
+<label for="tk3-delay">公告延迟：从信息形成到对外公告 <span class="readout" id="tk3-delay-out">36h</span></label>
+<input class="range" type="range" id="tk3-delay" min="0" max="72" step="1" value="36">
+<span class="scale-ends"><span>0 · 当天公告</span><span>72 · 压了三天</span></span>
+</div>
+<div class="slider-row">
+<label for="tk3-wait">公告后等待：公告落地到你动手 <span class="readout" id="tk3-wait-out">12h</span></label>
+<input class="range" type="range" id="tk3-wait" min="0" max="48" step="1" value="12">
+<span class="scale-ends"><span>0 · 公告即交易</span><span>48 · 等两天</span></span>
+</div>
+<p class="chip-row-label">公告前谁动了手（可多选）</p>
+<div class="chips" role="group" aria-label="公告前交易的角色">
+<button class="chip active" type="button" id="tk3-role-insider" data-role="insider" aria-pressed="true">内部人</button>
+<button class="chip" type="button" id="tk3-role-tippee" data-role="tippee" aria-pressed="false">受密者</button>
+<button class="chip" type="button" id="tk3-role-reporter" data-role="reporter" aria-pressed="false">记者</button>
+</div>
+<p class="mini" style="margin:10px 0 0">一个都不选，表示你只在公告后交易。内部人权重最高；记者权重最低，但从有义务的人那里拿到的消息一样会被追问。</p>
+</div>
+<div class="wb-panel">
+<h4>判读 · 教学示意</h4>
+<div class="stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk3-risk">—</span><span class="stat-label">风险指数 / 100</span></div>
+<div class="stat"><span class="stat-num" id="tk3-band">—</span><span class="stat-label">档位</span></div>
+</div>
+<div class="meters">
+<div class="meter"><span class="m-label">风险指数</span><span class="m-track"><i id="tk3-bar"></i></span><span class="m-val" id="tk3-bar-val">—</span></div>
+</div>
+<div class="logstrip"><span class="log-k">公告前交易</span><span class="log-v" id="tk3-c-pre">尚未评估</span></div>
+<div class="logstrip"><span class="log-k">公告延迟</span><span class="log-v" id="tk3-c-delay">尚未评估</span></div>
+<div class="logstrip"><span class="log-k">公告后等待</span><span class="log-v" id="tk3-c-wait">尚未评估</span></div>
+<div class="tk-verdict" id="tk3-verdict"></div>
+<div class="tk-actions">
+<button class="btn primary" id="tk3-eval" type="button">评估 →</button>
+<span class="hint" id="tk3-hint">改任何一项都要重算。</span>
+</div>
+</div>
+</div>
+<p class="small" style="margin:14px 0 0"><b>边界：</b>真实案件要看信息是否重大、是否非公开、有没有信赖义务，以及司法辖区。这个计时器只把「公告前」与「公告后立刻」两段风险分开。本页不构成法律意见。</p>
+</div>
+<div class="wb-feedback" id="tk3-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk3-reset" type="button">重置</button>
+<span class="hint">重置回到 36h / 12h / 仅内部人。</span>
+</div>
+</div>
+</section>
+
+<!-- ================= 工具 04 ================= -->
+<section class="tk-tool" id="tool-4">
+<div class="section-head"><span class="no">TOOL 04 · CARTEL STABILITY</span><h2>卡特尔稳定性</h2></div>
+<p class="tk-intro">卡特尔难的不是达成，是维持：多卖一单位几乎全是利润。三个滑杆分别改动机、被发现的可能性、发现后的代价。读数不对应任何真实行业。</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TOOL 04</span>
+<span class="wb-title">卡特尔稳定性 · 三个变量，一个读数</span>
+<span class="wb-status" id="tk4-status" aria-live="polite">已载入默认参数</span>
+</div>
+<div class="wb-body">
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>三个变量</h4>
+<div class="slider-row">
+<label for="tk4-over">产能过剩：闲置产能有多大 <span class="readout" id="tk4-over-out">55</span></label>
+<input class="range" type="range" id="tk4-over" min="0" max="100" step="1" value="55">
+<span class="scale-ends"><span>0 · 供不应求</span><span>100 · 一半产线在等订单</span></span>
+</div>
+<div class="slider-row">
+<label for="tk4-detect">检测概率：违规被查到的可能性 <span class="readout" id="tk4-detect-out">40</span></label>
+<input class="range" type="range" id="tk4-detect" min="0" max="100" step="1" value="40">
+<span class="scale-ends"><span>0 · 无人过问</span><span>100 · 每单都被盯</span></span>
+</div>
+<div class="slider-row">
+<label for="tk4-punish">惩罚力度：被发现之后的代价 <span class="readout" id="tk4-punish-out">50</span></label>
+<input class="range" type="range" id="tk4-punish" min="0" max="100" step="1" value="50">
+<span class="scale-ends"><span>0 · 罚酒三杯</span><span>100 · 公司和个人一起承担</span></span>
+</div>
+<p class="mini" style="margin:10px 0 0">偏好顺序：产能过剩压得最多，检测其次，惩罚再次。不是计量结论，只是让三者可比较。</p>
+</div>
+<div class="wb-panel">
+<h4>读数 · 教学示意</h4>
+<div class="stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk4-stability">—</span><span class="stat-label">稳定度 / 100</span></div>
+<div class="stat"><span class="stat-num" id="tk4-band">—</span><span class="stat-label">判词</span></div>
+</div>
+<div class="meters">
+<div class="meter"><span class="m-label">产能过剩</span><span class="m-track"><i id="tk4-bar-over"></i></span><span class="m-val" id="tk4-val-over">—</span></div>
+<div class="meter"><span class="m-label">检测概率</span><span class="m-track"><i id="tk4-bar-detect"></i></span><span class="m-val" id="tk4-val-detect">—</span></div>
+<div class="meter"><span class="m-label">惩罚力度</span><span class="m-track"><i id="tk4-bar-punish"></i></span><span class="m-val" id="tk4-val-punish">—</span></div>
+</div>
+<div class="tk-verdict" id="tk4-verdict"></div>
+</div>
+</div>
+<p class="small" style="margin:12px 0 0"><b>机制：</b>每一方都在比较守约的分红，和偷卖一单位的收益乘上被发现的概率。产能越过剩，偷卖收益越大；检测越松、惩罚越轻，期望成本越低。同盟是被算术磨穿的。</p>
+</div>
+<div class="wb-feedback" id="tk4-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk4-reset" type="button">重置</button>
+<span class="hint">重置回到默认参数。</span>
+</div>
+</div>
+</section>
+
+<!-- ================= 工具 05 ================= -->
+<section class="tk-tool" id="tool-5">
+<div class="section-head"><span class="no">TOOL 05 · VOTING POWER</span><h2>投票权计算器</h2></div>
+<p class="tk-intro">三类股东合计必须 100%，你的基金从「机构」中划出。假设你投<b>反对</b>票：议案过不过，你的票是不是关键？</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TOOL 05</span>
+<span class="wb-title">投票权计算器 · 谁的那一票决定结果</span>
+<span class="wb-status" id="tk5-status" aria-live="polite">已载入示例股权结构</span>
+</div>
+<div class="wb-body">
+<div class="wb-panel">
+<h4>股权结构（合计须为 100%）</h4>
+<div class="tk-three">
+<div><label for="tk5-fam">创始人家族 %</label><input class="tk-num" type="number" id="tk5-fam" min="0" max="100" step="1" value="35" inputmode="numeric"></div>
+<div><label for="tk5-inst">机构 %</label><input class="tk-num" type="number" id="tk5-inst" min="0" max="100" step="1" value="28" inputmode="numeric"></div>
+<div><label for="tk5-ret">散户 %</label><input class="tk-num" type="number" id="tk5-ret" min="0" max="100" step="1" value="37" inputmode="numeric"></div>
+</div>
+<p class="mini" id="tk5-sum">合计 100% · 合法输入</p>
+</div>
+<div class="wb-grid" style="margin-top:16px">
+<div class="wb-panel">
+<h4>两个参数</h4>
+<div class="slider-row">
+<label for="tk5-support">管理层基础支持率：外部股东里有多少比例支持管理层 <span class="readout" id="tk5-support-out">48%</span></label>
+<input class="range" type="range" id="tk5-support" min="0" max="100" step="1" value="48">
+<span class="scale-ends"><span>0 · 没人支持</span><span>100 · 全体支持</span></span>
+</div>
+<div class="slider-row">
+<label for="tk5-fund">你的基金持股：从机构一栏中划出 <span class="readout" id="tk5-fund-out">8%</span></label>
+<input class="range" type="range" id="tk5-fund" min="0" max="100" step="1" value="8">
+<span class="scale-ends"><span>0 · 没有投票权</span><span>100 · 全部股份</span></span>
+</div>
+<p class="mini" style="margin:10px 0 0">简化假设：家族按「支持率 + 22」、散户按「支持率 − 12」投票，并在 0–100 间截断。你可以不同意，但它们写在这里。</p>
+</div>
+<div class="wb-panel">
+<h4>结果 · 教学示意</h4>
+<div class="stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk5-for">—</span><span class="stat-label">赞成票</span></div>
+<div class="stat"><span class="stat-num" id="tk5-against">—</span><span class="stat-label">反对票</span></div>
+<div class="stat"><span class="stat-num" id="tk5-result">—</span><span class="stat-label">结果（&gt; 50% 通过）</span></div>
+</div>
+<div class="tk-verdict" id="tk5-verdict"></div>
+<p class="tk-hint" id="tk5-hint">输入合法。改任一数字都会立即重算。</p>
+</div>
+</div>
+<p class="small" style="margin:14px 0 0"><b>持股多不等于控制强：</b>这张表假设所有股份都投票。现实里出席率可能只有一半，委托书由管理层征集，董事会席位决定议程。</p>
+</div>
+<div class="wb-feedback" id="tk5-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk5-reset" type="button">重置</button>
+<span class="hint">重置回到 35 / 28 / 37、基础支持率 48%、基金 8%。</span>
+</div>
+</div>
+</section>
+
+<!-- ================= 工具 06 ================= -->
+<section class="tk-tool" id="tool-6">
+<div class="section-head"><span class="no">TOOL 06 · STERLING DEFENSE</span><h2>汇率防线</h2></div>
+<p class="tk-intro">12 个季度，四种政策。<b>2.80 与 2.40</b> 借自 1967 年 11 月的英镑平价；结局是教学示意，<b>不构成投资建议</b>。</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">TOOL 06</span>
+<span class="wb-title">汇率防线 · 撑几个季度，最后落在哪个平价</span>
+<span class="wb-status" id="tk6-status" aria-live="polite">已载入默认参数 · 加息捍卫</span>
+</div>
+<div class="wb-body">
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>三个条件</h4>
+<div class="slider-row">
+<label for="tk6-res">初始储备：能拿出来干预的弹药 <span class="readout" id="tk6-res-out">60</span></label>
+<input class="range" type="range" id="tk6-res" min="0" max="100" step="1" value="60">
+<span class="scale-ends"><span>0 · 空仓</span><span>100 · 弹药充足</span></span>
+</div>
+<div class="slider-row">
+<label for="tk6-press">季度压力：每季资本外流与贸易逆差 <span class="readout" id="tk6-press-out">65</span></label>
+<input class="range" type="range" id="tk6-press" min="0" max="100" step="1" value="65">
+<span class="scale-ends"><span>0 · 收支平衡</span><span>100 · 全面挤兑</span></span>
+</div>
+<div class="slider-row">
+<label for="tk6-cap">国内承受力：社会与政治能忍多久 <span class="readout" id="tk6-cap-out">55</span></label>
+<input class="range" type="range" id="tk6-cap" min="0" max="100" step="1" value="55">
+<span class="scale-ends"><span>0 · 一碰就碎</span><span>100 · 空间很大</span></span>
+</div>
+</div>
+<div class="wb-panel">
+<h4>政策选择（单选）</h4>
+<div class="chips" role="group" aria-label="汇率政策选择">
+<button class="chip active" type="button" data-policy="hike" aria-pressed="true">加息捍卫</button>
+<button class="chip" type="button" data-policy="spend" aria-pressed="false">消耗储备</button>
+<button class="chip" type="button" data-policy="control" aria-pressed="false">资本管制</button>
+<button class="chip" type="button" data-policy="devalue" aria-pressed="false">主动贬值</button>
+</div>
+<div class="tk-quarters" id="tk6-quarters" aria-hidden="true"></div>
+<div class="tk-qcap"><span>Q1</span><span>Q6</span><span>Q12</span></div>
+<div class="tk-verdict" id="tk6-verdict"></div>
+</div>
+</div>
+<div class="wb-panel" style="margin-top:16px">
+<h4>读数 · 教学示意</h4>
+<div class="stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="tk6-q">—</span><span class="stat-label">预计可撑季度</span></div>
+<div class="stat"><span class="stat-num" id="tk6-parity">—</span><span class="stat-label">最终平价</span></div>
+<div class="stat"><span class="stat-num" id="tk6-balance">—</span><span class="stat-label">期末储备</span></div>
+</div>
+<div class="meters">
+<div class="meter"><span class="m-label">储备</span><span class="m-track"><i id="tk6-bar-res"></i></span><span class="m-val" id="tk6-val-res">—</span></div>
+<div class="meter"><span class="m-label">国内承受力</span><span class="m-track"><i id="tk6-bar-cap"></i></span><span class="m-val" id="tk6-val-cap">—</span></div>
+</div>
+<p class="mini" style="margin:10px 0 0">储备与承受力按 0–100 计；一格一个季度，深色格是失守或放弃的那个季度。</p>
+</div>
+<p class="small" style="margin:14px 0 0"><b>边界：</b>1967 年 11 月 18 日，英镑平价从 2.80 下调到 2.40 美元，约 14%（公开史实）。真实政策是组合拳；模型拆成单选，只为看清代价落在哪里。本页不构成投资建议。</p>
+</div>
+<div class="wb-feedback" id="tk6-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="tk6-reset" type="button">重置</button>
+<span class="hint">重置回到 60 / 65 / 55，政策回到「加息捍卫」。</span>
+</div>
+</div>
+</section>
+
+<!-- ================= 六张速查表 ================= -->
+<section class="tk-tool" id="tables">
+<div class="section-head"><span class="no">REFERENCE · 六张速查表</span><h2>可以打印，也可以只扫一眼</h2><span class="hint">事实以公开史实为准</span></div>
+<p class="tk-intro">六张表，六种回头查的场景：年份、人物、五问、误读、数字、复盘模板。<b>「常见记述」与「教学示意」不是同一等级的确定事实。</b></p>
+
+<h3 class="tk-th">01 · 时间线</h3>
+<p class="tk-thcap">十三个年份。左列是年份，右列是本教程的卷宗编号，不是原书章节号。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>年份</th><th>发生了什么</th><th>对应卷宗</th></tr></thead>
+<tbody>
+<tr><td>1913</td><td>宪法第十六修正案生效，联邦所得税有了明确宪法基础</td><td>索引（原书第 3 章，本教程不展开）</td></tr>
+<tr><td>1923</td><td>Stutz 股票被逼空；纽交所随后暂停该股票交易</td><td>第 02 卷</td></tr>
+<tr><td>1938</td><td>卡尔森在阿斯托里亚做出第一张静电复印图像</td><td>第 05 卷</td></tr>
+<tr><td>1947</td><td>Haloid 取得静电复印的商业化权利</td><td>第 05 卷</td></tr>
+<tr><td>1957</td><td>Edsel 上市；美国进入衰退，市场转向小型车</td><td>第 04 卷</td></tr>
+<tr><td>1959</td><td>Xerox 914 复印机上市；Edsel 停产</td><td>第 04 / 05 卷</td></tr>
+<tr><td>1961</td><td>Haloid 改名 Xerox；电气设备价格同盟案判决</td><td>第 05 / 06 卷</td></tr>
+<tr><td>1962</td><td>5 月 28 日道指单日下跌约 5.7%，次日反弹约 4.7%（常见记述）</td><td>第 01 卷</td></tr>
+<tr><td>1963</td><td>德州海湾硫磺在安大略蒂明斯附近发现矿体；沙拉油丑闻爆发</td><td>第 03 / 07 卷</td></tr>
+<tr><td>1964</td><td>德州海湾硫磺公告；英国英镑危机；多篇素材成形</td><td>第 03 / 09 卷</td></tr>
+<tr><td>1967</td><td>11 月 18 日英镑贬值，平价从 2.80 美元下调到 2.40 美元（约 14%）</td><td>第 09 卷</td></tr>
+<tr><td>1968</td><td>第二巡回上诉法院就 SEC 诉德州海湾硫磺案作出判决</td><td>第 03 卷</td></tr>
+<tr><td>1969</td><td>《商业冒险》出版</td><td>全书</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="tk-th">02 · 人物与机构</h3>
+<p class="tk-thcap">十三个名字。第三列写的是「最容易混淆的地方」，不是评价。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>名称</th><th>身份 / 位置</th><th>最容易混淆的地方</th></tr></thead>
+<tbody>
+<tr><td>约翰·布鲁克斯</td><td>《商业冒险》作者，长期为《纽约客》撰稿</td><td>不是案件当事人；书里没有他的采访或对话。</td></tr>
+<tr><td>切斯特·卡尔森</td><td>专利律师，静电复印的发明人</td><td>他做出了第一张图，不是把技术做成生意的人。</td></tr>
+<tr><td>安东尼·德安杰利斯</td><td>联合植物油精炼公司控制人</td><td>这不是「天才骗局」，是仓单、抽检与抵押融资的漏洞。</td></tr>
+<tr><td>乔治·布朗</td><td>英国工党政治家，1964 年任经济事务大臣</td><td>「苏黎世的侏儒」是常见记述，不是布鲁克斯下的判断。</td></tr>
+<tr><td>通用电气（GE）</td><td>电气设备价格同盟案的主要公司之一</td><td>判决惩罚的是具体的人，公司与行业的激励另算。</td></tr>
+<tr><td>西屋（Westinghouse）</td><td>同一案件中的另一家主要公司</td><td>不只两家被告；案件涉及多家公司与产品线。</td></tr>
+<tr><td>福特（Ford）</td><td>Edsel 的母公司</td><td>Edsel 是福特旗下品牌 / 车型，不是独立公司。</td></tr>
+<tr><td>Haloid / Xerox</td><td>施乐的前身，以及 1961 年改名后的公司</td><td>1961 年之前的故事属于 Haloid，别提前叫它 Xerox。</td></tr>
+<tr><td>德克萨斯海湾硫磺</td><td>加拿大安大略矿体的发现者</td><td>1963 年发现，1964 年 4 月公告；两个年份不要混。</td></tr>
+<tr><td>纽约证券交易所（NYSE）</td><td>1923 年暂停 Stutz 交易；1963 年救助会员公司的客户</td><td>「最后一场大逼空」是常见说法，不是官方结论。</td></tr>
+<tr><td>美国证券交易委员会（SEC）</td><td>1960 年代起诉德州海湾硫磺</td><td>它是监管机构，判决定在法院。</td></tr>
+<tr><td>英格兰银行</td><td>1964–67 年英镑保卫战的执行机构</td><td>它执行政策；财政大臣与内阁才是政策决定者。</td></tr>
+<tr><td>国际货币基金组织（IMF）</td><td>英镑危机中的外部借款方</td><td>借款附带条件，不是无条件的救援。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="tk-th">03 · 五问</h3>
+<p class="tk-thcap">五句话，五个动作。左边是问，中间是要问出的东西，右边是最吃紧的卷宗。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>问</th><th>要问出什么</th><th>最吃紧的卷宗</th></tr></thead>
+<tbody>
+<tr><td><b>价</b></td><td>这个数字是谁交易出来的？谁必须卖，谁还有能力接？</td><td>01 波动 / 02 逼空</td></tr>
+<tr><td><b>人</b></td><td>谁做了决定？他知道什么、怕什么、被什么奖励？</td><td>03 内幕 / 06 同盟</td></tr>
+<tr><td><b>构</b></td><td>什么结构允许了它？换一批人，它还会发生吗？</td><td>04 预测 / 05 复制 / 08 治理</td></tr>
+<tr><td><b>制</b></td><td>规则怎么回应？谁定规则，谁承担代价，谁被排除在外？</td><td>06 同盟 / 07 兜底 / 09 货币</td></tr>
+<tr><td><b>余</b></td><td>风波之后留下什么？换到今天，哪一环变了？</td><td>全书；复盘时最后写</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="tk-th">04 · 常见误读</h3>
+<p class="tk-thcap">十条。左边是你大概听过的一句话，右边是更准确、也更麻烦的说法。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>常见误读</th><th>更准确的说法</th></tr></thead>
+<tbody>
+<tr><td>「5.7% 是某一条新闻造成的。」</td><td>单日跌幅由流动性、杠杆与强制卖出共同决定；压缩成一条新闻是事后叙事。</td></tr>
+<tr><td>「第二天反弹 4.7%，说明没事了。」</td><td>反弹只说明卖压暂时耗尽，不说明条件修复；杠杆与紧张可能还在原地。</td></tr>
+<tr><td>「Stutz 逼空是聪明人教训空头。」</td><td>逼空是流通盘与借券结构的产物；逼空方也被库存与资金成本锁住。</td></tr>
+<tr><td>「Edsel 证明市场调研没用。」</td><td>调研只回答它被问的问题；失败还来自时机、定价与组织。</td></tr>
+<tr><td>「施乐靠专利躺赢。」</td><td>专利会到期；租赁、服务网络与客户习惯同样是壁垒。</td></tr>
+<tr><td>「价格同盟就是几个坏人。」</td><td>产能过剩与激励结构推着人越线；但结构不是免责理由。</td></tr>
+<tr><td>「沙拉油丑闻是天才骗局。」</td><td>它利用仓单、抽检与抵押融资的漏洞；救助同时保护客户与会员。</td></tr>
+<tr><td>「英镑贬值是国家失败，或投机者的胜利。」</td><td>固定汇率把调整压力集中到一处；贬值只是把代价重新分配，不是结局。</td></tr>
+<tr><td>「公告之后就能立刻交易。」</td><td>「合理时间」不是固定小时数；公开不等于可交易，等待也不自动合法。</td></tr>
+<tr><td>「内幕交易只看身份。」</td><td>三要件是重大、非公开、负有信赖义务；身份只是线索。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="tk-th">05 · 数字与出处</h3>
+<p class="tk-thcap"><b>常见记述</b>表示公开材料里这么写、版本之间有差异；<b>教学示意</b>表示本教程编的模型读数；公开史实直接标出。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>数字</th><th>指的是什么</th><th>标注</th><th>在本页哪里出现</th></tr></thead>
+<tbody>
+<tr><td>约 5.7%</td><td>1962 年 5 月 28 日道指单日跌幅</td><td>常见记述</td><td>工具 02 的场景，但不作回测</td></tr>
+<tr><td>约 4.7%</td><td>次日道指的反弹幅度</td><td>常见记述</td><td>只出现在文字里，不进模型</td></tr>
+<tr><td>约 2.5 亿美元</td><td>Edsel 开发与上市的耗资估算</td><td>常见估算，数字有差异</td><td>速查表与第 04 卷背景</td></tr>
+<tr><td>2.80 → 2.40</td><td>1967 年 11 月英镑对美元的平价</td><td>公开史实</td><td>工具 06 的平价刻度</td></tr>
+<tr><td>约 14%</td><td>英镑贬值的幅度</td><td>常见记述</td><td>工具 06 的说明文字</td></tr>
+<tr><td>约 30 天</td><td>1961 年电气设备案中部分高管的监禁</td><td>常见记述，不是唯一版本</td><td>只作背景，不写成定论</td></tr>
+<tr><td>约 95 美元</td><td>914 复印机的月租，含一定张数</td><td>常见记述，数字有差异</td><td>只作背景，不进模型</td></tr>
+<tr><td>接近 400 美元</td><td>1923 年 Stutz 股价的常见说法</td><td>常见记述，数字有差异</td><td>只作背景，不写成确定价</td></tr>
+<tr><td>0–100 的全部读数</td><td>六件工具的滑杆、评分与判词</td><td>教学示意</td><td>全页；不能用来预测真实结果</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="tk-th">06 · 复盘模板</h3>
+<p class="tk-thcap">300 字，五段，最后一句留给自己。括号里的字数不是硬规定，是防止某一段写空。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th>段</th><th>字数</th><th>写什么</th><th>常见毛病</th></tr></thead>
+<tbody>
+<tr><td>案件</td><td>约 40 字</td><td>谁、在什么时候、做了什么</td><td>写成背景介绍，没有具体动作</td></tr>
+<tr><td>价</td><td>约 60 字</td><td>数字怎么形成，谁必须卖、谁在接</td><td>只抄收盘价，不写交易过程</td></tr>
+<tr><td>人</td><td>约 60 字</td><td>谁知道什么、怕什么、被什么奖励</td><td>写成道德评价，不写约束条件</td></tr>
+<tr><td>构</td><td>约 60 字</td><td>什么结构允许了它，换人会怎样</td><td>把结构当借口，或只怪一个人</td></tr>
+<tr><td>制与余</td><td>约 80 字</td><td>规则怎么回应，留下什么，今天哪一环变了</td><td>写成「历史教训」，没有具体机制</td></tr>
+</tbody>
+</table>
+</div>
+<div class="wb-panel" style="margin-top:12px">
+<h4>模板 · 可直接复制</h4>
+<textarea class="memo tk-tpl" id="tk-tpl" rows="9" readonly aria-label="300 字复盘模板">【案件】谁，在什么时候，做了什么。（约 40 字）
+【价】这个数字怎么交易出来？谁必须卖，谁还有能力接。（约 60 字）
+【人】关键决定由谁做出？他知道什么、怕什么、被什么奖励。（约 60 字）
+【构】什么结构允许了它？换一批人，它还会发生吗。（约 60 字）
+【制】规则怎么回应？谁定规则，谁承担代价。（约 40 字）
+【余】风波之后留下什么？换到今天，哪一环变了。（约 40 字）
+【一句判断】如果只能留一句，你留哪句？它解释不了什么。（约 40 字）</textarea>
+<div class="tk-actions">
+<button class="btn primary small" id="tk-tpl-copy" type="button">复制模板</button>
+<span class="hint">复制后把提示换成你自己的句子，凑够 300 字。</span>
+</div>
+<p class="tk-hint" id="tk-tpl-status" aria-live="polite">模板只是骨架，不是答案。</p>
+</div>
+</section>
+
+<!-- ================= 导出区 ================= -->
+<section class="tk-tool" id="export">
+<div class="section-head"><span class="no">EXPORT · 带走</span><h2>导出区</h2><span class="hint">只写到剪贴板或你的本机</span></div>
+<p class="tk-intro">六件工具的状态、五问卡的五句话，整理成一份可以粘进笔记软件的 Markdown。导出的不是标准答案，是你此刻的判断；复制失败会退回选中文本的老办法。</p>
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">EXPORT</span>
+<span class="wb-title">把工具台整理成一页 Markdown</span>
+<span class="wb-status" id="tk-export-status" aria-live="polite">尚未导出</span>
+</div>
+<div class="wb-body">
+<div class="grid-cards">
+<div class="mini-card">
+<h4>复制全部工具数据</h4>
+<p>五问卡五格，加六件工具的参数与最后一次计算结果。没算过的标注「未计算」。</p>
+<button class="btn primary small" id="tk-all-copy" type="button" style="margin-top:10px">复制全部 →</button>
+</div>
+<div class="mini-card">
+<h4>下载 .md</h4>
+<p>同一份内容存成文件，文件名带日期，不经过服务器。</p>
+<button class="btn ghost small" id="tk-all-download" type="button" style="margin-top:10px">下载 .md</button>
+</div>
+<div class="mini-card">
+<h4>清空全部工具数据</h4>
+<p>删掉 <b>ba-tk-*</b> 开头的全部本机记录，六件工具恢复默认。会先弹一次确认。</p>
+<button class="btn ghost small" id="tk-all-clear" type="button" style="margin-top:10px">清空全部数据</button>
+</div>
+</div>
+<p class="small" style="margin:16px 0 0">只有五问卡会自动保存（<b>ba-tk-five</b>）；另外五件关掉页面就没了。</p>
+
+</div>
+<div class="wb-feedback" id="tk-export-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<span class="hint">纯文本 Markdown，不含图片与外部链接。</span>
+</div>
+</div>
+</section>
+
+<footer class="pagefoot">
+<p class="small" style="margin:0 0 16px">五问卡写入 localStorage 的 ba-tk-five；其余工具只在内存中，刷新即清空。本页不联网，也不上传任何内容。</p>
+<nav class="pager" aria-label="相关页面">
+<a href="index.html"><span class="dir">← 回到总览</span><span class="t">九卷目录与三条路线</span></a>
+<a class="next" href="chapters/ch01-fluctuation.html"><span class="dir">去读一卷 →</span><span class="t">01 波动：一个下午的恐慌</span></a>
+</nav>
+<p class="small" style="margin:18px 0 0">本页是历史案例学习材料，不构成投资建议，也不构成法律、财务或税务意见。所有读数与模拟均为教学示意。</p>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+var K = "ba-tk-five";
+function $(x) { return document.getElementById(x); }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function f1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+function z(n) { return n < 10 ? "0" + n : "" + n; }
+function hm() { var d = new Date(); return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()); }
+function now() { var d = new Date(); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); }
+function T(e, s) { if (e) e.textContent = s; }
+function G(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function R(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return 1; } catch (e) { return 0; } }
+function delP(p) { var n = 0, a = [], i, k; try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(p) === 0) a.push(k); } for (i = 0; i < a.length; i++) { localStorage.removeItem(a[i]); n++; } } catch (e) {} return n; }
+function cp0(t) {
+  var a = document.createElement("textarea"), ok = 0;
+  a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:-2000px";
+  document.body.appendChild(a); a.select();
+  try { ok = document.execCommand("copy"); } catch (e) { ok = 0; }
+  document.body.removeChild(a); return ok;
+}
+function cp(t, d) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { d(1, 1); }, function () { d(cp0(t), 0); });
+  else d(cp0(t), 0);
+}
+function FB(e, c, h) { if (!h) { e.className = "wb-feedback"; e.innerHTML = ""; return; } e.className = "wb-feedback show" + (c ? " " + c : ""); e.innerHTML = h; }
+function sl(pre, ks, fn) {
+  var i;
+  for (i = 0; i < ks.length; i++) (function (k) {
+    var el = $(pre + k);
+    el.addEventListener("input", function () { var o = $(pre + k + "-out"); if (o) T(o, el.value); fn(); });
+  })(ks[i]);
+}
+function put(pre, ks, vs) {
+  var i, o;
+  for (i = 0; i < ks.length; i++) { $(pre + ks[i]).value = vs[i]; o = $(pre + ks[i] + "-out"); if (o) T(o, "" + vs[i]); }
+}
+
+/* 01 五问速查卡 */
+var FIVE = ["price", "people", "structure", "rules", "after"], FN = { price: "价", people: "人", structure: "构", rules: "制", after: "余" }, fv = {}, ft = 0;
+function fGet() { var o = {}, i; for (i = 0; i < 5; i++) o[FIVE[i]] = fv[FIVE[i]].value; return o; }
+function fCnt() { var i; for (i = 0; i < 5; i++) T($("tk1-" + FIVE[i] + "-count"), fv[FIVE[i]].value.length + " / 120"); }
+function fSave() { var ok = R(K, fGet()); T($("tk1-status"), ok ? "✓ 自动保存 " + hm() : "本机存储不可用"); }
+function fMD() {
+  var L = ["# 五问速查卡", "", "> 价 / 人 / 构 / 制 / 余 —— 《商业冒险》档案室工具台", ""], i, v;
+  for (i = 0; i < 5; i++) { v = fv[FIVE[i]].value.replace(/\s*\n\s*/g, " ").replace(/^\s+|\s+$/g, ""); L.push("- **" + FN[FIVE[i]] + "**：" + (v || "（未填）")); }
+  return L.join("\n") + "\n";
+}
+function fClr(ask) {
+  if (ask && !window.confirm("清空五问卡？不可撤销。")) return;
+  var i; for (i = 0; i < 5; i++) fv[FIVE[i]].value = "";
+  fCnt(); fSave();
+  FB($("tk1-feedback"), "", "<b>已清空。</b>写不出来，说明某一层还没想清楚。");
+  T($("tk1-status"), "已清空 · 已同步");
+}
+(function () {
+  var i, sv = G(K, null);
+  for (i = 0; i < 5; i++) fv[FIVE[i]] = $("tk1-" + FIVE[i]);
+  if (sv && typeof sv === "object") for (i = 0; i < 5; i++) if (typeof sv[FIVE[i]] === "string" && sv[FIVE[i]].length <= 120) fv[FIVE[i]].value = sv[FIVE[i]];
+  fCnt();
+  for (i = 0; i < 5; i++) (function (k) { fv[k].addEventListener("input", function () { fCnt(); clearTimeout(ft); ft = setTimeout(fSave, 380); }); })(FIVE[i]);
+  $("tk1-copy").addEventListener("click", function () {
+    cp(fMD(), function (ok, m) {
+      if (ok) { FB($("tk1-feedback"), "ok", "<b>已复制五问卡。</b>空白格记为「（未填）」。" + (m ? "" : " 兼容模式。")); T($("tk1-status"), "✓ 已复制 Markdown"); }
+      else { FB($("tk1-feedback"), "no", "<b>复制失败。</b>可以手动选中五格内容。"); T($("tk1-status"), "复制失败"); }
+    });
+  });
+  $("tk1-clear").addEventListener("click", function () { fClr(1); });
+  $("tk1-reset").addEventListener("click", function () { fClr(1); });
+})();
+
+/* 02 行情压力计 */
+var t2 = { ran: 0, r: null }, K2 = ["lev", "liq", "news"];
+function t2P() { var o = {}, i; for (i = 0; i < 3; i++) o[K2[i]] = +$("tk2-" + K2[i]).value; return o; }
+function t2Clr(m) {
+  t2.ran = 0; t2.r = null;
+  T($("tk2-close"), "—"); T($("tk2-low"), "—"); T($("tk2-bounce"), "—");
+  $("tk2-verdict").className = "tk-verdict"; $("tk2-verdict").innerHTML = "";
+  FB($("tk2-feedback"), "", ""); T($("tk2-status"), m);
+}
+function t2Run() {
+  var p = t2P(), o = cl(p.news * .05 + p.lev * .04 - p.liq * .03, .2, 9.5);
+  var l = o + (o > 3 ? (o - 3) * .3 * (p.lev / 70) * (1 - p.liq / 160) : 0);
+  var b = (p.liq * .035 + (100 - p.news) * .01) * (l > 2 ? 1 : .3), c = Math.max(.1, l - b);
+  var j;
+  if (p.lev >= 70 && p.liq < 30) j = { c: "is-bad", t: "杠杆 + 买盘太薄", b: "杠杆把下跌翻译成追加保证金，薄买盘又让卖单找不到对手；主角不是新闻。" };
+  else if (p.liq <= 25) j = { c: "is-bad", t: "买盘薄", b: "卖单未必大，但没有资本承接；价格只能往下找对手盘。" };
+  else if (p.news >= 75) j = { c: "is-warn", t: "坏消息", b: "消息解释方向，买盘解释幅度：跌幅被吸收掉一部分。" };
+  else if (p.lev >= 65) j = { c: "is-warn", t: "强制卖出", b: "卖的人未必看空，只是必须把仓位降下来。" };
+  else j = { c: "is-ok", t: "没有单一主因", b: "三个变量都不极端，这是普通的下跌日。" };
+  t2.ran = 1; t2.r = { c: c, l: l, b: b, t: j.t, body: j.b };
+  T($("tk2-close"), "-" + f1(c) + "%"); T($("tk2-low"), "-" + f1(l) + "%"); T($("tk2-bounce"), "+" + f1(b) + "%");
+  $("tk2-verdict").className = "tk-verdict show " + j.c;
+  $("tk2-verdict").innerHTML = "<b>主因 · " + j.t + "。</b>" + j.b + " 读数 -" + f1(c) + "% / -" + f1(l) + "%。";
+  FB($("tk2-feedback"), "", "<b>收盘 -" + f1(c) + "%，最低 -" + f1(l) + "%，反弹 +" + f1(b) + "%。</b>开盘跳空 -" + f1(o) + "%，之后又往下 -" + f1(l - o) + "%。<br>" +
+    "<span class=\"small\">教学示意，不是回测。</span>");
+  T($("tk2-status"), "收盘 -" + f1(c) + "% · " + j.t);
+}
+function t2Reset() {
+  put("tk2-", K2, [62, 20, 80]);
+  t2Clr("已重置 · 待计算");
+  FB($("tk2-feedback"), "", "<b>已重置。</b>回到 62 / 20 / 80。");
+}
+(function () {
+  sl("tk2-", K2, function () { t2Clr("参数已改 · 按计算重算"); });
+  $("tk2-calc").addEventListener("click", t2Run);
+  $("tk2-reset").addEventListener("click", t2Reset);
+  t2Clr("已载入教学参数 · 按计算");
+})();
+
+/* 03 披露时钟 */
+var t3 = { insider: 1, tippee: 0, reporter: 0 }, t3last = null;
+var RN = { insider: "内部人", tippee: "受密者", reporter: "记者" }, RW = { insider: 34, tippee: 26, reporter: 16 }, RK = ["insider", "tippee", "reporter"];
+function t3Chips() {
+  var i, b, on;
+  for (i = 0; i < 3; i++) { b = $("tk3-role-" + RK[i]); on = t3[RK[i]] ? 1 : 0; if (on) b.classList.add("active"); else b.classList.remove("active"); b.setAttribute("aria-pressed", on ? "true" : "false"); }
+}
+function t3Clr(m) {
+  t3last = null;
+  T($("tk3-risk"), "—"); T($("tk3-band"), "—"); T($("tk3-bar-val"), "—"); $("tk3-bar").style.width = "0%";
+  T($("tk3-c-pre"), "尚未评估"); T($("tk3-c-delay"), "尚未评估"); T($("tk3-c-wait"), "尚未评估");
+  $("tk3-verdict").className = "tk-verdict"; $("tk3-verdict").innerHTML = "";
+  FB($("tk3-feedback"), "", ""); T($("tk3-status"), m);
+}
+function t3Run() {
+  var dl = +$("tk3-delay").value, wt = +$("tk3-wait").value, pre = 0, ch = [], i, dp = dl / 72 * 16, wp, risk, band, cls, head, body, ex = "";
+  for (i = 0; i < 3; i++) if (t3[RK[i]]) { pre += RW[RK[i]]; ch.push(RN[RK[i]]); }
+  if (pre > 0) { wp = wt >= 24 ? 4 : 12; risk = cl(pre + dp + wp, 0, 100); }
+  else { wp = -(wt * 1.25); risk = cl(72 + dp + wp, 6, 82); }
+  risk = Math.round(risk);
+  if (risk >= 70) { band = "高风险"; cls = "is-bad"; } else if (risk >= 45) { band = "灰区偏高"; cls = "is-warn"; } else if (risk >= 25) { band = "有条件"; cls = "is-mid"; } else { band = "低风险"; cls = "is-ok"; }
+  T($("tk3-risk"), "" + risk); T($("tk3-band"), band); T($("tk3-bar-val"), risk + " / 100"); $("tk3-bar").style.width = risk + "%";
+  T($("tk3-c-pre"), pre > 0 ? ch.join("、") + " · +" + f1(pre) : "未选角色 · 公告即成交基线 +72.0");
+  T($("tk3-c-delay"), "+" + f1(dp) + "（" + dl + "h / 72h × 16）");
+  T($("tk3-c-wait"), pre > 0 ? "+" + f1(wp) + "（等待不能回溯治愈公告前的交易）" : f1(wp) + "（公告后等待降低暴露）");
+  if (risk >= 70) {
+    head = pre > 0 ? "高风险：你在公告前就成交了。" : "高风险：公告刚落地就成交。";
+    body = pre > 0 ? "公告前完成的交易，公告后再等多久都不能退回去。" : "信息可能还没被市场消化。公开不等于可以立刻交易。";
+  } else if (risk >= 45) {
+    head = "灰区偏高：这套安排需要解释。";
+    body = pre > 0 ? "你既在公告前动过手，又没有给出足够的等待；麻烦的是两步连在一起。" : "你等到公告之后才动手，但等待还不够长。风险下降，不等于解释清楚。";
+  } else if (risk >= 25) {
+    head = "有条件：低风险，但不是合规证明。";
+    body = pre > 0 ? "公告前仍有交易，只是角色或时间让读数低了一些。低读数不等于没有责任。" : "你等了一段不短的时间；能否过关，取决于信息是否重大、你怎么知道、市场是否消化完。";
+  } else {
+    head = "低风险：时间安排接近可接受的做法。";
+    body = "读数低只说明这套时间表不容易被追问；它不构成合规意见，也不排除其他要件成立。";
+  }
+  if (pre > 0 && wt >= 24) ex = " 公告后又等了一天以上，但等待不能改变公告前已经完成的交易。";
+  if (pre === 0 && wt < 6) ex = " 公告后不到 6 小时就动手，这是最容易被追问的一档。";
+  if (t3.reporter && !t3.insider) ex += " 记者身份不会自动免于追问，关键在消息从谁那里来。";
+  if (t3.reporter && t3.insider) ex += " 记者与内部人同时出现，说明消息可能已扩散到组织之外。";
+  $("tk3-verdict").className = "tk-verdict show " + cls;
+  $("tk3-verdict").innerHTML = "<b>" + head + "</b>" + body + ex;
+  t3last = { d: dl, w: wt, ch: ch.join("、") || "无", r: risk, b: band };
+  FB($("tk3-feedback"), cls === "is-bad" ? "no" : (cls === "is-ok" ? "ok" : ""),
+    "<b>风险指数 " + risk + " / 100 · " + band + "。</b>延迟 " + dl + "h，等待 " + wt + "h，公告前交易：" + (ch.length ? ch.join("、") : "无") + "。<br>" +
+    "<span class=\"small\">不是法律意见；真实案件看信息、公开状态与信赖义务。</span>");
+  T($("tk3-status"), "风险 " + risk + " / 100 · " + band);
+}
+(function () {
+  var i;
+  t3Chips(); t3Clr("已载入默认时间 · 按评估");
+  for (i = 0; i < 3; i++) (function (k) { $("tk3-role-" + k).addEventListener("click", function () { t3[k] = t3[k] ? 0 : 1; t3Chips(); t3Clr("角色已改 · 按评估重算"); }); })(RK[i]);
+  sl("tk3-", ["delay", "wait"], function () { t3Clr("时间已改 · 按评估重算"); });
+  $("tk3-eval").addEventListener("click", t3Run);
+  $("tk3-reset").addEventListener("click", function () {
+    put("tk3-", ["delay", "wait"], [36, 12]);
+    t3 = { insider: 1, tippee: 0, reporter: 0 };
+    t3Chips(); t3Clr("已重置 · 待评估");
+    FB($("tk3-feedback"), "", "<b>已重置。</b>36h / 12h / 仅内部人；仍然没有安全答案。");
+  });
+})();
+
+/* 04 卡特尔稳定性 */
+var t4last = null, K4 = ["over", "detect", "punish"];
+function t4Run() {
+  var v = [], i, co, cd, cp, st, band, cls, sum, ps, w;
+  for (i = 0; i < 3; i++) v.push(+$("tk4-" + K4[i]).value);
+  co = v[0] * .42; cd = v[1] * .34; cp = v[2] * .26;
+  st = Math.round(cl(92 - co - cd - cp, 0, 100));
+  if (st >= 66) { band = "稳定"; cls = "is-ok"; sum = "结构上还能维持：产能没有过剩到必须抢单，被查概率与惩罚压得住背叛的收益。"; }
+  else if (st >= 34) { band = "脆弱"; cls = "is-warn"; sum = "至少有一环在松动。压力再大一点，同盟就会出现「个别例外」。"; }
+  else { band = "即将破裂"; cls = "is-bad"; sum = "此时不需要英雄，只需要一个季度不好看的报表。"; }
+  ps = [{ v: co, n: "产能过剩", b: "每条产线都在等订单，谁先降价谁先摊薄固定成本。", k: "over" },
+        { v: cd, n: "检测概率", b: "违规不容易被发现，背叛的期望成本就低。", k: "detect" },
+        { v: cp, n: "惩罚力度", b: "被抓到也不疼，同盟就只是一句口头承诺。", k: "punish" }];
+  w = 0; for (i = 1; i < 3; i++) if (ps[i].v > ps[w].v) w = i;
+  for (i = 0; i < 3; i++) { $("tk4-bar-" + ps[i].k).style.width = cl(ps[i].v / [42, 34, 26][i] * 100, 0, 100) + "%"; T($("tk4-val-" + ps[i].k), "−" + f1(ps[i].v)); }
+  T($("tk4-stability"), "" + st); T($("tk4-band"), band);
+  $("tk4-verdict").className = "tk-verdict show " + cls;
+  $("tk4-verdict").innerHTML = "<b>" + band + "。</b>" + sum + " 最大的漏洞是" + ps[w].n + "：" + ps[w].b;
+  T($("tk4-status"), "稳定度 " + st + " · " + band);
+  t4last = { v: v, st: st, b: band, w: ps[w].n };
+}
+(function () {
+  sl("tk4-", K4, t4Run);
+  t4Run();
+  $("tk4-reset").addEventListener("click", function () {
+    put("tk4-", K4, [55, 40, 50]); t4Run();
+    FB($("tk4-feedback"), "", "<b>已重置。</b>回到 55 / 40 / 50；脆弱是多数卡特尔的常态。");
+  });
+})();
+
+/* 05 投票权计算器 */
+var t5last = null;
+function n5(el) { if (!el || el.value === "") return null; var n = Number(el.value); return (isFinite(n) && Math.floor(n) === n) ? n : null; }
+function t5Bad(msg) {
+  t5last = null;
+  var h = $("tk5-hint"); h.className = "tk-hint bad"; h.textContent = msg + " 修正后自动重算，不会抛出错误。";
+  T($("tk5-for"), "—"); T($("tk5-against"), "—"); T($("tk5-result"), "—");
+  $("tk5-verdict").className = "tk-verdict"; $("tk5-verdict").innerHTML = "";
+  FB($("tk5-feedback"), "", ""); T($("tk5-status"), "输入不合法 · 待修正");
+}
+function t5Run() {
+  var fam = n5($("tk5-fam")), ins = n5($("tk5-inst")), ret = n5($("tk5-ret")), sup = +$("tk5-support").value, fund = +$("tk5-fund").value;
+  var sum, fr, rr, fp, ap, pass, piv, hint, tx;
+  T($("tk5-support-out"), sup + "%"); T($("tk5-fund-out"), fund + "%");
+  if (fam === null || ins === null || ret === null) { t5Bad("三个格都要填 0–100 的整数。"); return; }
+  if (fam < 0 || ins < 0 || ret < 0 || fam > 100 || ins > 100 || ret > 100) { t5Bad("每一格都要在 0–100 之间。"); return; }
+  sum = fam + ins + ret;
+  T($("tk5-sum"), "合计 " + sum + "%" + (sum === 100 ? " · 合法输入" : " · 需要正好 100%"));
+  if (sum !== 100) { t5Bad("三类股东合计 " + sum + "%，需要正好 100%（" + (sum < 100 ? "还差 " + (100 - sum) : "多了 " + (sum - 100)) + " 个百分点）。"); return; }
+  if (fund > ins) { t5Bad("你的基金持股 " + fund + "% 不能超过机构合计 " + ins + "%。"); return; }
+  fr = cl(sup + 22, 0, 100); rr = cl(sup - 12, 0, 100);
+  fp = (fam * fr + (ins - fund) * sup + ret * rr) / 100;
+  ap = 100 - fp; pass = fp > 50; piv = !pass && (fp + fund > 50);
+  T($("tk5-for"), f1(fp) + "%"); T($("tk5-against"), f1(ap) + "%"); T($("tk5-result"), pass ? "通过" : "否决");
+  T($("tk5-status"), (pass ? "通过" : "否决") + " · 赞成 " + f1(fp) + "%");
+  hint = $("tk5-hint"); hint.className = "tk-hint good";
+  hint.textContent = "输入合法：合计 100%，基金 " + fund + "% 在机构 " + ins + "% 之内；家族按 " + f1(fr) + "% 支持、散户按 " + f1(rr) + "% 支持。";
+  if (fund === 0) tx = "<b>" + (pass ? "议案通过。" : "议案被否决。") + "</b>基金持股为 0，这一票不存在；赞成 " + f1(fp) + "%。";
+  else if (pass) tx = "<b>议案通过。</b>赞成 " + f1(fp) + "%，超过门槛 " + f1(fp - 50) + " 个百分点。你投反对，但不足以改变结果。";
+  else if (piv) tx = "<b>你的票是关键一票。</b>议案以 " + f1(fp) + "% 对 " + f1(ap) + "% 被否决；你改投赞成，赞成票到 " + f1(fp + fund) + "%，正好越过 50%。";
+  else tx = "<b>议案被否决，但你的票不是决定性的。</b>赞成只有 " + f1(fp) + "%；即使你投赞成，也只有 " + f1(fp + fund) + "%。";
+  $("tk5-verdict").className = "tk-verdict show " + (pass ? "is-ok" : (piv ? "is-warn" : "is-mid"));
+  $("tk5-verdict").innerHTML = tx;
+  FB($("tk5-feedback"), "", "<b>赞成 " + f1(fp) + "%，反对 " + f1(ap) + "%。</b>假设所有股份都出席、都投票，且你投反对；现实里还有弃权与委托书征集。<br>" +
+    "<span class=\"small\">教学示意：+22 / −12 是可替换的假设。</span>");
+  t5last = { f: fam, i: ins, r: ret, s: sup, u: fund, fp: fp, ap: ap, pass: pass, piv: piv };
+}
+(function () {
+  var i, els = [$("tk5-fam"), $("tk5-inst"), $("tk5-ret")];
+  for (i = 0; i < 3; i++) { els[i].addEventListener("input", t5Run); els[i].addEventListener("change", t5Run); }
+  $("tk5-support").addEventListener("input", t5Run);
+  $("tk5-fund").addEventListener("input", t5Run);
+  t5Run();
+  $("tk5-reset").addEventListener("click", function () {
+    $("tk5-fam").value = 35; $("tk5-inst").value = 28; $("tk5-ret").value = 37;
+    $("tk5-support").value = 48; $("tk5-fund").value = 8;
+    t5Run();
+    FB($("tk5-feedback"), "", "<b>已重置。</b>回到 35 / 28 / 37、48%、8%：议案被否决，你的 8% 是关键一票。");
+  });
+})();
+
+/* 06 汇率防线 */
+var t6p = "hike", qc = [], t6last = null, K6 = ["res", "press", "cap"];
+var PN = { hike: "加息捍卫", spend: "消耗储备", control: "资本管制", devalue: "主动贬值" };
+var PC = {
+  hike: "代价落在国内：高利率先压投资与就业，储备只是慢一点耗尽。",
+  spend: "代价落在储备与信用：没有国内紧缩，但弹药先打光，最后仍要面对平价。",
+  control: "代价落在可兑换性与行政成本：管制能拖时间，把压力挤到黑市与贸易，并不消除失衡。",
+  devalue: "代价落在购买力与信誉：进口变贵、通胀上来，一次调整换来的空间有时限。"
+};
+function sim6(r0, p, c, pol) {
+  var res = r0, cap = c, q = 0, broke = 0, why = "", i, dr, cc;
+  if (pol === "devalue") return { q: 0, pa: 2.4, res: r0, cap: c, br: 0, why: "主动贬值", imm: 1 };
+  for (i = 1; i <= 12; i++) {
+    if (pol === "hike") { dr = 1.6 + p * .1 + (100 - cap) * .07; cc = p * .08; }
+    else if (pol === "spend") { dr = 1 + p * .3; cc = 1; }
+    else { dr = 1.2 + p * .07 + (100 - cap) * .06; cc = 3.2; }
+    res -= dr; cap -= cc;
+    if (res <= 0) { broke = i; why = "储备耗尽"; break; }
+    if (cap <= 30) { broke = i; why = "国内承受力见底"; break; }
+    q = i;
+  }
+  return { q: q, pa: q >= 12 ? 2.8 : 2.4, res: Math.max(0, res), cap: Math.max(0, cap), br: broke, why: why, imm: 0 };
+}
+function t6Run() {
+  var v = [+$("tk6-res").value, +$("tk6-press").value, +$("tk6-cap").value];
+  var r = sim6(v[0], v[1], v[2], t6p), i, cls, head, body;
+  for (i = 0; i < 12; i++) {
+    cls = "tk-q";
+    if (r.imm) cls += " q-warn"; else if (i < r.q) cls += " q-ok"; else if (i === r.q && r.br > 0) cls += " q-fail";
+    qc[i].className = cls;
+  }
+  T($("tk6-q"), r.imm ? "0" : "" + r.q); T($("tk6-parity"), r.pa.toFixed(2)); T($("tk6-balance"), f1(r.res));
+  $("tk6-bar-res").style.width = cl(r.res, 0, 100) + "%"; $("tk6-bar-cap").style.width = cl(r.cap, 0, 100) + "%";
+  T($("tk6-val-res"), f1(r.res)); T($("tk6-val-cap"), f1(r.cap));
+  if (r.imm) { head = "主动贬值：直接落到 2.40。"; body = "没有进入防守，所以「可撑季度」是 0。贬值把拉锯换成确定的调整，代价立刻开始计算。"; }
+  else if (r.q >= 12) { head = "守住了 12 个季度。"; body = "2.80 的平价撑到窗口尽头；期末储备 " + f1(r.res) + "、承受力 " + f1(r.cap) + "。"; }
+  else if (r.q === 0) { head = "第一个季度就没守住。"; body = "还没撑满一个季度，" + (r.why || "条件") + "先见底，平价落到 2.40。"; }
+  else { head = "撑了 " + r.q + " 个季度，最终还是落到 2.40。"; body = "第 " + (r.br || r.q + 1) + " 个季度，因为" + (r.why || "条件") + "没能继续。"; }
+  $("tk6-verdict").className = "tk-verdict show " + (r.pa === 2.8 ? "is-ok" : (r.imm ? "is-warn" : "is-bad"));
+  $("tk6-verdict").innerHTML = "<b>" + head + "</b>" + body + " " + PC[t6p] + (t6p === "control" && r.q >= 4 ? " 管制买下来的是时间，不是平衡。" : "");
+  FB($("tk6-feedback"), "", "<b>" + PN[t6p] + "</b>：储备 " + v[0] + "、季度压力 " + v[1] + "、承受力 " + v[2] + " → 可撑 " + (r.imm ? 0 : r.q) + " 个季度，最终平价 " + r.pa.toFixed(2) + " 美元。<br>" +
+    "<span class=\"small\">教学示意，不是历史数据。</span>");
+  T($("tk6-status"), (r.imm ? "0" : "" + r.q) + " 个季度 · " + r.pa.toFixed(2) + " · " + PN[t6p]);
+  t6last = { v: v, p: t6p, n: PN[t6p], q: r.q, pa: r.pa, res: r.res, cap: r.cap, why: r.why, imm: r.imm };
+}
+(function () {
+  var i, wrap = $("tk6-quarters"), cell, bs = document.querySelectorAll("[data-policy]");
+  for (i = 0; i < 12; i++) { cell = document.createElement("span"); cell.className = "tk-q"; wrap.appendChild(cell); qc.push(cell); }
+  sl("tk6-", K6, t6Run);
+  Array.prototype.slice.call(bs).forEach(function (b) {
+    b.addEventListener("click", function () {
+      t6p = b.getAttribute("data-policy");
+      Array.prototype.slice.call(bs).forEach(function (x) {
+        var on = x === b;
+        if (on) x.classList.add("active"); else x.classList.remove("active");
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      t6Run();
+    });
+  });
+  t6Run();
+  $("tk6-reset").addEventListener("click", function () {
+    var i, bs2;
+    put("tk6-", K6, [60, 65, 55]); t6p = "hike";
+    Array.prototype.slice.call(bs).forEach(function (x) {
+      var on = x.getAttribute("data-policy") === "hike";
+      if (on) x.classList.add("active"); else x.classList.remove("active");
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    t6Run();
+    FB($("tk6-feedback"), "", "<b>已重置。</b>回到 60 / 65 / 55、加息捍卫：4 个季度后落到 2.40。");
+  });
+})();
+
+/* 导出 */
+function md() {
+  var L = ["# 《商业冒险》工具台 · 数据导出", "", "> 导出时间：" + now() + "（本机时间）",
+    "> 所有读数与模拟均为教学示意，不构成投资建议，也不构成法律、财务或税务意见。", ""], i, v, ch = [], p, fam, ins, ret, sup, fund;
+  L.push("## 01 · 五问速查卡", "");
+  for (i = 0; i < 5; i++) { v = fv[FIVE[i]].value.replace(/\s*\n\s*/g, " ").replace(/^\s+|\s+$/g, ""); L.push("- **" + FN[FIVE[i]] + "**：" + (v || "（未填）")); }
+  p = t2P();
+  L.push("", "## 02 · 行情压力计（教学示意）", "", "- 参数：杠杆 " + p.lev + " · 买盘 " + p.liq + " · 坏消息 " + p.news);
+  if (t2.ran && t2.r) L.push("- 读数：收盘 -" + f1(t2.r.c) + "% · 最低 -" + f1(t2.r.l) + "% · 反弹 +" + f1(t2.r.b) + "%", "- 判读：" + t2.r.t + "。" + t2.r.body);
+  else L.push("- 读数：未计算（只记录了参数）");
+  for (i = 0; i < 3; i++) if (t3[RK[i]]) ch.push(RN[RK[i]]);
+  L.push("", "## 03 · 披露时钟（教学示意，不是法律意见）", "",
+    "- 参数：延迟 " + $("tk3-delay").value + "h · 等待 " + $("tk3-wait").value + "h · 公告前交易：" + (ch.length ? ch.join("、") : "无"));
+  L.push(t3last ? "- 判读：风险 " + t3last.r + " / 100 · " + t3last.b : "- 判读：未评估");
+  L.push("", "## 04 · 卡特尔稳定性（教学示意）", "");
+  L.push(t4last ? "- 参数：产能过剩 " + t4last.v[0] + " · 检测 " + t4last.v[1] + " · 惩罚 " + t4last.v[2] + "\n- 读数：稳定度 " + t4last.st + " / 100 · " + t4last.b + " · 最大漏洞：" + t4last.w : "- 尚未计算");
+  fam = n5($("tk5-fam")); ins = n5($("tk5-inst")); ret = n5($("tk5-ret")); sup = +$("tk5-support").value; fund = +$("tk5-fund").value;
+  L.push("", "## 05 · 投票权计算（教学示意）", "");
+  if (t5last) L.push("- 股权：家族 " + t5last.f + "% · 机构 " + t5last.i + "% · 散户 " + t5last.r + "%（合计 100%）",
+    "- 参数：支持率 " + t5last.s + "% · 基金 " + t5last.u + "%（从机构中划出）",
+    "- 结果：赞成 " + f1(t5last.fp) + "% · 反对 " + f1(t5last.ap) + "% · " + (t5last.pass ? "通过" : "否决") + " · 你的票关键：" + (t5last.piv ? "是" : "否"));
+  else L.push("- 输入不合法：家族 " + (fam === null ? "空" : fam) + "% · 机构 " + (ins === null ? "空" : ins) + "% · 散户 " + (ret === null ? "空" : ret) + "%（需合计 100%）");
+  L.push("", "## 06 · 汇率防线（教学示意，不构成投资建议）", "");
+  if (t6last) L.push("- 参数：储备 " + t6last.v[0] + " · 压力 " + t6last.v[1] + " · 承受力 " + t6last.v[2] + " · 政策：" + t6last.n,
+    "- 结果：可撑 " + (t6last.imm ? 0 : t6last.q) + " 个季度 · 最终平价 " + t6last.pa.toFixed(2) + " · 期末储备 " + f1(t6last.res),
+    t6last.why ? "- 失守原因：" + t6last.why : "");
+  else L.push("- 尚未计算");
+  L.push("", "---", "", "本页是历史案例学习材料，不构成投资建议，也不构成法律、财务或税务意见。所有读数与模拟均为教学示意。", "");
+  return L.join("\n");
+}
+function ex(c, h, s) { FB($("tk-export-feedback"), c, h); T($("tk-export-status"), s); }
+(function () {
+  $("tk-all-copy").addEventListener("click", function () {
+    cp(md(), function (ok, m) {
+      if (ok) ex("ok", "<b>已复制全部工具数据。</b>未计算的工具标注为「未计算」。" + (m ? "" : " 兼容模式。"), "✓ 已复制 Markdown");
+      else ex("no", "<b>复制失败。</b>可以改用「下载 .md」。", "复制失败 · 改用下载");
+    });
+  });
+  $("tk-all-download").addEventListener("click", function () {
+    try {
+      var blob = new Blob([md()], { type: "text/markdown;charset=utf-8" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "商业冒险-工具台数据-" + now().slice(0, 10) + ".md";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      ex("ok", "<b>已生成下载。</b>文件名带日期；若没有弹出，检查浏览器是否拦截了下载。", "✓ 已下载 .md");
+    } catch (e) { ex("no", "<b>下载失败。</b>当前浏览器不支持 Blob 下载，请改用复制。", "下载失败 · 改用复制"); }
+  });
+  $("tk-all-clear").addEventListener("click", function () {
+    if (!window.confirm("清空六件工具与五问卡的全部数据？此操作不可撤销。")) return;
+    var bs = document.querySelectorAll("[data-policy]"), i, n = 0, k;
+    try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf("ba-tk-") === 0) n++; } } catch (e) {}
+    fClr(0); t2Reset();
+    put("tk3-", ["delay", "wait"], [36, 12]);
+    t3 = { insider: 1, tippee: 0, reporter: 0 }; t3Chips(); t3Clr("已清空 · 待评估");
+    put("tk4-", K4, [55, 40, 50]); t4Run();
+    $("tk5-fam").value = 35; $("tk5-inst").value = 28; $("tk5-ret").value = 37; $("tk5-support").value = 48; $("tk5-fund").value = 8; t5Run();
+    put("tk6-", K6, [60, 65, 55]); t6p = "hike";
+    Array.prototype.slice.call(bs).forEach(function (x) {
+      var on = x.getAttribute("data-policy") === "hike";
+      if (on) x.classList.add("active"); else x.classList.remove("active");
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    t6Run();
+    delP("ba-tk-");
+    ex("", "<b>已清空 " + n + " 项本机记录。</b>六件工具回到默认状态，五问卡回到空白；页面不会自动重载。", "已清空全部工具数据");
+  });
+})();
+(function () {
+  var tpl = $("tk-tpl"), st = $("tk-tpl-status");
+  $("tk-tpl-copy").addEventListener("click", function () {
+    cp(tpl.value, function (ok, m) {
+      if (ok) { st.className = "tk-hint good"; st.textContent = "✓ 已复制模板" + (m ? "" : "（兼容模式）") + "。括号里的提示换成你自己的句子。"; }
+      else { st.className = "tk-hint bad"; st.textContent = "复制失败：浏览器没给剪贴板权限，可以在文本框里手动全选复制。"; }
+    });
+  });
+})();
+})();
+</script>
+</body>
+</html>

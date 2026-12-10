@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具舱 · 五件潜能仪器与速查表 — 《隐藏的潜能》潜能工坊</title>
+<meta name="description" content="《隐藏的潜能》工具舱：五件可操作仪器——潜能体检表、品格技能盘点、反馈吸收器、刻意游戏设计器、机会设计表，附八课速查表与行动精选。记录只保存在本机。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 工具舱私有样式：tk- 前缀 ===== */
+.tk-section{margin:40px 0 8px}
+.tk-check{display:grid;grid-template-columns:20px minmax(0,1fr);gap:11px;align-items:start;padding:10px 12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.tk-check+.tk-check{margin-top:6px}
+.tk-check:hover{border-color:var(--line-strong)}
+.tk-check input{width:17px;height:17px;margin:3px 0 0;accent-color:var(--dian);cursor:pointer}
+.tk-check-t{display:block;font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+.tk-check input:checked+.tk-check-t{color:var(--ink)}
+.tk-check-t b{color:var(--ink);font-weight:700}
+.tk-result{margin:14px 0 0;padding:13px 15px;border:1px solid var(--line);border-left:3px solid var(--jin);background:color-mix(in srgb,var(--jin-soft) 24%,var(--card))}
+.tk-score-wrap{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px}
+.tk-score{font-family:var(--serif);font-size:33px;font-weight:700;line-height:1;color:var(--qing-2)}
+.tk-score-den{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tk-score-cap{margin-left:auto;font-family:var(--kai);font-size:12.5px;color:var(--ink-3)}
+.tk-diag{margin:9px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+.tk-next{margin:8px 0 0;font-family:var(--kai);font-size:12.5px;line-height:1.8;color:var(--ink-3)}
+.tk-dims{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:0 0 15px}
+.tk-dim{border:1px solid var(--line);background:color-mix(in srgb,var(--paper-2) 42%,var(--card));padding:12px 13px 13px}
+.tk-dim h4{display:flex;align-items:baseline;gap:8px;margin:0 0 9px;font-size:14.5px}
+.tk-dim h4 span{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--muted);font-weight:400}
+.tk-dim .tk-check{padding:8px 10px}
+.tk-dim .tk-check+.tk-check{margin-top:5px}
+.tk-levels{margin:2px 0 13px;padding:12px 14px;border:1px dashed var(--line-strong);background:var(--card)}
+.tk-fb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 14px;align-items:center;padding:11px 12px;border:1px solid var(--line);background:var(--card)}
+.tk-fb+.tk-fb{margin-top:8px}
+.tk-fb-text{margin:0;font-size:13px;line-height:1.8;color:var(--ink-2)}
+.tk-fb-meta{margin:4px 0 0;font-family:var(--kai);font-size:11.5px;line-height:1.6;color:var(--muted)}
+.tk-fb-seg .seg-btn{min-width:52px}
+.tk-count{margin:13px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink-3)}
+.tk-label{margin:0 0 9px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.tk-knobs{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:16px}
+.tk-knob{display:grid;gap:5px}
+.tk-knob label{font-family:var(--kai);font-size:12.5px;color:var(--ink-3)}
+.tk-knob select{width:100%;border:1px solid var(--line-strong);border-radius:2px;background:var(--card);color:var(--ink-2);font-size:12.5px;padding:7px 8px}
+.tk-card{display:none;margin:14px 0 0;padding:14px 16px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--qing-soft) 26%,var(--card));font-family:var(--kai);font-size:12.8px;line-height:1.95;color:var(--ink-2);white-space:pre-wrap}
+.tk-card.show{display:block}
+.tk-scenes{display:grid;gap:13px}
+.tk-scene{border:1px solid var(--line);background:color-mix(in srgb,var(--paper-2) 40%,var(--card));padding:13px 14px}
+.tk-scene-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;margin:0 0 4px}
+.tk-scene-head h4{margin:0;font-size:14.5px}
+.tk-scene-no{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--jin-2);border:1px solid var(--line);padding:1px 6px;white-space:nowrap}
+.tk-measures{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tk-measure{text-align:left;border:1px solid var(--line);border-radius:2px;background:var(--card);color:var(--ink-2);padding:9px 11px;font-size:12.5px;line-height:1.65}
+.tk-measure:hover{border-color:var(--ink-3)}
+.tk-measure b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
+.tk-measure span{display:block;font-family:var(--kai);font-size:11.5px;line-height:1.6;color:var(--muted)}
+.tk-measure[aria-pressed="true"]{border-color:var(--qing);background:color-mix(in srgb,var(--qing-soft) 52%,var(--card))}
+.tk-measure[aria-pressed="true"] b{color:var(--qing-2)}
+.tk-opp-diag{margin:10px 0 0;padding-left:1.2em;font-size:12.5px;line-height:1.85;color:var(--ink-3)}
+.tk-opp-diag li{margin:.35em 0}
+.tk-h3{font-size:17px;margin:28px 0 8px}
+.tk-note{margin:8px 0 0;font-family:var(--kai);font-size:12px;line-height:1.8;color:var(--muted)}
+.tk-foot-note{font-size:12.5px;line-height:1.9;color:var(--ink-3);margin:0 0 16px}
+@media (max-width:760px){.tk-dims,.tk-knobs,.tk-measures{grid-template-columns:1fr}.tk-fb{grid-template-columns:1fr}.tk-fb-seg{justify-self:start}.tk-score{font-size:28px}}
+</style>
+</head>
+<body data-page="toolkit">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">隐藏的潜能</span> <span class="bs">潜能工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">TOOLKIT · 工具舱</span>
+<span class="tb-title">五件潜能仪器 · 速查表</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">TOOLKIT · THE POTENTIAL WORKSHOP</p>
+<p class="chapno">参考页 · 工具舱 · <span class="coords">五件仪器 · 约 20 分钟</span></p>
+<h1>工具舱：<br>把八课的动作，装进五件仪器</h1>
+<p class="lede">八课读完，难的是把判断变成动作。这一页不是新课文，而是一间随手能开的工作间：五件仪器分别对应体检、盘点、筛选、设计和改造，不必按顺序，也不用一次做完。每件只做一件事——把模糊的感受，变成看得见、能保存、能重来的一行结论。记录只保存在你的浏览器里；先做再看反馈，觉得不对就清空重来。</p>
+<p class="bookmap">原书对应：<b>前言</b>「潜能＝距离」 · <b>第一部分</b> 品格技能 · <b>第二部分</b> 动力结构 · <b>第三部分</b> 机会体系 · <b>附录</b>《影响潜能的行为》40 条（教学改写） · <a href="index.html">课程总览</a> · <a href="glossary.html">术语馆</a></p>
+</header>
+
+<div class="callout note">
+<span class="tag">使用之前</span>
+<p>这一页的清单、评分、权重与「机会指数」都是为本教程设计的<b>教学简化</b>——模板与公式都不是原书原文，也不是原书的测量工具或心理测评；分数只用来触发一次反思，不适合评价自己或别人。</p>
+</div>
+
+<!-- 工具 01 -->
+<section class="station" id="tk-audit" aria-labelledby="tk-audit-h">
+<div class="station-head"><span class="station-no">工具 01</span><h2 id="tk-audit-h">潜能体检表</h2></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>先看结构，不看分数</h3><p class="mini">八项对应八课的一个动作。勾上最近三个月真做过的那一项——做过，不是知道；分数只说明结构，不说明水平。</p></div>
+<div class="workbench" id="tk-audit-wb">
+<div class="wb-head"><span class="wb-title">八项结构自检 · 勾上你做过的那一项</span><span class="wb-status" id="tk-audit-status" aria-live="polite">尚未开始 · 0 / 8</span></div>
+<div class="wb-body">
+<div id="tk-audit-list">
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我能说出自己的一项品格技能优势，并给出一个例子。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>最近三个月，我主动做过一件明显不适、但方向正确的事。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我有一个固定的人，可以向他「找建议」，而不是只等评价。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我能容忍自己交出一版 80 分的初稿，并按时交出去。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我给自己的某项练习设计了游戏化规则，并真的用过。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>卡住时，我有一个不靠运气的判断标准，而不是一张精确到每一步的地图。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我能立刻说出三位可以求助的人，以及他们各自能帮上什么忙。</b></span></label>
+<label class="tk-check"><input type="checkbox"><span class="tk-check-t"><b>我正在或曾经为某个被低估的人，做过一件具体的开门动作。</b></span></label>
+</div>
+<div class="tk-result"><div class="tk-score-wrap"><span class="tk-score" id="tk-audit-score">0</span><span class="tk-score-den">/ 8</span><span class="tk-score-cap" id="tk-audit-band">尚未开始</span></div><p class="tk-diag" id="tk-audit-diag" aria-live="polite">勾选后这里实时给出诊断。</p></div>
+</div>
+<div class="wb-feedback" id="tk-audit-feedback" aria-live="polite"></div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-audit-clear" type="button">清空重填</button><span class="hint">勾选后自动保存在本机浏览器。</span></div>
+</div>
+</div>
+</section>
+
+<!-- 工具 02 -->
+<section class="station" id="tk-char" aria-labelledby="tk-char-h">
+<div class="station-head"><span class="station-no">工具 02</span><h2 id="tk-char-h">品格技能盘点</h2></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>四个维度，各看三件小事</h3><p class="mini">主动性、亲社会性、纪律性、决心，是原书第一部分理解「用价值观驾驭本能」的四维（大意）。每题问最近一个月真实行为，不是人格测评。</p></div>
+<div class="workbench" id="tk-char-wb">
+<div class="wb-head"><span class="wb-title">四维盘点 · 找到最弱的一根，补 30 天</span><span class="wb-status" id="tk-char-status" aria-live="polite">0 / 12 · 尚未开始</span></div>
+<div class="wb-body">
+<div id="tk-char-list" class="tk-dims">
+<div class="tk-dim"><h4>主动性 <span>PROACTIVE</span></h4>
+<label class="tk-check"><input type="checkbox" data-d="0"><span class="tk-check-t">没人要求时，我也愿意为一件事多走一步。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="0"><span class="tk-check-t">遇到模糊任务，我先做一个小版本再提问。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="0"><span class="tk-check-t">我会主动提出一个别人没提过的方案。</span></label></div>
+<div class="tk-dim"><h4>亲社会性 <span>PROSOCIAL</span></h4>
+<label class="tk-check"><input type="checkbox" data-d="1"><span class="tk-check-t">我会主动帮同事解决一个具体的小问题。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="1"><span class="tk-check-t">听到别人说难处，我先理解而不是评价。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="1"><span class="tk-check-t">我愿意把有用的东西分享出去，即使没有回报。</span></label></div>
+<div class="tk-dim"><h4>纪律性 <span>DISCIPLINED</span></h4>
+<label class="tk-check"><input type="checkbox" data-d="2"><span class="tk-check-t">即使不有趣，我也能按计划做完重要的事。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="2"><span class="tk-check-t">我会提前安排时间，不靠截止日期逼自己。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="2"><span class="tk-check-t">节奏被打断后，我能很快回到原来的安排。</span></label></div>
+<div class="tk-dim"><h4>决心 <span>DETERMINED</span></h4>
+<label class="tk-check"><input type="checkbox" data-d="3"><span class="tk-check-t">受挫后，我会换一种方法再试，而不是放弃。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="3"><span class="tk-check-t">别人的否定，不会让我立刻推翻自己的判断。</span></label>
+<label class="tk-check"><input type="checkbox" data-d="3"><span class="tk-check-t">为了长期目标，我能忍受一段没有反馈的低谷。</span></label></div>
+</div>
+<div class="tk-levels" role="group" aria-label="四维得分条形图">
+<div class="levelbar lb-1"><span class="lb-name">主动性</span><span class="lb-track"><i id="tk-char-bar-0"></i></span><span class="lb-val" id="tk-char-val-0">0 / 3</span></div>
+<div class="levelbar lb-3"><span class="lb-name">亲社会性</span><span class="lb-track"><i id="tk-char-bar-1"></i></span><span class="lb-val" id="tk-char-val-1">0 / 3</span></div>
+<div class="levelbar lb-2"><span class="lb-name">纪律性</span><span class="lb-track"><i id="tk-char-bar-2"></i></span><span class="lb-val" id="tk-char-val-2">0 / 3</span></div>
+<div class="levelbar lb-4"><span class="lb-name">决心</span><span class="lb-track"><i id="tk-char-bar-3"></i></span><span class="lb-val" id="tk-char-val-3">0 / 3</span></div>
+</div>
+<div class="tk-result"><p class="tk-diag" id="tk-char-weak" aria-live="polite">勾选后显示最弱一维与 30 天补强建议。</p></div>
+</div>
+<div class="wb-feedback" id="tk-char-feedback" aria-live="polite"></div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-char-clear" type="button">清空重填</button><span class="hint">勾选自动保存在本机；平手时看排在前面的维度。</span></div>
+</div>
+</div>
+</section>
+
+<!-- 工具 03 -->
+<section class="station" id="tk-absorb" aria-labelledby="tk-absorb-h">
+<div class="station-head"><span class="station-no">工具 03</span><h2 id="tk-absorb-h">反馈吸收器</h2></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>带着标准听，才叫吸收</h3><p class="mini">八条反馈都是教学示例。按「吸收 / 过滤 / 忽略」分拣，依据是可信度（真懂吗）与熟悉度（真了解你吗）；分法会透露一个模式。</p></div>
+<div class="workbench" id="tk-absorb-wb">
+<div class="wb-head"><span class="wb-title">八条声音 · 先分拣，再看吸收质量</span><span class="wb-status" id="tk-absorb-status" aria-live="polite">0 / 8 已分拣</span></div>
+<div class="wb-body">
+<div id="tk-absorb-list">
+<div class="tk-fb" data-fb data-trust="high"><div><p class="tk-fb-text">「你汇报塞太多细节，我听到第三张表就不知道重点了。」</p><p class="tk-fb-meta">来源：直属上司 · 懂行 · 了解你</p></div></div>
+<div class="tk-fb" data-fb data-trust="high"><div><p class="tk-fb-text">「框架不错，但缺少反例：只讲成功，读者会怀疑。」</p><p class="tk-fb-meta">来源：行业前辈 · 懂行 · 只见过一次</p></div></div>
+<div class="tk-fb" data-fb data-trust="low"><div><p class="tk-fb-text">「我觉得你挺厉害的，肯定没问题。」</p><p class="tk-fb-meta">来源：外行朋友 · 关系好 · 不懂专业</p></div></div>
+<div class="tk-fb" data-fb data-trust="high"><div><p class="tk-fb-text">「方案能用，但报价说明我看了三遍还是没懂。」</p><p class="tk-fb-meta">来源：客户 · 用过你的交付 · 了解需求</p></div></div>
+<div class="tk-fb" data-fb data-trust="low"><div><p class="tk-fb-text">「就这水平也敢发出来？我上我也行。」</p><p class="tk-fb-meta">来源：网络评论 · 陌生账号 · 无背景</p></div></div>
+<div class="tk-fb" data-fb data-trust="mid"><div><p class="tk-fb-text">「你的选题总是慢半步，别人已经做过了。」</p><p class="tk-fb-meta">来源：竞争对手 · 同行 · 不了解你</p></div></div>
+<div class="tk-fb" data-fb data-trust="low"><div><p class="tk-fb-text">「要不别折腾了，稳定一点比什么都强。」</p><p class="tk-fb-meta">来源：家人 · 关心你 · 不在这个行业</p></div></div>
+<div class="tk-fb" data-fb data-trust="mid"><div><p class="tk-fb-text">「你给的要求太抽象，我们不知道从哪改。」</p><p class="tk-fb-meta">来源：合作方年轻同事 · 每天执行你的要求</p></div></div>
+</div>
+<p class="tk-count" id="tk-absorb-count">0 / 8 已分拣</p>
+<div class="tk-result"><p class="tk-diag" id="tk-absorb-diag" aria-live="polite">八条分拣完，这里给出吸收质量诊断。</p></div>
+</div>
+<div class="wb-feedback" id="tk-absorb-feedback" aria-live="polite"></div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-absorb-clear" type="button">清空重分</button><span class="hint">分拣结果自动保存在本机浏览器。</span></div>
+</div>
+</div>
+</section>
+
+<!-- 工具 04 -->
+<section class="station" id="tk-play" aria-labelledby="tk-play-h">
+<div class="station-head"><span class="station-no">工具 04</span><h2 id="tk-play-h">刻意游戏设计器</h2></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>给练习加规则，而不是加难度</h3><p class="mini">选一项正在练的技能，再从五个旋钮各选一档，拼出一张可复制的练习卡。五个旋钮来自原书「刻意游戏」的思路（大意）。</p></div>
+<div class="workbench" id="tk-play-wb">
+<div class="wb-head"><span class="wb-title">六选一 · 五个旋钮 → 一张练习卡</span><span class="wb-status" id="tk-play-status" aria-live="polite">已选：演讲 · 尚未生成练习卡</span></div>
+<div class="wb-body">
+<div id="tk-play-form">
+<p class="tk-label">第一步 · 选一项正在练的技能</p>
+<div class="chips" id="tk-play-skills" role="group" aria-label="选择技能">
+<button class="chip active" type="button" data-skill="speak">演讲</button>
+<button class="chip" type="button" data-skill="write">写作</button>
+<button class="chip" type="button" data-skill="code">编程</button>
+<button class="chip" type="button" data-skill="music">乐器</button>
+<button class="chip" type="button" data-skill="lang">外语</button>
+<button class="chip" type="button" data-skill="sport">运动</button>
+</div>
+<p class="tk-label" style="margin-top:16px">第二步 · 拧五个旋钮</p>
+<div class="tk-knobs">
+<div class="tk-knob"><label for="tk-knob-challenge">挑战难度</label><select id="tk-knob-challenge" data-knob="challenge"><option value="half" data-j="3" data-g="3" selected>略高于当前水平半步</option><option value="easy" data-j="3" data-g="1">轻松重复已经会的</option><option value="stretch" data-j="1" data-g="2">远超水平，可能受挫</option></select></div>
+<div class="tk-knob"><label for="tk-knob-score">计分方式</label><select id="tk-knob-score" data-knob="score"><option value="self" data-j="3" data-g="2" selected>跟自己比（连续天数）</option><option value="peer" data-j="1" data-g="1">跟同伴比排名</option><option value="time" data-j="2" data-g="1">只记投入时长</option></select></div>
+<div class="tk-knob"><label for="tk-knob-role">角色扮演</label><select id="tk-knob-role" data-knob="role"><option value="coach" data-j="3" data-g="2" selected>扮演你欣赏的教练</option><option value="real" data-j="2" data-g="3">直接做真实任务</option><option value="none" data-j="1" data-g="1">不设角色</option></select></div>
+<div class="tk-knob"><label for="tk-knob-vary">随机变化</label><select id="tk-knob-vary" data-knob="vary"><option value="vary" data-j="4" data-g="2" selected>每周换一个限制条件</option><option value="fixed" data-j="1" data-g="1">固定流程不变</option><option value="random" data-j="3" data-g="1">随机抽一个挑战</option></select></div>
+<div class="tk-knob"><label for="tk-knob-feedback">即时反馈</label><select id="tk-knob-feedback" data-knob="feedback"><option value="instant" data-j="2" data-g="4" selected>每次练完立刻记一条</option><option value="weekly" data-j="2" data-g="2">每周末统一复盘</option><option value="none" data-j="1" data-g="0">不记录</option></select></div>
+</div>
+</div>
+<div class="tk-card" id="tk-play-out" aria-live="polite"><span class="hint">练习卡会出现在这里：选好技能与旋钮，再点「生成练习卡」。</span></div>
+</div>
+<div class="wb-feedback" id="tk-play-feedback" aria-live="polite"></div>
+<div class="wb-foot"><button class="btn solid small" id="tk-play-gen" type="button">生成练习卡</button><button class="btn ghost small" id="tk-play-copy" type="button">复制</button><button class="btn ghost small" id="tk-play-reset" type="button">重置</button><span class="hint">练习卡可复制到备忘录。</span></div>
+</div>
+</div>
+</section>
+
+<!-- 工具 05 -->
+<section class="station" id="tk-opp" aria-labelledby="tk-opp-h">
+<div class="station-head"><span class="station-no">工具 05</span><h2 id="tk-opp-h">机会设计表</h2></div>
+<div class="station-body">
+<div class="toolcard" data-label="工具卡"><h3>在别人的起点上，改一个结构</h3><p class="mini">三个场景各选两项措施，得出「机会指数」与三条诊断。评分口径：每项按「是否改结构 / 是否承认差异 / 是否可执行」综合预置 1–5 分权重（教学简化）；两项相加 ×10 折百分制，三场景等权平均。</p></div>
+<div class="workbench" id="tk-opp-wb">
+<div class="wb-head"><span class="wb-title">三个场景 · 每个选 2 项 → 机会指数</span><span class="wb-status" id="tk-opp-status" aria-live="polite">已选 0 / 6 · 指数 0</span></div>
+<div class="wb-body">
+<div id="tk-opp-form" class="tk-scenes">
+<div class="tk-scene">
+<div class="tk-scene-head"><span class="tk-scene-no">场景 01</span><h4>县城中学</h4></div>
+<div class="tk-measures" role="group" aria-label="县城中学改造措施">
+<button class="tk-measure" type="button" data-scene="0" data-idx="0" data-score="5"><b>早期干预与个别辅导</b><span>在掉队之前接住</span></button>
+<button class="tk-measure" type="button" data-scene="0" data-idx="1" data-score="5"><b>同一位老师连续带班两三年</b><span>让了解你的人看见变化</span></button>
+<button class="tk-measure" type="button" data-scene="0" data-idx="2" data-score="4"><b>留出探索兴趣的时间</b><span>学生自己选学什么</span></button>
+<button class="tk-measure" type="button" data-scene="0" data-idx="3" data-score="1"><b>按一次统考成绩重新分班</b><span>把资源集中给高分班</span></button>
+<button class="tk-measure" type="button" data-scene="0" data-idx="4" data-score="2"><b>增加优秀学生奖学金</b><span>奖励已排在前面的人</span></button>
+</div>
+</div>
+<div class="tk-scene">
+<div class="tk-scene-head"><span class="tk-scene-no">场景 02</span><h4>沉默的研发团队</h4></div>
+<div class="tk-measures" role="group" aria-label="研发团队改造措施">
+<button class="tk-measure" type="button" data-scene="1" data-idx="0" data-score="5"><b>用「先写后议」替代头脑风暴</b><span>先写后议（brainwriting）</span></button>
+<button class="tk-measure" type="button" data-scene="1" data-idx="1" data-score="5"><b>选最耐心的倾听者当负责人</b><span>而不是最能说的人</span></button>
+<button class="tk-measure" type="button" data-scene="1" data-idx="2" data-score="4"><b>让一线建议直达高层支持者</b><span>把阶梯换成网状路径</span></button>
+<button class="tk-measure" type="button" data-scene="1" data-idx="3" data-score="1"><b>每周多开一次全员对齐会</b><span>用更多会议治会议太多</span></button>
+<button class="tk-measure" type="button" data-scene="1" data-idx="4" data-score="2"><b>规定每个人必须发言</b><span>用点名把声音逼出来</span></button>
+</div>
+</div>
+<div class="tk-scene">
+<div class="tk-scene-head"><span class="tk-scene-no">场景 03</span><h4>简历筛选</h4></div>
+<div class="tk-measures" role="group" aria-label="简历筛选改造措施">
+<button class="tk-measure" type="button" data-scene="2" data-idx="0" data-score="4"><b>取消与岗位无关的学历门槛</b><span>先把不必要的门拿掉</span></button>
+<button class="tk-measure" type="button" data-scene="2" data-idx="1" data-score="5"><b>用成长轨迹与任务难度评估</b><span>计入难度（degree of difficulty）</span></button>
+<button class="tk-measure" type="button" data-scene="2" data-idx="2" data-score="5"><b>重新设计面试，让真实能力显现</b><span>给候选人展示的机会</span></button>
+<button class="tk-measure" type="button" data-scene="2" data-idx="3" data-score="1"><b>把「名校优先」写进筛选规则</b><span>用学校名字代替能力判断</span></button>
+<button class="tk-measure" type="button" data-scene="2" data-idx="4" data-score="2"><b>增加一轮压力面试</b><span>用高压筛掉「不够强」的人</span></button>
+</div>
+</div>
+</div>
+<div class="tk-result"><div class="tk-score-wrap"><span class="tk-score" id="tk-opp-index">0</span><span class="tk-score-den">/ 100</span><span class="tk-score-cap" id="tk-opp-band">尚未开始</span></div>
+<ul class="tk-opp-diag" id="tk-opp-diag"><li>场景 01 · 县城中学：还没开始选。</li><li>场景 02 · 沉默的研发团队：还没开始选。</li><li>场景 03 · 简历筛选：还没开始选。</li></ul>
+<p class="tk-diag" id="tk-opp-action" aria-live="polite">选满三个场景各两项后，这里给出一句能立刻行动的建议。</p></div>
+</div>
+<div class="wb-feedback" id="tk-opp-feedback" aria-live="polite"></div>
+<div class="wb-foot"><button class="btn ghost small" id="tk-opp-reset" type="button">清空重选</button><span class="hint">每场景最多 2 项；选择自动保存在本机。</span></div>
+</div>
+</div>
+</section>
+
+<!-- 速查表 -->
+<section class="tk-section" id="tk-cheat" aria-labelledby="tk-cheat-h">
+<div class="section-head"><span class="no">REFERENCE 06</span><h2 id="tk-cheat-h">速查表：八课动作，一页看完</h2><span class="hint">配合五件仪器使用</span></div>
+<h3 class="tk-h3">A 三部分框架</h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>部分</th><th>原书章节</th><th>训练什么</th><th>对应仪器</th></tr></thead>
+<tbody>
+<tr><td>第一部分 · 品格技能</td><td>第 1–3 章</td><td>不适、吸收、不完美主义</td><td>02 · 03</td></tr>
+<tr><td>第二部分 · 动力结构</td><td>第 4–6 章</td><td>刻意游戏、迂回成长、借力</td><td>04</td></tr>
+<tr><td>第三部分 · 机会体系</td><td>第 7–9 章</td><td>学校、团队、选拔</td><td>05</td></tr>
+</tbody></table></div>
+<p class="tk-note">工具 01 · 潜能体检表贯通八课：八项分别对应八课，不专属某一部分。</p>
+<h3 class="tk-h3">B 八课核心动作</h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>课</th><th>核心动作</th></tr></thead>
+<tbody>
+<tr><td>01 距离</td><td>看距离，不看起点</td></tr>
+<tr><td>02 不适</td><td>主动走进不适区</td></tr>
+<tr><td>03 吸收</td><td>找建议，不找评价</td></tr>
+<tr><td>04 完美税</td><td>追求卓越，不追求完美</td></tr>
+<tr><td>05 刻意游戏</td><td>把苦练变成游戏</td></tr>
+<tr><td>06 绕路</td><td>卡住时先退后进</td></tr>
+<tr><td>07 借力</td><td>求助、互惠、教别人</td></tr>
+<tr><td>08 机会</td><td>为被低估的人开门</td></tr>
+</tbody></table></div>
+<h3 class="tk-h3">C 品格技能四维</h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>维度</th><th>英文</th><th>一句话定义</th><th>一个可练动作</th></tr></thead>
+<tbody>
+<tr><td>主动性</td><td>proactive</td><td>没人要求，也会动手</td><td>每周认领一件没人点名的小任务</td></tr>
+<tr><td>亲社会性</td><td>prosocial</td><td>愿意为别人创造价值</td><td>每周帮一个人解决一个具体问题</td></tr>
+<tr><td>纪律性</td><td>disciplined</td><td>做不有趣但重要的事</td><td>固定时间做一件 15 分钟的事</td></tr>
+<tr><td>决心</td><td>determined</td><td>受挫之后还能继续</td><td>给目标设「三次尝试」规则</td></tr>
+</tbody></table></div>
+<h3 class="tk-h3">D 40 条行动精选</h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>组别</th><th>精选行动（教学改写）</th></tr></thead>
+<tbody>
+<tr><td>I · 培养品格技能</td><td>主动寻求不适；预设犯错预算；找建议而不是找反馈；判断信息源是否可信；追求卓越而不是完美。</td></tr>
+<tr><td>II · 搭建鹰架</td><td>把日常苦差变成乐趣；跟自己比赛；主动安排休息；卡住时先退后进；教你想学的东西。</td></tr>
+<tr><td>III · 建立机会体系</td><td>把群体变成团队；用先写后议替代头脑风暴；取消不必要的门槛；用成长轨迹评估；重新设计面试。</td></tr>
+</tbody></table></div>
+<p class="tk-note">以上为据中译本附录《影响潜能的行为》整理的教学改写，不是逐字原文；鹰架（scaffolding）指临时搭建、可拆除的支撑结构。</p>
+<h3 class="tk-h3">E 常见误读对照</h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>常见说法</th><th>问题在哪</th><th>更准确的说法</th></tr></thead>
+<tbody>
+<tr><td>潜能就是天赋加努力</td><td>漏掉方法、反馈、结构与机会</td><td>潜能是从起点走出的距离</td></tr>
+<tr><td>从起点能看出未来</td><td>用早期标签替别人关门</td><td>看成长轨迹与任务难度</td></tr>
+<tr><td>不适就是自找苦吃</td><td>把手段当目标</td><td>不适是通道，安全与健康优先</td></tr>
+<tr><td>海绵就是谁的话都听</td><td>把自我评价外包</td><td>吸收要过滤：看可信度与熟悉度</td></tr>
+<tr><td>不完美主义就是降低标准</td><td>把容忍瑕疵误读成放弃要求</td><td>高标准 + 容忍瑕疵 + 自我友善</td></tr>
+<tr><td>游戏化就是让练习好玩</td><td>可能娱乐化、绕开难点</td><td>好规则让你更愿意待在难点上</td></tr>
+<tr><td>绕路就是逃避</td><td>分不清蓄力与拖延</td><td>绕路需要指南针、检查点与止损线</td></tr>
+<tr><td>借力就是等贵人</td><td>把求助写成被动依赖</td><td>借力＝主动求助 + 互惠 + 教别人</td></tr>
+<tr><td>机会体系就是等政策</td><td>变成宏大叙事，个人无从下手</td><td>从你手里那一点权力开始</td></tr>
+</tbody></table></div>
+</section>
+
+<div class="callout tip">
+<span class="tag">带走的判断</span>
+<p>这套工具的目标不是给你打分，而是让你在八课之间来回：先看距离（01），补最弱的一块（02），带着标准吸收（03），把练习设计得愿意再来一局（04），在别人的起点上改一条规则（05）。分数会变，结构才会留下。</p>
+</div>
+
+<footer class="pagefoot">
+<p class="tk-foot-note">本页是《隐藏的潜能》交互式教程的参考页：清单、评分与「机会指数」均为教学简化，不是原书内容，也不构成心理测评或职业指导；反馈、人物与场景均为教学示例。持续低落或耗竭时，请优先寻求专业支持。</p>
+<nav class="pager" aria-label="返回参考页">
+<a href="index.html"><span class="dir">← 课程总览</span><span class="t">八课目录</span></a>
+<a class="next" href="glossary.html"><span class="dir">术语馆 →</span><span class="t">术语馆与总测验</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function rd(k,d){try{var r=localStorage.getItem(k);if(r===null){return d}var v=JSON.parse(r);return v==null?d:v}catch(e){return d}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function say(e,m,ok){if(!e){return}e.textContent=m;e.className="wb-feedback show"+(ok===true?" ok":ok===false?" no":"")}
+/* 01 潜能体检表 */
+(function(){
+var m=$("tk-audit-list");if(!m){return}
+var bs=$$("input",m),sc=$("tk-audit-score"),bd=$("tk-audit-band"),dg=$("tk-audit-diag"),st=$("tk-audit-status"),fb=$("tk-audit-feedback"),cl=$("tk-audit-clear");
+var sv=rd("potential-audit",null),S=bs.map(function(b,i){return !!(sv&&sv[i])});
+var B=["尚未开始","刚起步","有几块地基","中段偏稳","只差一项","八项齐全"];
+var D=["还没勾选：勾上最近三个月真做过的那一项——做过比知道值钱。","结构刚起步：把没勾的第一项变成下周一个具体动作。","有几块地基：动作有了，但还没连成节奏，缺固定对象与复盘。","中段偏稳：八课动作用上一半，挑一项练到不用想也会做。","只差一项：补最后一块前，确认它是不是被你故意留白的。","八项齐全：别再往里加，比的是能不能连续保持。"];
+function bi(n){return n===0?0:n<=2?1:n<=4?2:n<=6?3:n===7?4:5}
+function paint(s){var n=0;bs.forEach(function(b,i){b.checked=S[i];if(S[i]){n++}});sc.textContent=String(n);bd.textContent=B[bi(n)];dg.textContent=D[bi(n)];st.textContent=n+" / 8 · "+B[bi(n)];if(s){wr("potential-audit",S)}}
+bs.forEach(function(b,i){b.addEventListener("change",function(){S[i]=b.checked;paint(1);say(fb,"✓ 已保存在本机（potential-audit）",true)})});
+if(cl){cl.addEventListener("click",function(){S=bs.map(function(){return false});paint(1);say(fb,"已清空八项，可以重新体检。")})}
+paint(0);
+})();
+/* 02 品格技能盘点 */
+(function(){
+var m=$("tk-char-list");if(!m){return}
+var bs=$$("input",m),st=$("tk-char-status"),wk=$("tk-char-weak"),fb=$("tk-char-feedback"),cl=$("tk-char-clear");
+var sv=rd("potential-character",null),S=bs.map(function(b,i){return !!(sv&&sv[i])});
+var D=[["主动性","每周主动认领一件没人点名的小任务，做完只记录结果。"],["亲社会性","每周帮一个人解决一个具体的小问题，先问清他需要什么。"],["纪律性","选一件每天 15 分钟的事，固定时间和地点做。"],["决心","给卡住的目标设「三次尝试」规则：换方法、换人问、换环境。"]];
+function paint(s){var c=[0,0,0,0],total=0,i,d;bs.forEach(function(b,i){b.checked=S[i];if(S[i]){c[Number(b.getAttribute("data-d"))]++}});for(d=0;d<4;d++){total+=c[d];var bar=$("tk-char-bar-"+d),val=$("tk-char-val-"+d);if(bar){bar.style.width=(c[d]/3*100)+"%"}if(val){val.textContent=c[d]+" / 3"}}var weak=0;for(d=1;d<4;d++){if(c[d]<c[weak]){weak=d}}if(!total){wk.textContent="勾选后显示最弱一维与 30 天补强建议。";st.textContent="0 / 12 · 尚未开始"}else{wk.textContent="最弱一维：「"+D[weak][0]+"」（"+c[weak]+" / 3）。30 天补强："+D[weak][1];st.textContent="已勾 "+total+" / 12 · 最弱："+D[weak][0]}if(s){wr("potential-character",S)}}
+bs.forEach(function(b,i){b.addEventListener("change",function(){S[i]=b.checked;paint(1);say(fb,"✓ 已保存在本机（potential-character）",true)})});
+if(cl){cl.addEventListener("click",function(){S=bs.map(function(){return false});paint(1);say(fb,"已清空十二项，可以重新盘点。")})}
+paint(0);
+})();
+/* 03 反馈吸收器 */
+(function(){
+var m=$("tk-absorb-list");if(!m){return}
+var items=$$("[data-fb]",m),cnt=$("tk-absorb-count"),dg=$("tk-absorb-diag"),st=$("tk-absorb-status"),fb=$("tk-absorb-feedback"),cl=$("tk-absorb-clear");
+var sv=rd("potential-absorb",null),S=items.map(function(el,i){var v=sv&&sv[i];return v==="absorb"||v==="filter"||v==="ignore"?v:""});
+var T=items.map(function(el){return el.getAttribute("data-trust")||"low"});
+var OPT=[["absorb","吸收"],["filter","过滤"],["ignore","忽略"]];
+items.forEach(function(el,i){var g=document.createElement("div");g.className="seg tk-fb-seg";g.setAttribute("role","group");g.setAttribute("aria-label","分拣第 "+(i+1)+" 条反馈");OPT.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="seg-btn";b.setAttribute("data-k",o[0]);b.setAttribute("aria-pressed","false");b.textContent=o[1];b.addEventListener("click",function(){S[i]=o[0];paint(1);say(fb,"✓ 已保存在本机（potential-absorb）",true)});g.appendChild(b)});el.appendChild(g)});
+function diag(n,c){if(n<items.length){return "已分拣 "+n+" / 8：把八条都过一遍，诊断才有意义。"}var hi=0,la=0,ha=0;items.forEach(function(el,i){if(T[i]==="high"&&S[i]==="ignore"){hi++}if(T[i]==="low"&&S[i]==="absorb"){la++}if(T[i]==="high"&&S[i]==="absorb"){ha++}});if(c.absorb===8){return "全部吸收：听起来开放，其实把判断权交了出去。"}if(c.ignore===8){return "全部忽略：保护壳焊死了，下一次真话会来得更晚。"}if(hi>=2){return "你至少关掉了两条高可信度的声音。把其中一条改写成「你建议我改哪一步」。"}if(la>=2){return "你把至少两条低可信度的话也吸收了。它们可以当情绪信息，不适合当行动依据。"}if(c.filter>=4){return "过滤偏多：你在等更确定的信号。留一条「先试行一周」的名额。"}if(ha>=2&&la<=1){return "分拣有准星：高可信度认真吸收，低可信度先过滤。把吸收的那条变成具体动作。"}return "分法成形：吸收 "+c.absorb+" 条、过滤 "+c.filter+" 条、忽略 "+c.ignore+" 条。看看被你忽略的是不是「不好听但真懂」的那条。"}
+function paint(s){var c={absorb:0,filter:0,ignore:0},n=0;items.forEach(function(el,i){var v=S[i];$$(".seg-btn",el).forEach(function(b){var on=b.getAttribute("data-k")===v;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false")});if(c[v]!==undefined){c[v]++;n++}});cnt.textContent=n?"已分拣 "+n+" / 8 · 吸收 "+c.absorb+" · 过滤 "+c.filter+" · 忽略 "+c.ignore:"0 / 8 已分拣";dg.textContent=diag(n,c);st.textContent=n+" / 8 已分拣";if(s){wr("potential-absorb",S)}}
+if(cl){cl.addEventListener("click",function(){S=items.map(function(){return ""});paint(1);say(fb,"已清空分拣，可以重新听一遍。")})}
+paint(0);
+})();
+/* 04 刻意游戏设计器 */
+(function(){
+var form=$("tk-play-form");if(!form){return}
+var sb=$$(".chip[data-skill]",form),sels=$$("select[data-knob]",form),out=$("tk-play-out"),st=$("tk-play-status"),fb=$("tk-play-feedback"),gen=$("tk-play-gen"),cp=$("tk-play-copy"),rs=$("tk-play-reset");
+var HINT="练习卡会出现在这里：选好技能与旋钮，再点「生成练习卡」。";
+var SK={speak:"演讲",write:"写作",code:"编程",music:"乐器",lang:"外语",sport:"运动"};
+var LBL={challenge:"挑战难度",score:"计分方式",role:"角色扮演",vary:"随机变化",feedback:"即时反馈"},ORD=["challenge","score","role","vary","feedback"];
+var RULE={challenge:{half:"把任务调到比当前水平高半步：会出错，但不至于挫败。",easy:"只重复已经会的部分：练手感可以，别指望新能力。",stretch:"直接挑战远超当前水平的任务：先设止损。"},score:{self:"只跟昨天的自己比：记连续天数或个人纪录。",peer:"跟同伴比排名：容易把注意力挪到名次上。",time:"只记录投入时长：时长不等于进步。"},role:{coach:"练习前用 30 秒进入角色：你佩服的教练会怎么要求这一次？",real:"直接做真实任务：用真实交付当训练。",none:"不设角色，按平常状态练。"},vary:{vary:"每周换一个限制条件：换场景、换时长、换听众。",fixed:"固定流程不变：三周后容易机械重复。",random:"每次随机抽一个限制：抽到就照做。"},feedback:{instant:"每次练完立刻记一条：下次只改这一点。",weekly:"周末统一复盘：别攒到记不清细节。",none:"不记录：同一个错误会重复得更久。"}};
+var DEF={skill:"speak",knobs:{challenge:"half",score:"self",role:"coach",vary:"vary",feedback:"instant"}};
+var sv=rd("potential-play",null),ST={skill:DEF.skill,knobs:{}},k;
+for(k in DEF.knobs){if(DEF.knobs.hasOwnProperty(k)){ST.knobs[k]=DEF.knobs[k]}}
+if(sv&&typeof sv==="object"){if(sv.skill&&SK[sv.skill]){ST.skill=sv.skill}if(sv.knobs){sels.forEach(function(sel){var n=sel.getAttribute("data-knob"),v=sv.knobs[n];if(v&&sel.querySelector('option[value="'+v+'"]')){ST.knobs[n]=v}})}}
+function persist(){wr("potential-play",{skill:ST.skill,knobs:ST.knobs})}
+function cur(){var d={};sels.forEach(function(sel){var n=sel.getAttribute("data-knob"),o=sel.options[sel.selectedIndex];d[n]={label:o?o.textContent:"",j:Number(o?o.getAttribute("data-j"):2)||2,g:Number(o?o.getAttribute("data-g"):2)||2}});return d}
+function card(){var kn=cur(),joy=0,grow=0,lines=[],rules=[];ORD.forEach(function(key){var it=kn[key];joy+=it.j;grow+=it.g;lines.push(LBL[key]+"："+it.label);rules.push(RULE[key][ST.knobs[key]]||"")});joy=joy/ORD.length;grow=grow/ORD.length;var v;if(grow<2){v=joy>=2.8?"偏爽：愿意练，但成长压力偏低——把挑战或反馈拧高一档。":"偏松：更像舒适区，先提高挑战，再加一个计分。"}else if(grow>=2.9&&joy<2.5){v="偏苦：方向很正，但没有想再来一局的感觉。加一个计分或角色。"}else if(joy>=2.9&&grow>=2.5){v="刚刚好：愿意来，也没绕开难点。先跑一周，再拧一个旋钮。"}else{v="中间区：有乐趣也有难度，但都不突出。先改一个旋钮，看哪一边先动。"}var text="【刻意游戏练习卡 · 教学模板】\n技能："+(SK[ST.skill]||"")+"\n"+lines.join("\n")+"\n\n■ 规则\n"+rules.map(function(r,i){return (i+1)+". "+r}).join("\n")+"\n\n■ 诊断\n乐趣 "+joy.toFixed(1)+" / 成长 "+grow.toFixed(1)+" · "+v+"\n提醒：规则每周可改一次；连续两周不想练，先改设计，别先怪意志力。";return {text:text,joy:joy,grow:grow}}
+function render(){var c=card();out.textContent=c.text;out.classList.add("show");out.setAttribute("data-shown","1");st.textContent="已生成 · 乐趣 "+c.joy.toFixed(1)+" / 成长 "+c.grow.toFixed(1)}
+function paintSel(){sb.forEach(function(b){var on=b.getAttribute("data-skill")===ST.skill;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false")});sels.forEach(function(sel){sel.value=ST.knobs[sel.getAttribute("data-knob")]});st.textContent="已选："+(SK[ST.skill]||"技能")+" · 尚未生成练习卡"}
+function fbCopy(t){var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","readonly");ta.style.position="fixed";ta.style.left="-9999px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){ok=false}document.body.removeChild(ta);return ok}
+sb.forEach(function(b){b.addEventListener("click",function(){ST.skill=b.getAttribute("data-skill");paintSel();persist();say(fb,"✓ 已保存技能选择（potential-play）",true);if(out.getAttribute("data-shown")==="1"){render()}})});
+sels.forEach(function(sel){sel.addEventListener("change",function(){ST.knobs[sel.getAttribute("data-knob")]=sel.value;persist();say(fb,"✓ 已保存旋钮设置（potential-play）",true);if(out.getAttribute("data-shown")==="1"){render()}})});
+if(gen){gen.addEventListener("click",function(){render();say(fb,"练习卡已生成：把规则改成你自己的版本，再开始第一周。",true)})}
+if(cp){cp.addEventListener("click",function(){if(out.getAttribute("data-shown")!=="1"){render()}var t=card().text;function done(){say(fb,"✓ 练习卡已复制到剪贴板",true)}function fail(){say(fb,"复制失败：可以手动选中练习卡文字再复制。",false)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){if(fbCopy(t)){done()}else{fail()}})}else if(fbCopy(t)){done()}else{fail()}})}
+if(rs){rs.addEventListener("click",function(){ST={skill:DEF.skill,knobs:{}};for(var key in DEF.knobs){if(DEF.knobs.hasOwnProperty(key)){ST.knobs[key]=DEF.knobs[key]}}paintSel();out.textContent=HINT;out.classList.remove("show");out.removeAttribute("data-shown");persist();say(fb,"已重置为教学起点（演讲 · 五个默认旋钮）。",true)})}
+paintSel();out.textContent=HINT;
+})();
+/* 05 机会设计表 */
+(function(){
+var form=$("tk-opp-form");if(!form){return}
+var bs=$$(".tk-measure",form),idx=$("tk-opp-index"),bd=$("tk-opp-band"),lis=$$("#tk-opp-diag li"),act=$("tk-opp-action"),st=$("tk-opp-status"),fb=$("tk-opp-feedback"),rs=$("tk-opp-reset");
+var NM=["县城中学","沉默的研发团队","简历筛选"],sv=rd("potential-opportunity",null),S=[[],[],[]];
+if(sv&&sv.length===3){for(var s=0;s<3;s++){if(Array.isArray(sv[s])){S[s]=sv[s].filter(function(v){return typeof v==="number"&&v>=0&&v<5}).slice(0,2)}}}
+function btnOf(sc,i){for(var j=0;j<bs.length;j++){if(Number(bs[j].getAttribute("data-scene"))===sc&&Number(bs[j].getAttribute("data-idx"))===i){return bs[j]}}return null}
+function score(sc){var t=0;S[sc].forEach(function(i){var b=btnOf(sc,i);if(b){t+=Number(b.getAttribute("data-score"))||0}});return t}
+function dg(sc){if(S[sc].length<2){return "还没选满 2 项。"}var v=score(sc);if(v>=9){return "设计到位（"+v+" / 10）：两项都在改结构。"}if(v>=7){return "方向对了（"+v+" / 10）：一项改结构，另一项偏加码。"}if(v>=5){return "一半一半（"+v+" / 10）：既动了结构，也保留旧逻辑。"}return "偏加码（"+v+" / 10）：多是在同一套逻辑里加要求。"}
+function actOf(v,done,picked){if(!picked){return "选满三个场景各两项后，这里给出一句能立刻行动的建议。"}if(done<3){return "先把三个场景各选满 2 项，指数才有可比较的意义。"}if(v>=85){return "带走的动作：把其中一条改写成本周就能执行的一句话——比如「下次评审，我先问：谁被漏掉了？」"}if(v>=60){return "带走的动作：挑一个场景里分数较低的那项，换成更结构性的做法，再算一次。"}return "带走的动作：先别追指数，选一个真实的人，为他改一条你手里真的能改的规则。"}
+function paint(save){var picked=0,done=0,sum=0,i;bs.forEach(function(b){var s2=Number(b.getAttribute("data-scene")),i2=Number(b.getAttribute("data-idx"));b.setAttribute("aria-pressed",S[s2].indexOf(i2)>=0?"true":"false")});for(i=0;i<3;i++){picked+=S[i].length;if(S[i].length===2){done++}if(lis[i]){lis[i].textContent="场景 0"+(i+1)+" · "+NM[i]+"："+dg(i)}sum+=score(i)*10}var v=picked?Math.round(sum/3):0;idx.textContent=String(v);bd.textContent=!picked?"尚未开始":done<3?"进行中 "+picked+" / 6":v>=85?"结构清晰":v>=60?"方向正确":v>=30?"仍在加码":"旧逻辑占主导";act.textContent=actOf(v,done,picked);st.textContent="已选 "+picked+" / 6 · 指数 "+v;if(save){wr("potential-opportunity",S)}}
+bs.forEach(function(b){b.addEventListener("click",function(){var sc=Number(b.getAttribute("data-scene")),i=Number(b.getAttribute("data-idx")),p=S[sc].indexOf(i);if(p>=0){S[sc].splice(p,1)}else if(S[sc].length>=2){say(fb,"「"+NM[sc]+"」已经选满 2 项：先取消一项，再换新的。",false);return}else{S[sc].push(i)}paint(1);say(fb,"✓ 已保存在本机（potential-opportunity）",true)})});
+if(rs){rs.addEventListener("click",function(){S=[[],[],[]];paint(1);say(fb,"已清空三个场景，可以重新选。")})}
+paint(0);
+})();
+})();</script>
+</body>
+</html>

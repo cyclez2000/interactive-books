@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 课 · 营养：没有完美食谱 — 《超越百岁》长寿工坊</title>
+<meta name="description" content="《超越百岁》第六课：为什么没有一种完美饮食适合所有人。用餐盘权衡器调节蛋白、纤维、超加工食品、含糖饮料与进食窗口，看清代谢负荷与可持续性，练会自己权衡而不是跟风。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 06 课私有样式 c06- ===== */
+.c06-off { display: none; }
+.c06-controls { display: grid; gap: 15px; margin: 2px 0 16px; }
+.c06-ctl { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: baseline; }
+.c06-ctl label { font-size: 13.5px; color: var(--ink-2); font-family: var(--serif); font-weight: 700; }
+.c06-ctl output { font-family: var(--mono); font-size: 13px; color: var(--jin-2); }
+.c06-ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--ph2); cursor: pointer; }
+.c06-ctl input[type="range"]:focus-visible { outline: 2px solid var(--dian); outline-offset: 3px; }
+.c06-ctl-hint { grid-column: 1 / -1; margin: 0; font-size: 11px; line-height: 1.65; color: var(--muted); font-family: var(--kai); }
+.c06-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.c06-panel { border: 1px solid var(--line-strong); background: var(--paper-2); padding: 14px; }
+.c06-panel-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.c06-panel-top b { font-family: var(--serif); font-size: 14px; }
+.c06-panel-top span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c06-reads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.c06-rc { border: 1px solid var(--line); background: var(--card); padding: 11px 12px; }
+.c06-rc span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--jin-2); }
+.c06-rc b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.35; margin: 4px 0 2px; color: var(--ink); }
+.c06-rc em { display: block; font-style: normal; font-size: 11px; line-height: 1.6; color: var(--ink-3); }
+.c06-rc.good b { color: var(--dian); }
+.c06-rc.mid b { color: var(--jin-2); }
+.c06-rc.warn b { color: var(--zhu); }
+.c06-loadbar { position: relative; height: 14px; margin: 14px 0 5px; border: 1px solid var(--line-strong); background: var(--card); overflow: hidden; }
+.c06-loadfill { height: 100%; width: 0; background: var(--jin); transition: width 0.35s ease; }
+.c06-loadfill.good { background: var(--dian); }
+.c06-loadfill.mid { background: var(--jin); }
+.c06-loadfill.warn { background: var(--zhu); }
+.c06-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; color: var(--muted); letter-spacing: 0.04em; }
+.c06-formula { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 36%, var(--card)); font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+.c06-formula b { color: var(--ink); }
+.c06-out { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--line-strong); background: var(--card); }
+.c06-out h4 { margin: 0 0 9px; font-size: 14.5px; }
+.c06-out ul { margin: 0 0 11px; padding-left: 1.15em; }
+.c06-out li { font-size: 12.8px; line-height: 1.85; color: var(--ink-2); margin: 0 0 7px; }
+.c06-out li b { color: var(--ink); }
+.c06-out p { margin: 0 0 8px; font-size: 12.8px; line-height: 1.85; color: var(--ink-2); }
+.c06-out p:last-child { margin-bottom: 0; }
+.c06-rec { margin: 11px 0 0; padding: 11px 13px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--dian-soft) 42%, var(--card)); font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c06-rec b { color: var(--dian); }
+.c06-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c06-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c06-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c06-conclusion p:last-child { margin-bottom: 0; }
+.c06-conclusion b { color: var(--ink); }
+@media (max-width: 760px) {
+  .c06-reads { grid-template-columns: 1fr; }
+  .c06-ctl { grid-template-columns: 1fr; }
+  .c06-ctl output { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c06-loadfill { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">∞</span><span><span class="bt">超越百岁</span> <span class="bs">长寿工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 06 / 08 · PART III</span>
+<span class="tb-title">没有完美食谱</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 06 · NUTRITION</p>
+<p class="chapno">第 <b>06</b> / 08 课 · PART III · 支柱二：营养 · <span class="coords">约 30 分钟</span></p>
+<h1>营养：<br>没有完美食谱</h1>
+<p class="lede">苏敏四十岁，是一家小公司的会计。过去一年她试过三种据说「最有效」的吃法：先戒碳水，两个月瘦了八斤，第三个月开始夜里想吃面包，全吃回来了；再轻断食，坚持五周，发现晚餐是家里唯一能坐在一起的时间，跳过它省下的是热量，丢掉的是别的；最近她开始记热量，越记越焦虑，连同事聚餐都不敢去（教学示例）。她问：到底哪一种才对？这个问题本身就问错了。营养学里几乎没有「所有人通用」的答案，只有几个可以自己权衡的杠杆。这一课要练的，就是把你那一盘，从「跟风」改成「权衡」。</p>
+<p class="bookmap">原书对应：<b>营养的三个杠杆</b> · 没有唯一最佳饮食 · 可持续性与依从性（大意）· 五根支柱之一 · 营养</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 06</span>
+<h2>餐盘权衡器</h2>
+<span class="station-sub">THE PLATE BALANCE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把一盘饭拆成五个旋钮</h3>
+<p class="mini">这件工具只做一件事：把日常饮食拆成五个可调的旋钮——蛋白、蔬菜与纤维、超加工食品、含糖饮料或酒精、进食窗口，让你看见哪一项在推高「代谢负荷」，以及这套配置你能不能长期过下去。下面的公式与区间是本教程的教学简化，不是原书原文，也不构成营养处方。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一份饮食实验记录</span><span>EXHIBIT 06 · 教学示例</span></div>
+<p class="quote">「生酮那两个月我确实瘦了，可第三个月开始，一到晚上就想吃面包，最后全回来了。轻断食更省事，但我家晚饭是唯一能坐在一起的时间，跳过它，省下的是热量，丢掉的是别的。现在我只想知道：到底哪一种才是对的？」——苏敏，四十岁，会计（教学示例）。</p>
+<p>她的记录里，每一种吃法都有过「有效」的阶段，也都败在了同一个地方：能不能长期过下去。这不是她意志力的问题，而是营养学最核心的难点。</p>
+</div>
+
+<div class="workbench" id="c06-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">餐盘权衡器 · 调五个旋钮，看这盘的成本</span>
+<span class="wb-status" id="c06-status" aria-live="polite">蛋白 1.0 g/kg · 代谢负荷 42 分 · 改动不大</span>
+</div>
+<div class="wb-body">
+
+<div class="c06-controls">
+<div class="c06-ctl">
+<label for="c06-protein">每日蛋白（按体重折算）</label>
+<output id="c06-protein-out" for="c06-protein">1.0 g/kg</output>
+<input type="range" id="c06-protein" min="0.6" max="2.2" step="0.1" value="1.0" aria-describedby="c06-protein-hint">
+<p class="c06-ctl-hint" id="c06-protein-hint">本教程教学区间 1.2–1.6 g/kg；真实需求因人而异，肾病患者必须遵医嘱。</p>
+</div>
+<div class="c06-ctl">
+<label for="c06-veg">蔬菜与纤维（份 / 天）</label>
+<output id="c06-veg-out" for="c06-veg">2 份</output>
+<input type="range" id="c06-veg" min="0" max="6" step="1" value="2" aria-describedby="c06-veg-hint">
+<p class="c06-ctl-hint" id="c06-veg-hint">教学口径的一「份」指一份蔬菜或豆类，不追求精确称重。</p>
+</div>
+<div class="c06-ctl">
+<label for="c06-upf">超加工食品占比</label>
+<output id="c06-upf-out" for="c06-upf">40%</output>
+<input type="range" id="c06-upf" min="0" max="100" step="1" value="40" aria-describedby="c06-upf-hint">
+<p class="c06-ctl-hint" id="c06-upf-hint">指工业配方食品在你每日食物中的大致比例：零食、即食餐、加工肉、含糖饮料等。</p>
+</div>
+<div class="c06-ctl">
+<label for="c06-drinks">含糖饮料或酒精（次 / 周）</label>
+<output id="c06-drinks-out" for="c06-drinks">4 次/周</output>
+<input type="range" id="c06-drinks" min="0" max="14" step="1" value="4" aria-describedby="c06-drinks-hint">
+<p class="c06-ctl-hint" id="c06-drinks-hint">一次指一杯或一听，不必精确到毫升；把两者放在一起数，是因为它们的代价相似。</p>
+</div>
+<div class="c06-ctl">
+<label for="c06-window">每日进食窗口</label>
+<output id="c06-window-out" for="c06-window">12 小时</output>
+<input type="range" id="c06-window" min="6" max="16" step="1" value="12" aria-describedby="c06-window-hint">
+<p class="c06-ctl-hint" id="c06-window-hint">第一口到最后一口之间的小时数，不是「睡多久」，也不是「吃几顿」。</p>
+</div>
+</div>
+
+<div class="c06-presets" role="group" aria-label="预设餐盘">
+<button class="btn ghost small" type="button" data-preset="common">常见工作日</button>
+<button class="btn ghost small" type="button" data-preset="balance">均衡示意</button>
+<button class="btn ghost small" type="button" data-preset="extreme">极端实验</button>
+</div>
+
+<div class="c06-panel">
+<div class="c06-panel-top"><b>实时读数</b><span>PLATE READOUT · 教学模型</span></div>
+<div class="c06-reads">
+<div class="c06-rc" id="c06-rc-protein"><span>蛋白充足度</span><b id="c06-r-protein">低于下沿</b><em id="c06-r-protein-sub">1.0 g/kg，区间 1.2–1.6</em></div>
+<div class="c06-rc mid" id="c06-rc-load"><span>代谢负荷教学分</span><b id="c06-r-load">42</b><em>0–100，越高越「忙」</em></div>
+<div class="c06-rc good" id="c06-rc-sustain"><span>可持续性提示</span><b id="c06-r-sustain">改动不大</b><em id="c06-r-sustain-sub">更像能过下去的日常调整。</em></div>
+</div>
+<div class="c06-loadbar" role="img" aria-label="代谢负荷教学分刻度条" id="c06-loadbar"><div class="c06-loadfill" id="c06-loadfill"></div></div>
+<div class="c06-scale"><i>0 · 负担低</i><i>50</i><i>100 · 负担高</i></div>
+</div>
+
+<p class="c06-formula"><b>公式口径（教学模型，不是医学评分）：</b>代谢负荷 = 45 × 超加工占比 + 30 ×（含糖饮料或酒精次数 ÷ 14）+ 15 ×（进食窗口 − 6）÷ 10 + 10 ×（1 − 蔬菜与纤维份数 ÷ 6）。四项相加，四舍五入到 0–100；越高表示这盘对代谢系统越「忙」。它只用来比较你自己的不同配置，不预测疾病风险。<b>可持续性提示</b>则看你的设置里有多少项离多数人的日常很远（蛋白 ≥1.9 或 ≤0.8 g/kg、蔬菜 0–1 或 5–6 份、超加工占比 ≤10%、含糖饮料或酒精 0 次/周、进食窗口 ≤9 小时）：命中 0–1 项表示改动不大，2–3 项表示需要挑重点，4–5 项更像短期实验。它衡量的是「离日常多远」，不是「优不优秀」。注意：窗口越短，负荷分里这一项越低，但越短不等于越好——能不能长期执行，要看可持续性提示。</p>
+
+<div class="c06-out c06-off" id="c06-out" aria-live="polite"></div>
+
+</div>
+<div class="wb-feedback" id="c06-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c06-submit" type="button">查看逐项解读</button>
+<button class="btn ghost small" id="c06-reset" type="button">重置</button>
+<span class="hint" id="c06-hint">先动滑杆，看三个读数怎么变，再点「查看逐项解读」。</span>
+</div>
+</div>
+
+<div class="c06-conclusion c06-off" id="c06-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>这一盘没有标准答案，只有三个杠杆和一条底线。<b>底线是：先选一件你能做十年的事，再谈优化。</b>工具里最值得注意的往往不是分数本身，而是分数与可执行性之间的落差：把五个旋钮都推到「最干净」，代谢负荷会接近 0，但那样的日子你未必过得下去；反过来，四项都在中间、可持续性很好，却可能有一项长期偏高。你要找的不是满分，是那个你愿意反复回来的位置。</p>
+<p>边界也要说清楚：这是教学模型，公式、区间与评分都是简化，不构成营养处方，也不预测任何人的疾病风险。如果你有肾脏疾病、正在孕期或哺乳、有糖尿病（尤其正在使用可能引起低血糖的药物）、有进食障碍史，任何饮食调整都要先与医生或注册营养师讨论。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「可持续」不等于「随便吃」。可持续指的是一个你十年后还在执行、并且能和家庭与工作共存的次优方案；它不要求完美，但要求能长期兑现。反过来，任何需要靠意志硬撑的极端方案，效果再漂亮也只是短期数据。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">6.1</span>为什么营养研究特别难</h2>
+<p>如果你只看健康新闻，会以为营养学每天都在自我推翻：这周说鸡蛋要少吃，下周说鸡蛋没问题；这个月说脂肪是敌人，下个月又说碳水才是。它之所以吵架，不是因为科学家不认真，而是因为它的研究对象天生难控制。</p>
+<p>第一难在依从性。要验证一种吃法好不好，最理想的实验是把人随机分组、严格按方案吃上很多年。可人不是培养皿：让几百个成年人连续几年遵守同一份食谱，本身就几乎做不到。现实中的营养试验往往只持续几个月到一两年，能测的多是体重、血脂、血糖这些中间指标；而心梗、癌症、死亡这类硬终点，要等十几年才看得清。再加上靠回忆填写的饮食记录本就不准，谁还记得三天前下午那包饼干。</p>
+<p>第二难在混杂。吃大量蔬菜、少喝含糖饮料的人，往往同时收入更高、受教育更多、运动更多、就医更及时；这些因素会和饮食一起影响健康，统计能校正一部分，却校正不干净。于是研究很容易把「一种食物的好处」和「一种生活方式的整体优势」混在一起（教学概括）。</p>
+<p>第三难在个体差异，以及「拆开讲」的诱惑。同一份饭，不同人的血糖反应、饱腹感和长期结果可能不一样；基因、肠道菌群、作息、经济条件、烹饪能力都在参与。更麻烦的是，研究常把整体饮食模式和单一营养素分开讨论，可传到你耳朵里，就变成了「吃或不吃某一种东西」的判断题——而真实的问题从来不是判断题。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.2</span>三个杠杆：热量、质量与时间</h2>
+<p>与其在「哪种饮食最科学」里选边站，不如把营养拆成三个互相独立的杠杆。第一个是热量：长期的能量盈余会推高体重和脂肪，尤其是内脏脂肪，而后者与胰岛素抵抗、血脂异常等问题相关（大意，证据较强）。热量是总闸门：不管你怎么吃，长期的能量盈余都很难被绕过。但热量只决定方向，不决定代价：同样是一顿午饭，一份是炸物加含糖饮料，一份有蔬菜、豆类和蛋白，对饱腹、血糖曲线和下午精神的影响完全不同。</p>
+<p>第二个是宏量营养素与食物质量。蛋白质和膳食纤维最不该被忽略：蛋白提供饱腹感和维持肌肉的原料，纤维则与更平稳的血糖、更好的肠道环境和更强的饱腹感相关（大意，证据中等偏强）。脂肪的质量、食物的加工程度、微量营养素的密度，也都属于这一层。这一层最难量化，却最值得投资。</p>
+<p>第三个是进食的时间与窗口。把一天的食物摊在十几个小时里，身体几乎一直在处理能量；把窗口收紧一些，短期实验里常能看到部分代谢指标的改善（大意，证据中等）。但它不是魔法：长期硬终点的证据还很少，而且窗口能不能执行，取决于轮班、通勤、家庭作息和用药情况。</p>
+<div class="callout tip"><span class="tag">做法</span><p>今天不做全面改革，只做一次观察：记下你每天第一口和最后一口的时间，连续记七天，不评价、不节食、不改变吃什么。七天之后你会看到一个很朴素的事实：很多人不是「吃太多」，而是「吃得没有节奏」。看见自己的节奏，再决定要不要只动一个杠杆——而不是同时动三个。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.3</span>能坚持二十年的，胜过最科学的三周</h2>
+<p>营养方案真正的门槛，不是「科不科学」，而是「你做不做得到」。在随机对照试验里，效果显著的方案往往有个共同点：多数人能坚持；退出率高、依从性差的研究，结果会被稀释得很难解读。放到生活里更直接——三周最严格的饮食，改变的是三周；二十年七十分的饮食，改变的是二十年。前者看起来更专业，后者才真的在改变风险曲线。</p>
+<p>更隐蔽的代价是「挤占」。当一种吃法要求你记下每一口、拒绝所有聚餐、把吃饭变成执行任务，它往往先挤掉的是睡眠、运动和情绪这三根同样重要的支柱。营养不是一根可以无限加码的支柱，它更像托住生活的地基（大意）。</p>
+<p>所以可持续不等于随便吃。可持续的意思是：一个你十年后还在执行、并且能和家庭、工作、收入共存的次优方案。可以用三个问题检验它：家人一起吃饭时能不能自然执行？出差和加班的日子还做得到吗？一年以后你还愿意继续吗？三个都答「能」，它才配叫你的饮食模式。</p>
+<p>顺便把证据强度标清楚，免得又变成「都有道理」：多吃蔬菜、豆类和全谷物，少喝含糖饮料，少吃加工肉——证据较强；特定进食窗口改善短期指标——证据中等；某种食物能延年益寿——证据较弱（教学概括）。</p>
+<blockquote class="quote-block">大意是：没有一种饮食适合所有人；能坚持二十年的方案，胜过完美但只能坚持三周。<span class="src">——阿提亚论营养与可持续性（大意）</span></blockquote>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.4</span>蛋白质、超加工食品与酒精：三个值得单独盯的部分</h2>
+<p>先说蛋白质。本教程用 1.2–1.6 g/kg 作为教学量级，用来讨论肌肉与饱腹，它不是处方：真实需求取决于体重、年龄、运动量、疾病与肾功能，需要个体化判断。为什么值得单独看？因为肌肉是老年功能的银行——中年以后肌肉量会缓慢下降，而足够的蛋白摄入加上力量训练，是有较多证据支持的、帮人保住肌肉的组合（大意，证据中等）。第 05 课讲的力量训练，和这里的蛋白，是同一件事的两半。</p>
+<p>再说超加工食品（ultra-processed food）。它不是「不健康食物」的同义词，而是一整类工业配方：经过多道加工、含大量添加剂、适口性极强、饱腹感却偏弱，并且便宜、耐放、随手可得。为什么值得单独盯？因为问题不在某一袋零食，而在整个食物环境——当便宜又即食的选项铺满货架，个人的「自律」是在和一整套系统对抗。观察性研究把超加工食品的高摄入与体重增加、多种慢性病风险联系在一起；也有短期随机试验发现，吃超加工饮食的人会不自觉地吃得更多（大意，证据中等）。你不需要把它当毒药，但值得记账。</p>
+<p>酒精同样值得单列。它提供热量，却几乎不提供营养；它会干扰睡眠结构，而睡眠是下一课要专门谈的基础设施；从长期看，酒精摄入与多种癌症风险相关，风险随摄入量上升——公共卫生领域近年常见的立场是：从癌症风险看，没有「安全」的饮酒量（大意；具体风险与个人情况请与医生讨论）。这不意味着喝一杯就要自责，而是别把酒当成养生的一部分，也别让「每天一杯」变成默认设置。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">6.5</span>反例与边界：这一课要你带走的判断</h2>
+<p>营养还是「爆款说法」最密集的领域。下面这四种误读，值得在开始之前先钉在墙上。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p><b>「存在一种完美饮食」</b>——没有。个体、文化、经济、疾病史都不同，能长期执行下去的次优方案才是你的答案。<b>「轻断食适合所有人」</b>——不是。轮班、孕期、使用可能引起低血糖的药物、有进食障碍史的人，都可能因此出问题。<b>「只看热量不看质量」</b>——热量决定方向，质量决定代价：同样热量，饱腹、肌肉与血糖曲线可以差得很远。<b>「只看体重不看代谢」</b>——体重只是表面，腰围、血脂、血糖、体能和睡眠同样在说话。</p></div>
+<p>另外，如果你在某篇文章里看到「这种吃法能逆转衰老」「那个成分能延寿」，先问三件事：它研究的是人还是老鼠？跟随了几个月还是几年？终点是体重和某个指标，还是心梗、癌症、死亡？大多数「颠覆性」的说法，卡在第二问或第三问上。营养学值得认真对待，但不值得你每换一次标题就重建一次生活。</p>
+<p>还有一条边界必须写在最前面：这一页讲的是通识，不是处方。如果你有肾脏疾病（蛋白摄入需要个体化）、正在孕期或哺乳、有糖尿病（尤其使用胰岛素或可能引起低血糖的药物）、有进食障碍史，或者正在照顾高龄、体重偏低、食欲差的家人，任何饮食调整都应先与医生或注册营养师讨论；不要根据本页内容自行停药、换药或加任何补剂。本教程的公式、区间与评分都是教学简化，不构成营养处方。</p>
+<p>如果这一课只留一句话，那就是：把营养从「选边站」改成「权衡」。具体可以只做三件事：保留一件你愿意做二十年的习惯，减少一件你其实没那么在意的负担，然后每半年和医生一起看一次代谢相关的指标。别再找一个完美的答案——找一个你能过下去、也愿意过下去的版本。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">6.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 1 题</span>
+<p class="q-text">下面哪一项最能说明「营养研究为什么特别难」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为营养学家不够认真，结论经常互相矛盾。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为食物没有统一的化学成分，无法被测量。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为所有营养研究都由食品公司资助，不可信。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为人很难长期严格遵守一种吃法，而且饮食与收入、习惯、运动等因素纠缠在一起，很难分清因果。</span></button>
+<p class="explain">营养研究同时卡在三处：人难以多年严格遵守方案、饮食与生活方式高度混杂、硬终点要等十几年才看得清。D 把这些难点放在一起，是最接近本课口径的答案。A 把方法学的困难说成人品问题；B 说反了，食物恰恰能被测，难的是控制人与时间；C 夸大成「全部」，行业资助确实是问题，但不是唯一原因。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">关于本课讲的三个杠杆，下面哪种说法更接近？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要控制住总热量，吃什么完全无所谓。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>热量、食物质量与进食时间各自起作用，但同一套方案并不适合所有人。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>进食窗口越短越有效，每个人都适合 16:8。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>蛋白质越多越好，所以应该尽量往高里吃。</span></button>
+<p class="explain">三个杠杆是并列的：热量决定方向，质量决定代价，时间影响节奏与总摄入，但三者的权重因人而异，所以 B 对。A 忽略了同样热量下饱腹、肌肉与血糖的差别；C 把短期实验结论推广成「人人适合」，忽略了轮班、孕期、用药与进食障碍等边界；D 忽略了个体需求与肾脏负担，高蛋白并不是越多越好。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 3 题</span>
+<p class="q-text">哪一种做法最符合本课对「可持续性」的理解？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>找到最科学的方案，然后靠意志力严格照做。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>体重掉得越快，说明方案越对，应该继续加码。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>选一个十年后还愿意执行、也能和家庭生活共存的次优方案。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>先做三个月最严格的饮食，之后自然就习惯成自然了。</span></button>
+<p class="explain">可持续指的是「能长期兑现的次优解」，不是「最严格的解」，所以 C 对。A 把营养当成短期考试，靠意志力硬撑往往撑不过几个月；B 用体重下降速度当唯一标准，忽略了肌肉流失、代谢适应与生活质量；D 高估了习惯的自动迁移，极端方案结束后反弹是常见结局。这也是本课那句判断：能坚持二十年的，胜过最科学的三周。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">百岁簿</span>
+<span class="wb-title">你的百岁簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你愿意长期保留的一个饮食习惯，和愿意减少的一个。再补一句：这两件事里，哪一件更可能坚持二十年？为什么？（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch06-note" rows="6" aria-label="第 06 课百岁簿：愿意长期保留与愿意减少的饮食习惯" placeholder="例如：保留——每周有三天自己带午饭，能吃到蔬菜和蛋白；减少——把每天下午那瓶含糖饮料改成无糖茶。更可能坚持二十年的是「带午饭」，因为它不要求我改变和家人一起吃晚饭，也不需要额外花钱；含糖饮料的替代只要备好茶包就不会太难……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch05-yundong.html"><span class="dir">← 上一课</span><span class="t">运动：最强的那剂药</span></a>
+<a class="next" href="ch07-shuimian.html"><span class="dir">下一课 →</span><span class="t">睡眠：被低估的基础设施</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成营养处方或医疗建议；特殊人群的饮食调整请与医生或注册营养师讨论。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var DEF = { protein: 1.0, veg: 2, upf: 40, drinks: 4, window: 12 };
+var PRESETS = {
+  common:  { protein: 0.9, veg: 2, upf: 45, drinks: 6, window: 14 },
+  balance: { protein: 1.3, veg: 4, upf: 15, drinks: 1, window: 11 },
+  extreme: { protein: 2.0, veg: 6, upf: 0, drinks: 0, window: 7 }
+};
+
+var els = {
+  protein: document.getElementById("c06-protein"),
+  veg: document.getElementById("c06-veg"),
+  upf: document.getElementById("c06-upf"),
+  drinks: document.getElementById("c06-drinks"),
+  window: document.getElementById("c06-window"),
+  proteinOut: document.getElementById("c06-protein-out"),
+  vegOut: document.getElementById("c06-veg-out"),
+  upfOut: document.getElementById("c06-upf-out"),
+  drinksOut: document.getElementById("c06-drinks-out"),
+  windowOut: document.getElementById("c06-window-out"),
+  status: document.getElementById("c06-status"),
+  rcProtein: document.getElementById("c06-rc-protein"),
+  rcLoad: document.getElementById("c06-rc-load"),
+  rcSustain: document.getElementById("c06-rc-sustain"),
+  rProtein: document.getElementById("c06-r-protein"),
+  rProteinSub: document.getElementById("c06-r-protein-sub"),
+  rLoad: document.getElementById("c06-r-load"),
+  rSustain: document.getElementById("c06-r-sustain"),
+  rSustainSub: document.getElementById("c06-r-sustain-sub"),
+  loadfill: document.getElementById("c06-loadfill"),
+  loadbar: document.getElementById("c06-loadbar"),
+  out: document.getElementById("c06-out"),
+  feedback: document.getElementById("c06-feedback"),
+  conclusion: document.getElementById("c06-conclusion"),
+  hint: document.getElementById("c06-hint"),
+  submit: document.getElementById("c06-submit"),
+  reset: document.getElementById("c06-reset")
+};
+
+function clampNum(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function readInputs() {
+  return {
+    protein: clampNum(parseFloat(els.protein.value) || DEF.protein, 0.6, 2.2),
+    veg: clampNum(parseInt(els.veg.value, 10) || 0, 0, 6),
+    upf: clampNum(parseInt(els.upf.value, 10) || 0, 0, 100),
+    drinks: clampNum(parseInt(els.drinks.value, 10) || 0, 0, 14),
+    window: clampNum(parseInt(els.window.value, 10) || 12, 6, 16)
+  };
+}
+
+function proteinInfo(p) {
+  if (p < 0.8) {
+    return { cls: "warn", tag: "明显偏低", sub: p.toFixed(1) + " g/kg · 低于 1.2–1.6 教学区间" };
+  }
+  if (p < 1.2) {
+    return { cls: "mid", tag: "低于下沿", sub: p.toFixed(1) + " g/kg · 区间 1.2–1.6" };
+  }
+  if (p <= 1.6) {
+    return { cls: "good", tag: "处于区间", sub: p.toFixed(1) + " g/kg · 落在 1.2–1.6" };
+  }
+  return { cls: "mid", tag: "高于上沿", sub: p.toFixed(1) + " g/kg · 是否合适因人而异" };
+}
+
+function loadScore(d) {
+  var s = 45 * (d.upf / 100)
+        + 30 * (d.drinks / 14)
+        + 15 * ((d.window - 6) / 10)
+        + 10 * (1 - d.veg / 6);
+  return Math.round(clampNum(s, 0, 100));
+}
+
+function loadTier(score) {
+  if (score < 35) return "good";
+  if (score < 60) return "mid";
+  return "warn";
+}
+
+function friction(d) {
+  var n = 0;
+  if (d.protein >= 1.9 || d.protein <= 0.8) n += 1;
+  if (d.veg <= 1 || d.veg >= 5) n += 1;
+  if (d.upf <= 10) n += 1;
+  if (d.drinks === 0) n += 1;
+  if (d.window <= 9) n += 1;
+  return n;
+}
+
+function sustainInfo(n) {
+  if (n <= 1) {
+    return { cls: "good", tag: "改动不大", sub: "更像能过下去的日常调整。" };
+  }
+  if (n <= 3) {
+    return { cls: "mid", tag: "需要挑重点", sub: "已有 " + n + " 项离日常很远，先只保留一项。" };
+  }
+  return { cls: "warn", tag: "更像短期实验", sub: "对生活挤压太大，更适合三个月。" };
+}
+
+function setCardState(card, cls) {
+  card.className = "c06-rc " + cls;
+}
+
+function paint() {
+  var d = readInputs();
+  var pi = proteinInfo(d.protein);
+  var ld = loadScore(d);
+  var fu = friction(d);
+  var su = sustainInfo(fu);
+
+  els.proteinOut.textContent = d.protein.toFixed(1) + " g/kg";
+  els.vegOut.textContent = d.veg + " 份";
+  els.upfOut.textContent = d.upf + "%";
+  els.drinksOut.textContent = d.drinks + " 次/周";
+  els.windowOut.textContent = d.window + " 小时";
+
+  setCardState(els.rcProtein, pi.cls);
+  setCardState(els.rcLoad, loadTier(ld));
+  setCardState(els.rcSustain, su.cls);
+  els.rProtein.textContent = pi.tag;
+  els.rProteinSub.textContent = pi.sub;
+  els.rLoad.textContent = String(ld);
+  els.rSustain.textContent = su.tag;
+  els.rSustainSub.textContent = su.sub;
+
+  els.loadfill.className = "c06-loadfill " + loadTier(ld);
+  els.loadfill.style.width = ld + "%";
+  els.loadbar.setAttribute("aria-label", "代谢负荷教学分 " + ld + " 分，满分 100");
+  els.status.textContent = "蛋白 " + d.protein.toFixed(1) + " g/kg · 代谢负荷 " + ld + " 分 · " + su.tag;
+
+  if (!els.out.classList.contains("c06-off")) {
+    renderOut(d);
+    renderFeedback(d);
+  }
+}
+
+function proteinComment(p) {
+  if (p < 0.8) {
+    return "明显低于教学区间。蛋白不足时，减重过程更容易丢肌肉、也更难有饱腹感；如果正在减重或年龄偏高，建议先和医生或营养师确认合适的量。";
+  }
+  if (p < 1.2) {
+    return "低于教学区间下沿。多数人不需要吃到很夸张，但把蛋白补上一点，通常比继续砍热量更划算。";
+  }
+  if (p <= 1.6) {
+    return "落在教学区间内。对多数成年人来说，这个量级有利于保住肌肉与饱腹；是否要更高，取决于运动量与肾脏情况。";
+  }
+  return "高于教学区间。高一点未必更好：对肾功能异常的人可能构成负担，也会挤掉其他食物；如果目标只是增肌，先看训练与总热量。";
+}
+
+function vegComment(v) {
+  if (v <= 1) {
+    return "偏少。蔬菜与豆类是纤维、钾和多种植物化学物的主要来源，也是最能「占体积」的饱腹工具。";
+  }
+  if (v <= 3) {
+    return "中等。够作为起点，但离「以植物为底」还有距离；不必一步到位，先多一份就有一份的收益。";
+  }
+  return "不少。纤维带来的饱腹、血糖与肠道收益，通常是这一项最直接的回报。";
+}
+
+function upfComment(u) {
+  if (u >= 60) {
+    return "偏高。你的日常有很大一部分由即食、耐放、适口性强的工业食品构成——这不是意志力问题，更像是食物环境问题。";
+  }
+  if (u >= 30) {
+    return "中等。不必清零，但可以先把最常吃的那一种换掉，比如某一款零食或加工肉。";
+  }
+  return "较低。留一点方便食品不是罪，关键是它没有占掉你餐桌的主位。";
+}
+
+function drinksComment(x) {
+  if (x >= 8) {
+    return "偏高。含糖饮料带来的是液体热量与血糖波动；酒精还会干扰睡眠结构。这两件事都值得单独记账。";
+  }
+  if (x >= 3) {
+    return "中等。不需要立刻归零，先看看这些次数里有多少是「习惯」、多少是「真的想要」。";
+  }
+  return "较低。保持就好，不必把它变成道德表演。";
+}
+
+function windowComment(w) {
+  if (w <= 9) {
+    return "很紧。短期可能减少总摄入，但长期要看它是否挤压睡眠、家庭用餐与工作；有用药需求的人尤其要当心。";
+  }
+  if (w <= 12) {
+    return "中等。多数人比较自然的范围，也相对容易长期维持。";
+  }
+  return "偏长。进食时间摊得太久，身体几乎一直在处理能量，夜里也更容易多吃；可以先把最后一餐稍微提前一点，不必一次改变全部。";
+}
+
+function suggestion(d, ld) {
+  if (ld <= 10) {
+    return "你的代谢负荷已经很低（" + ld + " 分），继续往下压意义不大；更值得做的是把其中一两项极端设置放回日常范围，让这套吃法能撑过一年，而不是三个月。";
+  }
+  var cUpf = 45 * (d.upf / 100);
+  var cDrink = 30 * (d.drinks / 14);
+  var cWin = 15 * ((d.window - 6) / 10);
+  var cVeg = 10 * (1 - d.veg / 6);
+  var max = Math.max(cUpf, cDrink, cWin, cVeg);
+  if (max === cUpf && d.upf > 15) {
+    return "从超加工食品下手：挑出你一周吃得最多的那一种加工零食或加工肉，换成一种不需要看配料表的东西，先做七天，其他都不变。";
+  }
+  if (max === cDrink && d.drinks > 1) {
+    return "从频次下手：把含糖饮料或酒精的次数先减半（比如 " + d.drinks + " 次减到 " + Math.ceil(d.drinks / 2) + " 次），其余照旧，先做两周。";
+  }
+  if (max === cWin && d.window > 12) {
+    return "从时间下手：把第一口和最后一口的时间固定下来，先把窗口稳定在十二小时附近，不要一上来就压得很短。";
+  }
+  if (max === cWin) {
+    return "从节奏下手：这个窗口本身不算长，先确认它在工作日和周末都能稳定执行——能稳定，比继续缩短更重要。";
+  }
+  if (d.veg < 4) {
+    return "从蔬菜与纤维下手：每天在两餐里各加一份蔬菜或豆类，其他习惯一个都不改，先做七天。";
+  }
+  return "这盘没有明显极端项，接下来要守的是习惯本身：挑一件你下周有把握重复的事，先把它固定下来。";
+}
+
+function renderOut(d) {
+  var pi = proteinInfo(d.protein);
+  var ld = loadScore(d);
+  var fu = friction(d);
+  var su = sustainInfo(fu);
+  var html = "<h4>逐项解读 · 你这盘的成本与收益</h4><ul>";
+  html += "<li><b>蛋白质 " + d.protein.toFixed(1) + " g/kg（" + pi.tag + "）：</b>" + proteinComment(d.protein) + "</li>";
+  html += "<li><b>蔬菜与纤维 " + d.veg + " 份：</b>" + vegComment(d.veg) + "</li>";
+  html += "<li><b>超加工食品 " + d.upf + "%：</b>" + upfComment(d.upf) + "</li>";
+  html += "<li><b>含糖饮料或酒精 " + d.drinks + " 次/周：</b>" + drinksComment(d.drinks) + "</li>";
+  html += "<li><b>进食窗口 " + d.window + " 小时：</b>" + windowComment(d.window) + "</li>";
+  html += "</ul>";
+  if (ld <= 10) {
+    html += "<p>代谢负荷教学分 <b>" + ld + "</b> / 100：四项都在低位，这盘对代谢系统不算「忙」。但可持续性提示是「" + su.tag + "」——" + su.sub + " 所以问题不在负荷高低，而在它能不能长期执行。</p>";
+  } else {
+    html += "<p>代谢负荷教学分 <b>" + ld + "</b> / 100；其中最大的一项是" + biggestLabel(d) + "。可持续性：" + su.tag + "，" + su.sub + "</p>";
+  }
+  html += "<div class=\"c06-rec\"><b>今天就能做的一件事：</b>" + suggestion(d, ld) + "</div>";
+  html += "<p>以上是教学简化，不构成营养处方；如有肾脏疾病、孕期、糖尿病、进食障碍等情况，请先与医生或注册营养师讨论。</p>";
+  els.out.innerHTML = html;
+  els.out.classList.remove("c06-off");
+}
+
+function biggestLabel(d) {
+  var pairs = [
+    { k: "超加工食品占比", v: 45 * (d.upf / 100) },
+    { k: "含糖饮料或酒精频次", v: 30 * (d.drinks / 14) },
+    { k: "进食窗口长度", v: 15 * ((d.window - 6) / 10) },
+    { k: "蔬菜与纤维不足", v: 10 * (1 - d.veg / 6) }
+  ];
+  pairs.sort(function (a, b) { return b.v - a.v; });
+  return "「" + pairs[0].k + "」";
+}
+
+function renderFeedback(d) {
+  var ld = loadScore(d);
+  var fu = friction(d);
+  var su = sustainInfo(fu);
+  var good = ld <= 40 && d.protein >= 1.2 && d.protein <= 1.8 && fu <= 1;
+  var decent = ld <= 40 && d.protein >= 1.2 && d.protein <= 1.8 && fu <= 3;
+  if (good) {
+    els.feedback.className = "wb-feedback show ok";
+    els.feedback.innerHTML = "<b>这是一盘相对稳的配置。</b>代谢负荷 <b>" + ld + "</b> 分，蛋白 " + d.protein.toFixed(1) +
+      " g/kg 落在可用区间，可持续性是「" + su.tag + "」。下一步不是继续优化，而是守住：把它变成默认设置，比再找一套新方案更有价值。";
+    return;
+  }
+  if (ld <= 10) {
+    els.feedback.className = "wb-feedback show";
+    els.feedback.innerHTML = "<b>分数很低，但这不代表可以照做。</b>代谢负荷只有 <b>" + ld + "</b> 分，四项都在低位；但可持续性提示是「" + su.tag + "」——" +
+      su.sub + " 真正要问的是：这套吃法你打算过几年？如果答案不是「很多年」，分数再低也没有意义。";
+    return;
+  }
+  if (decent) {
+    els.feedback.className = "wb-feedback show";
+    els.feedback.innerHTML = "<b>分数不难看，但先别急着庆祝。</b>代谢负荷 <b>" + ld + "</b> 分，蛋白也够；不过可持续性提示是「" + su.tag + "」——" + su.sub +
+      " 更值得先做的，是把最极端的那一项放回日常，而不是继续优化分数。";
+    return;
+  }
+  els.feedback.className = "wb-feedback show";
+  els.feedback.innerHTML = "<b>先把一项找出来，不要五件一起改。</b>你的代谢负荷是 <b>" + ld +
+    "</b> 分（0–100 教学分），最大的一项是" + biggestLabel(d) + "；可持续性是「" + su.tag + "」，" + su.sub +
+    " 建议只挑上面对应的那一项，做两周再回来看这一盘。";
+}
+
+function submit() {
+  var d = readInputs();
+  renderOut(d);
+  renderFeedback(d);
+  els.conclusion.className = "c06-conclusion";
+  els.hint.textContent = "可以继续调滑杆看读数变化，或点「重置」回到初始设置。";
+  if (window.OUTLIVE && window.OUTLIVE.saveNote) {
+    window.OUTLIVE.saveNote("ch06-plate", "蛋白 " + d.protein.toFixed(1) + " g/kg / 代谢负荷 " + loadScore(d) + " 分 / 可持续性 " + sustainInfo(friction(d)).tag + " / 窗口 " + d.window + " 小时");
+  }
+}
+
+function applyPreset(name) {
+  var p = PRESETS[name];
+  if (!p) return;
+  els.protein.value = p.protein;
+  els.veg.value = p.veg;
+  els.upf.value = p.upf;
+  els.drinks.value = p.drinks;
+  els.window.value = p.window;
+  els.out.className = "c06-out c06-off";
+  els.out.innerHTML = "";
+  els.feedback.className = "wb-feedback";
+  els.feedback.innerHTML = "";
+  els.conclusion.className = "c06-conclusion c06-off";
+  els.hint.textContent = "已套用预设，可继续微调滑杆；每个预设都不是处方。";
+  paint();
+}
+
+function resetAll() {
+  els.protein.value = DEF.protein;
+  els.veg.value = DEF.veg;
+  els.upf.value = DEF.upf;
+  els.drinks.value = DEF.drinks;
+  els.window.value = DEF.window;
+  els.out.className = "c06-out c06-off";
+  els.out.innerHTML = "";
+  els.feedback.className = "wb-feedback";
+  els.feedback.innerHTML = "";
+  els.conclusion.className = "c06-conclusion c06-off";
+  els.hint.textContent = "先动滑杆，看三个读数怎么变，再点「查看逐项解读」。";
+  paint();
+}
+
+[els.protein, els.veg, els.upf, els.drinks, els.window].forEach(function (el) {
+  el.addEventListener("input", paint);
+  el.addEventListener("change", paint);
+});
+Array.prototype.slice.call(document.querySelectorAll("[data-preset]")).forEach(function (b) {
+  b.addEventListener("click", function () { applyPreset(b.getAttribute("data-preset")); });
+});
+els.submit.addEventListener("click", submit);
+els.reset.addEventListener("click", resetAll);
+paint();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+/* ============================================================
+   《从0到1》· 零点工坊 — 公共脚本
+   工位总表 / 主题 / 进度 / 创业手记 / 小测 / 标签页 / 揭示 / 归档 / 工具函数
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var CHAPTERS = [
+    { id: "ch01", file: "ch01-fangxiang.html", num: "01", part: "PART I · 方向：从 0 到 1 是什么", title: "从 0 到 1：进步的两个方向", en: "ZERO TO ONE", tool: "进步方向仪", blurb: "把一件事拆成「新增了什么能力」与「复制到多少人」：前者是从 0 到 1，后者是从 1 到 n。" },
+    { id: "ch02", file: "ch02-qiwenti.html", num: "02", part: "PART I · 方向：从 0 到 1 是什么", title: "七个问题：先给想法做一次体检", en: "THE SEVEN QUESTIONS", tool: "七问体检台", blurb: "工程、时机、垄断、团队、分销、持久、秘密：七个问题，任何一项答不上来都可能致命。" },
+    { id: "ch03", file: "ch03-longduan.html", num: "03", part: "PART II · 结构：钱从哪里来", title: "垄断：为什么成功的企业都不同", en: "MONOPOLY", tool: "市场结构推演台", blurb: "完全竞争把利润压到零，垄断才养得起未来；先看清你所在的牌桌是哪一张。" },
+    { id: "ch04", file: "ch04-hufa.html", num: "04", part: "PART II · 结构：钱从哪里来", title: "后发优势：四道护城河与十年后的现金流", en: "LAST MOVER ADVANTAGE", tool: "护城河构建台", blurb: "不是谁先起跑，而是谁能最后一个倒下：技术、网络、规模、品牌，四条护城河各能撑多久。" },
+    { id: "ch05", file: "ch05-mici.html", num: "05", part: "PART III · 判断：在不确定里下注", title: "幂次法则：少数赢家决定全部", en: "THE POWER LAW", tool: "幂次组合模拟器", blurb: "一个组合的真实回报，往往由一笔投资解释；分散不是安全，而是把注下在你并不相信的事上。" },
+    { id: "ch06", file: "ch06-mimi.html", num: "06", part: "PART III · 判断：在不确定里下注", title: "秘密：还有什么没被发现", en: "SECRETS", tool: "秘密勘探台", blurb: "如果一件事大家都同意，它就不是机会；秘密是那些「重要但很少有人同意」的判断。" },
+    { id: "ch07", file: "ch07-jichu.html", num: "07", part: "PART IV · 组织：把事做出来", title: "基础：股权、团队与那 20 个人", en: "FOUNDATIONS", tool: "股权与控制权沙盘", blurb: "所有权、经营权、控制权是三件事；地基打歪的公司，后面每一步都在还债。" },
+    { id: "ch08", file: "ch08-fenxiao.html", num: "08", part: "PART IV · 组织：把事做出来", title: "分销：好产品不会自己长脚", en: "DISTRIBUTION", tool: "渠道匹配台", blurb: "客单价决定渠道重量：一百个客户乘以一千万，和十万个客户乘以一百，是两种生意。" },
+    { id: "ch09", file: "ch09-renji.html", num: "09", part: "PART V · 收束：人与机器", title: "人与机器：最后一课，以及你的一页纸", en: "MAN AND MACHINE", tool: "人机分工台", blurb: "机器算得比你快，但不知道要算什么；把任务分给人、机器或两者协作，是下一轮 0 到 1 的起点。" }
+  ];
+
+  var STORE = "zero";
+  var KEY_PROGRESS = STORE + "-progress";
+  var KEY_THEME = STORE + "-theme";
+  var KEY_NOTES = STORE + "-notes";
+
+  function lsGet(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v === null ? fallback : JSON.parse(v);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* file:// 等环境静默降级 */ }
+  }
+
+  var getProgress = function () { return lsGet(KEY_PROGRESS, {}); };
+  var setProgress = function (p) { lsSet(KEY_PROGRESS, p); };
+  var getNotes = function () { return lsGet(KEY_NOTES, {}); };
+  var setNotes = function (n) { lsSet(KEY_NOTES, n); };
+
+  /* ---------- 主题 ---------- */
+  function initTheme() {
+    var root = document.documentElement;
+    var t = lsGet(KEY_THEME, null);
+    if (t !== "paper" && t !== "night") t = "paper";
+    root.dataset.theme = t;
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      function paint() {
+        var night = root.dataset.theme === "night";
+        btn.textContent = night ? "☀ 图纸" : "☾ 夜班";
+        btn.setAttribute("aria-label", night ? "切换到图纸日间主题" : "切换到夜班主题");
+      }
+      btn.addEventListener("click", function () {
+        root.dataset.theme = root.dataset.theme === "night" ? "paper" : "night";
+        lsSet(KEY_THEME, root.dataset.theme);
+        paint();
+      });
+      paint();
+    });
+  }
+
+  /* ---------- 阅读进度线 ---------- */
+  function initScrollLine() {
+    var line = document.querySelector(".scroll-line");
+    if (!line) {
+      line = document.createElement("div");
+      line.className = "scroll-line";
+      line.setAttribute("aria-hidden", "true");
+      document.body.appendChild(line);
+    }
+    function update() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
+      line.style.width = (p * 100).toFixed(1) + "%";
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
+  /* ---------- 小测 ---------- */
+  function initQuizzes() {
+    document.querySelectorAll(".quiz").forEach(function (q) {
+      var answer = q.dataset.answer;
+      var mark = q.querySelector(".mark");
+      if (mark) mark.setAttribute("aria-live", "polite");
+      var explain = q.querySelector(".explain");
+      if (explain) explain.setAttribute("tabindex", "-1");
+      q.querySelectorAll(".opt").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (q.classList.contains("answered")) return;
+          q.classList.add("answered");
+          var picked = btn.dataset.k;
+          q.querySelectorAll(".opt").forEach(function (b) {
+            b.disabled = true;
+            if (b.dataset.k === answer) b.classList.add("right");
+          });
+          if (picked !== answer) btn.classList.add("wrong");
+          if (mark) mark.textContent = picked === answer ? "✓ 答对了" : "✗ 看看解析";
+          if (explain) explain.focus();
+        });
+      });
+    });
+  }
+
+  /* ---------- 完成标记 ---------- */
+  function initMarkDone() {
+    var btn = document.querySelector("[data-markdone]");
+    if (!btn) return;
+    var id = document.body.dataset.chapter;
+    if (!id) return;
+    var p = getProgress();
+    function paint() {
+      var done = !!p[id];
+      btn.dataset.done = done ? "1" : "0";
+      btn.textContent = done ? "✓ 已完成本工位（点击取消）" : "标记本工位完成";
+    }
+    btn.addEventListener("click", function () {
+      p = getProgress();
+      if (p[id]) delete p[id]; else p[id] = 1;
+      setProgress(p);
+      paint();
+    });
+    paint();
+  }
+
+  /* ---------- 创业手记：自动保存 ---------- */
+  function initNotes() {
+    var fields = document.querySelectorAll("[data-note]");
+    if (!fields.length) return;
+    var status = document.querySelector("[data-note-status]");
+    if (status) status.setAttribute("aria-live", "polite");
+    var timer = null;
+
+    fields.forEach(function (el) {
+      var key = el.dataset.note;
+      var saved = getNotes()[key];
+      if (saved && !el.value) el.value = saved;
+      el.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var n = getNotes();
+          if (el.value.trim()) n[key] = el.value;
+          else delete n[key];
+          setNotes(n);
+          if (status) {
+            status.textContent = el.value.trim() ? "✓ 已存入创业手记" : "已清空该条记录";
+            status.classList.add("good-text");
+            setTimeout(function () { status.classList.remove("good-text"); }, 1600);
+          }
+        }, 450);
+      });
+    });
+
+    document.querySelectorAll("[data-note-clear]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.dataset.noteClear;
+        var n = getNotes();
+        delete n[key];
+        setNotes(n);
+        fields.forEach(function (el) { if (el.dataset.note === key) el.value = ""; });
+        if (status) status.textContent = "已清空该条记录";
+      });
+    });
+  }
+
+  /* ---------- 标签页 ---------- */
+  function initTabs() {
+    document.querySelectorAll("[data-tabs]").forEach(function (wrap) {
+      var tabs = wrap.querySelectorAll(".tab");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var target = tab.dataset.tab;
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          wrap.querySelectorAll(".tab-panel").forEach(function (p) {
+            p.classList.toggle("show", p.id === target);
+          });
+        });
+      });
+    });
+  }
+
+  /* ---------- 揭示 ---------- */
+  function initReveals() {
+    document.querySelectorAll("[data-reveal]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.getElementById(btn.dataset.reveal);
+        if (!target) return;
+        target.classList.toggle("show");
+        btn.textContent = target.classList.contains("show")
+          ? (btn.dataset.hideText || "收起分析")
+          : (btn.dataset.showText || "展开分析");
+      });
+    });
+  }
+
+  /* ---------- 首页目录 ---------- */
+  function initIndex() {
+    var mount = document.querySelector("[data-toc]");
+    if (!mount) return;
+    var p = getProgress();
+    var lastPart = "";
+    CHAPTERS.forEach(function (ch) {
+      if (ch.part !== lastPart) {
+        lastPart = ch.part;
+        var h = document.createElement("div");
+        h.className = "toc-part";
+        h.textContent = ch.part;
+        mount.appendChild(h);
+      }
+      var done = !!p[ch.id];
+      var a = document.createElement("a");
+      a.className = "trow" + (done ? " done" : "");
+      a.href = "chapters/" + ch.file;
+      a.innerHTML =
+        '<span class="no">' + ch.num + '</span>' +
+        '<div><h3>' + ch.title + '</h3>' +
+        '<p class="d"><span class="demo">▸ ' + ch.tool + '</span> · ' + ch.blurb + '</p></div>' +
+        '<span class="st">' + (done ? "✓ 已练" : "待练") + '</span>';
+      mount.appendChild(a);
+    });
+
+    var n = CHAPTERS.filter(function (ch) { return p[ch.id]; }).length;
+    var bar = document.querySelector("[data-progress-bar]");
+    var label = document.querySelector("[data-progress-label]");
+    var pct = document.querySelector("[data-progress-pct]");
+    var r = Math.round(n / CHAPTERS.length * 100);
+    if (bar) bar.style.width = r + "%";
+    if (label) label.textContent = n + " / " + CHAPTERS.length + " 个工位已练";
+    if (pct) pct.textContent = r + "%";
+
+    var pc = document.querySelector("[data-notes-count]");
+    if (pc) {
+      var notes = getNotes();
+      var count = Object.keys(notes).filter(function (k) { return !!notes[k]; }).length;
+      pc.textContent = count ? "创业手记里已有 " + count + " 条记录" : "创业手记还是空的";
+    }
+  }
+
+  /* ---------- 工具 ---------- */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(v, d) { return Number(v).toFixed(d === undefined ? 2 : d); }
+  function mean(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
+  function sd(a) {
+    var m = mean(a);
+    return Math.sqrt(a.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / Math.max(1, a.length - 1));
+  }
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function gaussian(rng, mu, sigma) {
+    var u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return mu + sigma * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  window.ZERO = {
+    CHAPTERS: CHAPTERS,
+    getProgress: getProgress,
+    getNotes: getNotes,
+    saveNote: function (key, value) {
+      var n = getNotes();
+      if (value && String(value).trim()) n[key] = String(value).trim();
+      else delete n[key];
+      setNotes(n);
+    },
+    clearAllNotes: function () { setNotes({}); },
+    chapterById: function (id) {
+      for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].id === id) return CHAPTERS[i];
+      return null;
+    },
+    shuffle: shuffle,
+    pick: pick,
+    clamp: clamp,
+    fmt: fmt,
+    mean: mean,
+    sd: sd,
+    mulberry32: mulberry32,
+    gaussian: gaussian,
+    reduced: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  };
+
+  /* ---------- 词条柜 · 创业手记归档 ---------- */
+  function initArchive() {
+    var mount = document.querySelector("[data-archive]");
+    if (!mount) return;
+    var status = document.querySelector("[data-archive-status]");
+
+    function chapterTitle(id) {
+      for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].id === id) return CHAPTERS[i].num + " · " + CHAPTERS[i].title;
+      return id;
+    }
+    function entries() {
+      var notes = getNotes();
+      var out = [];
+      Object.keys(notes).forEach(function (k) {
+        var v = notes[k];
+        if (!v || typeof v !== "string") return;
+        var m = /^(ch\d{2})/.exec(k);
+        out.push({ key: k, chapter: m ? m[1] : "", chapterTitle: m ? chapterTitle(m[1]) : "其他记录", text: v });
+      });
+      out.sort(function (a, b) { return a.chapter < b.chapter ? -1 : 1; });
+      return out;
+    }
+    function render() {
+      var list = entries();
+      if (!list.length) {
+        mount.innerHTML = '<p class="small">创业手记还是空的。带着问题去各工位动手：写下你的方向判断、七问自评、护城河、幂次下注、秘密清单、股权安排与渠道账，它们会在这里汇总成一份可以导出的创业手记。</p>';
+      } else {
+        var html = "";
+        var last = "";
+        list.forEach(function (e) {
+          if (e.chapterTitle !== last) { last = e.chapterTitle; html += '<h4 class="arc-h">' + last + "</h4>"; }
+          html += '<div class="arc-item"><p class="arc-key">' + e.key + '</p><p class="arc-text">' + e.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") + "</p></div>";
+        });
+        mount.innerHTML = html;
+      }
+      var count = list.length;
+      if (status) status.textContent = count ? "已归档 " + count + " 条记录" : "暂无归档";
+      document.querySelectorAll("[data-archive-count]").forEach(function (el) { el.textContent = count; });
+    }
+    function markdown() {
+      var list = entries();
+      var md = "# 《从0到1》创业手记\n\n> 由《从0到1》零点工坊导出。记录的是读者的判断与练习，不是标准答案；原书观点以「大意 / 教学概括」转述，具体版本信息见首页免责声明。\n\n";
+      var last = "";
+      list.forEach(function (e) {
+        if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }
+        md += "- **" + e.key + "**\n\n" + e.text + "\n\n";
+      });
+      return md;
+    }
+    var copyBtn = document.querySelector("[data-archive-copy]");
+    var dlBtn = document.querySelector("[data-archive-download]");
+    var clearBtn = document.querySelector("[data-archive-clear]");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      var text = markdown();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { if (status) status.textContent = "✓ 已复制到剪贴板"; }, function () { fallbackCopy(text); });
+      } else { fallbackCopy(text); }
+      function fallbackCopy(t) {
+        var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); if (status) status.textContent = "✓ 已复制到剪贴板（兼容模式）"; } catch (e) { if (status) status.textContent = "复制失败，请手动选择文本"; }
+        document.body.removeChild(ta);
+      }
+    });
+    if (dlBtn) dlBtn.addEventListener("click", function () {
+      var blob = new Blob([markdown()], { type: "text/markdown;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "从0到1-创业手记.md";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1200);
+    });
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      if (!window.confirm("清空全部创业手记？此操作不可撤销。")) return;
+      setNotes({});
+      render();
+    });
+    render();
+  }
+
+  initTheme();
+  initScrollLine();
+  initQuizzes();
+  initMarkDone();
+  initNotes();
+  initTabs();
+  initReveals();
+  initIndex();
+  initArchive();
+})();

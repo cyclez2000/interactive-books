@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第七章 · 生命游戏：滑翔机与持久模式 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 07 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">生命游戏：滑翔机与持久模式</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第七章 · LIFE, GLIDERS, AND PERSISTENT PATTERNS</p>
+    <span class="opener-num" aria-hidden="true">07</span>
+    <h1>生命游戏：滑翔机与持久模式</h1>
+    <p class="lede">三条规则、一块格子，就能生出会走路的东西：五个活细胞排成的小队，每四代整体斜着挪一格，永远走下去。这一章要做的，是把这个小队<strong>重新描述成一个对象</strong>——给它画框、给它速度，然后看新的一层是怎么出现的。</p>
+    <p class="bookmap">原书对应：<b>第 7 章 Constrained Generating Procedures 后半 —— Conway 的生命游戏与平铺自动机（tiled automata）</b></p>
+  </header>
+
+  <!-- ============ 实验 07A：生命游戏 · 层次开关 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 07A · 生命游戏 · 层次开关 — 一堆细胞什么时候会变成一个「东西」</h2>
+      <span class="panel-sub">B3/S23 · 64×40 环面 · 下层三条规则，上层一份对象清单</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="life" aria-label="深色屏幕上的一块 64×40 生命游戏格子世界，活细胞是天蓝色方块；打开「以上层视角看」后，没被认出的格子会压暗，被识别出来的滑翔机被琥珀色方框圈出并用珊瑚色虚线画出速度矢量；画布底部给出「微观：N 个活细胞 / 上层：x 个滑翔机」的读数与对象清单"></canvas>
+      <p class="figcap">屏幕里是一块 <b>64×40 的环面</b>（上下左右相接，所以滑翔机不会撞墙消失），规则只有三条：<b>活细胞有 2 或 3 个活邻居就活着；少于 2 或多于 3 就死；死细胞恰好有 3 个活邻居就出生</b>，所有格子同时更新。打开「以上层视角看」后，屏幕会多做两件事：把<b>没被认出来</b>的格子压暗，再把每个 3×3 小图案连同它周围的真实环境用<b>同一套规则</b>往前推几代——如果它原样平移着回来，就画上方框和速度矢量，它成了一个「对象」。底部三行分别是：微观／上层读数、图例、以及当前的对象清单。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="speed">速度</label><input id="speed" type="range" min="1" max="30" step="1" value="10"><output>10 代/秒</output></div>
+        <button class="btn" type="button" id="playBtn" aria-pressed="true">⏸ 暂停</button>
+        <button class="btn ghost" type="button" id="stepBtn">▸ 单步</button>
+        <button class="btn ghost" type="button" id="clearBtn">清空</button>
+        <button class="btn" type="button" id="layerBtn" aria-pressed="true">◎ 以上层视角看</button>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="预设">
+          <button class="chip" type="button" data-preset="glider" aria-pressed="true">一只滑翔机</button>
+          <button class="chip" type="button" data-preset="gun">高斯帕滑翔机枪</button>
+          <button class="chip" type="button" data-preset="pulsar">脉冲星</button>
+          <button class="chip" type="button" data-preset="blinker">闪光灯</button>
+          <button class="chip" type="button" data-preset="random">随机撒 30%</button>
+        </div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">活细胞数（微观）<b class="cyan" id="stPop">—</b></span>
+      <span class="stat">已演化代数<b class="plain" id="stGen">—</b></span>
+      <span class="stat">滑翔机（上层对象）<b class="amber" id="stGlide">—</b></span>
+      <span class="stat">其他稳定结构（闪光灯／方块）<b id="stOther">—</b></span>
+      <span class="stat">微观 / 上层的一句话<b class="plain" id="stLine">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先看默认的那只滑翔机——<b>关掉</b>「以上层视角看」，它只是 <b>5 个活细胞</b>；<b>打开</b>，它变成「<b>1 个滑翔机</b>」，带一支指向 ↘ 的速度矢量（箭头长度 = 16 代后的位置）。再点「<b>高斯帕滑翔机枪</b>」：下层仍是几百个细胞，上层却是一份不断增长的滑翔机清单——枪每 30 代发射一个。注意我们的世界是环面，发射出来的滑翔机绕一圈会撞回枪身上：<em>上层对象之间也会打架</em>。「脉冲星」和「闪光灯」是<b>不动</b>的持久模式，我们的检验只认滑翔机、闪光灯和方块，所以脉冲星在清单里是空的——想把它算作对象，你得再写一套检验（这正是下一章的题目）。任何时候都可以<b>暂停</b>后用鼠标在格子上涂画，自己摆一个滑翔机出来。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">7.1</span>三条规则，一整个宇宙</h2>
+    <p>1970 年，数学家 John Conway 在一个专栏里公布了这个游戏：一块方格纸，每格要么是活的要么是死的，规则只有三条——</p>
+    <ul>
+      <li>一个活细胞，如果周围八个格子里有 <strong>2 或 3 个</strong>活细胞，它下一代继续活着；</li>
+      <li>如果少于 2 个（太孤单）或多于 3 个（太挤），它下一代死掉；</li>
+      <li>一个死细胞，如果周围恰好有 <strong>3 个</strong>活细胞，它下一代就出生。</li>
+    </ul>
+    <p>所有格子<strong>同时</strong>按这三条更新，一步一代（这种写法通常记作 <code>B3/S23</code>）。就这么点东西。用霍兰的语言说：这里每一格都是一台只有两个状态的小状态机，它的输入是八个邻居，输出是自己的下一个状态；所有小状态机共用同一张转移表，连接固定，并且并行地跑。这就是第 6 章那台「约束生成程序」最朴素的样子——你不需要再给它写任何别的规则。</p>
+    <p>「约束生成」这四个字在这里可以数出来：每格只看九个格子的死活（2<sup>9</sup> = 512 种输入情形），而规则只关心其中活细胞的<em>个数</em>，也就是 0 到 8 这九种。规则表短到可以背下来。但它生成的可能世界有多大？我们的格子世界有 64×40 = 2560 格，可能的静态配置是 2<sup>2560</sup> ≈ 10<sup>770</sup> 种（教学用的近似值；作为对比，可观测宇宙的原子数约 10<sup>80</sup>）。<strong>三条规则，划出了 10<sup>770</sup> 种可能</strong>——其中绝大多数我们从来没有见过。</p>
+    <div class="note tip">
+      <span class="note-t">秩序是怎么冒出来的</span>
+      <p>三条规则并不「偏向」秩序，它们只是把可能的历史削成一个很窄的形状。结果是：绝大多数初始图案会迅速塌成一团乱麻或者死光，但有一小撮图案会<strong>自我重复</strong>——有的原地不动（方块），有的原地呼吸（闪光灯，周期 2），有的会走（滑翔机）。实验里的五个预设就是按这三类挑出来的：静物、振荡子、移动者。</p>
+    </div>
+
+    <h2><span class="h2no">7.2</span>滑翔机：一个会走路的稳定结构</h2>
+    <p>把五个活细胞摆成一个斜着的小队（<code>O</code> 是活细胞，<code>.</code> 是空的），它就会自己走下去。下面是它连续四代的形状：</p>
+    <table>
+      <thead>
+        <tr><th>第 0 代</th><th>第 1 代</th><th>第 2 代</th><th>第 3 代</th><th>第 4 代</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>.O.<br>..O<br>OOO</code></td>
+          <td><code>O.O<br>.OO<br>.O.</code></td>
+          <td><code>..O<br>O.O<br>.OO</code></td>
+          <td><code>O..<br>.OO<br>OO.</code></td>
+          <td><code>.O.<br>..O<br>OOO</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>看第 4 代：形状和第 0 代<strong>一模一样</strong>，只是整体向右下挪了一格。也就是说，这五个细胞的内部每代都在换位置（四个相位轮流出现），但作为<em>整体</em>，它每 4 代沿对角线移动 1 格，永远不变。这就是霍兰所说的<strong>持久模式</strong>（persistent pattern）：你可以完全不看它内部怎么变，只记三个数——<code>(x, y)</code> 和方向——然后用一句话说出它的动力学：「每 4 代，位置加 (1, 1)」。<strong>一句话描述了一个每代都在变的东西。</strong></p>
+    <p>滑翔机不是唯一的那种东西，但它是最能说明问题的那种。1970 年，Bill Gosper 找到了第一台「枪」：一个固定的图案，每 30 代发射一个滑翔机，于是世界里的活细胞数量无限增长——这是历史上第一个被证明可以无限生长的有限图案。滑翔机之间相撞还会湮灭、反射、拐弯，所以它们可以被当作<strong>信号</strong>用：再用它们搭出逻辑门、计数器，最后是一台通用计算机（生命游戏被证明是图灵完备的）。所有这些，都建立在第 0 代的五个细胞和三条规则上。</p>
+    <div class="note warn">
+      <span class="note-t">名字骗人：这里没有生命</span>
+      <p>「生命游戏」里没有新陈代谢、没有遗传变异、没有细胞边界——它只是一台格子机器。Conway 起这个名字，是因为它<em>看起来像</em>活的：会动、会长、会自己组织出结构。霍兰反复用它，恰恰因为它<strong>足够穷</strong>：一切「活」的表象都必须从三条规则里长出来，没有任何外部来源。想追问「生命到底是什么」的话，这个游戏只能提供反例，不能提供答案。</p>
+    </div>
+
+    <h2><span class="h2no">7.3</span>把滑翔机重新描述成一个 cgp</h2>
+    <p>实验里那个开关「以上层视角看」做的事，可以用一句话概括：<strong>把每个滑翔机当成一个对象</strong>。打开之后，画布上方框圈出它们、画出速度矢量，底部列出清单；「微观：N 个活细胞 / 上层：x 个滑翔机」这一行字，就是同一份数据的两层描述。上层的世界变成了一份清单，上层的转移规则短到一句话：「每 4 代，每个滑翔机的位置加 (1, 1)」。这就是把聚合体重新描述成一台约束生成程序（cgp）：<strong>状态 = 对象，转移 = 它的运动</strong>。霍兰把这一类构造叫作平铺自动机（tiled automata）——一层由许多相同的局部结构「平铺」而成，而每一个局部结构都可以被当成一个单元来操作。</p>
+    <p>但打开这个开关的时候，请留意两件事，它们都是这一章的骨头：</p>
+    <ul>
+      <li><strong>上层的规则不是白来的。</strong>要判断「这块图案是不是滑翔机」，程序做的是：把 3×3 的小图案连同它周围的真实环境拷进一个局部窗口，<em>用同一套生命规则推进 4 代</em>，如果图案原样平移着回来，就判定为滑翔机。识别 = 预测 = 局部模拟。所以「一句话写出上层规律」的前提是：你手里已经有下层规则。要是没有，你只能靠统计去猜——这就是第 8 章要展开的差别。</li>
+      <li><strong>检验是人选的。</strong>我们只认「5 格 + 4 代平移 1 格」这种模式，外加周期 2 的闪光灯和 2×2 的方块。脉冲星（周期 3 的振荡子）当然也是持久模式，只是没人为它写这套检验，所以它在清单里是空的。</li>
+    </ul>
+    <div class="note warn">
+      <span class="note-t">方框不是新粒子</span>
+      <p>画布上那个琥珀色方框是我们加上去的<strong>描述工具</strong>，不是「滑翔子」这种粒子。拆开看，它仍然是五个普通细胞，遵守的还是那三条规则。而且它是<em>有条件的</em>持久：一旦撞上别的结构，方框该撤就得撤。<strong>局部环境的稳定，才有对象的稳定</strong>——持久模式从来不是无条件的。</p>
+    </div>
+
+    <h2><span class="h2no">7.4</span>层次就是这样出现的</h2>
+    <p>霍兰把涌现的关键动作说成一句话：<strong>能对模式本身写规则</strong>。滑翔机一旦被当成一个东西，你就可以在它<em>之上</em>写规则，而且这些规则只用上层的词汇：枪 = 「每 30 代生成一个滑翔机」；逻辑门 = 「两个滑翔机在这个位置相撞，输出一个信号」；再往上是一台图灵机。每一层都不需要回头看细胞——这正是「更多是不同的」的起点：不是更大的数字，而是<strong>一套新的、更短的、能自己运转的描述</strong>。</p>
+    <p>值得注意的一点是：这两层读数是从<strong>同一份数据</strong>里算出来的。实验底部说的「微观：xxx 个活细胞 / 上层：x 个滑翔机」不是两个世界，而是同一个世界的两种说法；而两种说法的<em>长度</em>差别巨大——2560 个格子的逐格状态要写 2560 个数，一份滑翔机清单可能只有三个数。这也是第一章那条「描述长度」曲线在这里的具体样子。</p>
+    <p>代价也要记在账上。第一，上层描述的有效性有前提：环境一变（碰撞、被吃掉），清单就失效。第二，越往上，「为什么」越难回到微观去算——对一只滑翔机，我们能一句话说出它 100 代后的位置；但对点「随机撒 30%」之后的那一锅汤，100 代后有几个滑翔机、都在哪，<em>没有一句话</em>，只能老老实实跑。这种「原则上能算、实际上算不动」的落差，是层次之所以必要的原因之一，我们下一章接着算这笔账。</p>
+    <div class="note tip">
+      <span class="note-t">带着这三个词走</span>
+      <p><b>持久模式</b>（每代都在变、整体不变的东西）、<b>对象清单</b>（用上层词汇写的一份状态描述）、<b>能对模式写规则</b>（层次出现的那个动作）。如果你能一边看着方框一边说清这三件事，这一章就过关了。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">7.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">在生命游戏里，「滑翔机」存在于哪一层？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>在规则表里：三条规则中有一条专门写了滑翔机怎么走</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>规则表里没有它；它是三条规则并行跑出来的持久模式，只有当我们用「识别 + 预测」把它圈出来，它才成为一个对象</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它由初始条件直接决定，一旦摆好就永远那样</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它是细胞之间额外的一种吸引力，作用是让五个细胞粘在一起</span></button>
+    <p class="explain">规则表里只有「活邻居有几个」这一件事，和「滑翔机」三个字毫无关系（A、D 都错）。C 也说反了：滑翔机<em>内部</em>每代都在换相位，变的正是那五个细胞的位置；不变的是整体形状和速度，所以它才能被一个更粗的描述接住。（真正「摆好就不变」的是方块那种静物。）B 说的两件事都要紧：滑翔机是规则的产物，而它成为<strong>一个对象</strong>，还需要一个上层动作——把它认出来。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">实验里打开「以上层视角看」之后，程序是怎么认定一块图案是滑翔机的？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>查一张事先存好的滑翔机图片库，做像素比对，对上就画框</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>统计 3×3 窗口里的活细胞数，等于 5 就画框</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>把 3×3 的小图案连同它周围的真实环境拷进一个局部窗口，用同一套规则推进 4 代，如果图案原样平移着回来，就判定为滑翔机</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>先用大量样本训练一个神经网络，再让它把滑翔机分类出来</span></button>
+    <p class="explain">关键在「<strong>用同一套规则跑一遍</strong>」：识别被化成了预测，所以上层对象必须由下层模拟来确认。A 只是形状匹配，遇到「长得像但不会平移回来」的图案就会误判——4 代平移检验正是用来排除它们的；B 太松：点「随机撒 30%」就会看到，汤里到处是 3×3 里凑出 5 个细胞的小块，但真正被框住的只有那些 4 代之后还会平移着回来的滑翔机。D 则是在给这台只要几十行代码的检验加戏。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">下面哪一句最准确地描述了这一章里「层次」的代价？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>上层描述只是比喻，没什么实际用处，图个好看</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>有了上层描述之后，下层规则就可以扔掉了</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>层次越多，系统就越简单，越好预测</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>上层描述让人不必盯着每个细胞，但它的有效性有前提——环境一变就可能失效，而且建立它通常要靠下层的模拟，所以层次不是免费的</span></button>
+    <p class="explain">A 错在「没用」：正因为有上层描述，我们才能说「枪每 30 代发射一个滑翔机」而不用去数细胞。B 错：上层的规律（「每 4 代平移 1 格」）恰恰是用下层规则验证出来的，扔掉下层就等于扔掉依据。C 错：层次带来的是一种<em>更短的描述</em>，但同时也意味着更多「算不动」的地方——随机那锅汤要预测 100 代后的清单，只能跑。D 把收益和有条件性一起说了出来。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在有一个很具体的例子：一个会移动的东西，如何被重新描述成一个对象，从而让「一层新规则」有了落脚点。下一章要问的是更尖锐的问题——既然原则上一切都能还原成细胞，为什么我们还需要上层？<b>约简</b>（reduced form）能给你什么、又要你付出什么；以及为什么「算不动」本身就是答案的一部分。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch06-cgp.html"><span class="dir">← 上一章</span><span class="t">约束生成程序：涌现的骨架</span></a>
+      <a class="next" href="ch08-levels.html"><span class="dir">下一章 →</span><span class="t">层次：为什么更多是不同的</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 07A：生命游戏 · 层次开关
+   下层：B3/S23 三条规则，64×40 环面，所有格子并行更新。
+   上层：「识别」= 把一小块图案连同它的真实环境拷进局部窗口，
+        用同一套规则往前推几步，看它是否原样（平移着）回来。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("life");
+  if (!cv) return;
+
+  /* —— 画布与格子 —— */
+  const LW = 960, LH = 640;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const COLS = 64, ROWS = 40, N = COLS * ROWS;
+  const CELL = 13;
+  const GW = COLS * CELL, GH = ROWS * CELL;      // 832 × 520
+  const GX = (LW - GW) / 2, GY = 12;             // 64 / 12
+  const BAND = GY + GH + 12;                     // 底部读数带的上边线
+
+  /* —— 配色：实验屏是深色的（与全站一致，像一台亮着的示波屏）—— */
+  const SCREEN = "#0a0e13";                      // 屏幕底色
+  const C = {
+    ink: "#cfd6e0",                              // 主要标签 / 方框编号
+    ink2: "#8b98a8",                             // 次要标签
+    grey: "#74889b",                             // 刻度、最次一级的说明
+    line: "#1c2632",                             // 网格线 / 分隔线
+    sky: "#5fc8e8",                              // 主数据（活细胞、上层读数）
+    amber: "#f0a94c",                            // 第二序列（滑翔机方框）
+    coral: "#ee6a5a",                            // 强调（速度矢量）
+    mint: "#5cb6a4",                             // 存活（闪光灯方框）
+    purple: "#a48bff",                           // 第四种分类（方块方框）
+  };
+  const LIVE = [95, 200, 232];                   // 活细胞：天蓝 #5fc8e8
+  const LIVE_DIM = [26, 36, 48];                 // 没被认出的格子：#1a2430
+  const DEAD = [16, 21, 28];                     // 熄灭的格子：#10151c
+
+  /* —— 世界状态 —— */
+  let cur = new Uint8Array(N), nxt = new Uint8Array(N);
+  let gen = 0, pop = 0;
+  let speed = 10, playing = true, layer = true;
+  let objs = [], nGlide = 0, nOther = 0;         // 上层识别结果
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  /* ============================================================
+     一、下层：三条规则
+     ============================================================ */
+  function step() {
+    let count = 0;
+    for (let y = 0; y < ROWS; y++) {
+      const rm = ((y + ROWS - 1) % ROWS) * COLS;
+      const r0 = y * COLS;
+      const rp = ((y + 1) % ROWS) * COLS;
+      for (let x = 0; x < COLS; x++) {
+        const xm = (x + COLS - 1) % COLS, xp = (x + 1) % COLS;
+        const n = cur[rm + xm] + cur[rm + x] + cur[rm + xp]
+                + cur[r0 + xm] + cur[r0 + xp]
+                + cur[rp + xm] + cur[rp + x] + cur[rp + xp];
+        const v = cur[r0 + x] ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+        nxt[r0 + x] = v;
+        count += v;
+      }
+    }
+    const t = cur; cur = nxt; nxt = t;          // 交换缓冲，不每帧新建数组
+    gen++;
+    pop = count;
+  }
+
+  function recount() {
+    let c = 0;
+    for (let i = 0; i < N; i++) c += cur[i];
+    pop = c;
+  }
+
+  /* ============================================================
+     二、上层：识别一个「对象」
+     做法：把 w×h 的图案放进 13×13 的局部窗口（连同它周围的
+     真实环境），用同一套规则推进 gens 代，再看它是不是原样
+     出现在 (±1, ±1) 的某个平移位置上。返回平移量或 null。
+     ============================================================ */
+  const SW = 13, HALF = 6;
+  const bufA = new Uint8Array(SW * SW), bufB = new Uint8Array(SW * SW);
+
+  function probe(x, y, w, h, gens) {
+    const ox = HALF - ((w - 1) >> 1), oy = HALF - ((h - 1) >> 1);
+    /* 初始掩码 */
+    let init = 0;
+    for (let b = 0; b < h; b++) {
+      const gy = ((y + b) % ROWS + ROWS) % ROWS;
+      for (let a = 0; a < w; a++) {
+        const gx = ((x + a) % COLS + COLS) % COLS;
+        if (cur[gy * COLS + gx]) init |= 1 << (b * w + a);
+      }
+    }
+    /* 拷贝局部窗口（环面取模） */
+    let A = bufA, B = bufB;
+    for (let j = 0; j < SW; j++) {
+      const gy = ((y + j - oy) % ROWS + ROWS) % ROWS;
+      for (let i = 0; i < SW; i++) {
+        const gx = ((x + i - ox) % COLS + COLS) % COLS;
+        A[j * SW + i] = cur[gy * COLS + gx];
+      }
+    }
+    /* 在窗口里推进 gens 代（窗口外当死细胞；窗口足够大，4 代内影响不到图案） */
+    for (let g = 0; g < gens; g++) {
+      for (let j = 0; j < SW; j++) {
+        for (let i = 0; i < SW; i++) {
+          let n = 0;
+          for (let dj = -1; dj <= 1; dj++) {
+            const jj = j + dj;
+            if (jj < 0 || jj >= SW) continue;
+            for (let di = -1; di <= 1; di++) {
+              if (!di && !dj) continue;
+              const ii = i + di;
+              if (ii < 0 || ii >= SW) continue;
+              n += A[jj * SW + ii];
+            }
+          }
+          const v = A[j * SW + i];
+          B[j * SW + i] = v ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+        }
+      }
+      const t = A; A = B; B = t;
+    }
+    /* 找平移：图案是否原样出现在 (±1, ±1) 的某个位置上 */
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        let ok = true;
+        for (let b = 0; b < h && ok; b++) {
+          for (let a = 0; a < w; a++) {
+            const want = (init >> (b * w + a)) & 1;
+            const got = A[(oy + b + dy) * SW + (ox + a + dx)];
+            if (want !== got) { ok = false; break; }
+          }
+        }
+        if (ok) return { dx: dx, dy: dy };
+      }
+    }
+    return null;
+  }
+
+  /* 滑翔机的 8 种朝向掩码：先把种子滑翔机放进 9×9 的小世界里跑 4 代
+     （避免手抄出错），得到 4 个相位；再取它们的 8 种对称。 */
+  const GLIDER_SET = (function () {
+    const W = 9;
+    let A = new Uint8Array(W * W), B = new Uint8Array(W * W);
+    A[3 * W + 5] = 1; A[4 * W + 6] = 1; A[5 * W + 4] = 1; A[5 * W + 5] = 1; A[5 * W + 6] = 1;
+    const phases = [];
+    for (let g = 0; g < 4; g++) {
+      let mnx = W, mny = W, mxx = -1, mxy = -1;
+      for (let y = 0; y < W; y++) {
+        for (let x = 0; x < W; x++) {
+          if (!A[y * W + x]) continue;
+          if (x < mnx) mnx = x;
+          if (x > mxx) mxx = x;
+          if (y < mny) mny = y;
+          if (y > mxy) mxy = y;
+        }
+      }
+      if (mxx - mnx !== 2 || mxy - mny !== 2) return new Set();
+      let m = 0;
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 3; x++) if (A[(mny + y) * W + mnx + x]) m |= 1 << (y * 3 + x);
+      }
+      phases.push(m);
+      for (let y = 0; y < W; y++) {
+        for (let x = 0; x < W; x++) {
+          let n = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const yy = y + dy;
+            if (yy < 0 || yy >= W) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const xx = x + dx;
+              if (xx < 0 || xx >= W) continue;
+              n += A[yy * W + xx];
+            }
+          }
+          const v = A[y * W + x];
+          B[y * W + x] = v ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+        }
+      }
+      const t = A; A = B; B = t;
+    }
+    const at = function (m, x, y) { return (m >> (y * 3 + x)) & 1; };
+    const set = new Set();
+    phases.forEach(function (m) {
+      for (let f = 0; f < 2; f++) {
+        for (let r = 0; r < 4; r++) {
+          let out = 0;
+          for (let y = 0; y < 3; y++) {
+            for (let x = 0; x < 3; x++) {
+              const sx = f ? 2 - x : x, sy = y;
+              let tx, ty;
+              if (r === 0) { tx = sx; ty = sy; }
+              else if (r === 1) { tx = 2 - sy; ty = sx; }
+              else if (r === 2) { tx = 2 - sx; ty = 2 - sy; }
+              else { tx = sy; ty = 2 - sx; }
+              if (at(m, sx, sy)) out |= 1 << (ty * 3 + tx);
+            }
+          }
+          set.add(out);
+        }
+      }
+    });
+    return set;
+  })();
+
+  /* 闪光灯（3 格一线）的 6 个掩码：三种横、三种竖 */
+  const BLINK_SET = new Set([7, 56, 448, 73, 146, 292]);
+
+  /* 认领：同一个对象常常落在好几个候选窗口里（比如一根三格线可以被三
+     个窗口框住），认领过的格子就不再重复计数。 */
+  const claimed = new Uint8Array(N);
+  const hot = new Uint8Array(N);                 // 被认出的格子：上层视角下保持亮色
+  function claim(x, y, w, h) {
+    for (let b = 0; b < h; b++) {
+      const gy = (y + b) % ROWS;
+      for (let a = 0; a < w; a++) {
+        const i = gy * COLS + ((x + a) % COLS);
+        claimed[i] = 1;
+        if (cur[i]) hot[i] = 1;
+      }
+    }
+  }
+  function isClaimed(x, y, w, h) {
+    for (let b = 0; b < h; b++) {
+      const gy = (y + b) % ROWS;
+      for (let a = 0; a < w; a++) if (claimed[gy * COLS + ((x + a) % COLS)]) return true;
+    }
+    return false;
+  }
+
+  function detect() {
+    objs.length = 0;
+    claimed.fill(0);
+    hot.fill(0);
+    /* 3×3 窗口（左上角 = (x,y)，位序与掩码一致）：滑翔机 / 闪光灯 */
+    for (let y = 0; y < ROWS; y++) {
+      const r0 = y * COLS;
+      const r1 = ((y + 1) % ROWS) * COLS;
+      const r2 = ((y + 2) % ROWS) * COLS;
+      for (let x = 0; x < COLS; x++) {
+        const x1 = (x + 1) % COLS, x2 = (x + 2) % COLS;
+        let cnt = 0, m = 0;
+        if (cur[r0 + x]) { cnt++; m |= 1; }
+        if (cur[r0 + x1]) { cnt++; m |= 2; }
+        if (cur[r0 + x2]) { cnt++; m |= 4; }
+        if (cur[r1 + x]) { cnt++; m |= 8; }
+        if (cur[r1 + x1]) { cnt++; m |= 16; }
+        if (cur[r1 + x2]) { cnt++; m |= 32; }
+        if (cur[r2 + x]) { cnt++; m |= 64; }
+        if (cur[r2 + x1]) { cnt++; m |= 128; }
+        if (cur[r2 + x2]) { cnt++; m |= 256; }
+        if (cnt === 5 && GLIDER_SET.has(m)) {
+          if (isClaimed(x, y, 3, 3)) continue;
+          const d = probe(x, y, 3, 3, 4);
+          if (d && d.dx !== 0 && d.dy !== 0) {
+            objs.push({ x: x, y: y, w: 3, h: 3, kind: "glider", dx: d.dx, dy: d.dy });
+            claim(x, y, 3, 3);
+          }
+        } else if (cnt === 3 && BLINK_SET.has(m)) {
+          if (isClaimed(x, y, 3, 3)) continue;
+          const d = probe(x, y, 3, 3, 2);
+          if (d && d.dx === 0 && d.dy === 0) {
+            /* 闪光灯原地呼吸：方框取两个相位的共同中心，位置才稳 */
+            let sx = 0, sy = 0;
+            for (let b = 0; b < 3; b++) {
+              for (let a = 0; a < 3; a++) if ((m >> (b * 3 + a)) & 1) { sx += a; sy += b; }
+            }
+            const cx = (x + ((sx / 3) | 0) - 1 + COLS) % COLS;
+            const cy = (y + ((sy / 3) | 0) - 1 + ROWS) % ROWS;
+            objs.push({ x: cx, y: cy, w: 3, h: 3, kind: "blinker", dx: 0, dy: 0 });
+            claim(x, y, 3, 3);
+          }
+        }
+      }
+    }
+    /* 2×2 窗口：方块（静物） */
+    for (let y = 0; y < ROWS; y++) {
+      const r0 = y * COLS, rp = ((y + 1) % ROWS) * COLS;
+      for (let x = 0; x < COLS; x++) {
+        const xp = (x + 1) % COLS;
+        if (cur[r0 + x] && cur[r0 + xp] && cur[rp + x] && cur[rp + xp]) {
+          if (isClaimed(x, y, 2, 2)) continue;
+          const d = probe(x, y, 2, 2, 1);
+          if (d && d.dx === 0 && d.dy === 0) {
+            objs.push({ x: x, y: y, w: 2, h: 2, kind: "block", dx: 0, dy: 0 });
+            claim(x, y, 2, 2);
+          }
+        }
+      }
+    }
+    /* 计数（顺带保证清单顺序稳定） */
+    nGlide = 0; nOther = 0;
+    for (let i = 0; i < objs.length; i++) {
+      if (objs[i].kind === "glider") nGlide++; else nOther++;
+    }
+  }
+
+  /* ============================================================
+     三、预设
+     ============================================================ */
+  const GUN = [
+    "........................O...........",
+    "......................O.O...........",
+    "............OO......OO............OO",
+    "...........O...O....OO............OO",
+    "OO........O.....O...OO..............",
+    "OO........O...O.OO....O.O...........",
+    "..........O.....O.......O...........",
+    "...........O...O....................",
+    "............OO......................",
+  ];
+  const PULSAR = [
+    "..OOO...OOO..",
+    ".............",
+    "O....O.O....O",
+    "O....O.O....O",
+    "O....O.O....O",
+    "..OOO...OOO..",
+    ".............",
+    "..OOO...OOO..",
+    "O....O.O....O",
+    "O....O.O....O",
+    "O....O.O....O",
+    ".............",
+    "..OOO...OOO..",
+  ];
+
+  function put(x, y, v) {
+    cur[((y % ROWS) + ROWS) % ROWS * COLS + ((x % COLS) + COLS) % COLS] = v;
+  }
+  function stamp(rows, ox, oy) {
+    for (let j = 0; j < rows.length; j++) {
+      const r = rows[j];
+      for (let i = 0; i < r.length; i++) if (r[i] === "O") put(ox + i, oy + j, 1);
+    }
+  }
+  function clearAll() {
+    cur.fill(0);
+    gen = 0;
+    pop = 0;
+    objs.length = 0;
+    nGlide = 0;
+    nOther = 0;
+  }
+
+  const PRESETS = {
+    glider: function () { clearAll(); stamp([".O.", "..O", "OOO"], 30, 18); },
+    gun: function () { clearAll(); stamp(GUN, 2, 2); },
+    pulsar: function () { clearAll(); stamp(PULSAR, 26, 14); },
+    blinker: function () {
+      clearAll();
+      stamp(["OOO"], 12, 8);
+      stamp(["O", "O", "O"], 30, 24);
+      stamp(["OOO"], 48, 32);
+    },
+    random: function () {
+      clearAll();
+      for (let i = 0; i < N; i++) cur[i] = Math.random() < 0.3 ? 1 : 0;
+    },
+  };
+
+  function load(name) {
+    const f = PRESETS[name];
+    if (!f) return;
+    f();
+    recount();
+    if (layer) detect();
+    readout();
+    render(0);
+  }
+
+  /* ============================================================
+     四、渲染
+     ============================================================ */
+  const off = document.createElement("canvas");
+  off.width = COLS; off.height = ROWS;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(COLS, ROWS);
+
+  const gridPath = new Path2D();
+  for (let i = 0; i <= COLS; i++) {
+    gridPath.moveTo(GX + i * CELL, GY);
+    gridPath.lineTo(GX + i * CELL, GY + GH);
+  }
+  for (let j = 0; j <= ROWS; j++) {
+    gridPath.moveTo(GX, GY + j * CELL);
+    gridPath.lineTo(GX + GW, GY + j * CELL);
+  }
+
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  /* 速度矢量：箭头长度 = 16 代后的位置（滑翔机每 4 代平移 1 格） */
+  const ARROW_PX = (16 / 4) * CELL;
+  function arrow(c, cx, cy, dx, dy, col, t) {
+    const ex = cx + dx * ARROW_PX, ey = cy + dy * ARROW_PX;
+    c.save();
+    c.strokeStyle = col;
+    c.lineWidth = 2;
+    if (!CT.reduced) {                       // 蚂蚁线：指针/暂停时仍在指示「它在移动」
+      c.setLineDash([7, 5]);
+      c.lineDashOffset = -t * 26;
+    }
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(ex, ey);
+    c.stroke();
+    c.setLineDash([]);
+    const ang = Math.atan2(ey - cy, ex - cx);
+    c.beginPath();
+    c.moveTo(ex, ey);
+    c.lineTo(ex - 9 * Math.cos(ang - 0.42), ey - 9 * Math.sin(ang - 0.42));
+    c.moveTo(ex, ey);
+    c.lineTo(ex - 9 * Math.cos(ang + 0.42), ey - 9 * Math.sin(ang + 0.42));
+    c.stroke();
+    c.restore();
+  }
+
+  function drawObjects(t) {
+    for (let k = 0; k < objs.length; k++) {
+      const o = objs[k];
+      const col = o.kind === "glider" ? C.amber : (o.kind === "blinker" ? C.mint : C.purple);
+      const x = GX + o.x * CELL, y = GY + o.y * CELL;
+      const w = o.w * CELL, h = o.h * CELL;
+      /* 方框：轻微呼吸，reduced motion 时静止 */
+      const a = CT.reduced ? 1 : 0.74 + 0.26 * (0.5 + 0.5 * Math.sin(t * 2.4 + k * 1.7));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      roundRect(ctx, x - 4, y - 4, w + 8, h + 8, 6);
+      ctx.stroke();
+      ctx.restore();
+      /* 编号 */
+      ctx.font = "600 11px " + MONO;
+      ctx.fillStyle = C.ink;
+      ctx.fillText("#" + (k + 1), x - 2, y - 10);
+      /* 速度矢量 */
+      if (o.kind === "glider") arrow(ctx, x + w / 2, y + h / 2, o.dx, o.dy, C.coral, t);
+    }
+  }
+
+  function drawBand(t) {
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(GX, BAND + 0.5);
+    ctx.lineTo(GX + GW, BAND + 0.5);
+    ctx.stroke();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+
+    /* 第一行：微观 / 上层 —— 同一份数据的两种描述 */
+    let x = GX, y = BAND + 26;
+    ctx.font = "600 15px " + MONO;
+    const put = function (str, col) {
+      ctx.fillStyle = col;
+      ctx.fillText(str, x, y);
+      x += ctx.measureText(str).width;
+    };
+    put("微观：", C.grey);
+    put(String(pop), C.ink2);
+    put(" 个活细胞", C.grey);
+    put(" / ", C.grey);
+    if (layer) {
+      put("上层：", C.grey);
+      put(String(nGlide), C.sky);
+      put(" 个滑翔机", C.grey);
+      if (nOther > 0) {
+        put(" ＋ ", C.grey);
+        put(String(nOther), C.mint);
+        put(" 个其他稳定结构", C.grey);
+      }
+    } else {
+      put("上层：未启用 —— 点「以上层视角看」", C.grey);
+    }
+
+    /* 第二行：图例（左）＋ 代数与速度（右） */
+    y = BAND + 52;
+    ctx.font = "11px " + MONO;
+    x = GX;
+    const legend = [
+      { col: C.amber, label: "滑翔机（4 代走 1 格）", kind: "box" },
+      { col: C.mint, label: "闪光灯（周期 2）", kind: "box" },
+      { col: C.purple, label: "方块（静物）", kind: "box" },
+      { col: C.coral, label: "虚线箭头 = 速度矢量（16 代后）", kind: "dash" },
+    ];
+    legend.forEach(function (it) {
+      ctx.strokeStyle = it.col;
+      ctx.lineWidth = 2;
+      if (it.kind === "dash") {
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 12, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.strokeRect(x + 0.5, y - 5.5, 11, 11);
+      }
+      x += 18;
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(it.label, x, y);
+      x += ctx.measureText(it.label).width + 24;
+    });
+    ctx.textAlign = "right";
+    ctx.fillStyle = C.grey;
+    ctx.fillText("第 " + gen + " 代 · " + speed + " 代/秒", GX + GW, y);
+    ctx.textAlign = "left";
+
+    /* 第三行：对象清单（上层的状态描述）＋ 规则标注（右） */
+    y = BAND + 74;
+    ctx.font = "11px " + MONO;
+    x = GX;
+    const DIRS = { "1,1": "↘", "1,-1": "↗", "-1,1": "↙", "-1,-1": "↖" };
+    if (!layer) {
+      ctx.fillStyle = C.grey;
+      ctx.fillText("对象清单：（上层视角关闭）", x, y);
+    } else if (objs.length === 0) {
+      ctx.fillStyle = C.grey;
+      ctx.fillText("对象清单：（空）—— 本层只认「会平移的 5 格模式」「周期 2 的闪光灯」「方块」", x, y);
+    } else {
+      ctx.fillStyle = C.ink2;
+      const head = "对象清单：";
+      ctx.fillText(head, x, y);
+      x += ctx.measureText(head).width;
+      const LIM = 5;
+      for (let k = 0; k < Math.min(objs.length, LIM); k++) {
+        const o = objs[k];
+        const label = "#" + (k + 1) + " " +
+          (o.kind === "glider" ? "滑翔机 " + DIRS[o.dx + "," + o.dy] : (o.kind === "blinker" ? "闪光灯" : "方块"));
+        ctx.fillStyle = o.kind === "glider" ? C.amber : (o.kind === "blinker" ? C.mint : C.purple);
+        ctx.fillText(label, x, y);
+        x += ctx.measureText(label).width + 14;
+      }
+      if (objs.length > LIM) {
+        ctx.fillStyle = C.grey;
+        ctx.fillText("…（共 " + objs.length + " 个）", x, y);
+      }
+    }
+    ctx.textAlign = "right";
+    ctx.fillStyle = C.grey;
+    ctx.fillText("规则 B3/S23 · 64×40 环面", GX + GW, y);
+    ctx.textAlign = "left";
+  }
+
+  function render(t) {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    /* 1) 格子：离屏画布一次性铺开（与第一章同一套写法）。
+          打开上层视角时，没被认出的格子压暗，被认出的对象保持原色。 */
+    const d = img.data;
+    for (let i = 0, q = 0; i < N; i++, q += 4) {
+      let c = DEAD;
+      if (cur[i]) c = (layer && !hot[i]) ? LIVE_DIM : LIVE;
+      d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, COLS, ROWS, GX, GY, GW, GH);
+
+    /* 2) 网格线 */
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 1;
+    ctx.stroke(gridPath);
+
+    /* 3) 鼠标悬停 / 涂色提示格：琥珀半透明 */
+    if (hover >= 0) {
+      const hx = GX + (hover % COLS) * CELL, hy = GY + ((hover / COLS) | 0) * CELL;
+      ctx.fillStyle = "rgba(240, 169, 76, .26)";
+      ctx.fillRect(hx + 1, hy + 1, CELL - 2, CELL - 2);
+      ctx.strokeStyle = "rgba(240, 169, 76, .85)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(hx + 0.75, hy + 0.75, CELL - 1.5, CELL - 1.5);
+    }
+
+    /* 4) 上层：方框 + 速度矢量 */
+    if (layer) drawObjects(t);
+
+    /* 5) 底部读数带 */
+    drawBand(t);
+  }
+
+  /* ============================================================
+     五、读数（面板上的数字）
+     ============================================================ */
+  function readout() {
+    $("stPop").textContent = pop;
+    $("stGen").textContent = gen;
+    if (layer) {
+      $("stGlide").textContent = nGlide;
+      $("stOther").textContent = nOther;
+      $("stLine").textContent = "微观：" + pop + " 个活细胞 / 上层：" + nGlide + " 个滑翔机" +
+        (nOther > 0 ? " + " + nOther + " 个其他稳定对象" : "");
+    } else {
+      $("stGlide").textContent = "—";
+      $("stOther").textContent = "—";
+      $("stLine").textContent = "微观：" + pop + " 个活细胞 / 上层：未启用";
+    }
+  }
+
+  /* ============================================================
+     六、主循环
+     ============================================================ */
+  let acc = 0, t0 = 0, lastRead = -1;
+  CT.ticker(function (dt) {
+    t0 += dt;
+    if (playing) {
+      acc += dt * speed;
+      let n = 0;
+      while (acc >= 1 && n < 6) { step(); acc -= 1; n++; }
+      if (acc > 6) acc = 0;
+    } else {
+      acc = 0;
+    }
+    if (layer) detect();
+    render(t0);
+    if (t0 - lastRead > 0.15) { lastRead = t0; readout(); }
+  }, CT.reduced ? 12 : 30);
+
+  /* ============================================================
+     七、交互
+     ============================================================ */
+  /* 速度 */
+  CT.range("speed", function (v) { speed = v; return v + " 代/秒"; });
+
+  /* 播放 / 暂停 */
+  const playBtn = $("playBtn");
+  function paintPlay() {
+    playBtn.textContent = playing ? "⏸ 暂停" : "▶ 播放";
+    playBtn.setAttribute("aria-pressed", String(playing));
+  }
+  playBtn.addEventListener("click", function () { playing = !playing; paintPlay(); });
+
+  /* 单步 */
+  $("stepBtn").addEventListener("click", function () {
+    playing = false;
+    paintPlay();
+    step();
+    if (layer) detect();
+    readout();
+    render(t0);
+  });
+
+  /* 清空 */
+  $("clearBtn").addEventListener("click", function () {
+    clearAll();
+    render(t0);
+    readout();
+  });
+
+  /* 关键开关：以上层视角看 */
+  const layerBtn = $("layerBtn");
+  layerBtn.addEventListener("click", function () {
+    layer = !layer;
+    layerBtn.setAttribute("aria-pressed", String(layer));
+    layerBtn.textContent = layer ? "◎ 以上层视角看" : "○ 以上层视角看";
+    if (layer) detect(); else { objs.length = 0; nGlide = 0; nOther = 0; }
+    readout();
+    render(t0);
+  });
+
+  /* 预设 */
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-preset]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      playing = true;
+      paintPlay();
+      load(b.dataset.preset);
+    });
+  });
+
+  /* 点格子涂色 / 拖动擦除 */
+  cv.style.touchAction = "none";
+  cv.style.cursor = "crosshair";
+  let painting = 0;                              // 0 没在画，1 涂，2 擦
+  let hover = -1;                                // 鼠标悬停的格子（-1 = 没有）
+  function cellAt(e) {
+    const p = s.toLocal(e);
+    const x = Math.floor((p.x - GX) / CELL), y = Math.floor((p.y - GY) / CELL);
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return null;
+    return y * COLS + x;
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    const i = cellAt(e);
+    if (i === null) return;
+    painting = cur[i] ? 2 : 1;                   // 点活的就擦，点空的就涂
+    cur[i] = painting === 1 ? 1 : 0;
+    hover = i;
+    recount();
+    if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (err) { void err; } }
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", function (e) {
+    const i = cellAt(e);
+    hover = i === null ? -1 : i;
+    if (!painting || i === null) return;
+    cur[i] = painting === 1 ? 1 : 0;
+    recount();
+  });
+  function endPaint() { painting = 0; }
+  cv.addEventListener("pointerup", endPaint);
+  cv.addEventListener("pointercancel", endPaint);
+  cv.addEventListener("pointerleave", function () { hover = -1; endPaint(); });
+
+  /* ============================================================
+     八、开场
+     ============================================================ */
+  paintPlay();
+  load("glider");
+})();
+</script>
+</body>
+</html>

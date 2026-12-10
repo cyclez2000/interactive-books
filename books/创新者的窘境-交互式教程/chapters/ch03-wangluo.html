@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 例 · 价值网络：谁在替你定义「好」 — 《创新者的窘境》窘境诊断室</title>
+<meta name="description" content="《创新者的窘境》第三例：同一件技术在两个价值网络里得到两个分数。用「价值网络天平」给 8 英寸硬盘、液压挖掘机与小钢厂各称一次，看尺子怎么换。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 03 例私有样式 c03- ===== */
+.c03-label { margin: 0 0 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.c03-scene { margin: 9px 0 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-3); min-height: 3.4em; }
+.c03-netrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.c03-netnote { font-family: var(--kai); font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+.c03-net { transition: border-color 0.15s ease, background 0.15s ease; }
+.c03-net h4 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.c03-badge {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
+  padding: 1px 7px; border: 1px solid currentColor; color: var(--zhu);
+}
+.c03-badge[data-k="pass"] { color: var(--dian-2); }
+.c03-now { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; padding: 1px 6px; border: 1px solid var(--jin); color: var(--jin-2); }
+.c03-now[hidden] { display: none; }
+.c03-score { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 9px; }
+.c03-num { font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1; color: var(--qing-2); }
+.c03-net[data-pass="0"] .c03-num { color: var(--zhu); }
+.c03-unit { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.c03-bar { position: relative; height: 12px; margin: 0 0 7px; border: 1px solid var(--line); background: var(--paper-3); }
+.c03-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--qing-2), var(--qing)); transition: width 0.3s ease; }
+.c03-net[data-pass="0"] .c03-bar i { background: linear-gradient(90deg, var(--zhu-2), var(--zhu)); }
+.c03-thr { position: absolute; top: -3px; bottom: -3px; left: 60%; width: 1px; background: var(--jin); }
+.c03-thr::after { content: ""; position: absolute; top: -4px; left: -2px; width: 5px; height: 5px; background: var(--jin); }
+.c03-formula { margin: 0 0 7px; font-family: var(--mono); font-size: 10px; line-height: 1.8; letter-spacing: 0.01em; color: var(--muted); }
+.c03-net p.mini { margin: 0; }
+.c03-net[data-on="1"] { border-color: var(--jin); box-shadow: inset 0 0 0 1px var(--jin); }
+.c03-verdict { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--qing); background: color-mix(in srgb, var(--qing-soft) 30%, var(--card)); }
+.c03-verdict[data-k="emer"] { border-left-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 34%, var(--card)); }
+.c03-verdict .c03-tag {
+  display: inline-block; margin: 0 0 6px; padding: 1px 8px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+  border: 1px solid currentColor; color: var(--qing-2);
+}
+.c03-verdict[data-k="emer"] .c03-tag { color: var(--dian-2); }
+.c03-verdict h4 { margin: 0 0 5px; font-size: 15px; line-height: 1.5; }
+.c03-verdict p { margin: 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c03-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c03-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c03-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c03-conclusion p:last-child { margin-bottom: 0; }
+table.c03-tbl th { white-space: normal; letter-spacing: 0.06em; }
+table.c03-tbl th, table.c03-tbl td { padding: 9px 10px; }
+table.c03-tbl-keys td:first-child, table.c03-tbl-keys th:first-child { white-space: nowrap; width: 3.4em; }
+@media (max-width: 520px) {
+  table.c03-tbl th, table.c03-tbl td { padding: 7px 6px; }
+  table.c03-tbl th { font-size: 9px; letter-spacing: 0.02em; }
+  table.c03-tbl td { font-size: 12.5px; }
+}
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">窘</span><span><span class="bt">创新者的窘境</span> <span class="bs">窘境诊断室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">CASE 03 / 09 · PART I</span>
+<span class="tb-title">价值网络</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜诊</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">CASE 03 · VALUE NETWORKS</p>
+<p class="chapno">第 <b>03</b> / 09 例 · PART I · 诊断：好公司为什么输 · <span class="coords">约 26 分钟</span></p>
+<h1>价值网络：<br>谁在替你定义「好」</h1>
+<p class="lede">一块 8 英寸硬盘，在两个会议室里得到两个评价。在大型机厂商的采购会上，它「容量不够」；在小型机厂商的工程会上，它「刚刚好」。同一块盘，同一年的价格，同一批零件。差别不在产品，在尺子——一边量的是「能不能装下整个账本」，一边量的是「能不能塞进这台机器」。这本书把这种尺子叫作价值网络。这一例要做的事，是把你手里的技术放进两张尺子里各称一次，看分数怎么从 55 变成 72。训练的动作只有一个：在评价一项技术之前，先说清楚你站在哪个网络里说话。</p>
+<p class="bookmap">原书对应：<b>第 2 章（价值网络）、第 3 章（挖掘机行业）</b> · 加权评分 · 成本结构 · 「技术的好坏由网络定义」（大意）</p>
+</header>
+
+<!-- ================= 诊断台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">诊断台 03</span>
+<h2>价值网络天平</h2>
+<span class="station-sub">THE VALUE-NETWORK SCALE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>同一件技术，两把尺子</h3>
+<p class="mini">这件工具站在五步诊断的第二环：定网络。三件技术在两个网络里的属性得分是固定的，两个网络给三项属性的权重不同，加权之后得出两个分数。切换网络只改变「你站在哪边看」，不改变产品本身。所有分数、权重与 60 分阈值都是教学示意模型，不是当年的采购评分，也不预测任何技术的下场。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 03 · 书中的三个行业 + 教学示意</span></div>
+<p class="quote">1980 年前后，一块 8 英寸硬盘：放进大型机机房，容量不够，没有讨论的余地；装进一台小型机，它刚好够用，还比机房里那套便宜、小巧。同样的零件，两套评价。</p>
+<p>这不是营销话术。两个客户群按不同的顺序排序自己的需求，两套排序背后是两套成本结构、两套渠道、两套维护方式。判断一项技术之前，得先判断它在谁的尺子上被量。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span><span class="wb-title">价值网络天平 · 选技术，换尺子</span>
+<span class="wb-status" id="c03-status" aria-live="polite">8 英寸硬盘 · 主流网络 · 55 分 · 不合格</span>
+</div>
+<div class="wb-body">
+
+<p class="c03-label">第一件：选一件技术</p>
+<div class="chips" role="group" aria-label="选择一件技术">
+<button class="chip active" type="button" data-tech="hdd" aria-pressed="true">8 英寸硬盘</button>
+<button class="chip" type="button" data-tech="exc" aria-pressed="false">液压挖掘机</button>
+<button class="chip" type="button" data-tech="mill" aria-pressed="false">小型钢厂</button>
+</div>
+<p class="c03-scene" id="c03-scene"></p>
+
+<p class="c03-label" style="margin-top:16px">第二件：你现在站在哪个网络里看</p>
+<div class="c03-netrow">
+<div class="seg" role="group" aria-label="选择你所在的网络">
+<button class="seg-btn active" type="button" data-net="main" aria-pressed="true">主流网络</button>
+<button class="seg-btn" type="button" data-net="emer" aria-pressed="false">新兴网络</button>
+</div>
+<span class="c03-netnote" id="c03-netnote">主流网络权重：性能 55 · 可靠性 30 · 价格 15</span>
+</div>
+
+<div class="table-wrap" style="margin:14px 0 0">
+<table class="tbl c03-tbl c03-tbl-keys">
+<thead><tr><th>属性</th><th>这件技术的得分</th><th>主流网络权重</th><th>新兴网络权重</th></tr></thead>
+<tbody>
+<tr><td>性能</td><td><b id="c03-s-perf">40</b></td><td>55%</td><td>15%</td></tr>
+<tr><td>可靠性</td><td><b id="c03-s-rel">70</b></td><td>30%</td><td>25%</td></tr>
+<tr><td>价格</td><td><b id="c03-s-price">80</b></td><td>15%</td><td>60%</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="wb-grid" style="margin-top:14px">
+<div class="wb-panel c03-net" id="c03-panel-main" data-on="1" data-pass="0">
+<h4>主流网络 <span class="c03-badge" id="c03-badge-main">不合格</span><span class="c03-now" id="c03-now-main">当前视角</span></h4>
+<div class="c03-score"><span class="c03-num" id="c03-score-main">55</span><span class="c03-unit">/ 100 · 阈值 60</span></div>
+<div class="c03-bar"><i id="c03-bar-main"></i><b class="c03-thr" aria-hidden="true"></b></div>
+<p class="c03-formula" id="c03-formula-main"></p>
+<p class="mini" id="c03-why-main"></p>
+</div>
+
+<div class="wb-panel c03-net" id="c03-panel-emer" data-on="0" data-pass="1">
+<h4>新兴网络 <span class="c03-badge" id="c03-badge-emer" data-k="pass">合格</span><span class="c03-now" id="c03-now-emer" hidden>当前视角</span></h4>
+<div class="c03-score"><span class="c03-num" id="c03-score-emer">72</span><span class="c03-unit">/ 100 · 阈值 60</span></div>
+<div class="c03-bar"><i id="c03-bar-emer"></i><b class="c03-thr" aria-hidden="true"></b></div>
+<p class="c03-formula" id="c03-formula-emer"></p>
+<p class="mini" id="c03-why-emer"></p>
+</div>
+</div>
+
+<div class="c03-verdict" id="c03-verdict" data-k="main">
+<span class="c03-tag">当前判词</span>
+<h4 id="c03-vt">在这张尺子上，它是一块「容量不够」的盘</h4>
+<p id="c03-vb"></p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c03-reset" type="button">重置</button>
+<span class="hint" id="c03-hint">先看主流网络的分数，再切到新兴网络；两个分数会同时留在屏幕上。</span>
+</div>
+</div>
+
+<div class="c03-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>一句可带走的判断：技术的好坏由网络定义。评价一项技术之前，先交代你在哪个网络里、按什么排序说话；否则「好」与「差」都是空话。同一块盘在两张表上差十七分，产品一分没改，改的是权重。</p>
+<p>边界：网络解释错位，不判决命运。三星在存储芯片上长期领先，富士胶片在数码时代完成了转型——在位者没有被换掉，也是真实发生过的结果，只是不容易写成故事。网络边界也会移动：今天的「主流不要」，过几年可能变成「标配」。把它当宿命论，等于把一份诊断书当成了判决书。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「技术不行」和「在这张尺子上不行」不是一回事。前者说的是物理极限，后者说的是权重排序。价值网络只解释后者：同一件技术在另一个网络里可能刚好合格。所以听到「这个技术不行」，先问一句——谁在说，他按什么排序。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>一块盘的两次面试</h2>
+<p>把一块 8 英寸盘放到两张桌子上，会得到两个评价。大型机机房的采购看容量：这块盘装不下他们现有的数据库，一句话就结束了。小型机的工程负责人看的是另一组东西：机箱里放不放得下、整机成本能不能降、坏了以后谁来修。他得到的是另一个结论：刚好够用。</p>
+<p>两块评价都不是敷衍。机房客户的排序是容量、每兆字节成本、可靠性、能不能不改造系统就接进来；小型机客户的排序是体积、价格、够不够用、能不能自己维护。同一个行业，两套排序。</p>
+<p>这就是这一例要处理的对象。书里的说法是（大意）：同一件技术在 A 网络里是劣质品，在 B 网络里是必需品；技术本身没有变，变的是衡量它的那套标准。这句话听起来像常识，可它在真实的组织里几乎无法执行——因为一家公司只能按一套标准发工资、定报价、做考核。</p>
+<p>还有一处容易混淆：价值网络不是「行业」。同一个行业里可以并存几个网络，一个网络里的常识，在另一个网络里是荒谬。硬盘行业的机房客户与整机厂客户，同属一个行业，却几乎不共享任何一条采购规则。</p>
+
+<h2><span class="h2no">3.2</span>价值网络：一个人人被它围着、却很少被点名的上下文</h2>
+<p>书里给的定义是（大意）：一家企业识别需求、解决问题、采购、定价、回应竞争的那个上下文。这个上下文由三样东西撑起来。</p>
+<p>第一样是<b>客户的需求排序</b>：他们先看什么、后看什么、什么可以妥协。排序不是嘴上说的，是采购单上的否决项——容量不够，其他都免谈；体积超标，整机装不进去，也免谈。</p>
+<p>第二样是<b>成本结构</b>：毛利门槛、固定开销、销售费用、账期。它决定了哪些订单「值得接」，哪些订单「接了会亏」。第三样是<b>生态位置</b>：你上面的供应商、下面的渠道、以及整机厂定下的设计规则，都在替你筛选可行方案。</p>
+<p>三样东西会互相加固。你服务高毛利客户，就得养一支能进机房的现场工程师队伍；这支队伍的开销摊进每一块盘里，于是你必须继续卖高毛利产品；高毛利产品又要求客户继续为性能付溢价。转一圈，回到原点。约束力不在观念上，在账单上。</p>
+<p>这也解释了一种常见的挫败：公司开会决定「今年要重视新市场」，然后一切照旧。不是决心不够，是散会之后大家又回到同一套报价单、同一套账期、同一套提成比例里去执行——那套东西是按老网络写的，它会把新市场的订单自动筛掉。</p>
+<blockquote class="quote-block">同一件技术在 A 网络里是劣质品，在 B 网络里是必需品；技术本身没有变，变的是衡量它的那套标准。<span class="src">—— 大意概括自《创新者的窘境》第 2 章</span></blockquote>
+
+<h2><span class="h2no">3.3</span>成本结构：为什么「顺手做一个便宜的」做不到</h2>
+<p>成本结构不是财务部选的，是客户和规模选的。一家给大型机供货的厂商，账上有现场工程师、备件库、按项目走的销售、长达数月的账期；这些开销不会因为产品变小而消失，只会被摊到更少的收入上。</p>
+<p>新进入者没有这些开销。它只有一条产线、一个客户群、一套简单的售后；客户买回去自己装、自己修，坏了就换。它的成本结构天生适配低毛利市场——不是它更聪明，是它没有历史。</p>
+<p>所以「我们也做一款便宜的」通常失败，原因不在研发，在报价：产品能做出来，价格做不出来。更硬的一道坎是毛利门槛。一家靠高毛利养着整套服务体系的公司，不会为了一个低毛利的生意去调整组织——因为调整组织的成本，会先吃掉那点毛利。这里的毛利数字是教学示意，机制是真的。</p>
+<p>回到 8 英寸盘。小型机客户付不起机房的价，也不需要机房那套售后；新进入者正好没有那些开销。于是同一块盘，在两种组织里有两个成本，也就有了两个命运。说到底，成本结构是网络的产物：你服务谁、按什么规模服务，就长成什么样的成本结构。于是同一件技术在两个网络里被称出两个分数——技术的好坏由网络定义，不是由实验室定义。</p>
+
+<h2><span class="h2no">3.4</span>三件技术，同一个错位</h2>
+<p><b>液压挖掘机。</b>20 世纪 50 年代，美国大型土方工程的主流是缆索式挖掘机：斗容大、臂展长、能挖硬土。液压挖掘机最早出现在欧洲，斗容小、臂展短、力量弱，只能做小型的住宅与市政工程。在大型工程里它是玩具，在小工程里它是工具——更精准、更轻、更便宜、更容易操作。到 1970 年代，液压式在多数细分市场超过了缆索式，以 Bucyrus-Erie 为代表的美国缆索式厂商逐渐退出或边缘化。</p>
+<p><b>小型钢厂。</b>用废钢加电弧炉，先做钢筋：成本比高炉—转炉的联合钢厂低，质量要求也低。1960 年代从钢筋起步，1970 年代做棒材与型材，1980 年代做结构钢，1980 年代末进入板材；1989 年，纽柯在印第安纳州克劳福兹维尔投产薄板坯连铸。联合钢厂一段一段地放弃低毛利市场，每一次放弃都合乎财务理性。</p>
+<div class="table-wrap">
+<table class="tbl c03-tbl">
+<thead><tr><th>技术</th><th>在主流网络里，它是什么</th><th>在另一个网络里，它是什么</th></tr></thead>
+<tbody>
+<tr><td>8 英寸盘</td><td>容量不够的盘，装不进机房</td><td>塞得进小型机、整机成本更低</td></tr>
+<tr><td>液压机</td><td>只配做小工程的机器</td><td>精准、便宜、能干细活</td></tr>
+<tr><td>小钢厂</td><td>质量不稳的钢筋</td><td>便宜到能抢下低端订单</td></tr>
+</tbody>
+</table>
+</div>
+<p>三件事的共同结构是：技术没有突然变好，是「好」的定义换了一套。在旧网络里，它们全部不及格；在新网络里，它们刚好合格。而新技术会继续改进，改进速度往往快过新市场吸收它的速度——等它爬到旧网络的门槛上，评价它的那批人已经换了。</p>
+<div class="callout tip"><span class="tag">做法</span><p>听到「这个技术不行」，别急着同意，也别急着反驳，先问三句：谁在说不行？他按什么排序？换一群人，排序会变吗？如果三句答完，你会发现「不行」只在一个网络里成立，那就把它记成「错位」，不要记成「结论」。接下来要判断的不是技术，而是你有没有一个容得下它的组织——那是第六例与第九例的事。</p></div>
+
+<h2><span class="h2no">3.5</span>反例与边界：网络不是牢笼</h2>
+<p>先给反例。三星在存储芯片上长期处于领先，是「在位者没有被换掉」的样本；富士胶片在数码时代完成了业务转型，没有走上柯达的路。这两个例子说明的是：网络的约束不是物理定律，在位者并不注定被换掉。它们的路径各不相同，这一页不展开，只把它记成一个提醒——不要把机制读成命运。</p>
+<p>其次，网络边界会移动。客户的需求排序会变（性能过剩之后，价格往前挪）；监管会变；成本结构会随着规模与技术变。今天「主流不要」的东西，三年后可能是「标配」。把网络当成一张固定的地图，会漏掉地图自己在动这件事。</p>
+<p>第三，网络也会保护在位者。一个网络越稳定、客户越集中、认证越严，从旁边切进来就越难。不是所有行业都有第二个网络——有些行业的低端市场根本养不活一家新公司。价值网络解释的是「为什么一件事在某个组织里推不动」，不是「这件事一定有人做成」。</p>
+<p>最后一条最容易被忽略：诊断台里那两个分数是教学示意，不是当年的真实采购评分。真实采购里还有交期、账期、关系、认证、政治；这些东西不进模型。模型只负责让你看见「权重换了，排序会翻」这个结构。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「主流客户不要，所以它是破坏性技术」——这个推论跳了两步。第一步，主流不要，也可能只是产品真的不行；第二步，就算错位成立，也不代表新进入者能赢，他可能没有渠道、没有资金、没有第二次机会。这个模型解释的是错位的来源，不负责发放胜负。把它当宿命论读，等于把一份诊断书读成了判决书。</p></div>
+
+<h2><span class="h2no">3.6</span>尺子之后，是门</h2>
+<p>与其问「这项技术好不好」，不如问「在哪个网络里、对谁好」。这句话能救回很多被误判的方案：它们在旧的尺子上确实不及格，但在另一张表上刚好合格。</p>
+<p>可知道有两个网络，只是知道了有两扇门。真正的难题在后面：从哪一扇进去，进去以后怎么活下来。下一例讲两个入口——低端与新市场。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把判断钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">「价值网络」最准确的理解是下面哪一个？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>一个行业里所有公司共同遵守的技术路线图。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>一家公司的供应商名单与销售渠道。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>企业识别需求、采购、定价、回应竞争的那个上下文，由客户排序、成本结构与生态位置共同塑造。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>一组客户对产品性能的偏好排序。</span></button>
+<p class="explain">定义的关键词是「上下文」：它同时约束你怎么看需求、怎么定价、接什么样的订单、跟谁竞争。A 把它缩成了技术路线；B 只说到了渠道这一层；D 只说到了客户偏好这一层，漏掉成本结构与生态位置。三者合起来，才解释得通为什么同一件技术会在两个网络里得到两个评价。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">同一件技术，为什么在主流网络里 55 分，在新兴网络里 72 分？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为两个网络给性能、可靠性、价格的权重不同，加权之后排序翻转。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为这技术在两个网络里的物理性能本来就不一样。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为新兴网络的客户不懂技术，评分标准更宽松。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为主流网络的评分标准已经过时，应该被淘汰。</span></button>
+<p class="explain">诊断台里，产品的三项得分是固定的：40 / 70 / 80。变的只是权重——主流网络把 55% 压在性能上，新兴网络把 60% 压到价格上。加法一换，结论就翻。B 把权重问题说成了产品问题；C 把客户说成外行，恰恰相反，新兴客户是按自己的场景认真排序；D 是价值判断，不是机制解释。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">成本结构为什么会把一家公司锁在原来的网络里？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为大公司的员工普遍不愿意做低毛利的产品。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为低毛利市场已经被小公司占满，后来者没有空间。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为低价产品会拉低品牌，现有客户会因此流失。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为销售、服务、账期与毛利门槛是同一套，摊不进那个价格，做出来也报不出价。</span></button>
+<p class="explain">成本结构不是一张可以单独改的表：现场工程师、备件库、账期、销售提成，都是为高毛利客户配的，它们不会因为产品变小而消失。于是「我们也做一款便宜的」常常卡在报价上，而不是研发上。A 把它说成意愿问题；B 说反了因果；C 是高估了品牌，低估了账本。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">会诊</span>
+<span class="wb-title">你的会诊记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写一个你身边「换个网络就换个评价」的例子：同一件产品、技术或做法，在 A 群客户那里被嫌差，在 B 群客户那里被当成刚需。写清三件事：① 两群客户各自把什么排在第一；② 你所在组织的成本结构更适合服务哪一群；③ 如果要把 B 群真做成生意，你最先要换掉的是哪一项成本或考核。只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch03-note" rows="6" aria-label="第 03 例会诊记录：价值网络" placeholder="例如：我们做的是工业级条码扫描模块。A 群是物流分拣中心，第一看识读率和 24 小时不停机；B 群是小零售店，第一看价格和「插上就能用」。我们的成本结构（现场调试、三年质保、按项目报价）只适合 A；要给 B 做，得先砍掉现场调试，改用自助开通——这会动到售后部门的考核。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本病例完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-yingpan.html"><span class="dir">← 上一例</span><span class="t">五次换代：硬盘行业的四十年</span></a>
+<a class="next" href="ch04-rukou.html"><span class="dir">下一例 →</span><span class="t">两个入口：低端与新市场</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成投资或经营建议。所有读数与评分均为教学示意，不代表真实结果。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var ATTR = [
+  { k: "perf", n: "性能" },
+  { k: "rel", n: "可靠性" },
+  { k: "price", n: "价格" }
+];
+
+var NETS = {
+  main: { name: "主流网络", w: { perf: 55, rel: 30, price: 15 }, note: "主流网络权重：性能 55 · 可靠性 30 · 价格 15" },
+  emer: { name: "新兴网络", w: { perf: 15, rel: 25, price: 60 }, note: "新兴网络权重：性能 15 · 可靠性 25 · 价格 60" }
+};
+
+var PASS = 60;
+
+var TECHS = {
+  hdd: {
+    name: "8 英寸硬盘", s: { perf: 40, rel: 70, price: 80 },
+    scene: "8 英寸盘是跟着小型机长大的：小、便宜、容量够一台实验室里的机器用。把它搬进大型机机房，第一句话还是「容量不够」。",
+    why: "它的性能只有 40 分；在主流网络里，性能一项就把它压住了。价格 80 分在这里只值 15% 的权重。",
+    whyE: "价格 80 分在这里值 60% 的权重，容量不够这件事被压到次要位置。",
+    vMain: { h4: "在这张尺子上，它是一块「容量不够」的盘", p: "55 分，不合格。机房客户按容量与每兆字节成本排序，这块盘在第一项上就出局。他不是不看价格，是价格排第四。" },
+    vEmer: { h4: "在这张尺子上，它是「刚好够用、还更便宜」", p: "72 分，合格。小型机客户按体积、价格、够不够用排序，8 英寸盘三项都占。他也不是不看容量，是容量够用就行。" }
+  },
+  exc: {
+    name: "液压挖掘机", s: { perf: 35, rel: 75, price: 85 },
+    scene: "液压挖掘机最早出现在欧洲，斗容小、臂展短，只能做小型的住宅与市政工程。在大型土方工程里，它是个玩具。",
+    why: "斗容与臂展只有 35 分；大型工程按「一次能挖多少」排序，液压机第一轮就被筛掉。",
+    whyE: "小工程按「精准、便宜、好操作」排序，35 分的斗容不再是否决项。",
+    vMain: { h4: "在这张尺子上，它是一台「干不了大活」的机器", p: "55 分，不合格。大型承包商按斗容与臂展招标，液压机连标书都进不去。这不是偏见，是工程量决定的排序。" },
+    vEmer: { h4: "在这张尺子上，它是「干细活的工具」", p: "75 分，合格。住宅与市政工程要的是贴墙开挖、少破坏路面、一台机器一个人开；它的短处在这类工地上不算短处。" }
+  },
+  mill: {
+    name: "小型钢厂", s: { perf: 45, rel: 65, price: 90 },
+    scene: "小型钢厂用废钢加电弧炉，先做钢筋：成本比高炉—转炉的联合钢厂低，质量要求也低。它做不了汽车板，但抢得下工地上的订单。",
+    why: "钢材质量只有 45 分；汽车与家电客户按表面质量与一致性排序，小型钢厂进不了这个圈子。",
+    whyE: "建筑用钢按价格与交期排序，质量够标准就行；90 分的价格优势在这里变成了主要武器。",
+    vMain: { h4: "在这张尺子上，它是「质量不稳的钢筋」", p: "58 分，不合格。要求高的板材客户连样品都不会收。可在主流网络里，也有一批对质量不敏感的订单——它们就是下一例要讲的入口。" },
+    vEmer: { h4: "在这张尺子上，它是「便宜到能抢单」", p: "77 分，合格。钢筋是标准品，客户按吨比价、按工期要货；成本低 20% 就足以改写报价单。联合钢厂每放弃一段，就少一块缓冲。" }
+  }
+};
+
+var state = { tech: "hdd", net: "main" };
+
+var techBtns = Array.prototype.slice.call(document.querySelectorAll("[data-tech]"));
+var netBtns = Array.prototype.slice.call(document.querySelectorAll("[data-net]"));
+var sceneEl = document.getElementById("c03-scene");
+var netnoteEl = document.getElementById("c03-netnote");
+var sPerf = document.getElementById("c03-s-perf");
+var sRel = document.getElementById("c03-s-rel");
+var sPrice = document.getElementById("c03-s-price");
+var panels = { main: document.getElementById("c03-panel-main"), emer: document.getElementById("c03-panel-emer") };
+var scores = { main: document.getElementById("c03-score-main"), emer: document.getElementById("c03-score-emer") };
+var bars = { main: document.getElementById("c03-bar-main"), emer: document.getElementById("c03-bar-emer") };
+var badges = { main: document.getElementById("c03-badge-main"), emer: document.getElementById("c03-badge-emer") };
+var nows = { main: document.getElementById("c03-now-main"), emer: document.getElementById("c03-now-emer") };
+var formulas = { main: document.getElementById("c03-formula-main"), emer: document.getElementById("c03-formula-emer") };
+var whys = { main: document.getElementById("c03-why-main"), emer: document.getElementById("c03-why-emer") };
+var verdict = document.getElementById("c03-verdict");
+var vTitle = document.getElementById("c03-vt");
+var vBody = document.getElementById("c03-vb");
+var statusEl = document.getElementById("c03-status");
+var feedback = document.getElementById("c03-feedback");
+var hint = document.getElementById("c03-hint");
+
+function scoreOf(s, w) {
+  return s.perf * w.perf / 100 + s.rel * w.rel / 100 + s.price * w.price / 100;
+}
+
+function paintNet(which, t) {
+  var net = NETS[which];
+  var raw = scoreOf(t.s, net.w);
+  var n = Math.round(raw);
+  var pass = n >= PASS;
+  scores[which].textContent = String(n);
+  bars[which].style.width = Math.max(3, n) + "%";
+  panels[which].setAttribute("data-pass", pass ? "1" : "0");
+  badges[which].textContent = pass ? "合格" : "不合格";
+  if (pass) badges[which].setAttribute("data-k", "pass");
+  else badges[which].removeAttribute("data-k");
+  formulas[which].textContent = t.s.perf + "×" + net.w.perf + "% + " + t.s.rel + "×" + net.w.rel + "% + " + t.s.price + "×" + net.w.price + "% = " + n;
+  return n;
+}
+
+function paint() {
+  var t = TECHS[state.tech];
+  var net = NETS[state.net];
+
+  techBtns.forEach(function (b) {
+    var on = b.getAttribute("data-tech") === state.tech;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  netBtns.forEach(function (b) {
+    var on = b.getAttribute("data-net") === state.net;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  sceneEl.textContent = t.scene;
+  netnoteEl.textContent = net.note;
+  sPerf.textContent = String(t.s.perf);
+  sRel.textContent = String(t.s.rel);
+  sPrice.textContent = String(t.s.price);
+
+  ["main", "emer"].forEach(function (k) {
+    panels[k].setAttribute("data-on", k === state.net ? "1" : "0");
+    nows[k].hidden = k !== state.net;
+    paintNet(k, t);
+  });
+
+  whys.main.textContent = t.why;
+  whys.emer.textContent = t.whyE;
+
+  var nMain = Math.round(scoreOf(t.s, NETS.main.w));
+  var nEmer = Math.round(scoreOf(t.s, NETS.emer.w));
+  var v = state.net === "main" ? t.vMain : t.vEmer;
+  verdict.setAttribute("data-k", state.net);
+  vTitle.textContent = v.h4;
+  vBody.textContent = v.p;
+  verdict.querySelector(".c03-tag").textContent = "当前判词 · " + net.name + " " + (state.net === "main" ? nMain : nEmer) + " 分";
+
+  statusEl.textContent = t.name + " · " + net.name + " · " + (state.net === "main" ? nMain : nEmer) + " 分 · " + ((state.net === "main" ? nMain : nEmer) >= PASS ? "合格" : "不合格");
+  return { nMain: nMain, nEmer: nEmer };
+}
+
+function showFeedback(html) {
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = html;
+}
+
+techBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.tech = b.getAttribute("data-tech");
+    var r = paint();
+    var t = TECHS[state.tech];
+    showFeedback("<b>换了一件技术：</b>" + t.name + "。它在主流网络是 " + r.nMain + " 分，在新兴网络是 " + r.nEmer + " 分。同一个产品，两个分数，差 " + Math.abs(r.nMain - r.nEmer) + " 分——中间没有换零件，只换了权重。");
+    hint.textContent = "两个分数同时显示。切换网络，看「当前判词」跟着换。";
+  });
+});
+
+netBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    var from = state.net;
+    state.net = b.getAttribute("data-net");
+    var r = paint();
+    var t = TECHS[state.tech];
+    var cur = state.net === "main" ? r.nMain : r.nEmer;
+    showFeedback("<b>你换了一把尺子：现在是" + NETS[state.net].name + "。</b>" + t.name + "在这个网络里 " + cur + " 分，" + (cur >= PASS ? "及格" : "不及格") + "。请注意另一边的分数没有消失——同一件东西，在两个网络里同时有两个评价，这才是价值网络的要点。不是技术变了，是尺子变了。");
+    hint.textContent = from === state.net ? "同一个网络。" : "再看一眼另一边的分数：它没有变，只是不在你的尺子上。";
+  });
+});
+
+document.getElementById("c03-reset").addEventListener("click", function () {
+  state.tech = "hdd";
+  state.net = "main";
+  var r = paint();
+  showFeedback("<b>已重置到默认案例。</b>8 英寸硬盘站在主流网络里：55 分，不合格。切到新兴网络，同一个产品的分数会变成 " + r.nEmer + "——产品没动，权重动了。");
+  hint.textContent = "先看主流网络的分数，再切到新兴网络；两个分数会同时留在屏幕上。";
+});
+
+var init = paint();
+feedback.className = "wb-feedback show";
+feedback.innerHTML = "<b>先看左边这一栏。</b>8 英寸硬盘在主流网络里 " + init.nMain + " 分，不合格；在新兴网络里 " + init.nEmer + " 分，合格。两个分数会一直同时显示：切换网络只改变你读哪一边的判词，不改变产品。";
+})();</script>
+</body>
+</html>

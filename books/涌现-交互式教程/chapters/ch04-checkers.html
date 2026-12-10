@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 · 跳棋：会自己变强的机器 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 04 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">跳棋：会自己变强的机器</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第四章 · CHECKERS</p>
+    <span class="opener-num" aria-hidden="true">04</span>
+    <h1>跳棋：会自己变强的机器</h1>
+    <p class="lede">1959 年，塞缪尔（Arthur Samuel）的跳棋程序第一次演示了一件事：<strong>机器可以自己变强</strong>。没有人替它标注每一步的好坏——它跟自己下棋，再拿胜负结果回头修改自己的「直觉」。这台仪器把那套循环复刻了出来：六个权重从随机值出发，曲线自己往上爬；你也可以随时按下「关闭学习」，看它怎样立刻停在原地。</p>
+    <p class="bookmap">原书对应：<b>第 4 章 Checkers</b></p>
+  </header>
+
+  <!-- ============ 实验 04A：自举学习机 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 04A · 自举学习机 — 没有人教，它怎么自己变强</h2>
+      <span class="panel-sub">6 个特征权重从随机值出发 · 每一代用对局结果修正自己</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="machine" aria-label="左上是一局由机器自己下的 6×6 简化跳棋示范对局与当前局面评分；右上是六个局面特征的权重条；下方是预测评分与对随机对手胜率随训练代数变化的曲线"></canvas>
+      <p class="figcap">左上是机器当前的一局<b>示范对局</b>（6×6 简化跳棋：斜走一步、跳过对方棋子吃子；吃子不强制；到达琥珀色升王线升王，王可以回头走；40 手无吃子或无升王、或全局超过 120 手判和）。它只表演、不学习——真正产生数据的是后台每一代的 <b>3 局训练对局</b>（用来学）与 <b>4 局考核对局</b>（用来量）。右下两条曲线：<b>预测评分</b>（对每一局自我对弈第 12–36 手的中局位置，机器给出 −1 到 +1 的判断；判断明确时「对了记 1 分、错了记 0 分」，拿不准记 0.5 分——0.5 就是瞎猜线）与<b>对随机走子的胜率</b>（考核局）。细线是每代原始值，粗线是平滑趋势。右上六条：评价函数的权重，天蓝＝正、珊瑚＝负（关闭学习进入对照组时，两条曲线也一起转为珊瑚色），琥珀色 ★＝当前绝对值最大。所有数字都是教学用的近似值，量级可信、绝对值不必当真。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="eta">学习率 η</label><input id="eta" type="range" min="4" max="50" step="1" value="10"><output>0.10</output></div>
+        <button class="chip" type="button" id="autoBtn" aria-pressed="true">自动训练</button>
+        <button class="chip" type="button" id="noLearn" aria-pressed="false">关闭学习（对照组）</button>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="btnOne">跑 1 代</button>
+        <button class="btn primary" type="button" id="btn50">快进 50 代</button>
+        <button class="btn ghost" type="button" id="btnReset">重置（换一组随机权重，从头学）</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">预测误差（近 160 个中局样本，50% ≈ 瞎猜）<b class="red" id="stErr">—</b></span>
+      <span class="stat">已运行代数<b class="cyan" id="stGen">0</b></span>
+      <span class="stat">最强特征（权重）<b class="amber" id="stFeat">—</b></span>
+      <span class="stat">对随机走子胜率（近 16 局考核）<b class="plain" id="stWin">—</b></span>
+    </div>
+    <p class="panel-note">玩法：机器默认就在自己训练——左上棋盘是一局持续进行的示范对局，后台每一代下 3 局自我对弈（用来学）＋ 4 局对随机走子的考核（用来量）。先什么都别动，看右下两条曲线往上爬：预测评分从瞎猜线（50%）慢慢抬起来，而胜率一开始只有三成上下——随机权重的机器甚至会主动送子（随机对手不够强，胜率通常十几代就冲到顶；反映长期进步的是评分那条线）。盯住权重条：通常几十代之后，某一条会把其他甩开、被琥珀色 ★ 标出来。然后把<b>「关闭学习（对照组）」</b>按下：权重立刻冻住，曲线会先把窗口里已经攒下的进步走完，然后停在一个水平上不再前进（只剩样本更替的小晃动）。最后点<b>「重置」</b>：所有权重回到随机值，看它把刚才的路再走一遍。想控制节奏用「跑 1 代」，想一次看完成长用「快进 50 代」。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>一台被允许自己下棋的机器</h2>
+    <p>「会自己变强」这件事，1959 年第一次出现在一台机器上。IBM 的工程师阿瑟·塞缪尔（Arthur Samuel）写了一个下跳棋的程序，并在论文里报告了一件当时听起来很反常的事：这个程序和自己下过一些棋之后，<em>比之前的自己下得好</em>。没有人替它标注每一步的好坏，也没有人类棋谱喂养它——它用来改进自己的材料，是它自己刚刚下出来的对局。</p>
+    <p>塞缪尔为什么挑跳棋？理由与第 2 章说过的一模一样：这是最便宜的实验室。规则清晰到能背下来，胜负没有争议，局面多到数不清；而且它自带一位免费的「老师」——<strong>一局棋下完，输赢就是现成的答案</strong>。任何学习系统都缺这个信号，而在跳棋里它是自动产生的。</p>
+    <p>霍兰把塞缪尔的程序当作全书的第一个完整样板，因为它把一台「生成机器」该有的零件凑齐了：<strong>少数规则</strong>（走子规则）、<strong>大量可能</strong>（天文数字的局面）、<strong>选择压力</strong>（评价函数给每个局面打分）。规则铺开可能，打分筛掉大部分可能——「会下棋的机器」就是这样从一次次选择里漂移出来的。据记载，塞缪尔 1962 年的版本曾在一盘对局中胜过康涅狄格州的跳棋好手 Robert Nealey；单局胜负说明不了太多，但「机器会自己变强」从那时起，成了一句可以被检验的话。</p>
+
+    <h2><span class="h2no">4.2</span>评价函数：把「这局面好不好」变成一个数</h2>
+    <p>机器不可能把整棵变化树都算完（第 2 章已经算过跳棋的局面数），所以它需要一种「直觉」：<em>不看未来，只看眼前的局面，凭几个可见的特征估一个分</em>。这就是<strong>评价函数</strong>（evaluation function）。</p>
+    <p>塞缪尔的做法是给局面挑一组特征，每个特征算一个「我方减对方」的差值，然后<strong>加权求和</strong>——也就是本页仪器右上那六条权重条所代表的式子：</p>
+    <p><code>评分 = w₁·子力差 + w₂·王值差 + w₃·机动性差 + w₄·中心控制 + w₅·边缘安全 + w₆·晋升潜力</code></p>
+    <p>六项的含义：<strong>子力差</strong>数双方棋子（跳棋里最要紧的一项）；<strong>王值差</strong>数升过王的棋子（王能回头走，一个顶俩）；<strong>机动性差</strong>数双方还能走的着法数量；<strong>中心控制</strong>数占据中央格子的棋子；<strong>边缘安全</strong>数靠边的棋子（不易被吃，但也不灵活）；<strong>晋升潜力</strong>把兵离升王线的距离加总（快升王的兵更值钱）。</p>
+    <p>这个式子最反直觉的一点是：<strong>权重不用人来定</strong>。塞缪尔让程序从随机值出发，靠对局结果自己修正每一条权重（4.4 节展开）。于是发生了到这里为止最像「涌现」的一件事：没有人告诉过程序「子力最重要」，可训练一旦开始，代表子力的那条权重通常自己冲到最前面——<strong>有用的特征是自己浮出来的</strong>，霍兰把它叫做从样本里浮现出来的「相关类别」。</p>
+    <div class="note tip">
+      <span class="note-t">特征不是答案，是视角</span>
+      <p>你可能会问：既然特征清单是人写的，这还叫「自己变强」吗？请区分两样东西：<b>特征</b>是观察局面的视角（哪些量可能与胜负相关），<b>权重</b>是偏好（这些量有多重要、朝哪个方向）。人只给了视角——而且给得并不聪明，六个特征里注定有几个派不上用场。谁重要、谁没用、正负号对不对，全是程序从一局局对局里学出来的。这正是「涌现出来的相关类别」的第一层意思：<em>相关性不是被规定的，是从大量样本里浮出来的</em>。</p>
+    </div>
+
+    <h2><span class="h2no">4.3</span>看几步才够：极小化极大与 α-β 剪枝</h2>
+    <p>只看眼前局面的评价函数是近视的：它看得见「我吃掉你一个子」，看不见「你下一步会吃掉我两个」。补救办法是<strong>往前算几步</strong>。把可能的走法一层层展开成一棵树，然后约定：轮到我时选对我最有利的分支，轮到对手时他也会选对我最不利的分支——对手不会放水。这种「我求最大、你求最小，交替进行」的算法叫<strong>极小化极大</strong>（minimax）。树的叶子用评价函数打分，分数沿树往回传：一步棋的价值，是它打开的那条路上最坏情况的分数。</p>
+    <p>深度是要付代价的：每多看一层，要算的分支就乘上分支因子（还是第 2 章那个组合爆炸）。<strong>α-β 剪枝</strong>是这场军备竞赛里的关键省法：搜索过程中，一旦某个分支已经被证明不可能改变最终的选择——对手不会选它、我们也不必后悔错过它——就整枝跳过。剪枝<strong>不改变搜索结果</strong>，只是把同一个答案算得更快，省下来的时间用来多看几层。第 2 章那台组合爆炸计算器里的「剪枝」开关，省下的就是这个（教学近似：剪枝后有效分支因子大约减半）。</p>
+    <p>顺便交代本页仪器的取舍：为了把注意力全部留给「权重怎么学」，这台机器故意只用<strong>一层</strong>前瞻（看一步就选）。所以它的示范棋局会显得短视——这恰好帮你分清两件事：<em>搜索负责看多深，评价函数负责看多准</em>。塞缪尔的程序两者都用；而本章的主角是后者。</p>
+
+    <h2><span class="h2no">4.4</span>自举：用自己的判断当老师</h2>
+    <p>现在到核心问题了。一局棋从头到尾只有一个现成的答案：<strong>最后谁赢了</strong>。可学习需要给每一步棋一个评价——第一步、第二十步、最后一步都得有人批分。没人批。怎么办？</p>
+    <p>塞缪尔的答案后来有了名字：<strong>自举（bootstrapping）——用自己的判断当老师</strong>。终局时的局面，输赢几乎已经确定，那就不妨从最后一步学起：「这一步之后对手没棋可走了，那么这一步之前的评估应该更高一点。」改完之后，倒数第二步的评估有了参照物：「它应该接近最后一步的评估。」这个信号像回声一样沿着一局棋往回传播，每一步都向后一步学习。用一行公式说：</p>
+    <p><code>w ← w + η ·（后来看到的结果 − 当下的预测）· 特征</code></p>
+    <p>逐项读：<strong>后来的结果</strong>是刚收到的反馈（或后一步的评估值），<strong>当下的预测</strong>是这步棋动手前自己的打分；两者之差乘上<strong>这步棋的特征</strong>，按学习率 η 缩放后加回权重。本页仪器里那一闪一闪的权重条，就是这条公式在几十步棋里连轴转的样子。（这个更新规则今天叫做时序差分（TD）学习——「自举」的最标准含义：拿自己后一步的估计，训练自己前一步的估计。）</p>
+    <p>「没有人教的学习」由此而来：<strong>没有任何外部答案进入系统</strong>。教师是它自己刚下出来的结果，教材是它自己生成的局面。这也解释了它为什么容易学歪：老师会犯错，学生的偏见会被当成教材反复抄写——本章仪器里的「重置」，就是让它换一组随机权重、把这条路重新走一遍。给一串动作里的每一步记功记过，这个问题今天叫<strong>信用分配</strong>（credit assignment）：它出现在每一个「最后只有一个总分、过程有一大堆动作」的场合，下一章的神经网络里你会再遇到它。</p>
+    <p>你可以把这台机器里的「学习」关掉做对照：机器照样下棋（评价函数还在照常打分），但权重立刻冻住。曲线会先把滚动窗口里已经攒下的进步走完，然后停在一个水平上不再前进——只剩样本更替带来的小幅晃动。开着学习时它一路往上爬，关掉就停在原地：这两条线的差别，就是「学习」两个字在这台机器里的全部分量。</p>
+    <div class="note warn">
+      <span class="note-t">「学会」了多少？——一个值得较真的问题</span>
+      <p>塞缪尔自己的措辞相当克制：他报告的是程序「比自己之前下得好」。后来的评论者更不客气：在这类系统里，棋力很大一部分来自搜索深度（4.3）和人类设计的特征（4.2）——把自举学习整块拿掉，它未必会差很多。半个世纪后的续集提供了另一个参照：1990 年代到 2007 年，程序 Chinook 用庞大的开局库与残局库把跳棋算到了底（证明了双方完美对弈必和）——它不再学习，而是<em>背诵</em>。所以「自己变强」不止一条路：自举学习是你在这台仪器上能亲手验证的那一条。它确实在变强，但变强的每一分，都来自一局又一局普普通通的对局。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">塞缪尔的跳棋程序「自己变强」，最关键的学习机制是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>人类大师替它标注了每一手棋的好坏</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它把职业棋谱背下来，随机重放其中的走法</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它用自己的对局结果不断修正评价函数里的权重</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它的硬件每隔一段时间就会升级，算得越来越快</span></button>
+    <p class="explain">A 说的标注从未发生——这正是「没有人教的学习」的重点；B、D 与学习机制无关。程序的学习信号来自自己的对局：胜负结果被用来修正「特征 × 权重」里的权重（w ← w + η·(结果 − 预测)·特征），让下一次的评估更接近结果。这也意味着它的老师就是上一秒钟的自己。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在实验 04A 里按下「关闭学习（对照组）」之后，会发生什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>机器不下棋了，棋盘停在原地</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>权重被冻结、曲线躺平，但机器仍用固定下来的评价函数继续下棋</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>所有权重被清零，机器开始随机走子</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>预测评分会继续上升，只是速度变慢</span></button>
+    <p class="explain">关闭的是「修正权重」这一步（TD 更新），不是下棋本身：评价函数还在，示范对局照常进行，所以棋盘还在动。这正是对照组的含义——两个世界唯一的差别是有没有反馈。D 是常见误解：没有反馈，判断不会自己变准。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">α-β 剪枝对搜索做的事情是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>让评价函数给出的分数更精确</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>让程序自动发现新的局面特征</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>把「谁赢」直接告诉搜索引擎，免去评价这一步</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>在保证最终选择不变的前提下，砍掉已被证明没有希望的分支，把同一个答案算得更快</span></button>
+    <p class="explain">剪枝处理的是搜索树（4.3 节）：一旦某个分支已被证明不可能改变最终选择，就整枝跳过；结果是同一个，只是省下的时间可以多看几层。让分数更准、让特征自动出现，是评价函数的职责（A、B）；胜负判定则来自规则本身（C）。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>塞缪尔用一局棋最后的盈亏，教会了机器给中途的每一步打分——「回填」这种事你已经亲手见过一次了。下一章再进一间实验室：一群最简单的计算单元，只遵守「一起激活过的，就连接起来」这一条局部规则，看记忆怎样从噪声里自己浮出来。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch03-maps.html"><span class="dir">← 上一章</span><span class="t">地图与模型：约束生成世界</span></a>
+      <a class="next" href="ch05-neuralnets.html"><span class="dir">下一章 →</span><span class="t">神经网络：从噪声里长出的记忆</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 04A：自举学习机
+   - 6×6 简化跳棋引擎（教学用：斜走 / 跳吃 / 升王 / 和棋上限）
+   - 评价函数：6 个特征 × 权重；权重用 TD（自举）规则从对局结果学习
+   - 后台流水线：每代 3 局自我对弈（学）+ 4 局对随机走子（考核）
+   - 前景棋盘只是一局「示范对局」：只表演，不学习
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("machine");
+  if (!cv) return;
+  const LW = 960, LH = 590;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* 仪器屏是深色的（与整站一致，像一台亮着的示波器）：
+     屏底 = 熄灭；点亮 = 天蓝 / 琥珀 / 珊瑚 / 薄荷 */
+  const SCREEN = "#0a0e13";
+  const C = {
+    label: "#cfd6e0",    // 主标签 / 标题
+    dim: "#74889b",      // 刻度、次要标签
+    grid: "#1c2632",     // 网格 / 边框
+    off: "#10151c",      // 熄灭 / 条底
+    axis: "#2c3b47",     // 轴线 / 零线 / 基准线
+    sky: "#5fc8e8",      // 主数据（预测评分、蓝方棋子、正权重）
+    amber: "#f0a94c",    // 第二数据（最强特征、吃子闪光、升王线）
+    coral: "#ee6a5a",    // 强调 / 对照组 / 负权重 / 红方棋子
+    mint: "#5cb6a4",     // 成功（胜率曲线、学习开启）
+  };
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  /* ============ 6×6 简化跳棋引擎 ============ */
+  const SZ = 6, RED = 1, BLUE = -1;
+  /* 棋盘 36 格：0 空；+1 红兵 / +2 红王；−1 蓝兵 / −2 蓝王。
+     红在行 0–1（上），向下走；蓝在行 4–5（下），向上走。升王后可以回头走。 */
+
+  function genMoves(bd, side) {
+    const ms = [];
+    for (let y = 0; y < SZ; y++) {
+      for (let x = 0; x < SZ; x++) {
+        const v = bd[y * SZ + x];
+        if (!v) continue;
+        const own = v > 0 ? RED : BLUE;
+        if (own !== side) continue;
+        const king = v === 2 || v === -2;
+        const dirs = king ? [1, -1] : [side];          // 兵只向前；王两个方向
+        for (let di = 0; di < dirs.length; di++) {
+          const dy = dirs[di];
+          for (let dx = -1; dx <= 1; dx += 2) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || nx >= SZ || ny < 0 || ny >= SZ) continue;
+            const ni = ny * SZ + nx;
+            if (!bd[ni]) {
+              ms.push({ f: y * SZ + x, t: ni });
+            } else if ((bd[ni] > 0 ? RED : BLUE) !== side) {
+              const jx = x + 2 * dx, jy = y + 2 * dy;
+              if (jx < 0 || jx >= SZ || jy < 0 || jy >= SZ) continue;
+              const ji = jy * SZ + jx;
+              if (!bd[ji]) ms.push({ f: y * SZ + x, t: ji, c: ni });
+            }
+          }
+        }
+      }
+    }
+    return ms;
+  }
+
+  function applyMove(bd, m) {
+    const v = bd[m.f];
+    let cap = false, promo = false;
+    bd[m.f] = 0;
+    if (m.c !== undefined) { bd[m.c] = 0; cap = true; }
+    const ty = (m.t / SZ) | 0;
+    let nv = v;
+    if (v === 1 && ty === SZ - 1) { nv = 2; promo = true; }
+    if (v === -1 && ty === 0) { nv = -2; promo = true; }
+    bd[m.t] = nv;
+    return { cap: cap, promo: promo };
+  }
+
+  /* 特征向量：全部是「透视方 − 对方」，归一化到 ±1 附近 */
+  const F0 = new Float64Array(6), F1 = new Float64Array(6);
+  function features(bd, persp, out) {
+    let p = 0, k = 0, ed = 0, ce = 0, ad = 0;
+    let op = 0, ok = 0, oed = 0, oce = 0, oad = 0;
+    for (let i = 0; i < SZ * SZ; i++) {
+      const v = bd[i];
+      if (!v) continue;
+      const x = i % SZ, y = (i / SZ) | 0;
+      const mine = (v > 0 ? RED : BLUE) === persp;
+      const king = v === 2 || v === -2;
+      const edge = x === 0 || x === SZ - 1;
+      const center = x >= 1 && x <= 4 && y >= 1 && y <= 4;
+      const prog = king ? 1 : (v > 0 ? y / (SZ - 1) : (SZ - 1 - y) / (SZ - 1));
+      if (mine) {
+        p++; if (king) k++;
+        if (edge) ed++; if (center) ce++; ad += prog;
+      } else {
+        op++; if (king) ok++;
+        if (edge) oed++; if (center) oce++; oad += prog;
+      }
+    }
+    const mob = genMoves(bd, persp).length - genMoves(bd, -persp).length;
+    out[0] = (p - op) / 6;          // 1 子力差
+    out[1] = (k - ok) / 6;          // 2 王值差
+    out[2] = mob / 6;               // 3 机动性差
+    out[3] = (ce - oce) / 8;        // 4 中心控制
+    out[4] = (ed - oed) / 6;        // 5 边缘安全
+    out[5] = (ad - oad) / 6;        // 6 晋升潜力
+    return out;
+  }
+
+  function dot(wv, f) {
+    return wv[0] * f[0] + wv[1] * f[1] + wv[2] * f[2] + wv[3] * f[3] + wv[4] * f[4] + wv[5] * f[5];
+  }
+  function value(wv, f) { return Math.tanh(dot(wv, f)); }
+
+  /* ============ 学习状态 ============ */
+  const NAMES = ["子力差", "王值差", "机动性差", "中心控制", "边缘安全", "晋升潜力"];
+  const w = new Float64Array(6);         // 当前权重
+  const wShow = new Float64Array(6);     // 平滑显示用
+  let eta = 0.10;
+  let learning = true, auto = true;
+  let queue = 0, fast = false;
+  let pulse = 0, clock = 0;
+
+  function randW() {
+    for (let i = 0; i < 6; i++) w[i] = CT.rand(-0.4, 0.4);
+  }
+
+  /* TD（自举）更新：w ← w + η·(结果 − 预测)·特征 */
+  function tdUpdate(f, v0, v1) {
+    if (!learning) return;               // 对照组：权重冻结
+    const delta = v1 - v0;
+    for (let i = 0; i < 6; i++) {
+      w[i] += eta * delta * f[i];
+      if (w[i] > 9) w[i] = 9;
+      else if (w[i] < -9) w[i] = -9;
+    }
+    pulse = Math.min(1, pulse + Math.abs(delta) * 0.9);
+  }
+
+  /* ============ 对局 ============ */
+  const TRAIN_N = 3, EVAL_N = 4;
+  let gen = 0, genProg = 0;
+  let sim = null;                        // 后台流水线的当前对局
+  let accSamples = [];                   // {v, z}：中局位置的红方视角判断 vs 最终结果（滚动窗口）
+  let evalRes = [];                      // 考核局成绩：1 胜 / 0.5 和 / 0 负
+  let accHist = [], winHist = [];        // 每代一条曲线样本
+
+  function newGame(kind) {
+    const bd = new Int8Array(SZ * SZ);
+    for (let y = 0; y < 2; y++) {
+      for (let x = 0; x < SZ; x++) if ((x + y) % 2 === 1) bd[y * SZ + x] = RED;
+    }
+    for (let y = SZ - 2; y < SZ; y++) {
+      for (let x = 0; x < SZ; x++) if ((x + y) % 2 === 1) bd[y * SZ + x] = BLUE;
+    }
+    const g = {
+      bd: bd, side: RED, plies: 0, quiet: 0, over: false, winner: 0,
+      kind: kind, snaps: [], machineSide: RED, banner: 0,
+    };
+    if (kind === "eval") g.machineSide = genProg % 2 === 0 ? RED : BLUE;   // 两台各半，避免先手偏袒
+    return g;
+  }
+
+  const scratch = new Int8Array(SZ * SZ);
+  function trialValue(bd, m, side, noise) {
+    scratch.set(bd);
+    applyMove(scratch, m);
+    const f = features(scratch, side, F1);
+    return value(w, f) + (noise ? CT.rand(-noise, noise) : 0);
+  }
+
+  /* 走一手棋；learn 为真时做 TD 更新。返回 {f, t, piece, cap} 供动画用 */
+  function stepOne(g, learn) {
+    if (g.over) return null;
+    const side = g.side;
+    const moves = genMoves(g.bd, side);
+    features(g.bd, side, F0);
+    const v0 = value(w, F0);
+    if (moves.length === 0) {                        // 无棋可走 = 负
+      if (learn) tdUpdate(F0, v0, -1);
+      g.over = true; g.winner = -side; g.banner = 1.4;
+      return null;
+    }
+    if (g.kind === "train" && g.plies >= 12 && g.plies <= 36 && g.plies % 4 === 0) {
+      g.snaps.push({ f: Array.prototype.slice.call(F0), s: side });   // 中局位置快照（局终后统一评判）
+    }
+    let pick;
+    if (g.kind === "eval" && side !== g.machineSide) {
+      pick = moves[(Math.random() * moves.length) | 0];   // 随机走子对手
+    } else {
+      const noise = g.kind === "eval" ? 0.05 : 0.14;
+      let bestV = -Infinity;
+      for (let i = 0; i < moves.length; i++) {
+        const v = trialValue(g.bd, moves[i], side, noise);
+        if (v > bestV) { bestV = v; pick = moves[i]; }
+      }
+    }
+    const res = applyMove(g.bd, pick);
+    g.plies++;
+    if (res.cap || res.promo) g.quiet = 0; else g.quiet++;
+    let target = null;
+    if (genMoves(g.bd, -side).length === 0) {
+      g.over = true; g.winner = side; target = 1; g.banner = 1.4;
+    } else if (g.plies >= 120 || g.quiet >= 40) {
+      g.over = true; g.winner = 0; target = 0; g.banner = 1.4;
+    }
+    if (learn) {
+      const v1 = target === null ? value(w, features(g.bd, side, F1)) : target;
+      tdUpdate(F0, v0, v1);                          // 用后一步的估计当老师
+    }
+    g.side = -side;
+    return { f: pick.f, t: pick.t, piece: g.bd[pick.t], cap: res.cap ? pick.c : -1 };
+  }
+
+  /* ============ 后台流水线 ============ */
+  function startSim() {
+    sim = newGame(genProg < TRAIN_N ? "train" : "eval");
+  }
+
+  function accRate() {
+    if (accSamples.length < 24) return null;
+    /* 预测评分：判断明确（|V| ≥ 0.25）时对了记 1、错了记 0；拿不准记 0.5（≈ 瞎猜） */
+    let s = 0;
+    for (let i = 0; i < accSamples.length; i++) {
+      const o = accSamples[i];
+      if (Math.abs(o.v) < 0.25) { s += 0.5; continue; }
+      s += ((o.v > 0 ? 1 : -1) === o.z) ? 1 : 0;
+    }
+    return s / accSamples.length;
+  }
+  function errRate() {
+    if (accSamples.length < 24) return null;
+    let e = 0;
+    for (let i = 0; i < accSamples.length; i++) e += Math.abs(accSamples[i].z - accSamples[i].v);
+    return e / accSamples.length / 2;
+  }
+  function winRate() {
+    if (evalRes.length < 4) return null;
+    let t = 0;
+    for (let i = 0; i < evalRes.length; i++) t += evalRes[i];
+    return t / evalRes.length;
+  }
+
+  function bookkeep(g) {
+    if (g.kind === "train") {
+      if (g.winner !== 0) {
+        /* 用「局终时最新」的权重，回头评判本局若干中局位置（红方视角） */
+        for (let i = 0; i < g.snaps.length; i++) {
+          const sn = g.snaps[i];
+          let dv = 0;
+          for (let k = 0; k < 6; k++) dv += w[k] * sn.f[k] * sn.s;
+          accSamples.push({ v: Math.tanh(dv), z: g.winner });
+        }
+        while (accSamples.length > 160) accSamples.shift();
+      }
+    } else {
+      const r = g.winner === 0 ? 0.5 : (((g.winner === RED) === (g.machineSide === RED)) ? 1 : 0);
+      evalRes.push(r);
+      if (evalRes.length > 16) evalRes.shift();
+    }
+    genProg++;
+    if (genProg >= TRAIN_N + EVAL_N) {
+      genProg = 0;
+      gen++;
+      accHist.push(accRate());
+      winHist.push(winRate());
+      if (accHist.length > 420) { accHist.shift(); winHist.shift(); }
+    }
+    pulse = 1;
+    sim = null;
+  }
+
+  function stepSim() {
+    let budget;
+    if (auto) budget = 8;
+    else if (queue > 0) budget = fast ? 240 : 8;
+    else budget = 0;
+    let guard = 0;
+    while (budget > 0 && guard < 900) {
+      if (!sim) {
+        if (!auto && queue === 0) break;
+        startSim();
+      }
+      stepOne(sim, learning && sim.kind === "train");
+      budget--; guard++;
+      if (sim.over) {
+        const g0 = gen;
+        bookkeep(sim);
+        if (gen > g0 && !auto) {
+          queue = Math.max(0, queue - 1);
+          if (queue === 0) fast = false;
+        }
+      }
+    }
+  }
+
+  /* ============ 示范对局（只表演） ============ */
+  let demo = newGame("demo");
+  let demoAnim = null, demoT = 0.4, capFlash = null;
+
+  function stepDemo(dt) {
+    if (capFlash) { capFlash.a -= dt * 2.4; if (capFlash.a <= 0) capFlash = null; }
+    if (demo.over) {
+      demo.banner -= dt;
+      if (demo.banner <= 0) { demo = newGame("demo"); demoAnim = null; capFlash = null; demoT = 0.5; }
+      return;
+    }
+    if (demoAnim) {
+      demoAnim.prog = Math.min(1, demoAnim.prog + dt / 0.20);
+      if (demoAnim.prog >= 1) demoAnim = null;
+    }
+    demoT -= dt;
+    if (demoT <= 0 && !demoAnim) {
+      const mv = stepOne(demo, false);
+      if (mv) {
+        demoAnim = {
+          fx: mv.f % SZ, fy: (mv.f / SZ) | 0,
+          tx: mv.t % SZ, ty: (mv.t / SZ) | 0,
+          piece: mv.piece, prog: 0,
+        };
+        if (mv.cap >= 0) capFlash = { x: mv.cap % SZ, y: (mv.cap / SZ) | 0, a: 1 };
+        demoT = 0.10;
+      } else {
+        demoT = 0.4;
+      }
+    }
+  }
+
+  /* ============ 渲染 ============ */
+  const BX = 20, BY = 40, CS = 46;
+
+  function drawPiece(px, py, v, r) {
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = v > 0 ? C.coral : C.sky;      // 红方 = 珊瑚，蓝方 = 天蓝
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(10,14,19,.65)";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(px - r * 0.30, py - r * 0.32, r * 0.32, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(207,214,224,.32)";
+    ctx.fill();
+    if (v === 2 || v === -2) {                    // 王：暗色内环（像一枚被冲压过的棋子）
+      ctx.beginPath();
+      ctx.arc(px, py, r * 0.52, 0, Math.PI * 2);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = SCREEN;
+      ctx.stroke();
+    }
+  }
+
+  function drawBoard() {
+    ctx.textBaseline = "middle";
+    ctx.font = "600 11.5px " + MONO;
+    ctx.textAlign = "left";
+    ctx.fillStyle = C.label;
+    const turn = demo.over ? "对局结束" : (demo.side === RED ? "红方行棋" : "蓝方行棋");
+    ctx.fillText("示范对局 · 第 " + demo.plies + " 手 · " + turn, BX, 26);
+
+    for (let y = 0; y < SZ; y++) {
+      for (let x = 0; x < SZ; x++) {
+        const i = y * SZ + x;
+        const dark = (x + y) % 2 === 1;
+        ctx.fillStyle = dark ? "#1c2632" : "#151b23";
+        ctx.fillRect(BX + x * CS, BY + y * CS, CS, CS);
+        if (y === 0 || y === SZ - 1) {            // 升王行提示
+          ctx.fillStyle = "rgba(240,169,76,.14)";
+          ctx.fillRect(BX + x * CS, BY + y * CS, CS, CS);
+        }
+        const v = demo.bd[i];
+        if (v) drawPiece(BX + x * CS + CS / 2, BY + y * CS + CS / 2, v, CS * 0.36);
+      }
+    }
+    /* 被动画棋子的目标格先空着（它在飞） */
+    if (demoAnim && demoAnim.prog < 1) {
+      ctx.fillStyle = (demoAnim.tx + demoAnim.ty) % 2 === 1 ? "#1c2632" : "#151b23";
+      ctx.fillRect(BX + demoAnim.tx * CS, BY + demoAnim.ty * CS, CS, CS);
+      if (demoAnim.ty === 0 || demoAnim.ty === SZ - 1) {
+        ctx.fillStyle = "rgba(240,169,76,.14)";
+        ctx.fillRect(BX + demoAnim.tx * CS, BY + demoAnim.ty * CS, CS, CS);
+      }
+    }
+    ctx.strokeStyle = C.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(BX + 0.5, BY + 0.5, CS * SZ - 1, CS * SZ - 1);
+    /* 飞行中的棋子 */
+    if (demoAnim && demoAnim.prog < 1) {
+      const kk = 1 - Math.pow(1 - demoAnim.prog, 3);
+      const px = BX + (demoAnim.fx + (demoAnim.tx - demoAnim.fx) * kk) * CS + CS / 2;
+      const py = BY + (demoAnim.fy + (demoAnim.ty - demoAnim.fy) * kk) * CS + CS / 2;
+      drawPiece(px, py, demoAnim.piece, CS * 0.36);
+    }
+    /* 吃子闪光 */
+    if (capFlash) {
+      ctx.beginPath();
+      ctx.arc(BX + capFlash.x * CS + CS / 2, BY + capFlash.y * CS + CS / 2, CS * 0.42 * (1.7 - capFlash.a), 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(240,169,76," + Math.max(0, capFlash.a * 0.8).toFixed(2) + ")";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    /* 终局横幅 */
+    if (demo.over && demo.banner > 0) {
+      ctx.fillStyle = "rgba(10,14,19,.85)";
+      ctx.fillRect(BX, BY + CS * 2.3, CS * SZ, 32);
+      ctx.fillStyle = C.label;
+      ctx.font = "600 13px " + MONO;
+      ctx.textAlign = "center";
+      ctx.fillText(demo.winner === 0 ? "和棋 · 马上换一局" : (demo.winner === RED ? "红方胜 · 马上换一局" : "蓝方胜 · 马上换一局"), BX + CS * SZ / 2, BY + CS * 2.3 + 17);
+      ctx.textAlign = "left";
+    }
+  }
+
+  function drawGauge() {
+    features(demo.bd, RED, F1);
+    const v = value(w, F1);
+    const x0 = 20, x1 = 296, cx = (x0 + x1) / 2, y = 346, h = 16;
+    ctx.font = "11px " + MONO;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = C.dim;
+    ctx.fillText("当前局面评分（红方视角）", x0, 336);
+    ctx.font = "10.5px " + MONO;
+    ctx.textAlign = "right";
+    ctx.fillText("○=王 · 琥珀=升王线", x1, 336);
+    ctx.fillStyle = C.off;
+    ctx.fillRect(x0, y, x1 - x0, h);
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 0.5, y + 0.5, x1 - x0 - 1, h - 1);
+    ctx.fillStyle = "rgba(95,200,232,.10)";       // 左半 = 蓝方一侧
+    ctx.fillRect(x0, y, cx - x0, h);
+    ctx.fillStyle = "rgba(238,106,90,.10)";       // 右半 = 红方一侧
+    ctx.fillRect(cx, y, x1 - cx, h);
+    const vv = Math.max(-1, Math.min(1, v));
+    const wx = cx + vv * (x1 - cx);
+    ctx.fillStyle = vv >= 0 ? "rgba(238,106,90,.55)" : "rgba(95,200,232,.55)";
+    ctx.fillRect(Math.min(cx, wx), y + 3, Math.abs(wx - cx), h - 6);
+    ctx.strokeStyle = "rgba(10,14,19,.9)";
+    ctx.lineWidth = 1;
+    [-0.5, 0.5].forEach(function (t) {
+      const xx = Math.round(cx + t * (x1 - cx)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(xx, y + 2); ctx.lineTo(xx, y + h - 2); ctx.stroke();
+    });
+    ctx.strokeStyle = C.axis;
+    ctx.beginPath(); ctx.moveTo(cx + 0.5, y - 3); ctx.lineTo(cx + 0.5, y + h + 3); ctx.stroke();
+    ctx.strokeStyle = C.label;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(wx, y - 3); ctx.lineTo(wx, y + h + 3); ctx.stroke();
+    /* 读数 */
+    ctx.textAlign = "left";
+    ctx.fillStyle = C.label;
+    ctx.font = "600 12px " + MONO;
+    ctx.fillText("V = " + (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2) + " · 正 = 红占优", x0, 380);
+    /* 主要贡献（权重 × 特征） */
+    let b1 = 0, b2 = -1;
+    for (let i = 1; i < 6; i++) if (Math.abs(w[i] * F1[i]) > Math.abs(w[b1] * F1[b1])) b1 = i;
+    for (let i = 0; i < 6; i++) {
+      if (i !== b1 && (b2 < 0 || Math.abs(w[i] * F1[i]) > Math.abs(w[b2] * F1[b2]))) b2 = i;
+    }
+    function ct(i) {
+      const c = w[i] * F1[i];
+      return NAMES[i] + " " + (c >= 0 ? "+" : "−") + Math.abs(c).toFixed(2);
+    }
+    ctx.font = "10.5px " + MONO;
+    ctx.fillStyle = C.dim;
+    ctx.fillText("主要贡献：" + ct(b1) + "、" + ct(b2), x0, 396);
+  }
+
+  function drawWeights() {
+    ctx.font = "11px " + MONO;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = C.dim;
+    ctx.fillText("评价函数 · 6 个特征的权重（每一代被修正）", 330, 26);
+
+    let maxAbs = 1;
+    for (let i = 0; i < 6; i++) maxAbs = Math.max(maxAbs, Math.abs(wShow[i]));
+    const scale = maxAbs * 1.06;
+    const cx = 690, half = 168;
+    let bi = 0;
+    for (let i = 1; i < 6; i++) if (Math.abs(w[i]) > Math.abs(w[bi])) bi = i;
+
+    for (let i = 0; i < 6; i++) {
+      const yc = 78 + i * 42;
+      const strong = i === bi;
+      /* 条底：量程全长（深屏上像一条仪表轨） */
+      ctx.fillStyle = C.off;
+      ctx.fillRect(cx - half, yc - 9, half * 2, 18);
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - half + 0.5, yc - 8.5, half * 2 - 1, 17);
+      const wv = Math.max(-scale, Math.min(scale, wShow[i]));
+      const len = Math.abs(wv) / scale * half;
+      const bx = wv >= 0 ? cx : cx - len;
+      ctx.fillStyle = wv >= 0 ? C.sky : C.coral;
+      ctx.fillRect(bx, yc - 8, len, 16);
+      if (pulse > 0.03 && !CT.reduced) {          // 刚被修正过的闪光
+        ctx.fillStyle = "rgba(240,169,76," + (pulse * 0.24).toFixed(3) + ")";
+        ctx.fillRect(bx, yc - 8, len, 16);
+      }
+      if (strong) {
+        ctx.strokeStyle = C.amber;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(Math.min(cx, bx) - 2, yc - 10, len + 4, 20);
+      }
+      ctx.textAlign = "right";
+      ctx.fillStyle = strong ? C.amber : C.label;
+      ctx.font = (strong ? "600 " : "") + "12.5px " + MONO;
+      ctx.fillText(NAMES[i], 478, yc);
+      if (strong) {
+        ctx.textAlign = "left";
+        ctx.fillStyle = C.amber;
+        ctx.fillText("★", 486, yc);
+      }
+      ctx.textAlign = "left";
+      ctx.fillStyle = strong ? C.amber : C.label;
+      ctx.font = (strong ? "600 " : "") + "12px " + MONO;
+      ctx.fillText((w[i] >= 0 ? "+" : "−") + Math.abs(w[i]).toFixed(2), 872, yc);
+    }
+    ctx.strokeStyle = C.axis;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx + 0.5, 58); ctx.lineTo(cx + 0.5, 306); ctx.stroke();
+    ctx.fillStyle = C.dim;
+    ctx.font = "10px " + MONO;
+    ctx.textAlign = "center";
+    ctx.fillText("负 ←", cx - half + 20, 316);
+    ctx.fillText("→ 正", cx + half - 20, 316);
+  }
+
+  /* —— 曲线 —— */
+  const X0 = 56, X1 = 936, Y0 = 424, Y1 = 552;
+
+  function plotSeries(arr, col, start, n, smooth, span) {
+    const gx = function (i) { return X0 + (i - start) / (span - 1) * (X1 - X0); };
+    const gy = function (v) { return Y1 - v * (Y1 - Y0); };
+    /* 原始值：细线、低透明度 */
+    ctx.save();
+    ctx.globalAlpha = 0.30;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    let pen = false;
+    for (let i = start; i < n; i++) {
+      const v = arr[i];
+      if (v === null || v === undefined) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(gx(i), gy(v)); pen = true; } else ctx.lineTo(gx(i), gy(v));
+    }
+    ctx.stroke();
+    ctx.restore();
+    /* 平滑趋势线 */
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    pen = false;
+    let e = null;
+    for (let i = start; i < n; i++) {
+      const v = arr[i];
+      if (v === null || v === undefined) { pen = false; e = null; continue; }
+      e = e === null ? v : e + smooth * (v - e);
+      if (!pen) { ctx.moveTo(gx(i), gy(e)); pen = true; } else ctx.lineTo(gx(i), gy(e));
+    }
+    ctx.stroke();
+  }
+
+  function tagText(txt, x, y, align, col) {
+    ctx.font = "10px " + MONO;
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    const wpx = ctx.measureText(txt).width;
+    const tx = align === "right" ? x - wpx : x;
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(tx - 3, y - 7, wpx + 6, 14);
+    ctx.fillStyle = col;
+    ctx.fillText(txt, x, y);
+  }
+
+  function legendEntry(x, y, col, txt) {
+    ctx.font = "10.5px " + MONO;
+    ctx.textBaseline = "middle";
+    const wpx = ctx.measureText(txt).width;
+    const left = x - wpx - 26;
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(left - 4, y - 9, wpx + 34, 18);
+    ctx.fillStyle = col;
+    ctx.fillRect(left, y - 2.5, 18, 5);
+    ctx.fillStyle = C.label;
+    ctx.textAlign = "left";
+    ctx.fillText(txt, left + 24, y);
+  }
+
+  function drawCurves() {
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(X0 + 0.5, Y0 + 0.5, X1 - X0 - 1, Y1 - Y0 - 1);
+    ctx.font = "10px " + MONO;
+    ctx.textBaseline = "middle";
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      const y = Y1 - v / 100 * (Y1 - Y0);
+      if (v > 0 && v < 100) {
+        ctx.strokeStyle = "#161b22";
+        ctx.beginPath(); ctx.moveTo(X0, y + 0.5); ctx.lineTo(X1, y + 0.5); ctx.stroke();
+      }
+      ctx.fillStyle = C.dim;
+      ctx.textAlign = "right";
+      ctx.fillText(v + "%", X0 - 8, y);
+    });
+    /* 瞎猜基准线 */
+    const y50 = Y1 - 0.5 * (Y1 - Y0);
+    ctx.strokeStyle = C.axis;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(X0, y50 + 0.5); ctx.lineTo(X1, y50 + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    tagText("0.50 = 瞎猜", X1 - 12, y50 - 9, "right", C.dim);
+
+    const n = accHist.length;
+    /* x 轴自动量程：先挤满视野（40 / 80 / 160 代），再滚动显示最近 320 代 */
+    let span = 320;
+    const TIERS = [40, 80, 160, 320];
+    for (let i = 0; i < TIERS.length; i++) { if (n <= TIERS[i]) { span = TIERS[i]; break; } }
+    const start = Math.max(0, n - span);
+    const stepT = span >= 320 ? 100 : (span >= 160 ? 40 : (span >= 80 ? 20 : 10));
+    /* x 刻度 */
+    ctx.fillStyle = C.dim;
+    ctx.textAlign = "center";
+    for (let k = Math.ceil(start / stepT) * stepT; k <= start + span; k += stepT) {
+      const x = X0 + (k - start) / (span - 1) * (X1 - X0);
+      if (x > X1 + 2) continue;
+      ctx.strokeStyle = C.grid;
+      ctx.beginPath(); ctx.moveTo(x, Y1); ctx.lineTo(x, Y1 + 4); ctx.stroke();
+      ctx.fillText(String(k), x, Y1 + 13);
+    }
+    /* 数据线（关闭学习 = 对照组：两条曲线都转为珊瑚） */
+    const accCol = learning ? C.sky : C.coral;
+    const winCol = learning ? C.mint : "rgba(238,106,90,.70)";
+    plotSeries(accHist, accCol, start, n, 0.15, span);
+    plotSeries(winHist, winCol, start, n, 0.20, span);
+    /* 前沿活点：曲线还在生长 */
+    for (let i = n - 1; i >= Math.max(0, n - 4) && i >= start; i--) {
+      if (accHist[i] === null || accHist[i] === undefined) continue;
+      const x = X0 + (i - start) / (span - 1) * (X1 - X0);
+      const y = Y1 - accHist[i] * (Y1 - Y0);
+      if (!CT.reduced) {
+        const r = 3 + 0.9 * Math.sin(clock * 4);
+        ctx.fillStyle = learning ? "rgba(95,200,232,.22)" : "rgba(238,106,90,.22)";
+        ctx.beginPath(); ctx.arc(x, y, r + 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = accCol;
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+    /* 图例 */
+    legendEntry(X1 - 12, Y0 + 18, accCol, "预测评分（近 160 个中局样本，0.50 = 瞎猜）");
+    legendEntry(X1 - 12, Y0 + 38, winCol, "对随机走子胜率（近 16 局考核）");
+    if (!learning) {
+      legendEntry(X1 - 12, Y0 + 58, C.coral, "对照组：学习已关，两条曲线转为珊瑚色");
+    }
+    /* 轴题 */
+    ctx.fillStyle = C.dim;
+    ctx.textAlign = "left";
+    ctx.fillText("y：预测评分 / 胜率（%）", X0, Y0 - 10);
+    ctx.textAlign = "right";
+    ctx.fillText("代 →", X1, Y1 + 13);
+    if (start > 0) {
+      tagText("滚动窗口：最近 320 代", X0 + 8, Y0 + 14, "left", C.dim);
+    }
+  }
+
+  function roundRect(x, y, wpx, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + wpx, y, x + wpx, y + h, r);
+    ctx.arcTo(x + wpx, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + wpx, y, r);
+    ctx.closePath();
+  }
+
+  function drawBadge() {
+    let txt, col;
+    if (queue > 0 && fast) { txt = "快进中 · 还剩 " + queue + " 代"; col = C.sky; }
+    else if (queue > 0) { txt = "单代模式 · 还剩 " + queue + " 代"; col = C.sky; }
+    else if (auto && !learning) { txt = "对照组 · 权重已冻结"; col = C.coral; }
+    else if (auto) { txt = "运行中 · 自举学习"; col = C.mint; }
+    else if (!learning) { txt = "已暂停 · 对照组"; col = C.amber; }
+    else { txt = "训练已暂停 · 仅示范对局"; col = C.amber; }
+    ctx.fillStyle = C.off;
+    roundRect(700, 10, 240, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = col;
+    /* 学习开着：薄荷呼吸；对照组：珊瑚常亮 */
+    ctx.globalAlpha = (CT.reduced || !learning) ? 1 : 0.55 + 0.45 * Math.sin(clock * 5);
+    ctx.beginPath(); ctx.arc(716, 22, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = C.label;
+    ctx.font = "11px " + MONO;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(txt, 728, 22);
+  }
+
+  function render() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    drawBoard();
+    drawGauge();
+    drawWeights();
+    drawCurves();
+    drawBadge();
+  }
+
+  /* —— 读数 —— */
+  const $ = function (id) { return document.getElementById(id); };
+  const lastTxt = {};
+  function setTxt(id, txt) {
+    if (lastTxt[id] === txt) return;
+    lastTxt[id] = txt;
+    const el = $(id);
+    if (el) el.textContent = txt;
+  }
+  function updateStats() {
+    const e = errRate();
+    setTxt("stErr", e === null ? "—" : Math.round(e * 100) + "%");
+    setTxt("stGen", String(gen));
+    let bi = 0;
+    for (let i = 1; i < 6; i++) if (Math.abs(w[i]) > Math.abs(w[bi])) bi = i;
+    setTxt("stFeat", NAMES[bi] + " " + (w[bi] >= 0 ? "+" : "−") + Math.abs(w[bi]).toFixed(2));
+    const wr = winRate();
+    setTxt("stWin", wr === null ? "—" : Math.round(wr * 100) + "%");
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    clock += dt;
+    pulse = Math.max(0, pulse - dt * 2.2);
+    stepSim();
+    stepDemo(dt);
+    for (let i = 0; i < 6; i++) wShow[i] += (w[i] - wShow[i]) * Math.min(1, dt * 9);
+    render();
+    updateStats();
+  }, CT.reduced ? 12 : 30);
+
+  /* —— 交互 —— */
+  CT.range("eta", function (v) { eta = v / 100; return eta.toFixed(2); });
+
+  $("autoBtn").addEventListener("click", function () {
+    auto = !auto;
+    this.setAttribute("aria-pressed", String(auto));
+    if (auto) { queue = 0; fast = false; }
+  });
+  $("noLearn").addEventListener("click", function () {
+    learning = !learning;
+    this.setAttribute("aria-pressed", String(!learning));
+  });
+  $("btnOne").addEventListener("click", function () {
+    auto = false;
+    $("autoBtn").setAttribute("aria-pressed", "false");
+    queue = 1; fast = false;
+  });
+  $("btn50").addEventListener("click", function () {
+    auto = false;
+    $("autoBtn").setAttribute("aria-pressed", "false");
+    queue = 50; fast = true;
+  });
+  $("btnReset").addEventListener("click", function () {
+    randW();
+    gen = 0; genProg = 0; sim = null;
+    accSamples = []; evalRes = []; accHist = []; winHist = [];
+    queue = 0; fast = false;
+    demo = newGame("demo"); demoAnim = null; capFlash = null; demoT = 0.4;
+    pulse = 1;
+    updateStats();
+  });
+
+  /* —— 初始化 —— */
+  randW();
+  wShow.set(w);
+  updateStats();
+
+  /* 供自动化验收读取内部状态（不影响页面表现） */
+  window.__lab04 = {
+    stats: function () {
+      return {
+        gen: gen, eta: eta, learning: learning, auto: auto, queue: queue,
+        weights: Array.from(w).map(function (x) { return Math.round(x * 100) / 100; }),
+        err: errRate(), acc: accRate(), win: winRate(),
+        samples: accSamples.length, evals: evalRes.length,
+        accTail: accHist.slice(-3), winTail: winHist.slice(-3),
+        demoPlies: demo ? demo.plies : -1,
+      };
+    },
+    run: function (n) {
+      let done = 0, guard = 0;
+      while (done < n && guard < 400000) {
+        if (!sim) startSim();
+        stepOne(sim, learning && sim.kind === "train");
+        if (sim.over) {
+          const g0 = gen;
+          bookkeep(sim);
+          if (gen > g0) done++;
+        }
+        guard++;
+      }
+      updateStats();
+      return { gen: gen, acc: accRate(), win: winRate(), err: errRate() };
+    },
+  };
+})();
+</script>
+</body>
+</html>

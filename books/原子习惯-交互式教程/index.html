@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《原子习惯》· 习惯实验室 — 交互式教程</title>
+<meta name="description" content="围绕詹姆斯·克利尔《原子习惯》制作的交互式教程：八张习惯实验台，亲手算复利、改系统、投身份票、设计提示与阻力，练习把「我要改变」变成明天就能执行的动作。纯静态，无需联网。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .idx-progress { margin: 18px 0 24px; }
+  .idx-progress .progress { height: 10px; }
+  .idx-progress-meta {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 9px; font-size: 12.5px; color: var(--muted);
+  }
+  .idx-progress-meta b { color: var(--ink-2); }
+  .idx-try { max-width: 820px; }
+  .try-verdict { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+  .try-verdict li { display: flex; gap: 9px; align-items: baseline; font-size: 13px; line-height: 1.7; }
+  .try-verdict .tv-k {
+    flex: 0 0 auto; font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+    color: var(--muted);
+  }
+  .try-verdict .tv-ok { color: var(--moss-2); }
+  .try-verdict .tv-no { color: var(--rust-2); }
+  .try-cell.idx-ok { border-color: var(--good); background: var(--moss-soft); }
+  .try-cell.idx-no { border-color: var(--bad); background: var(--rust-soft); }
+  .try-ref {
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
+    font-family: var(--kai); font-size: 15.5px; line-height: 1.95; color: var(--ink-2);
+  }
+  .try-ref b { font-family: var(--sans); font-size: 10px; letter-spacing: .1em; color: var(--indigo-2); }
+  .hero-quote {
+    margin: 0 0 24px; padding-left: 15px; border-left: 3px solid var(--amber);
+    font-family: var(--kai); font-size: 15.5px; line-height: 1.9; color: var(--ink-3);
+  }
+  .idx-law-note {
+    margin-top: 6px; padding: 13px 17px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    border-left: 3px solid var(--indigo); border-radius: 0 10px 10px 0;
+    font-size: 13px; line-height: 1.85; color: var(--ink-3);
+  }
+  .idx-law-note b { color: var(--ink-2); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-nav" aria-label="站点导航">
+    <a href="map.html">实验地图</a>
+    <a href="glossary.html">参考室</a>
+    <a href="chapters/ch01-fuli.html">第 01 课</a>
+  </nav>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="hero">
+    <div>
+      <p class="kicker">ATOMIC HABITS · 习惯实验室</p>
+      <h1>把小事做久，<br>让复利<em>站你这边</em>。</h1>
+      <p class="hero-lede">
+        你想早睡、想运动、想读书、想戒手机，也失败过很多次。失败之后最容易得出的结论是「我不够自律」，
+        但这本书给的答案是另一个：不是意志力太弱，是设计太差——提示看不见、阻力太大、奖励太远。
+        这个实验室把方法拆成八张实验台：算一遍复利，改一套系统，投一张身份票，再把提示、渴望、反应、奖励
+        逐个调好。每一课都有一台可以在浏览器里亲手操作的仪器。
+      </p>
+      <p class="hero-quote">你不会上升到目标的高度，你会跌回系统的水平。</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="chapters/ch01-fuli.html">从第 01 课开始</a>
+        <a class="btn ghost" href="map.html">先看实验地图</a>
+      </div>
+      <p class="hero-meta">
+        <span>8 张实验台 · 约 4–5 小时</span>
+        <span>纯静态 · 无需联网</span>
+        <span>进度保存在本机</span>
+      </p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 440 400" role="img" aria-label="复利曲线：每天 1% 的改善与退步在一年后拉开距离">
+        <rect x="18" y="26" width="404" height="344" rx="18" fill="var(--card)" stroke="var(--line)"/>
+        <g stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6" opacity=".9">
+          <path d="M56 76h346M56 126h346M56 176h346M56 226h346M56 276h346"/>
+          <path d="M106 60v228M190 60v228M274 60v228M358 60v228"/>
+        </g>
+        <path d="M56 276h346" stroke="var(--line-strong)" stroke-width="1.4"/>
+        <path d="M56 276V60" stroke="var(--line-strong)" stroke-width="1.4"/>
+        <path d="M56 276 C110 274 160 268 206 250 C252 232 296 196 344 142 L358 124"
+              fill="none" stroke="var(--indigo)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M56 276 C110 276 160 277 206 278 C252 279 296 280 344 281 L358 282"
+              fill="none" stroke="var(--rust)" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="358" cy="124" r="4.5" fill="var(--indigo)" stroke="var(--card)" stroke-width="2"/>
+        <circle cx="358" cy="282" r="4.5" fill="var(--rust)" stroke="var(--card)" stroke-width="2"/>
+        <text x="368" y="128" fill="var(--indigo-2)" font-size="12" style="font-family:var(--mono)">×37.8</text>
+        <text x="368" y="286" fill="var(--rust-2)" font-size="12" style="font-family:var(--mono)">×0.03</text>
+        <text x="56" y="48" fill="var(--muted)" font-size="10" letter-spacing="1.4" style="font-family:var(--mono)">一年之后 / ONE YEAR</text>
+        <text x="56" y="300" fill="var(--muted)" font-size="9.5" style="font-family:var(--mono)">第 1 天</text>
+        <text x="330" y="300" fill="var(--muted)" font-size="9.5" style="font-family:var(--mono)">第 365 天</text>
+        <g>
+          <rect x="56" y="326" width="66" height="26" rx="7" fill="var(--indigo-soft)"/>
+          <text x="89" y="343" text-anchor="middle" fill="var(--indigo-2)" font-size="11" style="font-family:var(--sans)">提示</text>
+          <rect x="132" y="326" width="66" height="26" rx="7" fill="var(--amber-soft)"/>
+          <text x="165" y="343" text-anchor="middle" fill="var(--amber-2)" font-size="11" style="font-family:var(--sans)">渴望</text>
+          <rect x="208" y="326" width="66" height="26" rx="7" fill="var(--moss-soft)"/>
+          <text x="241" y="343" text-anchor="middle" fill="var(--moss-2)" font-size="11" style="font-family:var(--sans)">反应</text>
+          <rect x="284" y="326" width="66" height="26" rx="7" fill="var(--plum-soft)"/>
+          <text x="317" y="343" text-anchor="middle" fill="var(--plum-2)" font-size="11" style="font-family:var(--sans)">奖励</text>
+        </g>
+        <circle cx="368" cy="72" r="21" fill="var(--amber)"/>
+        <text x="368" y="78" text-anchor="middle" fill="var(--mark-ink)" font-size="15" font-weight="700" style="font-family:var(--mono)">1%</text>
+      </svg>
+    </div>
+  </header>
+
+  <section class="section" id="try">
+    <div class="section-h">
+      <h2>三分钟试运转：这台习惯坏在哪一步？</h2>
+      <span class="en">A THREE-MINUTE DIAGNOSIS</span>
+    </div>
+    <p class="section-lede">
+      情境（教学示例）：你决定每天读 20 页书。第一天做到了，第三天开始拖延，第七天彻底忘掉。
+      习惯由四步组成：提示 → 渴望 → 反应 → 奖励。坏掉的习惯，通常坏在其中一步。先凭直觉为每一步选一个修复方案，再对照。
+    </p>
+    <div class="idx-try">
+      <p class="try-sentence">「我决定每天读 20 页书。第一天做到了，第三天开始拖延，第七天彻底忘掉。」</p>
+      <p class="try-hint">四个环节各挑一个动作。选错没有关系，这里不是考试——重点是你能分清四种病。</p>
+      <div class="try-row">
+        <div class="try-cell" id="try-cell-c"><span class="tk">01 提示 · 看不见</span><select id="try-c" aria-label="选择提示环节的修复方案"></select></div>
+        <div class="try-cell" id="try-cell-a"><span class="tk">02 渴望 · 没劲</span><select id="try-a" aria-label="选择渴望环节的修复方案"></select></div>
+        <div class="try-cell" id="try-cell-r"><span class="tk">03 反应 · 太难</span><select id="try-r" aria-label="选择反应环节的修复方案"></select></div>
+        <div class="try-cell" id="try-cell-w"><span class="tk">04 奖励 · 太远</span><select id="try-w" aria-label="选择奖励环节的修复方案"></select></div>
+      </div>
+      <button class="btn solid small" id="try-submit" type="button">对照一下</button>
+      <button class="btn ghost small" id="try-reset" type="button">重选</button>
+      <div class="try-result" id="try-result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-h">
+      <h2>四步与四定律，一套设计顺序</h2>
+      <span class="en">FOUR STAGES / FOUR LAWS</span>
+    </div>
+    <p class="section-lede">
+      习惯是回路，不是意志力的拔河。四个阶段各有一条对应的设计原则；把每条原则反过来用，就是戒除坏习惯的方法。
+      前三课是地基：复利（为什么值得做久）、系统（靠什么持续）、身份（为了成为谁）。
+    </p>
+    <div class="four-rail">
+      <div class="rail-step">
+        <span class="rail-no">01 · CUE</span>
+        <div class="rail-name">提示</div>
+        <p class="rail-skill">触发行为的外部信号。要问：什么时候、在哪里、做完什么之后？<b>让它显而易见。</b></p>
+        <a class="small mono" href="chapters/ch04-tishi.html">第 04 课 →</a>
+      </div>
+      <div class="rail-step">
+        <span class="rail-no">02 · CRAVING</span>
+        <div class="rail-name">渴望</div>
+        <p class="rail-skill">习惯背后的动机与情绪驱动。要问：我期待的是什么感觉？<b>让它有吸引力。</b></p>
+        <a class="small mono" href="chapters/ch05-kewang.html">第 05 课 →</a>
+      </div>
+      <div class="rail-step">
+        <span class="rail-no">03 · RESPONSE</span>
+        <div class="rail-name">反应</div>
+        <p class="rail-skill">你实际执行的动作，由难度与摩擦决定。要问：两分钟内能开始吗？<b>让它简便易行。</b></p>
+        <a class="small mono" href="chapters/ch06-fanying.html">第 06 课 →</a>
+      </div>
+      <div class="rail-step">
+        <span class="rail-no">04 · REWARD</span>
+        <div class="rail-name">奖励</div>
+        <p class="rail-skill">行为带来的满足感，决定它值不值得重复。要问：怎么让好处立刻可感？<b>让它令人愉悦。</b></p>
+        <a class="small mono" href="chapters/ch07-jiangli.html">第 07 课 →</a>
+      </div>
+    </div>
+    <div class="idx-law-note"><b>反过来也成立：</b>戒掉坏习惯，就是让提示不可见、渴望缺乏吸引力、动作难以执行、结果令人不满足。四定律不是四个口号，是四个可以拧的旋钮——第 08 课会把它们拧回同一套系统里。</div>
+  </section>
+
+  <section class="section">
+    <div class="section-h">
+      <h2>八张实验台</h2>
+      <span class="en">EIGHT BENCHES</span>
+    </div>
+    <p class="section-lede">
+      第 01–03 课搭地基，第 04–07 课按四定律逐条设计，第 08 课把八课整合成一场 30 天实验。
+      每课约 25–35 分钟，可以按顺序走，也可以从最卡你的那一课开始。
+    </p>
+    <div class="idx-progress">
+      <div class="progress" role="progressbar" aria-label="实验进度"><div class="progress-fill" data-progress-fill></div></div>
+      <div class="idx-progress-meta">
+        <span data-progress-text>还没开始：八张实验台都在这儿，随时可以回来。</span>
+        <span>每次完成一课，点页脚的「标记本课完成」记录进度 · 保存在本机</span>
+      </div>
+    </div>
+    <div class="lesson-grid">
+      <a class="lesson-card" data-lesson="ch01" href="chapters/ch01-fuli.html">
+        <div class="lc-no">01<span>原理 · 算</span></div>
+        <div class="lc-body">
+          <h3>复利：1% 的数学</h3>
+          <p class="lc-desc">每天 1%，一年 37 倍；那前面 20 天为什么看不出变化？复利奖励方向，也放大错误。</p>
+          <div class="lc-meta"><span class="lc-station">复利实验台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch02" href="chapters/ch02-xitong.html">
+        <div class="lc-no">02<span>原理 · 系</span></div>
+        <div class="lc-body">
+          <h3>系统：别只盯着目标</h3>
+          <p class="lc-desc">你不是没有目标，你是没有系统。目标定方向，可重复的流程才给动力。</p>
+          <div class="lc-meta"><span class="lc-station">系统翻译机</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch03" href="chapters/ch03-shenfen.html">
+        <div class="lc-no">03<span>原理 · 人</span></div>
+        <div class="lc-body">
+          <h3>身份：每一次投票</h3>
+          <p class="lc-desc">你想成为谁？每个行动都是在为那个身份投一票。身份靠证据，不靠宣言。</p>
+          <div class="lc-meta"><span class="lc-station">身份投票台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch04" href="chapters/ch04-tishi.html">
+        <div class="lc-no">04<span>第一定律 · 显</span></div>
+        <div class="lc-body">
+          <h3>提示：让它显而易见</h3>
+          <p class="lc-desc">好习惯要显眼，坏习惯要消失。执行意图 + 习惯叠加 + 环境设计。</p>
+          <div class="lc-meta"><span class="lc-station">提示设计台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch05" href="chapters/ch05-kewang.html">
+        <div class="lc-no">05<span>第二定律 · 诱</span></div>
+        <div class="lc-body">
+          <h3>渴望：让它有吸引力</h3>
+          <p class="lc-desc">渴望不可消灭，只能重新引导。把必须做的和想做的绑在一起。</p>
+          <div class="lc-meta"><span class="lc-station">渴望调谐台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch06" href="chapters/ch06-fanying.html">
+        <div class="lc-no">06<span>第三定律 · 易</span></div>
+        <div class="lc-body">
+          <h3>反应：让它简便易行</h3>
+          <p class="lc-desc">两分钟就能开始的版本，才叫计划。给好习惯减摩擦，给坏习惯加摩擦。</p>
+          <div class="lc-meta"><span class="lc-station">阻力试验台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch07" href="chapters/ch07-jiangli.html">
+        <div class="lc-no">07<span>第四定律 · 爽</span></div>
+        <div class="lc-body">
+          <h3>奖励：让它令人愉悦</h3>
+          <p class="lc-desc">好习惯的好处总在未来。给它接上即时奖励，再配一条「绝不连续错过两次」。</p>
+          <div class="lc-meta"><span class="lc-station">奖励接线台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+      <a class="lesson-card" data-lesson="ch08" href="chapters/ch08-changjiu.html">
+        <div class="lc-no">08<span>进阶 · 久</span></div>
+        <div class="lc-body">
+          <h3>长期：把习惯用成杠杆</h3>
+          <p class="lc-desc">习惯会把你送上去，也会把你锁死。用最佳难度与复盘跑一场 30 天实验。</p>
+          <div class="lc-meta"><span class="lc-station">实验设计台</span><span class="lc-dot"></span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-h">
+      <h2>四条练习路线</h2>
+      <span class="en">FOUR ROUTES</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>路线</th><th>时间</th><th>怎么练</th><th>产出</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>A · 21 天单人实验</b></td>
+            <td>每天 20 分钟</td>
+            <td>每天一课工作台，再把当天的设计立刻用在一个真实习惯上；第 08 课写 30 天方案</td>
+            <td>8 条实验记录 + 一份 30 天实验方案</td>
+          </tr>
+          <tr>
+            <td><b>B · 8 周读书会</b></td>
+            <td>每周 1 次，90 分钟</td>
+            <td>每周 1 课 + 原书对应章节；现场做工作台，再互相检查对方的习惯设计</td>
+            <td>8 周设计稿 + 每周一次复盘</td>
+          </tr>
+          <tr>
+            <td><b>C · 一个周末通读</b></td>
+            <td>4–5 小时</td>
+            <td>八课一次走完，每课只做工作台 + 一条实验记录，最后在参考室做总测验</td>
+            <td>8 条实验记录 + 30 天实验方案</td>
+          </tr>
+          <tr>
+            <td><b>D · 日常 5 个微实验</b></td>
+            <td>每天 1–5 分钟</td>
+            <td>等电梯、点餐、家庭群、开会前、睡前各一个一分钟动作，保持手感</td>
+            <td>5 个触发点 + 1 个升级进 A 路线的动作</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-lede" style="margin-top:14px">地图页 <a href="map.html">map.html</a> 给完整的 21 天逐日清单、四定律速查表与 6 张场景卡；想带人读，用 <a href="TEACHING.md">TEACHING.md</a>。</p>
+  </section>
+
+  <section class="section">
+    <div class="section-h">
+      <h2>用法与边界</h2>
+      <span class="en">HOW TO USE / WHAT IT IS NOT</span>
+    </div>
+    <div class="grid-cards">
+      <div class="mini-card">
+        <span class="k">适合</span>
+        <h3>想真正养成习惯的人</h3>
+        <p>早睡、运动、阅读、写作、存钱、戒手机；愿意先设计再坚持、愿意记录与复盘的人。</p>
+      </div>
+      <div class="mini-card">
+        <span class="k">不适合</span>
+        <h3>想找速成口诀的人</h3>
+        <p>想靠一份清单搞定人生、相信「21 天改变一切」、或者只想听「你不够自律」的人。</p>
+      </div>
+      <div class="mini-card">
+        <span class="k">你要动手</span>
+        <h3>算、改、写、跑</h3>
+        <p>每课都要拉滑杆、改句子、写方案。这里没有能背完就毕业的口诀，只有你自己的实验记录。</p>
+      </div>
+      <div class="mini-card">
+        <span class="k">提醒</span>
+        <h3>习惯不是万能药</h3>
+        <p>成瘾、进食障碍、抑郁、多动、慢性病与结构性困境，需要专业支持，不是靠调提示与奖励能解决的。</p>
+      </div>
+    </div>
+    <div class="callout crit">
+      <span class="tag">别急着下结论</span>
+      <p>这本书最容易挨的批评是：把结构性问题说成个人不努力，把「自律」包装成道德优越。这个实验室的处理是——习惯设计能让你在<b>有余地</b>的生活里多做成几件事；但如果你正被疾病、贫困、照护负担压着，「没坚持下来」不是你的品格问题。第 02 课与第 08 课会正面谈这件事。</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>《原子习惯》· 习惯实验室</b> 是一份非官方学习材料，围绕詹姆斯·克利尔（James Clear）的《原子习惯》（*Atomic Habits*）设计，与作者及出版方无关。</p>
+    <p>页内所有场景、人物、句子与数值示例均为教学示例，不是原书案例；不确定的引语一律以「大意是」转述。本教程不构成医疗、心理或营养建议。</p>
+    <p class="foot-links"><a href="map.html">实验地图</a><a href="glossary.html">参考室</a><a href="chapters/ch01-fuli.html">第 01 课</a></p>
+  </footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+
+  var DATA = [
+    {
+      key: "c", cell: "try-cell-c", select: "try-c", label: "提示", correct: "b",
+      options: [
+        { v: "a", t: "给自己打气：这次一定要坚持", why: "这是决心，不是提示。决心不产生时间地点。" },
+        { v: "b", t: "把书放在枕头上，约好「洗完澡就坐在床边读」", why: "给行为一个固定的时间、地点和前置动作，提示就出现了。" },
+        { v: "c", t: "等有心情的时候再读", why: "把提示交给心情，等于没有提示。" }
+      ]
+    },
+    {
+      key: "a", cell: "try-cell-a", select: "try-a", label: "渴望", correct: "b",
+      options: [
+        { v: "a", t: "警告自己：不读书就会落后", why: "恐惧能推一次，推不了三十天。" },
+        { v: "b", t: "只在读完后才允许自己看剧，把想做的事接在读书后面", why: "把需要做的事和想做的事绑定，渴望就被借过来了。" },
+        { v: "c", t: "把书锁进柜子，逼自己珍惜", why: "增加的是阻力与痛苦，不是吸引力。" }
+      ]
+    },
+    {
+      key: "r", cell: "try-cell-r", select: "try-r", label: "反应", correct: "a",
+      options: [
+        { v: "a", t: "先把目标改成「每天读一页」，翻开就算完成", why: "两分钟版本先解决「开始」，再谈读多少。" },
+        { v: "b", t: "把目标提高到每天 50 页，逼出潜力", why: "过大的目标让启动更难，失败更快。" },
+        { v: "c", t: "先做一份年度阅读计划", why: "计划不是动作，它只是另一个拖延入口。" }
+      ]
+    },
+    {
+      key: "w", cell: "try-cell-w", select: "try-w", label: "奖励", correct: "a",
+      options: [
+        { v: "a", t: "读完后在日历上打勾，并写一句今天读到的东西", why: "即时、可见、且不反噬：它记录证据，也强化「我是读者」。" },
+        { v: "b", t: "读完就奖励自己一顿大餐", why: "奖励可能与目标冲突；而且天天大餐，成本很快压垮习惯。" },
+        { v: "c", t: "不读完就罚自己跑 5 公里", why: "惩罚让行为带痛感，很难长期持续；也容易变成新的自责。" }
+      ]
+    }
+  ];
+
+  var REF = "把书放在枕头上，洗完澡坐下就读一页（提示）；读完一页才允许自己看一集剧（渴望）；目标只有一页，翻开即完成（反应）；读完在日历上打勾并写一句话（奖励）。四步都在，这个习惯才装得起来。";
+
+  function buildSelects() {
+    DATA.forEach(function (item) {
+      var sel = document.getElementById(item.select);
+      if (!sel) return;
+      var ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = "选一个方案……";
+      ph.disabled = true;
+      ph.selected = true;
+      sel.appendChild(ph);
+      item.options.forEach(function (opt) {
+        var o = document.createElement("option");
+        o.value = opt.v;
+        o.textContent = opt.t;
+        sel.appendChild(o);
+      });
+    });
+  }
+
+  function submit() {
+    var correct = 0;
+    DATA.forEach(function (item) {
+      var sel = document.getElementById(item.select);
+      var cell = document.getElementById(item.cell);
+      var got = sel ? sel.value : "";
+      var ok = got === item.correct;
+      if (ok) correct++;
+      if (cell) {
+        cell.classList.toggle("idx-ok", ok);
+        cell.classList.toggle("idx-no", !ok);
+      }
+    });
+
+    var res = document.getElementById("try-result");
+    res.className = "try-result show " + (correct === 4 ? "good" : "part");
+    while (res.firstChild) res.removeChild(res.firstChild);
+
+    var head = document.createElement("p");
+    head.style.margin = "0 0 4px";
+    head.innerHTML = "四个环节里，你选对了 <b>" + correct + " / 4</b>。这是一道诊断练习，不是记忆题。";
+    res.appendChild(head);
+
+    var ul = document.createElement("ul");
+    ul.className = "try-verdict";
+    DATA.forEach(function (item) {
+      var sel = document.getElementById(item.select);
+      var got = sel ? sel.value : "";
+      var chosen = null;
+      item.options.forEach(function (o) { if (o.v === got) chosen = o; });
+      var li = document.createElement("li");
+      var k = document.createElement("span");
+      k.className = "tv-k";
+      k.textContent = item.label;
+      var body = document.createElement("span");
+      if (got === item.correct) {
+        body.className = "tv-ok";
+        body.textContent = "对。" + (chosen ? chosen.why : "");
+      } else if (!got) {
+        body.className = "tv-no";
+        body.textContent = "还没选。先想想这一步缺的是时间地点、吸引力、启动难度，还是即时反馈。";
+      } else {
+        body.className = "tv-no";
+        body.textContent = "再想想。" + (chosen ? chosen.why : "") + " 这一步更好的做法是：「" + item.options.filter(function (o) { return o.v === item.correct; })[0].t + "」";
+      }
+      li.appendChild(k);
+      li.appendChild(body);
+      ul.appendChild(li);
+    });
+    res.appendChild(ul);
+
+    var refWrap = document.createElement("div");
+    refWrap.className = "try-ref";
+    var tag = document.createElement("b");
+    tag.textContent = "参考设计  ";
+    refWrap.appendChild(tag);
+    var sentence = document.createElement("span");
+    sentence.textContent = REF;
+    refWrap.appendChild(sentence);
+    res.appendChild(refWrap);
+
+    var note = document.createElement("p");
+    note.style.margin = "10px 0 0";
+    note.style.fontSize = "12.5px";
+    note.style.color = "var(--muted)";
+    note.textContent = "这不是唯一正确答案：每个环节可以有不同设计。关键是四个环节都得有安排，而不是只靠「这次一定行」。";
+    res.appendChild(note);
+  }
+
+  function reset() {
+    DATA.forEach(function (item) {
+      var sel = document.getElementById(item.select);
+      if (sel) sel.selectedIndex = 0;
+      var cell = document.getElementById(item.cell);
+      if (cell) cell.classList.remove("idx-ok", "idx-no");
+    });
+    var res = document.getElementById("try-result");
+    res.className = "try-result";
+    res.textContent = "";
+  }
+
+  buildSelects();
+  document.getElementById("try-submit").addEventListener("click", submit);
+  document.getElementById("try-reset").addEventListener("click", reset);
+})();
+</script>
+</body>
+</html>

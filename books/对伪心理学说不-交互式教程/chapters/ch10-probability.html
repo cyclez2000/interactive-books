@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 站 · 98.7% 准确率，意味着什么？ — 《对「伪心理学」说不》证据实验室</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch10">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">Ψ</span><span><span class="bt">对「伪心理学」说不</span> <span class="bs">证据实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">STATION 10 / 12 · PART IV</span>
+  <span class="tb-title">98.7% 准确率，意味着什么？</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">STATION 10 · PROBABILISTIC REASONING</p>
+    <p class="chapno">第 <b>10</b> / 12 站 · PART IV · 校准：与随机性和偏见共处</p>
+    <h1>98.7% 准确率，意味着什么？</h1>
+    <p class="lede">概率信息反直觉。一个检测很准，不代表阳性就意味着大概率患病；一个结果很少见，也不代表它不可能发生。这一站用 1000 个人格告诉你：基础率、敏感度和假阳性率如何一起决定一个阳性结果的含义。</p>
+    <p class="bookmap">原书对应：<b>第 10 章「人类认知的阿喀琉斯之踵」</b> · 基础率 / 样本量 / 赌徒谬误 / person-who 统计</p>
+  </header>
+
+  <section class="station">
+    <div class="station-head">
+      <span class="station-no">WORKBENCH 10</span>
+      <h2>基础率急诊室</h2>
+      <span class="station-sub">BAYES IN 1,000 PEOPLE</span>
+    </div>
+    <div class="station-body">
+
+      <div class="toolcard" data-label="工具卡">
+        <h3>准确率不是「阳性即患病」的概率</h3>
+        <p class="mini">一个检测有两个关键参数：<b>敏感度</b>（真有特征的人中，检测阳性的比例）和<b>假阳性率</b>（没有特征的人中，检测误报阳性的比例）。但当我们拿到一个阳性结果时，真正想问的是：<b>在阳性的人里，有多少真的有特征？</b>这还取决于<b>基础率</b>——目标特征在人群中有多常见。基础率越低，阳性里的误报通常越多。</p>
+      </div>
+
+      <div class="case">
+        <div class="case-meta"><span>本案卷宗</span><span>EXHIBIT J · 准确率广告</span></div>
+        <p class="quote">「「脑纹天赋测评」准确率 98.7%！」</p>
+        <p>98.7% 是对什么而言？是「有天赋的人里 98.7% 被测出」，还是「所有被测出的人里 98.7% 真有天赋」，还是「总体上有 98.7% 的判断是对的」？这三个意思完全不同。广告不会告诉你的是：如果大多数孩子本来就没有所谓「天赋异常」，一个高准确率的检测也会产生大量误报。</p>
+      </div>
+
+      <div class="workbench">
+        <div class="wb-head">
+          <span class="wb-label">BAYES</span>
+          <span class="wb-title">1000 个人，四种结果</span>
+          <span class="wb-status" id="bayesStatus">正在计算</span>
+        </div>
+
+        <div class="split">
+          <div>
+            <div class="slider-row">
+              <span class="sl-label">基础率<small>目标特征有多常见</small></span>
+              <input type="range" id="bPrev" min="1" max="30" value="5" step="1" aria-label="基础率百分比">
+              <span class="sl-val" id="bPrevVal">5%</span>
+            </div>
+            <div class="slider-row">
+              <span class="sl-label">敏感度<small>真有特征的人中，检出率</small></span>
+              <input type="range" id="bSens" min="70" max="99" value="90" step="1" aria-label="敏感度百分比">
+              <span class="sl-val" id="bSensVal">90%</span>
+            </div>
+            <div class="slider-row">
+              <span class="sl-label">假阳性率<small>没有特征的人中，误报率</small></span>
+              <input type="range" id="bFpr" min="1" max="20" value="10" step="1" aria-label="假阳性率百分比">
+              <span class="sl-val" id="bFprVal">10%</span>
+            </div>
+            <div class="seg" id="bPresets" style="margin-top:10px">
+              <button type="button" data-preset="default" class="active">默认</button>
+              <button type="button" data-preset="low">低基础率</button>
+              <button type="button" data-preset="high">高基础率</button>
+              <button type="button" data-preset="accurate">高准确率</button>
+            </div>
+            <div class="legend" style="margin-top:12px">
+              <span class="legend-item"><i style="background:var(--assay)"></i>真阳性（有特征，检出）</span>
+              <span class="legend-item"><i style="background:var(--signal)"></i>假阳性（无特征，误报）</span>
+              <span class="legend-item"><i style="background:var(--bayes-fn);border-color:var(--assay)"></i>假阴性（有特征，漏检）</span>
+              <span class="legend-item"><i style="background:var(--bayes-tn);border-color:var(--line)"></i>真阴性（无特征，未检出）</span>
+            </div>
+          </div>
+
+          <div class="bayes-panel">
+            <h4>如果你拿到一个阳性结果……</h4>
+            <div class="big-stat"><span class="n" id="bPPV">—</span><span class="u">真正有特征的概率</span></div>
+            <div class="bp-row"><span>每 1000 人中有特征</span><b id="bDiseased">—</b></div>
+            <div class="bp-row"><span>检测阳性总人数</span><b id="bPos">—</b></div>
+            <div class="bp-row"><span>其中真阳性</span><b id="bTP">—</b></div>
+            <div class="bp-row"><span>其中假阳性</span><b id="bFP">—</b></div>
+            <div class="bp-row"><span>漏检（假阴性）</span><b id="bFN">—</b></div>
+            <p class="small" id="bNote" style="margin:8px 0 0"></p>
+          </div>
+        </div>
+
+        <div class="bayes-grid" id="bGrid" aria-label="1000 人检测结果网格" style="margin-top:12px"></div>
+        <p class="chart-cap">每个小方块代表 1 个人。颜色表示检测结果与真实状态：真阳性、假阳性、假阴性、真阴性。网格按比例填充，四舍五入可能有 1–2 人误差。</p>
+
+        <div class="wb-feedback" id="bFeedback"></div>
+      </div>
+
+      <p class="station-note"><b>关键：</b>「阳性」不是一个终点，而是一个需要更新的信息。基础率、检测质量、后续确认，三者缺一不可。看到「准确率 98.7%」时，先问：<b>它对什么人群、什么标准、什么后果而言？</b>如果误报的代价很高（比如给孩子贴标签、改变教育路径），我们更需要独立确认，而不是一个漂亮的百分比。</p>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2><span class="h2no">10.1</span>基础率忽视：阳性里有多少是误报？</h2>
+    <p>假设一种病在人群中的患病率是 1%，检测的敏感度是 99%，假阳性率是 5%。如果一个人检测阳性，他真正患病的概率是多少？很多人的直觉是「99% 左右」。实际答案约为 <strong>17%</strong>。</p>
+    <p>算法很简单：在 1000 人中，10 人患病，其中约 10 人被检出；990 人健康，其中约 50 人被误报。阳性总人数约 60，其中只有 10 人真的患病，所以 10/60 ≈ 17%。<strong>基础率越低，误报在阳性中的占比就越高。</strong>这不是检测「不准」，而是贝叶斯定理的必然结果。</p>
+
+    <h2><span class="h2no">10.2</span>样本量：小样本更容易产生极端结果</h2>
+    <p>抛 10 次硬币，出现 8 次正面并不罕见；抛 1000 次，出现 80% 正面就非常罕见。小样本的随机波动更大，因此更容易产生看起来惊人、但不可靠的结果。「一项 12 人的研究发现……」和「一项 12,000 人的研究发现……」提供的证据强度不同，原因就在这里。</p>
+    <p>这也是为什么「最初的研究发现」常常在更大样本中减弱：小样本的效应量容易被高估。媒体喜欢报道「惊人发现」，但惊人本身可能就是小样本噪声的信号。</p>
+
+    <h2><span class="h2no">10.3</span>赌徒谬误与「热手」</h2>
+    <p>赌徒谬误是认为独立事件的概率会因为过去的结果而改变：连续五次正面后，觉得「下一次该反面了」。但硬币没有记忆；如果硬币是公平的，下一次正面的概率仍然是 50%。</p>
+    <p>「热手」是另一个版本：一个球员连续命中，观众觉得他「手热」，下一球更可能进。真实比赛中，热手效应可能存在，但比直觉弱得多；连续命中在很大程度上可以由随机波动解释。要区分「真热手」和「随机 streak」，需要大量数据和合适的统计模型，不能只看几场比赛。</p>
+
+    <h2><span class="h2no">10.4</span>person-who 统计：用一个故事反驳一个分布</h2>
+    <p>「我认识一个人，抽烟活到 95 岁，所以吸烟没那么危险。」这是典型的 person-who 统计：用一个生动的个案，去反驳一个关于概率分布的结论。个案当然可以存在——吸烟者中确实有人长寿——但它不能推翻「吸烟平均而言增加风险」这个统计事实。</p>
+    <p>同样，「我认识一个人，用了这个产品就好了」不能证明产品有效；「我认识一个人，没上大学也成功了」不能证明大学没用。个案是分布中的一个点，不是分布本身。</p>
+
+    <h2><span class="h2no">10.5</span>概率思维：在不确定中做更好的判断</h2>
+    <p>概率思维不是让你变得犹豫，而是让你更准确地表达不确定性。与其说「这个检测很准，所以阳性就是有病」，不如说「在这个基础率下，阳性意味着大约 17% 的概率，需要进一步确认」。后者更复杂，但它更接近现实，也更能指导行动。</p>
+    <p>概率思维还意味着接受「我可能错」。一个 80% 的信心不等于确定；一个 5% 的风险不因为「大概率没事」就消失。好的决策不是追求零风险，而是在了解概率和代价的基础上，选择最合适的行动。</p>
+
+    <div class="callout crit">
+      <span class="tag">「98.7%」的三种读法</span>
+      <p>它可能是<b>敏感度</b>（有特征的人里 98.7% 被检出）、<b>特异度</b>（无特征的人里 98.7% 被正确排除）、<b>总体准确率</b>（所有判断中 98.7% 正确），或者只是<b>「我们内部测试的准确率」</b>。<b>不同的定义，会给出完全不同的阳性预测值。</b>在你知道它指什么之前，这个数字几乎不能用于决策。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">某病患病率 1%，检测敏感度 99%，假阳性率 5%。一个人检测阳性，他真正患病的概率最接近：<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>约 17%</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>约 50%</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>约 95%</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>约 99%</span></button>
+    <p class="explain">1000 人中约 10 人患病，其中约 10 人检出；990 人健康，其中约 50 人误报。阳性共约 60 人，真阳性约 10 人，10/60 ≈ 17%。基础率低时，假阳性会占据阳性结果的很大一部分。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">抛一枚公平硬币，连续五次正面。下一次出现反面的概率是：<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>大于 50%，因为「该反了」</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>小于 50%，因为「热手」</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>仍然 50%，如果硬币公平且每次独立</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>无法计算</span></button>
+    <p class="explain">独立事件的概率不会因为过去的结果而改变。连续正面让人感觉「该反了」，这是赌徒谬误。当然，现实中要首先确认硬币是否公平；如果怀疑硬币被做了手脚，那是另一个问题。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">「我认识一个人，抽烟活到 95 岁，所以吸烟没那么危险。」这句话的问题是：<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它使用了太多统计数据</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它用一个极端个案去反驳关于概率分布的结论</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它没有提到这个人的姓名</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它证明了吸烟一定安全</span></button>
+    <p class="explain">吸烟者中确实有人长寿，但这个个案不能推翻「吸烟平均而言增加风险」的统计结论。person-who 统计用分布中的一个点，替代了整个分布。</p>
+  </div>
+
+  <div class="workbench">
+    <div class="wb-head">
+      <span class="wb-label">LAB NOTE</span>
+      <span class="wb-title">实验笔记 · 拆开一个「准确率」</span>
+      <span class="wb-status" data-note-status>自动保存在本机</span>
+    </div>
+    <p class="small" style="margin-top:0">找一个你看到的「准确率」「风险」「命中率」数字。写下它可能指什么（敏感度 / 特异度 / 总体准确率 / 其他），以及它的基础率是多少。如果找不到基础率，说明什么？</p>
+    <textarea class="memo" data-note="ch10-note" rows="5" placeholder="我看到的数字：……&#10;它可能指：……&#10;基础率：……&#10;如果我拿到一个阳性结果，我真正想知道的概率是：……&#10;我还需要什么信息："></textarea>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本检验站完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch09-multiple.html"><span class="dir">← 上一站</span><span class="t">没有一颗「魔术子弹」</span></a>
+      <a class="next" href="ch11-chance.html"><span class="dir">下一站 →</span><span class="t">巧合，没那么巧</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   工作台 10：基础率急诊室
+   ============================================================ */
+(function () {
+  "use strict";
+  const prev = document.getElementById("bPrev");
+  const sens = document.getElementById("bSens");
+  const fpr = document.getElementById("bFpr");
+  const prevVal = document.getElementById("bPrevVal");
+  const sensVal = document.getElementById("bSensVal");
+  const fprVal = document.getElementById("bFprVal");
+  const ppvEl = document.getElementById("bPPV");
+  const diseasedEl = document.getElementById("bDiseased");
+  const posEl = document.getElementById("bPos");
+  const tpEl = document.getElementById("bTP");
+  const fpEl = document.getElementById("bFP");
+  const fnEl = document.getElementById("bFN");
+  const note = document.getElementById("bNote");
+  const grid = document.getElementById("bGrid");
+  const feedback = document.getElementById("bFeedback");
+  const status = document.getElementById("bayesStatus");
+  const presetBtns = Array.prototype.slice.call(document.querySelectorAll("#bPresets button"));
+  const cells = [];
+
+  for (let i = 0; i < 1000; i++) {
+    const cell = document.createElement("i");
+    grid.appendChild(cell);
+    cells.push(cell);
+  }
+
+  function update() {
+    const p = Number(prev.value) / 100;
+    const se = Number(sens.value) / 100;
+    const fp = Number(fpr.value) / 100;
+    prevVal.textContent = prev.value + "%";
+    sensVal.textContent = sens.value + "%";
+    fprVal.textContent = fpr.value + "%";
+    const diseased = Math.round(1000 * p);
+    const healthy = 1000 - diseased;
+    let tp = Math.round(diseased * se);
+    let fn = diseased - tp;
+    let fpos = Math.round(healthy * fp);
+    let tn = healthy - fpos;
+    // adjust to exactly 1000
+    const total = tp + fn + fpos + tn;
+    if (total !== 1000) tn += 1000 - total;
+    const positive = tp + fpos;
+    const ppv = positive > 0 ? tp / positive : 0;
+    ppvEl.textContent = Math.round(ppv * 100) + "%";
+    diseasedEl.textContent = diseased + " 人";
+    posEl.textContent = positive + " 人";
+    tpEl.textContent = tp + " 人";
+    fpEl.textContent = fpos + " 人";
+    fnEl.textContent = fn + " 人";
+    note.textContent = "也就是说，阳性结果中约有 " + tp + " 个真阳性、" + fpos + " 个假阳性。";
+    status.textContent = "基础率 " + prev.value + "% · 阳性预测值 " + Math.round(ppv * 100) + "%";
+
+    let idx = 0;
+    for (let i = 0; i < tp; i++) cells[idx++].className = "tp";
+    for (let i = 0; i < fn; i++) cells[idx++].className = "fn";
+    for (let i = 0; i < fpos; i++) cells[idx++].className = "fp";
+    for (let i = 0; i < tn; i++) cells[idx++].className = "tn";
+
+    if (ppv < 0.2) {
+      feedback.className = "wb-feedback show no";
+      feedback.innerHTML = "<b>阳性里只有约 " + Math.round(ppv * 100) + "% 是真的。</b>基础率太低，假阳性淹没了真阳性。这不是检测「不准」，而是阳性结果在低基础率人群中天然缺乏信息量。需要独立确认，不能直接据此做重大决定。";
+    } else if (ppv < 0.6) {
+      feedback.className = "wb-feedback show";
+      feedback.innerHTML = "<b>阳性里约 " + Math.round(ppv * 100) + "% 是真的。</b>阳性结果有意义，但远不是「确诊」。需要结合其他信息、复检或更特异的检测。";
+    } else {
+      feedback.className = "wb-feedback show ok";
+      feedback.innerHTML = "<b>阳性里约 " + Math.round(ppv * 100) + "% 是真的。</b>在这个基础率和检测质量下，阳性的信息量较高。但「较高」不等于「确定」；仍然要看到误报的可能。";
+    }
+    presetBtns.forEach(function (b) {
+      const match = (b.dataset.preset === "default" && prev.value === "5" && sens.value === "90" && fpr.value === "10") ||
+                    (b.dataset.preset === "low" && prev.value === "1" && sens.value === "90" && fpr.value === "10") ||
+                    (b.dataset.preset === "high" && prev.value === "30" && sens.value === "90" && fpr.value === "10") ||
+                    (b.dataset.preset === "accurate" && prev.value === "5" && sens.value === "99" && fpr.value === "2");
+      b.classList.toggle("active", match);
+    });
+  }
+
+  [prev, sens, fpr].forEach(function (el) { el.addEventListener("input", update); });
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const p = btn.dataset.preset;
+      if (p === "default") { prev.value = 5; sens.value = 90; fpr.value = 10; }
+      if (p === "low") { prev.value = 1; sens.value = 90; fpr.value = 10; }
+      if (p === "high") { prev.value = 30; sens.value = 90; fpr.value = 10; }
+      if (p === "accurate") { prev.value = 5; sens.value = 99; fpr.value = 2; }
+      update();
+    });
+  });
+
+  update();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词条柜：术语、误区与总测验 — 《从0到1》零点工坊</title>
+<meta name="description" content="《从0到1》词条柜：三十三条核心术语，每条一句定义与一句常见误读；十组误区对照、原书十四章地图、十道总测验，以及可导出为 Markdown 的创业手记归档。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+/* ===== 词条柜私有样式 zx- ===== */
+.zx-sub { max-width: 820px; margin: 0 0 4px; font-family: var(--kai); font-size: 13px; letter-spacing: 0.06em; color: var(--muted); }
+.zx-llabel { margin: 30px 0 9px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--jin-2); }
+.zx-lessons { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line-strong); background: var(--line); }
+.zx-l { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 10px 11px; background: var(--card); text-decoration: none; color: var(--ink); transition: background 0.15s ease; }
+.zx-l:hover { background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); color: var(--ink); }
+.zx-l b { font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: 0.1em; color: var(--jin-2); }
+.zx-l span { font-family: var(--serif); font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+.zx-l i { font-style: normal; font-family: var(--kai); font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+.zx-note { max-width: 860px; margin: 0 0 14px; font-family: var(--kai); font-size: 12.5px; line-height: 1.85; color: var(--muted); }
+.zx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 12px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line-strong); background: var(--card); }
+.zx-slabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--jin-2); }
+.zx-search { flex: 1 1 240px; min-width: 0; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); padding: 8px 11px; font-size: 13.5px; border-radius: 2px; }
+.zx-search:focus { outline: 2px solid var(--dian); outline-offset: 2px; border-color: var(--dian); background: var(--card); }
+.zx-count { margin-left: auto; font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap; }
+.zx-count b { font-size: 12px; color: var(--qing-2); }
+.zx-bh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 26px 0 10px; font-size: 15px; }
+.zx-bh span { margin-left: auto; font-family: var(--mono); font-size: 9.5px; font-weight: 400; letter-spacing: 0.08em; color: var(--muted); }
+.zx-block.zx-hide { display: none; }
+.zx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(246px, 1fr)); gap: 12px; }
+.zx-term { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px 11px; border: 1px solid var(--line); border-top: 2px solid var(--line-strong); background: var(--card); }
+.zx-term-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 7px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); }
+.zx-term h4 { font-size: 15.5px; line-height: 1.3; }
+.zx-en { max-width: 52%; font-family: var(--mono); font-size: 8px; letter-spacing: 0.07em; line-height: 1.55; text-align: right; color: var(--jin-2); word-break: break-word; }
+.zx-def { margin: 0 0 7px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.zx-mis { margin: 0; padding-left: 8px; border-left: 2px solid var(--zhu-soft); font-size: 11.5px; line-height: 1.75; color: var(--ink-3); }
+.zx-mis b { font-family: var(--kai); font-weight: 400; color: var(--zhu-2); }
+.zx-term.zx-hide { display: none; }
+.zx-empty { display: none; margin: 16px 0 0; padding: 22px 18px; border: 1px dashed var(--line-strong); background: var(--paper-2); text-align: center; font-family: var(--kai); font-size: 13px; line-height: 1.9; color: var(--ink-3); }
+.zx-empty.zx-show { display: block; }
+.zx-myth td:first-child { width: 25%; font-family: var(--kai); font-size: 13.5px; color: var(--ink); }
+.zx-myth td:nth-child(2) { color: var(--ink-2); }
+.zx-myth td:nth-child(3) { color: var(--zhu-2); }
+.zx-arc { padding: 16px 18px 18px; border: 1px solid var(--line-strong); background: var(--card); }
+.zx-arc-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; }
+.zx-arc-btns .zx-count { margin-left: auto; }
+.zx-arc-status { margin: 0 0 10px; font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.zx-arc-empty { display: none; margin: 6px 0 0; padding: 14px 15px; border: 1px dashed var(--line-strong); background: var(--paper-2); font-family: var(--kai); font-size: 12.5px; line-height: 1.85; color: var(--ink-3); }
+.zx-arc.zx-none .zx-arc-empty { display: block; }
+.zx-arc.zx-none [data-archive] > p.small { display: none; }
+.zx-pager { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.zx-pager a.next { text-align: left; }
+.zx-callout { max-width: 800px; margin-left: auto; margin-right: auto; }
+.zx-fnote { margin: 14px 0 0; }
+@media (max-width: 1000px) {
+  .zx-lessons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .zx-grid { grid-template-columns: 1fr; }
+  .zx-count { margin-left: 0; }
+  .zx-arc { padding: 14px 13px 16px; }
+  .zx-pager { grid-template-columns: 1fr; }
+  .zx-myth { display: block; }
+  .zx-myth thead { display: none; }
+  .zx-myth tbody { display: block; }
+  .zx-myth tr { display: block; border-top: 2px solid var(--line-strong); }
+  .zx-myth tr:first-child { border-top: 0; }
+  .zx-myth td { display: block; border-top: 0; padding: 8px 12px; }
+  .zx-myth td + td { border-top: 1px dashed var(--line); }
+  .zx-myth td:first-child { width: auto; }
+  .zx-myth td::before { content: attr(data-label); display: block; margin-bottom: 3px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; color: var(--jin-2); }
+}
+@media (max-width: 520px) {
+  .zx-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; border: 0; background: none; }
+  .zx-l { border: 1px solid var(--line); }
+}
+</style>
+</head>
+<body data-page="glossary">
+
+<nav class="topbar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">00</span><span><span class="bt">从0到1</span> <span class="bs">零点工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">GLOSSARY · 词条柜</span>
+<span class="tb-title">术语 · 误区 · 测验 · 手记</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜班</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">REFERENCE · GLOSSARY, MYTHS &amp; FINAL TEST</p>
+<p class="chapno">参考页 · 词条与误区 · 可跳读 · <span class="coords">约 20 分钟</span></p>
+<h1>词条柜</h1>
+<p class="zx-sub">三十三个词、十句错话、十四章地图、十道题。</p>
+<p class="lede">九课走完，留下来的不是九件工具，而是几个能当场把话拦下来的区分：水平进步与垂直进步、竞争与垄断、所有权与控制权。这一页把它们收进一只抽屉——三十三条词条，每条一句定义、一句常见误读；十句走样的话；十四章地图；十道总测验；还有你在各工位写下的创业手记，可复制、导出、清空。它不替你判断，只在你快把词用错时拉你一下。</p>
+<p class="bookmap">原书对应：<b>全书 14 章</b> · 词条口径为本教程教学概括，不是原书原文 · 除标注「直译」外不引原文</p>
+</header>
+
+<p class="zx-llabel">九课速览 · 点一格回到那一课</p>
+<nav class="zx-lessons" aria-label="九课速览">
+<a class="zx-l" href="chapters/ch01-fangxiang.html" title="从 0 到 1：进步的两个方向"><b>01</b><span>方向</span><i>造新的，还是铺旧的</i></a>
+<a class="zx-l" href="chapters/ch02-qiwenti.html" title="七个问题：先给想法做一次体检"><b>02</b><span>七问</span><i>先给想法做体检</i></a>
+<a class="zx-l" href="chapters/ch03-longduan.html" title="垄断：为什么成功的企业都不同"><b>03</b><span>垄断</span><i>利润究竟从哪来</i></a>
+<a class="zx-l" href="chapters/ch04-hufa.html" title="后发优势：四道护城河与十年后的现金流"><b>04</b><span>护城河</span><i>谁能最后一个倒下</i></a>
+<a class="zx-l" href="chapters/ch05-mici.html" title="幂次法则：少数赢家决定全部"><b>05</b><span>幂次</span><i>少数决定全部</i></a>
+<a class="zx-l" href="chapters/ch06-mimi.html" title="秘密：还有什么没被发现"><b>06</b><span>秘密</span><i>还有什么没人做</i></a>
+<a class="zx-l" href="chapters/ch07-jichu.html" title="基础：股权、团队与那 20 个人"><b>07</b><span>基础</span><i>股权、团队与地基</i></a>
+<a class="zx-l" href="chapters/ch08-fenxiao.html" title="分销：好产品不会自己长脚"><b>08</b><span>分销</span><i>渠道要对上客单价</i></a>
+<a class="zx-l" href="chapters/ch09-renji.html" title="人与机器：最后一课，以及你的一页纸"><b>09</b><span>人机</span><i>分工，以及一页纸</i></a>
+</nav>
+
+<!-- ================= 01 词条 ================= -->
+<div class="section-head" id="terms">
+<span class="no">01 / 词条</span>
+<h2>三十三个词，够你把九课串起来</h2>
+<span class="hint">按九课分组 · 可搜中文或英文</span>
+</div>
+<p class="zx-note">每条一句定义、一句常见误读。定义是本教程的口径，不是原书原文；想看清上下文，就顺着分组上标的课次回去读那一节。搜中文名、英文名或卡片里的词都行，例如「折现」「monopoly」「CAC」。</p>
+<div class="zx-tools">
+<label class="zx-slabel" for="zx-q">筛选词条</label>
+<input class="zx-search" id="zx-q" type="search" placeholder="中文、英文或关键词" autocomplete="off">
+<button class="btn ghost small" id="zx-clear" type="button">清空</button>
+<span class="zx-count" id="zx-count" aria-live="polite">共 33 条</span>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">方向 · 造新的，还是铺旧的<span>第 01 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>0→1</h4><span class="zx-en">ZERO TO ONE</span></div>
+<p class="zx-def">让世界多出一种此前不存在的能力，总量因此变大；衡量的是新东西，不是新公司。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「新公司」或「新 App」：开公司、进城市、换包装，多数时候只是复制。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>1→n</h4><span class="zx-en">ONE TO N</span></div>
+<p class="zx-def">把一件已经成立的事复制到更多地方、更多人手上；靠规模与效率取胜，不新增总量。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「低级的活」：它的价值真实，只是天花板由竞争决定，别人也能复制。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>水平进步</h4><span class="zx-en">HORIZONTAL PROGRESS</span></div>
+<p class="zx-def">从 1 到 n 的进步：把已有的东西铺开，让更多人用上；在本书里与全球化是同一件事（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「横向扩张」这类说法：判据是总量有没有变多，不是版图有没有变大。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>垂直进步</h4><span class="zx-en">VERTICAL PROGRESS</span></div>
+<p class="zx-def">从 0 到 1 的进步：做出此前做不到的事，让总量变多；在本书里与技术是同一件事（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「科技行业」：农场用新育种法可以是，互联网公司改界面通常不是。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>技术</h4><span class="zx-en">TECHNOLOGY</span></div>
+<p class="zx-def">把知识变成新的做事方式，让同样的投入产出更多；本书用它指垂直进步的那一侧（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「高科技」：新旧不看行业标签，看它有没有让此前做不到的事变得可行。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>全球化</h4><span class="zx-en">GLOBALIZATION</span></div>
+<p class="zx-def">把已经成立的产品、流程与制度铺到更多国家与人群；是从 1 到 n 的主要形态（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「进步的全部」：只靠它，总量不变，复制者越多，分到的越薄。</p>
+</article>
+
+</div>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">结构 · 钱从哪里来<span>第 03 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>完全竞争</h4><span class="zx-en">PERFECT COMPETITION</span></div>
+<p class="zx-def">许多卖家提供同质产品、进出自由、信息充分的市场模型；价格被压到接近成本，超额利润趋近于零。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「竞争越充分越好」：对顾客是好事，对企业是利润的尽头。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>垄断</h4><span class="zx-en">MONOPOLY</span></div>
+<p class="zx-def">一家公司在一个市场里占据足够大的份额，能自己定价，并有闲钱为十年后投入。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「违法」的同义词：违法的是排除竞争的手段，不是赢下市场的结果。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>创造性垄断</h4><span class="zx-en">CREATIVE MONOPOLY</span></div>
+<p class="zx-def">靠做出新东西、解决独特问题而获得的垄断；拿走的利润来自新增价值，而不是从别人手里抢。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「所有垄断都好」：它也会变懒、会挡后来者，需要竞争与监管盯着。</p>
+</article>
+
+</div>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">护城河 · 谁能最后一个倒下<span>第 04 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>专有技术</h4><span class="zx-en">PROPRIETARY TECHNOLOGY</span></div>
+<p class="zx-def">别人拿不到、也做不出的技术；判据是它比现有方案好一个数量级，而不是好一点（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「专利数量」：专利可以绕开，好 10 倍的体验绕不开。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>网络效应</h4><span class="zx-en">NETWORK EFFECTS</span></div>
+<p class="zx-def">用户越多，产品对每个用户越有用；价值随节点增加而上升，后来者很难把整张网搬走。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「用户多」：如果新增用户不改善老用户，那只是规模，不是网络效应。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>规模经济</h4><span class="zx-en">ECONOMIES OF SCALE</span></div>
+<p class="zx-def">产量越大、单位成本越低；软件与平台的边际成本趋近于零，规模本身就成了一道墙。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「大就是强」：规模给的是成本优势，也可能带来官僚与迟钝。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>品牌</h4><span class="zx-en">BRAND</span></div>
+<p class="zx-def">顾客在信息不足时替你做的判断：它降低选择成本，也允许同样的东西卖得更贵。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「广告投放量」：广告买得到知名度，买不到「非你不可」的理由。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>后发优势</h4><span class="zx-en">LAST MOVER ADVANTAGE</span></div>
+<p class="zx-def">不争第一个做，而在别人验证之后做出更好的版本，并把结构守到最后（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「慢就好」：后发的前提是，别人已经在场，你仍能好 10 倍。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>先发优势</h4><span class="zx-en">FIRST MOVER ADVANTAGE</span></div>
+<p class="zx-def">先进入者能先拿到稀缺位置、标准与用户习惯；它成立的前提是这件事存在锁定效应。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「先到先得」：先发只是机会，不是壁垒；抢跑常常变成替后来者试错。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>未来现金流</h4><span class="zx-en">FUTURE CASH FLOWS</span></div>
+<p class="zx-def">一家公司今天值多少，取决于它余生能产生多少现金，以及这些现金折回今天值多少（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「明年的利润」：估值看长期总和，所以增长与护城河比当期数字更重。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>折现</h4><span class="zx-en">DISCOUNTING</span></div>
+<p class="zx-def">把未来的钱换算成今天的钱：未来的钱要打折，因为要等、有风险、也有别的用处。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「随便打个折」：折现率里含着风险判断，同样的钱在不同公司身上价值不同。</p>
+</article>
+
+</div>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">幂次与秘密 · 少数与无人区<span>第 05–06 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>幂次法则</h4><span class="zx-en">THE POWER LAW</span></div>
+<p class="zx-def">少数样本贡献绝大部分结果：收益不按平均分配，而是被头部吃掉（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「All in」：它说的是分布形状，不是下注策略；错的下注越大，损失越确定。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>正态分布</h4><span class="zx-en">NORMAL DISTRIBUTION</span></div>
+<p class="zx-def">结果围绕平均值集中、极端值罕见的分布；许多自然测量符合它，投资回报通常不符合。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「世界的默认形状」：用平均值看幂次领域，会低估头部、高估中位。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>秘密</h4><span class="zx-en">SECRETS</span></div>
+<p class="zx-def">重要、很少有人同意你、而且可以被验证的判断；它处在「人人都知道」与「不可能知道」之间。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「内幕」：内幕是别人知道而你不知道，秘密是你想到而别人不信。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>自然秘密</h4><span class="zx-en">SECRETS OF NATURE</span></div>
+<p class="zx-def">关于物质世界还没弄清的规律与做法：材料、生物、能源、制造（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「已经被研究完了」：很多自然秘密没被解开，只是解开它很贵、很慢。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>人类秘密</h4><span class="zx-en">SECRETS OF PEOPLE</span></div>
+<p class="zx-def">关于人怎么想、怎么合作、怎么被组织起来，却没人愿意承认或没人去做的事（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「阴谋」：它常常是大家都看得见的常识，只是没人愿意照着行动。</p>
+</article>
+
+</div>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">组织 · 三种权利与两张表<span>第 07 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>所有权</h4><span class="zx-en">OWNERSHIP</span></div>
+<p class="zx-def">谁持有股份、按比例分剩余收益；它回答「公司值钱的时候，钱归谁」（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「谁说了算」：持股多不等于能决定日常事务，也不等于能决定卖不卖。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>经营权</h4><span class="zx-en">POSSESSION</span></div>
+<p class="zx-def">谁在日常里做决定、带团队、推事情；它回答「这周该做什么，由谁来定」（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「打工」：创始人被换掉 CEO 之后，失去的只是这一层。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>控制权</h4><span class="zx-en">CONTROL</span></div>
+<p class="zx-def">谁决定董事会、重大事项与最终否决；它回答「公司要不要卖、CEO 由谁当」（大意）。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「股比的副产品」：投票权安排与董事会席位能让三者分离。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>期权池</h4><span class="zx-en">OPTION POOL</span></div>
+<p class="zx-def">预留给未来员工的股份，通常从创始人与早期股东的比例里划出来。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「额外发的福利」：它的成本由现有股东按比例承担，就是稀释。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>稀释</h4><span class="zx-en">DILUTION</span></div>
+<p class="zx-def">新股发行后，老股东手里那一份变小；比例下降，但公司变大时价值未必下降。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「一定亏」：换来的资源若让公司长得更快，你的绝对价值可能更高。</p>
+</article>
+
+</div>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">分销 · 渠道要对上客单价<span>第 08 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>分销</h4><span class="zx-en">DISTRIBUTION</span></div>
+<p class="zx-def">把产品送到能付钱的人手里的一切动作：销售、渠道、广告、推荐、产品内置的传播。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「营销部的事」：渠道决定客单价能撑多重的销售，产品阶段就要算。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>获客成本（CAC）</h4><span class="zx-en">CUSTOMER ACQUISITION COST · CAC</span></div>
+<p class="zx-def">平均花多少钱拿到一个愿意付钱的客户：销售与市场投入，除以新增客户数。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「广告单价」：要算上人力、折扣与渠道分成，且必须低于客户终身贡献。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>病毒式增长</h4><span class="zx-en">VIRAL GROWTH</span></div>
+<p class="zx-def">用户在使用产品的过程中顺手把产品带给别人；传播发生在产品内部，不额外买流量。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「刷屏」：病毒式的前提是转发对用户自己有用——省钱、省事、有面子。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>复杂销售</h4><span class="zx-en">COMPLEX SALES</span></div>
+<p class="zx-def">客单价高、决策链长、需要多轮沟通与定制的大额交易；一单可能顶别人一年。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「销售能力差才需要」：百万级的单子不可能靠自助结账完成。</p>
+</article>
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>产品驱动增长</h4><span class="zx-en">PRODUCT-LED GROWTH</span></div>
+<p class="zx-def">让产品自己完成获客与转化：免费试用、协作邀请、默认分享，销售环节后置或省略。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「不用销售」：它只适合客单价低、上手快的产品，且要求体验极顺。</p>
+</article>
+
+</div>
+</div>
+
+<div class="zx-block">
+<h3 class="zx-bh">收束 · 做事的人<span>第 09 课</span></h3>
+<div class="zx-grid">
+
+<article class="zx-term">
+<div class="zx-term-top"><h4>创始人悖论</h4><span class="zx-en">THE FOUNDER'S PARADOX</span></div>
+<p class="zx-def">做出极端事情的人，往往有极端的性格；同一套特质既解释了他的成功，也预示了他的风险。</p>
+<p class="zx-mis"><b>常见误读：</b>不是「创始人神话」：极端不是必要条件，把异常当标准会筛掉很多能做事的人。</p>
+</article>
+
+</div>
+</div>
+
+<p class="zx-empty" id="zx-empty" role="status">没有匹配的词条。换一个更短的词，或点「清空」回到全部 33 条。</p>
+
+<!-- ================= 02 误区对照 ================= -->
+<div class="section-head" id="myths">
+<span class="no">02 / 误区对照</span>
+<h2>十句常被说走样的话</h2>
+<span class="hint">常见说法 → 实际含义 → 为什么会错</span>
+</div>
+<p class="zx-note">这十句不是全错，而是把一句有条件的话，说成了一句没有条件的话。中列是这个词的实际含义，右列说清误读发生在哪一步——把机制看对了，话就不容易再说歪。</p>
+<div class="table-wrap">
+<table class="tbl zx-myth">
+<thead><tr><th scope="col">常见说法</th><th scope="col">实际含义</th><th scope="col">为什么会错</th></tr></thead>
+<tbody>
+<tr><td data-label="常见说法">「垄断就是违法。」</td><td data-label="实际含义">垄断是一种市场结构：一家公司在某个市场里占足够大的份额，能自己定价，有余粮做长期投入。</td><td data-label="为什么会错">违法的是排除竞争的手段——牌照、排他协议、掠夺性定价；不是赢下市场的结果。混为一谈，会把「做出别人做不出的东西」也当成罪。</td></tr>
+<tr><td data-label="常见说法">「0→1 就是发明。」</td><td data-label="实际含义">从 0 到 1 是让世界多出一种此前做不到的能力，可以是新零件，也可以是新组合。</td><td data-label="为什么会错">iPhone 不是第一台智能手机，它把触控、应用商店与随身音乐组合成新用法。只盯「发明」，会漏掉组合式创造，也会把「没人做过」当成自动成立。</td></tr>
+<tr><td data-label="常见说法">「从 1 到 n 是低级的活。」</td><td data-label="实际含义">复制让更多人以更低成本用上已经成立的东西，价值与利润都真实。</td><td data-label="为什么会错">疫苗冷链、连锁、基础设施都是 1→n。真正的问题不是它不体面，而是它的天花板由竞争决定：你能复制，别人也能。</td></tr>
+<tr><td data-label="常见说法">「幂次法则就是 All in。」</td><td data-label="实际含义">幂次描述结果分布：少数标的拿走绝大部分回报，最好的一笔可能等于其余之和（大意）。</td><td data-label="为什么会错">分布形状不等于下注策略。把「头部通吃」读成「押一把大的」，恰好漏掉前提——你得先有看懂那个头部的判断；否则下得越重，错得越贵。</td></tr>
+<tr><td data-label="常见说法">「秘密就是内幕消息。」</td><td data-label="实际含义">秘密是重要、很少有人同意你、且能被验证的判断。</td><td data-label="为什么会错">内幕是别人知道而你不知道，靠关系；秘密是你想到而别人不信，靠思考与行动。少数人同意也不等于正确，所以还要加上「可被验证」这一条。</td></tr>
+<tr><td data-label="常见说法">「七问是成功公式。」</td><td data-label="实际含义">七问是一张筛查清单，在投入前找出最弱的一环：工程、时机、垄断、团队、分销、持久、秘密。</td><td data-label="为什么会错">七问全过也会失败，没过也可能活下来（执行、时机、运气）。把它当公式，人会拿清单替代判断，而且会把「时机」变成事后解释。</td></tr>
+<tr><td data-label="常见说法">「护城河就是先发。」</td><td data-label="实际含义">护城河是专有技术、网络效应、规模经济、品牌这四样能长期挡住竞争的东西。</td><td data-label="为什么会错">先发只是机会，不是壁垒。抢跑之后守不住，等于替后来者试错、教育市场、付学费；反过来，后来者也能靠这四样建立壁垒。</td></tr>
+<tr><td data-label="常见说法">「销售就是打广告。」</td><td data-label="实际含义">销售是把产品送到能付钱的人手里的一整套动作，渠道重量要和客单价匹配。</td><td data-label="为什么会错">百万级的订单靠复杂销售，十元的产品靠广告或病毒式；用错渠道，产品再好也到不了付钱的人手里。顾客不会自己找上门（直译，蒂尔《从0到1》）。</td></tr>
+<tr><td data-label="常见说法">「股权就是控制权。」</td><td data-label="实际含义">所有权（分钱）、经营权（做事）、控制权（决定董事会与重大事项）是三件事。</td><td data-label="为什么会错">投票权安排、董事会席位与双层股权能让三者分离。不提前写清，出事那天才发现自己只剩股份；具体条款请咨询律师。</td></tr>
+<tr><td data-label="常见说法">「人机互补，所以我的岗位不会被替代。」</td><td data-label="实际含义">机器擅长可重复、数据密集、边界清晰的任务；人擅长判断、语境、因果与责任。</td><td data-label="为什么会错">总机、录入、基础翻译这些任务确实被替代了。互补说的是任务的分工，不是岗位的豁免，更不是某个人的安全。</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ================= 03 原书地图 ================= -->
+<div class="section-head" id="book">
+<span class="no">03 / 原书地图</span>
+<h2>十四章，一句话一章</h2>
+<span class="hint">章名译法以常见译法为准</span>
+</div>
+<p class="zx-note">这张表只做一件事：让你在查某个词时，知道它出自哪一章。中文译名用常见译法，不同版本可能略有差异；「一句话」是本教程的教学概括，不是原书摘要。</p>
+<div class="table-wrap">
+<table class="tbl">
+<thead><tr><th scope="col">章</th><th scope="col">英文标题</th><th scope="col">中文常见译名</th><th scope="col">一句话</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>The Challenge of the Future</td><td>未来的挑战</td><td>水平进步（1→n，全球化）与垂直进步（0→1，技术）是两种完全不同的进步。</td></tr>
+<tr><td>2</td><td>Party Like It's 1999</td><td>像 1999 年那样狂欢</td><td>互联网泡沫留下的四条「教训」，每一条都值得反过来看。</td></tr>
+<tr><td>3</td><td>All Happy Companies Are Different</td><td>所有成功的企业都是不同的</td><td>完全竞争把利润压到零；垄断才养得起未来。</td></tr>
+<tr><td>4</td><td>The Ideology of Competition</td><td>竞争意识</td><td>竞争是一种被当成美德的意识形态；它常让人盯着对手，忘了真正的问题。</td></tr>
+<tr><td>5</td><td>Last Mover Advantage</td><td>后发优势</td><td>重要的不是第一个做，而是最后一个倒下；四道护城河加未来现金流。</td></tr>
+<tr><td>6</td><td>You Are Not a Lottery Ticket</td><td>成功不是中彩票</td><td>对未来的四种态度（确定与不确定、乐观与悲观）；计划仍然有用。</td></tr>
+<tr><td>7</td><td>The Power Law</td><td>向钱看</td><td>风险投资的回报服从幂次分布，不是正态分布。</td></tr>
+<tr><td>8</td><td>Secrets</td><td>秘密</td><td>还有重要的事没人做，因为它们看起来像秘密。</td></tr>
+<tr><td>9</td><td>Foundations</td><td>基础决定命运</td><td>所有权、经营权、控制权；早期团队与股权结构决定后面的一切。</td></tr>
+<tr><td>10</td><td>The Mechanics of Mafia</td><td>打造帮派文化</td><td>强共识、强使命的小团队，比「一家人」式的松散文化更能打。</td></tr>
+<tr><td>11</td><td>If You Build It, Will They Come?</td><td>顾客不会自动上门</td><td>分销和产品一样重要；四种渠道对应四种客单价。</td></tr>
+<tr><td>12</td><td>Man and Machine</td><td>人类和机器</td><td>机器与人是互补，不是替代；最值钱的公司用机器增强人。</td></tr>
+<tr><td>13</td><td>Seeing Green</td><td>绿色能源与特斯拉</td><td>用七个问题检验清洁能源：特斯拉过了，Solyndra 没过。</td></tr>
+<tr><td>14</td><td>The Founder's Paradox</td><td>创始人的悖论</td><td>极端的创始人做出极端的事，也带来极端的风险。</td></tr>
+<tr><td>结语</td><td>Conclusion: Stagnation or Singularity?</td><td>停滞还是奇点</td><td>四种未来：反复崩溃、平台期、灭绝、起飞。</td></tr>
+</tbody>
+</table>
+</div>
+<p class="zx-note">最后一行是结语，不属于十四章，一并列出以便对照。表中不写页码、版次与出版信息：不同版本对不上，写了反而误导。</p>
+
+<!-- ================= 04 总测验 ================= -->
+<div class="section-head" id="final">
+<span class="no">04 / 总测验</span>
+<h2>十道题，把词的边界钉住</h2>
+<span class="hint">点选项即判分 · 每题一解析</span>
+</div>
+<p class="zx-note">十道题覆盖九课最容易混的边界，不考记忆，考判断。点下选项就锁定并给出解析；答错也没关系，顺着解析里的课次回去读那一段，比重新点一遍有用。</p>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">判断一件事是不是从 0 到 1，最硬的标准是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>是不是一家新成立的公司。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>世界是否多出了一种此前做不到的能力。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>技术含量高不高，团队里有没有博士。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>有没有拿到知名机构的融资。</span></button>
+<p class="explain">判断标准是「世界是否多出了一种此前做不到的能力」，不是公司新不新、技术密度高不高、融了多少钱。iPhone 不是第一台智能手机，却让一种使用方式第一次成立；而一家新公司做的大多是复制。注意：0→1 也不会自动变成生意，后面还要过七问。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">完全竞争与垄断，最实质的差别在哪？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>垄断者的道德水平更高。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>完全竞争里没有公司能活下来。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>垄断一定靠政府发的牌照。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>完全竞争把价格压到接近成本，垄断留下做长期投入的余粮。</span></button>
+<p class="explain">完全竞争里同质产品、进出自由，价格被压到接近成本，超额利润趋零；垄断者能自己定价，才有余粮做十年后的事。A 是道德判断，不是经济结构；B 不成立，完全竞争里有活得很好的公司，只是利润薄；C 把一种垄断的来源说成了全部。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">创造性垄断与靠牌照的垄断，区别在哪？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>前者靠做出别人做不出的东西赚钱，后者靠不让别人进来。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>前者的公司规模一定更小。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>前者一定是科技公司，后者一定是传统行业。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者没有区别，都该反对。</span></button>
+<p class="explain">区别在利润从哪来：创造性垄断靠解决一个独特问题、靠别人做不出的东西收钱；靠牌照与排他协议的垄断，靠的是拦住入口。前者也会变懒、也需要监管，所以不是「所有垄断都好」；但把两者混为一谈，会把做出新东西也当成罪。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 4 题</span>
+<p class="q-text">四道护城河里，哪一条最容易被误当成「用户多」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>专有技术。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>品牌。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>网络效应。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>规模经济。</span></button>
+<p class="explain">网络效应的判据是「新增用户有没有让老用户更好用」。用户多、彼此却不发生关系，那是规模：它能摊薄成本，却挡不住别人用同样的成本另起一张网。品牌靠的是信任，专有技术靠的是好 10 倍，都不等于用户数。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 5 题</span>
+<p class="q-text">关于幂次法则，哪种说法最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>分散投资一定安全。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>少数标的拿走绝大部分回报，分布不按平均值。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>应该把全部资源押在一件事上。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有行业都服从幂次分布。</span></button>
+<p class="explain">幂次描述的是结果分布：少数标的拿走绝大部分回报，最好的一笔可能等于其余之和（大意）。它不是下注策略——「押一把大的」漏掉了前提：你得先有看懂那个头部的判断。它也不是普适规律：资产配置里的分散仍然合理，只是别用平均值的直觉看幂次领域。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 6 题</span>
+<p class="q-text">一个判断要成为「秘密」，需要同时满足哪些条件？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只有你一个人知道。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>没有人相信，也无法验证。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>大家都同意，只是没人说出来。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>重要、很少有人同意你、而且可以被验证。</span></button>
+<p class="explain">三个条件缺一不可：重要、很少有人同意你、而且可被验证。只有你知道，是内幕；没人相信又无法检验，是猜测或阴谋论；人人都同意，是共识，不是机会。秘密还要靠行动才成立——想出来不算，做出来才算。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 7 题</span>
+<p class="q-text">创始人持股 40%、担任 CEO、董事会五席中占两席。哪句最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>三样都在手，控制权很稳固。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>有 40%，就等于有控制权。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>所有权与经营权在手，控制权未必。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>不到 51%，就什么权利都没有。</span></button>
+<p class="explain">所有权是持股分钱，经营权是日常决策，控制权是董事会与重大事项。40% 加 CEO，说明前两样在手；五席只占两席，意味着换 CEO、卖公司这类事你未必说了算。三者可以分离，所以要在第一天写清，而不是等出事再谈——具体条款请咨询律师。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 8 题</span>
+<p class="q-text">公司划出 15% 的期权池，对创始人意味着什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>比例被稀释；若换来更强的团队与更快的增长，绝对价值未必下降。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>没有任何成本，反正是「预留」。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>等于把 15% 的现金发给员工。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只在公司上市那天才生效。</span></button>
+<p class="explain">期权池通常从现有股东的比例里划出，所以你是被稀释的一方：成本不是现金，是你那一份的比例。但如果这笔稀释换来更强的团队、公司长得更快，你手里的绝对价值可能更高。反过来，为了守住百分比而招不到关键的人，是更贵的错误。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 9 题</span>
+<p class="q-text">客单价一百万元、目标客户只有两百个，最匹配的渠道是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>病毒式增长。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>复杂销售。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>营销广告。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>产品驱动增长。</span></button>
+<p class="explain">客单价决定渠道重量：百万级的单子决策链长、要定制、要反复沟通，只能靠复杂销售。病毒式与产品驱动增长要求客单价低、上手快、传播对用户自己有用；营销广告适合低价消费品。用错渠道，产品再好也到不了付钱的人手里。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 10 题</span>
+<p class="q-text">关于人与机器的分工，哪句最站得住？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>机器做不了的事，才轮得到人做。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>人机互补，所以岗位不会被替代。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>机器擅长可重复、数据密集、边界清晰的任务；判断、语境与责任仍归人。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>把 AI 接进流程，效率就会提高。</span></button>
+<p class="explain">互补说的是任务，不是岗位。机器擅长可重复、数据密集、边界清晰的事；判断、语境、因果与责任仍归人。但总机、录入、基础翻译这些任务确实被替代了——「互补所以我的岗位安全」是一句安慰话。该做的是把工作拆成任务，看哪一段交出去。</p>
+</div>
+
+<!-- ================= 05 创业手记归档 ================= -->
+<div class="section-head" id="archive">
+<span class="no">05 / 创业手记</span>
+<h2>你在九课里写下的东西</h2>
+<span class="hint">只存在本机 · 可复制 / 导出 / 清空</span>
+</div>
+<div class="zx-arc">
+<p class="zx-note">下面汇总你在九个工位末尾「创业手记」里写下的内容。它们只保存在这台设备的浏览器里，不会上传，换一台设备就看不到。你可以复制成文本、导出为 Markdown 存进自己的笔记软件，或者一键清空；清空只删本机这一份。</p>
+<div class="zx-arc-btns">
+<button class="btn solid small" type="button" data-archive-copy>复制</button>
+<button class="btn small" type="button" data-archive-download>导出为 Markdown</button>
+<button class="btn ghost small" type="button" data-archive-clear>清空</button>
+<span class="zx-count">共 <b data-archive-count>0</b> 条</span>
+</div>
+<p class="zx-arc-status" data-archive-status aria-live="polite">暂无归档</p>
+<div data-archive></div>
+<p class="zx-arc-empty">还没有记录。在任意一课末尾的「创业手记」里写一条，这里会自动汇总。记录只在这台设备的浏览器里，不经过服务器；清空即删，无法恢复。</p>
+</div>
+
+<!-- ================= 06 使用边界 ================= -->
+<div class="section-head" id="limits">
+<span class="no">06 / 使用边界</span>
+<h2>这一页站在哪里</h2>
+<span class="hint">非官方 · 非建议</span>
+</div>
+<div class="prose">
+<p>这是《从0到1》的非官方学习材料，不是原书，也不代表作者或出版方。词条定义、误区对照、测验解析与章名译法，都是本教程的教学概括；除标注「直译」的短句外，没有引用原文，也不标注页码与版次。</p>
+<p>它不构成投资、法律、税务或任何专业建议。涉及股权、融资、期权与税务的具体安排，请咨询律师与财务顾问。页面里的数字、评分与示例（若有）都是教学示意模型，不预测任何真实结果，也不承诺任何回报。</p>
+</div>
+<div class="callout crit zx-callout"><span class="tag">边界</span><p>词条能帮你把话说准，不能替你判断：同一个词在不同市场、不同阶段的含义会变。两种谎言正好相反——在血海里，人人都说自己独一无二；真垄断者反而说自己竞争激烈（大意）。所以回到那句最要紧的追问：有什么重要的事实，是很少有人同意你的？（直译，蒂尔《从0到1》）</p></div>
+
+<footer class="pagefoot">
+<nav class="pager zx-pager" aria-label="相关页面">
+<a href="index.html"><span class="dir">← 回到首页</span><span class="t">九个工位与三条路线</span></a>
+<a class="next" href="toolkit.html"><span class="dir">下一步 →</span><span class="t">去工具间：六件仪器与速查表</span></a>
+<a href="chapters/ch01-fangxiang.html"><span class="dir">回到第 01 课</span><span class="t">从 0 到 1：进步的两个方向</span></a>
+</nav>
+<p class="small zx-fnote">本页术语定义、误区与解析均为教学概括，不是原书原文；不构成投资、法律或税务建议。创业手记只保存在本机浏览器里。</p>
+</footer>
+</main>
+
+<script src="assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+/* ---------- 词条筛选 ---------- */
+var input = document.getElementById("zx-q");
+var clearBtn = document.getElementById("zx-clear");
+var countEl = document.getElementById("zx-count");
+var emptyEl = document.getElementById("zx-empty");
+var terms = Array.prototype.slice.call(document.querySelectorAll(".zx-term"));
+var blocks = Array.prototype.slice.call(document.querySelectorAll(".zx-block"));
+var TOTAL = terms.length;
+
+function norm(value) {
+  return String(value || "").toLowerCase().replace(/\s+/g, "");
+}
+
+function applyFilter() {
+  if (!input) return;
+  var q = norm(input.value);
+  var shown = 0;
+  terms.forEach(function (card) {
+    var hit = !q || norm(card.textContent).indexOf(q) >= 0;
+    card.classList.toggle("zx-hide", !hit);
+    if (hit) shown++;
+  });
+  blocks.forEach(function (block) {
+    var any = block.querySelector(".zx-term:not(.zx-hide)");
+    block.classList.toggle("zx-hide", !any);
+  });
+  if (emptyEl) emptyEl.classList.toggle("zx-show", shown === 0);
+  if (countEl) {
+    countEl.textContent = q ? "匹配 " + shown + " / " + TOTAL + " 条" : "共 " + TOTAL + " 条";
+  }
+}
+
+if (input) {
+  input.addEventListener("input", applyFilter);
+  input.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { input.value = ""; applyFilter(); input.blur(); }
+  });
+}
+if (clearBtn) {
+  clearBtn.addEventListener("click", function () {
+    if (input) { input.value = ""; applyFilter(); input.focus(); }
+  });
+}
+applyFilter();
+
+/* ---------- 归档空状态：复制 / 导出 / 清空由共享脚本负责 ---------- */
+var arcMount = document.querySelector("[data-archive]");
+var arcBox = arcMount && arcMount.closest ? arcMount.closest(".zx-arc") : null;
+
+function syncArc() {
+  if (!arcBox || !arcMount) return;
+  arcBox.classList.toggle("zx-none", !arcMount.querySelector(".arc-item"));
+}
+
+syncArc();
+if (arcMount && window.MutationObserver) {
+  new MutationObserver(syncArc).observe(arcMount, { childList: true });
+}
+})();</script>
+</body>
+</html>

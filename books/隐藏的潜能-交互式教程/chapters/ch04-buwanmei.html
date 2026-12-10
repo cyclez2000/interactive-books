@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 课 · 不完美主义者：瑕疵里的甜蜜点 — 《隐藏的潜能》潜能工坊</title>
+<meta name="description" content="《隐藏的潜能》第四课：越想做好越交不出东西？用四个场景滑杆算一次「完美税」，生成账单、选两条处方、做三组判断，练习在瑕疵里交付。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 课私有样式 c04- ===== */
+.c04-ledger { display: grid; gap: 10px; margin: 12px 0 4px; }
+.c04-row {
+  display: grid; grid-template-columns: minmax(190px, 1.1fr) minmax(0, 1.6fr) 76px;
+  gap: 12px; align-items: center;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 46%, var(--card));
+  padding: 10px 13px;
+}
+.c04-row label { display: block; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.c04-row .c04-eg { display: block; margin-top: 3px; font-family: var(--kai); font-size: 11.5px; color: var(--muted); }
+.c04-row input[type="range"] { width: 100%; margin: 0; accent-color: var(--dian); }
+.c04-row .c04-val { font-family: var(--mono); font-size: 11.5px; color: var(--zhu); text-align: right; white-space: nowrap; }
+.c04-bill { margin: 14px 0 0; padding: 13px 15px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 24%, var(--card)); }
+.c04-bill-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 10px; }
+.c04-bill-h b { font-family: var(--serif); font-size: 15px; }
+.c04-bill-h span { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+.c04-brow { display: grid; grid-template-columns: minmax(118px, 148px) minmax(0, 1fr) 78px; gap: 10px; align-items: center; margin: 6px 0; }
+.c04-bname { font-size: 12px; color: var(--ink-3); }
+.c04-btrack { height: 10px; border: 1px solid var(--line); background: var(--paper-3); }
+.c04-btrack i { display: block; height: 100%; background: var(--zhu); transition: width 0.3s ease; }
+.c04-bnum { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); text-align: right; }
+.c04-btotal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 12px 0 2px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.c04-btotal b { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--zhu); }
+.c04-btotal span { font-size: 12px; color: var(--ink-3); }
+.c04-meta { margin: 6px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+.c04-meta b { color: var(--ink-2); }
+.c04-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c04-picks .chip { text-align: left; padding: 9px 13px; line-height: 1.6; }
+.c04-pickline { margin: 8px 0 0; font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.c04-plan { display: none; margin: 12px 0 0; padding: 13px 15px; border: 1px dashed var(--dian); background: color-mix(in srgb, var(--dian-soft) 40%, var(--card)); }
+.c04-plan.show { display: block; }
+.c04-plan h4 { margin: 0 0 8px; font-size: 14px; }
+.c04-day { display: grid; grid-template-columns: minmax(84px, 106px) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.c04-day:last-of-type { border-bottom: 0; }
+.c04-dk { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--jin-2); }
+.c04-day p { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c04-note { margin: 8px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c04-judges { display: grid; gap: 14px; }
+.c04-judge { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 40%, var(--card)); padding: 12px 14px; }
+.c04-jq { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c04-jno { display: inline-block; margin-right: 7px; padding: 1px 6px; border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--zhu); vertical-align: 1px; }
+.c04-off { display: none; }
+@media (max-width: 760px) {
+  .c04-row { grid-template-columns: minmax(0, 1fr) 66px; }
+  .c04-row label { grid-column: 1 / -1; }
+  .c04-row input[type="range"] { grid-column: 1; }
+  .c04-row .c04-val { grid-column: 2; }
+  .c04-brow { grid-template-columns: minmax(96px, 118px) minmax(0, 1fr) 66px; }
+  .c04-picks { grid-template-columns: 1fr; }
+  .c04-day { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">隐藏的潜能</span> <span class="bs">潜能工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 04 / 08 · PART I</span>
+<span class="tb-title">不完美主义者</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 04 · THE IMPERFECTIONISTS</p>
+<p class="chapno">第 <b>04</b> / 08 课 · PART I · 品格技能 · <span class="coords">约 30 分钟</span></p>
+<h1>不完美主义者：<br>瑕疵里的甜蜜点</h1>
+<p class="lede">三十一岁的方原（教学示例）在一家品牌咨询公司做策划。她的方案其实早就够用，可她每次都要在交付前夜再调三版字体、把配图对齐到像素，然后一路改到天亮。两年前她就想把自己写的东西发到公开平台，文件夹里现在躺着十七个开头，一个也没发出去。上个月公司给她一个有挑战的新项目，她先花两周「做足功课」，结果被同事先做完了。她不是不努力，也不是没标准——她是被「不允许有瑕疵」这件事，扣下了一笔看不见的税。这一课要你算清这笔账：哪些瑕疵值得留，哪些力气该省下来，花在真正的交付上。</p>
+<p class="bookmap">原书对应：<b>第 3 章「不完美主义者」</b> · 完美主义三错误 · 卓越与完美 · 自我友善 · 心理时间旅行 · 保持青色</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 04</span>
+<h2>完美税台账</h2>
+<span class="station-sub">THE PERFECTIONISM TAX LEDGER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先把「做到完美」的账摊开</h3>
+<p class="mini">这件工具只训练一个动作：把完美主义从一种「性格」换算成一笔看得见的支出。你先估四个场景每周吃掉多少小时，系统生成账单；再从六条处方里挑两条，配成一周实验；最后用三组判断校准你分不清的地方。场景、小时数、账单算法都是本教程的教学简化，不是原书公式，也不构成心理诊断。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 04 · 教学示例</span></div>
+<p class="quote">方原的方案被客户评价「完成度高，但没抓住重点」。当晚她做了两件事：把二十八页的排版重新对齐，始终没有重写那三页核心结论；然后又撤回了初稿，说「再给我两天」。两天后，客户已经找别家做了原型。</p>
+<p>这不是「要求高」的反面例子，而是一张成本清单：她把时间花在客户根本不会细看的地方，把最该被推敲的判断留到了最后。下面的台账，就是让这种错配显形。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">完美税台账 · 先估四笔，再开两张处方</span>
+<span class="wb-status" id="c04-status" aria-live="polite">拖动四条滑杆，账单实时更新</span>
+</div>
+<div class="wb-body">
+
+<p class="mini">第一步 · 估一估：过去一个月里，下面四件事平均每周大约吃掉你多少小时？数字不用精确，按「差不多这么多」估就行。总额是四项相加；月与年按每周 × 4.3、× 52 换算——这是教学简化口径，不是原书公式。</p>
+<div class="c04-ledger">
+<div class="c04-row">
+<label for="c04-h1">反复改格式、措辞、排版<span class="c04-eg">已经能交，还是再调三版</span></label>
+<input type="range" id="c04-h1" min="0" max="15" step="1" value="3" aria-label="反复改格式与排版，每周大约几小时">
+<span class="c04-val" id="c04-h1v">3 小时</span>
+</div>
+<div class="c04-row">
+<label for="c04-h2">不敢公开分享<span class="c04-eg">存了草稿，又关掉</span></label>
+<input type="range" id="c04-h2" min="0" max="15" step="1" value="2" aria-label="因为怕不够好而不敢分享，每周大约几小时">
+<span class="c04-val" id="c04-h2v">2 小时</span>
+</div>
+<div class="c04-row">
+<label for="c04-h3">陌生任务先拖着<span class="c04-eg">不熟悉，就先「做足准备」</span></label>
+<input type="range" id="c04-h3" min="0" max="15" step="1" value="4" aria-label="接到陌生任务先拖延，每周大约几小时">
+<span class="c04-val" id="c04-h3v">4 小时</span>
+</div>
+<div class="c04-row">
+<label for="c04-h4">犯错后自责<span class="c04-eg">一次失误，回想一整周</span></label>
+<input type="range" id="c04-h4" min="0" max="15" step="1" value="5" aria-label="犯错后反复自责，每周大约几小时">
+<span class="c04-val" id="c04-h4v">5 小时</span>
+</div>
+</div>
+
+<div class="c04-bill">
+<div class="c04-bill-h"><b>你的完美税账单</b><span>PERFECTIONISM TAX · 教学简化口径</span></div>
+<div id="c04-bill-rows"></div>
+<div class="c04-btotal"><span>合计</span><b id="c04-total">14</b><span>小时 / 周</span></div>
+<p class="c04-meta" id="c04-bill-meta"></p>
+</div>
+
+<p class="chip-row-label" style="margin-top:16px">第二步 · 从六条处方里挑两条，组成你的一周实验</p>
+<div class="chips c04-picks" role="group" aria-label="六条不完美主义处方，请选择两条">
+<button class="chip c04-pick" type="button" data-r="1" aria-pressed="false">80 分清单：交付前只列三条「必须对」，其余允许糙</button>
+<button class="chip c04-pick" type="button" data-r="2" aria-pressed="false">24 小时公开：给一次分享设定倒计时，到点就发</button>
+<button class="chip c04-pick" type="button" data-r="3" aria-pressed="false">30 分钟试跑：陌生任务不查完资料，先做最小版本</button>
+<button class="chip c04-pick" type="button" data-r="4" aria-pressed="false">三行复盘：事实、下次改哪一步、需要谁帮忙</button>
+<button class="chip c04-pick" type="button" data-r="5" aria-pressed="false">裁判名单：只问懂行的、了解你的、三年后的你</button>
+<button class="chip c04-pick" type="button" data-r="6" aria-pressed="false">未来回看：做决定前先写一句三年后的后悔清单</button>
+</div>
+<p class="c04-pickline" id="c04-pickline">已选 0 / 2 条；再选 2 条</p>
+<div class="c04-plan" id="c04-plan" aria-live="polite"></div>
+
+<p class="chip-row-label" style="margin-top:18px">第三步 · 三个判断：把「细节完美」和「关键交付」分开</p>
+<div class="c04-judges">
+<div class="c04-judge">
+<p class="c04-jq"><span class="c04-jno">判断 1 · 交付前夜</span>方案明天要交，你还在调第三版字体的字号，而核心结论还没和老板对齐。你更该先做哪件事？</p>
+<div class="choice-list" data-q="j1">
+<button class="choice" type="button" data-k="a" aria-pressed="false"><span class="k">A</span><span>把字体调到满意再睡——专业度就体现在这些细节里</span></button>
+<button class="choice" type="button" data-k="b" aria-pressed="false"><span class="k">B</span><span>先约老板对齐核心结论，字体明天早上再说</span></button>
+</div>
+</div>
+<div class="c04-judge">
+<p class="c04-jq"><span class="c04-jno">判断 2 · 陌生任务</span>一个没做过的任务压在你手上，你已经查了两周资料，还没开始动手。下面哪种说法更准确？</p>
+<div class="choice-list" data-q="j2">
+<button class="choice" type="button" data-k="a" aria-pressed="false"><span class="k">A</span><span>准备已经变成了逃避：资料再多也消除不了「第一次做」的不确定，先做最小版本</span></button>
+<button class="choice" type="button" data-k="b" aria-pressed="false"><span class="k">B</span><span>再准备准备更稳妥：准备得越久，动手时越不容易犯错</span></button>
+</div>
+</div>
+<div class="c04-judge">
+<p class="c04-jq"><span class="c04-jno">判断 3 · 说错数据</span>会上你把一个数据说错了，被同事当场纠正。哪种反应更像「复盘」而不是「自责」？</p>
+<div class="choice-list" data-q="j3">
+<button class="choice" type="button" data-k="a" aria-pressed="false"><span class="k">A</span><span>连续几天反复回想那个瞬间，用「我怎么这么蠢」提醒自己别再犯</span></button>
+<button class="choice" type="button" data-k="b" aria-pressed="false"><span class="k">B</span><span>当天写三行：错在哪、下次怎么核对、找谁帮忙，然后该干嘛干嘛</span></button>
+</div>
+</div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c04-submit" type="button">提交 / 检查</button>
+<button class="btn ghost small" id="c04-reset" type="button">重置</button>
+<span class="hint" id="c04-hint">操作提示：先调四条滑杆 → 选满两条处方 → 做完三个判断 → 提交检查。</span>
+</div>
+</div>
+
+<div class="c04-conclusion c04-off" id="c04-conclusion">
+<h4>收束 · 把力气花在值得的地方</h4>
+<p>完美主义不是「要求太高」，而是把高标准放错了位置：它在没人细看的细节上要九十分，在决定结果的判断上留了零分。算完这笔账你会发现，最贵的不是那些被你改过三遍的地方，而是你为了不犯错而没有交出去的东西。</p>
+<p>这个判断的边界是：不完美主义不是对所有事都放行。后果大、不可逆、会伤到别人的地方，标准反而要更严；而完美主义真正拖住你的，往往是那些「改起来很爽、后果很小」的部分。下次卡住时，先问一句：这个瑕疵，谁会为它买单？</p>
+</div>
+<p class="station-note"><b>关键区分：</b>卓越（excellence）追求「把事做到好」，允许过程有瑕疵；完美（perfection）要求「任何一处都不能有瑕疵」。这并不是降低标准，而是按后果分配标准：后果大的地方用九十分要求，后果小的地方六十分就放行。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>交不出去的方案，卡在哪一步</h2>
+<p>方原错过客户的那一天（教学示例），最懊恼的不是「没做成」，而是「我明明花了更多时间」。复盘时她发现，交付前那三天里，她一次也没有打开过最该被推敲的三页结论；时间全部用来对齐二十八页的版式、替换四张配图的色值、把字体从 11.5 磅调到 11 磅再调回来。这些动作有一个共同点：它们都有确定的完成标准，做得对不对，一眼就能看见。</p>
+<p>完美主义（perfectionism）之所以难被识别，是因为它长得像「认真」。作者在书里讲（大意），完美主义者常犯三个错误：第一，纠结无关紧要的细节，只见树木不见森林；第二，逃避可能失败的陌生环境与困难任务，于是永远在练自己已经会的东西；第三，因为犯错而过分自责，把一次失误变成对自己的长期判决。这三件事表面都是「想把事做好」，实际分别回避了三样东西——回避判断（哪个部分才重要）、回避风险（可能做不好）、回避羞耻（我可能是个会犯错的人）。</p>
+<p>所以「想把事情做好」和完美主义不是一回事，判断标准也不在努力程度，而在力气有没有花在后果上。改一个没人会看的行距，后果接近于零；不核对核心结论，后果全部由客户和你的信誉买单。完美主义最伤人的地方，不是它让你慢，而是它让你把最贵的注意力，花在了最便宜的细节上。</p>
+<p>本教程还有一个教学概括值得说在前面：完美主义多半不是天生的，而是在「只有做对才被看见」的环境里学来的。它曾经保护过你——交得慢一点，至少不会被当众挑错；不分享，就不会被嘲笑。看清这一点，不是给拖延找理由，而是让你不必把「想做好」当成性格缺陷来恨自己。你要改的不是「认真」，是认真投放的位置。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.2</span>卓越与完美，差在「允许」两个字</h2>
+<p>书里把卓越（excellence）与完美（perfection）分开（大意）：卓越追求「把事情做到好」，完美要求「不允许任何瑕疵」。两个标准听起来接近，落到行动上却完全不同。卓越的标准由目的定义：这份方案要解决什么问题、送给谁看、对方要做什么决定；达到了，就可以交。完美的标准由缺陷定义：只要还能挑出毛病，就还不能交。前者有终点，后者没有。</p>
+<p>书里用的词是「甜蜜点」（大意）：既不是「差不多就行」，也不是「一处都不能错」，而是把标准放到该放的位置。一个经验丰富的编辑，对事实、逻辑、引用会反复核对，对页边距却只扫一眼；一位熟练的厨师，火候和卫生不会妥协，摆盘的对称度可以随缘。他们的共同动作不是降低标准，而是按后果分配标准：后果大的地方用九十分要求，后果小的地方六十分就放行。</p>
+<p>这也是为什么专家反而更能容忍瑕疵。新手容易把「专业」理解成「无懈可击」，因为他还不知道哪一处真正重要；老手知道系统的容错空间在哪里，所以敢在无关处放手，也敢在关键处死磕。书里提醒（大意），保持对瑕疵的容忍不只是新手的事，专家也要一直保持——否则你会用熟练度把自己锁进一个越来越小的安全区。</p>
+<p>实操时可以用三个问题来定位标准：这个瑕疵会伤害谁？改它要花多少时间？这段时间本来可以拿去做什么？这三个问题指向同一个判断：这个瑕疵有没有人为它买单——没有，就放行。注意，这是给你自己的判断用的，不是拿来替别人的失职开脱——别人要不要严格，由他们面对的后果决定。</p>
+<div class="callout tip"><span class="tag">做法</span><p>今天就用一次「80 分清单」：挑一个你正在拖的交付物，写下三条「必须对」（错了要重来、会伤人、会被追责的部分）和三条「可以糙」（没人细看、改起来便宜的部分）。给「可以糙」的部分限时二十分钟，做完就交出去或发出去；把省下的时间，全部给那三条「必须对」。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.3</span>自责不会让你更好，复盘会</h2>
+<p>第三个错误最隐蔽：犯错之后的过度自责。它看起来像「有担当」，其实是把注意力从问题挪到了自我形象上。你反复回放那个说错数字的瞬间，一遍遍确认「我怎么这么蠢」，身体一直处在警戒状态；而真正能改变下次结果的动作——核对数据来源、在汇报前请同事过一遍——一件也没做。自责消耗的是下次尝试的勇气，所以越自责的人，越容易在下一次选择回避。</p>
+<blockquote class="quote-block">回顾错误，不是为了羞辱过去的自己，而是为了教育未来的自己。<span class="src">——格兰特论不完美主义（大意，见中译本第 3 章）</span></blockquote>
+<p>书里用「自我友善」（self-compassion）来描述那种更有效的方式，并且特意区分了它和自我放纵（self-indulgence）：放纵是「算了，我就这样」，不再看错误、不再改；自我友善是「这次确实难受，但我们来看看能带走什么」，承认情绪，同时承担改进。两者的区别不在语气温不温和，而在有没有下一步动作。</p>
+<p>一个足够小的复盘模板，就能把自责和复盘分开：当天写三行。第一行写事实，不写评价——「会上把百分之七说成了百分之二，被同事当场纠正」；第二行写下次改哪一步——「汇报前把关键数字抄在一张纸上，念之前先看一眼」；第三行写需要谁帮忙——「请小林在会前帮我核对一遍数据」。写完就关掉。三行不够深刻，但足够改变下一次。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.4</span>谁来当裁判：三个人就够</h2>
+<p>完美主义还有一个后台程序：把所有评价权交给别人。发一条动态要看几十个赞，交一份方案要等所有人点头，做一个决定要问遍朋友圈。作者的建议是把这件事拆成两层（大意）：找可信的人当裁判（judges），校准你的进度；但最后的裁判权，留在自己手里。原因很实际——打分的人越多，你越无法行动；而且大多数人的评价标准彼此矛盾，你不可能同时满足。</p>
+<p>「可信」有两条标准，和上一课（第 03 课 人型海绵）讲的可信度、熟悉度相通：一是懂行，真的做过你在做的事；二是了解你，知道你的起点和限制。按这两条筛，通常三个人就够：一个懂行的前辈，负责校准标准——他会告诉你「这个瑕疵客户根本不在意」；一个了解你的同伴，负责防止自我欺骗——他会指出「你不是在打磨，你是在拖」；第三个是三年后的你，用「心理时间旅行」（mental time travel）的方式提问：三年后回看今天，你更可能后悔「多改了一版」，还是后悔「没交出去」？</p>
+<p>心理时间旅行不是鸡汤式的「往好处想」，而是一种视角切换：把今天的羞耻放进更长的时间轴里，它的体积会缩小。今天让你脸红的那个错误，三年后大概率只是一句「那次我学会了对数据」。这不是否认当下的难受，而是拒绝让当下的难受替你做长期决定。</p>
+<p>还要提醒一句：裁判给的是校准信息，不是人格判决。你可以请懂行的人说「这一版还不够」，但不必接受「你就是不行」；可以请了解你的人说「你在拖」，但不必接受「你总是这样」。把评价拆成「关于这件事的判断」和「关于我这个人的判断」，是这套机制能不能长期用下去的关键。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不完美主义不等于摆烂，也不等于降低标准。分界线是「有没有承担该承担的后果」：医疗、财务、安全、法律这些高风险领域，仍然需要严格标准、复核与追责，不能用「允许瑕疵」当借口。它也不负责治疗长期的焦虑与抑郁——如果完美主义已经让你持续失眠、回避一切、甚至出现身体症状，请优先找专业人士，而不是靠一篇文章自救。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.5</span>保持青色：把「还没完成」当成一种状态</h2>
+<p>书里还有一个我喜欢的说法，大意是「保持青色」：像一只还没成熟的苹果，它不完整，也不完美，但它还在长。成熟常被当成终点，青色却是一个状态——承认自己尚未完成，同时不因此羞耻。这个视角对完美主义者尤其重要：你的方案可以只完成八成，你的能力可以只到六成，但你仍然在生长，而不必等到「完全准备好」才允许自己被看见。</p>
+<p>书里还提到日本美学里的侘寂（wabi-sabi），以及建筑师安藤忠雄的作品（原书案例，大意；这里不展开美学考据）。侘寂欣赏的不是精致无瑕，而是时间、使用与修复留下的痕迹：补过的裂痕、磨旧的木面、不对称的器形。把它移到人身上，就是承认那些「不完美的痕迹」本身可能构成力量——改过三版的方案、带着口音的演讲、失败后重来的履历，它们不是需要藏起来的瑕疵，而是你走过路的证据。</p>
+<p>所以这一课要你带走的判断是：<b>卓越不是没有瑕疵，而是把力气花在值得的地方。</b>瑕疵会一直在，关键是你有没有为它付两次钱——一次是它本身的代价，一次是你为它自责、反复、迟迟不交的代价。前一种代价有时必须付，后一种，多半可以省下来。</p>
+<p>下一课我们换个方向：当你已经愿意交出 80 分的作品，接下来要解决的问题是——怎么让那些必须重复的练习，不再靠意志力硬撑。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本课的说法，完美主义的三个错误是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只跟别人比、不跟昨天的自己比、总想赢</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>纠结无关紧要的细节、逃避陌生的困难任务、因犯错而过分自责</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>标准太高、交付太快、不肯听反馈</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>追求卓越、接受裁判、从未来回看今天</span></button>
+<p class="explain">B 正确：书里归纳的三个错误分别指向细节、陌生任务和自责，本质是回避判断、回避风险、回避羞耻。A 讲的是比较心态；C 把「高标准」误当完美主义，而「交付太快/不肯听反馈」并不是它的表现；D 恰好是本课推荐的三个健康动作。</p>
+</div>
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">「卓越」与「完美」最关键的区别是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>卓越按目的和后果定标准，允许过程有瑕疵；完美要求任何一处都不能有瑕疵</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>卓越比完美容易，所以追求卓越就是对自己要求低一点</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>完美是卓越的更高阶段，先做到完美才能谈卓越</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者只是说法不同，本质都是把事情做好</span></button>
+<p class="explain">A 正确：卓越的标准由目的定义，达到了就能交；完美的标准由缺陷定义，永远能再挑出毛病。B 把「允许瑕疵」误读成「降低要求」；C 把顺序弄反了；D 忽略了「允许」这两个字带来的行动差异。</p>
+</div>
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「自我友善」，下面哪个理解最贴近原书大意？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>别给自己压力，犯了错也别再想它</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>先奖励自己，等心情好了再谈改不改</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把错误藏起来，等有信心了再面对</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>承认挫败的难受，同时提取教训、对未来的自己负责</span></button>
+<p class="explain">D 正确：书里强调自我友善不是自我放纵，而是允许自己从挫败中吸取教训。A 只保留「不难受」，却丢掉了改进；B 把自我友善变成拖延；C 是回避，和自我友善无关。判断标准很简单：有没有下一步动作。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">成长手记</span>
+<span class="wb-title">你的成长手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">算一次你自己的「完美税」：写下你最想省掉的一笔时间支出，再写出你准备放过的那个瑕疵、以及它可能换来的代价。不用写漂亮，写具体。</p>
+<textarea class="memo" data-note="ch04-note" rows="6" aria-label="成长手记：你的完美税与准备放过的一个瑕疵" placeholder="例如：我每周大约有……小时花在……；我准备放过的瑕疵是……；它可能换来……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-haimian.html"><span class="dir">← 上一课</span><span class="t">03 人型海绵：吸收，而不是收集</span></a>
+<a class="next" href="ch05-youxi.html"><span class="dir">下一课 →</span><span class="t">05 转化日常琐事：把苦练变成游戏</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var PAGE_REDUCED = !!(window.POTENTIAL && window.POTENTIAL.reduced);
+var DEFAULTS = [3, 2, 4, 5];
+var SCENES = [
+  { id: "c04-h1", name: "反复改格式与措辞" },
+  { id: "c04-h2", name: "不敢公开分享" },
+  { id: "c04-h3", name: "陌生任务先拖着" },
+  { id: "c04-h4", name: "犯错后自责" }
+];
+var PICKS = {
+  "1": { name: "80 分清单", plan: "每次交付前写一张清单：三条「必须对」先做，三条「可以糙」限时二十分钟。" },
+  "2": { name: "24 小时公开", plan: "挑一件存了超过一周的东西，设定 24 小时倒计时，到点原样发出。" },
+  "3": { name: "30 分钟试跑", plan: "接到陌生任务先做 30 分钟最小版本，做完写下「已知 / 未知」两列。" },
+  "4": { name: "三行复盘", plan: "每次犯错当天写三行：事实、下次改哪一步、需要谁帮忙；写完关掉。" },
+  "5": { name: "裁判名单", plan: "把评审委员会的三个人写下来，下次交付只问这三人，其余意见只记录不采纳。" },
+  "6": { name: "未来回看", plan: "每个拖延的决定前写一句「三年后回看今天，我更可能后悔什么」，写完按那句话选。" }
+};
+var JUDGES = [
+  { key: "j1", label: "判断 1 · 交付前夜", a: "b", exp: "B 正确。格式属于「可以糙」的部分，核心结论属于「必须对」的部分。调字体护住的是「我很专业」的感觉，对齐结论护住的才是这次交付的结果；A 不是认真，是拿可控的小事替代不可控的判断。" },
+  { key: "j2", label: "判断 2 · 陌生任务", a: "a", exp: "A 正确。查两周资料已经不是准备，而是逃避：资料再多也消除不了「第一次做」的不确定，最小版本会暴露真实问题，而准备只处理你想象的问题。B 把「准备好」当成动手的前提，陌生任务永远准备不好。" },
+  { key: "j3", label: "判断 3 · 说错数据", a: "b", exp: "B 正确。复盘有下一步动作（核对流程、找谁帮忙），自责没有，它只是把注意力反复拉回耻辱现场。A 更接近惩罚自己，长期只会让你更怕开口、更快回避。" }
+];
+var picks = [];
+var answers = { j1: null, j2: null, j3: null };
+
+function setStatus(t) { $("c04-status").textContent = t; }
+function feedback(html, ok) {
+  var el = $("c04-feedback");
+  el.innerHTML = html;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c04-feedback"); el.innerHTML = ""; el.className = "wb-feedback"; }
+
+function hours() {
+  return SCENES.map(function (s) { return Number($(s.id).value); });
+}
+
+function paintBill() {
+  var hs = hours();
+  var t = hs.reduce(function (a, b) { return a + b; }, 0);
+  SCENES.forEach(function (s, i) { $(s.id + "v").textContent = hs[i] + " 小时"; });
+  $("c04-total").textContent = t;
+  var rows = "";
+  SCENES.forEach(function (s, i) {
+    var share = t > 0 ? Math.round(hs[i] / t * 100) : 0;
+    rows += '<div class="c04-brow"><span class="c04-bname">' + s.name + '</span>' +
+      '<span class="c04-btrack"><i style="width:' + share + '%"></i></span>' +
+      '<span class="c04-bnum">' + hs[i] + ' 时 · ' + share + '%</span></div>';
+  });
+  $("c04-bill-rows").innerHTML = rows;
+  var max = 0;
+  for (var i = 1; i < hs.length; i++) { if (hs[i] > hs[max]) max = i; }
+  if (t === 0) {
+    $("c04-bill-meta").innerHTML = "四项都估成了 0。要么你确实没被完美主义拖住，要么你还没敢承认——换一个最近真的发生过的场景，再估一次。";
+    return;
+  }
+  var month = Math.round(t * 4.3);
+  var year = t * 52;
+  var tone;
+  if (t <= 3) { tone = "账单还薄：完美主义只在个别场景冒头，还没形成固定支出"; }
+  else if (t <= 8) { tone = "账单中等：差不多每周少掉一个完整工作日"; }
+  else if (t <= 15) { tone = "账单偏重：平均每个工作日被吃掉一小时以上"; }
+  else { tone = "账单很重：相当于每周少掉一到两个整天"; }
+  $("c04-bill-meta").innerHTML = "按教学简化口径折算：每月约 <b>" + month + "</b> 小时、每年约 <b>" + year + "</b> 小时；" + tone +
+    "。其中「" + SCENES[max].name + "」占 " + Math.round(hs[max] / t * 100) + "%，是你最该先动的一笔。";
+}
+
+function paintPicks() {
+  document.querySelectorAll(".c04-pick").forEach(function (btn) {
+    var on = picks.indexOf(btn.dataset.r) >= 0;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var line = "已选 " + picks.length + " / 2 条";
+  line += picks.length === 2 ? "：这就是你的一周实验" : "；再选 " + (2 - picks.length) + " 条";
+  $("c04-pickline").textContent = line;
+}
+
+function renderPlan() {
+  var el = $("c04-plan");
+  if (picks.length !== 2) {
+    el.classList.remove("show");
+    el.innerHTML = "";
+    return;
+  }
+  var a = PICKS[picks[0]];
+  var b = PICKS[picks[1]];
+  el.innerHTML = "<h4>你的一周不完美实验</h4>" +
+    '<div class="c04-day"><span class="c04-dk">周一 – 周三</span><p><b>' + a.name + "</b>：" + a.plan + "</p></div>" +
+    '<div class="c04-day"><span class="c04-dk">周四 – 周六</span><p><b>' + b.name + "</b>：" + b.plan + "</p></div>" +
+    '<div class="c04-day"><span class="c04-dk">周日 · 10 分钟</span><p>复盘：这周少改了几处、多交了什么东西、哪一条处方真的省下了时间；下一周只保留一条，另一条换掉。</p></div>' +
+    '<p class="c04-note">处方与一周节奏是教学概括，不是原书条款。如果一周后什么都没变，先检查场景选得对不对，而不是判自己「没救了」。</p>';
+  el.classList.add("show");
+}
+
+function paintJudgeMarks() {
+  document.querySelectorAll(".c04-judge .choice-list").forEach(function (group) {
+    var q = group.dataset.q;
+    group.querySelectorAll(".choice").forEach(function (btn) {
+      btn.classList.remove("right", "wrong");
+      if (answers[q] !== btn.dataset.k) return;
+      var judge = null;
+      for (var i = 0; i < JUDGES.length; i++) { if (JUDGES[i].key === q) judge = JUDGES[i]; }
+      if (!judge) return;
+      btn.classList.add(btn.dataset.k === judge.a ? "right" : "wrong");
+    });
+  });
+}
+
+function persist() {
+  try { localStorage.setItem("ch04-tax", JSON.stringify({ hours: hours(), picks: picks })); } catch (e) { /* 隐私模式下静默降级 */ }
+}
+
+function restore() {
+  var data = null;
+  try { data = JSON.parse(localStorage.getItem("ch04-tax") || "null"); } catch (e) { data = null; }
+  if (!data) return;
+  if (Array.isArray(data.hours) && data.hours.length === SCENES.length) {
+    data.hours.forEach(function (h, i) {
+      var v = Number(h);
+      if (isFinite(v)) $(SCENES[i].id).value = Math.max(0, Math.min(15, Math.round(v)));
+    });
+  }
+  if (Array.isArray(data.picks)) {
+    picks = data.picks.filter(function (r) { return !!PICKS[r]; }).slice(0, 2);
+  }
+}
+
+document.querySelectorAll("#c04-wb input[type='range']").forEach(function (input) {
+  input.addEventListener("input", function () {
+    paintBill();
+    clearFeedback();
+    setStatus("账单已更新：" + hours().reduce(function (a, b) { return a + b; }, 0) + " 小时 / 周");
+  });
+  input.addEventListener("change", persist);
+});
+
+document.querySelectorAll(".c04-pick").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var r = btn.dataset.r;
+    var at = picks.indexOf(r);
+    if (at >= 0) { picks.splice(at, 1); }
+    else {
+      picks.push(r);
+      if (picks.length > 2) picks.shift();
+    }
+    paintPicks();
+    renderPlan();
+    clearFeedback();
+    persist();
+    setStatus(picks.length === 2 ? "两条处方已选定，一周实验已生成" : "处方已选 " + picks.length + " / 2 条");
+  });
+});
+
+document.querySelectorAll(".c04-judge .choice-list").forEach(function (group) {
+  var q = group.dataset.q;
+  group.querySelectorAll(".choice").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      answers[q] = btn.dataset.k;
+      group.querySelectorAll(".choice").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+        b.classList.remove("right", "wrong");
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      clearFeedback();
+      var done = JUDGES.filter(function (j) { return !!answers[j.key]; }).length;
+      setStatus("判断已选 " + done + " / 3 个");
+    });
+  });
+});
+
+$("c04-submit").addEventListener("click", function () {
+  if (picks.length !== 2) {
+    feedback("还差一步：从六条处方里选满两条，系统才能生成你的一周实验。现在是 " + picks.length + " / 2。", false);
+    return;
+  }
+  var missing = JUDGES.filter(function (j) { return !answers[j.key]; });
+  if (missing.length) {
+    feedback("还有 " + missing.length + " 个判断没选：" + missing.map(function (j) { return j.label; }).join("、") + "。先把三项都选了，再看逐项反馈。", false);
+    return;
+  }
+  paintJudgeMarks();
+  var correct = JUDGES.filter(function (j) { return answers[j.key] === j.a; }).length;
+  var html = "<b>判断结果：" + correct + " / 3</b><ul>";
+  JUDGES.forEach(function (j) {
+    var ok = answers[j.key] === j.a;
+    html += "<li>" + (ok ? "✓ " : "✗ ") + j.label + "：" + j.exp + "</li>";
+  });
+  html += "</ul>";
+  if (correct === 3) {
+    html += "<p><b>判断到位。</b>你已经能把「值得留的瑕疵」和「该省的代价」分开：格式可以糙，结论必须对；准备可能是逃避，最小版本才是开始；复盘有下一步动作，自责没有。把这份账单和两条处方记住，比记住「我要更自信」有用得多。</p>";
+  } else if (correct === 2) {
+    html += "<p>方向基本对，但还有一处判断被「认真」的样子骗过去了——回看上面标 ✗ 的那一条，它错在把注意力放在了不可控或不可逆的地方。</p>";
+  } else {
+    html += "<p>先别急着责备自己，这组判断难的地方在于：几个错误选项都长得很像「负责任」。逐条读一遍解析，再用你自己的一个真实场景重做一次。</p>";
+  }
+  feedback(html, correct >= 2);
+  $("c04-conclusion").classList.remove("c04-off");
+  setStatus("已完成 · 完美税账单与一周实验已生成");
+  persist();
+  $("c04-conclusion").scrollIntoView({ behavior: PAGE_REDUCED ? "auto" : "smooth", block: "nearest" });
+});
+
+$("c04-reset").addEventListener("click", function () {
+  SCENES.forEach(function (s, i) { $(s.id).value = DEFAULTS[i]; });
+  picks = [];
+  answers = { j1: null, j2: null, j3: null };
+  document.querySelectorAll(".c04-judge .choice").forEach(function (b) {
+    b.classList.remove("active", "right", "wrong");
+    b.setAttribute("aria-pressed", "false");
+  });
+  paintBill();
+  paintPicks();
+  renderPlan();
+  clearFeedback();
+  $("c04-conclusion").classList.add("c04-off");
+  setStatus("已重置：四条滑杆回到默认估计");
+  persist();
+  $("c04-wb").scrollIntoView({ behavior: PAGE_REDUCED ? "auto" : "smooth", block: "start" });
+});
+
+restore();
+paintBill();
+paintPicks();
+renderPlan();
+})();</script>
+</body>
+</html>

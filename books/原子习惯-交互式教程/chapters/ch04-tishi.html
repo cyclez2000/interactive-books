@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 课 · 提示：让它显而易见 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="从《原子习惯》第 4–7 章出发，用一台提示设计台做三件事：给日常习惯打一张记分卡、生成一句具体到时间地点的执行意图、把新习惯叠在旧习惯上，并看清环境设计与意志力的边界。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.c04-tabsbox{margin-top:16px;}
+.c04-panel-lead{margin:0 0 12px;font-size:13px;line-height:1.85;color:var(--ink-3);}
+.c04-panel-lead b{color:var(--ink-2);}
+.c04-score-list{display:grid;gap:8px;}
+.c04-score-item{display:grid;grid-template-columns:3.8em minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);}
+.c04-score-time{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted);}
+.c04-score-text{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2);}
+.c04-marks{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;}
+.c04-mark{border:1px solid var(--line-strong);background:var(--card);color:var(--ink-3);border-radius:999px;padding:3px 12px;font-size:11.5px;line-height:1.6;cursor:pointer;transition:border-color .16s ease,background .16s ease,color .16s ease;}
+.c04-mark:hover{border-color:var(--indigo);color:var(--indigo-2);}
+.c04-mark.c04-on-good{border-color:var(--good);background:var(--moss-soft);color:var(--moss-2);}
+.c04-mark.c04-on-bad{border-color:var(--bad);background:var(--rust-soft);color:var(--rust-2);}
+.c04-mark.c04-on-flat{border-color:var(--warn);background:var(--amber-soft);color:var(--amber-2);}
+.c04-board{margin-top:14px;padding:14px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--paper-2);}
+.c04-board-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;font-size:12px;letter-spacing:.02em;color:var(--ink-3);}
+.c04-board-h b{font-family:var(--mono);color:var(--ink);}
+.c04-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--paper-3);}
+.c04-seg{display:block;height:100%;width:0;transition:width .25s ease;}
+.c04-seg-good{background:var(--moss);}
+.c04-seg-bad{background:var(--rust);}
+.c04-seg-flat{background:var(--amber);}
+.c04-counts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:9px 0 0;font-size:12px;color:var(--ink-3);}
+.c04-counts b{font-family:var(--mono);color:var(--ink);}
+.c04-cue-cards{display:grid;gap:8px;margin-top:12px;}
+.c04-cue-card{padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12.5px;line-height:1.75;color:var(--ink-3);}
+.c04-cue-card b{display:block;margin-bottom:2px;color:var(--ink-2);font-size:13px;}
+.c04-cue-q{display:block;margin-top:3px;color:var(--rust-2);}
+.c04-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+.c04-wide{grid-column:1 / -1;}
+.c04-checks{display:grid;gap:6px;margin:10px 0;}
+.c04-check{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.7;color:var(--ink-3);cursor:pointer;}
+.c04-check input{margin-top:4px;accent-color:var(--indigo);flex:0 0 auto;}
+.c04-result{margin-top:14px;padding:14px 16px;border:1px solid var(--indigo);border-left:4px solid var(--indigo);border-radius:0 12px 12px 0;background:var(--card);}
+.c04-result-k{margin:0 0 4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--muted);}
+.c04-token-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+.c04-token{padding:2px 9px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo-2);font-size:11px;line-height:1.7;}
+.c04-token b{font-family:var(--mono);font-size:9.5px;margin-right:4px;letter-spacing:.06em;}
+.c04-meter{height:8px;border-radius:999px;background:var(--paper-3);overflow:hidden;margin:6px 0 4px;}
+.c04-meter-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--indigo),var(--moss));transition:width .25s ease;}
+.c04-meter-label{margin:2px 0 8px;font-size:11.5px;line-height:1.7;color:var(--muted);}
+.c04-chain{display:flex;align-items:stretch;gap:8px;margin:4px 0 10px;flex-wrap:wrap;}
+.c04-node{flex:1 1 150px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);}
+.c04-node b{display:block;font-size:13px;line-height:1.65;color:var(--ink);word-break:break-word;}
+.c04-node-k{display:block;margin-bottom:3px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);}
+.c04-node.c04-node-new{border-color:var(--moss);background:var(--moss-soft);}
+.c04-link{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 2px;font-size:17px;color:var(--amber-2);}
+.c04-copyrow{margin-top:10px;}
+.c04-conclusion{margin-top:20px;padding:18px 20px;background:var(--indigo-soft);border:1px solid var(--indigo);border-left:4px solid var(--indigo);border-radius:0 12px 12px 0;}
+.c04-conclusion h4{margin:0 0 8px;font-size:16px;color:var(--indigo-2);}
+.c04-conclusion p{margin:0 0 10px;font-size:13.5px;line-height:1.85;color:var(--ink-2);}
+.c04-conclusion p:last-child{margin-bottom:0;}
+.c04-conclusion b{color:var(--ink);}
+@media (max-width:640px){.c04-fields{grid-template-columns:1fr;}
+.c04-wide{grid-column:auto;}
+}
+</style>
+</head>
+<body data-chapter="ch04">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 04 / 08 · 第一定律</span>
+<span class="tb-title">提示设计台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 04 · CUE</p>
+<p class="chapno">第 <b>04</b> / 08 课 · 第一定律 · <span class="coords">约 25–35 分钟</span></p>
+<h1>提示：让它显而易见</h1>
+<p class="lede">你打算晚上读书，书在书架第二层，手机在枕头旁边。你打算早起跑步，跑鞋在鞋柜最里面，闹钟在床头。三周以后，你读完两章，刷完三部剧。你可能会怪自己意志力差，但先别急着下结论——看看每天经过的那些入口。问题通常不在你「不够自律」，而在提示没站在你这一边：最显眼的入口，总是通向更容易的那件事。这一课要做的事很具体——把「我想要」翻译成「何时、何地、做完什么之后」，再把提示放进你每天都会经过的地方。设计不是给意志力打气，是让它少上场。</p>
+<p class="bookmap">原书对应：<b>第 4–7 章（第一定律）</b> · 习惯记分卡 · 执行意图 · 习惯叠加 · 环境设计 · 提示消失</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station" data-law="1">
+<div class="station-head">
+<span class="station-no">实验台 04</span>
+<h2>提示设计台</h2>
+<span class="station-sub">THE CUE BENCH</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：提示设计台</h3>
+<p class="mini">这件工具只训练一个动作：<b>把「记得做」从脑子里搬到环境里</b>。三页各做一件事——A 用记分卡看见一天里已有的提示；B 把意图写成具体的时间、地点、动作；C 把新习惯挂在旧习惯后面。结果卡都可以复制。工具里的分类与句式是教学整理，不是原书原话；判断标准都写在每一页里。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 04 · 教学示例</span></div>
+<p class="quote">「小周给自己定了『每天读书』：书在卧室书架第二层，手机放在枕头边。三周后，他读完两章，刷完三部剧。他对自己说：还是自律不够。」</p>
+<p>这份材料里，两个习惯都有提示，只是书的提示藏起来了，手机的提示躺在最顺手的位置。<b>不是没有提示，是提示的竞争不公平。</b></p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">三页设计 · 任选一页开始</span>
+<span class="wb-status" id="c04-status" aria-live="polite">先选一页：A 记分卡 / B 执行意图 / C 习惯叠加</span>
+</div>
+<div class="wb-body">
+<p class="small">三页围绕同一个动作递进：先看见提示，再给提示一个具体位置，最后让一个旧动作替新动作报时。不必三页都做完，但至少做一页。</p>
+
+<div class="c04-tabsbox" data-tabs>
+<div class="tabs" role="tablist" aria-label="提示设计台的三个阶段">
+<button class="tab" type="button" data-tab="score" role="tab">A 习惯记分卡</button>
+<button class="tab" type="button" data-tab="intent" role="tab">B 执行意图</button>
+<button class="tab" type="button" data-tab="stack" role="tab">C 习惯叠加</button>
+</div>
+
+<!-- A 习惯记分卡 -->
+<div class="tab-panel" data-panel="score" role="tabpanel">
+<p class="c04-panel-lead">记分卡不是打卡，是先从外部看一眼自己的一天。给下面 10 个日常行为各标一个符号：<b>+</b> 表示它把你带向想要的方向，<b>−</b> 表示相反，<b>=</b> 表示说不清或中性。判断标准只对你自己成立：同一个行为在不同目标下可以标得不一样。</p>
+<div class="c04-score-list" id="c04-score-list">
+  <div class="c04-score-item" data-habit="h1" data-cue="手机放在枕边，醒来第一眼就是它" data-fix="把充电器移到客厅；闹钟单独买一个，手机不进卧室。">
+    <span class="c04-score-time">07:00</span>
+    <p class="c04-score-text">醒来先摸手机看消息</p>
+    <div class="c04-marks" role="group" aria-label="给「醒来先摸手机看消息」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h2" data-cue="杯子用完就摆在茶几上" data-fix="不动它；顺手的动作值得保留。">
+    <span class="c04-score-time">07:20</span>
+    <p class="c04-score-text">洗漱后顺手把杯子放回厨房</p>
+    <div class="c04-marks" role="group" aria-label="给「洗漱后顺手把杯子放回厨房」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h3" data-cue="电脑开机后第一眼的桌面与便签" data-fix="把待办清单设成开机后自动打开的第一屏。">
+    <span class="c04-score-time">09:00</span>
+    <p class="c04-score-text">到工位先打开待办清单</p>
+    <div class="c04-marks" role="group" aria-label="给「到工位先打开待办清单」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h9" data-cue="水杯空了就放在键盘旁边，抬眼就能看到" data-fix="保持；换成透明大杯，见底更明显，接水更顺。">
+    <span class="c04-score-time">10:30</span>
+    <p class="c04-score-text">水杯空了就起身去接水</p>
+    <div class="c04-marks" role="group" aria-label="给「水杯空了就起身去接水」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h4" data-cue="午休时手机就放在手边，屏幕一亮就点开" data-fix="午休把手机放进抽屉；换成散步、聊天或闭眼十分钟。">
+    <span class="c04-score-time">12:30</span>
+    <p class="c04-score-text">午饭后刷 20 分钟短视频</p>
+    <div class="c04-marks" role="group" aria-label="给「午饭后刷 20 分钟短视频」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h5" data-cue="冰箱门一开就看到可乐，伸手就够到" data-fix="把可乐放进不透明储物箱最里层，最外层放水或茶。">
+    <span class="c04-score-time">15:30</span>
+    <p class="c04-score-text">下午茶时间开一罐可乐</p>
+    <div class="c04-marks" role="group" aria-label="给「下午茶时间开一罐可乐」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h10" data-cue="同事起身、走廊有人喊一句，脚就跟着动了" data-fix="准备一个替代：跟着站起来走一圈，但带上自己的水杯。">
+    <span class="c04-score-time">16:30</span>
+    <p class="c04-score-text">同事一招呼就一起去买奶茶</p>
+    <div class="c04-marks" role="group" aria-label="给「同事一招呼就一起去买奶茶」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h6" data-cue="进门的玄关柜上放着钥匙盘" data-fix="保持；这是已经稳定的好提示。">
+    <span class="c04-score-time">18:40</span>
+    <p class="c04-score-text">进门把钥匙放进玄关的盘子里</p>
+    <div class="c04-marks" role="group" aria-label="给「进门把钥匙放进玄关的盘子里」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h7" data-cue="晚饭后往沙发一坐，客厅灯一亮就打开电视" data-fix="把遥控器收进抽屉；晚饭后先换上运动鞋再坐下。">
+    <span class="c04-score-time">20:00</span>
+    <p class="c04-score-text">晚饭后瘫在沙发上开电视</p>
+    <div class="c04-marks" role="group" aria-label="给「晚饭后瘫在沙发上开电视」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+  <div class="c04-score-item" data-habit="h8" data-cue="书摊在书桌上，但椅子被衣服堆占着" data-fix="把衣服挪走，书翻开扣在桌上；让坐下就能读成为默认。">
+    <span class="c04-score-time">22:30</span>
+    <p class="c04-score-text">睡前坐在书桌前读一会儿书</p>
+    <div class="c04-marks" role="group" aria-label="给「睡前坐在书桌前读一会儿书」分类">
+      <button class="c04-mark" type="button" data-v="good" aria-pressed="false">+ 好</button>
+      <button class="c04-mark" type="button" data-v="bad" aria-pressed="false">− 坏</button>
+      <button class="c04-mark" type="button" data-v="flat" aria-pressed="false">= 中性</button>
+    </div>
+  </div>
+</div>
+<div class="wb-panel">
+  <p class="small" style="margin:0">判断小提示：问自己「做完它，明天会更接近我想要的生活，还是更远？」说不清的就标 =。记分卡的目的不是打分，而是让隐藏的触发点浮出来。</p>
+</div>
+<div class="flex-between" style="margin-top:12px">
+  <button class="btn solid small" id="c04-score-run" type="button">生成我的记分卡</button>
+  <span class="small muted">先标完 10 条，再看分布</span>
+</div>
+<div class="c04-board is-off" id="c04-board" aria-live="polite">
+  <div class="c04-board-h"><span>你的记分卡分布</span><b id="c04-board-count">+0 · −0 · =0</b></div>
+  <div class="c04-bar" role="img" aria-label="记分卡中好习惯、坏习惯与中性行为的比例">
+    <span class="c04-seg c04-seg-good" id="c04-seg-good"></span>
+    <span class="c04-seg c04-seg-bad" id="c04-seg-bad"></span>
+    <span class="c04-seg c04-seg-flat" id="c04-seg-flat"></span>
+  </div>
+  <p class="c04-counts"><span>好习惯 <b id="c04-count-good">0</b> 条</span><span>坏习惯 <b id="c04-count-bad">0</b> 条</span><span>中性 <b id="c04-count-flat">0</b> 条</span></p>
+  <div class="c04-cue-cards" id="c04-cue-cards"></div>
+</div>
+</div>
+
+<!-- B 执行意图 -->
+<div class="tab-panel" data-panel="intent" role="tabpanel">
+<p class="c04-panel-lead">把「我要多读书」翻译成一句<b>有明确起点的话</b>。三个空格都要经得起追问：时间具体到钟点或事件，地点具体到房间与家具，动作具体到别人能替你安排。生成后可以复制到日历或便签里。</p>
+<div class="c04-fields">
+  <label class="field">时间
+    <input type="text" id="c04-time" placeholder="例如：晚上 9:30">
+  </label>
+  <label class="field">地点
+    <input type="text" id="c04-place" placeholder="例如：卧室书桌前">
+  </label>
+  <label class="field c04-wide">动作
+    <input type="text" id="c04-act" placeholder="例如：读一页书">
+  </label>
+  <label class="field c04-wide">完成标准
+    <select id="c04-std">
+      <option value="">选一个可判定的完成标准</option>
+      <option value="翻开书">翻开书</option>
+      <option value="读完一页">读完一页</option>
+      <option value="读满 15 分钟">读满 15 分钟</option>
+      <option value="做完一组">做完一组</option>
+    </select>
+  </label>
+</div>
+<div class="c04-checks">
+  <label class="c04-check"><input type="checkbox" id="c04-b1"><span>时间具体到一个钟点或一个确定事件，不是「有空的时候」</span></label>
+  <label class="c04-check"><input type="checkbox" id="c04-b2"><span>地点具体到一个房间、一件家具，不是「在外面」</span></label>
+  <label class="c04-check"><input type="checkbox" id="c04-b3"><span>动作小到能启动，并且能被别人复述出来</span></label>
+</div>
+<div class="c04-meter" role="img" aria-label="执行意图具体度"><span class="c04-meter-fill" id="c04-intent-meter"></span></div>
+<p class="c04-meter-label" id="c04-intent-meter-label">具体性检查：0 / 3</p>
+<div class="flex-between">
+  <button class="btn solid small" id="c04-intent-run" type="button">生成执行意图</button>
+  <span class="small muted">生成后复制到日历里</span>
+</div>
+<div class="c04-result is-off" id="c04-intent-result" aria-live="polite">
+  <p class="c04-result-k">EXECUTION INTENTION · 草案</p>
+  <p class="said" id="c04-intent-said"></p>
+  <div class="c04-token-row" id="c04-intent-tokens"></div>
+  <p class="small" id="c04-intent-tip"></p>
+  <div class="c04-copyrow"><button class="btn ghost small" id="c04-intent-copy" type="button">复制这句话</button></div>
+</div>
+</div>
+
+<!-- C 习惯叠加 -->
+<div class="tab-panel" data-panel="stack" role="tabpanel">
+<p class="c04-panel-lead">把新习惯接在一个<b>每天一定会发生</b>的旧动作后面。先选一个锚点，再写新动作——注意，不是写目标，是写「下一个具体动作」。生成后会得到一张链条卡。</p>
+<div class="c04-fields">
+  <label class="field c04-wide">锚点：在哪个旧习惯之后？
+    <select id="c04-anchor">
+      <option>早上倒完咖啡放下杯子</option>
+      <option>刷完牙放下牙刷</option>
+      <option>下班进门换好拖鞋</option>
+      <option>晚饭后收拾完碗筷</option>
+      <option>洗完澡擦干头发</option>
+      <option>上床后关掉大灯</option>
+    </select>
+  </label>
+  <label class="field c04-wide">新习惯：接下来做一个什么动作？
+    <input type="text" id="c04-stack-act" placeholder="例如：写一句今天的复盘 / 做两个深蹲 / 读一页书">
+  </label>
+</div>
+<div class="c04-checks">
+  <label class="c04-check"><input type="checkbox" id="c04-c1"><span>这个锚点每天都会发生，而且时间大致固定</span></label>
+  <label class="c04-check"><input type="checkbox" id="c04-c2"><span>新习惯和锚点在同一个地点，不需要换衣服、出门或找东西</span></label>
+  <label class="c04-check"><input type="checkbox" id="c04-c3"><span>新习惯两分钟内能开始，不需要「状态好」才能做</span></label>
+</div>
+<div class="c04-meter" role="img" aria-label="习惯叠加的可执行性"><span class="c04-meter-fill" id="c04-stack-meter"></span></div>
+<p class="c04-meter-label" id="c04-stack-meter-label">叠加检查：0 / 3</p>
+<div class="flex-between">
+  <button class="btn solid small" id="c04-stack-run" type="button">生成叠加链条</button>
+  <span class="small muted">一次只加一环</span>
+</div>
+<div class="c04-result is-off" id="c04-stack-result" aria-live="polite">
+  <p class="c04-result-k">HABIT STACK · 链条卡</p>
+  <div class="c04-chain">
+    <div class="c04-node"><span class="c04-node-k">已有习惯 / 锚点</span><b id="c04-stack-anchor">……</b></div>
+    <div class="c04-link" aria-hidden="true">→</div>
+    <div class="c04-node c04-node-new"><span class="c04-node-k">新习惯 / 只加一环</span><b id="c04-stack-new">……</b></div>
+  </div>
+  <p class="said" id="c04-stack-said"></p>
+  <p class="small" id="c04-stack-tip"></p>
+  <div class="c04-copyrow"><button class="btn ghost small" id="c04-stack-copy" type="button">复制这张链条卡</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c04-submit" type="button">检查三页进度</button>
+<button class="btn ghost small" id="c04-reset" type="button">重置本台</button>
+<span class="hint" id="c04-hint">三页任选其一先做；生成的结果都能复制带走。</span>
+</div>
+</div>
+
+<div class="c04-conclusion is-off" id="c04-conclusion">
+<h4>收束 · 提示把「意志力」换成「位置」</h4>
+<p>这一课真正交给你的，是一句话：<b>习惯不是从决心里长出来的，是从位置里长出来的。</b>记分卡让你看见自己已经被什么提示牵着走；执行意图把「想做」落到具体的时间地点；习惯叠加借一个稳定的旧动作当开关。三件事合成一个判断：如果一件事总在同一个位置、同一个时刻发生，你就不必每天重新决定。</p>
+<p><b>边界：</b>提示只能解决「想不起来」，不能解决「不想」「不会」「做了也没用」。如果一个问题背后是动机、能力、资源或健康，再好的提示也只是让你更清楚地失败。下一课处理的，正是动机这一层：渴望。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「提示设计」不是把提醒堆得更多，而是让<b>正确的提示出现在正确的时刻</b>。同一条提示，一天响十次会变成噪音，只在那个动作之前出现一次才叫线索。判断标准是：走到那个位置，你会不会被它提醒——而不是你记得多少条提醒。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>你不是忘了，是没被提醒</h2>
+<p>先承认一件不太体面的事：大多数「没做到」，不是发生在你拒绝的时候，而是发生在你根本没想起来的时候。书在书架上，跑鞋在鞋柜里，日记本在抽屉深处——它们都在，只是不在你经过的地方。而手机、遥控器、零食袋，恰好都在手边。</p>
+<p>书里把习惯拆成四步：提示、渴望、反应、奖励（大意是）。提示是整条回路的第一个闸门：没有提示，后面的渴望、动作、奖励都不会启动。这也解释了一个反直觉的现象——想改一个习惯，先改的往往不是决心，而是那个每天触发它的东西。</p>
+<p>可提示大多数时候是隐形的。你走进厨房会先看台面，坐上沙发会摸遥控器，躺到床上会拿手机；这些动作快到不需要决定。书中讲到日本铁路工作人员的一种做法：用手指、用嘴念，把注意力放到本来会自动化滑过的地方（大意是）。习惯记分卡就是给自己做一次这样的指差确认——不评判，只看见。</p>
+<p>你可以做一次很便宜的实验：挑一个下午，把手机放到另一个房间，把想读的书摊开在桌上，然后什么都不要求自己。多数人会发现，手会自己伸向原来的位置——那不是「瘾」，是提示在工作。看见这个动作，比骂自己有用。</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 150" role="img" aria-label="习惯回路的四步：提示触发渴望，渴望推动反应，反应带来奖励">
+  <rect x="8" y="26" width="138" height="56" rx="10" fill="var(--indigo-soft)" stroke="var(--indigo)" stroke-width="1.4"></rect>
+  <text x="77" y="50" text-anchor="middle" fill="var(--indigo-2)" font-size="15" font-weight="600">提示</text>
+  <text x="77" y="69" text-anchor="middle" fill="var(--indigo-2)" font-size="10">时间 + 地点</text>
+  <text x="154" y="62" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+  <rect x="170" y="26" width="138" height="56" rx="10" fill="var(--card)" stroke="var(--line)"></rect>
+  <text x="239" y="50" text-anchor="middle" fill="var(--ink-2)" font-size="15" font-weight="600">渴望</text>
+  <text x="239" y="69" text-anchor="middle" fill="var(--muted)" font-size="10">想要的感觉</text>
+  <text x="316" y="62" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+  <rect x="332" y="26" width="138" height="56" rx="10" fill="var(--card)" stroke="var(--line)"></rect>
+  <text x="401" y="50" text-anchor="middle" fill="var(--ink-2)" font-size="15" font-weight="600">反应</text>
+  <text x="401" y="69" text-anchor="middle" fill="var(--muted)" font-size="10">实际动作</text>
+  <text x="478" y="62" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+  <rect x="494" y="26" width="138" height="56" rx="10" fill="var(--card)" stroke="var(--line)"></rect>
+  <text x="563" y="50" text-anchor="middle" fill="var(--ink-2)" font-size="15" font-weight="600">奖励</text>
+  <text x="563" y="69" text-anchor="middle" fill="var(--muted)" font-size="10">满足与记忆</text>
+  <path d="M563 94 C563 128 77 128 77 96" fill="none" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 5"></path>
+  <text x="320" y="142" text-anchor="middle" fill="var(--muted)" font-size="9.5" style="font-family:var(--mono)">REPEAT · 重复让这条线越来越短</text>
+</svg>
+<figcaption>教学整理：习惯回路的四步。提示是入口；这一课先处理最左边这一格，后面的三格分别交给第 05、06、07 课。</figcaption>
+</figure>
+<div class="callout tip"><span class="tag">练习要点</span><p>记分卡只做一件事：把「我一天到底在做什么」列出来。标 + 表示它把你带向想要的方向，− 表示相反，= 表示说不清或中性。同一个习惯在不同目标下可以有不同的标法：晚饭后喝一杯茶，对睡眠可能是 −，对放松可能是 +。<b>分类没有标准答案，看见才是目的。</b></p></div>
+
+<h2><span class="h2no">4.2</span>把「我想」写成「何时何地」</h2>
+<p>第二件工具叫执行意图。书里讲，与其说「我要多读书」，不如写清楚「我会在晚上九点半，在书桌前，读一页」（大意是）。心理学研究里把它叫 implementation intentions，意思是：先决定「遇到什么情境就做什么」，把决定从当天的情绪里拿出来。</p>
+<p>为什么有效？因为人每天要做的微小决定太多，而动机是会波动的。你把「今天读不读」留到晚上再想，等于让最累的那个自己去承担最需要清醒的决定。执行意图把这个决定提前：时间一到、地点一到，动作就有一个明确的起点。你不必说服自己，情境会替你开口。</p>
+<div class="formula"><span class="fx-label">执行意图句式 · 教学整理</span>我会在 <b>【具体时间】</b>，在 <b>【具体地点】</b>，<b>【具体动作】</b>。</div>
+<p>三个空格各有各的严格。时间要具体到一个钟点或一个确定事件，不能是「有空的时候」；地点要具体到一个房间、一件家具，不能是「在外面」；动作要具体到别人能替你安排，不能是「好好学习」。最好再加一个完成标准：翻开书就算，还是读完一页才算。<b>标准越清楚，启动越不靠感觉。</b></p>
+<p>写下来也有讲究：放在明天第一眼就会看到的地方——日历条目、锁屏、桌前便签。写在日记本里的意图，第二天不会自己跳出来。</p>
+<div class="compare2">
+  <div class="cmp-col bad"><div class="cmp-h">含糊的意图</div><div class="cmp-body"><ul><li>我要多运动</li><li>每天读点书</li><li>有空去学英语</li><li>这周开始早睡</li></ul></div></div>
+  <div class="cmp-col good"><div class="cmp-h">可执行的意图</div><div class="cmp-body"><ul><li>周三、周五 19:00，在小区门口，快走 20 分钟</li><li>22:30，在床头，读一页书</li><li>工作日 13:00，在工位，背 5 个单词</li><li>23:00，在卧室，把手机放到客厅充电</li></ul></div></div>
+</div>
+<p>注意右栏的共同点：都能被日历提醒，也都能被一个不了解你的人执行。反过来，左栏的共同点是「要靠当天的状态来解释」。<b>写不出时间地点，通常不是表达能力问题，而是这件事还没有被设计过。</b></p>
+
+<h2><span class="h2no">4.3</span>把新动作挂在旧习惯上</h2>
+<p>第三件工具是习惯叠加。书里给的句式是：在【现有习惯】之后，我会【新习惯】（大意是）。它的聪明之处在于借提示：新习惯最难的是「想起来」，而旧习惯已经每天自动发生，正好可以当那个开关。</p>
+<p>锚点选得好不好，决定这条叠加能不能活。可以问四个问题：这个旧习惯每天都会发生吗？它总在同一个地点吗？它结束时有一个明确的动作吗？新习惯和它在同一个空间里吗？四个问题里有两个答不上来，就先别急着叠——你叠上去的不是习惯，是一次新的失败。</p>
+<p>叠加也不要贪长。一次只加一环，等它稳定了再加下一环。链条越长越脆弱，因为任何一环断掉，后面的都跟着断。有人喜欢列出「起床→冥想→写日记→运动→读英语」五连，听起来很完整，实际每一个都在争夺同一个早晨的注意力。<b>好的叠加是一节一节长出来的，不是一次装好的。</b></p>
+<p>还有一个小细节：把新习惯放在旧习惯的「出口」而不是「入口」。刷完牙之后用牙线，比「准备刷牙时用牙线」更顺；倒完咖啡之后写一句今天最重要的事，比「早上写计划」更具体。出口处有明确的结束动作，提示更牢。</p>
+<p>找不到锚点时，可以从身体动作里找：放下杯子、坐下、关灯、锁门。它们每天重复、位置固定，比「下班后」这种模糊时间点可靠。</p>
+
+<h2><span class="h2no">4.4</span>环境比意志力更可靠</h2>
+<p>执行意图和习惯叠加解决的是「什么时候做」，环境设计解决的是「看不看得见」。书里讲，环境是一只塑造行为的看不见的手（大意是）。把书放在枕头上，把水果放在台面显眼处，把手机放到另一个房间——你不是更努力地记住了，而是让提示自己出现在路上。</p>
+<p>好习惯的提示要显眼，但不必多。一次只改一处：先让一个动作的入口变得无法错过，比如把跑鞋放在门口、把水杯放在电脑旁、把要读的那一页摊开在桌上。坏习惯的提示反过来处理：不是靠忍，而是把它移出视线或增加摩擦。书里有个判断大意是：有自制力的人不是更能抵抗诱惑，而是更少把自己放进诱惑里。</p>
+<p>数字环境同样算环境。手机首屏放什么、通知开不开、App 图标在第几屏，都是提示。<b>你把最容易上瘾的东西放在最容易点到的地方，再要求自己「有节制」，这本身就是一场不公平的比赛。</b>把想培养的行为放到首屏，把最容易失控的移出首屏，比每天和它搏斗省力得多。</p>
+<blockquote class="quote-block">「你不会上升到目标的高度，你会跌回系统的水平。」<span class="src">——书中讲</span></blockquote>
+<p>这句话放在这一课尤其合适：环境就是系统里最沉默的一部分。它不喊口号，只是每天替你做几十次微小的引导。你改一处位置，等于改了几十次「要不要」的答案。</p>
+<p>还有一层常被忽略：提示会和身份互相喂养。把跑鞋放在门口的人，更容易把自己看成「会出门运动的人」；这不是玄学，是每天被自己布置的证据说服。</p>
+
+<h2><span class="h2no">4.5</span>反例与边界：提示不是万能钥匙</h2>
+<p>这一课的方法很好用，所以更容易被用坏。最常见的误用是「提示轰炸」：日历提醒、手机弹窗、便利贴、闹钟一起上，每条都重要，结果每条都被忽略。提示的价值不在数量，而在它是否出现在那个动作之前、那个位置之上。<b>一天响十次的不是线索，是噪音。</b></p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>提示设计只能解决「想不起来」，解决不了「不想做」「不会做」「做了也没用」。如果你每次走到书桌前都感到抗拒，问题可能在动机、能力或意义，而不在提示的位置。还有一种更隐蔽的误用：把所有失败都归因于环境，仿佛换一个房间就能换一个人——环境重要，但人不是环境的影子。真正的做法是：先用提示解决「忘记」，剩下的部分诚实承认它属于别的课题。</p></div>
+<p>也要承认限制。合租的房子、开放的工位、要照顾孩子和老人的一天、被疾病或疲惫压住的精力——这些不是你能靠「把书放枕头上」调整的。有些人的环境根本没有可设计的余地，这是处境问题，不是方法问题。能动的往往只有一平方米：你的床头、你的桌面、你的手机首屏。从那一平方米开始，已经够了。</p>
+<p>如果你身边有人愿意配合，提示还可以是「关系」：和家人约好每天晚上一起走二十分钟，和同事约好午休后互相问一句。外部提示比自我提醒更稳，因为它不依赖你当天的心情。但别把它做成监督：提醒一旦变成考核，被提醒的人第一反应会是躲。</p>
+<p>最后提醒一句：提示是为自己设计的，不是为控制别人。把同事的桌面贴满便利贴、把家人的手机藏起来，那不是环境设计，是越界。本课所有场景与判断都是教学示例，不必照抄。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「习惯记分卡」，下面哪种理解最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它是打卡工具，必须每天完成并累积分数</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它先让你看见一天里已有的习惯与触发点，不急着判断好坏</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要给坏习惯标上 −，它就会自动消失</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它要求给每个行为打一个精确分数，越自律分越高</span></button>
+<p class="explain"><b>B。</b>记分卡的用途是提高觉察，让你看到自己一天里被什么提示牵着走。A 把它变成了打卡任务；C 高估了标签的作用——标出坏习惯不会让它消失，还要改提示；D 把「看见」误解成「考试」，而本课强调的是不评判地观察。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪一句最接近「执行意图」要写出来的东西？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>我要变得更自律、更优秀</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>我打算养成每天读书的好习惯</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>等我有空、有心情的时候，就去读一会儿书</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>22:30，我会在卧室书桌前，翻开书读一页</span></button>
+<p class="explain"><b>D。</b>执行意图把动作绑定到具体的时间、地点与可判定的完成标准，让情境替你做决定。A 是愿望，B 是目标，两者都缺少起点；C 把启动条件交给「有空有心情」，等于没有设计。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">按这一课的立场，下面哪句话最接近「环境设计」的正确用法？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>好习惯的提示要显眼，坏习惯的提示要移出视线，一次只改一处</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>环境决定一切，所以只要换一个房间就能改掉任何习惯</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把能想到的提醒全都设上，越多越不容易忘</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有意志力差的人才需要环境设计，自律的人不需要</span></button>
+<p class="explain"><b>A。</b>环境设计改的是提示的可见性与摩擦，而且要从能改的一处开始。B 把环境夸大成命运；C 是典型的提示轰炸，提醒一多就全部失效；D 正好说反了——书里讲，自制力强的人往往更会安排环境（大意是）。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你真想「让它显而易见」的习惯，写下三件事：一句执行意图（时间 + 地点 + 动作），一句习惯叠加（在哪个旧习惯之后做什么），以及一件你要挪动位置的物品。写完后问自己：明天走到那个位置，我会不会被提醒？</p>
+<textarea class="memo" data-note="ch04-note" rows="6" placeholder="执行意图：我会在……，在……，……。&#10;习惯叠加：在……之后，我会……。&#10;要挪动的一件物品：……&#10;如果一周后它没出现，我改：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-shenfen.html"><span class="dir">← 上一课</span><span class="t">第 03 课 身份</span></a>
+<a class="next" href="ch05-kewang.html"><span class="dir">下一课 →</span><span class="t">第 05 课 渴望</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+  var statusEl = document.getElementById("c04-status");
+  var feedbackEl = document.getElementById("c04-feedback");
+  var conclusionEl = document.getElementById("c04-conclusion");
+  var submitBtn = document.getElementById("c04-submit");
+  var resetBtn = document.getElementById("c04-reset");
+  var revealed = false;
+
+  function setStatus(txt) {
+    if (statusEl) statusEl.textContent = txt;
+  }
+  function setFeedback(kind, html) {
+    if (!feedbackEl) return;
+    feedbackEl.className = "wb-feedback " + (kind || "");
+    feedbackEl.innerHTML = html;
+  }
+  function revealConclusion() {
+    if (conclusionEl && !revealed) {
+      conclusionEl.classList.remove("is-off");
+      revealed = true;
+    }
+  }
+  function clearChildren(el) {
+    while (el && el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  /* ---------- A 习惯记分卡 ---------- */
+  var scoreItems = Array.prototype.slice.call(document.querySelectorAll("#c04-score-list .c04-score-item"));
+  var markState = {};
+  var board = document.getElementById("c04-board");
+  var boardCount = document.getElementById("c04-board-count");
+  var segGood = document.getElementById("c04-seg-good");
+  var segBad = document.getElementById("c04-seg-bad");
+  var segFlat = document.getElementById("c04-seg-flat");
+  var countGood = document.getElementById("c04-count-good");
+  var countBad = document.getElementById("c04-count-bad");
+  var countFlat = document.getElementById("c04-count-flat");
+  var cueCards = document.getElementById("c04-cue-cards");
+
+  scoreItems.forEach(function (item) {
+    var opts = Array.prototype.slice.call(item.querySelectorAll(".c04-mark"));
+    opts.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var v = btn.getAttribute("data-v");
+        markState[item.getAttribute("data-habit")] = v;
+        opts.forEach(function (b) {
+          b.classList.remove("c04-on-good", "c04-on-bad", "c04-on-flat");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("c04-on-" + v);
+        btn.setAttribute("aria-pressed", "true");
+        setStatus("A 记分卡 · 已标 " + Object.keys(markState).length + " / " + scoreItems.length);
+      });
+    });
+  });
+
+  function makeCueCard(item, index) {
+    var card = document.createElement("div");
+    card.className = "c04-cue-card";
+    var title = document.createElement("b");
+    title.textContent = "第 " + (index + 1) + " 条坏习惯 · " + item.querySelector(".c04-score-text").textContent;
+    var cue = document.createElement("span");
+    cue.textContent = "它的提示此刻在哪：" + item.getAttribute("data-cue");
+    var fix = document.createElement("span");
+    fix.className = "c04-cue-q";
+    fix.textContent = "可以试着改这一处：" + item.getAttribute("data-fix");
+    card.appendChild(title);
+    card.appendChild(cue);
+    card.appendChild(fix);
+    return card;
+  }
+
+  function buildBoard() {
+    var good = 0, bad = 0, flat = 0;
+    var badItems = [];
+    scoreItems.forEach(function (item) {
+      var v = markState[item.getAttribute("data-habit")];
+      if (v === "good") good++;
+      else if (v === "bad") { bad++; badItems.push(item); }
+      else flat++;
+    });
+    var total = scoreItems.length || 1;
+    if (segGood) segGood.style.width = (good / total * 100).toFixed(1) + "%";
+    if (segBad) segBad.style.width = (bad / total * 100).toFixed(1) + "%";
+    if (segFlat) segFlat.style.width = (flat / total * 100).toFixed(1) + "%";
+    if (boardCount) boardCount.textContent = "+" + good + " · −" + bad + " · =" + flat;
+    if (countGood) countGood.textContent = String(good);
+    if (countBad) countBad.textContent = String(bad);
+    if (countFlat) countFlat.textContent = String(flat);
+    clearChildren(cueCards);
+    if (!cueCards) return;
+    if (!badItems.length) {
+      var none = document.createElement("div");
+      none.className = "c04-cue-card";
+      var nb = document.createElement("b");
+      nb.textContent = "你没有标出坏习惯";
+      var np = document.createElement("span");
+      np.textContent = "这不一定是好事：可能是这条清单里确实没有拖后腿的行为，也可能只是还不习惯把它们看成「减分项」。换一天、换一个场景再标一次，看看是否一样。";
+      none.appendChild(nb);
+      none.appendChild(np);
+      cueCards.appendChild(none);
+      return;
+    }
+    badItems.forEach(function (item, i) {
+      cueCards.appendChild(makeCueCard(item, i));
+    });
+  }
+
+  document.getElementById("c04-score-run").addEventListener("click", function () {
+    var filled = Object.keys(markState).length;
+    if (filled < scoreItems.length) {
+      setFeedback("info", "还有 " + (scoreItems.length - filled) + " 条没有标。记分卡不要求标得「对」，但需要你先给出一个判断——哪怕是 =。");
+      return;
+    }
+    board.classList.remove("is-off");
+    buildBoard();
+    var bad = parseInt(countBad ? countBad.textContent : "0", 10) || 0;
+    setStatus("A 记分卡 · 已生成");
+    setFeedback("good", "<b>记分卡已生成。</b>你标出了 " + bad + " 条坏习惯。先别急着改全部：挑其中一条，问一句「它的提示此刻在哪」，然后把那一处位置改掉。提示设计的单位是「一处」，不是「一天」。");
+    revealConclusion();
+  });
+
+  /* ---------- B 执行意图 ---------- */
+  var timeEl = document.getElementById("c04-time");
+  var placeEl = document.getElementById("c04-place");
+  var actEl = document.getElementById("c04-act");
+  var stdEl = document.getElementById("c04-std");
+  var bChecks = [
+    document.getElementById("c04-b1"),
+    document.getElementById("c04-b2"),
+    document.getElementById("c04-b3")
+  ];
+  var intentResult = document.getElementById("c04-intent-result");
+  var intentSaid = document.getElementById("c04-intent-said");
+  var intentTokens = document.getElementById("c04-intent-tokens");
+  var intentMeter = document.getElementById("c04-intent-meter");
+  var intentMeterLabel = document.getElementById("c04-intent-meter-label");
+  var intentTip = document.getElementById("c04-intent-tip");
+
+  function checkedCount(list) {
+    var n = 0;
+    list.forEach(function (el) { if (el && el.checked) n++; });
+    return n;
+  }
+  function paintMeter(fillEl, labelEl, n, total, prefix) {
+    if (fillEl) fillEl.style.width = (n / total * 100) + "%";
+    if (labelEl) labelEl.textContent = prefix + n + " / " + total;
+  }
+  function updateIntentMeter() {
+    paintMeter(intentMeter, intentMeterLabel, checkedCount(bChecks), 3, "具体性检查：");
+  }
+  bChecks.forEach(function (el) {
+    if (el) el.addEventListener("change", updateIntentMeter);
+  });
+  updateIntentMeter();
+
+  function addToken(label, value) {
+    if (!intentTokens) return;
+    var span = document.createElement("span");
+    span.className = "c04-token";
+    var k = document.createElement("b");
+    k.textContent = label;
+    span.appendChild(k);
+    span.appendChild(document.createTextNode(value || "（空）"));
+    intentTokens.appendChild(span);
+  }
+
+  document.getElementById("c04-intent-run").addEventListener("click", function () {
+    var t = timeEl ? timeEl.value.trim() : "";
+    var p = placeEl ? placeEl.value.trim() : "";
+    var a = actEl ? actEl.value.trim() : "";
+    var std = stdEl ? stdEl.value : "";
+    if (!t || !p || !a) {
+      setFeedback("info", "B 页还缺内容：时间、地点、动作各要填一个空格。可以先只写一个最小版本，比如「22:30 / 卧室床头 / 读一页书」。");
+      return;
+    }
+    var sentence = "我会在" + t + "，在" + p + "，" + a + "。";
+    if (std) sentence += "（做到「" + std + "」就算完成。）";
+    if (intentSaid) intentSaid.textContent = sentence;
+    clearChildren(intentTokens);
+    addToken("时间", t);
+    addToken("地点", p);
+    addToken("动作", a);
+    if (std) addToken("完成标准", std);
+    var n = checkedCount(bChecks);
+    updateIntentMeter();
+    if (intentTip) {
+      intentTip.textContent = n >= 3
+        ? "三问都过了。这句话现在可以被别人替你安排，也可以直接放进日历。"
+        : "还有 " + (3 - n) + " 个具体性检查没过。不具体的地方，往往是执行时最先断掉的地方。";
+    }
+    intentResult.classList.remove("is-off");
+    setStatus("B 执行意图 · 已生成");
+    setFeedback(n >= 3 ? "good" : "info", n >= 3
+      ? "<b>草案已生成。</b>把它抄进日历或贴在桌前——写下来的意图比「记在心里」的意图多一层提示。"
+      : "<b>草案已生成，但还可以更具体。</b>检查没打勾的那几项：它们通常是「到时候再说」的入口。");
+    revealConclusion();
+  });
+
+  var intentCopy = document.getElementById("c04-intent-copy");
+  if (intentCopy) {
+    intentCopy.addEventListener("click", function () {
+      if (!H || !intentSaid) return;
+      var text = intentSaid.textContent || "";
+      if (!text) return;
+      H.copyText(text);
+    });
+  }
+
+  /* ---------- C 习惯叠加 ---------- */
+  var anchorEl = document.getElementById("c04-anchor");
+  var stackActEl = document.getElementById("c04-stack-act");
+  var cChecks = [
+    document.getElementById("c04-c1"),
+    document.getElementById("c04-c2"),
+    document.getElementById("c04-c3")
+  ];
+  var stackResult = document.getElementById("c04-stack-result");
+  var stackAnchorOut = document.getElementById("c04-stack-anchor");
+  var stackNewOut = document.getElementById("c04-stack-new");
+  var stackSaid = document.getElementById("c04-stack-said");
+  var stackMeter = document.getElementById("c04-stack-meter");
+  var stackMeterLabel = document.getElementById("c04-stack-meter-label");
+  var stackTip = document.getElementById("c04-stack-tip");
+
+  function updateStackMeter() {
+    paintMeter(stackMeter, stackMeterLabel, checkedCount(cChecks), 3, "叠加检查：");
+  }
+  cChecks.forEach(function (el) {
+    if (el) el.addEventListener("change", updateStackMeter);
+  });
+  updateStackMeter();
+
+  document.getElementById("c04-stack-run").addEventListener("click", function () {
+    var anchor = anchorEl && anchorEl.selectedIndex >= 0 ? anchorEl.options[anchorEl.selectedIndex].text : "";
+    var act = stackActEl ? stackActEl.value.trim() : "";
+    if (!act) {
+      setFeedback("info", "C 页还缺新动作：写下锚点之后你要做的那一个具体动作。不要写「读书」，写「翻开书读一页」。");
+      return;
+    }
+    if (stackAnchorOut) stackAnchorOut.textContent = anchor;
+    if (stackNewOut) stackNewOut.textContent = act;
+    if (stackSaid) stackSaid.textContent = "在「" + anchor + "」之后，我会" + act + "。";
+    var n = checkedCount(cChecks);
+    updateStackMeter();
+    if (stackTip) {
+      stackTip.textContent = n >= 3
+        ? "三个检查都过了：锚点稳定、同一地点、启动足够小。先跑一周，再考虑加下一环。"
+        : "还有 " + (3 - n) + " 个检查没过。叠加上去但执行不了，通常不是新习惯的问题，是锚点或距离的问题。";
+    }
+    stackResult.classList.remove("is-off");
+    setStatus("C 习惯叠加 · 已生成");
+    setFeedback(n >= 3 ? "good" : "info", n >= 3
+      ? "<b>链条卡已生成。</b>把它贴在锚点旁边，或者写进手机备忘——提示要出现在你不需要找的地方。"
+      : "<b>链条卡已生成，但还不够稳。</b>先修锚点：换一个每天都会发生、且就在同一空间的动作。");
+    revealConclusion();
+  });
+
+  var stackCopy = document.getElementById("c04-stack-copy");
+  if (stackCopy) {
+    stackCopy.addEventListener("click", function () {
+      if (!H || !stackSaid) return;
+      var text = stackSaid.textContent || "";
+      if (!text) return;
+      H.copyText(text);
+    });
+  }
+
+  /* ---------- 全局检查 / 重置 ---------- */
+  function isGenerated(el) {
+    return !!(el && !el.classList.contains("is-off"));
+  }
+
+  function submitAll() {
+    var a = isGenerated(board);
+    var b = isGenerated(intentResult);
+    var c = isGenerated(stackResult);
+    var done = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0);
+    if (!done) {
+      setFeedback("info", "三页都还没有生成结果。先在任意一页做一次——这件工具的价值不在读完，而在你亲手写出一句可执行的话。");
+      return;
+    }
+    var lines = [];
+    lines.push("A 记分卡：" + (a ? "已生成" : "未生成"));
+    lines.push("B 执行意图：" + (b ? "已生成" : "未生成"));
+    lines.push("C 习惯叠加：" + (c ? "已生成" : "未生成"));
+    setStatus("三页进度 · " + done + " / 3 已生成");
+    setFeedback(done >= 2 ? "good" : "info", "<b>三页进度 " + done + " / 3。</b>" + lines.join("；") + "。判断标准不是「都做完了」，而是：明天走到那个位置，你会不会被提醒。提示设计只对「忘了」有效——剩下的问题，留给后面的课。");
+    revealConclusion();
+  }
+
+  function resetAll() {
+    markState = {};
+    scoreItems.forEach(function (item) {
+      var opts = Array.prototype.slice.call(item.querySelectorAll(".c04-mark"));
+      opts.forEach(function (b) {
+        b.classList.remove("c04-on-good", "c04-on-bad", "c04-on-flat");
+        b.setAttribute("aria-pressed", "false");
+      });
+    });
+    if (board) board.classList.add("is-off");
+    clearChildren(cueCards);
+    if (segGood) segGood.style.width = "0";
+    if (segBad) segBad.style.width = "0";
+    if (segFlat) segFlat.style.width = "0";
+    if (boardCount) boardCount.textContent = "+0 · −0 · =0";
+
+    if (timeEl) timeEl.value = "";
+    if (placeEl) placeEl.value = "";
+    if (actEl) actEl.value = "";
+    if (stdEl) stdEl.selectedIndex = 0;
+    if (intentResult) intentResult.classList.add("is-off");
+    if (intentSaid) intentSaid.textContent = "";
+    clearChildren(intentTokens);
+
+    if (stackActEl) stackActEl.value = "";
+    if (anchorEl) anchorEl.selectedIndex = 0;
+    if (stackResult) stackResult.classList.add("is-off");
+    if (stackSaid) stackSaid.textContent = "";
+    if (stackAnchorOut) stackAnchorOut.textContent = "……";
+    if (stackNewOut) stackNewOut.textContent = "……";
+
+    bChecks.concat(cChecks).forEach(function (el) { if (el) el.checked = false; });
+    updateIntentMeter();
+    updateStackMeter();
+
+    if (feedbackEl) {
+      feedbackEl.className = "wb-feedback";
+      feedbackEl.innerHTML = "";
+    }
+    if (conclusionEl) conclusionEl.classList.add("is-off");
+    revealed = false;
+    setStatus("先选一页：A 记分卡 / B 执行意图 / C 习惯叠加");
+  }
+
+  if (submitBtn) submitBtn.addEventListener("click", submitAll);
+  if (resetBtn) resetBtn.addEventListener("click", resetAll);
+})();
+</script>
+</body>
+</html>

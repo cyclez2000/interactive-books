@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · 所知所见定策略：概率论与贝叶斯大脑 — 《心智的10大模型》</title>
+<meta name="description" content="第 09 章《所知所见定策略》：在贝叶斯感知融合台亲手调节先验与感官似然的不确定度，理解精度加权、无意识推断、腹语术与凹面错觉，以及贝叶斯大脑假说的计算与哲学困境。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 09 章私有样式 c09- ===== */
+.c09-presets { margin-bottom: 16px; }
+.c09-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  margin-bottom: 16px;
+}
+.c09-ctrl-group {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 48%, var(--card));
+  padding: 13px 15px 6px;
+}
+.c09-ctrl-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 11px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+.c09-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  flex: none;
+}
+.c09-swatch.c09-prior { background: var(--qing); }
+.c09-swatch.c09-like { background: var(--jin); }
+.c09-swatch.c09-post { background: var(--zhu); }
+.c09-chart-box {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  padding: 12px 14px 10px;
+  margin-bottom: 14px;
+}
+.c09-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+.c09-chart-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.c09-chart-note {
+  font-family: var(--kai);
+  font-size: 12px;
+  color: var(--muted);
+}
+.c09-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.c09-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 10px 0 2px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.c09-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.c09-leg-line {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top: 2.5px solid var(--qing);
+}
+.c09-leg-line.c09-l-prior { border-top: 2.5px dashed var(--qing); }
+.c09-leg-line.c09-l-like { border-top: 2.5px solid var(--jin); }
+.c09-leg-line.c09-l-post { border-top: 3.5px solid var(--zhu); }
+.c09-leg-line.c09-l-arith { border-top: 2px dotted var(--muted); }
+.c09-weight-wrap {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 45%, var(--card));
+  padding: 11px 14px;
+  margin-bottom: 14px;
+}
+.c09-weight-top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-bottom: 7px;
+}
+.c09-weight-top b { font-family: var(--mono); font-size: 12px; }
+.c09-weight-bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  background: var(--paper-3);
+}
+.c09-w-prior {
+  background: var(--qing);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+.c09-w-like {
+  background: var(--jin);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+.c09-weight-sub {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.c09-stat-post { color: var(--zhu) !important; }
+@media (max-width: 780px) {
+  .c09-controls { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">MODEL 09 · BAYESIAN BRAIN</span>
+<span class="tb-title">所知所见定策略</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">PART IV · 推断、奖励与决策</p>
+<p class="chapno">第 <b>09</b> 章 · 概率论与贝叶斯大脑 · <span class="coords">模型尺度：规范目标层</span></p>
+<h1>所知所见定策略：<br>概率论与贝叶斯大脑</h1>
+<p class="lede">前面八章问的都是「大脑用什么电路和编码在工作」，这一章换一个更像哲学与统计学的角度：在感官信号充满噪声、外部世界又遮遮掩掩的条件下，<b>大脑究竟在解决什么数学问题？</b>「贝叶斯大脑假说」给出的回答简洁得惊人：知觉与判断不是对刺激的被动录像，而是用过去的经验（先验）与当下的模糊证据（似然）按各自精度加权融合，算出最合理的猜测（后验）。</p>
+<p class="bookmap">对应原书：<b>第 9 章《所知所见定策略：概率论与贝叶斯大脑》</b> · 连接 <a href="ch08-connectome.html">08 图论连接组</a> 与 <a href="ch10-rl.html">10 强化学习</a></p>
+</header>
+
+<section class="station">
+<div class="station-head">
+<span class="station-no">实验台 09</span>
+<h2>贝叶斯感知融合台</h2>
+<span class="station-sub">BAYESIAN CUE INTEGRATION</span>
+</div>
+<div class="station-body">
+  <div class="toolcard" data-label="工具卡">
+    <h3>为什么三条线索不能各打五十大板，而要「谁准听谁的」？</h3>
+    <p class="mini">假设你要判断前方路标或声源的真实位置 <i>x</i>：心里原有的预期是一条高斯分布（先验 Prior），眼睛或耳朵此刻抓到的噪声信号是另一条高斯分布（感官似然 Likelihood）。下方实验台实时计算两者的精确解析乘积——后验分布（Posterior）。本面板为一维高斯假设下的<b>教学示意模型</b>，用来直观观察「精度（方差倒数）加权」与「融合降噪」两个核心性质。</p>
+  </div>
+
+  <div class="case">
+    <div class="case-meta">
+      <span>CASE LOG · 09</span>
+      <span>雾夜行车与腹语术舞台</span>
+    </div>
+    <p class="quote">「浓雾把前方的路牌糊成一团灰影时，你不会只凭这一眼去乱打方向盘，而是下意识把『记忆里这条路该怎么弯』的权重调到最高；可到了晴天正午，只要看清路牌，旧记忆立刻退居次席。同样，腹语师嘴不动、木偶嘴在动，观众却觉得声音正从木偶嘴里飘出来——因为视觉对空间位置的精度远远压倒听觉。」</p>
+    <p>先点选下方四个真实场景预设，观察三条曲线的相对宽窄与位置偏移；再拖动四根滑杆，亲手验证：后验均值何时偏离算术平均，以及为什么融合后的不确定度永远比单一线索更低。</p>
+  </div>
+
+  <div class="workbench" id="c09-wb">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">调节先验经验与感官噪声，实时观测后验融合</span>
+      <span class="wb-status" id="c09-status" aria-live="polite">正在初始化…</span>
+    </div>
+    <div class="wb-body">
+      <p class="chip-row-label">STEP 1 · 选择认知与感知场景预设</p>
+      <div class="chips c09-presets" id="c09-presets">
+        <button class="chip active" type="button" data-preset="sunny">晴天清晰看物（感官主导）</button>
+        <button class="chip" type="button" data-preset="fog">浓雾中辨认路标（先验接管）</button>
+        <button class="chip" type="button" data-preset="ventriloquist">腹语术视听冲突（视觉精度压倒听觉）</button>
+        <button class="chip" type="button" data-preset="bias">固执偏见（先验极窄，无视新证据）</button>
+      </div>
+
+      <div class="c09-controls">
+        <div class="c09-ctrl-group">
+          <div class="c09-ctrl-title"><span class="c09-swatch c09-prior" aria-hidden="true"></span>过去经验 · 先验分布 Prior</div>
+          <div class="slider-row">
+            <label for="c09-mu-p"><span>先验均值 μ<sub>prior</sub>（预期位置）</span><span class="readout" id="c09-mu-p-val">-2.00</span></label>
+            <input class="range" id="c09-mu-p" type="range" min="-6" max="6" step="0.1" value="-2.0">
+            <div class="scale-ends"><span>-6.0</span><span>0.0</span><span>+6.0</span></div>
+          </div>
+          <div class="slider-row" style="margin-bottom:4px;">
+            <label for="c09-sig-p"><span>先验不确定度 σ<sub>prior</sub>（越窄越笃定）</span><span class="readout" id="c09-sig-p-val">2.60</span></label>
+            <input class="range" id="c09-sig-p" type="range" min="0.3" max="4.0" step="0.05" value="2.60">
+            <div class="scale-ends"><span>0.30（极笃定）</span><span>2.15</span><span>4.00（极模糊）</span></div>
+          </div>
+        </div>
+
+        <div class="c09-ctrl-group">
+          <div class="c09-ctrl-title"><span class="c09-swatch c09-like" aria-hidden="true"></span>当前输入 · 感官似然 Likelihood</div>
+          <div class="slider-row">
+            <label for="c09-x-obs"><span>感官观测值 x<sub>obs</sub>（线索位置）</span><span class="readout" id="c09-x-obs-val">+3.00</span></label>
+            <input class="range" id="c09-x-obs" type="range" min="-6" max="6" step="0.1" value="3.0">
+            <div class="scale-ends"><span>-6.0</span><span>0.0</span><span>+6.0</span></div>
+          </div>
+          <div class="slider-row" style="margin-bottom:4px;">
+            <label for="c09-sig-l"><span>感官噪声 σ<sub>like</sub>（越窄越清晰）</span><span class="readout" id="c09-sig-l-val">0.60</span></label>
+            <input class="range" id="c09-sig-l" type="range" min="0.3" max="4.0" step="0.05" value="0.60">
+            <div class="scale-ends"><span>0.30（极清晰）</span><span>2.15</span><span>4.00（重度噪声）</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="c09-chart-box">
+        <div class="c09-chart-head">
+          <span class="c09-chart-title">CONTINUOUS PROBABILITY DENSITY · 高斯贝叶斯融合曲线</span>
+          <span class="c09-chart-note" id="c09-yscale-note">纵轴随最高峰自动缩放，以完整显示尖锐分布</span>
+        </div>
+        <svg class="c09-svg" id="c09-svg" viewBox="0 0 760 320" role="img" aria-label="先验分布、感官似然与后验分布的连续概率密度曲线图"></svg>
+        <div class="c09-legend">
+          <span class="c09-legend-item"><span class="c09-leg-line c09-l-prior" aria-hidden="true"></span>先验分布 Prior（过去经验）</span>
+          <span class="c09-legend-item"><span class="c09-leg-line c09-l-like" aria-hidden="true"></span>感官似然 Likelihood（当前噪声输入）</span>
+          <span class="c09-legend-item"><span class="c09-leg-line c09-l-post" aria-hidden="true"></span>后验分布 Posterior（最优融合）</span>
+          <span class="c09-legend-item"><span class="c09-leg-line c09-l-arith" aria-hidden="true"></span>算术平均中点 (μ<sub>prior</sub> + x<sub>obs</sub>)/2</span>
+        </div>
+      </div>
+
+      <div class="c09-weight-wrap">
+        <div class="c09-weight-top">
+          <span>精度权重分配（精度 τ = 1 / σ²）：<b id="c09-w-prior-label">先验 5.1%</b></span>
+          <span><b id="c09-w-like-label">似然 94.9%</b></span>
+        </div>
+        <div class="c09-weight-bar" aria-hidden="true">
+          <div class="c09-w-prior" id="c09-bar-prior" style="width:5.1%"></div>
+          <div class="c09-w-like" id="c09-bar-like" style="width:94.9%"></div>
+        </div>
+        <div class="c09-weight-sub">
+          <span id="c09-tau-prior">先验精度 τ<sub>p</sub> = 0.15</span>
+          <span id="c09-arith-cmp">算术中点 = +0.50 vs 后验均值 = +2.75</span>
+          <span id="c09-tau-like">似然精度 τ<sub>l</sub> = 2.78</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-num c09-stat-post" id="c09-out-mupost">+2.75</span>
+          <span class="stat-label">后验均值 μ<sub>post</sub></span>
+        </div>
+        <div class="stat">
+          <span class="stat-num c09-stat-post" id="c09-out-sigpost">0.58</span>
+          <span class="stat-label">后验标准差 σ<sub>post</sub></span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="c09-out-wp">5.1%</span>
+          <span class="stat-label">先验权重占比</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="c09-out-wl">94.9%</span>
+          <span class="stat-label">似然权重占比</span>
+        </div>
+      </div>
+    </div>
+    <div class="wb-feedback show" id="c09-feedback" aria-live="polite"></div>
+    <div class="wb-foot">
+      <button class="btn ghost small" id="c09-reset" type="button">重置</button>
+      <span class="hint" id="c09-hint">试着把 σ<sub>prior</sub> 和 σ<sub>like</sub> 调成完全相等，观察后验均值是否正好回到算术中点，且 σ<sub>post</sub> 仍比两者更小。</span>
+    </div>
+  </div>
+
+  <div class="c-conclusion">
+    <h4>收束 · 精度决定话语权，融合必然降低不确定性</h4>
+    <p>刚才的曲线展示了一个反直觉却极为稳固的数学事实：两条存在分歧、各自带有噪声的高斯线索融合之后，后验峰值不仅会倒向方差更小（精度 τ = 1/σ² 更高）的那一侧，而且<b>后验的宽度 σ<sub>post</sub> 严格小于任何一条输入曲线的宽度</b>（即 1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²）。哪怕另一条线索很模糊，只要它携带一丝独立信息，融合后总能把不确定性再压低一点。</p>
+    <p>如果把「先验」看成过去积累的统计规律，把「似然」看成此时此刻的感觉采样，贝叶斯定理就为知觉、多模态整合乃至固执偏见提供了一套统一的规范语言：所谓合理推断，不过是在不确定性之间做最优权衡。</p>
+  </div>
+  <p class="station-note"><b>关键区分：</b>「先验」并不等同于「盲目成见」。在稳定环境中，紧致的先验能帮你在感官退化时保命；只有当环境已经改头换面，先验的精度却依然高得不肯松动时，精确的贝叶斯更新才会退化为「听不进新证据」的固执偏见。</p>
+</div>
+</section>
+
+<section class="prose">
+  <h2><span class="h2no">9.1</span>逆概率的诞生：从台球桌到条件更新</h2>
+  <p>十七世纪概率论兴起时，数学家算的多是「正向概率」：已知骰子均匀，连掷十次出现三次六点的机会有多大？这里因果方向很清楚——先有世界机制，再推演观测数据。然而大脑面对的困境恰好反过来：它看不见颅骨外的真实物体，只能接住视网膜与耳蜗传来的零碎脉冲，再去反推「外头究竟发生了什么」。</p>
+  <p>十八世纪英国牧师兼数学家托马斯·贝叶斯（Thomas Bayes）用一个思想实验攻克了这种「逆概率」难题：他背对台球桌，请助手随机扔出第一颗白球并记下位置，再随机扔出许多颗红球，只告诉他红球停在白球左侧还是右侧。贝叶斯证明，仅凭红球左右的统计分布就能反推看不见的白球落点。该手稿于 1763 年由理查德·普莱斯整理发表，后经拉普拉斯完善为今天的贝叶斯定理。</p>
+
+  <div class="formula-box">
+    <span class="f-label">BAYES' THEOREM &amp; GAUSSIAN PRECISION WEIGHTING</span>
+    P(H | D) = P(D | H) · P(H) / P(D)<br>
+    高斯解析解：τ<sub>p</sub> = 1/σ<sub>p</sub>²，τ<sub>l</sub> = 1/σ<sub>l</sub>²<br>
+    μ<sub>post</sub> = (μ<sub>prior</sub> · τ<sub>p</sub> + x<sub>obs</sub> · τ<sub>l</sub>) / (τ<sub>p</sub> + τ<sub>l</sub>)　|　1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²
+  </div>
+
+  <p>式子里的每一项都有非常直白的认知含义：<code>P(H)</code> 是你见到新证据之前的<strong>先验概率</strong>（Prior），代表过往经验赋予各种假设的权重；<code>P(D | H)</code> 是<strong>似然</strong>（Likelihood），衡量「假如世界真是状态 H，当前感官观测 D 有多容易出现」；分母 <code>P(D)</code> 则把所有可能假设下的证据概率加总归一化，确保得到的<strong>后验概率</strong> <code>P(H | D)</code> 总和为一。当先验与似然都近似服从高斯分布时，复杂的乘法瞬间化简成加权平均——权重既不是均分，也不是拍脑袋，而是各自方差的倒数，统计学里称作<strong>精度</strong>（Precision）。</p>
+
+  <h2><span class="h2no">9.2</span>亥姆霍兹与「无意识推断」：知觉不是被动照相</h2>
+  <p>把概率更新搬进大脑的先驱，是十九世纪德国物理学家兼生理学家赫尔曼·冯·亥姆霍兹。他在研究人类视觉时发现了一个无法回避的几何难题：眼睛的视网膜只是一张二维曲面，而我们生活在三维世界里。同一块视网膜投影，既可能来自近处一只小巧的茶杯，也可能来自远处一座巨大的水塔；一块灰暗的色块，既可能是强光下的黑炭，也可能是阴影里的白纸。从结果反推原因在数学上是「不适定问题」，信息先天不够。</p>
+
+  <blockquote class="quote-block">
+    知觉的建立就像一种无意识的归纳推理：大脑根据以往经验中无数次重复出现过的感官联结，自动补全当下残缺的线索，把最符合过往规律的那种外部解释直接呈现为眼前的「所见之物」。
+    <span class="src">—— 赫尔曼·冯·亥姆霍兹《生理光学手册》核心思想（大意）</span>
+  </blockquote>
+
+  <p>亥姆霍兹把这个过程称为<strong>无意识推断</strong>（Unconscious Inference）。它之所以「无意识」，是因为你睁眼看到立体世界时根本不觉得自己在解微分方程或算条件概率，甚至哪怕理智上已经知道某张错觉图是平面画出来的，视觉系统依然固执地按照默认先验把它看成凸起或凹陷。用现代计算神经科学的语言翻译，大脑正是把「环境统计规律」写进了神经回路的先验分布里：比如光通常来自头顶上方、物体轮廓大多连续、远处的东西移动得更慢。这些先验帮大脑在信息残缺的瞬间迅速锁定唯一解。</p>
+
+  <div class="callout tip">
+    <span class="tag">直觉锚点 · 为什么融合总能降噪</span>
+    <p>从公式 <code>1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²</code> 可以一眼看出，两个正数相加，总精度一定大于其中任何一个加数。只要先验和当前线索各自提供独立的信息，哪怕其中一条线索噪声很大，把它按低权重纳入之后，后验分布的标准差 <code>σ<sub>post</sub></code> 也必然严格小于两条线索各自的标准差。知觉融合不是「在两个意见之间和稀泥」，而是在数学上榨干每一份可用信息。</p>
+  </div>
+
+  <h2><span class="h2no">9.3</span>贝叶斯感知与多模态融合：腹语术与凹面错觉</h2>
+  <p>「贝叶斯大脑」最硬核的实验室证据，来自心理物理学的多模态线索融合研究。2002 年，恩斯特与班克斯设计了一个经典的视觉—触觉实验：被试伸手去捏一个虚拟木块，同时通过立体眼镜看到它的视觉高度，两条通道分别被故意注入不同程度的模糊噪声。如果大脑真的按贝叶斯最优策略整合信息，被试判断木块厚度时，就应该自动把更高权重分给更清晰的那只感官，且双通道并用的辨别阈值应当低于单用视觉或单用触觉。实验结果与理论公式的预测曲线几乎重合。</p>
+  <p>类似的精度竞争每天都在剧院和电影院里上演，最著名的例子就是<strong>腹语术效应</strong>（Ventriloquist Effect）。人类视觉对空间定位通常极其敏锐，而听觉对声源左右方位的分辨则粗糙得多。当木偶的嘴巴配合台词张合时，视觉似然极窄、听觉位置分布很宽，大脑的精度加权器便把绝大部分权重押在视觉位置上，令你真切听见声音从木偶嘴边发出。反过来，2004 年阿莱斯与伯尔做了一个巧妙的反转测试：他们把光斑严重模糊成一片宽阔的云雾，直到视觉的空间不确定度反超听觉——结果正如贝叶斯公式所料，这回轮到声音把光斑的感知位置「拽」了过去。</p>
+  <p>如果说腹语术展示了高精度感官如何主导知觉，<strong>凹面错觉</strong>（Hollow-Face Illusion）则证明了极端窄小的先验有多霸道。凝视向内凹陷的空心人脸面具背面时，只要光线稍暗或单眼观看，大脑就会强行把它看成朝外凸出的正常人脸。因为在人一生的经验里，人脸几乎无一例外都是外凸的，由此塑成的极窄先验轻易压倒了微弱的阴影与视差线索。计算精神病学甚至推测，某些幻觉或许对应着先验与感官似然之间精度天平的异常倾斜——这仍是一个正在检验中的假说。</p>
+
+  <h2><span class="h2no">9.4</span>心理决策里的先验偏置与启发式</h2>
+  <p>既然感知系统算得如此精明，人类在做日常判断与高层次决策时，是否也是一台滴水不漏的贝叶斯机器？答案要复杂得多。卡尼曼与特沃斯基在二十世纪七十年代的著名研究揭示了大量「非贝叶斯」的思维捷径。其中最典型的是<strong>基率忽视</strong>（Base-Rate Neglect）：假设某座城市里只有千分之一的人携带某种罕见突变，而一项筛查测试的准确率是 95%、误报率是 5%。当被问到「一个检测呈阳性的人真正携带该突变的概率有多大」时，大多数人会脱口而出 95%，却忘了把千分之一这一极低的先验基率乘进去——按贝叶斯定理仔细一算，真阳性的后验概率其实还不到百分之二。</p>
+  <p>反过来，人类有时又会表现出过度迷信先验的<strong>确认偏置</strong>：一旦心中形成了极窄的先验信念，就像实验台第四个预设那样，再多清晰的新证据也几乎推不动后验中心。同一个大脑为何在感知方位时像精密统计学家，在概率口算时却频频走样？因为感官融合是在数亿年演化中被物理规律打磨出的隐式计算，环境稳定且样本极多；而现代符号概率则是近几百年才出现的新任务，大脑只能临时动用<strong>启发式</strong>（Heuristics）快速应付，于是在罕见事件上频频失手。</p>
+
+  <h2><span class="h2no">9.5</span>贝叶斯大脑假说的困境：计算难关与可证伪性</h2>
+  <p>尽管贝叶斯框架统一解释了大量感知错觉与决策现象，并进一步催生了预测编码与自由能原理等宏大理论，但神经科学界对「大脑究竟是不是贝叶斯机器」一直存在尖锐争论。把一只一维高斯滑杆搬进真实世界，立刻会撞上两堵厚墙。</p>
+
+  <div class="callout crit">
+    <span class="tag">理论边界 · 贝叶斯大脑的两大硬伤</span>
+    <p><b>一、高维世界里的精确积分在计算上极难实现：</b>贝叶斯公式的分母 <code>P(D)</code> 要求遍历所有可能的状态组合并做积分求和。真实视觉场景包含成千上万个相互纠缠的物体、材质、光源与遮挡关系，精确计算后验分布早已被证明属于 <b>NP 难</b>问题——即便把大脑八百六十亿个神经元全部用来做并行积分，也算不过来。因此，批评者认为大脑最多只能在局部运行某种粗略的近似算法（比如靠随机脉冲模拟蒙特卡洛采样，或用变分近似偷懒），甚至干脆依赖非概率的快速启发式，而非真的在算精确贝叶斯。</p>
+    <p><b>二、事后编造先验导致的「过度灵活」与难证伪风险：</b>与桌面上的实验台不同，科学家无法直接用电极读出活体大脑内部的先验分布和代价函数。于是，一些心理学家批评贝叶斯解释存在危险的自由度：不管人类在实验里表现得多么「不理性」——哪怕是赌徒谬误或严重偏见——理论家事后总能反手构造一个奇特的先验分布或噪声假设，宣称「在这个先验下，被试的行为其实完全符合贝叶斯最优」。如果一套模型可以事后拟合任何截然相反的结果，它就逼近了不可证伪的边缘，解释力反而会大打折扣。</p>
+  </div>
+
+  <p>因此，格蕾丝·林赛在书中所持的立场相当清醒：把贝叶斯定理当作<strong>规范层面的参照标尺</strong>（Normative Benchmark）极为有用——它告诉我们，在信息受限时「最理想能做到多好」，从而反衬出真实大脑在哪里接近最优、又在哪里受限于硬件与时间不得不妥协。至于大脑底层到底是如何用稀疏的脉冲和局部突触去近似实现这些推断的，仅仅写下概率公式还远远不够，那正是把贝叶斯规范目标和前几章动力学电路连接起来的未竟工程。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2><span class="h2no">9.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">QUIZ 09 · 01</span>
+  <p class="q-text">在「贝叶斯感知融合台」中，先验均值 μ<sub>prior</sub> = -2.0（σ<sub>prior</sub> = 2.0），感官观测值 x<sub>obs</sub> = +2.0（σ<sub>like</sub> = 1.0）。关于融合后的后验分布，下列哪项判断正确？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>后验均值 μ<sub>post</sub> 正好等于算术平均 0.0，后验标准差 σ<sub>post</sub> 介于 1.0 和 2.0 之间</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>后验均值 μ<sub>post</sub> = +1.20（更靠近精度更高的感官线索），且 σ<sub>post</sub> ≈ 0.89（比两者都窄）</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>后验均值 μ<sub>post</sub> = -1.20（因为过去经验永远比当下感官更可靠）</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>由于两条线索存在严重分歧，融合后的后验标准差 σ<sub>post</sub> 会大于 2.0</span></button>
+  <div class="explain"><b>解析：</b>先验精度 τ<sub>p</sub> = 1/2² = 0.25，似然精度 τ<sub>l</sub> = 1/1² = 1.00。似然权重占 1.00 / 1.25 = 80%，因此后验均值 μ<sub>post</sub> = (-2.0 × 0.25 + 2.0 × 1.00) / 1.25 = +1.20；同时 1/σ<sub>post</sub>² = 1.25，故 σ<sub>post</sub> = √0.8 ≈ 0.89，严格小于 min(1.0, 2.0)。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">QUIZ 09 · 02</span>
+  <p class="q-text">为什么正常人看凹面人脸面具（Hollow-Face Illusion）时往往还是觉得它在朝外凸，而在雾天看模糊路标时也会高度依赖记忆？这两种现象共同体现了什么机制？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>大脑在任何情况下都完全丢弃视觉通道的实时输入</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>后验分布只取决于感官刺激的物理亮度，与过往经验无关</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>腹语术效应证明听觉系统的空间精度总是高于视觉系统</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>当先验精度显著高于当前感官似然精度时，先验分布会主导最终知觉判断</span></button>
+  <div class="explain"><b>解析：</b>无论是长期演化与生活经验塑成的极窄先验（人脸总是凸出的），还是感官线索本身退化（浓雾中 σ<sub>like</sub> 极大），都会使先验权重在精度比拼中占据绝对优势，从而让知觉结果倒向先验预期。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">QUIZ 09 · 03</span>
+  <p class="q-text">批评者对「贝叶斯大脑假说」最核心的两项质疑是什么？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>高维真实世界中的精确积分在计算上往往是 NP 难的，且研究者可以事后随意编造先验去拟合几乎任何行为</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>贝叶斯定理在数学上无法处理连续高斯分布，只能用于抛硬币</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>两个高斯分布相乘必然导致后验分布发散，无法收敛出单一均值</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>动物大脑里没有任何突触结构，因此不可能存储任何形式的经验统计</span></button>
+  <div class="explain"><b>解析：</b>一维高斯教学模型解析可解，但真实三维世界有海量隐变量，精确求解分母积分 P(D) 在计算上不可行；同时由于无法直接测量人脑隐含的先验，模型容易陷入「事后诸葛亮」式的过度拟合与难证伪风险。</div>
+</div>
+
+<div class="workbench">
+  <div class="wb-head">
+    <span class="wb-label">LAB NOTE</span>
+    <span class="wb-title">实验批注 · 记录你的贝叶斯推断直觉</span>
+    <span class="wb-status" data-note-status>自动保存在本地</span>
+  </div>
+  <div class="wb-body">
+    <p class="mini" style="margin-bottom:10px;">试着记下：你在生活中什么时候会像「浓雾看路标」一样让先验接管，又在什么时候觉察到自己的先验过窄、对新证据充耳不闻？笔记会自动汇总到 <a href="../glossary.html">概念词典与实验日志</a>。</p>
+    <label for="c09-memo" class="sr-only">第09章实验笔记</label>
+    <textarea class="memo" id="c09-memo" data-note="ch09-note" rows="5" placeholder="写下你对精度加权、腹语术视听竞争或贝叶斯假说局限的思考……"></textarea>
+  </div>
+  <div class="wb-foot">
+    <button class="btn ghost small" type="button" data-note-clear="ch09-note">清空本页笔记</button>
+    <span class="hint">所有记录仅保存在当前浏览器 localStorage（键名 mm-notes）</span>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="章节导航">
+    <a href="ch08-connectome.html"><span class="dir">← 上一章</span><span class="t">08 · 简单线条的秘密：图论与连接组</span></a>
+    <a class="next" href="ch10-rl.html"><span class="dir">下一章 →</span><span class="t">10 · 用当下的惊喜修正预期：时间差分与强化学习</span></a>
+  </nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var PRESETS = {
+    sunny: {
+      name: "晴天清晰看物（感官主导）",
+      muP: -2.0, sigP: 2.60,
+      xObs: 3.0, sigL: 0.60,
+      desc: "晴天视野清晰，感官似然峰又窄又高（σ<sub>like</sub> = 0.60），几乎把模糊的旧印象（σ<sub>prior</sub> = 2.60）完全盖过。"
+    },
+    fog: {
+      name: "浓雾中辨认路标（先验接管）",
+      muP: -2.5, sigP: 0.80,
+      xObs: 3.0, sigL: 2.80,
+      desc: "大雾把实时视觉糊成一片宽平曲线（σ<sub>like</sub> = 2.80），大脑把高权重交给熟悉的路况先验（σ<sub>prior</sub> = 0.80）。"
+    },
+    ventriloquist: {
+      name: "腹语术视听冲突（视觉精度压倒听觉）",
+      muP: -3.0, sigP: 1.80,
+      xObs: 2.5, sigL: 0.55,
+      desc: "把模糊的声源听觉定位（μ = -3.0, σ = 1.80）与精准的木偶嘴唇视觉位置（x = +2.5, σ = 0.55）融合：由于视觉精度远高于听觉，感知声音的位置被强烈拉向木偶嘴边。"
+    },
+    bias: {
+      name: "固执偏见（先验极窄，无视新证据）",
+      muP: -3.0, sigP: 0.35,
+      xObs: 3.5, sigL: 1.20,
+      desc: "当先验标准差缩到极窄的 0.35 时，它的精度（1/σ²）大得惊人——即便前方摆出相当清晰的反常证据（x<sub>obs</sub> = +3.5, σ = 1.20），后验中心仍死死钉在旧信念附近。"
+    }
+  };
+
+  var svg = document.getElementById("c09-svg");
+  var statusEl = document.getElementById("c09-status");
+  var fbEl = document.getElementById("c09-feedback");
+  var resetBtn = document.getElementById("c09-reset");
+  var presetBtns = document.querySelectorAll("#c09-presets .chip");
+
+  var slMuP = document.getElementById("c09-mu-p");
+  var slSigP = document.getElementById("c09-sig-p");
+  var slXObs = document.getElementById("c09-x-obs");
+  var slSigL = document.getElementById("c09-sig-l");
+
+  var valMuP = document.getElementById("c09-mu-p-val");
+  var valSigP = document.getElementById("c09-sig-p-val");
+  var valXObs = document.getElementById("c09-x-obs-val");
+  var valSigL = document.getElementById("c09-sig-l-val");
+
+  var outMuPost = document.getElementById("c09-out-mupost");
+  var outSigPost = document.getElementById("c09-out-sigpost");
+  var outWp = document.getElementById("c09-out-wp");
+  var outWl = document.getElementById("c09-out-wl");
+
+  var wPriorLabel = document.getElementById("c09-w-prior-label");
+  var wLikeLabel = document.getElementById("c09-w-like-label");
+  var barPrior = document.getElementById("c09-bar-prior");
+  var barLike = document.getElementById("c09-bar-like");
+  var tauPriorEl = document.getElementById("c09-tau-prior");
+  var tauLikeEl = document.getElementById("c09-tau-like");
+  var arithCmpEl = document.getElementById("c09-arith-cmp");
+  var yscaleNoteEl = document.getElementById("c09-yscale-note");
+
+  var activePreset = "sunny";
+
+  var X_MIN = -10;
+  var X_MAX = 10;
+  var W = 760;
+  var H = 320;
+  var PAD_L = 52;
+  var PAD_R = 24;
+  var PAD_T = 26;
+  var PAD_B = 42;
+  var PLOT_W = W - PAD_L - PAD_R;
+  var PLOT_H = H - PAD_T - PAD_B;
+  var SAMPLES = 200;
+
+  function normPdf(x, mu, sig) {
+    var z = (x - mu) / sig;
+    return Math.exp(-0.5 * z * z) / (sig * Math.sqrt(2 * Math.PI));
+  }
+
+  function fmtSigned(v, d) {
+    var n = Number(v);
+    var s = Math.abs(n) < 0.005 ? "0.00" : n.toFixed(d === undefined ? 2 : d);
+    if (Number(s) > 0) return "+" + s;
+    return s;
+  }
+
+  function mapX(x) {
+    return PAD_L + ((x - X_MIN) / (X_MAX - X_MIN)) * PLOT_W;
+  }
+
+  function mapY(y, yMax) {
+    return PAD_T + PLOT_H - (y / yMax) * PLOT_H;
+  }
+
+  function buildCurvePaths(mu, sig, yMax) {
+    var lineParts = [];
+    var areaParts = [];
+    var baseY = mapY(0, yMax);
+    for (var i = 0; i <= SAMPLES; i++) {
+      var x = X_MIN + (X_MAX - X_MIN) * (i / SAMPLES);
+      var y = normPdf(x, mu, sig);
+      var px = mapX(x).toFixed(1);
+      var py = mapY(y, yMax).toFixed(1);
+      if (i === 0) {
+        lineParts.push("M" + px + "," + py);
+        areaParts.push("M" + px + "," + baseY.toFixed(1) + " L" + px + "," + py);
+      } else {
+        lineParts.push("L" + px + "," + py);
+        areaParts.push("L" + px + "," + py);
+      }
+    }
+    areaParts.push("L" + mapX(X_MAX).toFixed(1) + "," + baseY.toFixed(1) + " Z");
+    return { line: lineParts.join(" "), area: areaParts.join(" ") };
+  }
+
+  function svgEl(tag, attrs, text) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      var keys = Object.keys(attrs);
+      for (var i = 0; i < keys.length; i++) {
+        el.setAttribute(keys[i], attrs[keys[i]]);
+      }
+    }
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function drawChart(muP, sigP, xObs, sigL, muPost, sigPost) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var peakP = normPdf(muP, muP, sigP);
+    var peakL = normPdf(xObs, xObs, sigL);
+    var peakPost = normPdf(muPost, muPost, sigPost);
+    var rawMax = Math.max(peakP, peakL, peakPost);
+    var yMax = Math.max(0.55, rawMax * 1.16);
+    yscaleNoteEl.textContent = "纵轴上限 " + yMax.toFixed(2) + "（随后验峰值自动缩放）";
+
+    var baseY = mapY(0, yMax);
+
+    // Grid & Y ticks
+    var ySteps = 4;
+    for (var yi = 0; yi <= ySteps; yi++) {
+      var yVal = (yMax * yi) / ySteps;
+      var py = mapY(yVal, yMax);
+      svg.appendChild(svgEl("line", {
+        x1: PAD_L, y1: py.toFixed(1), x2: W - PAD_R, y2: py.toFixed(1),
+        stroke: yi === 0 ? "var(--line-strong)" : "var(--line)",
+        "stroke-width": yi === 0 ? "1.3" : "1"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: PAD_L - 8, y: (py + 3.5).toFixed(1),
+        "text-anchor": "end",
+        "font-family": "var(--mono)",
+        "font-size": "10",
+        fill: "var(--muted)"
+      }, yVal.toFixed(2)));
+    }
+
+    // X ticks
+    for (var xv = X_MIN; xv <= X_MAX; xv += 2) {
+      var px = mapX(xv);
+      svg.appendChild(svgEl("line", {
+        x1: px.toFixed(1), y1: PAD_T, x2: px.toFixed(1), y2: baseY.toFixed(1),
+        stroke: xv === 0 ? "var(--line-strong)" : "var(--line)",
+        "stroke-width": xv === 0 ? "1.1" : "0.7",
+        "stroke-dasharray": xv === 0 ? "3 3" : "none",
+        opacity: xv === 0 ? "0.75" : "0.45"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: px.toFixed(1), y: (baseY + 16).toFixed(1),
+        "text-anchor": "middle",
+        "font-family": "var(--mono)",
+        "font-size": "10",
+        fill: "var(--muted)"
+      }, xv > 0 ? "+" + xv : String(xv)));
+    }
+
+    // Axis titles
+    svg.appendChild(svgEl("text", {
+      x: PAD_L + PLOT_W / 2, y: H - 6,
+      "text-anchor": "middle",
+      "font-family": "var(--sans)",
+      "font-size": "11",
+      fill: "var(--ink-3)"
+    }, "估计状态 / 空间位置 x（教学示意尺度）"));
+
+    svg.appendChild(svgEl("text", {
+      x: 13, y: PAD_T + PLOT_H / 2,
+      "text-anchor": "middle",
+      "font-family": "var(--sans)",
+      "font-size": "11",
+      fill: "var(--ink-3)",
+      transform: "rotate(-90 13 " + (PAD_T + PLOT_H / 2) + ")"
+    }, "概率密度 p(x)"));
+
+    // Arithmetic midpoint reference line
+    var arithMid = (muP + xObs) / 2;
+    var arithPx = mapX(arithMid);
+    svg.appendChild(svgEl("line", {
+      x1: arithPx.toFixed(1), y1: PAD_T + 8, x2: arithPx.toFixed(1), y2: baseY.toFixed(1),
+      stroke: "var(--muted)", "stroke-width": "1.6", "stroke-dasharray": "2 4"
+    }));
+    svg.appendChild(svgEl("text", {
+      x: arithPx.toFixed(1), y: PAD_T + 4,
+      "text-anchor": "middle",
+      "font-family": "var(--mono)",
+      "font-size": "9.5",
+      fill: "var(--muted)"
+    }, "算术中点"));
+
+    // Build 3 Gaussian curves
+    var pPaths = buildCurvePaths(muP, sigP, yMax);
+    var lPaths = buildCurvePaths(xObs, sigL, yMax);
+    var postPaths = buildCurvePaths(muPost, sigPost, yMax);
+
+    // Areas
+    svg.appendChild(svgEl("path", { d: pPaths.area, fill: "var(--qing)", "fill-opacity": "0.13" }));
+    svg.appendChild(svgEl("path", { d: lPaths.area, fill: "var(--jin)", "fill-opacity": "0.14" }));
+    svg.appendChild(svgEl("path", { d: postPaths.area, fill: "var(--zhu)", "fill-opacity": "0.18" }));
+
+    // Mean vertical lines
+    var xP = mapX(muP);
+    var xL = mapX(xObs);
+    var xPost = mapX(muPost);
+
+    svg.appendChild(svgEl("line", {
+      x1: xP.toFixed(1), y1: mapY(peakP, yMax).toFixed(1), x2: xP.toFixed(1), y2: baseY.toFixed(1),
+      stroke: "var(--qing)", "stroke-width": "1.2", "stroke-dasharray": "4 3", opacity: "0.7"
+    }));
+    svg.appendChild(svgEl("line", {
+      x1: xL.toFixed(1), y1: mapY(peakL, yMax).toFixed(1), x2: xL.toFixed(1), y2: baseY.toFixed(1),
+      stroke: "var(--jin)", "stroke-width": "1.2", "stroke-dasharray": "4 3", opacity: "0.7"
+    }));
+    svg.appendChild(svgEl("line", {
+      x1: xPost.toFixed(1), y1: mapY(peakPost, yMax).toFixed(1), x2: xPost.toFixed(1), y2: baseY.toFixed(1),
+      stroke: "var(--zhu)", "stroke-width": "1.8", opacity: "0.85"
+    }));
+
+    // Strokes
+    svg.appendChild(svgEl("path", {
+      d: pPaths.line, fill: "none", stroke: "var(--qing)", "stroke-width": "2.4", "stroke-dasharray": "7 4"
+    }));
+    svg.appendChild(svgEl("path", {
+      d: lPaths.line, fill: "none", stroke: "var(--jin)", "stroke-width": "2.4"
+    }));
+    svg.appendChild(svgEl("path", {
+      d: postPaths.line, fill: "none", stroke: "var(--zhu)", "stroke-width": "3.2"
+    }));
+
+    // Peak markers
+    svg.appendChild(svgEl("circle", {
+      cx: xP.toFixed(1), cy: mapY(peakP, yMax).toFixed(1), r: "4",
+      fill: "var(--card)", stroke: "var(--qing)", "stroke-width": "2.2"
+    }));
+    svg.appendChild(svgEl("circle", {
+      cx: xL.toFixed(1), cy: mapY(peakL, yMax).toFixed(1), r: "4",
+      fill: "var(--card)", stroke: "var(--jin)", "stroke-width": "2.2"
+    }));
+    svg.appendChild(svgEl("circle", {
+      cx: xPost.toFixed(1), cy: mapY(peakPost, yMax).toFixed(1), r: "5",
+      fill: "var(--zhu)", stroke: "var(--card)", "stroke-width": "1.8"
+    }));
+
+    // Posterior +/- 1 sigma bracket just above baseline
+    var xLeft1S = mapX(Math.max(X_MIN, muPost - sigPost));
+    var xRight1S = mapX(Math.min(X_MAX, muPost + sigPost));
+    var bracketY = baseY - 12;
+    svg.appendChild(svgEl("line", {
+      x1: xLeft1S.toFixed(1), y1: bracketY.toFixed(1), x2: xRight1S.toFixed(1), y2: bracketY.toFixed(1),
+      stroke: "var(--zhu)", "stroke-width": "2"
+    }));
+    svg.appendChild(svgEl("line", {
+      x1: xLeft1S.toFixed(1), y1: (bracketY - 4).toFixed(1), x2: xLeft1S.toFixed(1), y2: (bracketY + 4).toFixed(1),
+      stroke: "var(--zhu)", "stroke-width": "2"
+    }));
+    svg.appendChild(svgEl("line", {
+      x1: xRight1S.toFixed(1), y1: (bracketY - 4).toFixed(1), x2: xRight1S.toFixed(1), y2: (bracketY + 4).toFixed(1),
+      stroke: "var(--zhu)", "stroke-width": "2"
+    }));
+  }
+
+  function buildFeedback(muP, sigP, xObs, sigL, muPost, sigPost, wP, wL) {
+    var arith = (muP + xObs) / 2;
+    var diffArith = Math.abs(muPost - arith);
+    var minInputSig = Math.min(sigP, sigL);
+    var gapSig = Math.abs(sigP - sigL);
+    var html = "";
+
+    if (activePreset && PRESETS[activePreset]) {
+      html += "<p><b>当前预设 · " + PRESETS[activePreset].name + "：</b>" + PRESETS[activePreset].desc + "</p>";
+    } else {
+      html += "<p><b>自定义参数推演：</b>";
+      if (wP > 65) {
+        html += "当前先验更窄，先验精度占 <b>" + wP.toFixed(1) + "%</b>，后验峰值明显被拉向过去经验。";
+      } else if (wL > 65) {
+        html += "当前感官噪声更低，似然精度占 <b>" + wL.toFixed(1) + "%</b>，后验紧贴此刻的感官输入。";
+      } else {
+        html += "两条线索精度旗鼓相当（先验 <b>" + wP.toFixed(1) + "%</b> vs 似然 <b>" + wL.toFixed(1) + "%</b>），后验落在两者中间地带。";
+      }
+      html += "</p>";
+    }
+
+    if (gapSig > 0.06 && Math.abs(muP - xObs) > 0.15) {
+      html += "<p><b>为何不是算术平均？</b>此时两线索方差不同（σ<sub>prior</sub> = " + sigP.toFixed(2) + "，σ<sub>like</sub> = " + sigL.toFixed(2) + "）。若简单取算术平均，中心会落在 <b>" + fmtSigned(arith) + "</b>；但最优贝叶斯策略必须按<b>精度（τ = 1/σ²）</b>加权，把更可靠的线索放大，结果后验均值移到了 <b>" + fmtSigned(muPost) + "</b>（偏离算术中点 " + diffArith.toFixed(2) + "）。</p>";
+    } else if (gapSig <= 0.06) {
+      html += "<p><b>当两线索一样准时：</b>先验与感官的不确定度几乎相同（精度比约 1:1），精度加权恰好退化为算术平均（μ<sub>post</sub> ≈ " + fmtSigned(arith) + "），但请看峰宽——两者仍然发生了实质性融合！</p>";
+    } else {
+      html += "<p><b>两条线索意见一致：</b>当预期位置与感官输入几乎重合时，精度加权同样把它们稳稳钉在 <b>" + fmtSigned(muPost) + "</b> 处，同时显著提高确定度。</p>";
+    }
+
+    html += "<p><b>不确定性必然下降：</b>由于 1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²，融合后的后验峰一定比先验和似然都更窄——此刻 <b>σ<sub>post</sub> = " + sigPost.toFixed(2) + "</b>，严格小于 min(" + sigP.toFixed(2) + ", " + sigL.toFixed(2) + ") = " + minInputSig.toFixed(2) + "。哪怕一条线索偏模糊，结合它依然能榨出额外信息。</p>";
+
+    return html;
+  }
+
+  function render() {
+    var muP = Number(slMuP.value);
+    var sigP = Number(slSigP.value);
+    var xObs = Number(slXObs.value);
+    var sigL = Number(slSigL.value);
+
+    var tauP = 1 / (sigP * sigP);
+    var tauL = 1 / (sigL * sigL);
+    var tauPost = tauP + tauL;
+    var muPost = (muP * tauP + xObs * tauL) / tauPost;
+    var sigPost = Math.sqrt(1 / tauPost);
+    var wP = (tauP / tauPost) * 100;
+    var wL = (tauL / tauPost) * 100;
+    var arith = (muP + xObs) / 2;
+
+    valMuP.textContent = fmtSigned(muP);
+    valSigP.textContent = sigP.toFixed(2);
+    valXObs.textContent = fmtSigned(xObs);
+    valSigL.textContent = sigL.toFixed(2);
+
+    outMuPost.textContent = fmtSigned(muPost);
+    outSigPost.textContent = sigPost.toFixed(2);
+    outWp.textContent = wP.toFixed(1) + "%";
+    outWl.textContent = wL.toFixed(1) + "%";
+
+    wPriorLabel.textContent = "先验 " + wP.toFixed(1) + "%";
+    wLikeLabel.textContent = "似然 " + wL.toFixed(1) + "%";
+    barPrior.style.width = wP.toFixed(2) + "%";
+    barLike.style.width = wL.toFixed(2) + "%";
+    tauPriorEl.textContent = "先验精度 τ_p = " + tauP.toFixed(2);
+    tauLikeEl.textContent = "似然精度 τ_l = " + tauL.toFixed(2);
+    arithCmpEl.textContent = "算术中点 " + fmtSigned(arith) + " vs 后验均值 " + fmtSigned(muPost);
+
+    statusEl.textContent = "μ_post = " + fmtSigned(muPost) + " · σ_post = " + sigPost.toFixed(2) + "（" + wP.toFixed(0) + "% 先验 / " + wL.toFixed(0) + "% 似然）";
+
+    drawChart(muP, sigP, xObs, sigL, muPost, sigPost);
+
+    var isOptimal = sigPost < Math.min(sigP, sigL);
+    fbEl.className = "wb-feedback show " + (isOptimal ? "ok" : "");
+    fbEl.innerHTML = buildFeedback(muP, sigP, xObs, sigL, muPost, sigPost, wP, wL);
+  }
+
+  function applyPreset(key) {
+    var p = PRESETS[key];
+    if (!p) return;
+    activePreset = key;
+    slMuP.value = p.muP;
+    slSigP.value = p.sigP;
+    slXObs.value = p.xObs;
+    slSigL.value = p.sigL;
+    presetBtns.forEach(function (b) {
+      b.classList.toggle("active", b.dataset.preset === key);
+    });
+    render();
+  }
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyPreset(btn.dataset.preset);
+    });
+  });
+
+  [slMuP, slSigP, slXObs, slSigL].forEach(function (sl) {
+    sl.addEventListener("input", function () {
+      activePreset = null;
+      presetBtns.forEach(function (b) { b.classList.remove("active"); });
+      render();
+    });
+  });
+
+  resetBtn.addEventListener("click", function () {
+    applyPreset("sunny");
+  });
+
+  applyPreset("sunny");
+})();
+</script>
+</body>
+</html>

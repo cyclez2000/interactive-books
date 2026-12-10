@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 · 元胞自动机 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 04 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">元胞自动机</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第四章 · CELLULAR AUTOMATA</p>
+    <span class="opener-num" aria-hidden="true">04</span>
+    <h1>元胞自动机：256 条简单的规则</h1>
+    <p class="lede">想象无穷多格电灯泡排成一行。每只灯泡只看自己与左右邻居的亮灭，按一张八行的查表决定下一代亮不亮——然后时间开始流动。这台仪器让你亲手拧这张表。</p>
+    <p class="bookmap">原书对应：<b>第 10 章 Cellular Automata, Life, and the Universe</b></p>
+  </header>
+
+  <!-- ============ 实验：初等 CA ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 04 · 初等元胞自动机探索器</h2>
+      <span class="panel-sub">改规则号、点击查表的输出格、换初始条件——一切即时生效</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="ca" aria-label="一维元胞自动机：每一行由上一行按规则生成"></canvas>
+      <p class="figcap">每一格只看<b>左、自己、右</b>三格的亮灭（8 种组合），查表决定下一代的自己。这张表恰好有 2⁸ = 256 种填法，编号 0 ~ 255 —— 这就是"初等元胞自动机"的全部宇宙。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="caRule">规则号</label><input class="input-num" id="caRule" type="number" min="0" max="255" step="1" value="30"></div>
+        <span class="ca-rule" id="caBits" aria-label="规则的八条查表项，点击输出格可切换"></span>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="caSpeed">速度</label><input id="caSpeed" type="range" min="4" max="120" step="2" value="26"><output>26 行/秒</output></div>
+        <div class="chips" role="group" aria-label="初始条件">
+          <button class="chip" type="button" data-seed="point">单点</button>
+          <button class="chip" type="button" data-seed="rand50">随机 50%</button>
+          <button class="chip" type="button" data-seed="rand12">随机 12%</button>
+        </div>
+        <button class="btn small" type="button" id="caPause" aria-pressed="false">暂停</button>
+        <button class="btn small ghost" type="button" id="caReplay">重播</button>
+        <button class="btn small ghost" type="button" id="caRand">随机规则</button>
+      </div>
+      <div class="row">
+        <span class="ctl"><label>经典规则</label></span>
+        <div class="chips" role="group" aria-label="经典规则">
+          <button class="chip" type="button" data-rule="30">30</button>
+          <button class="chip" type="button" data-rule="90">90</button>
+          <button class="chip" type="button" data-rule="110">110</button>
+          <button class="chip" type="button" data-rule="150">150</button>
+          <button class="chip" type="button" data-rule="184">184</button>
+          <button class="chip" type="button" data-rule="105">105</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="ctl"><label>你的判断：它属于第几类？</label></span>
+        <div class="chips" role="group" aria-label="沃尔夫勒姆分类判断">
+          <button class="chip" type="button" data-guess="I">I 死寂</button>
+          <button class="chip" type="button" data-guess="II">II 周期</button>
+          <button class="chip" type="button" data-guess="III">III 混沌</button>
+          <button class="chip" type="button" data-guess="IV">IV 复杂</button>
+        </div>
+        <button class="btn small" type="button" id="caReveal">揭晓 / 对照手册</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">当前代数<b class="plain" id="caGen">0</b></span>
+      <span class="stat">规则<b class="amber" id="caName">Rule 30</b></span>
+      <span class="stat">判断对照<b class="cyan" id="caGuessOut">先看图案，再揭晓</b></span>
+    </div>
+    <p class="panel-note">试试经典的 <b>Rule 110</b>（能通用计算）、<b>Rule 90</b>（谢尔宾斯基三角形）、<b>Rule 184</b>（高速公路堵车模型）。分类答案是一张"手册表"，没收录的规则要靠你亲眼判断——这正是这门学科的真实处境。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">4.1</span>冯·诺依曼的难题：机器如何复制自己</h2>
+    <p>1940 年代末，"计算机之父"冯·诺依曼（John von Neumann）追问了一个几乎像哲学的问题：<strong>一台机器要包含什么，才能把自己造出来？</strong>表面看这是循环论证——要造自己，就要先有自己。他在数学家乌拉姆的建议下把舞台换成"格点上的细胞"（可以看作二维元胞自动机），并给出了惊人优雅的答案：</p>
+    <ul>
+      <li>一个<strong>通用构造器</strong>：读到任何"图纸"就照做一台机器；</li>
+      <li>一份自己的<strong>图纸</strong>（描述）；</li>
+      <li>一个<strong>复制器</strong>：把图纸也复制一份，装进新造出的机器里。</li>
+    </ul>
+    <p>他把这套逻辑实现在一个有 29 个状态的二维元胞自动机里，证明了机器可以自我复制。<em>注意时间：这比 DNA 双螺旋结构被发现（1953 年）还早。</em>生命与计算同构，从这一刻起不再是比喻，而是可构造的事实——原书第 8 章讲的正是这个故事。</p>
+
+    <h2><span class="h2no">4.2</span>沃尔夫勒姆的 256 号宇宙</h2>
+    <p>三十多年后，物理学家出身的斯蒂芬·沃尔夫勒姆（Stephen Wolfram）把问题简化到不能再简：<strong>一维</strong>。一行格子，每个格子只看左右邻居——上面实验里那张八行的查表，就是全部。他把 256 条规则逐一画了出来，结果发现：这么贫瘠的空间里，居然同时住着秩序与混乱。</p>
+    <p>实验里的几个明星规则：</p>
+    <ul>
+      <li><strong>Rule 30</strong>：从随机初始条件出发也像噪声，但中心单点出发时左侧是规则条纹、右侧是混乱——沃尔夫勒姆把它写进 Mathematica 当随机数发生器。</li>
+      <li><strong>Rule 90</strong>：递归的自相似三角形——谢尔宾斯基分形，一个分形直接从离散规则里"长"出来。</li>
+      <li><strong>Rule 110</strong>：混沌的背景里漂浮着稳定的"粒子"，粒子相撞还能传递信息。2004 年，物理学家马修·库克（Matthew Cook）正式发表的证明显示 <strong>Rule 110 是图灵完备的</strong>——这条编号连 255 都不到的规则，能实现通用计算。</li>
+      <li><strong>Rule 184</strong>：汽车在单车道上的简化模型——车向右走，前面有车就等。你能看到"幽灵堵车"：红灯之后无端出现又消散的堵塞波。</li>
+    </ul>
+
+    <h2><span class="h2no">4.3</span>四种行为世界</h2>
+    <p>沃尔夫勒姆把所有规则按最终行为归成四类（注意：少数规则的归类至今仍有争议）：</p>
+    <table>
+      <tr><th>类别</th><th>长期行为</th><th>例子</th></tr>
+      <tr><td>I</td><td>死寂：所有细胞熄灭或冻结成同一状态</td><td>Rule 0、Rule 8</td></tr>
+      <tr><td>II</td><td>周期/稳定：变成固定的或循环的条纹</td><td>Rule 184、Rule 4</td></tr>
+      <tr><td>III</td><td>混沌：像是随机的点云，但本质确定</td><td>Rule 30、Rule 90</td></tr>
+      <tr><td>IV</td><td>复杂：局部稳定结构 + 移动的"粒子"，位于秩序与混沌之间</td><td>Rule 110、Rule 54</td></tr>
+    </table>
+    <p>《复杂》一书反复回到"<strong>混沌的边缘</strong>"这个意象：第 IV 类规则恰好骑在秩序与混乱的分界线上，能够同时具备稳定性（信息得以保存）与可变性（信息得以传输与修改）。生命与计算，都住在这种刀锋上。</p>
+
+    <h2><span class="h2no">4.4</span>计算等价原理：一个大胆的猜想</h2>
+    <p>沃尔夫勒姆从 256 号宇宙跳向了一个惊人的猜想，他称之为<strong>计算等价原理</strong>（Principle of Computational Equivalence）：<em>几乎所有"非平凡"的自然过程与计算过程，复杂程度都是等价的，达到最高等级</em>。换句话说，一个元胞自动机、一场暴风雨、一个大脑，原则上没有谁"更难算"——它们都能达到通用计算的门槛。</p>
+    <p>米歇尔对这个猜想的态度很有代表性：她欣赏它的胆识，但指出它<strong>难以验证、几乎不可证伪</strong>，而且"通用计算"本身并不能告诉我们某个具体系统的有趣性质在哪里。与沃尔夫勒姆的宏大风格不同，她更愿意一张桌子一张桌子地收集具体结果。这两种风格之间的张力，也是复杂性科学至今的日常。</p>
+    <div class="note warn">
+      <span class="note-t">不可约的复杂性</span>
+      <p>沃尔夫勒姆提出的另一概念得到了更普遍的认可：<strong>计算不可约性</strong>——对许多复杂系统（包括 Rule 30、Rule 110 这类规则），你无法"抄近路"：想知道第 1000 代长什么样，最有效的办法就是老老实实演化 1000 步。宇宙不总是允许跳读。</p>
+    </div>
+
+    <h2><span class="h2no">4.5</span>为什么 CA 值得当真</h2>
+    <p>元胞自动机不只是玩具。它的方法论野心是：<strong>用"局部规则 + 并行更新"重建自然界的模式生成</strong>。树叶的分叉、贝壳的纹样、火在山林里的蔓延、城市沿路的生长……都已有了对应的 CA 或类似 CA 的模型。它把第 1 章的宣言落成了可运行的证据：全局的秩序，可以没有全局的设计者。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">4.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">Rule 110 被称为"能通用计算"，意思是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 它计算速度特别快</button>
+    <button class="opt" type="button" data-k="b">B. 它可以模拟天气</button>
+    <button class="opt" type="button" data-k="c">C. 它图灵完备——通过恰当编码，它能实现任何图灵机可完成的计算</button>
+    <button class="opt" type="button" data-k="d">D. 它内部有一台内嵌的电脑</button>
+    <p class="explain">Rule 110 里的"粒子"可以被编码为信息载体，粒子碰撞可视为逻辑门。2004 年 Cook 给出了完整证明：这条 200 多字的规则表，表达力与任何现代计算机等价。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">位于混沌边缘的第 IV 类规则，其"特殊之处"在于？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 最终会完全熄灭</button>
+    <button class="opt" type="button" data-k="b">B. 既产生稳定的局部结构，又能让这些结构移动、碰撞、传递信息——处于秩序与混沌之间</button>
+    <button class="opt" type="button" data-k="c">C. 行为完全是随机的</button>
+    <button class="opt" type="button" data-k="d">D. 每一代都可以用公式解析求出</button>
+    <p class="explain">纯秩序无法计算（没有变化），纯混沌无法存储信息（变化太快）。第 IV 类规则兼得二者：稳定的"粒子"是记忆，粒子的移动与碰撞是运算。这也是"生命住在混沌边缘"这一假说的重要动机。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">"计算不可约性"告诉我们？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 所有系统都能找到快速公式预测未来</button>
+    <button class="opt" type="button" data-k="b">B. 计算机无法模拟复杂系统</button>
+    <button class="opt" type="button" data-k="c">C. 复杂系统的行为都是完全不可预测的</button>
+    <button class="opt" type="button" data-k="d">D. 对许多系统而言，没有比逐步演化更快的捷径——模拟本身就是最有效的"预测"方法</button>
+    <p class="explain">这正是"访问"复杂系统的方式：既然无法跳读，就必须陪着它把每一步走完。它也为"用计算机做实验"提供了理论基础——计算不只拟合数据，它有时是唯一能走到答案的路径。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>下一章把一维的纸带升到二维，认识史上最著名的元胞自动机：康威的<strong>生命游戏</strong>。它会造枪、会飞、会死而复生——而且和 Rule 110 一样，图灵完备。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch03-info.html"><span class="dir">← 上一章</span><span class="t">信息与计算</span></a>
+      <a class="next" href="ch05-life.html"><span class="dir">下一章 →</span><span class="t">生命游戏与人工生命</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 04：初等元胞自动机
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("ca");
+  if (!cv) return;
+  const LW = 960, LH = 520;
+  const COLS = 200, CELLW = LW / COLS, CELLH = CELLW;   // 4.8
+  const MAXROWS = Math.floor(LH / CELLH);               // 108
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  let rule = 30;
+  let seedMode = "point";
+  let rows = [];            // 每行 Uint8Array
+  let gen = 0, paused = false, speed = 26, acc = 0, finished = false;
+
+  const CLASS_TABLE = {
+    0: "I 死寂", 8: "I 死寂", 32: "I 死寂", 128: "I 死寂",
+    4: "II 周期", 12: "II 周期", 44: "II 周期", 108: "II 周期", 184: "II 周期（交通流）",
+    18: "III 混沌", 22: "III 混沌", 30: "III 混沌", 45: "III 混沌", 60: "III 混沌",
+    75: "III 混沌", 86: "III 混沌", 90: "III 分形", 101: "III 混沌", 105: "III 混沌", 150: "III 分形",
+    54: "IV 复杂", 106: "IV 复杂", 110: "IV 复杂（图灵完备）", 124: "IV 复杂", 137: "IV 复杂（图灵完备）",
+  };
+
+  function out(l, c, r) { return (rule >> ((l << 2) | (c << 1) | r)) & 1; }
+
+  function seedRow() {
+    const row = new Uint8Array(COLS);
+    if (seedMode === "point") {
+      row[Math.floor(COLS / 2)] = 1;
+    } else {
+      const d = seedMode === "rand50" ? 0.5 : 0.12;
+      for (let i = 0; i < COLS; i++) row[i] = Math.random() < d ? 1 : 0;
+    }
+    return row;
+  }
+
+  function reset() {
+    rows = [seedRow()];
+    gen = 0; acc = 0; finished = false;
+    ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, LW, LH);
+    drawRow(0, rows[0]);
+    updateStats();
+  }
+
+  function drawRow(ri, row) {
+    for (let i = 0; i < COLS; i++) {
+      if (!row[i]) continue;
+      ctx.fillStyle = "#f0a94c";
+      ctx.fillRect(i * CELLW, ri * CELLH, CELLW - 0.8, CELLH - 0.8);
+    }
+  }
+
+  function stepGen() {
+    if (finished) return;
+    const prev = rows[rows.length - 1];
+    const next = new Uint8Array(COLS);
+    for (let i = 0; i < COLS; i++) {
+      const l = prev[i === 0 ? COLS - 1 : i - 1];
+      const c = prev[i];
+      const r = prev[i === COLS - 1 ? 0 : i + 1];
+      next[i] = out(l, c, r);
+    }
+    const ri = rows.length;
+    if (ri >= MAXROWS) {
+      finished = true;
+      snapshotForGuess();
+      updateStats();
+      return;
+    }
+    rows.push(next);
+    drawRow(ri, next);
+    gen = ri;
+    updateStats();
+    if (rows.length >= MAXROWS) {
+      finished = true;
+      snapshotForGuess();
+    }
+  }
+
+  /* —— 规则位示意图 —— */
+  const bitsBox = document.getElementById("caBits");
+  function buildBits() {
+    bitsBox.innerHTML = "";
+    for (let idx = 7; idx >= 0; idx--) {
+      const l = (idx >> 2) & 1, c = (idx >> 1) & 1, r = idx & 1;
+      const item = document.createElement("span");
+      item.className = "ca-item";
+      item.title = l + "" + c + "" + r + " → " + out(l, c, r);
+      [l, c, r].forEach(function (b) {
+        const sq = document.createElement("i");
+        sq.className = "ca-sq" + (b ? " on" : "");
+        item.appendChild(sq);
+      });
+      const ar = document.createElement("span");
+      ar.className = "ca-arrow"; ar.textContent = "→";
+      item.appendChild(ar);
+      const o = document.createElement("i");
+      o.className = "ca-sq out" + (out(l, c, r) ? " on" : "");
+      o.setAttribute("role", "button");
+      o.setAttribute("tabindex", "0");
+      o.setAttribute("aria-label", "切换 " + l + c + r + " 的输出");
+      o.addEventListener("click", function () { toggleBit(idx); });
+      o.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleBit(idx); } });
+      item.appendChild(o);
+      bitsBox.appendChild(item);
+    }
+  }
+
+  function toggleBit(idx) {
+    rule = rule ^ (1 << idx);
+    document.getElementById("caRule").value = rule;
+    buildBits(); reset(); updateStats();
+  }
+
+  function setRule(n) {
+    rule = Math.max(0, Math.min(255, Math.floor(n)));
+    document.getElementById("caRule").value = rule;
+    buildBits(); reset();
+  }
+
+  function updateStats() {
+    document.getElementById("caGen").textContent = rows.length - 1;
+    document.getElementById("caName").textContent = "Rule " + rule;
+  }
+
+  /* —— 分类对照 —— */
+  let guess = null;
+  let snapshot = null;
+  function snapshotForGuess() {
+    snapshot = { rows: rows.map(function (r) { return r.slice(0, COLS); }), rule: rule };
+    const el = document.getElementById("caGuessOut");
+    if (guess) reveal();
+    else if (el) el.textContent = "图案已画满——做出你的判断，再揭晓";
+  }
+  function reveal() {
+    const el = document.getElementById("caGuessOut");
+    if (!el) return;
+    const truth = CLASS_TABLE[rule];
+    if (guess && truth) {
+      const ok = truth.indexOf(guess) === 0;
+      el.textContent = (ok ? "✓ " : "✗ ") + "你选了 " + guess + " 类；手册：Rule " + rule + " → " + truth;
+      el.className = ok ? "" : "red";
+    } else if (truth) {
+      el.textContent = "手册：Rule " + rule + " → " + truth;
+      el.className = "cyan";
+    } else {
+      el.textContent = "手册未收录 Rule " + rule + "——需要你亲眼判断（看看它熄灭、周期，还是介于秩序与混沌之间）";
+      el.className = "plain";
+    }
+  }
+
+  document.querySelectorAll("[data-guess]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      guess = b.dataset.guess;
+      document.querySelectorAll("[data-guess]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      reveal();
+    });
+  });
+  document.getElementById("caReveal").addEventListener("click", reveal);
+
+  /* —— 控件 —— */
+  document.getElementById("caRule").addEventListener("change", function () {
+    const v = parseInt(this.value, 10);
+    if (!isNaN(v)) setRule(v);
+  });
+  document.querySelectorAll("[data-rule]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      setRule(parseInt(b.dataset.rule, 10));
+      document.querySelectorAll("[data-rule]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+    });
+  });
+  document.querySelectorAll("[data-seed]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      seedMode = b.dataset.seed;
+      document.querySelectorAll("[data-seed]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      reset();
+    });
+  });
+  document.getElementById("caRand").addEventListener("click", function () {
+    setRule(Math.floor(Math.random() * 256));
+  });
+  document.getElementById("caReplay").addEventListener("click", function () { reset(); });
+  const pause = document.getElementById("caPause");
+  pause.addEventListener("click", function () {
+    paused = !paused;
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.textContent = paused ? "继续" : "暂停";
+  });
+  CT.range("caSpeed", function (v) { speed = v; return v + " 行/秒"; });
+
+  CT.ticker(function (dt) {
+    if (paused || finished) return;
+    acc += dt * speed;
+    while (acc >= 1 && !finished) { stepGen(); acc -= 1; }
+  }, 60);
+
+  window.addEventListener("resize", function () {
+    setTimeout(function () {
+      s.fit();
+      ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, LW, LH);
+      for (let i = 0; i < rows.length; i++) drawRow(i, rows[i]);
+    }, 60);
+  });
+
+  setRule(30);
+  document.querySelector('[data-seed="point"]').setAttribute("aria-pressed", "true");
+  document.querySelector('[data-rule="30"]').setAttribute("aria-pressed", "true");
+})();
+</script>
+</body>
+</html>

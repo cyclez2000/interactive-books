@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 站 · 分散：唯一的免费午餐 — 《漫步华尔街》漫步者手册</title>
+<meta name="description" content="《漫步华尔街》第 07 站：用一台组合搅拌机拨动四类资产与一个相关性旋钮，看波动如何被摊薄、分散化比率怎么算，以及它在什么情况下失灵。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 站私有样式 c07- ===== */
+.c07-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c07-presets .chip { font-size: 12px; }
+.c07-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 2.6em; }
+.c07-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c07-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu-2); text-transform: uppercase; }
+.c07-predict .chip { font-size: 12px; }
+.c07-pnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c07-predict .btn { margin-left: auto; }
+.c07-stack { display: flex; height: 12px; margin: 12px 0 6px; border: 1px solid var(--line-strong); background: var(--paper-3); overflow: hidden; }
+.c07-seg { display: block; height: 100%; width: 0; transition: width 0.2s ease; }
+.c07-seg-1 { background: var(--ph1); }
+.c07-seg-2 { background: var(--ph2); }
+.c07-seg-3 { background: var(--ph3); }
+.c07-seg-4 { background: var(--ph4); }
+.c07-allocline { margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.02em; line-height: 1.9; color: var(--ink-3); }
+.c07-stats { grid-template-columns: 1fr 1fr; }
+.c07-stats .stat-num { font-size: 21px; }
+.c07-chart { margin: 14px auto 0; max-width: 560px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); padding: 10px 12px 6px; }
+.c07-chart-head { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 2px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.c07-chart-head span:last-child { color: var(--zhu-2); text-align: right; }
+.c07-scatter { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.c07-scatter .c07-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.c07-scatter .c07-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; }
+.c07-scatter .c07-txt { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.c07-scatter .c07-txt-2 { fill: var(--zhu); font-family: var(--sans); font-size: 11px; font-weight: 700; }
+.c07-dots { fill: none; stroke: var(--qing); stroke-width: 2.6; stroke-linecap: round; opacity: 0.42; }
+.c07-you { fill: var(--zhu); stroke: var(--card); stroke-width: 1.6; }
+.c07-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 0; font-size: 11px; color: var(--ink-3); }
+.c07-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.c07-legend i { display: inline-block; width: 12px; height: 8px; border: 1px solid var(--line-strong); }
+.c07-legend .c07-lgdots { background: var(--qing-soft); }
+.c07-legend .c07-lgyou { width: 9px; height: 9px; border-radius: 50%; background: var(--zhu); border-color: var(--zhu); }
+.c07-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c07-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c07-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c07-stats { grid-template-columns: 1fr 1fr; }
+  .c07-chart { padding: 8px 8px 4px; }
+  .c07-predict .btn { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c07-seg { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">漫</span><span><span class="bt">漫步华尔街</span> <span class="bs">漫步者手册</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">STOP 07 / 09 · PART III</span>
+<span class="tb-title">免费午餐</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜航</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">STOP 07 · THE ONLY FREE LUNCH</p>
+<p class="chapno">第 <b>07</b> / 09 站 · PART III · 组合与成本 · <span class="coords">约 25 分钟</span></p>
+<h1>分散：<br>唯一的免费午餐</h1>
+<p class="lede">先做一道算术题。你手里只有一家公司，你需要它同时躲过行业下行、管理层失误、竞争对手、监管变化和一次纯粹的意外。任何一件发生，本金可能就回不来。把同样的钱分给二十家不相关的公司，坏消息还在，但它不再决定你的全部结果。这就是分散的全部承诺，也是它唯一的承诺：它不提高预期收益，它降低你被单一事件击倒的概率。这一站给你一台搅拌机——四类资产、一个相关性旋钮，让你亲手看见风险怎么被摊薄，以及在什么情况下摊不薄。</p>
+<p class="bookmap">原书对应：关于分散化与资产配置的讨论 · 相关性 · 再平衡 · 关键词：非系统性风险、免费的午餐、配置（大意）</p>
+</header>
+
+<!-- ================= 第 07 站 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">第 07 站</span>
+<h2>组合搅拌机</h2>
+<span class="station-sub">PORTFOLIO MIXER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>四个旋钮，一个相关性</h3>
+<p class="mini">这件工具站在五步走法最后一步「配置」的门口：它不预测任何资产的收益，只把四类资产的预期收益、波动与一个相关性旋钮写成一个教学模型，让你看见组合的风险从哪里来、又在哪里被摊薄。所有参数与读数都是教学示意模型，不是历史回测，也不是对未来收益的估计；四类资产只是教学分类，不构成配置建议。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本站材料</span><span>EXHIBIT 07 · 原书命题 / 教学模型</span></div>
+<p class="quote">马尔基尔在书里讲的大意是：把相关性不高的资产放在一起，可以在不牺牲全部预期收益的情况下降低组合的波动——这是投资里少数几件「几乎不用付钱」的事。（大意）</p>
+<p>但「几乎不用付钱」不等于没有条件。条件写在相关性里，也写在危机里：那一天，平时不同步的资产会一起下跌。这一站要做的，就是把这两个面都看清楚。</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">组合搅拌机 · 四类资产与一个旋钮</span>
+<span class="wb-status" id="c07-status" aria-live="polite">已载入「60-40」· 相关性 20</span>
+</div>
+<div class="wb-body">
+
+<div class="c07-presets" role="group" aria-label="预置组合">
+<button class="chip" type="button" data-preset="stock">全股票 · 100 / 0 / 0 / 0</button>
+<button class="chip active" type="button" data-preset="sixty">60-40 · 60 / 40 / 0 / 0</button>
+<button class="chip" type="button" data-preset="permanent">永久组合 · 25 × 4</button>
+</div>
+<p class="c07-note" id="c07-case-note">默认是 60-40：股票六成、债券四成，现金与黄金为零。四类资产的预期收益与波动是固定假设，相关性由下面那个旋钮统一设定；真实世界里每一对资产的相关性都不一样，还会随时间变。</p>
+
+<div class="c07-predict" role="group" aria-label="先押一个下降幅度">
+<span class="c07-plabel">加债券之前先押：</span>
+<button class="chip" type="button" data-predict="half">差不多一半</button>
+<button class="chip" type="button" data-predict="third">大约三分之一</button>
+<button class="chip" type="button" data-predict="flat">几乎没变</button>
+<p class="c07-pnote">对照实验：把股票从 100% 调到 40%、债券 60%，另外两类归零。先凭直觉押一个，再按右边的按钮，让模型自己算。</p>
+<button class="btn primary small" id="c07-compare" type="button">做这个对照 →</button>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>四类资产 · 滑杆会自动归一化</h4>
+<div class="slider-row">
+<label for="c07-w-stock">股票 · 增长的主力 <span class="readout" id="c07-w-stock-out">60 → 60%</span></label>
+<input class="range" type="range" id="c07-w-stock" min="0" max="100" step="5" value="60">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<div class="slider-row">
+<label for="c07-w-bond">债券 · 缓冲与利息 <span class="readout" id="c07-w-bond-out">40 → 40%</span></label>
+<input class="range" type="range" id="c07-w-bond" min="0" max="100" step="5" value="40">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<div class="slider-row">
+<label for="c07-w-cash">现金 · 流动性与选择权 <span class="readout" id="c07-w-cash-out">0 → 0%</span></label>
+<input class="range" type="range" id="c07-w-cash" min="0" max="100" step="5" value="0">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<div class="slider-row">
+<label for="c07-w-gold">黄金 · 不产生现金流 <span class="readout" id="c07-w-gold-out">0 → 0%</span></label>
+<input class="range" type="range" id="c07-w-gold" min="0" max="100" step="5" value="0">
+<span class="scale-ends"><span>0</span><span>100</span></span>
+</div>
+<div class="slider-row">
+<label for="c07-corr">相关性 · 四类资产同向的程度 <span class="readout" id="c07-corr-out">20</span></label>
+<input class="range" type="range" id="c07-corr" min="0" max="100" step="5" value="20">
+<span class="scale-ends"><span>0 · 完全不同步</span><span>100 · 完全同向</span></span>
+</div>
+<div class="c07-stack" aria-hidden="true">
+<i class="c07-seg c07-seg-1" id="c07-seg-stock"></i><i class="c07-seg c07-seg-2" id="c07-seg-bond"></i><i class="c07-seg c07-seg-3" id="c07-seg-cash"></i><i class="c07-seg c07-seg-4" id="c07-seg-gold"></i>
+</div>
+<p class="c07-allocline" id="c07-alloc-text">股票 60% · 债券 40% · 现金 0% · 黄金 0%</p>
+<p class="mini" style="margin:10px 0 0">滑杆读数是原始权重，右边给你归一化之后的实际占比。四个都拉到 0 时，模型按 100% 现金处理。</p>
+</div>
+
+<div class="wb-panel">
+<h4>读数 · 教学示意模型</h4>
+<div class="stats c07-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="c07-stat-ret">—</span><span class="stat-label">预期收益 / 年</span></div>
+<div class="stat"><span class="stat-num" id="c07-stat-vol">—</span><span class="stat-label">波动率</span></div>
+<div class="stat"><span class="stat-num" id="c07-stat-worst">—</span><span class="stat-label">粗略最差年份</span></div>
+<div class="stat"><span class="stat-num" id="c07-stat-dr">—</span><span class="stat-label">分散化比率</span></div>
+</div>
+<p class="mini" style="margin:8px 0 0">分散化比率 = 加权平均波动 ÷ 组合波动。等于 1 时，分散一点效果都没有；越大，说明同样的收益目标用更少的颠簸换到。</p>
+<p class="mini" style="margin:8px 0 0">「粗略最差年份」用「预期收益 − 2 × 波动」估一个坏年份的样子，是个教学经验式，不是风险价值，也不是最大回撤。</p>
+</div>
+</div>
+
+<div class="c07-chart">
+<div class="c07-chart-head"><span>300 个随机组合 · 风险 × 收益</span><span id="c07-chart-cap">当前：60-40</span></div>
+<svg class="c07-scatter" id="c07-scatter" viewBox="0 0 360 260" role="img" aria-label="随机组合的散点图">
+<rect class="c07-frame" x="34" y="16" width="316" height="214"></rect>
+<line class="c07-grid" x1="34" y1="123" x2="350" y2="123"></line>
+<line class="c07-grid" x1="34" y1="16" x2="350" y2="16"></line>
+<line class="c07-grid" x1="34" y1="230" x2="350" y2="230"></line>
+<line class="c07-grid" x1="139" y1="16" x2="139" y2="230"></line>
+<line class="c07-grid" x1="244" y1="16" x2="244" y2="230"></line>
+<line class="c07-grid" x1="350" y1="16" x2="350" y2="230"></line>
+<path class="c07-dots" id="c07-dots" d=""></path>
+<circle class="c07-you" id="c07-you" cx="34" cy="230" r="4.4"></circle>
+<text class="c07-txt-2" id="c07-you-lab" x="42" y="226">你</text>
+<text class="c07-txt" x="0" y="0" transform="translate(12 123) rotate(-90)" text-anchor="middle">预期收益 %</text>
+<text class="c07-txt" x="30" y="20" text-anchor="end">8</text>
+<text class="c07-txt" x="30" y="127" text-anchor="end">4</text>
+<text class="c07-txt" x="192" y="244" text-anchor="middle">9</text>
+<text class="c07-txt" x="350" y="244" text-anchor="end">18</text>
+<text class="c07-txt" x="34" y="256">波动率 % →</text>
+</svg>
+<div class="c07-legend">
+<span><i class="c07-lgdots"></i>300 个随机权重组合</span>
+<span><i class="c07-lgyou"></i>你当前的组合</span>
+</div>
+</div>
+
+<p class="small" style="margin:12px 0 0">模型：股票 7% / 16%、债券 3% / 6%、现金 1.5% / 1%、黄金 3% / 15%（预期年化收益 / 年化波动，教学假设）；四类资产两两之间的相关性统一由旋钮设定，是刻意的简化。收益按权重线性相加，波动按相关性矩阵的简化公式计算，不含税、交易成本与再平衡。真实资产的相关性不固定，危机里会一起上升。</p>
+
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c07-reset" type="button">重置</button>
+<span class="hint" id="c07-hint">先押一个下降幅度，再按「做这个对照」；拖动滑杆也能看到读数变化。</span>
+</div>
+</div>
+
+<div class="c07-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个可以自己算的判断：风险不是一个数字，是一组相关性。四类资产各自的风险写在纸上，但组合的风险写在它们之间——把不会同时坏的东西放在一起，同样的预期收益可以用更少的颠簸换到。这就是「免费」两个字的来源，也是它唯一的来源。</p>
+<p>边界：模型假设相关性固定、收益独立、没有肥尾。真实市场里，相关性会在最需要它低的时候升高；分散能削掉公司特有的风险，削不掉所有资产一起下跌的那部分。它降低的是集中风险，不是全部风险。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>分散与对冲是两件事。分散是把相关性低的资产放在一起，让坏消息错开；对冲是主动买一个「跌的时候会涨」的仓位，要付保险费。另一对更容易混：资产数量不等于分散程度——十只同行业的股票，数量是十，相关性接近一，本质还是一只。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>一艘船，还是十艘船</h2>
+<p>把全部积蓄放进一家公司，你需要它同时躲过五件事：行业周期、管理层失误、竞争对手、监管变化，以及一次谁也说不清的意外。这五件事彼此独立，任何一件发生，本金都可能回不来。不是这家公司特别差，而是单点下注本来就把「一件事」放大成了「全部结果」。</p>
+<p>把同样的钱分给二十家彼此不太相关的公司，坏消息还在，但它不再决定你的全部。有的公司出事，有的公司超预期，平均下来，结果向中间收拢。收拢的这个过程就是分散化：它不创造收益，它削减那些「只跟某一家公司有关」的波动。学术上把这部分叫<b>非系统性风险</b>——公司特有、可以被分散掉的风险。</p>
+<p>剩下的那部分是<b>系统性风险</b>：利率、通胀、衰退、战争。它不挑公司，所有资产一起面对。你买二十只股票，它还在；你买两百只，它还在。分散能削掉前者，削不掉后者。这是理解分散的第一句话，也是它的边界。</p>
+<blockquote class="quote-block">分散不能让坏年份消失，它让坏年份不再由单一事件决定。<span class="src">——对原书分散化讨论的教学概括，大意</span></blockquote>
+<p>顺带说清一个常见误解：分散不是「买很多只」。买十只同行业的股票，看起来持仓很满，实际上你买的是一只加了杠杆的行业基金——它们靠同一件事赚钱，也会在同一件事上一起亏。判断分散程度的标准不是持仓数量，是这些资产<b>靠什么赚钱、在什么情况下一起亏</b>。</p>
+
+<h2><span class="h2no">7.2</span>相关性才是那台机器</h2>
+<p>两只资产放在一起，组合的波动不只取决于各自的波动，还取决于它们怎么一起动。这个「一起动的程度」就是相关性，取值从 −1 到 +1。等于 +1 时，两个资产完全同步，组合波动就是加权平均，一分钱的风险都没省下；等于 −1 时，理论上可以配出一个波动为零的组合，但现实中几乎不存在，而且负相关往往不持久。</p>
+<p>直觉版本更容易记住：一家雨伞厂和一家冰淇淋店。晴天冰淇淋赚钱，雨天雨伞赚钱。两家各自的生意都不稳，合在一起，收入反而平滑。这就是分散的全部魔法——不是找到更多的好资产，而是找到「不会同时坏」的资产。</p>
+<p>算术版本也不复杂：组合波动等于各资产波动的加权，再加上两两之间的协方差项。相关性下降，协方差项变小，组合波动就下降，而加权收益一分没少。这就是那句「不牺牲全部收益就降低风险」的来历。它不神秘，它只是把「平均」这件事用在了波动上，而不是只用在收益上。</p>
+<p>这里有一个反直觉的结论：当你往组合里不断加资产，分散的边际效果会递减，最后停在一个由平均协方差决定的下限上。换句话说，资产数量能帮你削掉公司特有的风险，但削到一个位置就削不动了；剩下的，只能靠「找相关性更低的资产」来解决。数量做到头，还是要回到相关性。</p>
+
+<h2><span class="h2no">7.3</span>四类资产与那句「免费午餐」</h2>
+<p>一个常见的教学分类把资产分成四块：股票、债券、现金、黄金。它们的分工不同。股票提供增长，也提供大部分波动；债券提供利息与缓冲，增长走弱、利率下行时通常更抗跌；现金不产生实际收益，它买的是流动性与选择权；黄金不产生任何现金流，它的价格靠的是「在别的东西不受信任时被想起」。</p>
+<p>还有两类常被讨论。REITs 是不动产投资信托，把物业的租金现金流证券化，波动通常小于股票，但与股票的相关性并不低——它仍然是风险资产。加密资产的波动极高，而且在多数时候与风险资产同向；把它当成分散工具，需要先证明它在你的危机里真的会分开走，而不是在上涨时同向、下跌时更猛。这两类都不在本站的滑杆里，因为它们会让「四类资产」的教学分类变得含糊。</p>
+<p>还有一个绕不开的现实：<b>本国偏好</b>。多数人的组合里，本地资产的比重远高于本地经济体量在全球的占比。这不算不理性——你的收入、房子、社保都绑在同一个经济体上，信息与税也更熟悉。但它意味着你的劳动收入与金融资产押在同一件事上，一旦本地经济出问题，两边同时受影响。分散的第一层，往往不是跨国，而是先承认这个重叠。</p>
+<p>「分散是投资里唯一的免费午餐」是一句被反复引用的<b>常见说法</b>。作为口号它有用：它提醒你，有一件事可以在不牺牲全部预期收益的情况下降低风险，而且几乎不需要预测能力。作为定理它不成立——免费午餐需要条件：低成本、可交易、相关性稳定。这三个条件在危机里会同时变差。所以更准确的说法是：分散是少数「看起来免费」的东西，但它的价格写在别处，比如交易成本、税、以及在牛市里跑输别人的那几年。</p>
+<p>这其实也是一次风险与收益的权衡。你用一个更平滑的路径，换掉了一部分「押对时暴富」的可能。对多数人来说这笔交换划算，因为换到的是「活得久」；但它确实是一笔交换，不是白拿。把资产按比例分好这件事，通常叫资产配置——它决定的不是某一只产品好不好，而是你的整个组合在坏年份里长什么样。</p>
+
+<h2><span class="h2no">7.4</span>再平衡：把纪律写进流程</h2>
+<p>配置定好之后，市场会自己把它改掉。股票涨得多，六成变成七成；债券跌得少，四成变成三成。你的组合在不知不觉中变得比计划更激进——这不是你的决定，是价格替你做的决定。再平衡的动作很简单：卖一点涨多的，买一点跌多的，把比例拉回目标。</p>
+<p>它的目的不是提高收益，是控制风险。拉回之后，组合的风险回到你当初同意的水平，这才是再平衡的主要产出。「高卖低买」是顺带的效果，不该当成理由——如果市场单边走十年，再平衡会让你少赚，而且少赚得很明显。一个不能接受「牛市里跑输」的人，很难坚持再平衡。</p>
+<p>做法有三种：按日历（每年固定一次）、按阈值（偏离目标五个百分点就动）、两者结合。频率越高，交易成本与税越多；频率越低，风险漂移得越久。没有最优解，只有你能不能坚持。真正重要的不是选哪种，而是把它写进日历，免得每次都要靠当天的情绪重新决定。</p>
+<p>再平衡还有一个不常被提起的好处：它把「卖出」变成了一个事先规定的动作。涨多了减一点，不需要判断顶部；跌多了补一点，不需要判断底部。你放弃的是「抓对时点」的幻想，换到的是一套不需要预测的执行流程。</p>
+
+<h2><span class="h2no">7.5</span>反例与边界</h2>
+<p><b>危机里，相关性会上升。</b>平时不同步的资产，在流动性紧张时一起被卖——因为要换现金，卖的是能卖的，不是该卖的。2008 年与 2020 年 3 月都出现过这种窗口：分散在几天里看起来完全失灵。它不是永远有效，它是长期平均有效；而长期平均，恰恰是在你最难受的那几天里被检验的。</p>
+<p><b>买很多只同质股票不是分散。</b>十只新能源、十只银行、十只白酒，数量都够，相关性都接近一。真正的分散发生在「赚钱逻辑不同」的地方：一边靠增长，一边靠利率，一边靠流动性。判断方法很土但有效：写下你持仓最怕的三件事，如果它们能同时发生，你就没有分散。</p>
+<p><b>资产越多不等于越分散。</b>加到二十类资产，边际的分散效果递减，成本与复杂度上升，最后你连自己持有什么都说不清。真正决定结果的是少数几个相关性结构：股与债、风险资产与避险资产、本国与海外。把这几个结构想清楚，比多买五类资产有用。</p>
+<p><b>分散降低的是集中风险，不是所有风险。</b>它不防通胀——现金和债券在通胀里都难受；不防长寿——活得比预期久，任何固定配置都可能不够；也不防你自己在低点卖出。后面这些要靠别的工具：通胀挂钩资产、储蓄率、应急金、以及一条写在纸上的纪律。</p>
+<div class="callout tip"><span class="tag">做法</span><p>拿一张纸，写下你组合最怕的三件事，再写下每类资产在那件事里的表现。如果三件事里有两件会让所有资产一起跌，你的分散只做了一半。第二步：给组合定一条再平衡规则（每年一次，或偏离五个百分点），写进日历，并且提前想好「牛市里我会跑输」这句话怎么忍。</p></div>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不要把分散当成「不会亏」的同义词。它降低的是波动与集中风险，不承诺正收益，也不承诺某一年不亏。还有一种更隐蔽的误读：把「配置对了」当成「结果会好」——配置管的是过程，结果还取决于你入场的时间、成本、税，以及你有没有在最低点改主意。</p></div>
+<p>下一站处理那个每年都在拿走一部分结果、却几乎没人愿意细看的东西：成本。它没有故事，没有行情，只有一条缓慢下滑的曲线。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把这一站的判断钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">两类资产的预期收益与波动都不变，只把它们的相关性从 0.8 降到 0.1。组合会发生什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>预期收益明显上升。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>预期收益下降，波动也下降。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>预期收益基本不变，波动下降。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>什么都不变，相关性只影响单只资产。</span></button>
+<p class="explain">预期收益是权重的加权平均，相关性根本不进入这个式子；波动才含协方差项。相关性下降，协方差项变小，组合波动下降，而加权收益不动——这正是「不牺牲全部收益就降低风险」的来源。A 把风险下降误读成收益上升，B 把两者绑在一起，D 则否认了组合效应本身。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪一项最接近「分散不掉的风险」？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>某家公司财务造假被查出。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>利率快速上行，股票与债券同时承压。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>某个行业被新的监管政策限制。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>一位基金经理离职，策略随之改变。</span></button>
+<p class="explain">系统性风险指所有资产一起面对的东西：利率、通胀、衰退、战争。它不会因为持仓数量增加而消失。A、C、D 都是可以被分散掉的具体风险——换一家公司、换一个行业、换一只基金，就能避开大部分。B 的措辞也值得留意：股票与债券同时承压，正是「相关性上升」的样子。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">每年把股债比例拉回 60/40，最主要的目的是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>提高长期收益。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>避免任何一年亏钱。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>抓住市场的高低点。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>把组合风险拉回你当初同意的水平。</span></button>
+<p class="explain">再平衡是一个风险控制动作：股票涨多了，比例漂移，组合的风险已经高过你的计划；卖一点、买一点，把它拉回来。它顺带会产生「高卖低买」的效果，但那不是理由——单边上涨的十年里，再平衡会让你少赚。A、C 把它当成择时工具，B 是任何策略都给不出的承诺。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">路书</span>
+<span class="wb-title">你的步行日志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你现在的资产结构（不必写金额，写比例即可），再写一句：如果明年此时股票跌了三成，你会做什么？这句话就是你的预承诺。只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch07-note" rows="6" aria-label="第 07 站路书：你的资产结构与预承诺" placeholder="例如：现在股票七成、债券两成、现金一成。如果明年股票跌三成，我不加也不减，只在偏离目标五个百分点时把比例拉回；如果跌到让我睡不着，说明目标比例本来就定高了，要改的是计划，不是当天的决定。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本段已走完</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-behavior.html"><span class="dir">← 上一站</span><span class="t">行为金融：你才是最大的对手</span></a>
+<a class="next" href="ch08-cost.html"><span class="dir">下一站 →</span><span class="t">成本：唯一确定的敌人</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是读书与思维训练材料，不构成投资建议。所有读数、概率与模拟均为教学示意，不代表真实市场或未来收益。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var ASSETS = [
+  { key: "stock", name: "股票", mu: 7, sd: 16 },
+  { key: "bond", name: "债券", mu: 3, sd: 6 },
+  { key: "cash", name: "现金", mu: 1.5, sd: 1 },
+  { key: "gold", name: "黄金", mu: 3, sd: 15 }
+];
+
+var PRESETS = {
+  stock: { w: [100, 0, 0, 0], name: "全股票", note: "全股票：一类资产，波动 16%，没有分散可言。它不代表「更激进所以更好」，只代表你只押了一种赚钱逻辑。" },
+  sixty: { w: [60, 40, 0, 0], name: "60-40", note: "默认是 60-40：股票六成、债券四成，现金与黄金为零。四类资产的预期收益与波动是固定假设，相关性由下面那个旋钮统一设定；真实世界里每一对资产的相关性都不一样，还会随时间变。" },
+  permanent: { w: [25, 25, 25, 25], name: "永久组合", note: "永久组合（25×4）：四类资产等权。这类等权配置常被称作「永久组合」，具体来源与版本说法不一；在这里它只是一组参数，用来观察四类资产各占四分之一时的风险。" }
+};
+
+var state = { preset: "sixty", raw: [60, 40, 0, 0], corr: 20, prediction: null, compared: false };
+var XMAX = 18, YMAX = 8, W = 360, H = 260, L = 34, R = 10, T = 16, B = 30;
+var CLOUD = [];
+
+var sliders = {
+  stock: document.getElementById("c07-w-stock"),
+  bond: document.getElementById("c07-w-bond"),
+  cash: document.getElementById("c07-w-cash"),
+  gold: document.getElementById("c07-w-gold")
+};
+var outs = {
+  stock: document.getElementById("c07-w-stock-out"),
+  bond: document.getElementById("c07-w-bond-out"),
+  cash: document.getElementById("c07-w-cash-out"),
+  gold: document.getElementById("c07-w-gold-out")
+};
+var corrEl = document.getElementById("c07-corr");
+var corrOut = document.getElementById("c07-corr-out");
+var statusEl = document.getElementById("c07-status");
+var feedback = document.getElementById("c07-feedback");
+var hint = document.getElementById("c07-hint");
+var caseNote = document.getElementById("c07-case-note");
+var allocText = document.getElementById("c07-alloc-text");
+var statRet = document.getElementById("c07-stat-ret");
+var statVol = document.getElementById("c07-stat-vol");
+var statWorst = document.getElementById("c07-stat-worst");
+var statDr = document.getElementById("c07-stat-dr");
+var dotsEl = document.getElementById("c07-dots");
+var youEl = document.getElementById("c07-you");
+var youLab = document.getElementById("c07-you-lab");
+var scatterEl = document.getElementById("c07-scatter");
+var chartCap = document.getElementById("c07-chart-cap");
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var predictBtns = Array.prototype.slice.call(document.querySelectorAll("[data-predict]"));
+var compareBtn = document.getElementById("c07-compare");
+
+var LABELS = { half: "差不多一半", third: "大约三分之一", flat: "几乎没变" };
+
+function fmt(v, d) { return v.toFixed(d === undefined ? 1 : d); }
+
+function normalized(raw) {
+  var sum = 0, i, out = [];
+  for (i = 0; i < 4; i++) sum += raw[i];
+  if (sum <= 0) return [0, 0, 1, 0];
+  for (i = 0; i < 4; i++) out.push(raw[i] / sum);
+  return out;
+}
+
+function roundPct(weights) {
+  var raw = [], floors = [], i, total = 0, order = [];
+  for (i = 0; i < 4; i++) { raw.push(weights[i] * 100); floors.push(Math.floor(raw[i])); total += floors[i]; }
+  for (i = 0; i < 4; i++) order.push({ i: i, frac: raw[i] - floors[i] });
+  order.sort(function (a, b) { return b.frac - a.frac; });
+  var left = 100 - total;
+  for (i = 0; i < left && i < 4; i++) floors[order[i].i] += 1;
+  return floors;
+}
+
+function portStats(w, rho) {
+  var i, j, ret = 0, variance = 0, wavg = 0, si, sj;
+  for (i = 0; i < 4; i++) {
+    si = ASSETS[i].sd;
+    ret += w[i] * ASSETS[i].mu;
+    wavg += w[i] * si;
+    variance += w[i] * w[i] * si * si;
+    for (j = 0; j < i; j++) {
+      sj = ASSETS[j].sd;
+      variance += 2 * w[i] * w[j] * si * sj * rho;
+    }
+  }
+  var vol = Math.sqrt(Math.max(0, variance));
+  return { ret: ret, vol: vol, wavg: wavg, dr: vol > 0.0001 ? wavg / vol : 1 };
+}
+
+function sx(v) { return L + Math.max(0, Math.min(1, v / XMAX)) * (W - L - R); }
+function sy(v) { return T + (1 - Math.max(0, Math.min(1, v / YMAX))) * (H - T - B); }
+
+function buildCloud() {
+  var rng = window.RW.mulberry32(20260707);
+  var i, j, k, w, raw, total, rest, extra, s;
+  for (i = 0; i < 300; i++) {
+    w = [0, 0, 0, 0];
+    if (rng() < 0.45) {
+      k = Math.floor(rng() * 4) % 4;
+      w[k] = 0.45 + rng() * 0.55;
+      rest = 1 - w[k];
+      extra = [rng(), rng(), rng(), rng()];
+      extra[k] = 0;
+      s = extra[0] + extra[1] + extra[2] + extra[3];
+      if (s <= 0) s = 1;
+      for (j = 0; j < 4; j++) w[j] += rest * extra[j] / s;
+    } else {
+      raw = [rng(), rng(), rng(), rng()];
+      total = raw[0] + raw[1] + raw[2] + raw[3];
+      for (j = 0; j < 4; j++) w[j] = raw[j] / total;
+    }
+    CLOUD.push({ w: w, ret: portStats(w, 0).ret });
+  }
+}
+
+function paintMeters() {
+  var w = normalized(state.raw);
+  var rho = state.corr / 100;
+  var st = portStats(w, rho);
+  var pct = roundPct(w);
+  var i;
+
+  for (i = 0; i < 4; i++) {
+    outs[ASSETS[i].key].textContent = state.raw[i] + " → " + pct[i] + "%";
+  }
+  corrOut.textContent = String(state.corr);
+
+  var segs = ["stock", "bond", "cash", "gold"];
+  for (i = 0; i < 4; i++) {
+    document.getElementById("c07-seg-" + segs[i]).style.width = (w[i] * 100).toFixed(1) + "%";
+  }
+  allocText.textContent = "股票 " + pct[0] + "% · 债券 " + pct[1] + "% · 现金 " + pct[2] + "% · 黄金 " + pct[3] + "%";
+
+  statRet.textContent = fmt(st.ret) + "%";
+  statVol.textContent = fmt(st.vol) + "%";
+  var worst = st.ret - 2 * st.vol;
+  statWorst.textContent = "≈ " + (worst < 0 ? "−" : "+") + fmt(Math.abs(worst)) + "%";
+  statDr.textContent = fmt(st.dr, 2) + "×";
+
+  paintScatter(w, rho, st);
+}
+
+function paintScatter(w, rho, st) {
+  var d = "", i, p, x, y;
+  for (i = 0; i < CLOUD.length; i++) {
+    p = CLOUD[i];
+    var vol = portStats(p.w, rho).vol;
+    x = sx(vol).toFixed(1);
+    y = sy(p.ret).toFixed(1);
+    d += "M" + x + " " + y + "l0.1 0";
+  }
+  dotsEl.setAttribute("d", d);
+
+  x = sx(st.vol);
+  y = sy(st.ret);
+  youEl.setAttribute("cx", x.toFixed(1));
+  youEl.setAttribute("cy", y.toFixed(1));
+  if (x > W - R - 26) {
+    youLab.setAttribute("x", (x - 8).toFixed(1));
+    youLab.setAttribute("text-anchor", "end");
+  } else {
+    youLab.setAttribute("x", (x + 8).toFixed(1));
+    youLab.setAttribute("text-anchor", "start");
+  }
+  youLab.setAttribute("y", (y + 4).toFixed(1));
+
+  scatterEl.setAttribute("aria-label", "300 个随机组合的风险收益散点；你当前的组合：波动 " + fmt(st.vol) + "%，预期收益 " + fmt(st.ret) + "%");
+  chartCap.textContent = "当前：波动 " + fmt(st.vol) + "% · 收益 " + fmt(st.ret) + "%";
+}
+
+function clearFeedback() {
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.raw = p.w.slice();
+  state.prediction = null;
+  state.compared = false;
+  sliders.stock.value = p.w[0];
+  sliders.bond.value = p.w[1];
+  sliders.cash.value = p.w[2];
+  sliders.gold.value = p.w[3];
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === key);
+  });
+  paintPrediction();
+  paintMeters();
+  clearFeedback();
+  caseNote.textContent = p.note;
+  statusEl.textContent = "已载入「" + p.name + "」· 相关性 " + state.corr;
+  hint.textContent = "先押一个下降幅度，再按「做这个对照」；拖动滑杆也能看到读数变化。";
+}
+
+function paintPrediction() {
+  predictBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-predict") === state.prediction);
+  });
+}
+
+function compare() {
+  var before = portStats(normalized([100, 0, 0, 0]), state.corr / 100);
+  var after = portStats(normalized([40, 60, 0, 0]), state.corr / 100);
+  var drop = before.vol > 0 ? (before.vol - after.vol) / before.vol : 0;
+  var bucket = drop >= 0.44 ? "half" : drop >= 0.25 ? "third" : "flat";
+
+  state.raw = [40, 60, 0, 0];
+  state.preset = "custom";
+  state.compared = true;
+  sliders.stock.value = 40;
+  sliders.bond.value = 60;
+  sliders.cash.value = 0;
+  sliders.gold.value = 0;
+  presetBtns.forEach(function (b) { b.classList.remove("active"); });
+  paintMeters();
+  caseNote.textContent = "对照实验：40% 股票 / 60% 债券。同样一组假设，只改了权重，波动从 " + fmt(before.vol) + "% 变成 " + fmt(after.vol) + "%。";
+
+  var predLine, cls = "wb-feedback show";
+  if (state.prediction) {
+    if (state.prediction === bucket) {
+      predLine = "你押的「" + LABELS[state.prediction] + "」落在正确区间：实际下降 " + fmt(drop * 100, 0) + "%。";
+      cls += " ok";
+    } else {
+      predLine = "你押的是「" + LABELS[state.prediction] + "」，实际下降 " + fmt(drop * 100, 0) + "%，落在「" + LABELS[bucket] + "」这一档。";
+      cls += " no";
+    }
+  } else {
+    predLine = "这次没有押注，所以没有「押中/押错」可谈。";
+  }
+
+  var why;
+  if (before.vol - after.vol <= 0.2) {
+    why = "下降几乎为零：当相关性接近 1，两类资产被压成同一种东西，加进去等于没加。";
+  } else if (drop >= 0.44) {
+    why = "下降得比多数人预期多，原因是波动不是按权重线性相加的：债券的波动只有股票的三成多，六成权重带来的波动贡献远小于六成；再加上相关性低于 1，两条腿不同步，合起来的颠簸又被摊掉一层。";
+  } else {
+    why = "下降幅度中等。权重只解释了其中一半，另一半来自相关性：相关性越高，两条腿越同步，能摊掉的部分越少。把旋钮往 90 的方向拖，再按一次，你会看到降幅变小。";
+  }
+
+  var body = "从 100% 股票换成 40/60，波动 " + fmt(before.vol) + "% → " + fmt(after.vol) + "%，预期收益 " +
+    fmt(before.ret) + "% → " + fmt(after.ret) + "%。注意收益也降了——这就是权衡：分散削掉风险，不是凭空造出收益。";
+
+  feedback.className = cls;
+  feedback.innerHTML = "<b>" + predLine + "</b>" + body + "<br>" + why +
+    '<br><span class="small">这是教学示意模型的算术，不是历史数据；真实市场里，股债相关性在不同时期差别很大。</span>';
+  statusEl.textContent = "已做对照 · 波动下降 " + fmt(drop * 100, 0) + "%";
+  hint.textContent = "把相关性旋钮拖到 90 再按一次，看判词怎么改口。";
+}
+
+predictBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.prediction = b.getAttribute("data-predict");
+    paintPrediction();
+    clearFeedback();
+    statusEl.textContent = "已押「" + LABELS[state.prediction] + "」· 按「做这个对照」看结果";
+  });
+});
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+compareBtn.addEventListener("click", compare);
+
+["stock", "bond", "cash", "gold"].forEach(function (key) {
+  sliders[key].addEventListener("input", function () {
+    state.raw = [Number(sliders.stock.value), Number(sliders.bond.value), Number(sliders.cash.value), Number(sliders.gold.value)];
+    state.preset = "custom";
+    state.compared = false;
+    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+    caseNote.textContent = "自定义权重：滑杆读数 " + state.raw.join(" / ") + "，已自动归一化。没有标准答案，只有你能不能解释这张散点图。";
+    paintMeters();
+    clearFeedback();
+    statusEl.textContent = "自定义权重 · 相关性 " + state.corr;
+  });
+});
+
+corrEl.addEventListener("input", function () {
+  state.corr = Number(corrEl.value);
+  paintMeters();
+  if (state.compared) clearFeedback();
+  statusEl.textContent = "相关性 " + state.corr + " · 组合波动 " + statVol.textContent;
+});
+
+document.getElementById("c07-reset").addEventListener("click", function () {
+  state.corr = 20;
+  corrEl.value = 20;
+  setPreset("sixty");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>回到 60-40 与相关性 20，押注与对照结果都清空了。重置不是回到「正确配置」，而是让你重新押一次：同样一个问题，你的直觉会不会变。";
+});
+
+buildCloud();
+setPreset("sixty");
+})();</script>
+</body>
+</html>

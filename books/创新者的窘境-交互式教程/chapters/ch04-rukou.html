@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 例 · 两个入口：低端与新市场 — 《创新者的窘境》窘境诊断室</title>
+<meta name="description" content="《创新者的窘境》第四例：破坏从下面进来，也从旁边进来。用「破坏路径推演」拨动成本优势与新场景渗透，看小钢厂能爬到钢铁的第几级。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 例私有样式 c04- ===== */
+.c04-modes { display: grid; gap: 9px; margin: 0 0 15px; }
+.c04-def { margin: 0; min-height: 3.5em; font-family: var(--kai); font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+.c04-def b { color: var(--zhu); }
+.c04-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.c04-step { display: grid; gap: 1px; padding: 9px 10px 8px; text-align: left; background: var(--card); border: 1px solid var(--line); font-family: var(--sans); }
+.c04-step:hover { border-color: var(--ink-3); }
+.c04-step .c04-sno { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em; color: var(--jin-2); }
+.c04-step .c04-sname { font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.c04-step .c04-sera { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.c04-step .c04-sbar { display: block; height: 3px; margin: 6px 0 4px; background: var(--paper-3); }
+.c04-step .c04-sbar i { display: block; height: 100%; width: 0; background: var(--line-strong); }
+.c04-step .c04-sflag { font-family: var(--kai); font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+.c04-step.enter { border-color: var(--dian); }
+.c04-step.enter .c04-sbar i { background: var(--dian); }
+.c04-step.enter .c04-sflag { color: var(--dian-2); }
+.c04-step.active { background: color-mix(in srgb, var(--paper-2) 60%, var(--card)); box-shadow: inset 0 0 0 1px var(--panel); }
+.c04-step.active .c04-sname { color: var(--zhu); }
+.c04-rows { display: grid; gap: 6px; margin: 0 0 13px; }
+.c04-row { display: grid; grid-template-columns: minmax(84px, 112px) minmax(0, 1fr); gap: 10px; font-size: 12.5px; line-height: 1.7; }
+.c04-row .c04-rk { font-family: var(--kai); color: var(--muted); }
+.c04-row .c04-rv { color: var(--ink-2); min-width: 0; }
+.c04-row .c04-rv b { color: var(--ink); }
+.c04-verdict { margin: 0; }
+.c04-verdict .c04-tag { display: inline-block; margin: 0 0 7px; padding: 1px 9px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; border: 1px solid currentColor; color: var(--qing-2); }
+.c04-verdict[data-k="0"] .c04-tag { color: var(--muted); }
+.c04-verdict[data-k="1"] .c04-tag { color: var(--qing-2); }
+.c04-verdict[data-k="2"] .c04-tag { color: var(--jin-2); }
+.c04-verdict[data-k="3"] .c04-tag { color: var(--zhu-2); }
+.c04-verdict[data-k="4"] .c04-tag { color: var(--zhu); }
+.c04-verdict h4 { font-size: 15px; margin: 0 0 6px; line-height: 1.45; }
+.c04-verdict p { margin: 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c04-counter { margin: 11px 0 0; padding: 9px 11px; border-left: 3px solid var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 42%, var(--card)); font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+.c04-counter b { color: var(--zhu-2); }
+.c04-counter[hidden] { display: none; }
+.c04-read { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--qing); background: color-mix(in srgb, var(--qing-soft) 34%, var(--card)); font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c04-read b { color: var(--ink); }
+.c04-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c04-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c04-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c04-conclusion p:last-child { margin-bottom: 0; }
+.c04-switch { display: block; margin: 4px 0 0; }
+@media (max-width: 760px) {
+  .c04-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c04-row { grid-template-columns: 80px minmax(0, 1fr); gap: 8px; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">窘</span><span><span class="bt">创新者的窘境</span> <span class="bs">窘境诊断室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">CASE 04 / 09 · PART II</span>
+<span class="tb-title">两个入口</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜诊</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">CASE 04 · TWO ENTRANCES</p>
+<p class="chapno">第 <b>04</b> / 09 例 · PART II · 机制：理性如何变成陷阱 · <span class="coords">约 25 分钟</span></p>
+<h1>两个入口：<br>低端与新市场</h1>
+<p class="lede">1989 年，纽柯在印第安纳州克劳福兹维尔的薄板坯连铸投产。钢铁行业把它当成一条产业新闻，而不是一次警报：板材是联合钢厂最后一块、也是最赚钱的地盘，一家从钢筋起家的小钢厂凭什么进来。可回看 1960 年代到 1989 年，这条路是一级一级走上去的——钢筋、棒材与型材、结构钢、板材。每一级，联合钢厂都有机会回头打一仗；每一级，它都算出了同一个答案：不划算。这一例要练的动作，是判断破坏从哪扇门进来——低端那扇，还是旁边那扇。</p>
+<p class="bookmap">原书对应：<b>第 3 章（机械挖掘机）、第 4 章（在位者为什么一路往上让）</b> · 低端破坏 · 新市场破坏 · 小型钢厂与液压挖掘机（大意）</p>
+</header>
+
+<!-- ================= 诊断台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">诊断台 04</span>
+<h2>破坏路径推演</h2>
+<span class="station-sub">TWO ENTRANCES, ONE LADDER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>两扇门，共用一条楼梯</h3>
+<p class="mini">这件工具站在五步诊断的第二环：定完价值网络，接着判断新进入者从哪扇门进来。两种模式共用一条四级阶梯，点一级看一级。所有份额、毛利、门槛与规模指数都是教学示意模型，只用来比较位置，不代表任何真实公司的数据。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 04 · 公开事实 + 教学示意</span></div>
+<p class="quote">1960 年代，小型钢厂用废钢加电弧炉从钢筋起步；1980 年代末，它们做到了板材。1989 年，纽柯在克劳福兹维尔的薄板坯连铸投产；伯利恒钢铁在 2001 年申请破产保护。（公开事实）</p>
+<p>四十年里，联合钢厂一级一级往上让，每一次都算出一笔「不守更划算」的账。这一例要问的是：这笔账错在哪里，以及从旁边进来的那扇门，算法为什么不一样。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span><span class="wb-title">破坏路径推演 · 能爬到第几级</span>
+<span class="wb-status" id="c04-status" aria-live="polite">低端 · 成本优势 22% · 已进入 2 / 4 级</span>
+</div>
+<div class="wb-body">
+
+<div class="c04-modes">
+<div class="seg" role="group" aria-label="选择破坏的入口">
+<button class="seg-btn active" type="button" data-mode="low" aria-pressed="true">低端破坏 · 小型钢厂</button>
+<button class="seg-btn" type="button" data-mode="newm" aria-pressed="false">新市场破坏 · 小尺寸硬盘</button>
+</div>
+<p class="c04-def" id="c04-def"><b>低端破坏：</b>在位者的产品已经比客户需要的更好，客户只愿意为「够用」付钱。新进入者从成本最低、最标准化的那一级进来，先拿下它，再一级一级往上爬。战场是成本。</p>
+</div>
+
+<div class="c04-ladder" id="c04-ladder" role="group" aria-label="四级上移阶梯">
+<button class="c04-step active enter" type="button" data-step="0" aria-pressed="true">
+<span class="c04-sno">第 1 级</span>
+<span class="c04-sname">钢筋</span>
+<span class="c04-sera">1960 年代</span>
+<span class="c04-sbar" aria-hidden="true"><i style="width:75%"></i></span>
+<span class="c04-sflag">已进入</span>
+</button>
+<button class="c04-step enter" type="button" data-step="1" aria-pressed="false">
+<span class="c04-sno">第 2 级</span>
+<span class="c04-sname">棒材 / 型材</span>
+<span class="c04-sera">1970 年代</span>
+<span class="c04-sbar" aria-hidden="true"><i style="width:70%"></i></span>
+<span class="c04-sflag">已进入</span>
+</button>
+<button class="c04-step" type="button" data-step="2" aria-pressed="false">
+<span class="c04-sno">第 3 级</span>
+<span class="c04-sname">结构钢</span>
+<span class="c04-sera">1980 年代</span>
+<span class="c04-sbar" aria-hidden="true"><i style="width:80%"></i></span>
+<span class="c04-sflag">未进入</span>
+</button>
+<button class="c04-step" type="button" data-step="3" aria-pressed="false">
+<span class="c04-sno">第 4 级</span>
+<span class="c04-sname">板材</span>
+<span class="c04-sera">1989 年</span>
+<span class="c04-sbar" aria-hidden="true"><i style="width:100%"></i></span>
+<span class="c04-sflag">未进入</span>
+</button>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4 id="c04-panel-title">第 1 级 · 钢筋</h4>
+<div class="c04-rows">
+<div class="c04-row"><span class="c04-rk" id="c04-k1">年代</span><span class="c04-rv" id="c04-v1">1960 年代</span></div>
+<div class="c04-row"><span class="c04-rk" id="c04-k2">市场规模（示意）</span><span class="c04-rv" id="c04-v2">约占 15%（教学示意）</span></div>
+<div class="c04-row"><span class="c04-rk" id="c04-k3">联合钢厂毛利</span><span class="c04-rv" id="c04-v3">8%（教学示意）</span></div>
+<div class="c04-row"><span class="c04-rk" id="c04-k4">进入门槛</span><span class="c04-rv" id="c04-v4">成本优势 ≥ 15%</span></div>
+<div class="c04-row"><span class="c04-rk" id="c04-k5">这一级的客户</span><span class="c04-rv" id="c04-v5">建筑工地、混凝土配筋</span></div>
+<div class="c04-row"><span class="c04-rk" id="c04-k6">现在的位置</span><span class="c04-rv" id="c04-v6">已进入</span></div>
+</div>
+
+<div class="slider-row">
+<label for="c04-slider" id="c04-slider-label">小型钢厂的成本优势：比联合钢厂便宜多少还能赚钱 <span class="readout" id="c04-slider-out">22%</span></label>
+<input class="range" type="range" id="c04-slider" min="10" max="40" step="1" value="22" aria-describedby="c04-slider-hint">
+<span class="scale-ends" id="c04-slider-hint"><span>10 · 几乎没有优势</span><span>40 · 结构性优势</span></span>
+</div>
+
+<label class="switch c04-switch" for="c04-counter"><input type="checkbox" id="c04-counter"> 在位者提前反击</label>
+</div>
+
+<div class="wb-panel">
+<h4>读数</h4>
+<div class="stats">
+<div class="stat"><span class="stat-num" id="c04-stat-lv">2 / 4</span><span class="stat-label">已经爬到第几级</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-lost">29%</span><span class="stat-label" id="c04-stat-lost-label">联合钢厂失去的份额（示意）</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-next">4 点</span><span class="stat-label" id="c04-stat-next-label">离下一级还差</span></div>
+</div>
+<div class="c04-verdict" id="c04-verdict" data-k="2">
+<span class="c04-tag">当前判断</span>
+<h4>棒材与型材也进了，联合钢厂开始往下让</h4>
+<p>这一级的毛利已经高于钢筋，联合钢厂其实守得住。但它算的是另一笔账：把产能挪到板材更赚。撤退就是这么开始的——每一次都算得过来。</p>
+</div>
+<p class="c04-counter" id="c04-counter-note" hidden></p>
+</div>
+</div>
+
+<p class="c04-read" id="c04-read"><b>怎么读这条阶梯：</b>先看「已进入」的那几级，再看「还差几个点」。差距越接近零，下一级就越危险——因为差的那一点点，往往是工艺进步的量，不是谈判能省下来的。</p>
+
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c04-reset" type="button">重置</button>
+<span class="hint" id="c04-hint">先切模式，再点阶梯上的某一级，最后拨滑杆看能爬到第几级。</span>
+</div>
+</div>
+
+<div class="c04-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>一个判断：拿到一项「更便宜」或「更小」的新技术，先别问它先不先进，先问它从哪扇门进来。低端那扇门的前提是在位者的产品已经性能过剩；新市场那扇门的前提是有一群人以前根本没被服务。两扇门对应两套打法，也对应两种不同的财务账。</p>
+<p>边界：阶梯是事后画的。站在 1965 年，没人知道钢筋之后还有三级；能看见的只有这一级的报价单。另外，进了阶梯不等于爬得上去——上移要靠工艺真的进步，靠压价是压不上去的。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>低端破坏不是「便宜货抢市场」。它的前提是在位者的产品已经性能过剩——客户还在买，只是不愿为多出来的性能付钱。如果客户仍然缺性能，再便宜的低端产品也只会被当成劣质替代品，那扇门根本不开。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>两扇门，两种进来的人</h2>
+<p>一家公司被新技术打败，通常不是因为新技术更强。恰恰相反：新技术刚出现时，在主流客户最看重的那个指标上，它往往更差。硬盘的每一代新尺寸、液压挖掘机、小型钢厂，都是这个开局。它先在一个不起眼的角落被接受，然后改进，然后往上走。</p>
+<p>这个角落有两个入口。第一个入口在下面：在位者的产品已经比客户需要的更好，客户只想少付钱。第二个入口在旁边：有一群人以前根本不买这类东西，因为太贵、太大、太复杂。他们不是被抢走的客户，是第一次被服务的客户。</p>
+<p>书里把这两种情形分别处理成低端破坏与新市场破坏——这两个名字在续作里才被固定下来，本书里两种情形都有，用词没有那么整齐（大意）。名字是后来的，机制是同一套：从主流看不上、算不过账的地方进来，然后逐级上移。</p>
+<p>两者还有一个更实用的分辨法：看那笔钱原来在哪里。低端破坏的钱本来就在这个行业里，只是从在位者的账上转到新进入者的账上；新市场破坏的钱，很多原来根本不在这个行业的账上——它是从别的预算里挪过来的，比如从人力、从外包、从「干脆不做」里挪过来。</p>
+<p>所以这一例要练的动作，是判断破坏从哪扇门进来。因为两扇门对应两种不同的战场：低端进来，比的是成本；旁边进来，比的是场景。判错了门，后面的应对全都会错位。</p>
+
+<h2><span class="h2no">4.2</span>低端那扇门：钢铁的四段上移</h2>
+<p>小型钢厂用废钢加电弧炉炼钢。这套工艺的单位成本比高炉—转炉低，质量却做不了太高。它没有去抢汽车板，而是从钢筋开始。钢筋是钢材里最像大宗商品的一级：规格统一，客户不挑牌号，只比价格和交期。</p>
+<p>1960 年代，小型钢厂在钢筋上站住。1970 年代上到棒材与型材，1980 年代上到结构钢，1980 年代末进入板材。四级台阶，一级比一级大，一级比一级毛利高，也一级比一级难做：钢筋要的是便宜，结构钢要认证和稳定性，板材要的是整条工艺链配合。</p>
+<p>联合钢厂在这四十年里做了一件事：一级一级往上让。它每一次都算了账——那一级的毛利薄，占它的收入不大，守它要降价，降价就亏；不如把同样的产能挪去板材，那里是它最赚钱的地盘。</p>
+<p>这笔账每一页都对。问题在于，四十年加总起来，它让出的是整条楼梯：从最不值钱的一级，一直让到板材。1989 年，纽柯在印第安纳州克劳福兹维尔投产薄板坯连铸——公开事实。薄板坯把连铸与轧制的工序缩短，小型钢厂第一次能做板材。到这一步，「小型钢厂做不了板材」这句话就作废了。伯利恒钢铁在 2001 年申请破产保护——也是公开事实。两家公司之间不是一条单线因果，但那道楼梯是同一个结构。</p>
+<div class="callout tip"><span class="tag">做法</span><p>拿一张纸，列出你所在行业最近十年「被放弃的那几级」：毛利最低、客户最散、销售最不愿意跟的那几块业务。从最低的一级开始，问三个问题：客户还在为更好付钱吗？放弃它的那一年，报表上省下了什么？如果现在有一个成本比你低两成的新玩家进来，你守得住吗？三个问题里有两个答不上来，那一级就不是你的了。</p></div>
+
+<h2><span class="h2no">4.3</span>旁边那扇门：挖掘机与小尺寸硬盘</h2>
+<p>1950 年代，美国大型土方工程的主流是缆索式挖掘机：斗容大、臂展长、能挖硬土。液压挖掘机最早出现在欧洲，一开始斗容小、臂展短、力量弱，只能做小型的住宅与市政工程。</p>
+<p>关键的一步在这里：它先替代的不是大工程，是小工程里「原本靠人力、靠小机械、或者干脆不挖」的那部分活。它更精准、更轻、更便宜、也更好操作。到 1970 年代，液压式在多数细分市场超过了缆索式；以 Bucyrus-Erie 为代表的美国缆索式厂商逐渐退出或边缘化。它没有在大型工程里正面打赢，它是绕过去的。</p>
+<p>硬盘那边是同一件事，只是换了个尺寸。8 英寸盘刚出来时，容量低于 14 英寸的主流产品，大型机客户没有理由换。它先被小型机接住——小型机本身就是一个新市场：部门级计算，要的不是更大的容量，是更小的体积和更低的单价。</p>
+<p>两扇门的差别，可以压成一句话。低端破坏抢的是「性能已经过剩」的客户：他们还在买，只是不愿再为多出来的性能付钱。新市场破坏找的是「没有产品可用」的客户：他们不是被抢走的，是第一次被服务。前者是存量市场的重新分配，后者是需求的新增——但两者的下一步一样：上移。</p>
+
+<h2><span class="h2no">4.4</span>为什么每一段撤退都合乎理性</h2>
+<p>回到联合钢厂。假设它决定在钢筋那一级跟价。按教学示意模型，钢筋那一级的毛利只有个位数，小型钢厂的成本优势是二十几个点；跟价就意味着负毛利。它不是不想打，是这一仗打完，报表上多一个亏损部门，股东会上解释不了。</p>
+<p>另一条路是把资源挪去板材。板材毛利高、客户大、增长好——所有的考核指标都指向那里。这是标准的资源配置动作：把钱投给回报最高的地方。做这个决定的人不蠢，他甚至比大多数人更会算账。</p>
+<blockquote class="quote-block">每一段撤退单独看都合乎财务理性；合起来看，是把整条楼梯让给了对手。<span class="src">—— 大意概括自《创新者的窘境》第 4 章</span></blockquote>
+<p>更麻烦的是，撤退会自我强化。越往高端走，成本结构越贵：更贵的设备、更严的认证、更高的销售费用。这套成本结构一旦成形，回低端就更不划算——不是不愿意，是结构上不允许。于是「往上走」既是选择，也是被选择。这里的「理性」没有讽刺意味：它只是一个组织按自己的记分牌做最优解，而记分牌是从主业务里长出来的。</p>
+<p>液压挖掘机的在位者也一样。他们不是不知道液压技术，是他们的客户——大型工程承包商——当时不需要它。等液压机爬到位，在位者的渠道、服务网络、成本结构，都已经长在另一个方向上。想回头，得先拆掉自己。</p>
+
+<h2><span class="h2no">4.5</span>反例与边界</h2>
+<p>低端破坏不总是发生。要成立，至少两个条件同时具备：在位者的产品确实性能过剩，新进入者的成本优势是结构性的，不是补贴、不是一时的低价。缺一个，那就只是价格战：打得难看，最后谁也没上去。</p>
+<p>新市场也可能长不大。有些新场景一直很小，性能改进停在半路，或者被另一个技术顺手吞掉。创业公司常见的死法不是被在位者打死，是自己服务的那个市场没有长到能养活自己。</p>
+<p>最关键的一条：「上移」需要技术真的进步。小型钢厂能进板材，靠的是薄板坯连铸这类工艺进步，不是靠更会压价。硬盘能从小型机爬到服务器，靠的是同样的盘片尺寸里塞进更多容量。没有技术曲线托着的上移，只是愿望。</p>
+<p>还有一层：这套二分法是事后整理出来的。2014 年，吉尔·莱波雷在《纽约客》上批评「破坏性创新」这套说法——案例是挑过的，理论把结果讲成了必然。这个批评有它的道理：不是每一场失败都能装进这个框，把它们都装进去，等于取消分析。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>看到低端有人在降价，就喊「破坏来了」，是最常见的误诊。降价谁都会，能不能在低位站住才是分水岭。要问的是：它的成本结构是不是真的更低？它服务的那批客户，是不是在位者本来就不想要？两个都答「是」，才叫入口；只答一个，那是对手在清库存。</p></div>
+<p>下一例把这笔账交给你自己算：一家公司有多大、增长目标多少、新市场多小、毛利多低，四个数字放在一起，答案常常在你做判断之前就已经定了。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把判断钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「低端破坏」与「新市场破坏」最根本的区别是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>一个用更低的价格，一个用更好的性能。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>一个抢的是性能已经过剩的存量客户，一个服务的是以前没有产品可用的新客户。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>一个发生在钢铁行业，一个只发生在硬盘行业。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>一个由小公司发起，一个由在位者发起。</span></button>
+<p class="explain">区别不在价格高低，而在客户是谁。低端破坏的客户一直在买，只是性能已经过剩、不愿再为多出来的部分付钱；新市场破坏的客户以前不买，因为产品太贵、太大、太复杂。A 把两种入口都说成了「更便宜」；C 把结构问题缩成了行业标签；D 说反了——两扇门进来的通常都是新进入者。分不清门，后面的应对就会错位。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">小型钢厂为什么从钢筋开始，而不是直接做板材？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为钢筋是钢材里毛利最高的一级。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为板材市场太小，大厂看不上，留给它做。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为钢筋的客户最有钱，愿意为质量付溢价。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为钢筋的规格最标准、质量门槛最低，正好匹配它低成本、低质量的工艺。</span></button>
+<p class="explain">废钢加电弧炉的工艺，优势是便宜，短板是质量做不高。钢筋这一级规格统一、客户不挑牌号，短板不致命，优势全用得上——这是「成本结构决定入口」的标准动作。A 说反了，钢筋恰恰是毛利最低的一级；B 把板材说小了；C 更离谱，钢筋客户看的是价格和交期。入口要匹配能力，不是匹配野心。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">联合钢厂为什么不在第 1 级就跟价反击？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>匹配小型钢厂的价格，会让那一级的毛利变成负数，财务上不成立。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为它没有能力生产钢筋，技术上一开始就做不了。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为它完全不知道小型钢厂在降价。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为行业里有约定，大厂不参与低端价格战。</span></button>
+<p class="explain">联合钢厂当然能生产钢筋，问题是价格：它的成本结构比小型钢厂高，跟价就等于负毛利。B 与 C 都把「理性不算」说成了「无能或无知」，这是误读全书最常见的一种；D 是编出来的行规。真正该记住的是：它不是没看见，是看见了也算不过来——这一点在下一例会被拆开算。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">会诊</span>
+<span class="wb-title">你的会诊记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你熟悉的行业，回答三件事：① 最近十年，有哪一级市场被「放弃」或「让出去」了？② 进来的人是抢存量客户，还是服务了以前没被服务的人？③ 它上移的下一个门槛是什么——成本、工艺，还是认证？最后写一句：这套「两个入口」的说法，在哪里解释不了你看到的现象。只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch04-note" rows="6" aria-label="第 04 例会诊记录：两个入口" placeholder="例如：我做工业泵。十年前大厂放弃了小型污水泵，因为单台金额太小、毛利只有十几个点；一批区域厂接住了，客户是乡镇的小型污水站——以前他们靠人工清掏，根本没买过泵。这更像新市场。它们上移的下一个门槛是能效认证，不是价格。解释不了的地方：这个行业有地方招标保护，价格竞争不完全由成本决定。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本病例完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-wangluo.html"><span class="dir">← 上一例</span><span class="t">价值网络：谁在替你定义「好」</span></a>
+<a class="next" href="ch05-dongji.html"><span class="dir">下一例 →</span><span class="t">动机不对称：毛利结构如何替你做决定</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成投资或经营建议。所有读数与评分均为教学示意，不代表真实结果。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var MODES = {
+  low: {
+    name: "低端破坏",
+    def: "<b>低端破坏：</b>在位者的产品已经比客户需要的更好，客户只愿意为「够用」付钱。新进入者从成本最低、最标准化的那一级进来，先拿下它，再一级一级往上爬。战场是成本。",
+    slabel: "小型钢厂的成本优势：比联合钢厂便宜多少还能赚钱",
+    min: 10, max: 40, defv: 22,
+    ends: ["10 · 几乎没有优势", "40 · 结构性优势"],
+    keys: ["年代", "市场规模（示意）", "联合钢厂毛利", "进入门槛", "这一级的客户", "现在的位置"],
+    levels: [
+      { name: "钢筋", era: "1960 年代", share: 15, gm: 8, need: 15, cust: "建筑工地、混凝土配筋",
+        note: "钢材里最像大宗商品的一级：规格统一，客户不挑牌号，只比价格和交期。" },
+      { name: "棒材 / 型材", era: "1970 年代", share: 14, gm: 13, need: 20, cust: "机械加工、门窗、货架",
+        note: "开始要求成材率与尺寸精度；客户从建筑商扩到机械加工厂。" },
+      { name: "结构钢", era: "1980 年代", share: 16, gm: 19, need: 26, cust: "厂房与桥梁的承重结构",
+        note: "要认证、要售后、要批次稳定；这一级的门槛从价格变成了工艺。" },
+      { name: "板材", era: "1989 年", share: 20, gm: 26, need: 32, cust: "汽车、家电、制罐",
+        note: "联合钢厂最后一块高毛利地盘。1989 年薄板坯连铸之后，这句话作废了。" }
+    ]
+  },
+  newm: {
+    name: "新市场破坏",
+    def: "<b>新市场破坏：</b>在位者的客户根本不想要这个产品——它更小、更便宜，但性能不够。它先去服务一群「以前没有产品可用」的人，把一个新场景养大，再靠累计产量把性能推上去。战场是场景。",
+    slabel: "新场景渗透：这个新市场被打开了多少",
+    min: 10, max: 90, defv: 45,
+    ends: ["10 · 只有实验室在用", "90 · 场景全面铺开"],
+    keys: ["年代", "场景规模（示意）", "需要的性能门槛", "进入后的客户群", "可达性能", "现在的位置"],
+    levels: [
+      { name: "实验室与仪器", era: "1970 年代前后", share: 8, need: 26, cust: "科研实验室、医疗与检测仪器、小型专用设备",
+        note: "主流的 14 英寸盘装不进实验台。这一级要的不是容量，是放得下。" },
+      { name: "小型机", era: "1970 年代", share: 18, need: 52, cust: "小型机厂商与部门级计算的企业客户",
+        note: "小型机本身就是一个新市场：它要更小的体积、更低的单价，不是更大的容量。" },
+      { name: "文字处理", era: "1980 年代前后", share: 26, need: 74, cust: "办公文字处理终端、单人工作站",
+        note: "办公场景第一次成为计算设备的买家；这一级开始要求可靠性与交期。" },
+      { name: "网络服务器", era: "1990 年代前后", share: 40, need: 88, cust: "局域网服务器与早期的网络服务商",
+        note: "服务商不买「最大」的盘，买「每台机器能塞几块」。场景又换了一把尺子。" }
+    ]
+  }
+};
+
+var state = { mode: "low", step: 0, adv: 22, pen: 45, counter: false };
+
+var slider = document.getElementById("c04-slider");
+var sliderOut = document.getElementById("c04-slider-out");
+var sliderLabel = document.getElementById("c04-slider-label");
+var sliderHint = document.getElementById("c04-slider-hint");
+var defEl = document.getElementById("c04-def");
+var panelTitle = document.getElementById("c04-panel-title");
+var statusEl = document.getElementById("c04-status");
+var feedback = document.getElementById("c04-feedback");
+var verdict = document.getElementById("c04-verdict");
+var readEl = document.getElementById("c04-read");
+var counterBox = document.getElementById("c04-counter-note");
+var counterInput = document.getElementById("c04-counter");
+var hintEl = document.getElementById("c04-hint");
+var ladder = document.getElementById("c04-ladder");
+var steps = ladder.querySelectorAll("[data-step]");
+var modeBtns = document.querySelectorAll("[data-mode]");
+var stats = {
+  lv: document.getElementById("c04-stat-lv"),
+  lost: document.getElementById("c04-stat-lost"),
+  lostLabel: document.getElementById("c04-stat-lost-label"),
+  next: document.getElementById("c04-stat-next"),
+  nextLabel: document.getElementById("c04-stat-next-label")
+};
+var rows = [];
+for (var r = 1; r <= 6; r++) {
+  rows.push({ k: document.getElementById("c04-k" + r), v: document.getElementById("c04-v" + r) });
+}
+
+function mode() { return MODES[state.mode]; }
+function value() { return state.mode === "low" ? state.adv : state.pen; }
+
+/* 教学模式：低端看「成本优势是否越过门槛」，新市场看「累计产量把性能推到哪一格」 */
+function reach() {
+  var m = mode();
+  var v = value();
+  return state.mode === "low" ? v : 20 + 0.9 * v;
+}
+
+function enteredOf(lv) {
+  if (state.mode === "low") return state.adv >= lv.need;
+  return reach() >= lv.need;
+}
+
+function countEntered() {
+  var m = mode(), n = 0;
+  for (var i = 0; i < m.levels.length; i++) if (enteredOf(m.levels[i])) n++;
+  return n;
+}
+
+function judge(n) {
+  if (state.mode === "low") {
+    if (n === 0) return { k: "0", tag: "第 0 级 · 门都没进", t: "一级都没进去", b: "成本优势还没越过钢筋那一级的门槛。这时小型钢厂只是边缘补充，谈不上路径——先活下来，再谈上移。" };
+    if (n === 1) return { k: "1", tag: "第 1 级 · 钢筋", t: "拿下了钢筋，但只拿下了钢筋", b: "钢筋是钢材里最标准化、最不挑质量的一级。拿下它说明成本结构成立；但要往上走，靠的是工艺，不是更低的价格。" };
+    if (n === 2) return { k: "2", tag: "第 2 级 · 棒材与型材", t: "棒材与型材也进了，联合钢厂开始往下让", b: "这一级的毛利已经高于钢筋，联合钢厂其实守得住。但它算的是另一笔账：把产能挪到板材更赚。撤退就是这么开始的——每一次都算得过来。" };
+    if (n === 3) return { k: "3", tag: "第 3 级 · 结构钢", t: "摸到结构钢：门槛从成本变成工艺", b: "结构钢要认证、要批次稳定。小型钢厂能上来，靠的不只是便宜，是连铸与轧制的工艺真的进步了。到这一级，上移才第一次不只是价格故事。" };
+    return { k: "4", tag: "第 4 级 · 板材", t: "板材也进了：联合钢厂没有退路了", b: "1989 年薄板坯连铸投产，「小型钢厂做不了板材」这句话作废。剩下的高端市场也在被逐级削薄；伯利恒钢铁 2001 年申请破产保护，是这条路的终点之一，不是唯一原因。" };
+  }
+  var perf = reach();
+  if (n <= 1) return { k: "1", tag: "第 1 级 · 实验室", t: "还只是实验室里的替代品", b: "渗透低，累计产量小，性能改进慢。在位者看不到它——不是因为藏得好，是因为它服务的客户在主流的报表上根本不存在。" };
+  if (n === 2) return { k: "2", tag: "第 2 级 · 小型机", t: "小型机这一层站住了", b: "小型机本身就是一个新市场：它要的不是更大的容量，是更小的体积和更低的单价。8 英寸盘在这里够用了。" };
+  if (n === 3) return { k: "3", tag: "第 3 级 · 文字处理", t: "开始挤到主流的中段", b: "场景规模在变大，性能门槛也在逼近主流。这一段的危险不在价格，在于「够用」这两个字开始出现在主流客户的采购清单上。" };
+  if (perf < 100) return { k: "4", tag: "第 4 级 · 性能未到主流", t: "场景铺开了，性能还差一截", b: "四个场景都进去了，但可达性能还没顶到主流门槛。这条路的尽头不必然是主流；它可能停在一个很大的边缘市场里，也够活了。" };
+  return { k: "4", tag: "第 4 级 · 进入主流", t: "从旁边绕进了主流", b: "累计产量把性能推过了主流门槛。这时它开始抢主流客户——不是因为它更便宜，是因为它已经够好，而且更小、更省电、更容易装。" };
+}
+
+function counterText() {
+  var m = mode();
+  if (state.mode === "low") {
+    var after = m.levels[0].gm - state.adv;
+    return "<b>第 1 级反击测算：</b>联合钢厂在钢筋的毛利 " + m.levels[0].gm + "% − 成本优势 " + state.adv + "% = " + (after > 0 ? "+" : "") + after + "%。负毛利的价格战在财务上不成立，所以它不会打，只会退——这不是胆量问题，是算术问题。";
+  }
+  var gap = 100 - m.levels[0].need;
+  return "<b>第 1 级封堵测算：</b>实验室这一级的性能门槛只有主流的 " + m.levels[0].need + "%，比主流需求低 " + gap + " 点。在位者要跟进，得先说服主流客户接受一台性能低 " + gap + " 点的产品——这不是定价决定，是订单决定。";
+}
+
+function paint() {
+  var m = mode();
+  var v = value();
+  var n = countEntered();
+
+  slider.min = String(m.min);
+  slider.max = String(m.max);
+  slider.value = String(v);
+  sliderOut.textContent = v + "%";
+  sliderLabel.firstChild.nodeValue = m.slabel + " ";
+  sliderHint.firstChild.textContent = m.ends[0];
+  sliderHint.lastChild.textContent = m.ends[1];
+
+  defEl.innerHTML = m.def;
+
+  var maxShare = 1;
+  for (var z = 0; z < m.levels.length; z++) maxShare = Math.max(maxShare, m.levels[z].share);
+
+  for (var i = 0; i < steps.length; i++) {
+    var lv = m.levels[i];
+    var on = enteredOf(lv);
+    var node = steps[i];
+    node.querySelector(".c04-sname").textContent = lv.name;
+    node.querySelector(".c04-sera").textContent = lv.era;
+    node.querySelector(".c04-sbar i").style.width = Math.max(6, Math.round(lv.share / maxShare * 100)) + "%";
+    node.querySelector(".c04-sflag").textContent = on ? "已进入" : (state.mode === "low" ? "差 " + (lv.need - state.adv) + " 点" : "差 " + Math.max(1, Math.round(lv.need - reach())) + " 点");
+    node.classList.toggle("enter", on);
+    node.classList.toggle("active", i === state.step);
+    node.setAttribute("aria-pressed", i === state.step ? "true" : "false");
+  }
+
+  var cur = m.levels[state.step];
+  panelTitle.textContent = "第 " + (state.step + 1) + " 级 · " + cur.name;
+  for (var j = 0; j < rows.length; j++) rows[j].k.textContent = m.keys[j];
+
+  if (state.mode === "low") {
+    var gap = cur.need - state.adv;
+    rows[0].v.textContent = cur.era;
+    rows[1].v.innerHTML = "约占 <b>" + cur.share + "%</b>（教学示意）";
+    rows[2].v.innerHTML = "<b>" + cur.gm + "%</b>（教学示意）";
+    rows[3].v.innerHTML = "成本优势 ≥ <b>" + cur.need + "%</b>";
+    rows[4].v.textContent = cur.cust;
+    rows[5].v.innerHTML = gap > 0 ? "<b>尚未进入</b> · 还差 " + gap + " 个点" : "<b>已进入</b> · 成本优势多出 " + (-gap) + " 个点";
+    stats.lv.textContent = n + " / 4";
+    stats.lost.textContent = (function () { var s = 0; for (var k = 0; k < m.levels.length; k++) if (enteredOf(m.levels[k])) s += m.levels[k].share; return s; })() + "%";
+    stats.lostLabel.textContent = "联合钢厂失去的份额（示意）";
+    var nxt = null;
+    for (var q = 0; q < m.levels.length; q++) if (m.levels[q].need > state.adv) { nxt = m.levels[q]; break; }
+    stats.next.textContent = nxt ? (nxt.need - state.adv) + " 点" : "已到顶";
+    stats.nextLabel.textContent = nxt ? "离下一级（" + nxt.name + "）还差" : "已经没有更高的级";
+    statusEl.textContent = "低端 · 成本优势 " + state.adv + "% · 已进入 " + n + " / 4 级" + (state.counter ? " · 反击后毛利 " + (m.levels[0].gm - state.adv) + "%" : "");
+  } else {
+    var perf = Math.min(100, Math.round(reach()));
+    var d2 = cur.need - reach();
+    rows[0].v.textContent = cur.era;
+    rows[1].v.innerHTML = "规模指数 <b>" + cur.share + "</b>（教学示意）";
+    rows[2].v.innerHTML = "主流的 <b>" + cur.need + "%</b>";
+    rows[3].v.textContent = cur.cust;
+    rows[4].v.innerHTML = "累计产量把性能推到 <b>" + perf + " / 100</b>";
+    rows[5].v.innerHTML = d2 > 0 ? "<b>尚未进入</b> · 差 " + Math.max(1, Math.round(d2)) + " 点性能" : "<b>已进入</b> · 性能够用";
+    var size = 0;
+    for (var s2 = 0; s2 < m.levels.length; s2++) if (enteredOf(m.levels[s2])) size += m.levels[s2].share;
+    stats.lv.textContent = n + " / 4";
+    stats.lost.textContent = String(size);
+    stats.lostLabel.textContent = "新市场长到多大（规模指数，示意）";
+    var nx2 = null;
+    for (var q2 = 0; q2 < m.levels.length; q2++) if (m.levels[q2].need > reach()) { nx2 = m.levels[q2]; break; }
+    stats.next.textContent = nx2 ? Math.max(1, Math.round(nx2.need - reach())) + " 点" : "性能达标";
+    stats.nextLabel.textContent = nx2 ? "性能离「" + nx2.name + "」还差" : "已越过主流性能门槛";
+    statusEl.textContent = "新市场 · 渗透 " + state.pen + "% · 已进入 " + n + " / 4 级 · 性能 " + perf + " / 100";
+  }
+
+  var jd = judge(n);
+  verdict.dataset.k = jd.k;
+  verdict.querySelector(".c04-tag").textContent = jd.tag;
+  verdict.querySelector("h4").textContent = jd.t;
+  verdict.querySelector("p").textContent = jd.b;
+
+  if (state.counter) {
+    counterBox.hidden = false;
+    counterBox.innerHTML = counterText();
+  } else {
+    counterBox.hidden = true;
+    counterBox.innerHTML = "";
+  }
+
+  readEl.innerHTML = state.mode === "low"
+    ? "<b>怎么读这条阶梯：</b>先看「已进入」的那几级，再看「还差几个点」。差距越接近零，下一级越危险——差的那一点点，往往是工艺进步的量，不是谈判能省下来的。"
+    : "<b>怎么读这条阶梯：</b>先后顺序不是客户名单，是场景出现的顺序。渗透率代表累计产量，累计产量推动性能改进；性能越接近 100，越靠近主流门槛。";
+}
+
+function setMode(key) {
+  state.mode = key;
+  var m = MODES[key];
+  state.step = 0;
+  if (key === "low") state.adv = m.defv; else state.pen = m.defv;
+  Array.prototype.slice.call(modeBtns).forEach(function (b) {
+    var on = b.getAttribute("data-mode") === key;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  hintEl.textContent = key === "low"
+    ? "拨成本优势：每越过一个门槛，阶梯上就多一级「已进入」。"
+    : "拨渗透率：累计产量推着性能往上走，看它够到第几级场景。";
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  paint();
+}
+
+Array.prototype.slice.call(modeBtns).forEach(function (b) {
+  b.addEventListener("click", function () {
+    setMode(b.getAttribute("data-mode"));
+    feedback.className = "wb-feedback show";
+    feedback.innerHTML = state.mode === "low"
+      ? "<b>已切到低端破坏。</b>这一模式只有一个变量：成本优势。它每越过一个门槛，就多一级市场被让出去。"
+      : "<b>已切到新市场破坏。</b>变量换成渗透率：渗透越高，累计产量越大，性能改进越多，能进入的场景越高。";
+  });
+});
+
+Array.prototype.slice.call(steps).forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.step = Number(b.getAttribute("data-step"));
+    paint();
+    var m = mode(), lv = m.levels[state.step];
+    feedback.className = "wb-feedback show";
+    feedback.innerHTML = "<b>第 " + (state.step + 1) + " 级 · " + lv.name + "：</b>" + lv.note + (enteredOf(lv) ? " 这一级已经被越过了。" : " 这一级还在门外；能不能进来，看的是下面几级的积累。");
+  });
+});
+
+slider.addEventListener("input", function () {
+  var v = Number(slider.value);
+  if (state.mode === "low") state.adv = v; else state.pen = v;
+  paint();
+  sliderOut.textContent = v + "%";
+});
+
+counterInput.addEventListener("change", function () {
+  state.counter = counterInput.checked;
+  paint();
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = state.counter
+    ? (state.mode === "low"
+      ? "<b>反击开关已打开。</b>看左下角那个数字：价格降到小型钢厂的水平，钢筋那一级的毛利就变成负数。反击是财务问题。"
+      : "<b>封堵开关已打开。</b>这一侧的代价不是毛利，是订单：在位者得让主流客户接受一台性能更低的产品。")
+    : "<b>反击开关已关闭。</b>这一档才是历史上真实发生的那一档：不是没看见，是看见了也算不过来。";
+});
+
+document.getElementById("c04-reset").addEventListener("click", function () {
+  state.counter = false;
+  counterInput.checked = false;
+  setMode("low");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置到初始案例：低端破坏，成本优势 22%。</b>重新拨一遍，看判词在哪一格改口。";
+});
+
+paint();
+})();</script>
+</body>
+</html>

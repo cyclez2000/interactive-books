@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 · 聪明的白痴：场外的观察者 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 05 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">聪明的白痴：场外的观察者</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第五章 · THE INTELLECTUAL YET IDIOT</p>
+    <span class="opener-num" aria-hidden="true">05</span>
+    <h1>聪明的白痴：场外的观察者</h1>
+    <p class="lede">塔勒布有一句不太礼貌的判词：<em>一个人可以是知识分子，同时又是白痴</em>。“受过教育的庸人”们在斯大林主义、伊拉克战争、低碳水食谱上全都出过错——不是因为他们笨，而是因为<strong>他们的观点和他们的命运没有接线</strong>。这一章要造一座“声音市场”：让场外的评论家和场内的玩家同台竞争，看耳朵和钱各自流向哪里。</p>
+    <p class="bookmap">原书对应：<b>第五卷《活着就要承担风险》第 6 章</b>「聪明的白痴」· <b>第 7 章</b>「平等和风险共担」</p>
+  </header>
+
+  <!-- ============ 实验 05A：声音市场 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 05A · 声音市场 — 谁被听见，谁在承担后果</h2>
+      <span class="panel-sub">左侧：22 名「玩家」（下注者）· 右侧：22 名「评论家」（场外观察者）</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="voices" aria-label="两块并列的柱形板：左边是玩家的财富柱，右边是评论家的音量柱（颜色代表准确率）；中间的立条显示观众耳朵的分流；底部两张小图显示被听见主张的命中率与评论家的耳朵占比随时间的变化"></canvas>
+      <p class="figcap">每个人都持续发表预测。区别在于出错时会发生什么：<b>玩家</b>用财富投票——错了流血，破产出局（左侧柱子熄灭）；<b>评论家</b>只有音量：说对了涨人气，说错了损失一点（多少取决于观众的<b>记性</b>）。<b>右边柱子的高度 = 音量，颜色 = 准确率</b>（越绿越准）；<b>中间立条</b>是观众耳朵的分流。<b>下方左图</b>：“被听见的主张”的平均命中率——注意它跟随的是音量，而不是准确；<b>下方右图</b>：评论家占据的耳朵份额。当受众健忘、音量可以无限变现时，市场的声音会被谁占据？</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="vcMem">受众记性（说错被记住）</label><input id="vcMem" type="range" min="0" max="100" step="5" value="30"><output>0.30</output></div>
+        <div class="ctl"><label for="vcBold">自信的回报（越响亮越吸粉）</label><input id="vcBold" type="range" min="0" max="100" step="5" value="60"><output>0.60</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="vcSkin" aria-pressed="false">给评论家也装上皮肤（说错要下注）</button>
+        <button class="chip" type="button" id="vcSpeed" aria-pressed="false">快进 ×3</button>
+        <button class="chip" type="button" id="vcReset">重开</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">被听见主张的命中率<b class="cyan" id="vcAcc">—</b></span>
+      <span class="stat">评论家占据的耳朵<b class="amber" id="vcShare">—</b></span>
+      <span class="stat">最响亮者的准确率<b class="red" id="vcTop">—</b></span>
+      <span class="stat">存活玩家<b class="plain" id="vcAlive">—</b></span>
+      <span class="stat">系统累计误判代价<b class="plain" id="vcCost">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先什么都不动，看三十年。<b>左图那条青色曲线</b>会慢慢下滑、开始打摆——不是因为世界变难了，而是因为耳朵正在向“响亮”聚拢，而响亮与准确从来不挂钩；<b>最响亮者</b>那格读数会告诉你，此刻定调的人到底有多准。第二步：把<b>受众记性</b>拉满——错误被记住，音量要还债，曲线回升。第三步：给评论家<b>装上皮肤</b>：说错要下注，破产出局——你会看到右侧高个子一根根熄灭，幸存下来的声音反而更可靠了。最后看一眼左侧：玩家一直有准头、有血，”忠实听众“却从来没多过——<b>正确，但是不被听见</b>，这就是这一章的名字。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">5.1</span>科学，还是“科学主义”</h2>
+    <p>塔勒布先做了一道区分：<strong>科学是“可以用来杀死自己观点”的机器，科学主义是穿着白大褂的仪式。</strong>前者关心可证伪、可复现、下场检验；后者关心术语的体面、引用的权威、以及“我们这行公认”的默契。他嘲笑过一些“用复杂方案解决简单问题”的场景——比如把好好的大米改造成额外加料的“营养米”，而真正缺的那点东西单吃一片就够了。有用的东西往往简单，因为实践者必须交付结果；而无皮肤的人偏爱复杂，因为复杂能卖出价钱。</p>
+    <p>这一节的火力背后其实是一条老规矩：<strong>看一个人是否经受检验，而不是看他引用谁</strong>。塔勒布说，那些从没在混乱的现实里和人打过交道的人（他的说法是“从没和俄国人喝过酒”），会对世界的粗糙度失去敬畏；他们的知识像图书馆里的灯——照得亮，却不发热。</p>
+
+    <h2><span class="h2no">5.2</span>聪明的白痴：特征与肖像</h2>
+    <p>他把这类人命名为 <em>IYI</em>（Intellectual Yet Idiot，聪明的白痴）。特征并不神秘：读得多、写得多、说得漂亮；在机构里受雇、在媒体上发声；相信规则、证书、共识和统计报表；好为人师，而且——<strong>从不站在自己的话的结局里</strong>。他可能会力挺一场战争、一套管制、一种饮食法；结果错了，代价由别人付，而他换个话题继续体面。</p>
+    <p>塔勒布点名批评过不少名学者与名记者，那些具体的口水仗我们不必复述；值得留下的是他的判别式：<em>你愿意为你的判断押上什么？</em>如果答案是“没有”，那么无论履历多长、口才多好，他说的话都只是噪声——而且是<strong>会传染的噪声</strong>，因为它免费、响亮、理直气壮。更麻烦的是他说得越多越有名，越有名说的越多——一台没有止损的扩音器。</p>
+
+    <h2><span class="h2no">5.3</span>两种不平等，与鞋匠的嫉妒</h2>
+    <p>这一卷里还有一章值得夹带过来：塔勒布区分了<strong>静态不平等</strong>与<strong>动态不平等</strong>。前者是“桌子上的牌被少数人攥着”——租金、特许、官僚壁垒，财富来自不让别人上场；后者是“敢下场的人分到了更多筹码”——创新、冒险、承担波动，财富来自替所有人试错。两者可以用同一张基尼系数照片拍出来，但它们对社会的含义截然相反：<em>一个基尼系数区分不出这两种社会，而人们真正愤怒的对象往往是后者被误认成了前者。</em></p>
+    <p>他还提出一个漂亮的小观察：“鞋匠只嫉妒鞋匠”。嫉妒天生的参照群是<strong>身边的同行</strong>，而不是全世界的富豪；但当人们开始“垂直社会化”——把参照群换成媒体里的陌生人——相对的幸福就变成了相对的愤怒。所以他既不卖“人人平等”的鸡汤，也不卖“赢家通吃”的鸡汤，他卖的是一张账单：<strong>你的位置，是别人押给你的，还是你自己押出来的？</strong>下一个实验里，我们让“说话的人”和“押上的人”同台竞逐，看看声音市场认哪一样。</p>
+
+    <h2><span class="h2no">5.4</span>声音市场：谁被听见，谁被验证</h2>
+    <p>把前面的线索连起来，你会得到一台非常现代的机器：<strong>发声不需要下注，下注不需要发声。</strong>说得响亮的人积累了耳朵，下注的人积累着伤疤；听众用耳朵投票，世界用结果投票，两张选票互不通气。于是“被听见的命中率”和“场上的存活率”开始脱钩——而这正是塔勒布眼中文明最大的脆弱点之一：<em>当信号不再昂贵，噪声就会淹没校准</em>。</p>
+    <p>解药仍然只有两种：<strong>记性</strong>（说错要还债，哪怕只是丢掉名声）或者<strong>皮肤</strong>（说错要下注，赔上真金）。实验里你可以各按一次，看曲线怎样回头。他并不指望评论家全体绝迹——他只是要求把音量与代价连上线，因为那根线，正是“观点”和“世界”之间的脐带。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>“准确率”在这里是常数（每个人水平固定），现实里它会学习、会波动；“耳朵”的聚散规则也被刻意简化成两个滑杆。但有一条并不简化：<b>没有代价的自信会复利</b>。你可以在任何社交媒体上验证这台模型——只需看那个嗓门最大的人，今年为他的话赔进去了什么。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">5.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">塔勒布说“一个人可以是知识分子，同时又是白痴”，这句话的关键判据是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>学历不够高、读的书不够多，就会成为聪明的白痴</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>不在于知识多少，而在于“观点与后果是否接线”：没有下场的自信是免费的，因而不可信</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要批评学者与记者，就站在了正确一边</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>白痴指的是智商测试得分低的人</span></button>
+    <p class="explain">IYI 的问题不在脑力，而在结构：说得响亮、说得体面，却从不站在自己判断的结局里。这正是本章实验想让你看见的——<b>不是知识不重要，而是没有代价的知识会失真</b>。A、C、D 都把它简化成了一个身份或立场问题。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">“静态不平等”与“动态不平等”的关键差别，下面哪种说法最接近塔勒布？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>前者数值更小，后者数值更大，所以一个可以接受、一个不可以</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>两者其实没有区别，都是基尼系数的一个数字</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>前者是租金型：财富来自特权与准入壁垒（无皮肤）；后者是冒险型：财富来自承担风险与创造（有皮肤）——基尼系数拍不出这个差别</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要财富总量增长，两种不平等都不重要</span></button>
+    <p class="explain">塔勒布攻击的不是“不平等”这个数字，而是<b>财富的来源与可流动性</b>：桌子上的牌是攥来的，还是赢来的？一个社会可以有两个完全相同的基尼系数，却是两种完全不同的世界；他只承认自己读得出后一种——这正是他嫌“数据，随便什么数据”不够用的原因（A、B、D 都把差别抹平了）。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">在实验 05A 中，把“受众记性”从 0 拉到最大（或给评论家装上皮肤），最可能的直接效果是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>世界的准确率参数变高了，所有人一下子变准</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>玩家的收入自动增加，评论家自动减少</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>完全没有影响，记性和皮肤只是装饰</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>说错的代价升高→不准确的发声者被记住或被淘汰→“被听见的命中率”回升：耳朵重新流向校准，而不是音量</span></button>
+    <p class="explain">实验里没人变聪明：改变的只是<b>代价</b>。让错误开始有成本（记性=名誉成本，皮肤=真金成本），音量就不再是无风险资产，发声者结构跟着换人——这正是塔勒布的解药：与其劝人诚实，不如让不诚实卖不上价。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>下一章换一个更古老的裁判。它不爱说话，也从不出错，只做一件事：<b>把考不住的都收走，把考得住的留下来</b>。一位叫“林迪”的专家将与它同行——听起来像一条网红规则，其实是一条冷冰冰的生存曲线。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch04-agency.html"><span class="dir">← 上一章</span><span class="t">狗群中的狼：谁在合法地拥有你</span></a>
+      <a class="next" href="ch06-lindy.html"><span class="dir">下一章 →</span><span class="t">一位叫林迪的专家：时间做裁判</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 05A：声音市场
+   玩家：acc 固定，错误亏钱、破产出局；听众权重恒定。
+   评论家：音量按“说对涨粉、说错掉粉（× 记性）”累积；
+           装上皮肤后同样亏钱、破产出局。
+   被听见的命中率 = Σ(权重×acc)/Σ权重 （权重：玩家恒定，评论家动态）。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("voices");
+  if (!cv) return;
+  const LW = 960, LH = 530;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  const NP = 22, NC = 22;
+  const WINDOW = 240;
+
+  let memory = 0.30, boldR = 0.60, skinOn = false, speed = 1;
+  let year = 0, acc = 0, t = 0, cost = 0;
+  let heardAcc = 0.6, commShare = 0.5;
+  const hAcc = [], hShare = [];
+  const P = [], C = [];
+  let touched = false;
+
+  const rnd = function (a, b) { return a + Math.random() * (b - a); };
+  function mkP() { return { acc: rnd(0.54, 0.68), w: 4, alive: true, flash: 0 }; }
+  function mkC() {
+    const bold = Math.random();
+    return { acc: 0.50 + 0.14 * (1 - bold) + rnd(-0.04, 0.04), bold: bold, att: 1.4, w: 4, alive: true, flash: 0 };
+  }
+  function rebuild() {
+    P.length = 0; C.length = 0;
+    for (let i = 0; i < NP; i++) P.push(mkP());
+    for (let i = 0; i < NC; i++) C.push(mkC());
+    year = 0; acc = 0; t = 0; cost = 0;
+    hAcc.length = 0; hShare.length = 0;
+    heardAcc = 0.6; commShare = 0.5;
+    paint();
+  }
+
+  function stepYear() {
+    year++;
+    let wSum = 0, wAcc = 0, cAtt = 0;
+    for (let i = 0; i < NP; i++) {
+      const p = P[i];
+      if (!p.alive) continue;
+      const win = Math.random() < p.acc;
+      p.w += win ? 1 : -1;
+      if (p.w < 0) { p.w = 0; p.alive = false; p.flash = 1; }
+      wSum += 1.2; wAcc += 1.2 * p.acc;
+    }
+    for (let i = 0; i < NC; i++) {
+      const c = C[i];
+      if (!c.alive) continue;
+      const win = Math.random() < c.acc;
+      c.flash = 1;
+      if (win) {
+        c.att += 0.22 + 0.45 * boldR * c.bold;
+        if (skinOn) c.w += 1;
+      } else {
+        c.att -= 0.10 + 0.45 * memory;
+        if (skinOn) {
+          c.w -= 1;
+          if (c.w < 0) { c.w = 0; c.alive = false; }
+        }
+      }
+      c.att = Math.max(0.2, Math.min(7, c.att));
+      wSum += c.att; wAcc += c.att * c.acc;
+      cAtt += c.att;
+    }
+    heardAcc = wSum > 0 ? wAcc / wSum : 0.5;
+    commShare = wSum > 0 ? cAtt / wSum : 0;
+    cost += Math.max(0, 0.5 - heardAcc) * 120;
+    hAcc.push(heardAcc); hShare.push(commShare);
+    if (hAcc.length > WINDOW) { hAcc.shift(); hShare.shift(); }
+  }
+
+  /* —— 绘图 —— */
+  function label(tt, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(tt, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(tt, x, y);
+  }
+  function mixCol(a, b, t2) {
+    return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t2) + "," + Math.round(a[1] + (b[1] - a[1]) * t2) + "," + Math.round(a[2] + (b[2] - a[2]) * t2) + ")";
+  }
+  const BAD = [238, 106, 90], GOOD = [92, 182, 164], MID = [240, 169, 76];
+
+  const BASE = 306, MAXH = 200;
+  function barColor(acc2) {
+    const k = Math.max(0, Math.min(1, (acc2 - 0.44) / 0.20));
+    return k < 0.5 ? mixCol(BAD, MID, k * 2) : mixCol(MID, GOOD, (k - 0.5) * 2);
+  }
+
+  function drawPanel(x0, list, isComm) {
+    const bw = 15, gap = 4;
+    for (let i = 0; i < list.length; i++) {
+      const o = list[i];
+      const x = x0 + i * (bw + gap);
+      let h;
+      if (isComm) h = o.alive ? Math.max(3, Math.min(MAXH, o.att * 30)) : 0;
+      else h = o.alive ? Math.max(3, Math.min(MAXH, o.w * 6)) : 0;
+      if (h > 0) {
+        ctx.fillStyle = isComm ? barColor(o.acc) : MINT;
+        ctx.fillRect(x, BASE - h, bw, h);
+        if (o.flash > 0) {
+          ctx.fillStyle = "rgba(235,245,250," + (0.5 * o.flash).toFixed(2) + ")";
+          ctx.fillRect(x, BASE - h, bw, h);
+        }
+      } else {
+        ctx.strokeStyle = "#2c3b47";
+        ctx.strokeRect(x + 0.5, BASE - 12.5, bw - 1, 12);
+        ctx.fillStyle = "#3a4655";
+        ctx.fillRect(x + 3, BASE - 7, bw - 6, 3);
+      }
+      if (isComm && o.bold > 0.72 && o.alive) {
+        ctx.fillStyle = SKY;
+        ctx.beginPath();
+        ctx.moveTo(x + bw / 2, BASE - h - 6);
+        ctx.lineTo(x + bw / 2 - 3, BASE - h - 12);
+        ctx.lineTo(x + bw / 2 + 3, BASE - h - 12);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.strokeStyle = LINE;
+    ctx.beginPath(); ctx.moveTo(x0 - 6, BASE + 0.5); ctx.lineTo(x0 + list.length * (bw + gap) + 2, BASE + 0.5); ctx.stroke();
+  }
+
+  function drawMini(x0, x1, arr, color, lo, hi, title, yFmt) {
+    const Y0 = 356, Y1 = 468, L0 = lo, L1 = hi;
+    ctx.font = "600 10.5px " + MONO;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = TXT;
+    ctx.fillText(title, x0, 346);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = LINE;
+    for (let g = 0; g <= 2; g++) {
+      const y = Y1 - (Y1 - Y0) * g / 2 + 0.5;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+    ctx.fillText(yFmt(hi), x0 - 6, Y0);
+    ctx.fillText(yFmt(lo), x0 - 6, Y1);
+    ctx.strokeStyle = "#2c3b47";
+    ctx.strokeRect(x0 + 0.5, Y0 + 0.5, x1 - x0 - 1, Y1 - Y0 - 1);
+    /* 0.5 参考线 */
+    const yHalf = Y1 - (0.5 - L0) / (L1 - L0) * (Y1 - Y0);
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = "#3a4655";
+    ctx.beginPath(); ctx.moveTo(x0, yHalf); ctx.lineTo(x1, yHalf); ctx.stroke();
+    ctx.restore();
+    if (arr.length > 1) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, Y0, x1 - x0, Y1 - Y0); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = x0 + (i + WINDOW - arr.length) / WINDOW * (x1 - x0);
+        const y = Y1 - Math.max(0, Math.min(1, (arr[i] - L0) / (L1 - L0))) * (Y1 - Y0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+    ctx.fillText("第 " + Math.max(0, year - WINDOW) + " 年 →", x1, Y1 + 14);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    label("玩家 · 下场者（柱高 = 财富）", 36, 50, MINT, "600 11px " + MONO);
+    label("说对了涨钱，说错了流血；破产 = 出局", 36, 66, DIM, "10px " + MONO);
+    label("评论家 · 场外观察者（柱高 = 音量，颜色 = 准确率）", 506, 50, AMBER, "600 11px " + MONO);
+    label("说对了涨粉，说错了掉一撮（多少看受众记性）", 506, 66, DIM, "10px " + MONO);
+    label("▲ = 以响亮见长", 924, 50, SKY, "10px " + MONO, "right");
+
+    drawPanel(36, P, false);
+    drawPanel(506, C, true);
+
+    /* 中间耳朵分流条 */
+    const mx = 464, mw = 22, my0 = 84, my1 = BASE;
+    const share = Math.max(0, Math.min(1, commShare));
+    const split = my0 + (my1 - my0) * (1 - share);
+    ctx.fillStyle = "rgba(92,182,164,.85)";
+    ctx.fillRect(mx, my0, mw, split - my0);
+    ctx.fillStyle = "rgba(240,169,76,.85)";
+    ctx.fillRect(mx, split, mw, my1 - split);
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(mx + 0.5, my0 + 0.5, mw - 1, my1 - my0 - 1);
+    label("耳朵", mx + mw / 2, my0 - 8, DIM, "10px " + MONO, "center");
+    label("玩家 " + Math.round((1 - share) * 100) + "%", mx + mw / 2, my1 + 16, MINT, "9.5px " + MONO, "center");
+    label("评论家 " + Math.round(share * 100) + "%", mx + mw / 2, my1 + 28, AMBER, "9.5px " + MONO, "center");
+
+    drawMini(64, 462, hAcc, SKY, 0.35, 0.75, "被听见的主张 · 命中率（0.5 = 抛硬币）", function (v) { return (v * 100).toFixed(0) + "%"; });
+    drawMini(520, 896, hShare, AMBER, 0, 1, "评论家占据的耳朵份额", function (v) { return (v * 100).toFixed(0) + "%"; });
+  }
+
+  /* —— DOM 读数 —— */
+  let paintAcc = 0;
+  function paint() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("vcAcc")) return;
+    $("vcAcc").textContent = (heardAcc * 100).toFixed(1) + "%";
+    $("vcAcc").className = heardAcc >= 0.58 ? "cyan" : (heardAcc >= 0.52 ? "amber" : "red");
+    $("vcShare").textContent = (commShare * 100).toFixed(0) + "%";
+    let top = null;
+    for (let i = 0; i < NC; i++) if (C[i].alive && (!top || C[i].att > top.att)) top = C[i];
+    $("vcTop").textContent = top ? (top.acc * 100).toFixed(0) + "%" + (top.bold > 0.72 ? "（响亮型）" : "") : "—";
+    let alive = 0;
+    for (let i = 0; i < NP; i++) if (P[i].alive) alive++;
+    $("vcAlive").textContent = alive + " / " + NP;
+    $("vcCost").textContent = Math.round(cost);
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    t += dt;
+    acc += dt * speed;
+    while (acc >= 0.4) { acc -= 0.4; stepYear(); }
+    for (let i = 0; i < NP; i++) if (P[i].flash > 0) P[i].flash = Math.max(0, P[i].flash - dt * 1.2);
+    for (let i = 0; i < NC; i++) if (C[i].flash > 0) C[i].flash = Math.max(0, C[i].flash - dt * 1.6);
+    paintAcc += dt;
+    if (paintAcc > 0.15) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  CT.range("vcMem", function (v) { memory = v / 100; return memory.toFixed(2); });
+  CT.range("vcBold", function (v) { boldR = v / 100; return boldR.toFixed(2); });
+  ["vcMem", "vcBold"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", function (ev) { if (ev.isTrusted) touched = true; });
+  });
+  document.getElementById("vcSkin").addEventListener("click", function () {
+    skinOn = !skinOn;
+    this.setAttribute("aria-pressed", String(skinOn));
+    this.textContent = skinOn ? "评论家已装上皮肤（点击卸下）" : "给评论家也装上皮肤（说错要下注）";
+  });
+  document.getElementById("vcSpeed").addEventListener("click", function () {
+    speed = speed === 1 ? 3 : 1;
+    this.setAttribute("aria-pressed", String(speed === 3));
+    this.textContent = speed === 3 ? "恢复 ×1" : "快进 ×3";
+  });
+  document.getElementById("vcReset").addEventListener("click", rebuild);
+
+  rebuild();
+  draw();
+})();
+</script>
+</body>
+</html>

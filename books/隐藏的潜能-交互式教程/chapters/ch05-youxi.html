@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 课 · 转化日常琐事：把苦练变成游戏 — 《隐藏的潜能》潜能工坊</title>
+<meta name="description" content="《隐藏的潜能》第五课：靠意志力硬撑的练习撑不过三周。选一项技能、拧五个设计旋钮，实时生成一张可复制的「刻意游戏处方卡」，再收一份乐趣—成长诊断。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 05 课私有样式 c05- ===== */
+.c05-skills { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 12px 0 0; }
+.c05-skill { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); padding: 10px 6px; font-family: var(--serif); font-size: 14px; cursor: pointer; border-radius: 2px; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+.c05-skill:hover { border-color: var(--jin); color: var(--ink); }
+.c05-skill.active { background: var(--panel); border-color: var(--panel); color: var(--panel-ink); }
+.c05-knobs { display: grid; gap: 10px; margin: 14px 0 0; }
+.c05-knob { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 44%, var(--card)); padding: 11px 13px 12px; }
+.c05-knob-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 9px; margin: 0 0 9px; }
+.c05-kno { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--jin-2); text-transform: uppercase; }
+.c05-knob-h b { font-family: var(--serif); font-size: 14.5px; color: var(--ink); }
+.c05-knob-h span.c05-kn-hint { font-family: var(--kai); font-size: 11.5px; color: var(--muted); }
+.c05-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.c05-opt { text-align: left; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); padding: 8px 10px; font-family: inherit; font-size: 12.5px; line-height: 1.5; cursor: pointer; border-radius: 2px; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+.c05-opt:hover { border-color: var(--dian); }
+.c05-opt.active { border-color: var(--dian); background: var(--dian-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--dian); }
+.c05-out { display: none; margin: 16px 0 0; border: 1px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 26%, var(--card)); }
+.c05-out.show { display: block; }
+.c05-out-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 11px 15px; border-bottom: 1px solid var(--line-strong); background: color-mix(in srgb, var(--dian-soft) 46%, var(--card)); }
+.c05-out-head b { font-family: var(--serif); font-size: 15px; }
+.c05-out-head span { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+.c05-card { padding: 12px 15px 4px; }
+.c05-crow { display: grid; grid-template-columns: minmax(84px, 104px) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.c05-crow:last-child { border-bottom: 0; }
+.c05-ck { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--jin-2); }
+.c05-cv { font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.c05-steps { padding: 4px 15px 12px; }
+.c05-step { margin: 0 0 7px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c05-step:last-child { margin-bottom: 0; }
+.c05-step b { color: var(--ink); font-family: var(--serif); }
+.c05-copyline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 15px 13px; border-top: 1px dashed var(--line-strong); }
+.c05-copy-state { font-family: var(--kai); font-size: 11.5px; color: var(--muted); }
+.c05-diag { display: none; margin: 16px 0 0; padding: 13px 15px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--qing-soft) 24%, var(--card)); }
+.c05-diag.show { display: block; }
+.c05-diag h4 { margin: 0 0 10px; font-size: 14.5px; }
+.c05-plane { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; height: 216px; border: 1px solid var(--line-strong); background: var(--line-strong); }
+.c05-q { position: relative; background: var(--card); padding: 7px 9px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.05em; color: var(--muted); }
+.c05-q-1 { color: var(--zhu-2); }
+.c05-q-2 { color: var(--dian-2); text-align: right; }
+.c05-q-3 { color: var(--muted); }
+.c05-q-4 { color: var(--jin-2); text-align: right; }
+.c05-dot { position: absolute; width: 15px; height: 15px; margin: 0 0 -7px -7px; border-radius: 50%; background: var(--zhu); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--zhu); transition: left 0.3s ease, bottom 0.3s ease; }
+.c05-axis { position: absolute; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--ink-3); }
+.c05-axis-x { right: 8px; bottom: 3px; }
+.c05-axis-y { left: 6px; top: 3px; }
+.c05-diag-text { margin: 12px 0 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c05-diag-text b { color: var(--ink); }
+.c05-diag-note { margin: 8px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c05-off { display: none; }
+@media (max-width: 760px) {
+  .c05-skills { grid-template-columns: repeat(3, 1fr); }
+  .c05-opts { grid-template-columns: 1fr; }
+  .c05-plane { height: 190px; }
+  .c05-crow { grid-template-columns: 1fr; gap: 1px; }
+}
+</style>
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">隐藏的潜能</span> <span class="bs">潜能工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 05 / 08 · PART II</span>
+<span class="tb-title">转化日常琐事</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 05 · TURN PRACTICE INTO PLAY</p>
+<p class="chapno">第 <b>05</b> / 08 课 · PART II · 动力结构 · <span class="coords">约 30 分钟</span></p>
+<h1>转化日常琐事：<br>把苦练变成游戏</h1>
+<p class="lede">三十四岁的陈默（教学示例）从传统行业转产品经理，第一次转行没有成功，现在每天通勤两小时学数据分析。前两周他每天打卡，第三周开始，他一打开课程就犯困；他给自己定下「每天必须学满两小时」的规矩，结果两小时里有四十分钟在刷手机，然后花一个晚上骂自己没有毅力。他缺的不是目标，也不完全是方法——他缺的是让重复练习「值得再玩一局」的设计。这一课要你亲手拧五个旋钮，把一件必须练的事，改造成一款你自己愿意反复打开的游戏。</p>
+<p class="bookmap">原书对应：<b>第 4 章「转化日常琐事」</b> · 刻意游戏 · 跟自己比赛 · 主动休息与恢复 · 内在动机与外部奖励的边界</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 05</span>
+<h2>刻意游戏设计台</h2>
+<span class="station-sub">THE DELIBERATE PLAY STUDIO</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把「必须练」改造成「想再玩一局」</h3>
+<p class="mini">这件工具做三件事：先选一项你正在练的技能；再拧五个设计旋钮——挑战难度、计分方式、角色扮演、随机变化、即时反馈；系统实时生成一张可复制的「刻意游戏处方卡」，并在提交后给出「乐趣—成长」二维诊断和一条调整建议。旋钮档位、评分与诊断口径都是本教程的教学简化，不是原书规则，也不保证练习一定变有趣。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 05 · 教学示例</span></div>
+<p class="quote">陈默的计划是：每天通勤两小时听数据分析课，坚持一百天。第二十一天，他在地铁上打开课程，听了六分钟就切去刷短视频；那天深夜他写下「我大概真的不适合学这个」。可他的练习从第一天起只有一种玩法：听、记、考自己。</p>
+<p>这份材料要你用设计者的眼光重看一遍：当练习只剩下「重复」和「考核」，人会本能地逃。换成游戏规则，同一件事不会变简单，但你会愿意在难点前多站一会儿。</p>
+</div>
+
+<div class="workbench" id="c05-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">刻意游戏设计台 · 六个选择，拧出一张处方</span>
+<span class="wb-status" id="c05-status" aria-live="polite">先选一项要练的技能</span>
+</div>
+<div class="wb-body">
+
+<p class="chip-row-label">第一步 · 选一项你最近真的在练、又常常练不动的技能</p>
+<div class="c05-skills" role="group" aria-label="选择要练习的技能">
+<button class="c05-skill" type="button" data-skill="speech" aria-pressed="false">演讲</button>
+<button class="c05-skill" type="button" data-skill="writing" aria-pressed="false">写作</button>
+<button class="c05-skill" type="button" data-skill="coding" aria-pressed="false">编程</button>
+<button class="c05-skill" type="button" data-skill="music" aria-pressed="false">乐器</button>
+<button class="c05-skill" type="button" data-skill="language" aria-pressed="false">外语</button>
+<button class="c05-skill" type="button" data-skill="sport" aria-pressed="false">运动</button>
+</div>
+
+<p class="chip-row-label" style="margin-top:18px">第二步 · 五个旋钮，各选一档（没有标准答案，选你下周真的愿意试的那一档）</p>
+<div class="c05-knobs">
+<div class="c05-knob">
+<div class="c05-knob-h"><span class="c05-kno">旋钮 1</span><b>挑战难度</b><span class="c05-kn-hint">半步之遥最容易让人再来一局</span></div>
+<div class="c05-opts" role="group" aria-label="挑战难度">
+<button class="c05-opt" type="button" data-knob="challenge" data-val="1" aria-pressed="false">轻松重复</button>
+<button class="c05-opt" type="button" data-knob="challenge" data-val="2" aria-pressed="false">半步之遥</button>
+<button class="c05-opt" type="button" data-knob="challenge" data-val="3" aria-pressed="false">远远超出</button>
+</div>
+</div>
+<div class="c05-knob">
+<div class="c05-knob-h"><span class="c05-kno">旋钮 2</span><b>计分方式</b><span class="c05-kn-hint">分数由谁定义，决定你会练哪里</span></div>
+<div class="c05-opts" role="group" aria-label="计分方式">
+<button class="c05-opt" type="button" data-knob="scoring" data-val="1" aria-pressed="false">跟别人比</button>
+<button class="c05-opt" type="button" data-knob="scoring" data-val="2" aria-pressed="false">跟昨天的自己比</button>
+<button class="c05-opt" type="button" data-knob="scoring" data-val="3" aria-pressed="false">随机解锁成就</button>
+</div>
+</div>
+<div class="c05-knob">
+<div class="c05-knob-h"><span class="c05-kno">旋钮 3</span><b>角色扮演</b><span class="c05-kn-hint">换个身份，先把「被评价」放下来</span></div>
+<div class="c05-opts" role="group" aria-label="角色扮演">
+<button class="c05-opt" type="button" data-knob="role" data-val="1" aria-pressed="false">不设角色</button>
+<button class="c05-opt" type="button" data-knob="role" data-val="2" aria-pressed="false">给自己一个角色</button>
+<button class="c05-opt" type="button" data-knob="role" data-val="3" aria-pressed="false">换成陌生身份</button>
+</div>
+</div>
+<div class="c05-knob">
+<div class="c05-knob-h"><span class="c05-kno">旋钮 4</span><b>随机变化</b><span class="c05-kn-hint">固定流程会让注意力变钝</span></div>
+<div class="c05-opts" role="group" aria-label="随机变化">
+<button class="c05-opt" type="button" data-knob="random" data-val="1" aria-pressed="false">固定流程</button>
+<button class="c05-opt" type="button" data-knob="random" data-val="2" aria-pressed="false">每周随机抽一个花样</button>
+<button class="c05-opt" type="button" data-knob="random" data-val="3" aria-pressed="false">每局都换规则</button>
+</div>
+</div>
+<div class="c05-knob">
+<div class="c05-knob-h"><span class="c05-kno">旋钮 5</span><b>即时反馈</b><span class="c05-kn-hint">进步看得见，人才愿意继续</span></div>
+<div class="c05-opts" role="group" aria-label="即时反馈">
+<button class="c05-opt" type="button" data-knob="feedback" data-val="1" aria-pressed="false">最后才看结果</button>
+<button class="c05-opt" type="button" data-knob="feedback" data-val="2" aria-pressed="false">每轮一个小记分</button>
+<button class="c05-opt" type="button" data-knob="feedback" data-val="3" aria-pressed="false">实时进度条</button>
+</div>
+</div>
+</div>
+
+<div class="c05-out" id="c05-out">
+<div class="c05-out-head"><b>你的刻意游戏处方卡</b><span>DELIBERATE PLAY PRESCRIPTION · 教学示例</span></div>
+<div class="c05-card" id="c05-card-body"></div>
+<div class="c05-copyline">
+<button class="btn ghost small" id="c05-copy" type="button">复制处方卡</button>
+<span class="c05-copy-state" id="c05-copy-status" aria-live="polite">完整选好六项后，这里会出现一张可以复制的卡</span>
+</div>
+</div>
+
+<div class="c05-diag" id="c05-diag">
+<h4>乐趣—成长二维诊断</h4>
+<div class="c05-plane" aria-hidden="true">
+<span class="c05-q c05-q-1">只顾苦 · 撑不久</span>
+<span class="c05-q c05-q-2">刚刚好 · 可持续</span>
+<span class="c05-q c05-q-3">还没成型</span>
+<span class="c05-q c05-q-4">只顾爽 · 长不深</span>
+<span class="c05-dot" id="c05-dot" style="left:50%;bottom:50%"></span>
+<span class="c05-axis c05-axis-x">乐趣 →</span>
+<span class="c05-axis c05-axis-y">成长 ↑</span>
+</div>
+<p class="c05-diag-text" id="c05-diag-text"></p>
+<p class="c05-diag-note">诊断口径是教学简化：乐趣分来自五个旋钮的「趣味」权重，成长分来自它们对技能提升的支撑程度，和你的实际水平无关；它只用来提示设计偏向，不是测评。</p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c05-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c05-submit" type="button">提交 / 检查</button>
+<button class="btn ghost small" id="c05-reset" type="button">重置</button>
+<span class="hint" id="c05-hint">操作提示：选技能 → 五个旋钮各选一档 → 处方卡实时生成 → 提交看诊断。</span>
+</div>
+</div>
+
+<div class="c05-conclusion c05-off" id="c05-conclusion">
+<h4>收束 · 让难点变得值得多待一会儿</h4>
+<p>好的练习设计，不是把苦练包装得热闹，而是让你在难点前多站一会儿而不想逃。五个旋钮不必一次全用：先拧一个，看看第二天是不是更想打开它；有效就保留，无效就换一个。判断标准始终是同一个——注意力有没有更多地落在真正的难处。</p>
+<p>这个判断的边界是：设计替代不了休息，也替代不了某些必须硬扛的基本功。有些阶段的枯燥是逃不掉的；但当「撑不住」反复出现时，先把设计检查一遍，再决定要不要怪自己没毅力。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>刻意游戏不是「边玩边学」，也不是给练习包一层奖励的糖衣。区别在于规则把注意力推向哪里：好的玩法让难点被更频繁地练习，坏的玩法让难点被更舒服地绕开。一局结束后，你更想练哪个动作？</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">5.1</span>第三周崩掉的，往往不是意志力</h2>
+<p>陈默的打卡表还贴在冰箱上（教学示例）。第一周，他把「每天两小时」拆成通勤听音频、午休做练习、晚上补笔记，完成率百分之百；第二周开始，他在视频前坐满两小时，却说不清自己学了什么；第三周，他打开课程六分钟就切去刷短视频，然后在深夜写下「我大概真的不适合学这个」。</p>
+<p>把他的经历拆开看，问题不在目标，也不完全在方法。他每天做的事有三个特征：重复（同样的课、同样的练习）、没有即时反馈（对不对要等很久才知道）、看不见进度（一百天的计划，永远还剩九十八天）。这三件事凑在一起，任何人的注意力都会往外跑。作者把这种状态叫作「日常苦差」（daily grind，大意）：不是事情本身难，而是它被安排得只剩下「必须完成」。</p>
+<p>我们习惯把坚持不下去解释成「意志力不够」。这个解释有两个问题：第一，它把责任全放在人身上，忽略了设计；第二，它没有下一步——知道自己意志力不够之后，你除了自责，什么也做不了。更可用的问法是：这件事里「玩」的成分去哪了？我能不能不换目标，只换玩法？</p>
+<p>这不是给自己找借口。意志力当然有用，只是它不适合当唯一的动力来源：它会被睡眠、情绪、工作压力消耗，而设计不会。把练习的成败全部押在一种每天波动的东西上，本身就是不划算的安排。</p>
+<p>还有一层区别值得记住：苦差的目标是「完成任务」，游戏的目标是「把这一局打好」。前者让你盯着剩余的时长，后者让你盯着眼前的动作。当你的注意力从「还剩多少」移到「这一遍能不能更好」，同样一小时的质量会完全不同。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.2</span>刻意游戏：不是变轻松，而是值得再玩一局</h2>
+<p>书里提出的做法叫「刻意游戏」（deliberate play，大意）：保留明确的学习目标，同时重新设计练习的形式——加入比赛、角色扮演、即兴挑战、关卡与变化，让训练过程本身产生乐趣。注意这个词的两半：「刻意」说明它不是随便玩，技能目标还在；「游戏」说明它不是苦修，过程要能被享受。两者缺一，都不成立。</p>
+<blockquote class="quote-block">练习不应该掌控你的人生，而应该丰富你的人生。<span class="src">——格兰特论刻意游戏（大意，见中译本第 4 章）</span></blockquote>
+<p>书里还提到一个观察，大意是：那些后来走得远的人，早年常常遇到一位让学习变得有趣的老师；真正被看中的不是天赋，而是被乐趣点起来的内驱力。这一课和前面第 1 课讲的是同一件事。它的启发不是「等一个好老师」，而是「你可以给自己当那个老师」——把无趣的重复，改造成愿意主动打开的东西。</p>
+<p>刻意游戏的形式可以很轻，不必大动干戈：把复习改成给自己出题、把重复动作编成和昨天的自己比赛、把枯燥的抄写换成限时听写。重点不在道具多专业，而在规则有没有让练习多一次「主动参与」的机会——人对自己参与设计的规则，总是更愿意遵守。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>游戏化最容易被做成两种失败品：一种是娱乐化——计分、徽章、音效都齐了，难点却全被跳过，练完很爽但没长本事；另一种是刷分上瘾——你开始为了数字练最容易的部分，把「今天刷满时长」当成目标。判断标准只有一个：这一局结束后，你更想练哪个动作？如果答案永远是「最容易的那个」，那不是刻意游戏，是逃避包了层糖。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.3</span>五个旋钮：给重复加一点不确定</h2>
+<p>改造练习不需要推倒重来，通常只要拧五个旋钮。它们不是原书列出的清单，而是本教程从刻意游戏的原则里整理出的教学概括，每个旋钮对应一种让练习重新变得「可玩」的机制。</p>
+<p><b>挑战难度。</b>太简单会无聊，太难会焦虑，最愿意投入的区域通常是「半步之遥」：比现在的水平高一点，需要专注，但努一把能够到。把「今天练到会」改成「今天攻克一个具体的卡点」，难度就有了刻度。</p>
+<p><b>计分方式。</b>只跟别人比，你会被排序困住；跟自己比，你才有可控的进步。更好的计分对象是过程指标：今天讲清楚几个案例、写作今天删掉了多少废话、编程今天独立调通几个报错——这些分数每周都能刷新。</p>
+<p><b>角色扮演。</b>换一个身份，能把你从「我在被评价」里捞出来。想象自己是给外行讲解的教练、是挑剔但公正的编辑、是第一次上场的替补；角色会自然改变你的注意力和语气，也降低了对「暴露自己」的恐惧。</p>
+<p><b>随机变化。</b>固定流程会让注意力钝化。每周随机抽一个约束：写作抽一个字数上限，演讲抽一种开场方式，编程抽一个不许用的库。约束不是刁难，它逼你把已经会的东西重新组合。</p>
+<p><b>即时反馈。</b>进步看不见，人就会怀疑自己在原地。录音回听、计时、记分板、把作品贴出来——让反馈来得快一点、具体一点，你才有「再玩一局」的理由。</p>
+<div class="callout tip"><span class="tag">做法</span><p>今天挑一件你正在练的事，设计一个二十分钟的「关卡」：设置一个半步之遥的具体目标，加一个能立刻看到的过程计分，再抽一个随机约束。做完记下分数和一句感受。这个动作的全部成本是二十分钟，但它会告诉你：同样的事，换一种玩法，你还愿不愿意打开。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.4</span>跟自己比赛，而不是跟排行榜比赛</h2>
+<p>五个旋钮里，计分方式最容易被做错。跟别人比，分数由别人决定，你既控制不了对手，也控制不了评分标准；跟自己比，分数由昨天的你决定，你至少能控制今天的动作。书里强调「跟自己比赛」（compete against yourself，大意）——它的意思不是不要竞争，而是把竞争的参照系换掉：今天的目标是从上周的自己手里赢下一分。</p>
+<p>具体做法很朴素：给练习建一个「个人最好成绩」清单。演讲记「连续讲完不卡壳的最长时长」，写作记「一周内收到有效修改意见的条数」，编程记「独立调通一个陌生报错的时间」。数字不必漂亮，它的作用是让进步可见，让你在没人为你鼓掌的时候，仍然知道自己往前挪了一点。</p>
+<p>陈默后来把「每天两小时」改成「每天二十分钟关卡」：抽一个具体的报错类型，计时看多久能独立调通，记下当天的个人最好成绩。练习时间短了，打开课程的阻力反而小了；因为他每天都知道自己要比的是什么，而不是「学完两小时」这种没有终点的任务。</p>
+<p>这里还要处理奖励的边界。本教程的教学提示是：外部奖励越大、越像控制，越容易把「我想练」挤成「我为奖励练」；小而及时、带信息的奖励相对安全——一杯咖啡、一次提前收工、把本周最好的一版发给朋友看。奖励最好指向过程，而不是只奖励结果；否则你会学会挑容易出结果的部分练。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">5.5</span>节奏与恢复：练习不该吃掉你的生活</h2>
+<p>书里还有一个容易被忽略的提醒（大意）：主动安排休息与恢复（proactive about rest and recovery）。练习挤占休息，短期看是勤奋，长期看是把本金花掉：睡眠不足、注意力涣散的时候，同样的练习时间换来的进步会打折。更常见的情况是，你不是练得太多，而是恢复得太少，然后把「练不动」误判成「我不行」。</p>
+<p>具体一点：把恢复写进计划，而不是等练不动了才休息。比如每周固定留一天完全不碰这项练习，每天睡前不再补练，练习结束后留十分钟散步或发呆。这些安排看起来是「少练了」，实际上是在保护你明天还愿意打开它的意愿。作者的意思是，练习应该服务于生活，而不是反过来；当你发现练习已经挤掉睡眠、运动和与人的相处，先调整的是安排，不是意志力。</p>
+<p>也要承认边界：不是所有练习都能游戏化。有些基本功的重复就是枯燥的，硬扛一段是必要的；有些领域（安全、医疗、财务）的流程不能为了好玩而改。游戏化是一种可选的设计，不是新的道德要求——你不必把每件事都变成游戏，只需要在「明明想做却总也打不开」的那件事上，试一次重新设计。</p>
+<p>所以这一课要带走的判断是：<b>好的练习设计，会让你在难点上多待一会儿，而不是让你舒服地绕过它。</b>判断一个玩法值不值得保留，看它有没有让你的注意力更多地落在难处，而不是更多地落在奖励上。</p>
+<p>下一课我们处理另一种卡住：当你已经很努力，却觉得自己在原地打转——那时候，可能需要的不是更用力，而是绕一段路。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">5.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本课的说法，刻意游戏的目的更接近下面哪一个？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>让练习变得轻松，最好一点苦都不用吃</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用奖励把每天的练习时长刷满，养成打卡习惯</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>在保留技能目标的前提下，让过程值得持续、让难点被练得更多</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>把学习变成纯娱乐，主要用来缓解工作压力</span></button>
+<p class="explain">C 正确：刻意游戏保留了「刻意」和「游戏」两半——技能目标还在，过程被重新设计得愿意持续。A、D 把它当成放松，丢掉了技能目标；B 只追时长，容易变成刷指标，正是本课要防的失败品。</p>
+</div>
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪种设计最可能把「游戏化」做成逃避？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>给自己设一个半步之遥的挑战，完成后加难度</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用过程指标计分，记录每天的小进步</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>给自己一个角色，降低被评价的压力</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要练满时长就给自己满分，难点可以跳过</span></button>
+<p class="explain">D 正确：「刷满时长就能满分」让奖励和真正的难点脱钩，人自然会挑最容易的部分凑数。A、B、C 都是把注意力推向难点的设计：加难度、看过程进步、用角色降低自我关注，方向正好相反。</p>
+</div>
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于休息，哪句话最贴近本课的意思？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>休息是意志力不足的表现，能撑就该继续撑</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>主动安排的恢复是练习的一部分，挤占休息会适得其反</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只有练到完全耗尽，休息才算值得</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>游戏化之后练习就不累了，不再需要专门休息</span></button>
+<p class="explain">B 正确：书里强调要主动安排休息与恢复，练习挤占休息只会让同样的时间产出更少。A、C 把休息当成软弱的证据，容易导向透支；D 高估了游戏化，设计再好也替代不了恢复。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">成长手记</span>
+<span class="wb-title">你的成长手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">为你正在练的一项技能设计一个「刻意游戏」版本：写下规则、计分和奖励，再补一句「这个玩法怎么让难点被练得更多」。写完可以回到设计台生成一张处方卡对照。</p>
+<textarea class="memo" data-note="ch05-note" rows="6" aria-label="成长手记：你为一项技能设计的刻意游戏规则" placeholder="例如：我练的是……；规则是……；计分是……；奖励是……；它会让难点……被多练几次"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch04-buwanmei.html"><span class="dir">← 上一课</span><span class="t">04 不完美主义者：瑕疵里的甜蜜点</span></a>
+<a class="next" href="ch06-luoxuan.html"><span class="dir">下一课 →</span><span class="t">06 摆脱困境：绕路才是进步</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var PAGE_REDUCED = !!(window.POTENTIAL && window.POTENTIAL.reduced);
+
+var SKILLS = {
+  speech: { name: "演讲", act: "讲一个两分钟的小段", unit: "段", metric: "卡壳和重复的次数", role: "给外行讲清一件事的教练" },
+  writing: { name: "写作", act: "写一个三百字的片段", unit: "段", metric: "删掉的废话行数", role: "挑剔但公正的编辑" },
+  coding: { name: "编程", act: "解一道小题或修一个报错", unit: "题", metric: "独立调通所需的分钟数", role: "带新人的技术负责人" },
+  music: { name: "乐器", act: "练一个八小节片段", unit: "段", metric: "连续不错音的次数", role: "第一次登台的演奏者" },
+  language: { name: "外语", act: "用目标语言说六十秒", unit: "轮", metric: "卡壳或换回中文的次数", role: "要在当地生活一周的旅人" },
+  sport: { name: "运动", act: "练一组基础动作", unit: "组", metric: "动作到位的重复次数", role: "赛前最后一次训练的运动员" }
+};
+
+var LABELS = {
+  challenge: { 1: "轻松重复", 2: "半步之遥", 3: "远远超出" },
+  scoring: { 1: "跟别人比", 2: "跟昨天的自己比", 3: "随机解锁成就" },
+  role: { 1: "不设角色", 2: "给自己一个角色", 3: "换成陌生身份" },
+  random: { 1: "固定流程", 2: "每周随机抽一个花样", 3: "每局都换规则" },
+  feedback: { 1: "最后才看结果", 2: "每轮一个小记分", 3: "实时进度条" }
+};
+var TITLES = { challenge: "挑战难度", scoring: "计分方式", role: "角色扮演", random: "随机变化", feedback: "即时反馈" };
+var SCORES = {
+  challenge: { 1: [4, 3], 2: [8, 8], 3: [3, 7] },
+  scoring: { 1: [5, 4], 2: [7, 8], 3: [9, 5] },
+  role: { 1: [3, 5], 2: [7, 7], 3: [9, 6] },
+  random: { 1: [3, 4], 2: [7, 7], 3: [9, 5] },
+  feedback: { 1: [3, 4], 2: [7, 8], 3: [8, 8] }
+};
+var KEYS = ["challenge", "scoring", "role", "random", "feedback"];
+var state = { skill: null, knobs: { challenge: 0, scoring: 0, role: 0, random: 0, feedback: 0 } };
+var lastDiag = null;
+
+function setStatus(t) { $("c05-status").textContent = t; }
+function feedback(html, ok) {
+  var el = $("c05-feedback");
+  el.innerHTML = html;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c05-feedback"); el.innerHTML = ""; el.className = "wb-feedback"; }
+
+function complete() {
+  if (!state.skill) return false;
+  for (var i = 0; i < KEYS.length; i++) { if (!state.knobs[KEYS[i]]) return false; }
+  return true;
+}
+function chosenCount() {
+  var n = state.skill ? 1 : 0;
+  KEYS.forEach(function (k) { if (state.knobs[k]) n++; });
+  return n;
+}
+
+function ruleChallenge() {
+  var s = SKILLS[state.skill];
+  var v = state.knobs.challenge;
+  if (v === 1) return "目标：把最基础的" + s.act + "做到稳定，不追速度、不追难度。";
+  if (v === 2) return "目标：挑一个现在做不到、但练一练能摸到的卡点——" + s.act + "时，让" + s.metric + "比昨天好一点。";
+  return "目标：直接做超出当前一档的" + s.act + "，允许完成度很低，只要求做完。";
+}
+function ruleScoring() {
+  var s = SKILLS[state.skill];
+  var v = state.knobs.scoring;
+  if (v === 1) return "分数 = 你比身边人强多少（只作参考，别让它定义你的练习）";
+  if (v === 2) return "分数 = " + s.metric + "比自己上次进步了多少";
+  return "分数 = 每完成一关随机解锁一个成就，集满三枚换一个小奖励";
+}
+function ruleRole() {
+  var s = SKILLS[state.skill];
+  var v = state.knobs.role;
+  if (v === 1) return "不设角色，按平常状态练，练完再回顾。";
+  if (v === 2) return "给自己一个角色：你是" + s.role + "。用这个身份的语气和注意力练完这一局。";
+  return "换一个完全陌生的身份：假装你是从另一个行业来串门的人，用外行视角重做一遍，看看会注意到什么。";
+}
+function ruleRandom() {
+  var v = state.knobs.random;
+  if (v === 1) return "固定流程：同样的顺序练三遍，保持可比性。";
+  if (v === 2) return "每周随机抽一个约束（字数上限、限定开场、禁用某个工具），这一周只用一个。";
+  return "每局换一条新规则，规则在开始前现抽；练完记下哪条规则最有效。";
+}
+function ruleFeedback() {
+  var v = state.knobs.feedback;
+  if (v === 1) return "练完再看结果，中间不评价自己。";
+  if (v === 2) return "每一轮记一个小分，立刻知道有没有比上一轮好。";
+  return "把进度条或计数器放在眼前，实时更新，练完截图存进记录。";
+}
+
+function buildCardText() {
+  if (!complete()) return "";
+  var s = SKILLS[state.skill];
+  var lines = ["【刻意游戏处方卡】", "技能：" + s.name];
+  KEYS.forEach(function (k) { lines.push(TITLES[k] + "：" + LABELS[k][state.knobs[k]]); });
+  lines.push("");
+  lines.push("—— 一局怎么玩（约 20 分钟）——");
+  lines.push("1. 热身（2 分钟）：用最基础的动作过一遍，让手、嘴或身体先进入节奏。");
+  lines.push("2. 关卡（12 分钟）：" + ruleChallenge());
+  lines.push("3. 计分与反馈（3 分钟）：" + ruleScoring() + "；" + ruleFeedback());
+  lines.push("4. 收尾（3 分钟）：写三行——今天哪一处比昨天好、哪一处最卡、下次保留哪条规则。");
+  if (state.knobs.role >= 2) lines.push("角色提示：" + ruleRole());
+  if (state.knobs.random >= 2) lines.push("变化提示：" + ruleRandom());
+  lines.push("");
+  lines.push("（处方卡由《隐藏的潜能》潜能工坊第 05 课设计台生成；规则与评分口径为教学简化。）");
+  return lines.join("\n");
+}
+
+function renderCard() {
+  var out = $("c05-out");
+  if (!complete()) {
+    out.classList.remove("show");
+    $("c05-card-body").innerHTML = "";
+    return;
+  }
+  var s = SKILLS[state.skill];
+  var rows = '<div class="c05-crow"><span class="c05-ck">技能</span><span class="c05-cv">' + s.name + " · 每局约 20 分钟</span></div>";
+  KEYS.forEach(function (k) {
+    rows += '<div class="c05-crow"><span class="c05-ck">' + TITLES[k] + '</span><span class="c05-cv">' + LABELS[k][state.knobs[k]] + "</span></div>";
+  });
+  var steps = '<div class="c05-steps">' +
+    '<p class="c05-step"><b>1 · 热身（2 分钟）</b>用最基础的动作过一遍，让手、嘴或身体先进入节奏。</p>' +
+    '<p class="c05-step"><b>2 · 关卡（12 分钟）</b>' + ruleChallenge() + "</p>" +
+    '<p class="c05-step"><b>3 · 计分与反馈（3 分钟）</b>' + ruleScoring() + "；" + ruleFeedback() + "</p>" +
+    '<p class="c05-step"><b>4 · 收尾（3 分钟）</b>写三行——今天哪一处比昨天好、哪一处最卡、下次保留哪条规则。</p>';
+  if (state.knobs.role >= 2) steps += '<p class="c05-step"><b>角色提示</b>' + ruleRole() + "</p>";
+  if (state.knobs.random >= 2) steps += '<p class="c05-step"><b>变化提示</b>' + ruleRandom() + "</p>";
+  steps += "</div>";
+  $("c05-card-body").innerHTML = rows + steps;
+  $("c05-copy-status").textContent = "处方卡已生成，可以复制";
+  out.classList.add("show");
+}
+
+function funGrowth() {
+  var fun = 0, growth = 0;
+  KEYS.forEach(function (k) {
+    var pair = SCORES[k][state.knobs[k]];
+    fun += pair[0];
+    growth += pair[1];
+  });
+  return { fun: Math.round(fun / 42 * 100), growth: Math.round(growth / 38 * 100) };
+}
+
+function suggestion() {
+  var order = KEYS.slice().sort(function (a, b) {
+    var sa = SCORES[a][state.knobs[a]][0] + SCORES[a][state.knobs[a]][1];
+    var sb = SCORES[b][state.knobs[b]][0] + SCORES[b][state.knobs[b]][1];
+    return sa - sb;
+  });
+  var target = null;
+  for (var i = 0; i < order.length; i++) {
+    if (state.knobs[order[i]] !== 2) { target = order[i]; break; }
+  }
+  var s = SKILLS[state.skill];
+  if (!target) {
+    return "五个旋钮都在平衡档位上，这已经是一套可持续的设计。下周只改一处：把随机约束换成一个新的（比如给「" + s.act + "」加一条你从没试过的限制），保持新鲜感，其余照旧。";
+  }
+  var v = state.knobs[target];
+  var map = {
+    challenge: {
+      1: "把挑战难度抬到「半步之遥」：挑一个练一练能够到的具体卡点，而不是重复已经会的东西。",
+      3: "把挑战难度降到「半步之遥」：现在超出能力太多，注意力全花在挫败上，先把一个卡点拆小。"
+    },
+    scoring: {
+      1: "把计分对象换成「昨天的自己」：只跟自己的上一轮比，分数才是你能控制的。",
+      3: "随机成就很爽，但和技能进步关系不大——给它补一条过程计分，比如每次记录「" + s.metric + "」。"
+    },
+    role: {
+      1: "给自己一个角色：比如「" + s.role + "」。身份会改变你的注意力和语气，也降低被评价的紧张。",
+      3: "陌生身份很有趣，但可能偏离技能目标——换回一个和目标直接相关的角色，比如「" + s.role + "」。"
+    },
+    random: {
+      1: "流程太固定，注意力会钝化——每周随机抽一个约束，只在练习的一个环节使用。",
+      3: "每局都换规则，连复盘都没法比较——固定一部分流程，只在一个环节随机变化。"
+    },
+    feedback: {
+      1: "反馈来得太晚，进步看不见——加一个每轮可见的小记分，或者把过程录下来回听。",
+      3: "实时反馈很好，但别让数字替代对动作的注意——每三轮只看一次进度数据。"
+    }
+  };
+  return map[target][v];
+}
+
+function paintDiag() {
+  var fg = funGrowth();
+  var dot = $("c05-dot");
+  dot.style.left = fg.fun + "%";
+  dot.style.bottom = fg.growth + "%";
+  dot.style.background = "var(--zhu)";
+  var name, tone;
+  if (fg.fun >= 55 && fg.growth >= 55 && Math.abs(fg.fun - fg.growth) <= 20) {
+    name = "刚刚好";
+    tone = "这套设计同时保住了乐趣与成长：过程愿意重复，难点也没有被绕开。";
+  } else if (fg.fun >= 55 && fg.growth < 55) {
+    name = "只顾爽";
+    tone = "趣味够了，但成长分偏低：规则可能让你舒服地停在容易的部分，练完很爽，难点没被多练。";
+  } else if (fg.growth >= 55 && fg.fun < 55) {
+    name = "只顾苦";
+    tone = "成长分够，但乐趣偏低：这更像硬扛，短期能撑，第三周容易崩；先别加码，改玩法。";
+  } else {
+    name = "还没成型";
+    tone = "乐趣和成长都还不高：这更像「按计划完成任务」，还没有被设计成一场值得再开的游戏。";
+  }
+  var html = "<b>乐趣 " + fg.fun + " · 成长 " + fg.growth + " · 诊断：" + name + "。</b>" + tone;
+  html += "<br><b>一条调整建议：</b>" + suggestion();
+  $("c05-diag-text").innerHTML = html;
+  $("c05-diag").classList.add("show");
+  lastDiag = { fun: fg.fun, growth: fg.growth, name: name };
+  return lastDiag;
+}
+
+function hideDiag() {
+  $("c05-diag").classList.remove("show");
+  $("c05-diag-text").innerHTML = "";
+  lastDiag = null;
+}
+
+function paintSkills() {
+  document.querySelectorAll(".c05-skill").forEach(function (btn) {
+    var on = btn.dataset.skill === state.skill;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function paintKnobs() {
+  document.querySelectorAll(".c05-opt").forEach(function (btn) {
+    var on = Number(btn.dataset.val) === state.knobs[btn.dataset.knob];
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function persist() {
+  try { localStorage.setItem("ch05-play", JSON.stringify({ skill: state.skill, knobs: state.knobs })); } catch (e) { /* 隐私模式下静默降级 */ }
+}
+function restore() {
+  var data = null;
+  try { data = JSON.parse(localStorage.getItem("ch05-play") || "null"); } catch (e) { data = null; }
+  if (!data) return;
+  if (data.skill && SKILLS[data.skill]) state.skill = data.skill;
+  if (data.knobs) {
+    KEYS.forEach(function (k) {
+      var v = Number(data.knobs[k]);
+      if (v >= 1 && v <= 3) state.knobs[k] = v;
+    });
+  }
+}
+
+document.querySelectorAll(".c05-skill").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    state.skill = btn.dataset.skill;
+    paintSkills();
+    clearFeedback();
+    hideDiag();
+    renderCard();
+    persist();
+    setStatus(complete() ? "处方卡已生成，可以提交看诊断" : "技能已选：" + SKILLS[state.skill].name + "，还差 " + (6 - chosenCount()) + " 项");
+  });
+});
+
+document.querySelectorAll(".c05-opt").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    state.knobs[btn.dataset.knob] = Number(btn.dataset.val);
+    paintKnobs();
+    clearFeedback();
+    hideDiag();
+    renderCard();
+    persist();
+    var n = chosenCount();
+    setStatus(n === 6 ? "处方卡已生成，可以提交看诊断" : "已选 " + n + " / 6 项，还差 " + (6 - n) + " 项");
+  });
+});
+
+$("c05-copy").addEventListener("click", function () {
+  var text = buildCardText();
+  var status = $("c05-copy-status");
+  if (!text) {
+    status.textContent = "先把六项选完，生成处方卡后再复制";
+    return;
+  }
+  function ok() {
+    status.textContent = "✓ 已复制处方卡，可以粘贴到备忘录";
+    status.classList.add("good-text");
+    setTimeout(function () { status.classList.remove("good-text"); }, 2000);
+  }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "readonly");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      ok();
+    } catch (e) {
+      status.textContent = "复制失败：请手动选中处方卡文字";
+    }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else {
+    fallback();
+  }
+});
+
+$("c05-submit").addEventListener("click", function () {
+  if (!state.skill) {
+    feedback("先选一项技能。设计台需要知道你在练什么，才能给出具体的规则。", false);
+    return;
+  }
+  var missing = KEYS.filter(function (k) { return !state.knobs[k]; });
+  if (missing.length) {
+    feedback("还差 " + missing.length + " 个旋钮没选：" + missing.map(function (k) { return TITLES[k]; }).join("、") + "。五个旋钮各选一档，处方卡才完整。", false);
+    return;
+  }
+  renderCard();
+  var diag = paintDiag();
+  var html = "<b>处方卡与诊断都已生成。</b>现在是「" + diag.name + "」：" + (diag.name === "刚刚好"
+    ? "这套设计同时保住了乐趣和成长，先把一局完整跑完，再决定要不要改。"
+    : "先按下面那条调整建议改一处，别同时拧五个旋钮——你分不清是哪一处起了作用。");
+  feedback(html, diag.name === "刚刚好" ? true : diag.name === "还没成型" ? false : true);
+  $("c05-conclusion").classList.remove("c05-off");
+  setStatus("已完成 · 处方卡与二维诊断已生成");
+  persist();
+  $("c05-conclusion").scrollIntoView({ behavior: PAGE_REDUCED ? "auto" : "smooth", block: "nearest" });
+});
+
+$("c05-reset").addEventListener("click", function () {
+  state = { skill: null, knobs: { challenge: 0, scoring: 0, role: 0, random: 0, feedback: 0 } };
+  paintSkills();
+  paintKnobs();
+  renderCard();
+  hideDiag();
+  clearFeedback();
+  $("c05-conclusion").classList.add("c05-off");
+  $("c05-copy-status").textContent = "完整选好六项后，这里会出现一张可以复制的卡";
+  setStatus("已重置：先选一项要练的技能");
+  persist();
+  $("c05-wb").scrollIntoView({ behavior: PAGE_REDUCED ? "auto" : "smooth", block: "start" });
+});
+
+restore();
+paintSkills();
+paintKnobs();
+renderCard();
+if (complete()) { setStatus("已恢复上次的选择；可以提交看诊断"); }
+})();</script>
+</body>
+</html>

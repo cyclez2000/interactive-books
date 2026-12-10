@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章 · 情绪、压力和健康 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch12">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 12 / 16 章 · 第 3 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">情绪、压力和健康</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.12 · EMOTIONS, STRESS, AND HEALTH</p>
+    <p class="chapno">第 <b>12</b> / 16 章 · 第 3 册 · 动机、人格与毕生发展</p>
+    <h1>情绪、压力和健康</h1>
+    <p class="lede">同一阵心跳加速，可以是「我在害怕」，也可以是「我准备好了」。这一章会带你看情绪如何被评估拼出来，也会用一台「压力生理时钟」走完应激反应的三幕曲——以及，什么在替我们托底。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 12 章 Emotions, Stress, and Health</b></p>
+  </header>
+
+  <!-- ============ 实验 12A：压力生理时钟 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 12A</span>
+      <h2 class="fig-title">压力生理时钟 — 应激反应的三幕曲</h2>
+      <span class="fig-sub">SELYE · 一般适应综合征（GAS）· 示意模型</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="gas" aria-label="一般适应综合征示意图：应激动员、适应资源与损耗风险三条曲线随时间变化，图中划分警觉、抵抗、衰竭三个阶段"></canvas>
+    </div>
+    <div class="fig-ctl col">
+      <div class="row">
+        <button class="btn solid" id="gasPlay" type="button">⏸ 暂停</button>
+        <button class="btn ghost" id="gasReset" type="button">重置指针</button>
+        <span class="tb-mid">点击图中任意位置，可手动定位时间指针</span>
+      </div>
+      <div class="ctl">
+        <label for="gasStress">应激强度</label>
+        <input id="gasStress" type="range" min="0" max="100" step="5" value="60">
+        <output>60</output>
+      </div>
+      <div class="pills" id="gasBuff" role="group" aria-label="缓冲资源，可多选切换">
+        <button class="pill" type="button" data-b="support" aria-pressed="false">社会支持</button>
+        <button class="pill" type="button" data-b="exercise" aria-pressed="false">规律运动</button>
+        <button class="pill" type="button" data-b="sleep" aria-pressed="false">睡眠充足</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">时间与阶段</span><span class="v small" id="gasStage">—</span></span>
+      <span class="ro"><span class="k">适应资源余量</span><span class="v mint" id="gasRes">—</span></span>
+      <span class="ro"><span class="k">损耗与风险累积</span><span class="v coral" id="gasRisk">—</span></span>
+      <span class="ro"><span class="k">预计衰竭时刻</span><span class="v small" id="gasTex">—</span></span>
+    </div>
+    <p class="fig-note">玩法：指针会自己走完 30 天，也可以点图中任意位置手动定位。拖动「应激强度」，看高压怎样让资源<b>更早跌破临界</b>、风险曲线<b>更陡</b>；再点开「社会支持 / 规律运动 / 睡眠充足」，看它们如何<b>减慢资源消耗、压低风险</b>。三条曲线是<b>教学示意</b>（按 Selye 的三阶段逻辑简化，非临床数据）：唤醒曲线先跳升、再维持在高位；资源先被动用、后耗尽；损耗缓升，在衰竭后陡升。</p>
+  </figure>
+
+  <!-- ============ 实验 12B：情绪评估机 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 12B</span>
+      <h2 class="fig-title">情绪评估机 — 同一件事，评估不同，情绪不同</h2>
+      <span class="fig-sub">COGNITIVE APPRAISAL · LAZARUS 简化模型</span>
+    </div>
+    <div class="fig-body" style="padding-bottom:12px">
+      <p style="margin:2px 0 6px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)">① 事件性质 —— 先看它对你的目标意味着什么</p>
+      <div class="pills" id="emGoal" role="group" aria-label="事件性质">
+        <button class="pill" type="button" data-v="达成" aria-pressed="false">达成目标</button>
+        <button class="pill" type="button" data-v="受阻" aria-pressed="true">目标受阻</button>
+      </div>
+      <p style="margin:14px 0 6px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)">② 归因 —— 这件事的原因在哪里</p>
+      <div class="pills" id="emCause" role="group" aria-label="归因">
+        <button class="pill" type="button" data-v="自己" aria-pressed="false">自己的原因</button>
+        <button class="pill" type="button" data-v="他人" aria-pressed="true">他人的原因</button>
+        <button class="pill" type="button" data-v="情境" aria-pressed="false">情境的原因</button>
+      </div>
+      <p style="margin:14px 0 6px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)">③ 可控性 —— 你能影响它多少</p>
+      <div class="pills" id="emCtrl" role="group" aria-label="可控性">
+        <button class="pill" type="button" data-v="高" aria-pressed="true">可控性高</button>
+        <button class="pill" type="button" data-v="低" aria-pressed="false">可控性低</button>
+      </div>
+      <p style="margin:14px 0 6px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)">④ 确定性 —— 结果落定了吗</p>
+      <div class="pills" id="emCert" role="group" aria-label="确定性">
+        <button class="pill" type="button" data-v="确定" aria-pressed="true">已经确定</button>
+        <button class="pill" type="button" data-v="不确定" aria-pressed="false">还不确定</button>
+      </div>
+      <div class="callout" id="emCard" style="max-width:44em;margin:16px auto 2px">
+        <span class="tag" id="emTag">你的评估 → 情绪</span>
+        <p style="margin:0 0 6px"><b id="emName" style="font-size:20px">—</b> <span id="emEn" style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted)"></span></p>
+        <p id="emChain" style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);line-height:1.9;margin:0 0 10px">—</p>
+        <p id="emTheme" style="margin:0 0 8px">—</p>
+        <p id="emFlipNote" style="margin:0;font-size:13.5px;color:var(--muted);display:none">—</p>
+      </div>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn coral" id="emFlip" type="button">换个角度重评</button>
+      <span class="tb-mid">它会自动翻转「归因」与「可控性」，对照两边差在哪</span>
+    </div>
+    <p class="fig-note">玩法：把四个维度当作四枚旋钮——换任何一枚，情绪卡都会跟着变。这就是<b>认知重评</b>的一个缩影：不是「强行想开」，而是重新检查证据——原因真的全在我吗？真的完全不可控吗？不确定的部分究竟有多大？本机把拉扎勒斯（Lazarus）的「评估」简化成了教学模型，映射做了取舍（例如恐惧与焦虑按「威胁确定性 + 可控感」粗略区分），不构成诊断或建议。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">12.1</span>情绪是什么</h2>
+    <p><strong>情绪</strong>（emotion）常被当作「理性的反面」，其实它是一套高效的反应系统：由<strong>生理唤醒</strong>（心跳、呼吸、激素的变化）、<strong>主观体验</strong>（喜、怒、哀、惧）、<strong>行为倾向与表达</strong>（想逃、想反击、想求助，以及面部与声音的变化）组成的短暂模式，通常由对个人有意义的刺激触发。</p>
+    <p>情绪的第一个优点是快：在你「想明白」之前，它已经替你调动好了资源。恐惧让身体远离风险，愤怒为对抗聚能，悲伤让人慢下来、也让别人靠过来，快乐推着人去接近与分享。代价是它也常被旧经验和误读带偏。理解情绪，不是把情绪管死，而是看懂这套系统正在替你做什么。</p>
+
+    <h2><span class="h2no">12.2</span>四种经典理论：谁先谁后</h2>
+    <p>「先感到害怕，还是先发抖？」这个问题争了一百多年，答案版本也换了四代：</p>
+    <table>
+      <thead><tr><th>理论</th><th>核心主张</th><th>经典依据与问题</th></tr></thead>
+      <tbody>
+        <tr><td>詹姆斯-兰格（约 1884）</td><td>先有身体变化，情绪是对身体变化的知觉</td><td>「我们不是因为害怕而发抖，而是因为发抖而害怕」；问题：内脏反应慢、缺乏区分度</td></tr>
+        <tr><td>坎农-巴德（约 1927）</td><td>身体反应与情绪体验同时被触发，两条线并行</td><td>解释了「快」，但对不同情绪的体验差异着墨少；后续研究把关键枢纽指向下丘脑与边缘系统</td></tr>
+        <tr><td>沙赫特-辛格两因素（1962）</td><td>情绪 ＝ 生理唤醒 ＋ 对唤醒的认知解释</td><td>注射肾上腺素后放进不同情境，情绪报告随情境走；但该实验的直接复现并不总是成功</td></tr>
+        <tr><td>认知评估（阿诺德、拉扎勒斯）</td><td>情绪源于评估：初级评估（与我有关吗？威胁还是机会？）＋ 次级评估（我有什么资源？）</td><td>同一件「面试被拒」，评估不同，情绪就不同；本章实验 12B 是它的简化演示</td></tr>
+      </tbody>
+    </table>
+    <p>把四条放一起，会看到一条演进的线索：从「身体决定情绪」，到「身体与情绪并行」，再到「身体提供强度、解释提供方向」。今天的大多数研究者并不选边——身体反馈与认知评估都在场，只是在不同的情绪、不同的时间尺度上分量不同。实验 12B 让你亲手拧一拧最后一条线索上的旋钮。</p>
+
+    <h2><span class="h2no">12.3</span>表情与识别：写在脸上的通用语言</h2>
+    <p>达尔文在《人类和动物的表情》（1872）里提出，表情是进化的产物，应该跨文化可辨认。约一百年后，埃克曼（Paul Ekman）等人在新几内亚与多国的研究为这一主张提供了有力证据：<strong>快乐、悲伤、恐惧、愤怒、惊讶、厌恶</strong>（后来加入轻蔑）这组基本情绪的面孔，在几乎没有接触过影视作品的社群中也能被识别出来。跨文化的一致性是「地基」，但文化在上面盖了自己的房子——<strong>展示规则</strong>（display rules）规定什么场合可以露出什么情绪：有人把委屈咽下去，有人在丧礼上要克制悲伤，有人用微笑掩住拒绝。</p>
+    <p>反过来的方向也有趣：<strong>面部反馈假说</strong>认为，做出表情会反过来轻微影响体验——皱眉让事情显得更严重一点，微笑让心情好一点。这类效应通常不大、复现记录也有起伏，把它当成「一个有用的小杠杆」，而不是「情绪的开关」。另外，表情从来不是情绪的透明窗口：人会礼貌微笑，也会掩饰与说谎——正是这种「不完全诚实」，让它成为高效的社交信号。</p>
+
+    <h2><span class="h2no">12.4</span>压力与身体：三幕曲与两条通路</h2>
+    <p><strong>压力</strong>（stress）通常指：当环境要求超出（或被判断为超出）个体资源时，身体与心理做出的反应。带来压力的刺激叫<strong>应激源</strong>（stressor）：急性（考试、争吵、演讲）与慢性（长期照护、经济压力、持续被歧视）；也分生物性（寒冷、饥饿）与心理社会性（失去、被评价、不确定）。同一件事是否构成压力，很大程度上取决于评估——这正是为什么同样的截止日期，有人上头，有人失眠。</p>
+    <p>塞利（Hans Selye, 约 1936）用大鼠做了一系列实验，提出<strong>一般适应综合征</strong>（general adaptation syndrome, GAS）：面对持续的应激源，机体先<strong>警觉</strong>（动员起来），再<strong>抵抗</strong>（持续应对、消耗适应资源），最后可能<strong>衰竭</strong>（资源耗尽、代价陡增）。塞利的动物模型与人类慢性压力并不完全对应，但「短期动员、长期消耗」的框架至今有用——实验 12A 就是它的示意模型。</p>
+    <p>压力在身体里要走两条快慢不同的路：<strong>交感-肾上腺髓质系统</strong>（几秒到几分钟：肾上腺素、去甲肾上腺素，让心跳加快、血糖升高——动员）；<strong>下丘脑-垂体-肾上腺轴（HPA 轴）</strong>（数分钟到数小时：皮质醇，维持动员、调动能量）。短期看，它们是应对挑战的资本；长期挂在高位就变成代价：与免疫抑制、睡眠变差、心血管风险上升相关。一个常被引用的证据是科恩等（Cohen et al., 1991）的感冒研究：报告长期高压的人，在接触鼻病毒后发病的概率更高。慢性压力也拖慢伤口愈合——它进得了实验室，也进得了日常。</p>
+    <p>这里要单独说一句 <strong>PTSD（创伤后应激障碍）</strong>：经历极端事件后，多数人都会有应激反应，并随时间缓解；一部分人则会出现持续的闯入性回忆、回避、警觉过高、负性想法与情绪，持续一个月以上并影响生活。这不是「脆弱」的证明，而是一种可以被专业帮助的经历——相关方法与求助渠道会在第 14、15 章展开。</p>
+
+    <h2><span class="h2no">12.5</span>应对与健康：什么在替你托底</h2>
+    <p>面对压力，人做的第一件事叫<strong>应对</strong>（coping）。拉扎勒斯与福克曼（Lazarus &amp; Folkman）把它分成两类：<strong>问题聚焦</strong>（改变问题本身：做计划、查信息、求助、拆解任务）与<strong>情绪聚焦</strong>（调节情绪反应：倾诉、运动、写日记、正念、重评）。两类没有高下，关键在匹配：问题可控时，问题聚焦更有效；不可控时（等待结果、送别），先让情绪有处可去。最不划算的是「硬扛」——既不碰问题，也不照顾情绪。</p>
+    <p><strong>认知重评</strong>是通过改变解释来改变情绪。它不是把坏事说成好事（那是自欺），而是重新检查证据——原因真的全在我吗？真的完全不可控吗？不确定的部分究竟有多大？把它当作威胁，还是挑战？有研究（Jamieson 等，约 2010 年）把考前的紧张心跳重新解读为「身体在供能」，参与者的考试表现更好。这类效应有适用范围与个体差异，但至少说明：同一阵心跳，读成「资源」和读成「我要完了」，后面的路会分岔。</p>
+    <p>还有两件基本盘。第一是<strong>社会支持</strong>：有人可求助、并且感到被理解，能在高压时刻缓冲应激反应（研究者称之为「缓冲假说」）。支持不是「多认识几个人」，而是「有几个说得上话的人」。第二是<strong>运动与睡眠</strong>：规律的身体活动与更好的情绪状态相关；睡不够会让情绪调节这台机器变钝——有研究（Yoo 等，约 2007 年）发现，睡眠剥夺后杏仁核对负性刺激的反应增强。第三天没睡好的人，往往不是「脾气变差」，而是刹车片变薄了。</p>
+    <p>最后是<strong>正念减压</strong>（MBSR，卡巴金于 1979 年前后开始发展）：以觉察当下、不评判的练习为主，研究显示对压力、焦虑、抑郁症状有中小幅度的平均改善；它不是万能钥匙，也不替代专业治疗。回看这一节，你会发现有效的减压方法都落在同一批事上：身体（睡眠、运动）、关系（支持）、解释（评估与重评）。</p>
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p>「考前的心跳加速」：进考场前，心跳快、手心出汗、呼吸变浅——这套反应本身是中性的动员，怎么读它，决定它是「威胁」还是「挑战」。实操三步：<b>① 命名</b>（「我注意到心跳很快」——一命名，强度就不那么烫手）；<b>② 重新解释它为你做什么</b>（「身体在给我供能，把氧气送去大脑」）；<b>③ 落到下一步</b>（深呼吸一次，翻到会做的第一题）。边界也要说清楚：重评不是硬把坏结果想成好结果，也不是万能药——如果考试焦虑长期压住你的生活，那值得找专业人士看看。</p>
+    </div>
+    <div class="callout warn">
+      <span class="tag">如果你正被持续困扰</span>
+      <p>压力反应不是软弱，也不是「矫情」——它是一套可以被理解、也可以被调节的生理与心理过程。但如果你或身边的人出现<b>持续的情绪低落、睡不着、对什么提不起劲</b>，或冒出「不想活了」的念头，请把它当作需要认真对待的事：告诉信任的人，联系校心理中心或医院精神心理科，也可以拨打<b>全国心理援助热线 12356</b>；紧急情况请立即拨打当地急救电话或前往医院急诊。本节为科普内容，<b>不构成诊断或医疗建议</b>。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">12.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">深夜独行，身后传来脚步声，你心跳加速、手心出汗。若把身体反应解释成「有危险」，你会感到恐惧；若解释成「只是路过的夜跑者」，紧张很快消退。最能解释这种「同样心跳、不同情绪」的理论是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>詹姆斯-兰格理论：身体反应本身就是情绪</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>坎农-巴德理论：身体反应与情绪同时发生</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>沙赫特-辛格两因素理论：生理唤醒 ＋ 对唤醒的认知解释</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>面部反馈假说：表情决定情绪</span></button>
+    <p class="explain">关键的对照是：<em>身体反应相同，情绪不同</em>。两因素理论正好接住这一点——唤醒提供强度，解释决定方向。詹姆斯-兰格强调身体先行，难以解释「同一具身体、两种情绪」；坎农-巴德也不解释体验差异；面部反馈讲的是表情对体验的微小影响，与本题场景不符。答案选 C。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">塞利（Selye）的一般适应综合征（GAS）把对持续应激的反应分为三个阶段。正确的顺序是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>抵抗 → 警觉 → 衰竭</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>警觉 → 抵抗 → 衰竭</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>衰竭 → 抵抗 → 警觉</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>警觉 → 衰竭 → 抵抗</span></button>
+    <p class="explain">先<em>警觉</em>：动员起来；再<em>抵抗</em>：持续应对，同时消耗适应资源；资源跌破临界后进入<em>衰竭</em>：代价陡增。顺序别背反——把「抵抗」和「衰竭」颠倒，是最常见的考题陷阱。你可以在实验 12A 里把指针拖到各阶段，对照三条曲线的形状。答案选 B。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">下周有一场你挺紧张的面试。下面哪一项属于「问题聚焦」的应对？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>反复告诉自己「别紧张、别紧张」</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>把准备拆成几个能完成的小任务，今天先完整练一遍自我介绍</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>尽量不去想面试这回事</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>和朋友吐槽一晚上，把情绪倒出来</span></button>
+    <p class="explain">问题聚焦＝直接改变问题本身：分解任务、练习、查资料、求助。A、D 是情绪聚焦（调节情绪，有其价值，但没有改变「准备不足」这个源头问题）；C 是回避——短期舒服，代价是把紧张原封不动留到现场。答案选 B。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>到这里，你已经把「个体」的几条主线走完了：发展、动机、情绪与压力。下一章换个视角问一个老问题——「我是什么样的人」？你会给自己量一次大五，也会看到：人格测试最容易掉进哪三个坑。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch11-motivation.html"><span class="dir">← 上一章</span><span class="t">动机</span></a>
+      <a class="next" href="ch13-personality.html"><span class="dir">下一章 →</span><span class="t">理解人类人格</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 12A：压力生理时钟（一般适应综合征示意）
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const cv = document.getElementById("gas");
+  const s = PT.screen(cv, 960, 360);
+  const ctx = s.ctx;
+  const W = 960, H = 360;
+  const M = { l: 60, r: 30, t: 34, b: 54 };
+  const el = function (id) { return document.getElementById(id); };
+
+  const STAGES = [
+    { name: "警觉反应", color: C.amber },
+    { name: "抵抗期", color: C.sky },
+    { name: "衰竭期", color: C.coral },
+  ];
+
+  let stress = 60;
+  let day = 0;
+  let playing = true;
+  const buff = { support: false, exercise: false, sleep: false };
+
+  function model() {
+    const S = stress;
+    const peakR = Math.min(95, 70 + (buff.sleep ? 10 : 0));
+    let decline = 1.4 + S / 100 * 3.0;
+    if (buff.exercise) decline *= 0.78;
+    if (buff.sleep) decline *= 0.84;
+    const Tex = 2 + (peakR - 20) / decline;
+    const rf = (buff.support ? 0.78 : 1) * (buff.sleep ? 0.92 : 1);
+    return { S: S, peakR: peakR, decline: decline, Tex: Tex, rf: rf };
+  }
+
+  function arousal(t, m) {
+    const peak = 20 + 0.8 * m.S;
+    const base = 8 + 0.1 * m.S;
+    if (t <= 0) return base;
+    if (t < 2) return base + (peak - base) * Math.pow(t / 2, 0.65);
+    if (t <= m.Tex) return peak * (1 - 0.04 * (t - 2) / 28);
+    const f = Math.min(1, (t - m.Tex) / Math.max(4, 30 - m.Tex) * 1.6);
+    return peak * (0.96 - 0.10 * f);
+  }
+
+  function resources(t, m) {
+    let r;
+    if (t <= 2) {
+      r = 60 + (m.peakR - 60) * Math.pow(Math.max(0, t) / 2, 0.8);
+    } else {
+      r = m.peakR - m.decline * (t - 2);
+      if (t > m.Tex) r -= (t - m.Tex) * 1.1;
+    }
+    return PT.clamp(r, 2, 100);
+  }
+
+  function risk(t, m) {
+    const base = (m.S / 100) * 60 * Math.pow(Math.max(0, t) / 30, 2);
+    let extra = 0;
+    if (t > m.Tex) extra = (m.S / 100) * Math.min(60, (t - m.Tex) * 2.4);
+    return PT.clamp((base + extra) * m.rf, 0, 100);
+  }
+
+  function stageOf(t, m) {
+    if (t < 2) return 0;
+    if (t < m.Tex) return 1;
+    return 2;
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    const m = model();
+    const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+    const g = PT.axis(ctx, {
+      x: M.l, y: M.t, w: plotW, h: plotH,
+      xmin: 0, xmax: 30, ymin: 0, ymax: 108,
+      xticks: [0, 5, 10, 15, 20, 25, 30],
+      yticks: [0, 25, 50, 75, 100],
+      xfmt: function (v) { return String(v); },
+      xlabel: "时间（天）· 连续应激源持续存在",
+      ylabel: "示意指数（0–100）",
+    });
+
+    // 阶段色带
+    const bands = [
+      { from: 0, to: Math.min(2, 30), st: 0 },
+      { from: Math.min(2, 30), to: Math.min(m.Tex, 30), st: 1 },
+      { from: Math.min(m.Tex, 30), to: 30, st: 2 },
+    ];
+    bands.forEach(function (b) {
+      if (b.to - b.from < 0.05) return;
+      const x0 = g.X(b.from), x1 = g.X(b.to);
+      ctx.fillStyle = PT.alpha(STAGES[b.st].color, b.st === 2 ? 0.09 : 0.06);
+      ctx.fillRect(x0, M.t, x1 - x0, plotH);
+      if (x1 - x0 > 64) {
+        ctx.font = PT.fnt(10.5, 600);
+        ctx.fillStyle = PT.alpha(STAGES[b.st].color, 0.95);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(STAGES[b.st].name, x0 + 6, M.t + 7);
+      }
+    });
+
+    // 三条曲线
+    function lineFor(fn, color, wdt) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = wdt;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const t = 30 * i / 240;
+        const px = g.X(t), py = g.Y(fn(t, m));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    lineFor(arousal, C.indigo, 2.6);
+    lineFor(resources, C.mint, 2.4);
+    lineFor(risk, C.coral, 2.6);
+
+    // 衰竭阈值线
+    if (m.Tex < 30) {
+      const xT = g.X(m.Tex);
+      ctx.strokeStyle = PT.alpha(C.coral, 0.5);
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xT, M.t); ctx.lineTo(xT, M.t + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = PT.fnt(10.5, 600);
+      ctx.fillStyle = C.coral;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("资源跌破临界 → 衰竭", xT - 5, M.t + 44);
+    } else {
+      ctx.font = PT.fnt(10.5);
+      ctx.fillStyle = C.muted;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("30 天窗口内未进入衰竭", W - M.r - 8, M.t + plotH - 6);
+    }
+
+    // 图例（垫一层纸色底，避免曲线穿过图例文字）
+    ctx.fillStyle = PT.alpha(C.paper, 0.88);
+    ctx.fillRect(W - M.r - 186, M.t + 2, 200, 90);
+    PT.legend(ctx, W - M.r - 176, M.t + 12, [
+      { label: "应激动员（唤醒）", color: C.indigo, type: "line" },
+      { label: "适应资源余量", color: C.mint, type: "line" },
+      { label: "损耗与风险累积", color: C.coral, type: "line" },
+    ]);
+
+    // 时间指针（画在最上层）
+    if (day > 0.05) {
+      const px = g.X(day);
+      ctx.strokeStyle = PT.alpha(C.ink2, 0.55);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px, M.t); ctx.lineTo(px, M.t + plotH); ctx.stroke();
+      [[arousal, C.indigo], [resources, C.mint], [risk, C.coral]].forEach(function (c) {
+        const py = g.Y(c[0](day, m));
+        ctx.fillStyle = c[1];
+        ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = C.paper;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      });
+      ctx.font = PT.fnt(10.5, 600);
+      ctx.fillStyle = C.ink2;
+      ctx.textBaseline = "bottom";
+      ctx.textAlign = day > 22 ? "right" : "left";
+      ctx.fillText("第 " + day.toFixed(1) + " 天", px + (day > 22 ? -6 : 6), M.t + plotH - 6);
+    }
+  }
+
+  function updateHud() {
+    const m = model();
+    const st = stageOf(day, m);
+    el("gasStage").textContent = "第 " + day.toFixed(1) + " 天 · " + STAGES[st].name;
+    el("gasStage").style.color = STAGES[st].color;
+    el("gasRes").textContent = Math.round(resources(day, m)) + "%";
+    el("gasRisk").textContent = String(Math.round(risk(day, m)));
+    el("gasTex").textContent = m.Tex < 30 ? "第 " + m.Tex.toFixed(0) + " 天左右" : "30 天内不出现";
+  }
+
+  function setPlayLabel() {
+    el("gasPlay").textContent = playing ? "⏸ 暂停" : (day >= 30 ? "↻ 从头播放" : "▶ 播放 30 天");
+  }
+
+  el("gasPlay").addEventListener("click", function () {
+    if (PT.reduced) {
+      day = day >= 30 ? 0 : 30;
+      playing = false;
+      setPlayLabel();
+      updateHud();
+      return;
+    }
+    if (day >= 30) {
+      day = 0;
+      playing = true;
+    } else {
+      playing = !playing;
+    }
+    setPlayLabel();
+    updateHud();
+  });
+
+  el("gasReset").addEventListener("click", function () {
+    day = 0;
+    playing = false;
+    setPlayLabel();
+    updateHud();
+  });
+
+  cv.addEventListener("click", function (e) {
+    const p = s.toLocal(e);
+    if (p.x < M.l - 6 || p.x > W - M.r + 6) return;
+    if (p.y < M.t - 8 || p.y > H - M.b + 8) return;
+    day = PT.clamp((p.x - M.l) / (W - M.l - M.r), 0, 1) * 30;
+    playing = false;
+    setPlayLabel();
+    updateHud();
+  });
+
+  document.querySelectorAll("#gasBuff [data-b]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const key = btn.dataset.b;
+      buff[key] = !buff[key];
+      btn.setAttribute("aria-pressed", String(buff[key]));
+      updateHud();
+    });
+  });
+
+  PT.range("gasStress", function (v) {
+    stress = v;
+    updateHud();
+    return Math.round(v);
+  });
+
+  PT.ticker(function (dt) {
+    if (playing) {
+      day = Math.min(30, day + dt * 2.5);
+      if (day >= 30) {
+        playing = false;
+        setPlayLabel();
+      }
+      updateHud();
+    }
+    draw();
+  }, 30);
+
+  if (PT.reduced) {
+    day = 15;
+    playing = false;
+  }
+  setPlayLabel();
+  updateHud();
+  draw();
+})();
+
+/* ============================================================
+   实验 12B：情绪评估机（认知评估简化模型）
+   ============================================================ */
+(function () {
+  "use strict";
+  const el = function (id) { return document.getElementById(id); };
+
+  const state = { goal: "受阻", cause: "他人", ctrl: "高", cert: "确定" };
+  let flipNote = "";
+
+  const EMO = {
+    joy: { name: "高兴", en: "Joy", pos: true, theme: "目标达成了——此刻值得享受它；你大概想分享、想庆祝。" },
+    pride: { name: "自豪", en: "Pride", pos: true, theme: "目标达成，而且归功于我能做到的部分——我在自己眼里「立住了」。" },
+    gratitude: { name: "感激", en: "Gratitude", pos: true, theme: "好事发生了，而它来自他人的善意——想回报、想靠近。" },
+    hope: { name: "希望", en: "Hope", pos: true, theme: "目标可能达成，但还没落定——这股牵引让你愿意继续向前。" },
+    anger: { name: "愤怒", en: "Anger", pos: false, theme: "目标受阻，而这是别人（本可以避免地）造成的——想反制、想讨个说法。" },
+    guilt: { name: "内疚", en: "Guilt", pos: false, theme: "目标受阻，原因在自己，而且本可以做得不同——想补救、想道歉。" },
+    sadness: { name: "悲伤", en: "Sadness", pos: false, theme: "确定失去了什么，又无力回天——想慢下来、想被陪着。" },
+    fear: { name: "恐惧", en: "Fear", pos: false, theme: "威胁近在眼前，而你的可控感很低——想逃、想保护自己。" },
+    anxiety: { name: "焦虑", en: "Anxiety", pos: false, theme: "威胁还不确定，却一直悬着——想反复确认、想抓住点什么。" },
+  };
+
+  function compute() {
+    if (state.goal === "达成") {
+      if (state.cause === "自己") return state.ctrl === "高" ? "pride" : "joy";
+      if (state.cause === "他人") return "gratitude";
+      return state.cert === "确定" ? "joy" : "hope";
+    }
+    if (state.cause === "他人") return "anger";
+    if (state.cause === "自己") return state.ctrl === "高" ? "guilt" : "sadness";
+    if (state.cert === "确定") return "sadness";
+    return state.ctrl === "高" ? "anxiety" : "fear";
+  }
+
+  function syncPills() {
+    [["emGoal", "goal"], ["emCause", "cause"], ["emCtrl", "ctrl"], ["emCert", "cert"]].forEach(function (pair) {
+      document.querySelectorAll("#" + pair[0] + " [data-v]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x.dataset.v === state[pair[1]]));
+      });
+    });
+  }
+
+  function render() {
+    const e = EMO[compute()];
+    const col = e.pos ? "var(--mint)" : "var(--coral)";
+    const card = el("emCard");
+    card.style.borderLeftColor = col;
+    el("emTag").style.color = col;
+    el("emTag").textContent = e.pos ? "你的评估 → 积极情绪" : "你的评估 → 消极情绪";
+    el("emName").textContent = e.name;
+    el("emEn").textContent = e.en;
+    el("emChain").textContent = "评估链条：事件＝目标" + state.goal +
+      " → 归因＝" + state.cause + "的原因 → 可控性＝" + state.ctrl +
+      " → 确定性＝" + (state.cert === "确定" ? "已确定" : "尚不确定") +
+      " ⇒ 情绪：" + e.name;
+    el("emTheme").textContent = e.theme;
+    if (flipNote) {
+      el("emFlipNote").textContent = flipNote;
+      el("emFlipNote").style.display = "block";
+    } else {
+      el("emFlipNote").style.display = "none";
+    }
+  }
+
+  function bindGroup(groupId, key) {
+    document.querySelectorAll("#" + groupId + " [data-v]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state[key] = btn.dataset.v;
+        flipNote = "";
+        syncPills();
+        render();
+      });
+    });
+  }
+  bindGroup("emGoal", "goal");
+  bindGroup("emCause", "cause");
+  bindGroup("emCtrl", "ctrl");
+  bindGroup("emCert", "cert");
+
+  el("emFlip").addEventListener("click", function () {
+    const beforeCause = state.cause, beforeCtrl = state.ctrl;
+    const beforeEmo = EMO[compute()];
+    state.cause = state.cause === "情境" ? "自己" : "情境";
+    state.ctrl = state.ctrl === "高" ? "低" : "高";
+    const afterEmo = EMO[compute()];
+    flipNote = "上一版评估（" + beforeCause + "的原因 · 可控性" + beforeCtrl + "）判出的是「" +
+      beforeEmo.name + "」；换成这一套（" + state.cause + "的原因 · 可控性" + state.ctrl +
+      "）之后，情绪变成了「" + afterEmo.name + "」——同一件事，换个解释，情绪就换了一条路。";
+    syncPills();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

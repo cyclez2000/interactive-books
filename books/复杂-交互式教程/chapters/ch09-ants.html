@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第九章 · 蚁群与群体智能 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 09 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">蚁群与群体智能</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第九章 · SWARM INTELLIGENCE</p>
+    <span class="opener-num" aria-hidden="true">09</span>
+    <h1>蚁群与群体智能</h1>
+    <p class="lede">一块岩石把去往食物的路分成了两条：一条绕过山头，一条绕远路。没有一只蚂蚁看得见全局，但整个蚁群会在几十秒内把"公路"修到近道上。下面的实验里，信息素就是它们唯一的路标。</p>
+    <p class="bookmap">原书对应：<b>第 12 章 Information Processing in Living Systems</b></p>
+  </header>
+
+  <!-- ============ 实验：蚁群觅食 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 09 · 蚁群觅食</h2>
+      <span class="panel-sub">红色 = 巢穴，绿色 = 食物堆，琥珀光晕 = 信息素</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="ants" aria-label="蚁群觅食模拟：蚂蚁在巢穴与食物之间用信息素形成路径"></canvas>
+      <p class="figcap">青色小点 = 外出觅食的蚂蚁；琥珀点 = 携带食物返回的蚂蚁，它们边走边<b>释放信息素</b>。其他蚂蚁以概率追随信息素浓度，信息素则在空气里不断<b>挥发</b>。三条规则，一条公路。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <button class="btn small primary" type="button" id="anPlay" aria-pressed="true">❚❚ 暂停</button>
+        <button class="btn small ghost" type="button" id="anReset">重置蚁群</button>
+        <div class="ctl"><label for="anCount">蚂蚁数量</label><input id="anCount" type="range" min="30" max="180" step="10" value="100"><output>100</output></div>
+        <div class="ctl"><label for="anSpeed">爬行速度</label><input id="anSpeed" type="range" min="0.6" max="3" step="0.1" value="1.6"><output>1.6</output></div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="anEvap">信息素挥发</label><input id="anEvap" type="range" min="1" max="10" step="1" value="4"><output>4</output></div>
+        <div class="ctl"><label for="anDep">标记强度</label><input id="anDep" type="range" min="1" max="10" step="1" value="6"><output>6</output></div>
+        <div class="ctl"><label for="anRand">随机探索</label><input id="anRand" type="range" min="0" max="100" step="5" value="35"><output>35%</output></div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">已送达食物<b class="amber" id="anDeliv">0</b></span>
+      <span class="stat">最近 8 次往返平均耗时<b class="cyan" id="anTrip">—</b></span>
+      <span class="stat">在岗蚂蚁<b class="plain" id="anAlive">0</b></span>
+    </div>
+    <p class="panel-note">玩法：先让它自己跑 30 秒，看"公路"从无到有；然后把<b>挥发</b>拉满——旧路迅速淡出，蚁群开始重新探索；再把<b>随机探索</b>调成 0——队伍会固执地锁死在一开始侥幸踩出的路上（哪怕它更远）。<b>探索与利用的平衡，就是群体智能的心跳。</b></p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">9.1</span>双桥实验：鸟瞰者才知道的秘密</h2>
+    <p>1990 年，让-路易·德纳堡（Jean-Louis Deneubourg）团队做了传奇的<strong>双桥实验</strong>：把阿根廷蚂蚁的巢和食物用两条长度不同的桥连接起来。最初，两条桥被选的几率差不多；几分钟后，绝大多数蚂蚁走上了<strong>较短的</strong>那条。没有一只蚂蚁"比较"过两条路线——它们只是闻。</p>
+    <p>机制拆开来看，其实只有三件事：</p>
+    <ul>
+      <li><strong>随机探索</strong>：年轻的外勤蚁带着自身的"脾气"随机游走，哪条桥都可能先被踩到；</li>
+      <li><strong>正反馈</strong>：找到食物的蚂蚁在回巢路上释放信息素。桥上往返一趟越快，单位时间里沉积的信息素就越多——短桥因此"涨分"更快；</li>
+      <li><strong>负反馈</strong>：信息素持续挥发。没有流量的路自动清零，让系统不至于一错到底。</li>
+    </ul>
+    <p>实验里那道光晕公路，就是这个循环的产物。注意：如果关掉随机性，蚁群会"锁死"在最开始走通的那条路上——哪怕它绕远。真实蚁群用两种策略对冲：一部分蚂蚁永远保持浪游（"侦察兵"），加上持续挥发，让错误路径有机会被清算。</p>
+
+    <h2><span class="h2no">9.2</span>从蚂蚁到算法：蚁群优化</h2>
+    <p>1991 年，马尔科·多里戈（Marco Dorigo）把蚂蚁的这套把戏翻译成了优化算法：<strong>蚁群优化</strong>（Ant Colony Optimization, ACO）。在算法里，"蚂蚁"是一批构造解的随机过程，也在地图上留下会挥发的"信息素"记录——旅行商问题、通信网络路由、物流调度，都在它的射程之内。它的哲学与遗传算法一脉相承：<em>不靠梯度、不靠解析，靠一群平庸个体的探索 + 反馈。</em></p>
+
+    <h2><span class="h2no">9.3</span>无名之辈的三重奏</h2>
+    <p>蚂蚁教会我们的事可以被抽象成群体智能的三件套：<strong>正反馈</strong>（放大有效的行为）、<strong>负反馈</strong>（清除过时的信号）、<strong>随机性</strong>（保持探索）。这三样东西凑在一起，群体就在没有任何领导者的情况下具备了"决策"能力：</p>
+    <ul>
+      <li>蚁群能选出更大的巢穴（岩缝投票）；</li>
+      <li>蜜蜂能通过"摇摆舞"投票，在多个候选蜂巢里选举出一个——直到候选地的支持者达到"法定人数"（quorum），蜂群便起飞搬家（托马斯·西利的研究，见米歇尔书中对蜂群决策的引用）；</li>
+      <li>而你可能已经想到：鸟群（第 1 章）、蚁群、蜂群——用的是同一份设计说明书。</li>
+    </ul>
+
+    <h2><span class="h2no">9.4</span>免疫系统：更安静的蚁群</h2>
+    <p>米歇尔在第 12 章把镜头转向了身体内部。免疫系统是一支没有指挥官的军队：数以亿计的细胞在各处独立巡逻，用局部信号互相激活或抑制；它<strong>分布式地</strong>识别"自己 vs 非己"，靠克隆选择与抗体变异实现"学习"，用免疫记忆实现"记住"。这与蚁群是同构的：<em>个体简单、局部通信、全局协调、持续适应。</em></p>
+    <p>史蒂芬妮·福里斯特（Stephanie Forrest）等人在 1990 年代把免疫思想建成计算模型（ARTIS），也反过来拿免疫系统研究了"分布式检测系统"的通用原理——从计算机入侵检测到异常监控，都在借用这套设计。复杂系统研究的魅力之一正是这样：<strong>一个系统里有效的老办法，会在另一个完全不相干的系统里重新出现</strong>。</p>
+    <div class="note">
+      <span class="note-t">为什么没有中央指挥反而更好？</span>
+      <p>中央指挥的系统有两个死穴：单点故障（指挥部没了全盘瘫痪）与信息瓶颈（所有情报必须汇总到一处才能决策）。分布式系统用冗余与局部响应换来了<strong>鲁棒性</strong>和<strong>速度</strong>——代价是要忍受"局部最优"和长时间的自协商。第 10 章我们会撞上一个反例：正因为分布，公共卫生的"指挥"才如此困难。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">9.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">蚁群最终聚集到较短路径上，最核心的机制是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 蚂蚁之间用触角传递了地图</button>
+    <button class="opt" type="button" data-k="b">B. 短路上往返更快，单位时间内沉积的信息素更多，正反馈把更多蚂蚁吸引过来</button>
+    <button class="opt" type="button" data-k="c">C. 蚁后向下属下达了路线指令</button>
+    <button class="opt" type="button" data-k="d">D. 纯属巧合，与路径长度无关</button>
+    <p class="explain">反复实验显示：初始选择有随机性，但"短 → 快 → 更多标记 → 更多跟随"的自增强循环会让短路径胜出。这是群体智能里最干净的一例"涌现出来的优化"。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">如果完全关掉信息素挥发，对蚁群会有什么影响？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 毫无影响，效率更高</button>
+    <button class="opt" type="button" data-k="b">B. 蚂蚁会全部聚在巢里</button>
+    <button class="opt" type="button" data-k="c">C. 旧路径永不消失，一旦探索中发现更优路线，系统也难以及时切换——适应环境变化的能力损失</button>
+    <button class="opt" type="button" data-k="d">D. 食物会被更快搬完</button>
+    <p class="explain">挥发就是"遗忘"。没有负反馈，历史偏好会永远压住新证据——这正是许多僵化系统的通病：不是学不动，而是"忘不掉"。实验里把挥发拉到最低试试，再换条路线就难了。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">蚁群、鸟群、蜂群、免疫系统共同的设计特征是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 没有中央控制、个体只依据局部信息行动、全局模式从相互作用中涌现</button>
+    <button class="opt" type="button" data-k="b">B. 都有一位"蚁后 / 头鸟 / 首领细胞"发号施令</button>
+    <button class="opt" type="button" data-k="c">C. 都靠统一的中央数据库存储全局信息</button>
+    <button class="opt" type="button" data-k="d">D. 都只能适应单一不变的环境</button>
+    <p class="explain">分布式、局部化、涌现——这套设计以鲁棒和可扩展著称，代价是"解释责任"落在了每个个体身上，也落在了它们之间的相互作用里。这也是复杂系统研究最通用的"人物设定"。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>下一章离开实验室，走向现实：把第 7 章的网络和第 9 章的"分布式"拼在一起，就得到公共卫生官员的噩梦与希望——<strong>流行病</strong>。你将亲手验证：为什么有无标度枢纽的网络里，"群体免疫"是个更微妙的词。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch08-scaling.html"><span class="dir">← 上一章</span><span class="t">幂律与标度</span></a>
+      <a class="next" href="ch10-realworld.html"><span class="dir">下一章 →</span><span class="t">复杂系统的现实应用</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 09：蚁群觅食
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("ants");
+  if (!cv) return;
+  const LW = 960, LH = 536;
+  const CELL = 8, COLS = 120, ROWS = 67;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* 环境 */
+  const wall = new Uint8Array(COLS * ROWS);
+  const ph = new Float32Array(COLS * ROWS);       // 食物信息素
+  const dist = new Int32Array(COLS * ROWS);       // 到巢的距离场（BFS）
+  const NEST = { cx: 14, cy: 33 };
+  const FOOD = { cx: 102, cy: 14 };
+  const nestPx = { x: NEST.cx * CELL + CELL / 2, y: NEST.cy * CELL + CELL / 2 };
+  const foodPx = { x: FOOD.cx * CELL + CELL / 2, y: FOOD.cy * CELL + CELL / 2 };
+
+  // 造墙：一道竖墙，吃掉中间一段，只剩上下两条通道
+  for (let y = 20; y <= 58; y++) {
+    for (let x = 58; x <= 59; x++) wall[y * COLS + x] = 1;
+  }
+
+  // 巢的距离场
+  (function buildDist() {
+    dist.fill(-1);
+    const start = NEST.cy * COLS + NEST.cx;
+    dist[start] = 0;
+    const q = [start];
+    for (let qi = 0; qi < q.length; qi++) {
+      const i = q[qi], cx = i % COLS, cy = Math.floor(i / COLS);
+      const nb = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
+      for (const p of nb) {
+        if (p[0] < 0 || p[1] < 0 || p[0] >= COLS || p[1] >= ROWS) continue;
+        const j = p[1] * COLS + p[0];
+        if (wall[j] || dist[j] >= 0) continue;
+        dist[j] = dist[i] + 1;
+        q.push(j);
+      }
+    }
+  })();
+
+  /* 参数 */
+  let nAnts = 100, speed = 1.6, evapLvl = 4, depLvl = 6, randLvl = 0.35;
+  let playing = true, delivered = 0, tripTimes = [], ants = [];
+
+  function evapFactor() { return 1 - evapLvl * 0.00015; }
+  function deposit() { return 0.30 * depLvl; }
+
+  function phAt(x, y) {
+    const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+    if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS) return 0;
+    const i = cy * COLS + cx;
+    if (wall[i]) return 0;
+    return ph[i];
+  }
+  function wallAt(x, y) {
+    const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+    if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS) return true;
+    return wall[cy * COLS + cx] === 1;
+  }
+  function distAt(x, y) {
+    const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+    if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS) return 9999;
+    return dist[cy * COLS + cx];
+  }
+
+  const angDiff = function (a, b) {
+    let d = a - b;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  };
+
+  /* 食物处的距离场值（用于给信息素加梯度） */
+  const DIST_FOOD = Math.max(1, dist[FOOD.cy * COLS + FOOD.cx]);
+
+  function spawnAnts() {
+    ants = [];
+    for (let i = 0; i < nAnts; i++) {
+      ants.push({
+        x: nestPx.x + CT.rand(-6, 6),
+        y: nestPx.y + CT.rand(-6, 6),
+        th: CT.rand(0, Math.PI * 2),
+        state: "search",
+        t0: 0,
+      });
+    }
+    document.getElementById("anAlive").textContent = ants.length;
+  }
+
+  function reset() {
+    ph.fill(0);
+    delivered = 0;
+    tripTimes = [];
+    document.getElementById("anDeliv").textContent = "0";
+    document.getElementById("anTrip").textContent = "—";
+    spawnAnts();
+  }
+
+  /* 单帧推进 */
+  function stepAnts() {
+    const sp = speed;
+    const R = randLvl;
+    for (const a of ants) {
+      let desired = a.th;
+      if (a.state === "search") {
+        // 探测前方三个方向的信息素
+        let bestA = null, bestV = 0;
+        for (const off of [-0.55, 0, 0.55]) {
+          const th = a.th + off;
+          const v = phAt(a.x + Math.cos(th) * 13, a.y + Math.sin(th) * 13);
+          if (v > bestV) { bestV = v; bestA = th; }
+        }
+        if (bestV > 4 && bestA !== null) {
+          desired = bestA + CT.rand(-0.25, 0.25) * R;
+        } else {
+          desired = a.th + CT.rand(-0.30, 0.30) * (0.5 + R);
+        }
+        // 巢附近向外偏置，防止原地打转
+        const dx = a.x - nestPx.x, dy = a.y - nestPx.y;
+        const dd = Math.hypot(dx, dy);
+        if (dd < 70) {
+          desired = Math.atan2(dy, dx) + CT.rand(-0.6, 0.6);
+        }
+        if (wallAt(a.x + Math.cos(a.th) * 10, a.y + Math.sin(a.th) * 10)) {
+          desired = a.th + CT.pick([-1, 1]) * CT.rand(1.0, 2.0);
+        }
+        const turn = Math.max(-0.16, Math.min(0.16, angDiff(desired, a.th)));
+        a.th += turn;
+        a.x += Math.cos(a.th) * sp;
+        a.y += Math.sin(a.th) * sp;
+        // 捡到食物？
+        if (Math.hypot(a.x - foodPx.x, a.y - foodPx.y) < 12) {
+          a.state = "return";
+          a.t0 = performance.now();
+        }
+      } else {
+        // 返回：沿距离场下坡
+        let bestD = distAt(a.x, a.y), bestTh = a.th;
+        for (let k = 0; k < 8; k++) {
+          const th = a.th + (k - 4) * 0.35;
+          const d = distAt(a.x + Math.cos(th) * 12, a.y + Math.sin(th) * 12);
+          if (d >= 0 && d < bestD) { bestD = d; bestTh = th; }
+        }
+        desired = bestTh + CT.rand(-0.3, 0.3) * R;
+        if (wallAt(a.x + Math.cos(a.th) * 10, a.y + Math.sin(a.th) * 10)) {
+          desired = a.th + CT.pick([-1, 1]) * CT.rand(1.0, 2.0);
+        }
+        const turn = Math.max(-0.2, Math.min(0.2, angDiff(desired, a.th)));
+        a.th += turn;
+        // 标记信息素（离食物越近越浓，形成可攀爬的梯度）
+        const cx = Math.floor(a.x / CELL), cy = Math.floor(a.y / CELL);
+        if (cx >= 0 && cy >= 0 && cx < COLS && cy < ROWS) {
+          const i = cy * COLS + cx;
+          if (!wall[i]) {
+            const dcur = Math.max(0, dist[i]);
+            const frac = Math.min(1, dcur / DIST_FOOD);
+            ph[i] = Math.min(120, ph[i] + deposit() * (0.25 + 1.75 * frac));
+          }
+        }
+        a.x += Math.cos(a.th) * sp;
+        a.y += Math.sin(a.th) * sp;
+        // 到家？
+        if (Math.hypot(a.x - nestPx.x, a.y - nestPx.y) < 10) {
+          a.state = "search";
+          delivered++;
+          if (a.t0) {
+            tripTimes.push((performance.now() - a.t0) / 1000);
+            if (tripTimes.length > 8) tripTimes.shift();
+          }
+          document.getElementById("anDeliv").textContent = delivered;
+          const tEl = document.getElementById("anTrip");
+          if (tripTimes.length) {
+            let sum = 0;
+            for (const t of tripTimes) sum += t;
+            tEl.textContent = (sum / tripTimes.length).toFixed(1) + " s";
+          }
+        }
+      }
+      // 边界
+      a.x = Math.max(3, Math.min(LW - 3, a.x));
+      a.y = Math.max(3, Math.min(LH - 3, a.y));
+      // 撞墙则转身
+      const tx = a.x + Math.cos(a.th) * 4, ty = a.y + Math.sin(a.th) * 4;
+      if (wallAt(tx, ty)) {
+        a.x -= Math.cos(a.th) * sp;
+        a.y -= Math.sin(a.th) * sp;
+        a.th += Math.PI / 2 + CT.rand(-0.5, 0.5);
+      }
+    }
+  }
+
+  /* 渲染：信息素用离屏小画布放大 */
+  const off = document.createElement("canvas");
+  off.width = COLS; off.height = ROWS;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(COLS, ROWS);
+  let frameNo = 0;
+
+  function render() {
+    // 挥发 + 扩散
+    const f = evapFactor();
+    for (let i = 0; i < ph.length; i++) {
+      ph[i] *= f;
+      if (ph[i] < 0.01) ph[i] = 0;
+    }
+    if (frameNo % 4 === 0) {
+      // 简化扩散（就地）
+      for (let y = 1; y < ROWS - 1; y++) {
+        for (let x = 1; x < COLS - 1; x++) {
+          const i = y * COLS + x;
+          if (wall[i]) continue;
+          const avg = (ph[i - 1] + ph[i + 1] + ph[i - COLS] + ph[i + COLS]) * 0.25;
+          ph[i] = ph[i] * 0.82 + avg * 0.18;
+        }
+      }
+    }
+
+    // 画布
+    ctx.fillStyle = "#0a0e13";
+    ctx.fillRect(0, 0, LW, LH);
+
+    // 信息素（对数映射）
+    const d = img.data;
+    for (let i = 0; i < ph.length; i++) {
+      const v = ph[i] > 0 ? Math.min(1, Math.log(1 + ph[i]) / Math.log(1 + 60)) : 0;
+      const p = i * 4;
+      d[p] = 240; d[p + 1] = 169; d[p + 2] = 76;
+      d[p + 3] = Math.round(v * 235);
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0, 0, COLS, ROWS, 0, 0, LW, LH);
+
+    // 墙壁
+    ctx.fillStyle = "#1b2430";
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        if (wall[y * COLS + x]) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+    ctx.strokeStyle = "#2b3746";
+    ctx.strokeRect(58 * CELL, 20 * CELL, 2 * CELL, 39 * CELL);
+
+    // 巢
+    ctx.fillStyle = "#2a1717";
+    ctx.beginPath(); ctx.arc(nestPx.x, nestPx.y, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ee6a5a";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(nestPx.x, nestPx.y, 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.fillStyle = "#74889b";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("巢", nestPx.x + 20, nestPx.y - 6);
+
+    // 食物
+    for (let k = 0; k < 26; k++) {
+      const ang = k / 26 * Math.PI * 2;
+      const rr = 4 + (k % 3) * 4;
+      ctx.fillStyle = k % 2 ? "#57d98b" : "#3f9e63";
+      ctx.beginPath();
+      ctx.arc(foodPx.x + Math.cos(ang) * rr, foodPx.y + Math.sin(ang) * rr, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#74889b";
+    ctx.fillText("食物", foodPx.x + 24, foodPx.y - 6);
+
+    // 蚂蚁
+    for (const a of ants) {
+      if (a.state === "return") {
+        ctx.fillStyle = "#f0a94c";
+        ctx.beginPath(); ctx.arc(a.x, a.y, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffe2b0";
+        ctx.beginPath();
+        ctx.arc(a.x + Math.cos(a.th) * 3.4, a.y + Math.sin(a.th) * 3.4, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#5fc8e8";
+        ctx.beginPath(); ctx.arc(a.x, a.y, 1.9, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    frameNo++;
+  }
+
+  /* 主循环 */
+  CT.ticker(function () {
+    if (!playing) return;
+    stepAnts();
+    render();
+  }, 60);
+
+  /* 控件 */
+  const playBtn = document.getElementById("anPlay");
+  playBtn.addEventListener("click", function () {
+    playing = !playing;
+    playBtn.textContent = playing ? "❚❚ 暂停" : "▶ 继续";
+    playBtn.setAttribute("aria-pressed", String(playing));
+  });
+  document.getElementById("anReset").addEventListener("click", reset);
+  CT.range("anCount", function (v) {
+    nAnts = v;
+    spawnAnts();
+    return String(v);
+  });
+  CT.range("anSpeed", function (v) { speed = v; return v.toFixed(1); });
+  CT.range("anEvap", function (v) { evapLvl = v; return String(v); });
+  CT.range("anDep", function (v) { depLvl = v; return String(v); });
+  CT.range("anRand", function (v) { randLvl = v / 100; return v + "%"; });
+  window.addEventListener("resize", function () { setTimeout(render, 60); });
+
+  reset();
+  render();
+})();
+</script>
+</body>
+</html>

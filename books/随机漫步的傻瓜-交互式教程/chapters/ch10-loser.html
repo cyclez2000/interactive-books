@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f6b57'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f2eee3' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<title>第十章 · 输家通吃 — 《随机漫步的傻瓜》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch10">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 10 / 12 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">输家通吃</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第十章 · LOSER TAKES ALL</p>
+    <span class="opener-num" aria-hidden="true">10</span>
+    <h1>输家通吃</h1>
+    <p class="lede">涨 50% 再跌 50%，你剩下 75%，不是 100%。这不是算术错误，而是<strong>复利的非线性</strong>：收益按更大的基数计算，损失却按已经缩小的基数继续削减。一次大损失，会永久改变你回本所需的涨幅。塔勒布说，市场不是“平均分配”的，它更像“输家通吃”——谁先出局，谁就失去后面所有机会。</p>
+    <p class="bookmap">原书对应：<b>第二部《打字机前的猴子》</b>第 10 章「输家通吃」——非线性、路径依赖、波动率拖累、回本的不对称</p>
+  </header>
+
+  <!-- ============ 实验 10A：波动率磨盘 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 10A · 波动率磨盘 — 为什么大起大落会吃掉收益</h2>
+      <span class="panel-sub">交替上涨 r% 与下跌 r% · 算术平均为 0 · 几何结果却为负</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="volMill" aria-label="左侧是交替涨跌的净值曲线，整体向下；右侧是不同损失幅度下回本所需涨幅的柱状图，损失越深，所需涨幅增长得越快"></canvas>
+      <p class="figcap">左图：每一期先涨 <b>r%</b>，再跌 <b>r%</b>，如此重复。算术平均是 0，但净值一路向下——因为 <b>(1+r)(1−r)=1−r²</b>，每一对涨跌都会留下一个 <b>r²</b> 的缺口。波动越大，缺口越大，这就是“波动率拖累”。右图：亏损越深，回本所需的涨幅越不成比例——亏 50% 需要涨 100%，亏 80% 需要涨 400%。<b>大损失不是“少赚”，而是把复利的起点永久改低。</b></p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="vmR">每次涨跌幅度 r</label><input id="vmR" type="range" min="5" max="60" step="1" value="30"><output>30%</output></div>
+        <div class="ctl"><label for="vmT">涨跌对数（期）</label><input id="vmT" type="range" min="10" max="100" step="5" value="60"><output>60 期</output></div>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="vmAgain">重播</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">期末净值<b class="amber" id="vmFinal">—</b></span>
+      <span class="stat">每期几何收益<b class="red" id="vmGeo">—</b></span>
+      <span class="stat">每期算术收益<b class="plain" id="vmArith">—</b></span>
+      <span class="stat">波动拖累<b class="cyan" id="vmDrag">—</b></span>
+      <span class="stat">最大回撤<b id="vmDD">—</b></span>
+    </div>
+    <p class="panel-note">玩法：把 r 从 10% 拖到 50%，看期末净值如何加速下跌——<b>拖累大致按 r² 增长</b>，不是线性的。再把期数拉长：每多一对涨跌，就多削一层。然后看右图，找到 50% 那根柱子：亏一半需要涨一倍才回本。这就是为什么塔勒布说“先避免大损失”，而不是“先追求高收益”——<b>你可以承受很多次小亏，但承受不起一次归零</b>。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">10.1</span>涨跌不对称</h2>
+    <p>大多数人直觉上把“跌 50%”和“涨 50%”当成对称的两件事。它们不是。<strong>跌 50% 后，你需要涨 100% 才回到原点</strong>；跌 80% 后，你需要涨 400%。亏损越深，回本所需的涨幅越接近无穷——这就是“输家通吃”的数学基础。</p>
+    <p>塔勒布用这个简单的不对称，反驳了很多“平均收益”的叙事：一个策略可以“平均”很漂亮，但只要你经历过一次足够深的回撤，你的资本基数就永久变小了，后面的复利都要从这个更小的基数开始。</p>
+
+    <h2><span class="h2no">10.2</span>波动率拖累</h2>
+    <p>即使没有一次性的崩盘，单纯的波动也会吃掉收益。假设你每一期先涨 r%、再跌 r%，长期下来，你的几何收益是负的，尽管算术平均是 0。原因就是 <strong>(1+r)(1−r)=1−r²</strong>：每一对涨跌都留下一个缺口，波动越大，缺口越大。</p>
+    <p>这不是“运气不好”，而是<em>乘法过程的结构</em>。在加法世界里，+10 和 −10 抵消；在乘法世界里，×1.1 和 ×0.9 不抵消，而是 ×0.99。金融收益是乘法过程，所以波动本身就是一种成本。</p>
+
+    <h2><span class="h2no">10.3</span>路径依赖与吸收壁</h2>
+    <p>如果两次下跌之间你有收入、可以补仓，路径会不同；如果你加了杠杆、被迫平仓，路径也会不同。塔勒布关心的不是“平均路径”，而是<strong>你的路径</strong>：你有没有在最低点被迫离场？你有没有在回撤中失去继续参与的能力？</p>
+    <p>一旦存在“吸收壁”（破产、清盘、失去信誉），路径就变得不可逆。你不能说“长期来看会涨回来”，因为<em>你可能等不到长期</em>。这就是为什么他反复强调生存第一：先保证不出局，再谈期望值。</p>
+
+    <h2><span class="h2no">10.4</span>先避免大损失，再谈收益</h2>
+    <p>塔勒布的策略不是“预测下一次涨跌”，而是<strong>构造一个不会因一次错误而出局的结构</strong>：限制单次损失、保留现金、避免高杠杆、用正偏态的方式参与上行。它听起来保守，但它解决的是“输家通吃”的问题——只要你还在场上，就还有下一次；一旦出局，后面所有的机会都与你无关。</p>
+    <p>这也是全书反复出现的主题：<em>不是最大化期望，而是最大化“活到兑现”的概率</em>。在乘法世界里，生存本身就是收益的一部分。</p>
+    <div class="quote">
+      “先活下来，再谈收益。”
+      <cite>对“输家通吃”的实践概括 · 原书第 10 章</cite>
+    </div>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验用的是<b>确定性的交替涨跌</b>，不是随机市场；它把“波动拖累”从噪声里隔离出来，让你看清乘法结构。真实收益还有漂移、尾部事件、相关性与杠杆，但方向相同：<b>波动越大、损失越深，复利越难恢复</b>。</p>
+    </div>
+    <p>下一章进入“概率盲”：为什么我们明知道这些数学，还是会在三扇门、连续正面、下一次一定反转面前，做出错误的直觉判断？</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">亏掉 50% 后，回本需要上涨多少？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>50%</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>75%</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>100%</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>150%</span></button>
+    <p class="explain">从 1 跌到 0.5，要回到 1，需要 <b>0.5 × (1+x)=1</b>，所以 x=100%。这个不对称随损失加深而迅速变大：亏 80% 需要涨 400%。C 正确。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">“波动率拖累”指的是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>波动越大，平均收益一定越高</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>在乘法收益过程中，波动会让几何收益低于算术平均；波动越大，缺口越大</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>波动只影响心理，不影响净值</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>波动可以被完全分散掉</span></button>
+    <p class="explain">因为收益是相乘的，<b>(1+r)(1−r)=1−r²</b>，每一对涨跌都留下缺口；几何收益因此低于算术平均。B 正确。A 方向反了；C 忽视复利；D 过度承诺——分散能降低部分风险，但不能消除乘法结构。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么塔勒布把“避免大损失”放在“追求高收益”之前？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为大损失会永久降低资本基数，且可能触发吸收壁，让你失去后续参与的机会</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为收益完全不重要</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为市场永远不会上涨</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为亏损可以完全避免</span></button>
+    <p class="explain">关键在<b>不可逆性</b>：大损失改变复利起点，吸收壁则直接终止游戏。A 正确。B、C 是极端化；D 不现实——塔勒布说的是“限制”，不是“消灭”。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>数学已经很清楚，但人脑并不按数学运行。下一章看“概率盲”：为什么我们会在三扇门、连续正面和“下一次一定反转”面前，反复掉进同一个坑？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch09-fry-egg.html"><span class="dir">← 上一章</span><span class="t">买卖比煎蛋容易</span></a>
+      <a class="next" href="ch11-probability-blind.html"><span class="dir">下一章 →</span><span class="t">概率盲与笼中鸽子</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 10A：波动率磨盘
+   每期先 +r% 再 −r%，共 T 对；几何收益 = (1−r²)^(T/2)...
+   右侧：不同损失幅度下的回本所需涨幅 L/(1−L)。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("volMill");
+  if (!cv) return;
+  const LW = 960, LH = 500;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0b1210", MINT = "#6ecf9b", AMBER = "#d9a441", RED = "#e06a55";
+  const CYAN = "#6fc3b0", LINE = "#22302a", DIM = "#7d9186", TXT = "#c9d6cd";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  let r = 0.30, T = 60;
+  let path = [], stats = null;
+
+  function build() {
+    path = [1];
+    let w = 1, peak = 1, dd = 0;
+    for (let t = 0; t < T; t++) {
+      w *= (1 + r); path.push(w);
+      if (w > peak) peak = w;
+      const d1 = 1 - w / peak; if (d1 > dd) dd = d1;
+      w *= (1 - r); path.push(w);
+      if (w > peak) peak = w;
+      const d2 = 1 - w / peak; if (d2 > dd) dd = d2;
+    }
+    const final = w;
+    const periods = T * 2;
+    const geo = Math.pow(final, 1 / Math.max(1, periods)) - 1;
+    stats = { final: final, geo: geo, arith: 0, dd: dd };
+    paintStats();
+  }
+
+  function paintStats() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("vmFinal") || !stats) return;
+    $("vmFinal").textContent = stats.final < 0.001 ? "<0.001×" : stats.final.toFixed(3) + "×";
+    $("vmGeo").textContent = (stats.geo * 100).toFixed(1) + "%";
+    $("vmArith").textContent = "0.0%";
+    $("vmDrag").textContent = (Math.abs(stats.geo) * 100).toFixed(1) + "%";
+    $("vmDD").textContent = (stats.dd * 100).toFixed(0) + "%";
+  }
+
+  function label(t, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    label("交替涨跌：每期 +" + (r * 100).toFixed(0) + "% / −" + (r * 100).toFixed(0) + "%", 28, 30, TXT, "600 12.5px " + MONO);
+    label("算术平均 = 0 · 共 " + (T * 2) + " 期 · 几何结果是负的", 28, 48, DIM, "10px " + MONO);
+
+    if (!path.length) return;
+    /* 左：净值路径 */
+    const X0 = 62, X1 = 590, Y0 = 82, Y1 = 386;
+    let lo = Math.min.apply(null, path), hi = Math.max.apply(null, path);
+    lo = Math.max(1e-9, lo * 0.8); hi = hi * 1.05;
+    function xOf(i) { return X0 + (X1 - X0) * i / (path.length - 1); }
+    function yOf(v) { return Y1 - (Math.log10(Math.max(1e-9, v)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (Y1 - Y0); }
+    function fmtV(v) { return v >= 0.01 ? v.toFixed(2) : v.toExponential(1).replace("e-", "e−"); }
+
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const y = Y1 - (Y1 - Y0) * g / 4 + 0.5;
+      ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke();
+      const v = Math.pow(10, Math.log10(lo) + (Math.log10(hi) - Math.log10(lo)) * g / 4);
+      ctx.fillStyle = DIM; ctx.font = "9px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(fmtV(v) + "×", X0 - 6, y);
+    }
+    ctx.beginPath();
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 2;
+    for (let i = 0; i < path.length; i++) {
+      const x = xOf(i), y = yOf(path[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = RED;
+    ctx.beginPath(); ctx.arc(X1, yOf(path[path.length - 1]), 3.5, 0, Math.PI * 2); ctx.fill();
+    const lastV = path[path.length - 1];
+    label(lastV < 0.001 ? "<0.001×" : lastV.toFixed(3) + "×", X1 - 4, yOf(lastV) - 10, RED, "10px " + MONO, "right");
+
+    /* 右：回本所需涨幅 */
+    const HX = 650, HY = 100, HW = 270, HH = 280;
+    label("亏损后，回本需要涨多少", HX, HY - 14, TXT, "10.5px " + MONO);
+    const losses = [0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9];
+    const need = losses.map(function (L) { return L / (1 - L); });
+    const maxNeed = 4;
+    const bw = HW / losses.length;
+    for (let i = 0; i < losses.length; i++) {
+      const h = Math.min(1, need[i] / maxNeed) * HH;
+      const x = HX + i * bw;
+      ctx.fillStyle = need[i] > 1 ? "rgba(224,106,85,.7)" : "rgba(217,164,65,.7)";
+      ctx.fillRect(x + 4, HY + HH - h, bw - 8, h);
+      ctx.fillStyle = TXT; ctx.font = "9px " + MONO;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("−" + (losses[i] * 100) + "%", x + bw / 2, HY + HH + 6);
+      ctx.fillStyle = need[i] > 1 ? RED : AMBER;
+      ctx.fillText((need[i] * 100).toFixed(0) + "%", x + bw / 2, HY + HH - h - 14);
+    }
+    ctx.strokeStyle = LINE; ctx.strokeRect(HX + 0.5, HY + 0.5, HW, HH);
+    label("横轴：亏损幅度 · 柱高：回本所需涨幅（超过 400% 已截断）", HX, HY + HH + 26, DIM, "9px " + MONO);
+
+    label("每一对涨跌留下 r² 的缺口：r 越大，复利被磨得越快", 28, LH - 20, DIM, "10px " + MONO);
+  }
+
+  CT.range("vmR", function (v) { r = v / 100; build(); draw(); return v + "%"; });
+  CT.range("vmT", function (v) { T = Math.round(v); build(); draw(); return T + " 期"; });
+  document.getElementById("vmAgain").addEventListener("click", function () { build(); draw(); });
+
+  build();
+  draw();
+  window.addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>
+

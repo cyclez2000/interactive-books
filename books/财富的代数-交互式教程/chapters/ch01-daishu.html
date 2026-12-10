@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 课 · 财富的代数：为什么收入不等于财富 — 《财富的代数》财富工坊</title>
+<meta name="description" content="《财富的代数》第一课：两个收入相差一倍多的人，二十年后谁更有钱？用财富代数计算器拨动收入、储蓄率、时间与收益率，看清财富真正的构成。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 课私有样式 c01- ===== */
+.c01-profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.c01-profile {
+  text-align: left; border: 1px solid var(--line); background: var(--card);
+  padding: 12px 13px 11px; cursor: pointer; font-family: inherit; color: inherit;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.c01-profile:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 22%, var(--card)); }
+.c01-profile.active { border-color: var(--ph2); background: color-mix(in srgb, var(--ph2-soft) 34%, var(--card)); }
+.c01-profile .c01-pno { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--muted); }
+.c01-profile h4 { margin: 4px 0 5px; font-size: 14.5px; }
+.c01-profile p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+.c01-reveal { display: none; margin: 0 0 6px; border-top: 1px dashed var(--line-strong); padding-top: 12px; }
+.c01-reveal.show { display: block; }
+.c01-rrow { display: grid; grid-template-columns: minmax(96px, 132px) minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); align-items: baseline; }
+.c01-rrow:last-of-type { border-bottom: 0; }
+.c01-rname { font-family: var(--serif); font-weight: 700; font-size: 13px; }
+.c01-rtext { font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+.c01-rtext b { color: var(--dian-2); }
+.c01-rtext em { font-style: normal; color: var(--zhu); }
+.c01-note { margin: 12px 0 0; font-family: var(--kai); font-size: 12.5px; line-height: 1.8; color: var(--ink-3); padding-top: 10px; border-top: 1px dashed var(--line); }
+.c01-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 4px 0 12px; }
+.c01-field { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 46%, var(--card)); padding: 10px 12px 9px; }
+.c01-field label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.c01-field label b { font-family: var(--serif); font-size: 18px; color: var(--qing-2); }
+.c01-field input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--dian); }
+.c01-field .c01-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: var(--muted); }
+.c01-out { margin: 14px 0 0; padding: 13px 15px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 28%, var(--card)); display: none; }
+.c01-out.show { display: block; }
+.c01-out h4 { margin: 0 0 8px; font-size: 14px; }
+.c01-out p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c01-out p:last-child { margin-bottom: 0; }
+.c01-out .c01-big { font-family: var(--serif); font-size: 26px; color: var(--dian-2); font-weight: 700; }
+.c01-out .c01-big small { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-left: 4px; }
+.c01-out .c01-sens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.c01-out .c01-sens div { border: 1px solid var(--line); background: var(--card); padding: 8px 10px; font-size: 12px; line-height: 1.7; color: var(--ink-2); }
+.c01-out .c01-sens b { color: var(--dian-2); }
+.c01-out .c01-sens em { font-style: normal; color: var(--zhu); }
+.c01-off { display: none; }
+@media (max-width: 760px) {
+  .c01-profiles, .c01-sliders { grid-template-columns: 1fr; }
+  .c01-rrow { grid-template-columns: 1fr; gap: 2px; }
+  .c01-out .c01-sens { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">财富的代数</span> <span class="bs">财富工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 01 / 08 · PART I</span>
+<span class="tb-title">财富的代数</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 01 · THE ALGEBRA OF WEALTH</p>
+<p class="chapno">第 <b>01</b> / 08 课 · PART I · 认知 · <span class="coords">约 30 分钟</span></p>
+<h1>财富的代数：<br>为什么收入不等于财富</h1>
+<p class="lede">李昂三十二岁，在一家互联网公司做运营，月入三万（教学示例，下同）。他工作八年，税后收入加起来接近三百万，可银行卡、基金、公积金全部加起来不到十万块。另一边，他的大学同学周敏在中学教书，月入一万二，工作年限还少两年，账上却有十五万，还有一份雷打不动的定投。李昂想不通：我明明赚得比她多一倍多，为什么越忙越穷？这一课不打算安慰你「钱不是最重要的」，而是把财富拆成一道你能亲手拨动的算术题，让你看清楚：你和钱之间，到底少算了哪几个变量。</p>
+<p class="bookmap">原书对应：<b>导论与全书框架（大意）</b> · 财富 · 储蓄率 · 复利 · 四个变量</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 01</span>
+<h2>财富代数计算器</h2>
+<span class="station-sub">THE WEALTH ALGEBRA CALCULATOR</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先看清结构，再谈数字</h3>
+<p class="mini">这件工具只做三件事：先让你判断「收入高的人是不是更有钱」，再让你拨动自己的收入、储蓄率、时间与收益率，最后看每个变量动一下，结果差多少。下面的公式、对照人物与比例都是本教程的教学概括与教学示例，不是原书原文，也不构成投资建议；收益率 6% 只是一条假设，不代表未来。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 01 · 教学示例</span></div>
+<p class="quote">李昂：月入 3 万，月支出 2.8 万，工作八年，存款不到 10 万。周敏：月入 1.2 万，月支出 0.7 万，存款 15 万，每月自动定投 2000 元。如果两人都按现在的方式再走二十年，假设年化收益 6%，你猜谁更有钱？</p>
+<p>这份材料要逼你做一个我们每天都在做、却很少算清楚的动作：把「收入高」直接当成「更有钱」。算完之后，你会看到这个动作错在哪。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">第一步 · 下注：二十年后谁更有钱？</span>
+<span class="wb-status" id="c01-status" aria-live="polite">先选一个人，再揭晓</span>
+</div>
+<div class="wb-body">
+<div class="c01-profiles" role="group" aria-label="两位对照人物">
+<button class="c01-profile" type="button" data-p="a" aria-pressed="false">
+<span class="c01-pno">人物 A · 高收入低储蓄</span>
+<h4>李昂</h4>
+<p>月入 3 万，月支出 2.8 万，几乎没有积蓄；收入还在涨，支出也跟着涨。</p>
+</button>
+<button class="c01-profile" type="button" data-p="b" aria-pressed="false">
+<span class="c01-pno">人物 B · 中等收入高储蓄</span>
+<h4>周敏</h4>
+<p>月入 1.2 万，月支出 0.7 万，存款 15 万，每月自动定投 2000 元。</p>
+</button>
+</div>
+<div class="c01-reveal" id="c01-reveal">
+<div class="c01-rrow"><span class="c01-rname">李昂</span><span class="c01-rtext">月存 2000 元，一年 2.4 万，按假设 6% 复利 20 年 ≈ <b>92 万元</b>；而且他大概率撑不了 20 年——一次失业就要动用积蓄。</span></div>
+<div class="c01-rrow"><span class="c01-rname">周敏</span><span class="c01-rtext">月存 5000 元，一年 6 万，按假设 6% 复利 20 年 ≈ <b>279 万元</b>，加上已有存款，差距接近 190 万。</span></div>
+<p class="c01-note">李昂的收入是周敏的 <b>2.5 倍</b>，二十年后财富却只有她的 <em>三分之一</em>。差别不在工资条上，而在三个变量里：他每个月留下多少、留下了多久、有没有让钱继续工作。（均为教学示例与假设，不计税与通胀。）</p>
+</div>
+<p class="hint" id="c01-reveal-hint" style="margin:6px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted)">选好之后点「提交 / 检查」揭晓两人的二十年后。</p>
+
+<div style="margin-top:16px;border-top:1px dashed var(--line-strong);padding-top:14px;">
+<p class="chip-row-label">第二步 · 算自己：把四个变量拨到你的真实数字</p>
+<div class="c01-sliders">
+<div class="c01-field">
+<label for="c01-income">月收入（税后） <b id="c01-income-v">20000</b></label>
+<input type="range" id="c01-income" min="3000" max="80000" value="20000" step="1000" aria-label="月收入，3000 到 80000 元">
+<span class="c01-scale"><span>3000</span><span>80000</span></span>
+</div>
+<div class="c01-field">
+<label for="c01-rate">储蓄率 <b id="c01-rate-v">15%</b></label>
+<input type="range" id="c01-rate" min="0" max="70" value="15" step="1" aria-label="储蓄率，0 到 70 百分比">
+<span class="c01-scale"><span>0% · 月光</span><span>70% · 极简</span></span>
+</div>
+<div class="c01-field">
+<label for="c01-return">假设年化收益 <b id="c01-return-v">6%</b></label>
+<input type="range" id="c01-return" min="0" max="10" value="6" step="0.5" aria-label="假设年化收益，0 到 10 百分比">
+<span class="c01-scale"><span>0%</span><span>10%</span></span>
+</div>
+<div class="c01-field">
+<label for="c01-years">年限 <b id="c01-years-v">20 年</b></label>
+<input type="range" id="c01-years" min="5" max="40" value="20" step="1" aria-label="投资年限，5 到 40 年">
+<span class="c01-scale"><span>5 年</span><span>40 年</span></span>
+</div>
+</div>
+
+<div class="c01-out" id="c01-out"></div>
+</div>
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c01-submit" type="button">提交 / 检查</button>
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint" id="c01-hint">操作提示：先选一个人；再拖四条滑杆；最后点提交看结果。</span>
+</div>
+</div>
+
+<div class="c01-conclusion c01-off" id="c01-conclusion">
+<h4>收束 · 把「收入」换成「结构」</h4>
+<p>财富不是收入，而是「你每个月留下的钱」经过时间与收益放大后的结果。收入决定你能留多少的空间，储蓄率与时间决定你实际留下多少——而这两件事，比挑对一只基金要可控得多。</p>
+<p>这个判断的边界是：它不是让所有人都去省钱。当收入低到覆盖不了基本生活时，第一变量是提高收入；当储蓄率已经靠透支健康来维持时，第一变量是恢复收支平衡。财富的代数不是道德标准，它是一个需要按你的真实数字求解的方程。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>收入是「流量」，财富是「存量」。月入三万、花掉两万八，和一个收入不高但每月稳定留下一笔的人相比，前者只是在替消费打工。别把工资条上的数字当成财富的进度条。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>收入很高，为什么还是没钱</h2>
+<p>先承认一个反常识的事实：我们大多数人并不是「不会赚钱」，而是「留不住钱」。李昂的例子并不极端——月入三万，在二线城市已经是不错的收入，但房租、通勤、请客、换手机、偶尔一趟旅行加起来，月底剩下的永远只有一两千。更麻烦的是，这种状态会随着收入上涨而自动放大：加薪那天他很开心，三个月后发现存款还是没变，只是房子换得离公司更近了，外卖点得更贵了。</p>
+<p>这就是流量和存量的差别。收入是流量，像水龙头流出来的水；财富是存量，是你在水池里攒下的水位。水龙头开得再大，如果池底有个同样大的洞，水位也只会停在低位。很多关于「财务自由」的内容只盯着水龙头，却从不问你池底的洞有多大——而那个洞，才是这道代数题里第一个要填的变量。</p>
+<p>所以第一课要先换一个提问方式。与其问「我怎样才能赚更多」，不如问：「我每个月的收入里，有多少真正变成了我的资产？」这个比例，就是储蓄率。它不需要你懂任何投资知识，今天就能算出来。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.2</span>财富是一道乘法题</h2>
+<p>加洛韦把书名起成「代数」，不是修辞。财富不是一个单变量函数，而是一组变量相乘的结果：你每年留下的钱、这些钱被放大的年限、放大它的收益率，以及你有没有在中途把本金打光。用本教程的教学概括写出来，大概是：<b>财富 ≈（收入 − 支出）× 时间的复利 ×（1 − 毁灭性错误的概率）</b>。这里的公式与权重是本教程为了讲清楚结构而做的简化，不是原书给出的公式。</p>
+<p>乘法结构有一个残酷的性质：<b>任何一项接近零，结果都接近零。</b>收入再高，储蓄率是零，结果就是零；储蓄率再高，钱放在活期里躺三十年，放大倍数也很小；前两项都好，但中途一次杠杆爆仓、一次重病没有保险，可能把结果一次性归零。反过来，乘法结构也有温柔的一面：你不需要每一项都做到极好，只要没有任何一项是零，时间是会替你工作的。</p>
+<p>把这道题展开，就是全书反复讲的四个变量。第一个是<b>斯多葛</b>：管住欲望与情绪，让「留在池子里的水」不被冲动消费和恐慌卖出带走——它负责「守」。第二个是<b>专注</b>：把时间投向自己擅长、市场也愿意付钱的方向，抬高收入这个上限——它负责「攻」。第三个是<b>时间</b>：早开始、长期留在场内，让复利有年限可以工作——它负责「放大」。第四个是<b>多元化</b>：不把身家押在单一资产或单一收入上，避免一次错误就把前面的积累清零——它负责「防」。</p>
+<div class="numgrid">
+<div class="numcard"><span class="num-b">守</span><span class="num-cap">斯多葛：管住欲望与情绪，不把本金交出去</span></div>
+<div class="numcard"><span class="num-b">攻</span><span class="num-cap">专注：把时间押在天赋与市场的交集上</span></div>
+<div class="numcard"><span class="num-b">放大</span><span class="num-cap">时间：早开始，让复利有足够的年限</span></div>
+<div class="numcard"><span class="num-b">防</span><span class="num-cap">多元化：分散风险，避免一次归零</span></div>
+</div>
+<p>后面七课，就是逐个拨动这四个变量。但今天，你要先看清它们之间是乘法，而不是加法——这意味着「我某个方面特别强」并不能抵消「某个方面是零」。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.3</span>四个变量里，哪些你说了算</h2>
+<p>如果四个变量同样重要，那应该先动哪个？答案取决于「可控性」。按可控程度从高到低排，大致是这样：<b>支出结构与储蓄率</b>最可控，你今天就能决定；<b>时间</b>次之，你控制不了过去，但能决定从今天开始，并且能决定不中断；<b>收入</b>在中期可控，靠技能、职业选择与谈判；<b>收益率</b>最不可控，没有人能稳定预测市场。至于「毁灭性错误」，你可以通过保险、应急金与不借钱投资来降低概率。</p>
+<p>这个排序解释了一个常见的拧巴：很多人花最多时间研究「买什么」，却从不花半小时算自己的储蓄率。因为前者有信息、有社群、有「我在做点什么」的感觉；后者无聊、具体、还要面对自己的账单。但代数题不关心你的感觉，它只认数字：把储蓄率从 5% 提到 15%，对结果的影响通常远大于把收益率预期从 6% 调到 7%。</p>
+<div class="callout tip"><span class="tag">做法</span><p>今天就做一次「财富代数体检」：打开最近三个月的账单，算出（税后收入 − 支出）÷ 税后收入。不要估，用真实数字。然后问自己两个问题：这个比例我满意吗？如果不满意，最容易动的那个支出项是什么？把答案写进本课页尾的财富手记。</p></div>
+<p>需要提醒的是，可控性排序不是「省钱万能」。当你的收入只够覆盖房租和吃饭时，储蓄率不是靠意志力挤出来的，而是靠提高收入、换城市、换行业、争取涨薪来解决的。顺序错了，省钱就会变成自我惩罚；顺序对了，省钱只是把未来的选择权买回来。</p>
+<p>举一个具体的例子。李昂的储蓄率是 6.7%，如果他把每月支出压缩三千块，储蓄率会升到 16.7%——同样的收入，每年多留下 3.6 万本金；按假设 6% 复利二十年，这每年多出的 3.6 万大约会变成 130 万。而如果他只是把收益率预期从 6% 上调到 8%，二十年的差距约 32 万，况且那 2 个百分点他根本控制不了。这就是「先动可控变量」的实际含义：同样一份力气，放在不同变量上，结果差一个量级。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.4</span>把「足够」写下来</h2>
+<p>「财务自由」这个词被用坏了，坏在它总让人想到一个巨大的、没有上限的数字。更可用的做法是先定义「足够」：你需要多少钱，才能过上一个你认可的生活，并且不必为下个月的开支焦虑？这个数字不用精确，但必须写下来，因为它是整道代数题的目标函数——没有它，你永远在跟别人比，而比较是没有终点的。</p>
+<p>一个常见的经验法则是「年支出的 25 倍」：如果你的家庭年支出是 20 万，那么 500 万左右被视为一个粗略的财务安全参考线（它来自「每年提取约 4%」的长期经验，不是保证，也不是原书公式）。这个口径的意义不是让你焦虑，而是让你有一个可以逐年推进的进度条：今年到了 15%，明年可能到 18%。进度条比口号有用，因为它允许你看见自己在动。</p>
+<blockquote class="quote-block">财富不是关于你赚了多少，而是关于你留下了多少、留了多久，以及它替你工作了多少年。<span class="src">——加洛韦论财富的构成（大意，见原书导论）</span></blockquote>
+<p>把「足够」写下来还有一个副作用：它能帮你过滤掉大量不必要的消费。很多支出不是因为你需要，而是因为你没想过「够了」在哪里；一旦有了数字，你会突然发现，有些「升级」根本不在你真正想要的生活里。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">1.5</span>三个误读，一条边界</h2>
+<p>这个框架很容易被读成三种鸡汤，所以要提前说清楚。</p>
+<p><b>误读一：财富靠省。</b>不对。省钱只能优化「留下的比例」，不能提高「收入的上限」。一个家庭如果收入长期低于基本支出，再怎么省也省不出资本；这时候第一变量是提高收入与稳定现金流。</p>
+<p><b>误读二：财富靠投资收益。</b>不对。收益率是最不可控的变量，也是唯一一个你越努力盯着它、越容易做错的变量。真正让普通人拉开差距的，往往是储蓄率、持续的时间，以及不犯毁灭性错误。</p>
+<p><b>误读三：等有钱了再开始。</b>不对。时间是唯一补不回来的变量。开始的金额可以很小，但「开始」这件事越早越好——本课第四课会专门算这笔账。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「财富是乘法」不等于「你现在就该焦虑」。乘法的另一面是：你不需要立刻把每个变量都做到满分。先找到你当前最接近零的那一项——是储蓄率、是收入、是时间，还是风险敞口——只动它。承认起点差异、行业周期与运气的存在，不等于放弃，而是让下一步更具体。</p></div>
+<p>这一课真正想给你的是一个更耐用的提问方式：<b>别问「我赚得够不够多」，先问「我的四个变量各是多少」。</b>下一课，我们从最容易被忽略、也最会悄悄吃掉财富的那个变量开始——欲望。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本课的说法，财富与收入的关系最准确的是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>财富就是累计收入，赚得多就一定财富多</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>收入是流量，财富是留下的钱经时间与收益放大后的存量</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>收入与财富没有关系，只看会不会投资</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>财富是收入减去税收后的余额</span></button>
+<p class="explain">B 正确：本课把收入比作水龙头、财富比作水池水位——决定水位的是留下多少、留了多久、有没有被放大。A 混淆了流量与存量；C 把收益率当成唯一变量；D 只算了收入端，漏掉了支出与时间。</p>
+</div>
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">四个变量里，本课认为对普通人来说最可控的两个是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>收益率与运气</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>市场行情与政策</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>储蓄率（支出结构）与时间</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>他人的评价与自己的人脉</span></button>
+<p class="explain">C 正确。支出结构与储蓄率今天就能决定，时间从今天开始也由你掌控；收入和收益率分别受职业周期与市场影响，可控性更低。A、B 都把不可控因素当成了抓手，D 与财富代数的核心变量无关。</p>
+</div>
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">一个人月入三万、月支出两万八，最可能发生的情况是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>储蓄率很低，抗风险能力弱，一次意外就可能击穿积蓄</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要他继续涨薪，二十年后一定比低收入的同事有钱</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>他的财富已经很高，只是现金都变成了消费</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>他不需要储蓄，因为收入足以覆盖一切风险</span></button>
+<p class="explain">A 正确：储蓄率约 6.7%，留下的钱极少，且没有缓冲。B 忽略了支出会随收入同步上涨；C 把消费当成了资产；D 高估了收入的稳定性——失业、疾病、家庭变故都会让现金流瞬间中断。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">财富手记</span>
+<span class="wb-title">你的财富手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下三个数字：①你的税后月收入；②你的储蓄率（真实算出来的，不是估的）；③你希望「足够」的月支出是多少。再补一句：你今天最想动的那个变量是什么？</p>
+<textarea class="memo" data-note="ch01-note" rows="6" aria-label="财富手记：收入、储蓄率、足够数字与想动的变量" placeholder="例如：月入 2 万，储蓄率 12%，希望的足够月支出 1.2 万；今天想先动的变量是……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 课程总览</span><span class="t">财富工坊 · 八课目录</span></a>
+<a class="next" href="ch02-siduoge.html"><span class="dir">下一课 →</span><span class="t">02 斯多葛：管住欲望，才守得住钱</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var pickedProfile = null;
+var revealed = false;
+
+function wan(v) {
+  if (!isFinite(v)) return "—";
+  if (Math.abs(v) >= 1e8) return (v / 1e8).toFixed(2).replace(/\.00$/, "") + " 亿";
+  return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, "") + " 万";
+}
+function pct(v) { return Math.round(v * 100) + "%"; }
+
+/* 两对照人物的二十年结果：月存 × 12，按 6% 复利 20 年 */
+var PROFILES = {
+  a: { name: "李昂", income: 30000, expense: 28000, saveMonthly: 2000, years: 20, rate: 0.06 },
+  b: { name: "周敏", income: 12000, expense: 7000, saveMonthly: 5000, years: 20, rate: 0.06, base: 150000 }
+};
+function fvAnnuity(monthly, years, rate) {
+  var n = years * 12, r = rate / 12;
+  if (r === 0) return monthly * n;
+  return monthly * (Math.pow(1 + r, n) - 1) / r;
+}
+var FV_A = fvAnnuity(2000, 20, 0.06);
+var FV_B = fvAnnuity(5000, 20, 0.06) + 150000 * Math.pow(1.06, 20);
+
+function setStatus(t) { $("c01-status").textContent = t; }
+function feedback(t, ok) {
+  var el = $("c01-feedback");
+  el.textContent = t;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c01-feedback"); el.textContent = ""; el.className = "wb-feedback"; }
+
+document.querySelectorAll(".c01-profile").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    pickedProfile = btn.dataset.p;
+    document.querySelectorAll(".c01-profile").forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    setStatus("已选择 " + PROFILES[pickedProfile].name + "，可以提交揭晓");
+    clearFeedback();
+  });
+});
+
+function readInputs() {
+  return {
+    income: Number($("c01-income").value),
+    saveRate: Number($("c01-rate").value) / 100,
+    ret: Number($("c01-return").value) / 100,
+    years: Number($("c01-years").value)
+  };
+}
+function calc(v) {
+  var annualSave = v.income * 12 * v.saveRate;
+  var monthlySave = annualSave / 12;
+  var principal = annualSave * v.years;
+  var future = fvAnnuity(monthlySave, v.years, v.ret);
+  var annualExpense = v.income * 12 * (1 - v.saveRate);
+  var safeLine = annualExpense * 25;
+  return {
+    annualSave: annualSave, principal: principal, future: future,
+    growth: future - principal, annualExpense: annualExpense, safeLine: safeLine,
+    progress: safeLine > 0 ? future / safeLine : 0
+  };
+}
+
+function paintLabels() {
+  var v = readInputs();
+  $("c01-income-v").textContent = v.income;
+  $("c01-rate-v").textContent = Math.round(v.saveRate * 100) + "%";
+  $("c01-return-v").textContent = (v.ret * 100).toFixed(1).replace(/\.0$/, "") + "%";
+  $("c01-years-v").textContent = v.years + " 年";
+}
+
+function renderOut() {
+  var v = readInputs();
+  var r = calc(v);
+  var base = calc(v);
+  var plusSave = calc({ income: v.income, saveRate: Math.min(0.7, v.saveRate + 0.05), ret: v.ret, years: v.years });
+  var plusYears = calc({ income: v.income, saveRate: v.saveRate, ret: v.ret, years: Math.min(40, v.years + 5) });
+  var dSave = plusSave.future - base.future;
+  var dYears = plusYears.future - base.future;
+  var barW = Math.max(0, Math.min(100, r.progress * 100));
+  var html = "";
+  html += "<h4>二十年后：<span class='c01-big'>" + wan(r.future) + "</span><span style='font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:6px'>按假设 " + (v.ret * 100).toFixed(1).replace(/\.0$/, "") + "% 年化 · " + v.years + " 年</span></h4>";
+  html += "<p>你每年留下 <b>" + wan(r.annualSave) + "</b>，一共投入本金 <b>" + wan(r.principal) + "</b>，其余 <b>" + wan(r.growth) + "</b> 来自时间与收益的放大。也就是说，二十年后你账户里的钱，有 <b>" + pct(r.future > 0 ? r.growth / r.future : 0) + "</b> 不是你存进去的。</p>";
+  html += "<p>按「年支出 25 倍」的经验口径（教学简化，不是保证），你的财务安全参考线约为 <b>" + wan(r.safeLine) + "</b>，当前进度 <b>" + pct(r.progress) + "</b>。</p>";
+  html += "<div class='levelbar'><span class='lb-name'>安全进度</span><span class='lb-track'><i style='width:" + barW + "%'></i></span><span class='lb-val'>" + pct(r.progress) + "</span></div>";
+  html += "<div class='c01-sens'>";
+  html += "<div>储蓄率 <b>+5 个百分点</b>：二十年后多 <b>" + wan(dSave) + "</b>（相当于多存了 " + wan(v.income * 12 * 0.05 * v.years) + " 的本金，其余是放大）。</div>";
+  html += "<div>再等 <b>5 年</b>（" + Math.min(40, v.years + 5) + " 年）：二十年后多 <b>" + wan(dYears) + "</b>——但这是在你已经开始的假设下。</div>";
+  html += "</div>";
+  html += "<p style='margin-top:10px'><em style='font-style:normal;color:var(--zhu)'>如果储蓄率是 0，上面所有数字都会变成 0。</em>这就是乘法结构：先保证没有一项为零，再谈优化。</p>";
+  var out = $("c01-out");
+  out.innerHTML = html;
+  out.classList.add("show");
+}
+
+["c01-income", "c01-rate", "c01-return", "c01-years"].forEach(function (id) {
+  $(id).addEventListener("input", function () {
+    paintLabels();
+    if ($("c01-out").classList.contains("show")) renderOut();
+  });
+});
+
+$("c01-submit").addEventListener("click", function () {
+  if (!pickedProfile && !revealed) {
+    feedback("先选一个人。预测本身没有对错，但你要先下一个判断，才能体会「收入高就等于有钱」为什么会失灵。", false);
+    return;
+  }
+  if (!revealed) {
+    revealed = true;
+    $("c01-reveal").classList.add("show");
+    $("c01-reveal-hint").style.display = "none";
+    setStatus("已揭晓 · 两人的二十年后");
+    var name = PROFILES[pickedProfile].name;
+    var text = pickedProfile === "a"
+      ? "你押了李昂。按假设算，他二十年后约 " + wan(FV_A) + "，而周敏约 " + wan(FV_B) + "——收入只有他四成的周敏反超了近 150 万。原因不是投资技巧，而是她每个月留下的钱是他的一倍多，并且留得足够久。"
+      : "你押了周敏。算下来她约 " + wan(FV_B) + "，李昂约 " + wan(FV_A) + "——她收入只有李昂的四成，却多出近 150 万。差别不在工资条，而在储蓄率与时间。";
+    feedback(text + " 接着往下拖滑杆，算你自己的数字。", true);
+    return;
+  }
+  renderOut();
+  $("c01-conclusion").classList.remove("c01-off");
+  setStatus("已完成 · 看一眼右侧收束");
+  feedback("算完了。把这个顺序记住：先保证储蓄率不为零，再让时间够长，最后才谈收益率——而不是反过来。", true);
+  $("c01-conclusion").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+$("c01-reset").addEventListener("click", function () {
+  pickedProfile = null;
+  revealed = false;
+  document.querySelectorAll(".c01-profile").forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+  $("c01-income").value = 20000;
+  $("c01-rate").value = 15;
+  $("c01-return").value = 6;
+  $("c01-years").value = 20;
+  $("c01-reveal").classList.remove("show");
+  $("c01-reveal-hint").style.display = "";
+  $("c01-out").classList.remove("show");
+  $("c01-out").innerHTML = "";
+  $("c01-conclusion").classList.add("c01-off");
+  paintLabels();
+  clearFeedback();
+  setStatus("先选一个人，再揭晓");
+  $("c01-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+paintLabels();
+})();</script>
+</body>
+</html>

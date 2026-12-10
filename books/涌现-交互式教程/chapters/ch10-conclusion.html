@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第十章 · 结语：几乎必要、几乎充分 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch10">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 10 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">结语：几乎必要、几乎充分</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第十章 · ALMOST NECESSARY, ALMOST SUFFICIENT</p>
+    <span class="opener-num" aria-hidden="true">10</span>
+    <h1>结语：几乎必要、几乎充分</h1>
+    <p class="lede">最后一章不做新的谜题，只把全书拆出来的零件摆回一张桌面：<strong>五条条件、五个开关</strong>。逐条点亮，看一个格子世界怎样从纯噪声走到「有东西可以谈」；再回头读一遍这张清单——它是霍兰对「涌现」给出的全部答案，<em>而答案本身带着「几乎」两个字</em>。读完之后，还有一场横跨十章的总测验在等你。</p>
+    <p class="bookmap">原书对应：<b>末章 Almost Necessary, Almost Sufficient</b></p>
+  </header>
+
+  <!-- ============ 实验 10A：涌现条件清单 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 10A · 涌现条件清单 — 五条都打开，世界才开始「多出东西来」</h2>
+      <span class="panel-sub">① 局部规则 · ② 相互作用 · ③ 反馈 · ④ 差异存活 / 选择 · ⑤ 把模式当成对象</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="world" aria-label="上方是多代理格子世界：熄灭的深色格子代表空，四种亮色块代表四个变体；左下是涌现指数的历史曲线；右下是条件清单：五个开关的状态、存活变体、上层识别出的活动结构，以及当前缺口提示"></canvas>
+      <p class="figcap">上半部分是格子世界（120×48 格）：每格只有五种取值——熄灭的深色「空」加四种亮色的变体。下半部分左侧是 <b>涌现指数的历史曲线</b>，右侧是条件清单。读数口径（教学用近似）：<b>可描述性 D</b> = 画面里属于「大块」（同色连通块 ≥ 120 格，约全画布 2%）的格子比例——衡量有多大一片画面能被少量粗描述交出去；<b>结构持久度 P</b> = 这些大块里，过去 2 秒没有变过的格子比例；<b>涌现指数 E = P × D × 100</b>。碎片化的闪烁几乎不得分；大块再多、只是转瞬即逝，E 也上不去。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="五条条件开关">
+          <button class="chip" type="button" data-cond="0" aria-pressed="false">① 局部规则</button>
+          <button class="chip" type="button" data-cond="1" aria-pressed="false">② 相互作用</button>
+          <button class="chip" type="button" data-cond="2" aria-pressed="false">③ 反馈</button>
+          <button class="chip" type="button" data-cond="3" aria-pressed="false">④ 差异存活 / 选择</button>
+          <button class="chip" type="button" data-cond="4" aria-pressed="false">⑤ 把模式当成对象</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="noise">扰动（把规则搅浑）</label><input id="noise" type="range" min="0" max="60" step="1" value="15"><output>15%</output></div>
+        <div class="chips" role="group" aria-label="预设与重置">
+          <button class="chip" type="button" data-preset="none">全关</button>
+          <button class="chip" type="button" data-preset="all">全开</button>
+          <button class="chip" type="button" id="shuffle">重新撒一把</button>
+        </div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">涌现指数 E（0–100）<b class="cyan" id="stE">—</b></span>
+      <span class="stat">结构持久度 P（大块 2 秒未变比例）<b id="stP">—</b></span>
+      <span class="stat">可描述性 D（大块 ≥120 格覆盖率）<b class="amber" id="stD">—</b></span>
+      <span class="stat">上层对象数（⑤ 识别并搬动）<b class="red" id="stObj">—</b></span>
+      <span class="stat">当前状态<b class="plain" id="stPhase">—</b></span>
+      <span class="stat">缺口<b class="plain" id="stGap">—</b></span>
+    </div>
+    <p class="panel-note">玩法：世界开始时五条全关，只剩噪声——先看底部曲线贴着地面。然后按 <b>①→⑤</b> 逐条点亮，每按一条，看画面上多出什么、曲线抬了多少、提示栏还缺什么。两个可以自己做的极端实验：（1）五条全开后点掉 <b>③</b>——领地会重新抖动起来、持久度回落（反馈正是那道「锁」）；（2）五条全开，把「<b>扰动</b>」往右拉——结构会被重新搅散、指数跌回色块区间；再拉回来，结构又慢慢长回去。这两个方向合起来，就是标题里「几乎」二字的来源。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">10.1</span>五条条件，一台「差一点就不涌现」的机器</h2>
+    <p>上面这台仪器把整本书压成了一张清单：五个开关，对应霍兰在十台机器里反复使用的五个词。它不给出定义，只让你亲手检验——每点亮一条，你都能在画面上看到多出来的结构，在曲线上看到抬升的读数。</p>
+    <table>
+      <tr><th>条件</th><th>关掉它时你会看到</th><th>打开它，世界多出什么</th></tr>
+      <tr><td><b>① 局部规则</b></td><td>每格每次被扫到就重新掷硬币——世界只剩沸腾的噪声</td><td>每格有了自己的节拍：有规则的闪烁，而不是沸腾</td></tr>
+      <tr><td><b>② 相互作用</b></td><td>格子互不读取，只顾自己闪，空间上长不出连贯结构</td><td>邻居之间开始互相影响，同色色块第一次成形</td></tr>
+      <tr><td><b>③ 反馈</b></td><td>色块刚长出来就被搅散，结构留不住</td><td>「稳定者更稳定」：色块被锁住，长成领地</td></tr>
+      <tr><td><b>④ 差异存活 / 选择</b></td><td>所有形态被一视同仁，没有积累</td><td>边缘破碎的格子被淘汰、默契者被复制——世界被筛出干净的块与空场</td></tr>
+      <tr><td><b>⑤ 把模式当成对象</b></td><td>结构只是低层的图案，无人使用</td><td>上层扫描出成团的小结构，把它当作可搬运的「一个东西」</td></tr>
+    </table>
+    <p>请留意两个更细的事实。其一，五个条件不是平权的：<strong>① 和 ② 是地基</strong>，缺了它们，后面的开关只会让画面更花哨，不会让指数升上去；② 之后每一条，都是在「已经可能长出结构」的基础上，回答「结构凭什么留下、凭什么更好、凭什么被使用」。其二，这台仪器是教学用的近似——真实系统里五个机制彼此纠缠，不像开关这样分明，我们把该说明的部分全部写进了图注和读数里。</p>
+    <div class="note tip">
+      <span class="note-t">「几乎」二字</span>
+      <p>霍兰没有说这些条件是「充分必要条件」，而说是<strong>几乎必要、几乎充分</strong>。必要，你可以亲手检验：点掉 ③，已经锁好的领地会在几秒之内重新抖动起来——角落开始闪、边界重新变毛糙、持久度回落。不充分，也可以亲手检验：五条全开，把扰动加大，结构会被重新搅散；把扰动拉回，它又要花时间慢慢长回来。条件清单画的是一圈<em>边界模糊的靶心</em>，不是一道定理——这既是霍兰的诚实，也是他留给后来者的入口。</p>
+    </div>
+
+    <h2><span class="h2no">10.2</span>三个还没有答案的问题</h2>
+    <p>条件清单回答的是「能发生」，不是「能预言」。霍兰在书的结尾把三个问题原样留了下来，它们今天依然开放：</p>
+    <ul>
+      <li><strong>能不能预测？</strong>知道规则，不等于知道结果：组合爆炸与计算不可行性让「从规则推出整体」常常没有捷径（第 8 章的教训）。我们往往只能在事后<em>认出</em>结构，或者用统计语言说「通常会长出什么」——精确的逐点预言，多数时候买不起。</li>
+      <li><strong>能不能设计？</strong>反过来问：想让一个系统涌现出某个东西，规则该怎么写？现实中的成功例子——塞缪尔的自举、cgp 的构造、选择机制的放大——给出的答案都不是解析解，而是「把可能的规则空间造出来，再去搜索与筛选」。设计的是生成器与筛选器，不是结果本身。</li>
+      <li><strong>能不能度量？</strong>这台仪器自己用了一个粗糙的口径（持久度 × 可描述性）来读数——它是教学近似，不是公认标准。不同系统、不同层次，「多出来的那一点」需要用不同的尺子量；单一通用的涌现度量，学界至今没有。</li>
+    </ul>
+    <p>三个问题合起来，就是这本书诚实的边界：它能给你十台能跑的机器，给不了三条经验公式。而读过它的人会多一个习惯——遇到「整体比零件多出一点什么」的说法时，先去问生成规则，再问持久条件，最后问：<em>是哪一层在对它说话？</em></p>
+
+    <h2><span class="h2no">10.3</span>从混沌到秩序：不是消灭噪声</h2>
+    <p>回头看第 1 章的旋钮和这一章的开关，其实是同一件事：<strong>秩序不是把噪声降到零，而是让噪声之上能站得住东西</strong>。第 1 章的仪器里，把噪声拧到 0%，世界会冻结成一块静止的结晶——死寂不是秩序；真正有内容的画面出现在「边形成、边被打散」的中间地带。真实世界从不给你 0% 的扰动。</p>
+    <p>在这一章，同一件事变得可以操作了：扰动永远在场，条件清单回答的是——在噪声存在的前提下，还缺哪几件东西，结构才能反复站住。答案就是五个开关：局部规则、相互作用、反馈（稳定者更稳定）、差异存活（把好的留下来），以及一层把模式当作对象来使用的目光。把它们凑齐，噪声就不再是敌人，而是被压在底下当背景的「地」。</p>
+    <p>所以「从混沌到秩序」不是一条单行道：在这台仪器里把扰动推大，秩序就退回去；拉回来，结构又长出来。这里的「秩序」不是静止，而是<strong>能在扰动中不断重来的东西</strong>——霍兰的叫法是持久模式。这本书从头到尾想教你辨认的，就是这种「站得住」。</p>
+
+    <h2><span class="h2no">10.4</span>十章，十台仪器</h2>
+    <p>最后清点一遍工具箱。十个链接，每一台仪器都值得回去重跑一次：</p>
+    <table>
+      <tr><th>章</th><th>仪器</th><th>一句话</th></tr>
+      <tr><td><a href="ch01-before.html">1 · 出发之前</a></td><td>涌现探测器</td><td>一句话的规则，能在「结晶」与「沸腾」之间滑动；「多出来的」是可描述的秩序</td></tr>
+      <tr><td><a href="ch02-games.html">2 · 游戏与数字</a></td><td>组合爆炸计算器</td><td>一代表多；几行规则生成天文数字的可能局面</td></tr>
+      <tr><td><a href="ch03-maps.html">3 · 地图与模型</a></td><td>约束生成台</td><td>约束既砍掉可能，也生成可能</td></tr>
+      <tr><td><a href="ch04-checkers.html">4 · 跳棋</a></td><td>自举学习机</td><td>用自己的评估当老师，权重在没有人教的情况下变好</td></tr>
+      <tr><td><a href="ch05-neuralnets.html">5 · 神经网络</a></td><td>霍普菲尔德记忆网</td><td>记忆是能量地形上的吸引子；容量有限（约 0.14N）</td></tr>
+      <tr><td><a href="ch06-cgp.html">6 · 约束生成程序</a></td><td>cgp 构造台</td><td>几台小状态机接起来，就是一台「会生成的机器」</td></tr>
+      <tr><td><a href="ch07-life.html">7 · 生命游戏</a></td><td>层次开关</td><td>滑翔机证明：模式可以被当成「一个东西」来操作</td></tr>
+      <tr><td><a href="ch08-levels.html">8 · 层次</a></td><td>层次电梯</td><td>同一个系统，三种描述；知道下层不等于算得动上层</td></tr>
+      <tr><td><a href="ch09-models.html">9 · 什么样的模型才算好</a></td><td>模型评分台</td><td>太简单与过拟合之间，有一条能活下来的窄带</td></tr>
+      <tr><td><a href="ch10-conclusion.html">10 · 结语</a></td><td>涌现条件清单</td><td>五条集齐，世界才开始「多出东西来」</td></tr>
+    </table>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.5</span>术语表（点击展开）</h2>
+  </section>
+
+  <details class="term">
+    <summary><span>涌现 <span class="en">Emergence</span></span></summary>
+    <div class="body">大量组分按少数局部规则相互作用后，在整体层面出现、并能被稳定描述的性质（大色块、鸟群、滑翔机）。霍兰把它定位成「生成」问题而不是神秘现象：涌现是还原的逆过程——不问整体由什么组成，而问少数规则能生成多大一片可能世界。<a href="ch01-before.html">第 1 章</a> · <a href="ch10-conclusion.html">第 10 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>还原 <span class="en">Reduction</span></span></summary>
+    <div class="body">把整体拆成零件、用零件行为解释整体的做法；它的逆过程是生成。「原则上可还原」不等于「算得动」：还原给出机制，却不保证能廉价地推出宏观结果——这正是第 8 章的层次与约简要处理的账。<a href="ch01-before.html">第 1 章</a> · <a href="ch08-levels.html">第 8 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>约束生成程序 cgp <span class="en">Constrained generating procedure</span></span></summary>
+    <div class="body">霍兰的形式骨架：一组互相连接的状态机，每台的输出是别台的输入；转移受约束，因此生成的序列只是可能世界里的一小片。它把「少数规则生成大量可能」写成可以运行、可以讨论共性的机器。<a href="ch06-cgp.html">第 6 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>cgp-v（可变结构的 cgp） <span class="en">Variable-structure cgp</span></span></summary>
+    <div class="body">连接本身也能被改写的 cgp：一台机器可以修改自己的「接线图」，于是能描述会自我改造的系统，在足够规模上甚至具备通用计算能力。霍兰用它回答「机器能否自我描述」。<a href="ch06-cgp.html">第 6 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>持久模式 <span class="en">Persistent pattern</span></span></summary>
+    <div class="body">在细节被反复扰动之后仍能辨认、能被当作「同一个东西」跟踪的图案（本站里的滑翔机、站住的大色块）。它是「把模式当成对象」的前提，也是本页涌现指数里「持久度」的来历。<a href="ch01-before.html">第 1 章</a> · <a href="ch07-life.html">第 7 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>层次 <span class="en">Levels</span></span></summary>
+    <div class="body">当一个模式稳定到可以被单独一套规则操作时，一个新的描述层就出现了。层次不是修辞：它意味着可以对这一层写规则、做统计、下判断——就像本页 ⑤ 打开后，上层对小结构做的那样。<a href="ch07-life.html">第 7 章</a> · <a href="ch08-levels.html">第 8 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>约简 <span class="en">Reduced form</span></span></summary>
+    <div class="body">用上层规律替代下层细节的描述方式。收益是描述变短、计算变便宜；代价是准确性有界、适用条件要交代清楚——约简是一张地图，取舍藏在比例尺里。<a href="ch08-levels.html">第 8 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>吸引子 <span class="en">Attractor</span></span></summary>
+    <div class="body">动力系统中轨迹最终落入或环绕的状态（集合）。霍普菲尔德网络的记忆就是吸引子：从带噪声的初始图出发，网络自动滑向最像「哪个已存模式」的状态——回忆即收敛。<a href="ch05-neuralnets.html">第 5 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>Hebb 规则 <span class="en">Hebb's rule</span></span></summary>
+    <div class="body">「一起激发的神经元连在一起」：连接权重按两端活动的相关程度更新。它只用局部信息，却让整张网络记住模式——局部规则生成全局记忆的标本。<a href="ch05-neuralnets.html">第 5 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>自举学习 <span class="en">Bootstrapping</span></span></summary>
+    <div class="body">用自己的判断当老师来改进自己。塞缪尔的跳棋程序用自评对局的结果反复修正评价函数的权重——「没有人教的学习」最早的实例之一。<a href="ch04-checkers.html">第 4 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>组合爆炸 <span class="en">Combinatorial explosion</span></span></summary>
+    <div class="body">可能数量随规模指数增长：分支因子 b、深度 d，局面数按 b^d 增长。井字棋约 10³、跳棋约 10²⁰、象棋约 10⁴⁰、围棋约 10¹⁷⁰（教学近似）——把「少数规则生成大量可能」量化到吓人。<a href="ch02-games.html">第 2 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>滑翔机 <span class="en">Glider</span></span></summary>
+    <div class="body">生命游戏里以固定周期平移、形状不变的五个活细胞图案。低层三条规则里没有「滑翔机」三个字，上层却可以把它当一个会移动的东西来用——它支持通用计算。<a href="ch07-life.html">第 7 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>博弈论 <span class="en">Game theory</span></span></summary>
+    <div class="body">研究互动主体在收益矩阵下如何决策的数学。霍兰把它当作实验室：零和、非零和与囚徒困境展示「个体理性 ≠ 集体最优」——策略互动正是涌现的温床。<a href="ch02-games.html">第 2 章</a> · <a href="ch03-maps.html">第 3 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>评价函数 <span class="en">Evaluation function</span></span></summary>
+    <div class="body">不搜索到终局就给局面打分、比较优劣的函数（子力差、机动性、中心控制……）。它让机器在有限时间内「有看法」，也让「自己教自己」成为可能。<a href="ch04-checkers.html">第 4 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>状态空间 <span class="en">State space</span></span></summary>
+    <div class="body">一个系统全部可能状态（连同转移关系）构成的集合。规则做的两件事就是把状态空间削小（约束）又铺开（生成）——本页的格子世界，就是在五种取值的状态空间里被五条开关塑形的。<a href="ch02-games.html">第 2 章</a> · <a href="ch06-cgp.html">第 6 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>约束满足 <span class="en">Constraint satisfaction</span></span></summary>
+    <div class="body">每个单位只看自己附近的约束，却共同把整体推到一个一致解的机制。网络回忆、合法序列、乃至本页里「站住的结构」，都是它的变体。<a href="ch05-neuralnets.html">第 5 章</a> · <a href="ch06-cgp.html">第 6 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>可适应性 <span class="en">Adaptivity</span></span></summary>
+    <div class="body">系统在环境变化中调整自身、并把有好处的结果保留下去的能力。它不是被设计出来的，而是被筛选出来的——「差异存活」是它在本页实验里的最简形态。<a href="ch04-checkers.html">第 4 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>隐喻与建模 <span class="en">Metaphor and modeling</span></span></summary>
+    <div class="body">用熟悉领域照亮陌生领域的手法。霍兰把它当作建模的第一动力：先让隐喻带来直觉（「光环」），再把它替换成可检验、能生成现象的机制。<a href="ch03-maps.html">第 3 章</a> · <a href="ch09-models.html">第 9 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>计算不可行性 <span class="en">Computational intractability</span></span></summary>
+    <div class="body">即使原则上可以仅靠下层规则算出结果，计算量也可能大到做不动：某些系统没有跳读的捷径。它解释了为什么模拟不可替代，也解释了为什么「解释」常常只能停在可操作的层次上。<a href="ch08-levels.html">第 8 章</a></div>
+  </details>
+  <details class="term">
+    <summary><span>几乎必要、几乎充分 <span class="en">Almost necessary, almost sufficient</span></span></summary>
+    <div class="body">霍兰给条件清单的定位：缺掉任何一条，涌现（几乎）不会发生；全部满足，也不（几乎）保证——尺度、噪声、时间都可能让结构站不住。所以他不给出「涌现的定义」，只给出一圈边界模糊的条件：本章实验 10A 就是这圈条件的开关版。</div>
+  </details>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.6</span>延伸阅读</h2>
+    <h3>从这本书继续</h3>
+    <ul>
+      <li><strong>约翰·霍兰《涌现：从混沌到秩序》</strong>（Emergence: From Chaos to Order, 1998）——你正在读的教程的服务对象；末章的条件清单值得对照本页实验重读一遍。</li>
+      <li><strong>Holland, <em>Hidden Order: How Adaptation Builds Complexity</em>（1995）</strong>——同一作者的普及版：复杂适应系统的性质被概括成几条，比《涌现》好读，适合作为下一本。</li>
+      <li><strong>Holland, <em>Adaptation in Natural and Artificial Systems</em>（1975）</strong>——遗传算法与「适应」的源头文本，技术性最强，读完教程再看收获最大。</li>
+    </ul>
+    <h3>五篇经典</h3>
+    <ul>
+      <li><strong>Arthur Samuel（1959）</strong>, <em>Some Studies in Machine Learning Using the Game of Checkers</em>——自举学习与 α–β 剪枝的原始论文（第 4 章的起点）。</li>
+      <li><strong>John Hopfield（1982）</strong>, <em>Neural Networks and Physical Systems with Emergent Collective Computational Abilities</em>——吸引子记忆的原型论文（第 5 章）。</li>
+      <li><strong>Philip Anderson（1972）</strong>, <em>More Is Different</em>——「层次与约简」的经典宣言（第 8 章的思想背景）。</li>
+      <li><strong>Herbert Simon（1962）</strong>, <em>The Architecture of Complexity</em>——近可分解性与层次：为什么复杂系统总是「模块套模块」。</li>
+      <li><strong>Holland（1995）</strong>, <em>Hidden Order</em>——若只读一篇霍兰的短文，就选它：复杂适应系统的七个基本点。</li>
+    </ul>
+    <h3>在线资源</h3>
+    <ul>
+      <li><strong>NetLogo</strong>（ccl.northwestern.edu/netlogo）——经典多主体建模环境；本教程里所有实验的原型，这里都有更严谨的版本。</li>
+      <li><strong>Complexity Explorer</strong>（complexityexplorer.org）——圣塔菲研究所的免费课程平台，是理解霍兰这套思想的系统入口。</li>
+      <li><strong>集智俱乐部</strong>——中文世界的复杂性科学社区，有大量公开课与翻译资料。</li>
+    </ul>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">10.7</span>总测验：五道题，横跨全书</h2>
+    <p>每题对应全书的两章。没有陷阱，只有「你真的玩过那台仪器吗」的确认。答对四题以上，这本教程算你通关。</p>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题 · 组合爆炸（第 1–2 章）</span>
+    <p class="q-text">关于「少数规则生成大量可能」，下面哪种说法是正确的？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span> 局面数随深度线性增长，所以只要计算机足够快，就总能穷举</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span> 组合爆炸只发生在围棋里，其他游戏都能枚举</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span> 只要分支因子略大于 1，可能局面数就随深度指数增长（b^d）——对数坐标上是一条直线，增长快过任何算力</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span> 十几行规则能生成的局面数不会超过几百万</span></button>
+    <p class="explain">井字棋约 10³、跳棋约 10²⁰、象棋约 10⁴⁰、围棋约 10¹⁷⁰（教学近似），而可观测宇宙的原子数约 10⁸⁰。规则的多寡与局面的多寡是两回事——这正是「少数规则生成大量可能」的第一课，也是后面一切涌现的规模前提。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 2 题 · 学习（第 3–4 章）</span>
+    <p class="q-text">塞缪尔的跳棋程序为什么被称为「没有人教的学习」？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span> 它用自己对局的结果去修正评价函数的权重（自举），教师就是它自己的评估——「有价值的特征」是涌现出来的</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span> 因为它从来不看任何棋局</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span> 因为它直接把人类大师棋谱里的权重抄了下来</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span> 因为它用纯随机搜索代替了评价函数</span></button>
+    <p class="explain">四件套：评价函数（有限时间内的「看法」）＋极小化极大＋α–β 剪枝＋自举修正。它确实需要「棋局结果」这条反馈，但教师不是人，是它自己；也别忘了局限——Samuel 的「学习」与今天的大规模学习不在一个量级，这正是第 9 章为什么强调「模型要说清自己是什么」。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题 · 记忆容量（第 5–6 章）</span>
+    <p class="q-text">霍普菲尔德网络的实验里，把存储模式数 P 从 3 提到 10，回忆成功率明显下降。这说明？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span> Hebb 规则失效了，需要换一条新规则</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span> 网络被噪声损坏，且无法恢复</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span> 只要多训练几轮，容量就会恢复</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span> 吸引子记忆的容量大约 0.14N：模式太多会互相干扰——全局记忆是局部神经元各自满足约束、整体「涌现」出来的，且容量有限</span></button>
+    <p class="explain">这是全书最「反直觉」的一条量化结论：每个神经元只看局部，却共同把整体推向一个已存模式；但吸引子之间会互相覆盖，容量存在硬边界（约 0.14N，教学近似）。第 6 章的 cgp 正是霍兰为这类「局部规则、全局行为」准备的统一语言。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 4 题 · 层次与约简（第 7–8 章）</span>
+    <p class="q-text">把一个滑翔机重新描述成一个 cgp（tiled automata 的例子），最准确的意思是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span> 证明滑翔机其实违反了生命游戏的规则</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span> 用另一套更粗粒度的「状态＋规则」来复现滑翔机的行为：模式层可以被单独一套规则操作——这正是「层次」的含义</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span> 说明微观规则可以被彻底删掉，上层规律足以推出一切</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span> 意味着生命游戏必须停止底层演化</span></button>
+    <p class="explain">层次是「能被单独一套规则操作的模式」。知道下层规则时，上层规律可能一句话就能说清；不知道时，只能靠统计去猜。但注意约简的代价：能简洁描述不等于算得动、更不等于能精确预测——「知道下层」与「算动上层」是两回事（第 8 章）。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 5 题 · 条件清单（第 9–10 章）</span>
+    <p class="q-text">关于「几乎必要、几乎充分」，最准确的理解是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span> 五个条件全开，涌现就一定发生，而且可以被精确预测</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span> 「几乎」只是谦虚说法，实际就是充分必要条件</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span> 缺一条往往就难涌现（几乎必要）；全开也不保证（几乎充分）——扰动、尺度、时间都可能让结构站不住，清单画的是一圈模糊的靶心</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span> 只要照清单逐条实现，就能把涌现「设计」出来</span></button>
+    <p class="explain">回忆本页实验：点掉 ③，领地会重新抖动；五条全开、把扰动拉大，结构照样碎掉。霍兰的结论是诚实的：涌现的条件清单「几乎」必要、「几乎」充分——第 9 章的建模伦理在这里收尾：模型给出的是能生成现象的条件，而不是打包票的预言。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">合上这本书之后</span>
+    <p>重新翻回第 1 章你会发现：仪器换了一台又一台，问题其实只有一个——<strong>多出来的东西是什么、凭什么站得住、哪一层在对它说话</strong>。这本书给出的答案只有一条：理解涌现，靠的不是定义，而是造出一排能跑的机器，然后看着它们在噪声里长出东西来。愿你此后看到蚁群、城市、市场、生态，眼睛里的第一反应不再是惊叹，而是那句老问题——<em>它的规则在哪一层？</em></p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch09-models.html"><span class="dir">← 上一章</span><span class="t">什么样的模型才算好</span></a>
+      <a class="next" href="../index.html"><span class="dir">教程终点 →</span><span class="t">回到目录</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 10A：涌现条件清单
+   一个多代理格子世界 + 五条条件的开关：
+   ① 局部规则  ② 相互作用  ③ 反馈  ④ 差异存活/选择  ⑤ 把模式当成对象
+   读数：涌现指数 E = 结构持久度 P × 可描述性 D（口径见页内图注）。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("world");
+  if (!cv) return;
+  const LW = 960, LH = 560;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* —— 世界 —— */
+  const COLS = 120, ROWS = 48, N = COLS * ROWS, CS = 8;   // 每格 8 逻辑像素
+  const GH = ROWS * CS;                                    // 世界高 384
+  const cell = new Uint8Array(N);        // 0 = 空；1..4 = 四种变体
+  const latch = new Uint8Array(N);       // ③ 承诺度（稳定者更稳定）
+  const lastFlip = new Float32Array(N);  // 上一次变化的时刻（秒）
+  const SCREEN = "#0a0e13";              // 仪器屏幕底色（深色）
+  const COLORS = [
+    [16, 21, 28],      // 0 空 —— 熄灭
+    [240, 169, 76],    // 1 琥珀
+    [95, 200, 232],    // 2 天蓝
+    [238, 106, 90],    // 3 珊瑚
+    [164, 139, 255],   // 4 紫
+  ];
+  const MARKS = ["①", "②", "③", "④", "⑤"];
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+  const T = [false, false, false, false, false];   // 五个条件
+  let noise = 0.15;
+  let simT = 0;
+
+  const hist = [];                     // 涌现指数历史
+  const HIST_MAX = 240;
+  let E = 0, P = 0, D = 0;
+  const vCounts = [0, 0, 0, 0, 0];     // 各变体占比
+  const objects = [];                  // ⑤ 上层识别出的活动结构
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  function seed() {
+    for (let i = 0; i < N; i++) {
+      cell[i] = CT.randInt(0, 4);
+      latch[i] = 0;
+      lastFlip[i] = 0;
+    }
+    simT = 0;
+    hist.length = 0;
+    objects.length = 0;
+    objClock = 0;
+    injAcc = 0;
+    sample();
+    render();
+  }
+
+  /* —— 邻域计数（含环绕；结果写进全局 CNT） —— */
+  const CNT = [0, 0, 0, 0, 0];
+  function gather(x, y) {
+    CNT[0] = CNT[1] = CNT[2] = CNT[3] = CNT[4] = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      const yy = (y + dy + ROWS) % ROWS;
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const xx = (x + dx + COLS) % COLS;
+        CNT[cell[yy * COLS + xx]]++;
+      }
+    }
+  }
+
+  /* —— 单格更新：五条开关在这里组合 —— */
+  function updateCell(i) {
+    const cur = cell[i];
+    let nxt = cur;
+
+    if (!T[0]) {
+      /* ① 关闭：没有局部规则——每格被扫到就独立掷一次硬币 */
+      nxt = CT.randInt(0, 4);
+      if (nxt !== cur) { cell[i] = nxt; lastFlip[i] = simT; latch[i] = 0; }
+      return;
+    }
+
+    const x = i % COLS, y = (i / COLS) | 0;
+
+    /* ① 局部规则：每格有自己的钟摆（低概率自发翻转） */
+    if (Math.random() < 0.006 + 0.30 * noise) {
+      nxt = cur === 0 ? CT.randInt(1, 4) : 0;
+    }
+
+    /* ② 相互作用：读八个邻居——空格被邻色填入，有色格在四种颜色里跟多数 */
+    if (T[1]) {
+      gather(x, y);
+      const mix = 1 - 0.6 * noise;          // 扰动越大，局部规则越不可靠
+      if (cur === 0) {
+        let best = 0, bestN = 0;
+        for (let v = 1; v < 5; v++) if (CNT[v] > bestN) { bestN = CNT[v]; best = v; }
+        if (bestN > 0 && Math.random() < (0.05 + 0.20 * (bestN / 8)) * mix) nxt = best;
+      } else {
+        let best = cur, bestN = CNT[cur] + 1;   // 倾向保持自身，减少来回翻转
+        for (let v = 1; v < 5; v++) if (CNT[v] > bestN) { bestN = CNT[v]; best = v; }
+        if (Math.random() < (0.16 + 0.45 * (bestN / 8)) * mix) nxt = best;
+        if (CNT[0] >= 6 && Math.random() < 0.18) nxt = 0;   // 被大片空格包围的孤点，被空间吸收
+      }
+    }
+
+    /* 扰动：把规则搅浑 */
+    if (Math.random() < 0.10 * noise) nxt = CT.randInt(0, 4);
+
+    /* ③ 反馈：稳定者更稳定——承诺度越高越难被改变 */
+    if (T[2]) {
+      if (nxt !== cur && Math.random() * 255 < latch[i]) nxt = cur;
+      if (nxt === cur) latch[i] = Math.min(180, latch[i] + 5);
+      else latch[i] = 0;
+      if (latch[i] > 0 && (latch[i] & 3) === 0) latch[i]--;   // 缓慢泄漏，世界不会彻底冻结
+    } else if (latch[i]) {
+      latch[i] = 0;
+    }
+
+    /* ④ 差异存活 / 选择：局部默契差者被淘汰——从随机探到的高默契个体处复制 */
+    if (T[3] && nxt === cur && Math.random() < 0.7) {
+      gather(x, y);
+      const same = CNT[cur];
+      if (same <= 1) {
+        let bestV = cur, bestS = -1;
+        for (let k = 0; k < 6; k++) {
+          const j = (Math.random() * N) | 0;
+          const jx = j % COLS, jy = (j / COLS) | 0;
+          gather(jx, jy);
+          const sm = CNT[cell[j]];
+          if (sm > bestS) { bestS = sm; bestV = cell[j]; }
+        }
+        if (bestV !== cur) nxt = bestV;
+      } else if (cur !== 0 && same <= 2) {
+        /* 边界上归属模糊的格子（另有一种颜色势均力敌）：让位给空，形成空白「缝合线」 */
+        let rival = 0;
+        for (let v = 1; v < 5; v++) if (v !== cur && CNT[v] > rival) rival = CNT[v];
+        if (rival >= 3 && Math.random() < 0.25) nxt = 0;
+      }
+    }
+
+    if (nxt !== cur) { cell[i] = nxt; lastFlip[i] = simT; }
+  }
+
+  /* —— ⑤ 上层：识别出「小结构」，并当作对象整体搬运 —— */
+  const recSeen = new Uint8Array(N);
+  const objTag = new Int16Array(N);
+
+  function recognize() {
+    /* 先给上一轮的对象打标，用于继承方向 */
+    objTag.fill(-1);
+    for (let oi = 0; oi < objects.length; oi++) {
+      const o = objects[oi];
+      for (let c = 0; c < o.cells.length; c++) objTag[o.cells[c]] = oi;
+    }
+    const prev = objects.slice();
+    objects.length = 0;
+    if (!T[4]) return;
+
+    recSeen.fill(0);
+    const stack = [];
+    const cands = [];
+    for (let i0 = 0; i0 < N; i0++) {
+      if (recSeen[i0] || cell[i0] === 0) continue;
+      const v = cell[i0];
+      stack.length = 0; stack.push(i0); recSeen[i0] = 1;
+      const comp = [];
+      let minX = COLS, maxX = 0, minY = ROWS, maxY = 0, persistent = true;
+      while (stack.length) {
+        const k = stack.pop();
+        comp.push(k);
+        const x = k % COLS, y = (k / COLS) | 0;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (simT - lastFlip[k] < 1.2) persistent = false;   // 只认「站得住」的结构
+        if (x > 0) { const j = k - 1; if (!recSeen[j] && cell[j] === v) { recSeen[j] = 1; stack.push(j); } }
+        if (x < COLS - 1) { const j = k + 1; if (!recSeen[j] && cell[j] === v) { recSeen[j] = 1; stack.push(j); } }
+        if (y > 0) { const j = k - COLS; if (!recSeen[j] && cell[j] === v) { recSeen[j] = 1; stack.push(j); } }
+        if (y < ROWS - 1) { const j = k + COLS; if (!recSeen[j] && cell[j] === v) { recSeen[j] = 1; stack.push(j); } }
+      }
+      if (comp.length >= 2 && comp.length <= 12 && persistent) {
+        const area = (maxX - minX + 1) * (maxY - minY + 1);
+        if (comp.length / area >= 0.55) {   // 够「紧凑」才算一个对象
+          cands.push({ cells: comp, v: v, minX: minX, maxX: maxX, minY: minY, maxY: maxY });
+        }
+      }
+    }
+    if (cands.length > 24) {
+      cands.sort(function (a, b) { return b.cells.length - a.cells.length; });
+      cands.length = 24;
+    }
+    for (let ci = 0; ci < cands.length; ci++) {
+      const c = cands[ci];
+      let vx = 1, vy = 0, got = false;
+      for (let ck = 0; ck < c.cells.length && !got; ck++) {
+        const oi = objTag[c.cells[ck]];
+        if (oi >= 0) { vx = prev[oi].vx; vy = prev[oi].vy; got = true; }
+      }
+      if (!got) { const d = CT.pick(DIRS); vx = d[0]; vy = d[1]; }
+      c.vx = vx; c.vy = vy;
+      c.cx = (c.minX + c.maxX) / 2;
+      c.cy = (c.minY + c.maxY) / 2;
+      objects.push(c);
+    }
+  }
+
+  /* 每个对象整体尝试移动一格；受阻就反射方向（并行更新，一格一格地走） */
+  function moveObjects() {
+    for (let oi = 0; oi < objects.length; oi++) {
+      const o = objects[oi];
+      const vx = o.vx, vy = o.vy;
+      if (!vx && !vy) continue;
+      let blocked = false;
+      for (let c = 0; c < o.cells.length && !blocked; c++) {
+        const k = o.cells[c];
+        const x = k % COLS, y = (k / COLS) | 0;
+        const nx = x + vx, ny = y + vy;
+        if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) { blocked = true; break; }
+        const j = ny * COLS + nx;
+        if (cell[j] !== 0 && o.cells.indexOf(j) === -1) { blocked = true; break; }
+      }
+      if (blocked) { o.vx = -vx; o.vy = -vy; continue; }
+
+      const olds = [];
+      for (let c = 0; c < o.cells.length; c++) {
+        olds.push([o.cells[c], lastFlip[o.cells[c]], latch[o.cells[c]]]);
+      }
+      const newCells = [];
+      for (let c = 0; c < olds.length; c++) {
+        const k = olds[c][0];
+        const x = k % COLS, y = (k / COLS) | 0;
+        newCells.push((y + vy) * COLS + (x + vx));
+      }
+      for (let c = 0; c < olds.length; c++) {
+        const k = olds[c][0];
+        if (newCells.indexOf(k) === -1) { cell[k] = 0; lastFlip[k] = simT; }
+      }
+      let minX = COLS, maxX = 0, minY = ROWS, maxY = 0;
+      for (let c = 0; c < olds.length; c++) {
+        const k = olds[c][0], age = olds[c][1];
+        const x = k % COLS, y = (k / COLS) | 0;
+        const nx = x + vx, ny = y + vy;
+        const j = newCells[c];
+        if (cell[j] === 0) { cell[j] = o.v; lastFlip[j] = age; latch[j] = 200; }
+        if (nx < minX) minX = nx;
+        if (nx > maxX) maxX = nx;
+        if (ny < minY) minY = ny;
+        if (ny > maxY) maxY = ny;
+      }
+      o.cells = newCells;
+      o.minX = minX; o.maxX = maxX; o.minY = minY; o.maxY = maxY;
+      o.cx = (minX + maxX) / 2; o.cy = (minY + maxY) / 2;
+    }
+  }
+
+  /* ⑤ 刚打开、或对象绝迹时，补种几个小结构（并清出空场，让它们有地方走） */
+  function inject() {
+    let placed = 0;
+    for (let tries = 0; tries < 90 && placed < 4; tries++) {
+      const bx = CT.randInt(3, COLS - 6), by = CT.randInt(3, ROWS - 5);
+      const v = CT.randInt(1, 4);
+      const w = CT.randInt(2, 3), h = 2;
+      /* 先找空位；前 60 次找不到，之后允许强行落点 */
+      let clear = true;
+      for (let dy = 0; dy < h && clear; dy++) {
+        for (let dx = 0; dx < w; dx++) {
+          if (cell[(by + dy) * COLS + (bx + dx)] !== 0) { clear = false; break; }
+        }
+      }
+      if (!clear && tries < 60) continue;
+      /* 落点：写入小块，并把外围两圈清成空地 */
+      for (let dy = -2; dy <= h + 1; dy++) {
+        for (let dx = -2; dx <= w + 1; dx++) {
+          const inside = dx >= 0 && dx < w && dy >= 0 && dy < h;
+          const j = (by + dy) * COLS + (bx + dx);
+          if (inside) { cell[j] = v; lastFlip[j] = simT - 3; latch[j] = 200; }
+          else if (cell[j] !== 0) { cell[j] = 0; lastFlip[j] = simT; }
+        }
+      }
+      placed++;
+    }
+  }
+
+  /* —— 指标：E = 持久度 P × 可描述性 D ——
+     口径：D = 属于「大块」（同色连通块 ≥ 120 格）的格子比例；
+           P = 这些大块里，过去 2 秒没有变过的格子比例。 */
+  const BIG = 120;                     // 大块门槛（120 格 ≈ 全画布的 2%）
+  const smpSeen = new Uint8Array(N);
+  const bigList = [];
+  const compBuf = [];
+
+  function sample() {
+    smpSeen.fill(0);
+    vCounts[0] = vCounts[1] = vCounts[2] = vCounts[3] = vCounts[4] = 0;
+    for (let i = 0; i < N; i++) vCounts[cell[i]]++;
+
+    /* 扫描全部同色块（非空、四邻域、环绕），收集「大块」 */
+    bigList.length = 0;
+    const stack = [];
+    for (let i0 = 0; i0 < N; i0++) {
+      if (smpSeen[i0] || cell[i0] === 0) continue;
+      const v = cell[i0];
+      stack.length = 0; stack.push(i0); smpSeen[i0] = 1;
+      compBuf.length = 0;
+      while (stack.length) {
+        const k = stack.pop();
+        compBuf.push(k);
+        const x = k % COLS, y = (k / COLS) | 0;
+        for (let t = 0; t < 4; t++) {
+          const dx = t === 0 ? -1 : t === 1 ? 1 : 0;
+          const dy = t === 2 ? -1 : t === 3 ? 1 : 0;
+          const xx = (x + dx + COLS) % COLS, yy = (y + dy + ROWS) % ROWS;
+          const j = yy * COLS + xx;
+          if (!smpSeen[j] && cell[j] === v) { smpSeen[j] = 1; stack.push(j); }
+        }
+      }
+      if (compBuf.length >= BIG) {
+        for (let c = 0; c < compBuf.length; c++) bigList.push(compBuf[c]);
+      }
+    }
+    D = bigList.length / N;
+    let stable = 0;
+    for (let c = 0; c < bigList.length; c++) {
+      if (simT - lastFlip[bigList[c]] > 2) stable++;
+    }
+    P = bigList.length ? stable / bigList.length : 0;
+    E = Math.round(P * D * 100);
+    hist.push(E);
+    if (hist.length > HIST_MAX) hist.shift();
+    readout();
+  }
+
+  function readout() {
+    $("stE").textContent = E;
+    $("stP").textContent = Math.round(P * 100) + "%";
+    $("stD").textContent = (D * 100).toFixed(1) + "%";
+    $("stObj").textContent = T[4] ? objects.length + " 个" : "—";
+    $("stPhase").textContent = phaseLabel();
+  }
+
+  function phaseLabel() {
+    if (E < 3) return "噪声（什么都没长出来）";
+    if (E < 15) return "散点（结构一闪而过）";
+    if (E < 45) return "色块（有结构，留不住）";
+    if (E < 62) return "领地（结构开始站住）";
+    return T[4] ? "层次（低层稳定，上层可读）" : "秩序（结构站住了）";
+  }
+
+  /* —— 缺口提示 —— */
+  const HINTS = [
+    "缺 ① 局部规则：每格都在独立掷硬币，世界只剩沸腾的噪声。",
+    "缺 ② 相互作用：格子不读邻居，只顾自己闪——空间上长不出连贯结构。",
+    "缺 ③ 反馈：色块刚长出就被搅散，稳定者得不到「稳定」。",
+    "缺 ④ 差异存活 / 选择：结构站住了，却没有「更好的」被筛出来、积累下来。",
+    "缺 ⑤ 把模式当成对象：低层已经热闹，却没人把成团的格子看成「一个东西」。",
+    "五条齐备：低层长出结构，上层把它当作对象识别、搬运。",
+  ];
+  let gapMark = "", hintLines = [];
+
+  function firstMissing() {
+    for (let k = 0; k < 5; k++) if (!T[k]) return k;
+    return -1;
+  }
+
+  function wrapText(text, maxW) {
+    ctx.font = "11.5px 'JetBrains Mono', Consolas, monospace";
+    const out = [];
+    let line = "";
+    for (const ch of text) {
+      if (line && ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch; }
+      else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  function updateHints() {
+    const missing = [];
+    for (let k = 0; k < 5; k++) if (!T[k]) missing.push(MARKS[k]);
+    gapMark = missing.length ? "缺 " + missing.join(" ") : "清单完整";
+    const fm = firstMissing();
+    hintLines = wrapText(HINTS[fm === -1 ? 5 : fm], 286);
+    $("stGap").textContent = missing.length ? missing.join(" ") : "无";
+  }
+
+  /* —— 渲染 —— */
+  const off = document.createElement("canvas");
+  off.width = COLS; off.height = ROWS;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(COLS, ROWS);
+
+  function rgb(c) { return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+
+  function render() {
+    /* —— 世界 —— */
+    const d = img.data;
+    for (let i = 0, q = 0; i < N; i++, q += 4) {
+      const c = COLORS[cell[i]];
+      d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, COLS, ROWS, 0, 0, LW, GH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.fillStyle = "#1c2632";
+    ctx.fillRect(0, GH, LW, 4);
+
+    /* —— ⑤ 对象框 + 方向箭头 —— */
+    if (T[4] && objects.length) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, LW, GH);              // 限定在世界区域，箭头不出界
+      ctx.clip();
+      for (let oi = 0; oi < objects.length; oi++) {
+        const o = objects[oi];
+        const c = COLORS[o.v];
+        const bx = o.minX * CS - 2, by = o.minY * CS - 2;
+        const bw = (o.maxX - o.minX + 1) * CS + 4, bh = (o.maxY - o.minY + 1) * CS + 4;
+        ctx.fillStyle = rgba(c, 0.12);
+        ctx.fillRect(bx, by, bw, bh);
+        /* 深色描边打底，保证在任何底色上都看得清 */
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = SCREEN;
+        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = rgb(c);
+        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+        /* 方向箭头画在盒子外侧，避免压住对象本身 */
+        const mx = o.cx * CS + CS / 2, my = o.cy * CS + CS / 2;
+        const sx = mx + o.vx * (bw / 2 + 5), sy = my + o.vy * (bh / 2 + 5);
+        const L = 12, a = Math.atan2(o.vy, o.vx);
+        const tx = sx + o.vx * L, ty = sy + o.vy * L;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = SCREEN;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = rgb(c);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.fillStyle = rgb(c);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - 6 * Math.cos(a - 0.5), ty - 6 * Math.sin(a - 0.5));
+        ctx.lineTo(tx - 6 * Math.cos(a + 0.5), ty - 6 * Math.sin(a + 0.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* —— 左下：涌现指数曲线 —— */
+    const BX = 0, BY = GH + 16, BW = 620, BH = 150;
+    ctx.strokeStyle = "#1c2632";
+    ctx.strokeRect(BX + 0.5, BY + 0.5, BW - 1, BH - 1);
+
+    ctx.font = "600 11px 'JetBrains Mono', Consolas, monospace";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#cfd6e0";
+    ctx.fillText("涌现指数 E = 持久度 × 可描述性（0–100）", 36, BY + 13);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#5fc8e8";
+    ctx.fillText("E = " + E, BW - 14, BY + 13);
+    ctx.textAlign = "left";
+
+    const py0 = BY + 136, py1 = BY + 28;
+    ctx.font = "10px 'JetBrains Mono', Consolas, monospace";
+    for (let g = 0; g <= 100; g += 25) {
+      const y = py0 - g / 100 * (py0 - py1);
+      ctx.strokeStyle = g === 50 ? "#1c2632" : "#161b22";
+      ctx.beginPath();
+      ctx.moveTo(36, y + 0.5);
+      ctx.lineTo(BW - 12, y + 0.5);
+      ctx.stroke();
+      ctx.fillStyle = "#74889b";
+      ctx.fillText(String(g), 30, y);
+    }
+    const n = hist.length;
+    if (n > 1) {
+      ctx.strokeStyle = "#5fc8e8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let k = 0; k < n; k++) {
+        const x = 36 + k / (HIST_MAX - 1) * (BW - 48);
+        const y = py0 - hist[k] / 100 * (py0 - py1);
+        if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+      const cx2 = 36 + (n - 1) / (HIST_MAX - 1) * (BW - 48);
+      const cy2 = py0 - hist[n - 1] / 100 * (py0 - py1);
+      ctx.fillStyle = "#5fc8e8";
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.font = "10px 'JetBrains Mono', Consolas, monospace";
+    ctx.fillStyle = "#74889b";
+    ctx.textAlign = "right";
+    ctx.fillText("时间 →", BW - 14, BY + BH - 9);
+    ctx.textAlign = "left";
+
+    /* —— 右下：条件清单 —— */
+    const PX = 640, PY = BY, PW = 320, PH = BH;
+    ctx.strokeStyle = "#1c2632";
+    ctx.strokeRect(PX + 0.5, PY + 0.5, PW - 1, PH - 1);
+
+    for (let k = 0; k < 5; k++) {
+      const x = PX + 16 + k * 34, y = PY + 20;
+      ctx.fillStyle = T[k] ? "#f0a94c" : "#223040";
+      ctx.fillRect(x, y - 8, 24, 16);
+      ctx.fillStyle = T[k] ? "#0a0e13" : "#74889b";
+      ctx.font = "600 11px 'JetBrains Mono', Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(String(k + 1), x + 12, y + 1);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = firstMissing() === -1 ? "#5cb6a4" : "#ee6a5a";
+    ctx.font = "600 11px 'JetBrains Mono', Consolas, monospace";
+    ctx.fillText(gapMark, PX + 16 + 5 * 34 + 8, PY + 21);
+
+    /* 存活变体 */
+    ctx.font = "11px 'JetBrains Mono', Consolas, monospace";
+    ctx.fillStyle = "#74889b";
+    ctx.fillText("存活变体", PX + 16, PY + 44);
+    let sx = PX + 16 + 62, alive = 0;
+    for (let v = 1; v <= 4; v++) {
+      if (vCounts[v] >= N * 0.01) {
+        ctx.fillStyle = rgb(COLORS[v]);
+        ctx.fillRect(sx, PY + 38, 12, 12);
+        ctx.strokeStyle = "#1c2632";
+        ctx.strokeRect(sx + 0.5, PY + 38.5, 11, 11);
+        sx += 18; alive++;
+      }
+    }
+    ctx.fillStyle = "#cfd6e0";
+    ctx.fillText("× " + alive + " / 4", sx + 2, PY + 44);
+
+    /* 上层对象 */
+    ctx.fillStyle = "#74889b";
+    ctx.fillText("上层对象", PX + 16, PY + 66);
+    ctx.fillStyle = T[4] ? "#cfd6e0" : "#74889b";
+    ctx.fillText(T[4] ? objects.length + " 个在移动（每 0.9 秒走一格）" : "未启用 —— 打开 ⑤", PX + 78, PY + 66);
+
+    /* 分隔线 + 提示 */
+    ctx.strokeStyle = "#161b22";
+    ctx.beginPath();
+    ctx.moveTo(PX + 16, PY + 80.5);
+    ctx.lineTo(PX + PW - 16, PY + 80.5);
+    ctx.stroke();
+    ctx.font = "11.5px 'JetBrains Mono', Consolas, monospace";
+    ctx.fillStyle = "#cfd6e0";
+    for (let k = 0; k < Math.min(3, hintLines.length); k++) {
+      ctx.fillText(hintLines[k], PX + 16, PY + 98 + k * 17);
+    }
+  }
+
+  /* —— 主循环 —— */
+  let sampAcc = 0.25, objAcc = 0.6, objClock = 0, injAcc = 0;
+
+  CT.ticker(function (dt) {
+    if (dt > 0.1) dt = 0.1;
+    simT += dt;
+
+    const steps = CT.reduced ? 240 : 700;
+    for (let k = 0; k < steps; k++) updateCell((Math.random() * N) | 0);
+
+    objAcc += dt;
+    if (objAcc >= 0.5) { objAcc = 0; recognize(); }
+    if (T[4]) {
+      objClock += dt;
+      if (objClock >= 0.9) { objClock = 0; moveObjects(); }
+      injAcc += dt;
+      if (injAcc >= 7) { injAcc = 0; if (objects.length < 4) inject(); }
+    }
+
+    sampAcc += dt;
+    if (sampAcc >= 0.25) { sampAcc = 0; sample(); }
+
+    render();
+  }, CT.reduced ? 12 : 30);
+
+  /* —— 交互 —— */
+  const condChips = Array.prototype.slice.call(document.querySelectorAll("[data-cond]"));
+  function setCond(k, on) {
+    T[k] = on;
+    condChips[k].setAttribute("aria-pressed", String(on));
+    if (on && k === 4) { inject(); objClock = 0; injAcc = 0; }
+    updateHints();
+    sample();
+    render();
+  }
+  condChips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      const k = +chip.dataset.cond;
+      setCond(k, !T[k]);
+    });
+  });
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const on = b.dataset.preset === "all";
+      for (let k = 0; k < 5; k++) setCond(k, on);
+    });
+  });
+  CT.range("noise", function (v) { noise = v / 100; return v + "%"; });
+  $("shuffle").addEventListener("click", function () { seed(); });
+
+  seed();
+  updateHints();
+  sample();
+  render();
+})();
+</script>
+</body>
+</html>

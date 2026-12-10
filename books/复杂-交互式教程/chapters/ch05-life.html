@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 · 生命游戏与人工生命 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 05 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">生命游戏与人工生命</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第五章 · GAME OF LIFE</p>
+    <span class="opener-num" aria-hidden="true">05</span>
+    <h1>生命游戏与人工生命</h1>
+    <p class="lede">一间没有玩家的游戏厅。规则只有两条，写在门口的告示上；但推门进去，你会看到滑翔机列队飞行、脉冲星呼吸、一台"枪"永不停歇地发射——而这一切没有停止键，也没有设计图。</p>
+    <p class="bookmap">原书对应：<b>第 10 章 Cellular Automata, Life, and the Universe</b> 与 <b>第 8 章 Self-Reproducing Programs</b></p>
+  </header>
+
+  <!-- ============ 实验：生命游戏 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 05 · 生命游戏</h2>
+      <span class="panel-sub">按住鼠标画细胞；点预设生成经典图案；虚线格子可以画</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="gol" style="touch-action:none" aria-label="康威生命游戏：可绘制的细胞网格"></canvas>
+      <canvas id="golPop" aria-label="种群数量随时间变化的曲线"></canvas>
+      <p class="figcap">规则 B3/S23：一个死细胞当且仅当恰好有 <b>3</b> 个活邻居时诞生；一个活细胞只有 <b>2 或 3</b> 个活邻居时才存活。就这两句。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <button class="btn small primary" type="button" id="golPlay">▶ 播放</button>
+        <button class="btn small" type="button" id="golStep">单步</button>
+        <button class="btn small ghost" type="button" id="golClear">清空</button>
+        <div class="ctl"><label for="golSpeed">速度</label><input id="golSpeed" type="range" min="1" max="60" step="1" value="12"><output>12 代/秒</output></div>
+        <div class="ctl"><label for="golDens">随机密度</label><input id="golDens" type="range" min="3" max="45" step="1" value="18"><output>18%</output></div>
+        <button class="btn small" type="button" id="golRand">随机撒种</button>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" id="golWrap" aria-pressed="true">边界环绕：开</button>
+        <button class="chip" type="button" id="golAges" aria-pressed="true">寿命着色：开</button>
+        <div class="chips" role="group" aria-label="经典图案">
+          <button class="chip" type="button" data-pat="glider">滑翔机</button>
+          <button class="chip" type="button" data-pat="pentomino">R-五连</button>
+          <button class="chip" type="button" data-pat="pulsar">脉冲星</button>
+          <button class="chip" type="button" data-pat="gosper">高斯帕滑翔机枪</button>
+        </div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">代数<b class="plain" id="golGen">0</b></span>
+      <span class="stat">存活细胞<b class="amber" id="golAlive">0</b></span>
+      <span class="stat">本代出生<b class="cyan" id="golBorn">0</b></span>
+      <span class="stat">本代消亡<b class="red" id="golDied">0</b></span>
+    </div>
+    <p class="panel-note">观察：放一台<b>滑翔机枪</b>并打开"边界环绕"，几十代后场面会失控——枪不停造出的滑翔机撞上枪本身。再清空后画一个 <b>R-五连</b>（就是那五个歪歪扭扭的细胞），看它如何炸出著名的"长命"图案。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">5.1</span>一间没有玩家的游戏厅</h2>
+    <p>1970 年，剑桥大学数学家约翰·康威（John Conway）想设计一个"你能想象的最简单、又能自我组织"的规则系统。他反复试验，最终定下两条：</p>
+    <ul>
+      <li><strong>诞生</strong>：死细胞周围恰好有 3 个活细胞 → 下一代活。</li>
+      <li><strong>存活</strong>：活细胞周围有 2 或 3 个活细胞 → 继续活；否则死于"孤独"或"拥挤"。</li>
+    </ul>
+    <p>他称它为<strong>生命游戏</strong>（Game of Life）——没有玩家，只有棋盘自己在走。同年 10 月，《科学美国人》的专栏作家马丁·加德纳把它介绍给世界，随即引爆了最早的一场"居家模拟热潮"：没有电脑的人用黑白棋子在棋盘上一格一格地手工推演。</p>
+
+    <h2><span class="h2no">5.2</span>动物园：从滑翔机到造枪者</h2>
+    <p>两条规则长出了整座生态：</p>
+    <ul>
+      <li><strong>静物</strong>：方块、面包——永不改变，卡在规则的不动点上。</li>
+      <li><strong>振荡子</strong>：闪光灯、脉冲星（你在实验里放的那个）——周期性呼吸。</li>
+      <li><strong>飞船</strong>：滑翔机以每 4 代斜移一格的节奏飞越长空。它是<strong>移动的结构</strong>——这一点至关重要：移动的稳定结构可以当作信息载体。</li>
+      <li><strong>造枪者</strong>：1970 年，MIT 的比尔·高斯帕（Bill Gosper）造出第一台"滑翔机枪"：一个周期 30 的引擎，每 30 代向东南方发射一架滑翔机，永不疲倦。</li>
+    </ul>
+    <p>既然滑翔机是信号，那么通过精心摆放好的静物与振荡子让滑翔机相撞、湮灭、反射——就相当于搭建<strong>逻辑门</strong>。1970 年代末以来，爱好者已经在生命游戏里造出与门、或门、非门，进而是计数器、存储单元、乃至可编程的计算机。<strong>生命游戏是图灵完备的</strong>：一块无限大的棋盘，就是一台通用计算机。</p>
+    <div class="note tip">
+      <span class="note-t">对照上一章</span>
+      <p>Rule 110 是"一维的生命游戏"，滑翔机就是 Rule 110 里的粒子。两条毫不相干的规则表，都抵达了计算的巅峰门槛——这是计算等价原理最有力的间接证据之一。</p>
+    </div>
+
+    <h2><span class="h2no">5.3</span>涌现：弱、强，与"软件生命"</h2>
+    <p>生命游戏是讨论<strong>涌现</strong>最干净的教室。米歇尔区分了两种口味：</p>
+    <ul>
+      <li><strong>弱涌现</strong>：整体行为原则上可由局部规则推出来，只是要一步步算（想想上一章的"计算不可约性"）。滑翔机、枪、计算机，全部属于此类——它们完全"由规则负责"。</li>
+      <li><strong>强涌现</strong>：整体具有原则上不可还原的新性质，无论怎么模拟都推不出来。这类主张听起来激动人心，但难以检验，米歇尔本人对它持保留态度。</li>
+    </ul>
+    <p>她顺手的提醒很关键：<em>把"涌现"当作谜题的开始，而不是答案</em>。有趣的问题不是"它是不是涌现的"，而是"这些模式如何工作、能否构造、如何度量"。</p>
+    <p>这正是<strong>人工生命</strong>（Artificial Life）运动的信条——"生命即它做的事"（life as it could be），与其争论软件里的滑翔机"是不是生命"，不如看看这些系统能长出什么。1980 年代，克里斯·兰顿（Chris Langton）等人把这类研究组织成独立领域；1991 年，托马斯·雷（Thomas Ray）的 <strong>Tierra</strong> 更进一步：他让自我复制的程序在虚拟内存里竞争，演化出了寄生者、超寄生者——达尔文的戏码，在纯软件里重新上演（原书第 8 章）。</p>
+
+    <h2><span class="h2no">5.4</span>一次哲学地震</h2>
+    <p>生命游戏的地震级影响在于：<strong>它把"生命的复杂度"与"规则表的复杂度"彻底解绑</strong>。规则只有两条，图案却能承载计算与无穷变化。于是任何人都要重新回答那个问题——一台足够复杂的、确定性的机器长出的行为，与"生命""智能"之间，还差什么？</p>
+    <p>冯·诺依曼 1940 年代的自我复制构造器、康威的棋盘、Tierra 的数字生态，构成了一条连贯的思路：<em>复制、演化、计算，或许都是"规则之下的模式"，而不专属于碳原子</em>。下一章，我们就给这些模式装上"求生欲"——让自然选择在屏幕上开工。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">5.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">生命游戏的规则可以概括为？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 活细胞永远存活，死细胞永远死亡</button>
+    <button class="opt" type="button" data-k="b">B. 每个细胞随机翻转</button>
+    <button class="opt" type="button" data-k="c">C. 死细胞恰好 3 个活邻居时诞生；活细胞有 2–3 个活邻居时存活，否则死亡</button>
+    <button class="opt" type="button" data-k="d">D. 细胞数超过 4 个邻居就分裂</button>
+    <p class="explain">就是 B3/S23：birth on 3, survival on 2 or 3。整座"生态动物园"——静物、振荡子、滑翔机、造枪者、计算机——都是这两句的直接后果。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么滑翔机可以被当作"信号"来搭建计算机？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 因为它移动速度很快</button>
+    <button class="opt" type="button" data-k="b">B. 因为它是稳定的移动结构，能让它与碰撞体的"相遇"被精确设计为逻辑运算（如湮灭 = 0，留存 = 1）</button>
+    <button class="opt" type="button" data-k="c">C. 因为它自带计数功能</button>
+    <button class="opt" type="button" data-k="d">D. 因为生命游戏规定了滑翔机代表 1</button>
+    <p class="explain">稳定性让信息不丢失，移动性让信息能送达。在可设计的赛道上让滑翔机相撞或穿过，等于对 0/1 做运算——这就是在细胞空间里"布线"。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">按照米歇尔的区分，生命游戏里的滑翔机枪属于哪一类涌现？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 弱涌现——原则上完全可由局部规则一步步推出来</button>
+    <button class="opt" type="button" data-k="b">B. 强涌现——原则上不可还原、不可推导</button>
+    <button class="opt" type="button" data-k="c">C. 不是涌现，因为它被人为放置过</button>
+    <button class="opt" type="button" data-k="d">D. 超自然现象</button>
+    <p class="explain">它完全可以被模拟推导（虽然我们不会用笔去推）。"需要算"与"原则上算不出"是两回事——弱涌现说的是前者，也是复杂性科学最站得住脚的使用方式。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>下一章把"选择"装进机器：达尔文的三件套（变异、遗传、选择）只需要一张成绩单就能开工。准备好了吗——你要亲眼看着一句话在几十代之内"进化"出来。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch04-ca.html"><span class="dir">← 上一章</span><span class="t">元胞自动机</span></a>
+      <a class="next" href="ch06-evolution.html"><span class="dir">下一章 →</span><span class="t">进化与遗传算法</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 05：生命游戏
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("gol");
+  if (!cv) return;
+  const LW = 960, LH = 568;
+  const CELL = 8, COLS = 120, ROWS = 71;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const popCv = document.getElementById("golPop");
+  const sP = CT.screen(popCv, 960, 96);
+  const pctx = sP.ctx;
+
+  let grid = new Uint8Array(COLS * ROWS);
+  let age = new Uint8Array(COLS * ROWS);
+  let gen = 0, playing = false, speed = 12, acc = 0;
+  let wrap = true, ages = true;
+  let popHist = [];
+  let born = 0, died = 0, alive = 0;
+
+  const PATTERNS = {
+    glider: [".#.", "..#", "###"],
+    pentomino: [".##", "##.", ".#."],
+    pulsar: [
+      "..OOO...OOO..",
+      ".............",
+      "O....O.O....O",
+      "O....O.O....O",
+      "O....O.O....O",
+      "..OOO...OOO..",
+      ".............",
+      "..OOO...OOO..",
+      "O....O.O....O",
+      "O....O.O....O",
+      "O....O.O....O",
+      ".............",
+      "..OOO...OOO..",
+    ],
+    gosper: [
+      "........................O...........",
+      "......................O.O...........",
+      "............OO......OO............OO",
+      "...........O...O....OO............OO",
+      "OO........O.....O...OO..............",
+      "OO........O...O.OO....O.O...........",
+      "..........O.....O.......O...........",
+      "...........O...O....................",
+      "............OO......................",
+    ],
+  };
+
+  function clearGrid() {
+    grid = new Uint8Array(COLS * ROWS);
+    age = new Uint8Array(COLS * ROWS);
+    gen = 0; born = 0; died = 0; alive = 0;
+    popHist = [];
+    drawAll();
+    drawPop();
+    stats();
+  }
+
+  function seedRandom(d) {
+    for (let i = 0; i < grid.length; i++) {
+      grid[i] = Math.random() < d ? 1 : 0;
+      age[i] = grid[i];
+    }
+    alive = grid.reduce(function (a, b) { return a + b; }, 0);
+    gen = 0; popHist = [];
+    drawAll(); drawPop(); stats();
+  }
+
+  function place(name) {
+    const pat = PATTERNS[name];
+    if (!pat) return;
+    clearGrid();
+    const ph = pat.length, pw = Math.max.apply(null, pat.map(function (r) { return r.length; }));
+    const x0 = Math.floor((COLS - pw) / 2);
+    const y0 = Math.floor((ROWS - ph) / 2);
+    for (let y = 0; y < ph; y++) {
+      for (let x = 0; x < pat[y].length; x++) {
+        if (pat[y][x] === "#" || pat[y][x] === "O") {
+          const i = (y0 + y) * COLS + (x0 + x);
+          grid[i] = 1; age[i] = 1;
+        }
+      }
+    }
+    alive = grid.reduce(function (a, b) { return a + b; }, 0);
+    drawAll(); drawPop(); stats();
+  }
+
+  function neighbors(r, c) {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        let rr = r + dy, cc = c + dx;
+        if (wrap) {
+          rr = (rr + ROWS) % ROWS; cc = (cc + COLS) % COLS;
+        } else if (rr < 0 || cc < 0 || rr >= ROWS || cc >= COLS) continue;
+        n += grid[rr * COLS + cc];
+      }
+    }
+    return n;
+  }
+
+  function step() {
+    const next = new Uint8Array(COLS * ROWS);
+    const nage = new Uint8Array(COLS * ROWS);
+    born = 0; died = 0; alive = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const i = r * COLS + c;
+        const n = neighbors(r, c);
+        if (grid[i]) {
+          if (n === 2 || n === 3) { next[i] = 1; nage[i] = age[i] + 1; alive++; }
+          else died++;
+        } else if (n === 3) {
+          next[i] = 1; nage[i] = 1; born++; alive++;
+        }
+      }
+    }
+    grid = next; age = nage; gen++;
+    popHist.push(alive);
+    if (popHist.length > 620) popHist.shift();
+  }
+
+  function ageColor(a) {
+    if (a <= 1) return "#f7c04a";
+    if (a <= 4) return "#a8d96a";
+    if (a <= 12) return "#57d98b";
+    if (a <= 30) return "#5fc8e8";
+    return "#cfe9ff";
+  }
+
+  function drawAll() {
+    ctx.fillStyle = "#0a0e13";
+    ctx.fillRect(0, 0, LW, LH);
+    for (let i = 0; i < grid.length; i++) {
+      if (!grid[i]) continue;
+      const c = i % COLS, r = Math.floor(i / COLS);
+      ctx.fillStyle = ages ? ageColor(age[i]) : "#57d98b";
+      ctx.fillRect(c * CELL, r * CELL, CELL - 0.9, CELL - 0.9);
+    }
+  }
+
+  function drawPop() {
+    const W = 960, H = 96;
+    pctx.fillStyle = "#0a0e13"; pctx.fillRect(0, 0, W, H);
+    pctx.strokeStyle = "#223040";
+    pctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+    const n = popHist.length;
+    let mx = 1;
+    for (let i = 0; i < n; i++) if (popHist[i] > mx) mx = popHist[i];
+    pctx.font = "11px Consolas, monospace";
+    pctx.fillStyle = "#74889b";
+    pctx.textAlign = "left"; pctx.textBaseline = "top";
+    pctx.fillText("种群数量（最近 " + n + " 代，峰值 " + mx + "）", 8, 7);
+    if (n > 1) {
+      const stepX = W / 620;
+      pctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = (620 - n + i) * stepX + stepX / 2;
+        const y = H - 10 - (popHist[i] / mx) * (H - 26);
+        if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+      }
+      pctx.strokeStyle = "rgba(240,169,76,0.9)";
+      pctx.lineWidth = 1.4;
+      pctx.stroke();
+      pctx.lineWidth = 1;
+      // 面积
+      pctx.lineTo((620 - n + n - 1) * stepX + stepX / 2, H - 10);
+      pctx.lineTo((620 - n) * stepX + stepX / 2, H - 10);
+      pctx.closePath();
+      pctx.fillStyle = "rgba(240,169,76,0.12)";
+      pctx.fill();
+    }
+  }
+
+  function stats() {
+    document.getElementById("golGen").textContent = gen;
+    document.getElementById("golAlive").textContent = alive;
+    document.getElementById("golBorn").textContent = born;
+    document.getElementById("golDied").textContent = died;
+  }
+
+  /* —— 绘图交互 —— */
+  let painting = null;
+  function cellAt(e) {
+    const p = s.toLocal(e);
+    const c = Math.floor(p.x / CELL), r = Math.floor(p.y / CELL);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return null;
+    return r * COLS + c;
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    const i = cellAt(e);
+    if (i === null) return;
+    painting = grid[i] ? "erase" : "add";
+    if (painting === "add") { grid[i] = 1; age[i] = 1; alive++; } else { grid[i] = 0; alive--; }
+    drawAll(); stats();
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!painting) return;
+    const i = cellAt(e);
+    if (i === null) return;
+    const want = painting === "add" ? 1 : 0;
+    if (grid[i] !== want) {
+      grid[i] = want;
+      age[i] = want ? 1 : 0;
+      alive += want ? 1 : -1;
+      drawAll(); stats();
+    }
+  });
+  cv.addEventListener("pointerup", function () { painting = null; });
+  cv.addEventListener("pointercancel", function () { painting = null; });
+
+  /* —— 控件 —— */
+  const play = document.getElementById("golPlay");
+  play.addEventListener("click", function () {
+    playing = !playing;
+    play.textContent = playing ? "❚❚ 暂停" : "▶ 播放";
+    play.setAttribute("aria-pressed", String(playing));
+  });
+  document.getElementById("golStep").addEventListener("click", function () { step(); drawAll(); drawPop(); stats(); });
+  document.getElementById("golClear").addEventListener("click", clearGrid);
+  document.getElementById("golRand").addEventListener("click", function () {
+    seedRandom(parseFloat(document.getElementById("golDens").value) / 100);
+  });
+  CT.range("golSpeed", function (v) { speed = v; return v + " 代/秒"; });
+  CT.range("golDens", function (v) { return v + "%"; });
+  const wrapBtn = document.getElementById("golWrap");
+  wrapBtn.addEventListener("click", function () {
+    wrap = !wrap;
+    wrapBtn.setAttribute("aria-pressed", String(wrap));
+    wrapBtn.textContent = "边界环绕：" + (wrap ? "开" : "关");
+  });
+  const ageBtn = document.getElementById("golAges");
+  ageBtn.addEventListener("click", function () {
+    ages = !ages;
+    ageBtn.setAttribute("aria-pressed", String(ages));
+    ageBtn.textContent = "寿命着色：" + (ages ? "开" : "关");
+    drawAll();
+  });
+  document.querySelectorAll("[data-pat]").forEach(function (b) {
+    b.addEventListener("click", function () { place(b.dataset.pat); });
+  });
+
+  CT.ticker(function (dt) {
+    if (!playing) return;
+    acc += dt * speed;
+    let n = 0;
+    while (acc >= 1 && n < 4) { step(); acc -= 1; n++; }
+    if (n > 0) { drawAll(); drawPop(); stats(); }
+  }, 60);
+
+  window.addEventListener("resize", function () {
+    setTimeout(function () { drawAll(); drawPop(); }, 60);
+  });
+
+  seedRandom(0.18);
+  window.addEventListener("load", function () { play.click(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第六章 · 一位叫林迪的专家：时间做裁判 — 《非对称风险》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 06 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">一位叫林迪的专家：时间做裁判</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第六章 · AN EXPERT CALLED LINDY</p>
+    <span class="opener-num" aria-hidden="true">06</span>
+    <h1>一位叫林迪的专家：时间做裁判</h1>
+    <p class="lede">书里第 8 章的标题是一道谜语：一位名叫林迪的专家是谁？答案是个熟食店。上世纪纽约的一家“林迪”餐厅里，喜剧演员们争论“这个段子能演多久”，渐渐发现一条规律：<strong>对不会衰老的东西，已经活了多久，就按多久来预期它的余生。</strong>一本印了三千年的书不会“到龄退休”，它刚活过的三千年，就是它的体检报告。这一章要把“时间”端上裁判席——它从不解释，只裁决。</p>
+    <p class="bookmap">原书对应：<b>第五卷《活着就要承担风险》第 8 章</b>「一个叫林迪的专家」· 并涉<b>第 9 章</b>「外科医生不该像外科医生」</p>
+  </header>
+
+  <!-- ============ 实验 06A：林迪逐出器 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 06A · 林迪逐出器 — 给「时间做裁判」装一个观察窗</h2>
+      <span class="panel-sub">四百多个“事物”同时接受筛选 · 三种死亡法则可切换 · 右侧为各法则下的剩余寿命曲线</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="lindy" aria-label="左侧是年龄金字塔，显示不同年龄段的存活事物数量；右侧上方是三条“预期剩余寿命随年龄变化”的曲线，分别对应林迪法则、恒险法则与老化法则；右侧下方是用户投入的点子的存活清单"></canvas>
+      <p class="figcap">池子里的每个“事物”（可以是观念、器物、制度、段子）每年都可能被淘汰，概率由<b>法则</b>决定：<b>林迪法则</b>（越老越难死）、<b>恒险法则</b>（年龄不含信息，每年死亡概率相同）、<b>老化法则</b>（越老越容易死）。新事物源源不断被丢进逐出器。<b>右上的曲线</b>是纯数学结论：横轴是年龄（对数），纵轴是预期剩余寿命。注意：<b>“老东西更值得信任”只在第一种法则下成立</b>——这一章的全部锋利，都在这里。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="chips" role="group" aria-label="选择死亡法则">
+          <button class="chip" type="button" data-mode="L" aria-pressed="true">林迪法则 · 越老越难死</button>
+          <button class="chip" type="button" data-mode="C" aria-pressed="false">恒险法则 · 年龄无信息</button>
+          <button class="chip" type="button" data-mode="A" aria-pressed="false">老化法则 · 越老越易死</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ctl"><label for="ldIn">每年新入场的点子</label><input id="ldIn" type="range" min="0" max="20" step="1" value="8"><output>8 / 年</output></div>
+        <div class="ctl"><label for="ldH">基础淘汰率 h₀（出生时的年死亡率）</label><input id="ldH" type="range" min="5" max="100" step="5" value="30"><output>3.0%</output></div>
+        <button class="chip" type="button" id="ldDrop">把一个点子丢进去</button>
+        <button class="chip" type="button" id="ldSpeed" aria-pressed="false">快进 ×4</button>
+        <button class="chip" type="button" id="ldReset">清空重来</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">池中事物<b class="cyan" id="ldPop">—</b></span>
+      <span class="stat">最老者年龄<b class="amber" id="ldOld">—</b></span>
+      <span class="stat">中位年龄<b class="plain" id="ldMed">—</b></span>
+      <span class="stat">到达 100 岁者仍存活<b class="plain" id="ldCen">—</b></span>
+      <span class="stat">累计淘汰<b class="red" id="ldDead">—</b></span>
+    </div>
+    <p class="panel-note">玩法：三种法则各跑一两分钟，看<b>金字塔的形状</b>——林迪法则下，金字塔会“倒过来长”：老的越攒越多；老化法则下，队伍永远全是新面孔。<b>“把一个点子丢进去”</b>会把你刚才想到的任何主张投入当前法则受审：它会被记在右下的清单里，陪跑三百年。两个读数是这一章的结论：<b>①“老”只有在“越老越难死”的世界里才是资产；②逐出器只删除，不解释</b>——解释是活着的人事后编的。顺带一说：把 <b>h₀ 拉高</b>，林迪金字塔也会变年轻——筛选的力度，就是“传统”这枚币的面值。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">6.1</span>谁是真正的专家</h2>
+    <p>塔勒布在这一章先问了一个尖刻的问题：我们说的“专家”，到底在指什么？如果指的是头衔、论文数、电视出镜率，那么专家遍地都是；如果指的是<strong>“过去的判断有没有被现实反复检验过”</strong>，那么专家是稀缺品。书里给出的替代物一点都不玄：一位祖母、一种老手艺、一条流传了很久的规矩——它们没有名片，但它们的有效年纪比大多数领域的存在时间都长。</p>
+    <p>他还提出一个残酷的检验：“与自己的利益相违”（against one’s interest）——一个人说的判断如果对他自己不划算，这个判断就更可信；反之，一个永远说对自己有利的话的专家，无论多专业，都欠着你一句真话。这两条（时间检验、利益检验）与第 5 章的“声音市场”是同一枚硬币：<em>可信度不是话的属性，是人的属性。</em></p>
+
+    <h2><span class="h2no">6.2</span>林迪定律：不衰老的东西，活得越久越能活</h2>
+    <p>“林迪”是一家熟食店的名字。纽约的演员们在那里发现：一个能撑过一个月的段子，大概率能撑一年；一个能撑过二十年的段子，大概率还能再战二十年。塔勒布把它收紧成一个命题：<strong>对不会自然衰老的东西（书、观念、制度、宗教），已存活时间越长，预期剩余寿命也越长。</strong>注意“不会衰老”这个前提——这正是本章实验里三种法则的分水岭。</p>
+    <p>他还提醒两件配套条件：其一，<strong>这门学问/行业必须有人真正承担风险</strong>（不然筛选器没有在工作）；其二，<strong>它必须跨代存活过</strong>——不是被一代人捧起来的。因此，一条“古老”的格言和一个“前沿”的结论，在证据等级上常常截然相反：前者的“样本量”是整个文明史，后者只有近几年的一小撮论文，还没挨过几轮淘汰。塔勒布并不主张“老的就是对的”，他说的是概率：<em>杀不死它的东西，你先假设能再活一阵。</em></p>
+
+    <h2><span class="h2no">6.3</span>体制、违心而行，与科学为什么“倾向林迪”</h2>
+    <p>书里把检验穿透到机构里：组织会腐化、会僵化、会学会对内交代；但只要它还在市场里被淘汰，时间就会替它结算。塔勒布说科学之所以“倾向林迪”的稳健，是因为科学里存在“反例”这台杀手机器——它不理会资历、不讲情面，一个反例就能删除一整块理论。同理，一个市场越不允许“赖账”（无论是对客户、对自然，还是对账本），它的知识越可能带着时间的戳记。</p>
+    <p>与此相对，凡是<strong>没有裁判员、没有淘汰、只靠同行互评</strong>的领域，时间就帮不上忙：错误可以一直待在墙上，直到某个更大的系统（经济、健康、社会）为它买单。塔勒布在这里又绕回“风险共担”：时间检验的实质，不是某种神秘智慧，而是<em>淘汰是否真的发生、由谁承受</em>。谁没被淘汰过，谁的意见就是初稿——无论包装成什么版本号。</p>
+
+    <h2><span class="h2no">6.4</span>祖母还是研究员：给检验时长记一笔账</h2>
+    <p>章节的最后一组对照很接地气：祖母的偏方 vs 研究员的新论文。塔勒布不做“反智”的断言——他做的是会计：<strong>把两者放进同一本账，登记各自的检验时长与样本</strong>。祖母的手艺经历了多代人的使用、误用与淘汰；某篇论文的结论可能只有一次小样本实验，还在等复现。两边都可能错，但犯错的概率不在一个量级——而且论文有“更新”的自由，祖母的方子没有；一个会被时代轻易替换的东西，本身就说明它便宜。</p>
+    <p>把这一章收拾成一个可携带的句子：<strong>时间是唯一一位不接受宴请、不收受礼物、也不解释理由的专家</strong>。它不回应你的论证，只决定谁能等到下半场。所以每当你听到“新”“前沿”“颠覆”这些词，别急着反对，先问两个问题：<em>这门东西会自然衰老吗？它被删除过吗？</em>如果答案分别是“不会”和“是”，那么年龄本身就是一部分证据——而且是最难伪造的那部分。</p>
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>逐出器里的“事物”没有内容，只有年龄与死亡概率；现实中的林迪还夹着传播、复制、变异等机制。但这台机器想说的话十分简单：<b>“老”不是美德，是证据——而且只在特定法则下成立</b>。请把三种法则各看一遍，你的哪一部分信念在哪个法则下生活，你自己最清楚。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">林迪定律“活得越久、预期活得越久”，成立的隐含条件是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>对所有东西都成立：人越老也越能活</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要活得久，就一定优秀</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>对象“不自然衰老”（没有固定的寿命上限），并且身处真实的淘汰环境——比如书、观念、制度，而不是人、机器与电子设备</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要有一代人喜欢就够了</span></button>
+    <p class="explain">林迪是<b>条件定理</b>：衰老型对象（人、灯泡、手机）的死亡率随年龄上升，“活得久”在这里不是好消息；只有不老且被真实淘汰筛选的对象，年龄才提供正向信息。B、D 漏掉了“淘汰”这个发动机；A 是典型误用（用它来劝人“越老越值钱”）。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">塔勒布说“一位祖母的偏方”和“一篇新论文”应该怎样比较？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>祖母的偏方是迷信，应当直接无视</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>登记各自的“检验时长与样本”：偏方见过多代人的使用与淘汰，论文可能只有一次小实验——两边都可能错，但证据的账要分开记</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>论文永远更可靠，因为有仪器和数据</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者无法比较，纯看个人喜好</span></button>
+    <p class="explain">这不是“反科学”的断言，而是<b>证据会计</b>：时间在两边都开了账户，只是余额不同。塔勒布真正攻击的是“只看新鲜度与包装”的默认设置——把“刚出的结论”当作先进，把“活了几百年的做法”当作落后，在他看来这恰好是把证据等级排反了。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">把实验 06A 切换到“老化法则”，最可能观察到的变化是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>金字塔变“年轻”：老东西快速出清，队伍几乎全是新面孔；右侧曲线向下——剩余寿命随年龄下降</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>与林迪法则完全一样</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>所有事物都活得更久，因为老化法则更温和</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>池子会立即清空并停止运行</span></button>
+    <p class="explain">这就是“法则决定形状”：在老化法则下（h 随年龄上升），年长的成员被更快带走，金字塔被压向年轻一侧，“剩余寿命-年龄”的曲线整体向下。把它和林迪法则的曲线放在一起看，你会明白<b>“资历”这个词的含金量，完全取决于它是哪种世界里诞生的</b>。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>时间这位裁判只处理“事实”。可我们日常听到的大多数“事实”，在到达耳朵之前已经穿过了好几道传话筒摆成的迷宫。下一章我们就把一台传话链装进实验室：看一条事实怎样变成一条新闻，以及<b>验证的代价</b>为什么是唯一的解药。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch05-iyi.html"><span class="dir">← 上一章</span><span class="t">聪明的白痴：场外的观察者</span></a>
+      <a class="next" href="ch07-facts.html"><span class="dir">下一章 →</span><span class="t">事实是真的，新闻是假的</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 06A：林迪逐出器
+   三法则（h0 = 出生时的年死亡率）：
+     L 林迪:  λ(a) = h0 · 30 / (a + 30)     （越老越难死）
+     C 恒险:  λ(a) = h0                     （年龄无信息）
+     A 老化:  λ(a) = h0 · (1 + a / 60)      （越老越易死）
+   右侧解析曲线：E[剩余寿命 | 年龄 a] = ∫ₐ^M S(u)du / S(a)，数值积分。
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("lindy");
+  if (!cv) return;
+  const LW = 960, LH = 560;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  const SCREEN = "#0a0e13", MINT = "#5cb6a4", AMBER = "#f0a94c", CORAL = "#ee6a5a", SKY = "#5fc8e8";
+  const LINE = "#1c2632", DIM = "#74889b", TXT = "#cfd6e0";
+  const MONO = "'JetBrains Mono', Consolas, monospace";
+
+  let mode = "L", h0 = 0.03, influx = 8, speed = 1;
+  let year = 0, acc = 0, t = 0, deadTotal = 0, reached100 = 0;
+  const items = [];          // { age, flag }  —— flag=1 表示“你的点子”
+  const myIdeas = [];        // { age, alive }
+  let touched = false;
+
+  function hazard(m, a) {
+    if (m === "L") return h0 * 30 / (a + 30);
+    if (m === "C") return h0;
+    return h0 * (1 + a / 60);
+  }
+
+  function reset() {
+    items.length = 0; myIdeas.length = 0;
+    year = 0; acc = 0; deadTotal = 0; reached100 = 0;
+    for (let i = 0; i < 220; i++) items.push({ age: Math.floor(Math.random() * 300), flag: 0 });
+    paint();
+  }
+
+  function stepYear() {
+    year++;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (Math.random() < hazard(mode, it.age)) {
+        items.splice(i, 1);
+        deadTotal++;
+      } else {
+        it.age++;
+        if (it.age === 100) reached100++;
+      }
+    }
+    if (influx > 0 && items.length < 1200) {
+      for (let i = 0; i < influx; i++) items.push({ age: 0, flag: 0 });
+    }
+    for (let i = 0; i < myIdeas.length; i++) {
+      const m = myIdeas[i];
+      if (m.alive) {
+        if (Math.random() < hazard(mode, m.age)) m.alive = false;
+        else m.age++;
+      }
+    }
+  }
+
+  /* —— 解析曲线 —— */
+  const MAXA = 3000, DU = 2;
+  function buildCurve(m) {
+    const n = Math.floor(MAXA / DU) + 1;
+    const S = new Float64Array(n);
+    let cum = 0;
+    for (let i = 0; i < n; i++) {
+      const a = i * DU;
+      if (i > 0) cum += hazard(m, (i - 0.5) * DU) * DU;
+      S[i] = Math.exp(-cum);
+    }
+    const tail = new Float64Array(n);
+    tail[n - 1] = S[n - 1] * DU;
+    for (let i = n - 2; i >= 0; i--) tail[i] = tail[i + 1] + S[i] * DU;
+    return function (a) {
+      const idx = Math.min(n - 1, Math.max(0, Math.floor(a / DU)));
+      return S[idx] > 1e-9 ? tail[idx] / S[idx] : 0;
+    };
+  }
+
+  /* —— 绘图 —— */
+  function label(tt, x, y, color, font, align, baseline) {
+    ctx.font = font || "10.5px " + MONO;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = baseline || "alphabetic";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SCREEN;
+    ctx.strokeText(tt, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(tt, x, y);
+  }
+
+  const BUCKETS = [
+    { lo: 0, hi: 10, name: "0 – 10 年" },
+    { lo: 10, hi: 50, name: "10 – 50 年" },
+    { lo: 50, hi: 100, name: "50 – 100 年" },
+    { lo: 100, hi: 500, name: "100 – 500 年" },
+    { lo: 500, hi: 2000, name: "500 – 2000 年" },
+    { lo: 2000, hi: 1e9, name: "2000 年以上" },
+  ];
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.setLineDash([]);
+
+    /* —— 左：年龄金字塔 —— */
+    label("年龄金字塔 · 池中事物的年龄分布", 40, 46, TXT, "600 11px " + MONO);
+    const counts = BUCKETS.map(function (b) {
+      let c = 0;
+      for (let i = 0; i < items.length; i++) if (items[i].age >= b.lo && items[i].age < b.hi) c++;
+      return c;
+    });
+    let maxC = 1;
+    counts.forEach(function (c) { if (c > maxC) maxC = c; });
+    const PX = 132, PW = 340;
+    BUCKETS.forEach(function (b, i) {
+      const y = 74 + i * 46;
+      const w = counts[i] / maxC * PW;
+      ctx.fillStyle = "#141c26";
+      ctx.fillRect(PX, y, PW, 26);
+      ctx.fillStyle = mode === "L" ? MINT : (mode === "C" ? AMBER : CORAL);
+      ctx.fillRect(PX, y, Math.max(1.5, w), 26);
+      ctx.font = "10px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillStyle = DIM;
+      ctx.fillText(b.name, PX - 10, y + 13);
+      ctx.textAlign = "left";
+      ctx.fillStyle = TXT;
+      ctx.fillText(String(counts[i]), PX + PW + 10, y + 13);
+    });
+    const modeName = mode === "L" ? "林迪法则：λ(a) = h₀·30/(a+30) — 越老越难死" :
+                     mode === "C" ? "恒险法则：λ(a) = h₀ — 年龄不含信息" :
+                     "老化法则：λ(a) = h₀·(1+a/60) — 越老越易死";
+    label(modeName, 40, 372, mode === "L" ? MINT : (mode === "C" ? AMBER : CORAL), "10.5px " + MONO);
+    label("逐出器只负责删除。解释，是活着的人事后编的。", 40, 392, DIM, "10.5px " + MONO);
+
+    /* —— 右上：剩余寿命曲线 —— */
+    const X0 = 560, X1 = 924, Y0 = 66, Y1 = 330;
+    label("预期剩余寿命 vs 年龄（对数横轴，上限 3000 年）", X0, 46, TXT, "600 11px " + MONO);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(X0 + 0.5, Y0 + 0.5, X1 - X0 - 1, Y1 - Y0 - 1);
+    /* y 网格：0 / 300 / 600 / 900+ */
+    const YMAX = 900;
+    [0, 300, 600, 900].forEach(function (v) {
+      const y = Y1 - v / YMAX * (Y1 - Y0);
+      ctx.strokeStyle = v === 0 ? "#2c3b47" : LINE;
+      ctx.beginPath(); ctx.moveTo(X0, y + 0.5); ctx.lineTo(X1, y + 0.5); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(v >= 900 ? "900+" : String(v), X0 - 6, y);
+    });
+    /* x 刻度：1, 10, 100, 1000, 3000 */
+    [1, 10, 100, 1000, 3000].forEach(function (a) {
+      const x = X0 + Math.log10(a) / Math.log10(MAXA) * (X1 - X0);
+      ctx.strokeStyle = "#223040";
+      ctx.beginPath(); ctx.moveTo(x + 0.5, Y0); ctx.lineTo(x + 0.5, Y1); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.font = "9.5px " + MONO;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(a >= 1000 ? (a / 1000) + "k" : String(a), x, Y1 + 5);
+    });
+    label("年龄（年）", X1, Y1 + 22, DIM, "9.5px " + MONO, "right", "top");
+
+    /* 三条曲线 */
+    const modes = [
+      { m: "L", col: MINT, name: "林迪", w: mode === "L" ? 2.6 : 1.4 },
+      { m: "C", col: AMBER, name: "恒险", w: mode === "C" ? 2.6 : 1.4 },
+      { m: "A", col: CORAL, name: "老化", w: mode === "A" ? 2.6 : 1.4 },
+    ];
+    modes.forEach(function (mm) {
+      const f = buildCurve(mm.m);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(X0, Y0, X1 - X0, Y1 - Y0); ctx.clip();
+      ctx.strokeStyle = mm.col;
+      ctx.globalAlpha = mode === mm.m ? 1 : 0.34;
+      ctx.lineWidth = mm.w;
+      ctx.beginPath();
+      let first = true;
+      for (let i = 0; i <= 120; i++) {
+        const lg = i / 120 * Math.log10(MAXA);
+        const a = Math.max(1, Math.pow(10, lg));
+        const e = Math.min(YMAX, f(a));
+        const x = X0 + lg / Math.log10(MAXA) * (X1 - X0);
+        const y = Y1 - e / YMAX * (Y1 - Y0);
+        if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+    /* 曲线名（右上角竖排式小标签） */
+    ctx.font = "10px " + MONO;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    const lx = X1 - 120;
+    label("■ 林迪", lx, Y0 + 16, MINT, "10px " + MONO);
+    label("■ 恒险", lx, Y0 + 30, AMBER, "10px " + MONO);
+    label("■ 老化", lx, Y0 + 44, CORAL, "10px " + MONO);
+
+    /* —— 右下：你的点子清单 —— */
+    label("你的点子 · 已在当前法则下陪跑 " + year + " 年", 560, 372, TXT, "600 11px " + MONO);
+    if (myIdeas.length === 0) {
+      label("点击「把一个点子丢进去」——它会被记在这里受审。", 560, 396, DIM, "10.5px " + MONO);
+    } else {
+      myIdeas.forEach(function (m, i) {
+        const col = i % 2, row = (i / 2) | 0;
+        const x = 560 + col * 190, y = 398 + row * 26;
+        ctx.font = "10.5px " + MONO;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = m.alive ? MINT : "#4a5568";
+        ctx.fillText((m.alive ? "● " : "✝ ") + "点子 #" + (i + 1) + " · 已活 " + m.age + " 年", x, y);
+      });
+    }
+  }
+
+  /* —— DOM 读数 —— */
+  let paintAcc = 0;
+  function paint() {
+    const $ = function (id) { return document.getElementById(id); };
+    if (!$("ldPop")) return;
+    $("ldPop").textContent = items.length + " 个";
+    let oldest = 0;
+    const ages = [];
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].age > oldest) oldest = items[i].age;
+      ages.push(items[i].age);
+    }
+    ages.sort(function (a, b) { return a - b; });
+    $("ldOld").textContent = oldest + " 年";
+    $("ldMed").textContent = ages.length ? ages[(ages.length / 2) | 0] + " 年" : "—";
+    const alive100 = items.filter(function (x) { return x.age >= 100; }).length;
+    $("ldCen").textContent = reached100 > 20 ? Math.round(alive100 / reached100 * 100) + "%（" + alive100 + "/" + reached100 + "）" : "样本太少";
+    $("ldDead").textContent = deadTotal + " 个";
+  }
+
+  /* —— 主循环 —— */
+  CT.ticker(function (dt) {
+    t += dt;
+    acc += dt * speed;
+    while (acc >= 0.35) { acc -= 0.35; stepYear(); }
+    paintAcc += dt;
+    if (paintAcc > 0.2) { paintAcc = 0; paint(); }
+    draw();
+  }, 30);
+
+  /* —— 控件 —— */
+  function syncChips() {
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    });
+  }
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () { mode = b.dataset.mode; touched = true; syncChips(); });
+  });
+  CT.range("ldIn", function (v) { influx = Math.round(v); return influx + " / 年"; });
+  CT.range("ldH", function (v) { h0 = v / 1000; return (h0 * 100).toFixed(1) + "%"; });
+  ["ldIn", "ldH"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", function (e) { if (e.isTrusted) touched = true; });
+  });
+  document.getElementById("ldDrop").addEventListener("click", function () {
+    myIdeas.push({ age: 0, alive: true });
+    if (myIdeas.length > 8) myIdeas.shift();
+  });
+  document.getElementById("ldSpeed").addEventListener("click", function () {
+    speed = speed === 1 ? 4 : 1;
+    this.setAttribute("aria-pressed", String(speed === 4));
+    this.textContent = speed === 4 ? "恢复 ×1" : "快进 ×4";
+  });
+  document.getElementById("ldReset").addEventListener("click", reset);
+
+  reset();
+  draw();
+})();
+</script>
+</body>
+</html>

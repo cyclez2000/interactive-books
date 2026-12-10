@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课 · 四骑士：最该防的四类风险 — 《超越百岁》长寿工坊</title>
+<meta name="description" content="《超越百岁》第三课：把「防大病」拆成四类具体风险——心血管、癌症、神经退行与代谢失调。用 12 张风险信号卡做一次归位，看清哪些信号现在就能测、哪些改不了、哪些能改。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 03 课私有样式 c03- ===== */
+.c03-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 12px; color: var(--ink-3); }
+.c03-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.c03-legend span::before { content: ""; width: 9px; height: 9px; flex: none; background: var(--line-strong); }
+.c03-legend .c03-lg-heart::before { background: var(--zhu); }
+.c03-legend .c03-lg-cancer::before { background: var(--jin); }
+.c03-legend .c03-lg-neuro::before { background: var(--qing); }
+.c03-legend .c03-lg-met::before { background: var(--dian); }
+.c03-banktip { margin: 0 0 8px; }
+.c03-bank { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 48%, transparent); }
+.c03-card { font-size: 12.5px; max-width: 100%; text-align: left; }
+.c03-card.c03-related { border-color: var(--jin); box-shadow: inset 0 0 0 1px var(--jin); }
+.c03-buckets { margin-top: 14px; }
+.c03-bucket { cursor: pointer; border-top: 3px solid var(--line-strong); transition: border-color 0.15s ease, background 0.15s ease; }
+.c03-bucket:hover, .c03-bucket:focus-within { border-color: var(--jin); }
+.c03-bucket[data-bucket="heart"] { border-top-color: var(--zhu); }
+.c03-bucket[data-bucket="cancer"] { border-top-color: var(--jin); }
+.c03-bucket[data-bucket="neuro"] { border-top-color: var(--qing); }
+.c03-bucket[data-bucket="met"] { border-top-color: var(--dian); }
+.c03-bucket .bucket-list { min-height: 52px; }
+.c03-bucket .bucket-list .c03-card { width: 100%; }
+.c03-bucket .c03-empty { margin: 0; padding: 6px 2px; font-family: var(--kai); font-size: 11.5px; color: var(--muted); }
+.c03-drop { margin-top: 8px; width: 100%; }
+.c03-count { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font-size: 12px; color: var(--ink-3); }
+.c03-count b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.c03-result { margin: 14px 0 0; padding: 13px 15px; border: 1px solid var(--line-strong); background: var(--card); }
+.c03-result h4 { margin: 0 0 7px; font-size: 14.5px; }
+.c03-result > p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c03-review { display: grid; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }
+.c03-review li { padding: 10px 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 44%, var(--card)); }
+.c03-review .c03-stat { display: inline-block; margin-right: 7px; padding: 1px 6px; border: 1px solid var(--line-strong); vertical-align: 1px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
+.c03-review .c03-stat.ok { border-color: color-mix(in srgb, var(--dian) 60%, transparent); color: var(--dian); }
+.c03-review .c03-stat.rel { border-color: color-mix(in srgb, var(--jin) 60%, transparent); color: var(--jin-2); }
+.c03-review .c03-stat.bad { border-color: color-mix(in srgb, var(--zhu) 60%, transparent); color: var(--zhu); }
+.c03-review .c03-req { font-size: 13px; line-height: 1.7; color: var(--ink); }
+.c03-review .c03-why { margin: 5px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+.c03-review .c03-cross { margin: 4px 0 0; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--qing-2); }
+.c03-crossbox { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 38%, var(--card)); }
+.c03-crossbox h4 { margin: 0 0 6px; font-size: 14px; }
+.c03-crossbox ul { margin: 0; padding-left: 1.2em; }
+.c03-crossbox li { font-size: 12.5px; line-height: 1.85; color: var(--ink-2); margin: 0 0 5px; }
+.c03-crossbox li:last-child { margin-bottom: 0; }
+.c03-off { display: none; }
+.c03-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c03-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c03-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c03-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 560px) {
+  .c03-count { gap: 6px 14px; }
+  .c03-result { padding: 11px 12px; }
+  .c03-review li { padding: 9px 10px; }
+}
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">∞</span><span><span class="bt">超越百岁</span> <span class="bs">长寿工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 03 / 08 · PART I</span>
+<span class="tb-title">四骑士</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 03 · THE FOUR HORSEMEN</p>
+<p class="chapno">第 <b>03</b> / 08 课 · PART I · 诊断：寿命与风险 · <span class="coords">约 30 分钟</span></p>
+<h1>四骑士：<br>最该防的四类风险</h1>
+<p class="lede">四十九岁那年，老陈第一次把体检报告从头看到尾（教学示例）：血压后面写着偏高，血糖画了个箭头，B 超提示脂肪肝，医生在结论栏留了一句「建议复查」。真正让他睡不着的却是另外两件事——上个月，一个比他还小两岁的同事在会议室里突然倒下；他父亲七十岁确诊阿尔茨海默病，现在认不出他。他把报告折起来问：都说要防大病，到底防哪几种？单子上这么多箭头，哪个才是真正要盯的？这一课不吓唬人，也不承诺什么，只做一件事：把「大病」这两个字拆开，让你看清哪些风险值得现在就开始管。</p>
+<p class="bookmap">原书对应：<b>四骑士（the Four Horsemen）</b> · 动脉粥样硬化性心血管病 · 癌症 · 神经退行性疾病 · 代谢功能障碍（metabolic dysfunction，常简称代谢失调）（大意）· PART I 的风险地图</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 03</span>
+<h2>风险归位台</h2>
+<span class="station-sub">THE RISK TRIAGE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把「大病」拆成四个战场</h3>
+<p class="mini">这件工具只练一个动作：拿到一个风险信号，先判断它最常在哪一类风险里被当作典型问题，再看它还会把风险推向哪几类。12 张信号卡与四个桶是本教程的教学概括，不是原书的分法，也不是筛查清单；涉及指标、检查与用药，请与医生讨论，本工作台不构成诊断建议。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一份体检报告与一段家族史</span><span>EXHIBIT 03 · 教学示例</span></div>
+<p class="quote">「我父亲七十岁得的那个病，我最近老忘事；我自己血压高、血糖也在边缘。可医生每次都说『还好，注意饮食』。我不是想自己吓自己，我只是想知道，到底该盯哪几样。」——老陈，四十九岁，仓库主管（教学示例）。</p>
+<p>这句「到底该盯哪几样」，是一个还没有被拆开的问题。要回答它，先得把「大病」还原成四类具体的风险，再给每一类找到可以测量的信号。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">风险归位台 · 把 12 张信号卡放进四个战场</span>
+<span class="wb-status" id="c03-status" aria-live="polite">已放入 0 / 12</span>
+</div>
+<div class="wb-body">
+
+<div class="c03-legend">
+<span class="c03-lg-heart">心血管：斑块与血栓的战场</span>
+<span class="c03-lg-cancer">癌症：细胞失控增殖</span>
+<span class="c03-lg-neuro">神经退行：认知与运动的退坡</span>
+<span class="c03-lg-met">代谢失调：血糖、血脂与内脏脂肪</span>
+</div>
+
+<p class="small c03-banktip"><b>卡池</b>：先点一张卡，再点下面的一个桶；放错了，点已放入的卡片可以拿回来。每张卡只有一个「主战场」，但它可能同时牵连好几个类别——这两个判断，提交后都会逐张说明。</p>
+<div class="c03-bank" id="c03-bank" aria-label="风险信号卡池"></div>
+
+<div class="buckets c03-buckets" id="c03-buckets">
+<div class="bucket c03-bucket" data-bucket="heart" role="group" aria-label="心血管：斑块与血栓的战场">
+<h4>心血管 <span class="cnt">0</span></h4>
+<p class="hint">动脉粥样硬化性心血管病：心梗、卒中。血管内壁的斑块是二三十年养出来的。</p>
+<div class="bucket-list" data-list="heart"></div>
+<button class="btn ghost small c03-drop" type="button" data-drop="heart">放入「心血管」</button>
+</div>
+<div class="bucket c03-bucket" data-bucket="cancer" role="group" aria-label="癌症：细胞失控增殖">
+<h4>癌症 <span class="cnt">0</span></h4>
+<p class="hint">细胞失控增殖。很多癌在出现症状之前，已经安静地生长了很多年。</p>
+<div class="bucket-list" data-list="cancer"></div>
+<button class="btn ghost small c03-drop" type="button" data-drop="cancer">放入「癌症」</button>
+</div>
+<div class="bucket c03-bucket" data-bucket="neuro" role="group" aria-label="神经退行：认知与运动功能的退坡">
+<h4>神经退行 <span class="cnt">0</span></h4>
+<p class="hint">如阿尔茨海默病：先动记忆与判断，再动身体。听力、睡眠与社交是它的几个入口。</p>
+<div class="bucket-list" data-list="neuro"></div>
+<button class="btn ghost small c03-drop" type="button" data-drop="neuro">放入「神经退行」</button>
+</div>
+<div class="bucket c03-bucket" data-bucket="met" role="group" aria-label="代谢失调：血糖、血脂与内脏脂肪">
+<h4>代谢失调 <span class="cnt">0</span></h4>
+<p class="hint">2 型糖尿病、胰岛素抵抗、脂肪肝。它常不直接致命，却是另外三类的燃料。</p>
+<div class="bucket-list" data-list="met"></div>
+<button class="btn ghost small c03-drop" type="button" data-drop="met">放入「代谢失调」</button>
+</div>
+</div>
+
+<div class="c03-count">
+<span>已放入 <b id="c03-placed">0</b> / 12</span>
+<span>心血管 <b id="c03-n-heart">0</b></span>
+<span>癌症 <b id="c03-n-cancer">0</b></span>
+<span>神经退行 <b id="c03-n-neuro">0</b></span>
+<span>代谢失调 <b id="c03-n-met">0</b></span>
+</div>
+
+<div class="c03-result c03-off" id="c03-result" aria-live="polite"></div>
+
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c03-submit" type="button">提交归位</button>
+<button class="btn ghost small" id="c03-reset" type="button">重置</button>
+<span class="hint" id="c03-hint">先把 12 张卡都放进某个桶，再提交。</span>
+</div>
+</div>
+
+<div class="c03-conclusion c03-off" id="c03-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>四骑士不是四个孤立的敌人，而是同一条代谢与衰老路径上的四种表现。归位的价值不在于给体检单贴标签，而在于让你知道：哪一个信号最值得先处理，以及它已经在悄悄拖累另外几类。你不需要一次把所有风险摆平，只需要认出「主战场」和「牵连线」，然后把第一个可改变的动作交给明天。</p>
+<p>边界也要说清楚：这是教学模型，不是筛查清单，也不是诊断工具。12 张卡只是示例，四骑士也不能覆盖全部死因；该查什么、从什么时候查、多久查一次，因地区指南与个人情况而异，请与医生讨论。检查与用药的决定权，始终在你和医生手里，不在这一页。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>四骑士 ≠ 四种突然的意外。心梗和卒中看起来像突发事件，背后却是几十年的动脉粥样硬化；指标异常 ≠ 一定得病，它只说明风险在往一个方向偏——既不该无视，也不该把它当成判决书。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+
+<h2><span class="h2no">3.1</span>四骑士不是比喻，是四类真实的敌人</h2>
+<p>上一课讲医学 3.0 的「提前量」，但没有说清楚提前防的是什么。阿提亚用「四骑士」（the Four Horsemen）来概括四类最主要的慢性病与死因（大意）：<b>动脉粥样硬化性心血管病（ASCVD）</b>，包括心梗与卒中；<b>癌症</b>；<b>神经退行性疾病</b>，如阿尔茨海默病；以及 <b>2 型糖尿病与代谢功能障碍（metabolic dysfunction）</b>。四类名字都不短，但值得记下来，因为它们是你后半生最可能需要面对的四类风险。</p>
+<p>它们被放在一起，不是因为症状相似，而是因为它们共同决定了多数人晚年的失能与死亡方式。心血管病可能在一分钟里拿走一段功能；癌症从一个不起眼的结节开始，用几年时间改变一个家庭的节奏；神经退行先拿走记忆与判断，再拿走身体；而代谢失调往往不直接要命，却是前三类的燃料。阿提亚的意思是：它们不是四种意外，而是同一条路径上的四种表现（大意）。</p>
+<p>所以这张清单的用处，是把「防大病」这个模糊的恐惧换掉：换成四个可以分别讨论、分别测量的方向。你不需要背下每种病的机制，只要记住四类名字，再加一句：风险不是从某一天突然开始的，而是从中年甚至更早就开始积累。</p>
+
+<div class="seasons">
+<div class="season s1"><span class="s-tag">01 · ASCVD</span><span class="s-name">心血管</span><span class="s-desc">心梗、卒中；血管内壁的斑块是二三十年养出来的。</span></div>
+<div class="season s2"><span class="s-tag">02 · CANCER</span><span class="s-name">癌症</span><span class="s-desc">细胞失控增殖；很多癌在出现症状前已生长多年。</span></div>
+<div class="season s3"><span class="s-tag">03 · NEURO</span><span class="s-name">神经退行</span><span class="s-desc">先动记忆与判断；听力、睡眠、社交是最早的入口。</span></div>
+<div class="season s4"><span class="s-tag">04 · METABOLIC</span><span class="s-name">代谢失调</span><span class="s-desc">血糖、血脂与内脏脂肪；常是另外三类的上游。</span></div>
+</div>
+
+<p>先划一条边界：四骑士不能覆盖全部死因。意外、感染、先天疾病、其他系统的疾病仍然存在，有些甚至更凶险。先盯这四类，是因为它们在中年之后占据了失能与死亡的大头（教学概括，不给具体比例），而不是因为别的问题不存在。知道边界，才不会把这张地图当成全部的世界。</p>
+
+<h2><span class="h2no">3.2</span>为什么它们常一起出现：同一片土壤</h2>
+<p>如果把四骑士当成四个互不相干的敌人，就会漏掉最重要的一层：它们经常一起出现。一个血糖在边缘的人，往往腰围也在变大、血压也在往上走、甘油三酯也不好看；一个长期睡不好、打鼾的人，代谢和血压通常也不太平。这不是巧合，而是因为它们住在一起。</p>
+<p>第一层土壤是年龄。细胞修复能力、免疫监视、血管弹性都随时间下降，四类风险都会随年龄上升，这一层改不了，也不必花力气去改。</p>
+<p>第二层是代谢状态。内脏脂肪、胰岛素抵抗、甘油三酯、血压、血糖，这几个指标往往结伴出现，构成代谢失调；而代谢失调又是动脉粥样硬化最直接的燃料，也与多种癌症、神经退行性疾病相关。可以把它想成土壤的酸碱度：它本身不是那四棵树，却决定了四棵树长得多快。</p>
+<p>第三层是炎症与生活方式。慢性低度炎症是几条线的共同通路（教学概括，机制部分仍在研究，证据只能算中等）；吸烟同时进入心血管与多种癌症；酒精与癌症、肝脏代谢、睡眠结构和认知都有关；久坐、体能下降、饮食结构、睡眠不足与呼吸暂停，则从不同方向给同一片土壤施肥。</p>
+<p>举一个具体的串联：一个人睡觉打鼾、白天犯困，夜里反复缺氧，第二天血压偏高，食欲也更偏向高热量食物；几年下来，代谢与血管一起变差。最初那个「打鼾」的小事，同时站在神经退行、代谢失调与心血管三条线上。再比如中年听力下降：它本身不是四骑士之一，却会把人推向社交隔离与认知负荷，而社交隔离又和心血管风险相关。</p>
+<p>理解这一层有两个实际用处。第一，处理风险不要只修一个零件：把睡眠修好，可能同时降低血压、改善代谢、保护认知，这种「一改多得」才划算。第二，看到两个信号同时出现时，别把它们当成两个独立的坏消息——它们很可能是同一个上游问题的两个表情。</p>
+
+<h2><span class="h2no">3.3</span>哪些信号现在就能测</h2>
+<p>四骑士让人无力，是因为它们听起来太远、太大。其实在它们成形之前，身体已经留下了很多可以测量的痕迹。下面几项，多数人现在就能拿到，或者下次就诊时就能问清楚。</p>
+<p><b>血压。</b>最便宜、也最容易被忽略的一项。诊室一次偏高不等于高血压，家庭自测与连续记录更有信息量；要不要处理、怎么处理，交给医生判断。</p>
+<p><b>血脂与 ApoB。</b>常规血脂之外，ApoB（载脂蛋白 B）反映的是致动脉粥样硬化颗粒的数量；Lp(a)（脂蛋白(a)）的水平很大程度上由遗传决定，很多人从没查过。是否加查、结果怎么读，请与医生讨论。</p>
+<p><b>血糖。</b>空腹血糖与糖化血红蛋白（HbA1c）是两个角度。最容易被轻描淡写的一句话是「还没到糖尿病」——边缘状态不是「没事」，而是值得记录下来的信号；它意味着什么、要不要干预，仍然要医生判断。</p>
+<p><b>腰围。</b>比体重更贴近内脏脂肪。用一根软尺，固定位置、固定时间量，看趋势比看一次数字有用。</p>
+<p><b>体能。</b>最大摄氧量（VO2max）是心肺适能的指标，与全因死亡风险相关（大意）；握力、能不能不扶手从椅子上站起来、走一段上坡会不会喘，都是可以自己观察的版本。</p>
+<p><b>睡眠。</b>不只看时长，也看规律，以及有没有打鼾、憋醒、白天不可抑制地犯困。睡眠呼吸暂停（sleep apnea）很常见，也常常被漏诊。</p>
+<p><b>家族史。</b>父母、兄弟姐妹里，谁在什么年龄得过什么病。这一项改不了，但它决定了其他几项的优先级——同样的指标数字，不同的家族史，处理顺序可以完全不同。</p>
+<p><b>吸烟与饮酒。</b>不需要化验，问自己就行。这两项同时出现在好几类风险的路径上，是最值得记下来的两个习惯。</p>
+<div class="callout tip"><span class="tag">做法</span><p>今晚花十分钟，把最近一次体检报告翻出来，在一张纸上抄四行：血压、血脂（有没有 ApoB 与 Lp(a)）、血糖（空腹与 HbA1c）、腰围；再添一行家族史。哪一项空着，就写「下次问医生」。下次门诊带上这张纸，先问一句：「以我的情况，这几项里最该先处理哪一个？」——把模糊的担忧，变成一句可以被回答的问题。</p></div>
+<div class="callout crit"><span class="tag">边界</span><p>这张清单不是筛查指南，也不是「自己把指标压到某个数」的任务书。具体目标值、要不要做某项检查、从什么时候开始做、多久做一次，因地区指南与个人情况而异，请与医生讨论；本教程不提供诊断标准，也不做筛查建议。</p></div>
+
+<h2><span class="h2no">3.4</span>哪些改不了，哪些能改</h2>
+<p>把风险拆开之后，会看到一张很不公平的表。改不了的一栏写着：年龄、遗传（家族史，以及很大程度由基因决定的 Lp(a) 水平）、已经发生的疾病与治疗史。能改的一栏写着：吸烟、饮酒、血压、血糖、腰围、体能、睡眠、听力处理、社交，以及「愿不愿意带着问题去找医生」这件事本身。</p>
+<p>这张表的意义不是让人认命，而是把力气放对地方。第一栏决定你的起点和底牌，第二栏决定你走多快、往哪走。同样的家族史，一个人四十岁开始管血压、戒烟、把睡眠修好，另一个人五十五岁才开始，两条曲线的形状会不一样——但谁都拿不到「保证」这两个字。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>两种误读值得当场拆掉。第一种是把四骑士当成「四种突然的意外」：仿佛心梗、卒中、癌症都是天上掉下来的。其实心梗与卒中的背后，是二三十年长起来的动脉粥样硬化；很多癌症在查出之前，也已经存在很久。第二种是把「指标异常」当成「一定得病」：体检单上的箭头是风险信号，不是判决书，多数异常并不等于你已经患病；反过来，把每个箭头都当成灾难，天天测、越测越焦虑，也同样偏离目标。</p><p>基因也别走两个极端：基因决定论让人放弃本来能做的事，自律万能论则把概率说成保证。遗传给的是底盘，行为改变的是斜率——你能做的，是把好结果的概率往上抬一点，把坏结果的概率往下压一点。</p></div>
+<p>还有一层结构性边界要说清楚：医疗可及性、费用、工作时间、照护责任、居住地，都会影响一个人实际能做什么。有人能每年体检、随时挂号，有人连请假都困难。承认这些差异，才不会把长寿写成一场中产自律竞赛；同样，也不该因为条件有限，就放弃那些不花钱的动作——戒烟、少喝一点、多走一段路、把入睡时间固定下来。这些动作不贵，但它们真的在改变那片土壤。</p>
+<p>最后回到老陈的担心：他怕的其实不是「哪一天会出事」，而是「出事之前我什么都没做」。这两种恐惧指向的行动完全不同：前者让你反复搜索症状，后者让你去抄下四个数字、问清一段家族史、约一次该约的门诊。四骑士不要求你成为自己的医生，只要求你把它们当成可以提前处理的风险，而不是只能等待的运气。</p>
+
+<h2><span class="h2no">3.5</span>带走一个判断</h2>
+<p>如果这一课只留一句话，那就是：<b>把「防大病」换成一幅四格地图 + 一份可测清单 + 一个能改的动作。</b>四格地图让你知道敌人在哪；可测清单让你知道现在站在哪里；能改的动作让你知道今天可以做什么。三者缺一不可——只有地图会变成知识，只有清单会变成焦虑，只有动作会变成瞎忙。</p>
+<p>具体到这一周，可以只有三件小事。第一，把最近一次体检报告里的血压、血脂、血糖、腰围抄下来，缺的标上「下次问医生」。第二，找一个长辈，问清家族里最早发病的年龄与疾病。第三，下次就诊时带上三个问题：我现在最该先处理哪一类风险？这些指标里哪些需要复查？以我的情况，哪些检查值得讨论？</p>
+<p>注意这三件事的姿势：不是自己去「治」，也不是拿着网上的文章和医生辩论，而是把模糊的担忧整理成具体的问题，带到能回答它的人面前。四骑士不怕你焦虑，怕的是你在它们还很安静的时候，从来不肯看它们一眼。</p>
+<blockquote class="quote-block">大意是：四骑士不是四种意外，而是同一条代谢与衰老路径上的四种表现；真正的预防不是等它们出现之后抢救，而是在它们还没有成形的时候，先把它们共同依赖的那片土壤改一改。<span class="src">——阿提亚论四骑士与风险土壤（大意）</span></blockquote>
+<p>下一课会换一个方向：不再从风险往里看，而是从终点往回推——先写下你希望九十岁、一百岁还能做的十件事，再看今天的训练、体检与生活习惯，哪一件是真的在为那个画面做准备。你会需要的，正是这一课给你的那张清单。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「四骑士」，下面哪种理解最接近本课？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它们是四种会突然发生的意外：心梗、车祸、摔倒与感染。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它们是四种「老年病」，只和年龄有关，与生活方式关系不大。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要体检指标都在参考范围里，就不必关心这四类风险。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它们常沿同一条代谢与衰老路径出现，共享年龄、代谢、炎症与生活方式这片土壤。</span></button>
+<p class="explain">D 抓住了四骑士的核心：它们不是四个孤立的敌人，而是同一片土壤上长出来的四类风险。A 把慢性病误当突发意外——心梗与卒中看似突然，背后往往是几十年的动脉粥样硬化；B 忽略了代谢状态与生活方式这些可改变的部分；C 把「现在没查出病」当成了「没有风险」，而多数风险信号早在指标越线之前就已经存在。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 2 题</span>
+<p class="q-text">关于「可测的风险信号」，下面哪种做法最符合本课？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把血压、血脂、血糖、腰围、体能、睡眠与家族史记下来，带着具体问题去和医生讨论。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只盯体检报告上的箭头，箭头没了就等于风险消失。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>自己查资料，把每一项指标都压到网上说的「最优区间」。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>等有症状再去查，没有不舒服就不用管这些数字。</span></button>
+<p class="explain">A 把「测量」变成「对话的准备」：记录趋势、带上问题，判断交给医生。B 把箭头当成风险的全部，箭头的有无并不等于风险高低；C 把具体目标值当成可以自行执行的标准，而目标值要考虑个人情况与地区指南，硬追数字容易过度检查；D 忽略了四骑士往往在症状出现前很久就已经开始积累。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「哪些改不了、哪些能改」，下面哪一句最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>基因决定一切，生活方式做什么都没有用。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要足够自律，就能保证自己不得这四类病。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>年龄与遗传改不了；吸烟、饮酒、血压、血糖、腰围、运动、睡眠，以及是否去和医生讨论筛查，都是可以动的部分。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>四骑士纯属运气问题，讨论它没有意义。</span></button>
+<p class="explain">C 把「改不了」与「能改」分开，重点落在能动的那一栏，同时保留了「去和医生讨论」这个动作。A 是基因决定论，会让人放弃本来可以做的事；B 把概率说成了保证，也忽略了医疗可及性、经济与照护责任这些结构性限制；D 等于放弃整张地图，而这四类风险恰恰有相当一部分是可干预的。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">百岁簿</span>
+<span class="wb-title">你的百岁簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你读完这一课后，最想补查或补问的一项：它属于四骑士里的哪一类？你准备在下次就诊时怎么说？（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch03-note" rows="6" aria-label="第 03 课百岁簿：最想补查的一项指标与就诊时的问法" placeholder="例如：血压与家族史。家里量的记录一直在 140/90 上下，但从没系统记过；我父亲那边有人五十多岁就中风。下次门诊我准备这样问：「这些家庭自测记录说明什么？要不要先做动态血压，还是先调整生活方式再复查？家族史会不会改变您建议的检查？」"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch02-yixue.html"><span class="dir">← 上一课</span><span class="t">医学 3.0：等病来，还是提前防</span></a>
+<a class="next" href="ch04-shixiang.html"><span class="dir">下一课 →</span><span class="t">百岁十项全能：从终点往回推</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成医疗建议；指标解读、筛查项目与用药请与医生讨论。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var CARDS = [
+  { id: "r01", cat: "heart", text: "Lp(a) 偏高，家里没人查过这一项", why: "脂蛋白(a) 是 LDL 之外另一种致动脉粥样硬化的颗粒，水平很大程度上由遗传决定，所以它主要指向动脉粥样硬化性心血管病（ASCVD）。", cross: "如果同时有胰岛素抵抗、甘油三酯偏高，血管里的「颗粒负担」会更重。", ties: ["met"] },
+  { id: "r02", cat: "met", text: "腰围和甘油三酯同时偏高，体重却没怎么变", why: "腰围反映内脏脂肪，甘油三酯是代谢状态的常见标记。两项一起偏高，是代谢失调最典型的一组信号。", cross: "内脏脂肪与甘油三酯正是斑块形成的燃料。", ties: ["heart"] },
+  { id: "r03", cat: "cancer", text: "应酬多，几乎每天都要喝几杯", why: "酒精与多种癌症风险相关，却是四骑士里最容易被低估的一项——因为它不出现在常规体检的化验单上。", cross: "肝脏与甘油三酯、睡眠结构与认知、血压，酒精一路留下痕迹。", ties: ["met", "neuro", "heart"] },
+  { id: "r04", cat: "neuro", text: "睡觉打鼾很响，白天开会总犯困", why: "打鼾加上白天嗜睡，提示睡眠呼吸暂停（sleep apnea）的可能；夜间反复缺氧与认知下降、血管风险相关（大意）。", cross: "夜间缺氧与胰岛素抵抗、血压升高常常结伴出现。", ties: ["met", "heart"] },
+  { id: "r05", cat: "heart", text: "血压长期偏高，家里量的记录一直在 145/95 上下", why: "长期血压偏高是 ASCVD 最确定的危险因素之一；家庭自测的连续记录，比诊室的一次读数更有信息量。", cross: "血管长期承压，代谢综合征与血管性认知损伤也会跟着来。", ties: ["met", "neuro"] },
+  { id: "r06", cat: "cancer", text: "四十多岁，从没做过肠镜，也没问过家族史", why: "结直肠癌是少数能在癌前阶段被筛查拦住的癌症之一；「从没做过」加上「不知道家族史」，是一个该去和医生谈的信号。", cross: "体重与代谢状态会影响多种癌症的风险判断，所以这条线要和代谢一起看。", ties: ["met"] },
+  { id: "r07", cat: "neuro", text: "中年以后听力下降，看电视总把音量开得很大", why: "未经处理的听力下降，是认知下降与社交隔离的重要入口，而它常被当成「年纪大了，正常」。", cross: "血糖问题本身也会增加听力受损的风险，两条线会互相加重。", ties: ["met"] },
+  { id: "r08", cat: "heart", text: "从二十多岁起每天一包烟，戒过两次又复吸", why: "吸烟是 ASCVD 最强的可改变危险因素之一，机制也直接：血管内皮受损、血栓倾向上升。", cross: "多种癌症与吸烟相关；血管受损也会加速认知下降。", ties: ["cancer", "neuro"] },
+  { id: "r09", cat: "met", text: "糖化血红蛋白（HbA1c）5.9%，空腹血糖也偏高", why: "空腹血糖与 HbA1c 偏高，指向胰岛素抵抗与代谢失调；「还没到糖尿病」不等于「没有问题」。", cross: "高血糖伤的是全身的小血管，血管与大脑都在这条线上。", ties: ["heart", "neuro"] },
+  { id: "r10", cat: "cancer", text: "一级亲属在很年轻时得过癌症", why: "早发癌症的家族史会提高遗传易感性的可能，也会改变筛查与遗传咨询要讨论的内容，所以它归在癌症这一类。", cross: "它主要指向这一类，但会改变另外三类的优先级：同样的生活方式，家族史不同，顺序也不同。", ties: [] },
+  { id: "r11", cat: "neuro", text: "一个人住，几乎不和朋友来往，周末常常两天不说话", why: "长期社交隔离与认知下降、抑郁和整体死亡风险相关；它属于神经退行这一类里最容易被漏掉的入口。", cross: "长期孤立与压力反应、血压和心血管风险也有关联。", ties: ["heart"] },
+  { id: "r12", cat: "met", text: "体检报告上写着「脂肪肝」，医生只说「注意饮食」", why: "脂肪肝常是代谢失调在肝脏上的表现，提示内脏脂肪与胰岛素抵抗可能已经存在。", cross: "代谢相关脂肪性肝病与动脉粥样硬化风险上升相关。", ties: ["heart"] }
+];
+
+var CAT_NAME = { heart: "心血管", cancer: "癌症", neuro: "神经退行", met: "代谢失调" };
+var CAT_KEYS = ["heart", "cancer", "neuro", "met"];
+var COUNT_IDS = { heart: "c03-n-heart", cancer: "c03-n-cancer", neuro: "c03-n-neuro", met: "c03-n-met" };
+
+var bank = document.getElementById("c03-bank");
+var buckets = document.getElementById("c03-buckets");
+var feedback = document.getElementById("c03-feedback");
+var result = document.getElementById("c03-result");
+var conclusion = document.getElementById("c03-conclusion");
+var statusEl = document.getElementById("c03-status");
+var hint = document.getElementById("c03-hint");
+var submit = document.getElementById("c03-submit");
+var reset = document.getElementById("c03-reset");
+var placedEl = document.getElementById("c03-placed");
+var picked = null;
+var submitted = false;
+
+function makeCard(c) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "sort-item c03-card";
+  b.setAttribute("data-id", c.id);
+  b.setAttribute("data-cat", c.cat);
+  b.setAttribute("aria-pressed", "false");
+  b.textContent = c.text;
+  b.addEventListener("click", function () { onCard(b); });
+  return b;
+}
+
+function bucketOf(btn) {
+  var parent = btn.parentElement;
+  if (!parent || !parent.getAttribute) return "";
+  return parent.getAttribute("data-list") || "";
+}
+
+function place(bucketEl) {
+  if (submitted || !picked) return;
+  var list = bucketEl.querySelector(".bucket-list");
+  if (!list) return;
+  picked.classList.remove("picked");
+  picked.classList.add("settled");
+  picked.setAttribute("aria-pressed", "false");
+  list.appendChild(picked);
+  picked = null;
+  paintCounts();
+  statusEl.textContent = "已放入 " + countPlaced() + " / " + CARDS.length;
+  hint.textContent = "继续放，或点「提交归位」看逐卡说明。";
+}
+
+function onCard(btn) {
+  if (submitted) return;
+  if (bucketOf(btn)) {
+    if (picked && picked !== btn) {
+      var targetBucket = btn.closest ? btn.closest(".bucket") : null;
+      if (targetBucket) { place(targetBucket); return; }
+    }
+    btn.classList.remove("settled", "c03-related", "right", "wrong", "picked");
+    btn.setAttribute("aria-pressed", "false");
+    bank.appendChild(btn);
+    picked = null;
+    paintCounts();
+    statusEl.textContent = "已放入 " + countPlaced() + " / " + CARDS.length;
+    hint.textContent = "已拿回卡池。再点一张卡，然后点一个桶。";
+    return;
+  }
+  if (picked === btn) {
+    btn.classList.remove("picked");
+    btn.setAttribute("aria-pressed", "false");
+    picked = null;
+    hint.textContent = "已取消选择。点一张卡，再点一个桶。";
+    return;
+  }
+  if (picked) {
+    picked.classList.remove("picked");
+    picked.setAttribute("aria-pressed", "false");
+  }
+  picked = btn;
+  btn.classList.add("picked");
+  btn.setAttribute("aria-pressed", "true");
+  hint.textContent = "已选一张卡，现在点一个桶，或点桶里的「放入」按钮。";
+}
+
+function countPlaced() {
+  return buckets.querySelectorAll(".bucket-list .c03-card").length;
+}
+
+function paintCounts() {
+  var counts = { heart: 0, cancer: 0, neuro: 0, met: 0 };
+  var placedCards = buckets.querySelectorAll(".bucket-list .c03-card");
+  Array.prototype.slice.call(placedCards).forEach(function (b) {
+    var k = bucketOf(b);
+    if (counts[k] === undefined) return;
+    counts[k] += 1;
+  });
+  placedEl.textContent = placedCards.length;
+  CAT_KEYS.forEach(function (k) {
+    var el = document.getElementById(COUNT_IDS[k]);
+    if (el) el.textContent = counts[k];
+    var bucketEl = buckets.querySelector('.bucket[data-bucket="' + k + '"]');
+    if (!bucketEl) return;
+    var cnt = bucketEl.querySelector(".cnt");
+    if (cnt) cnt.textContent = counts[k];
+    var list = bucketEl.querySelector(".bucket-list");
+    var empty = list.querySelector(".c03-empty");
+    if (!list.querySelector(".c03-card")) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "c03-empty";
+        empty.textContent = "把卡片放进来";
+        list.appendChild(empty);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  });
+}
+
+function build() {
+  bank.innerHTML = "";
+  Array.prototype.slice.call(buckets.querySelectorAll(".bucket-list")).forEach(function (l) { l.innerHTML = ""; });
+  CARDS.forEach(function (c) { bank.appendChild(makeCard(c)); });
+  paintCounts();
+}
+
+function crossNames(card) {
+  if (!card.ties.length) return "牵连较弱";
+  return card.ties.map(function (k) { return CAT_NAME[k]; }).join("、");
+}
+
+function statOf(r) {
+  if (r.ok) return '<span class="c03-stat ok">主类放对</span>';
+  if (r.rel) return '<span class="c03-stat rel">放进了相关类</span>';
+  return '<span class="c03-stat bad">放进了「' + CAT_NAME[r.placed] + '」</span>';
+}
+
+function crossReminders(rows, right, related, wrong) {
+  var tieCount = 0;
+  var most = null;
+  rows.forEach(function (r) {
+    if (r.card.ties.length) tieCount += 1;
+    if (!most || r.card.ties.length > most.card.ties.length) most = r;
+  });
+  var out = [];
+  out.push("这 12 张卡里有 <b>" + tieCount + " 张</b>除了主战场，还会把风险推向别的类别；牵连最多的是「" + (most ? most.card.text : "") + "」，它同时站在 " + (most ? most.card.ties.length : 0) + " 个其他类别的路径上。四骑士常被写在一起，原因就在这里。");
+  out.push("代谢失调最像土壤：腰围、甘油三酯、血压、血糖很少单独出现。你归位里的心血管与代谢失调之间连着好几条线——处理其中一项时，另外几项通常也在动。");
+  out.push("神经退行的几张卡（听力、睡眠、社交）没有一张会出现在体检单的核心栏里，却都是常见的入口。它们最容易被当成「年纪大了」，也最容易被漏掉。");
+  if (related > 0) {
+    out.push("你放偏的 <b>" + related + " 张</b>卡，其实都落在该卡的「相关类」里：它们确实也会影响那个战场。但归位要先回答一句——这个信号最常在哪一类的病历里被当作典型问题来处理？");
+  }
+  if (wrong > 0) {
+    out.push("完全放错的 <b>" + wrong + " 张</b>，建议回到卡面问自己：它最直接伤害的是血管、细胞、神经，还是代谢系统？答案通常就藏在信号本身里。");
+  }
+  if (right === 12) {
+    out.push("12 张全对。但这只说明你理解了分类标准，不等于你能给自己下诊断——地图画对了，仍然要交给医生去看你的具体情况。");
+  }
+  return out;
+}
+
+function judge() {
+  var placedNow = countPlaced();
+  if (placedNow < CARDS.length) {
+    feedback.className = "wb-feedback show no";
+    feedback.innerHTML = "<b>还差 " + (CARDS.length - placedNow) + " 张。</b>把卡池里的卡片全部放进四个战场，再提交；不确定的卡可以先凭直觉放，提交后会有逐张说明。";
+    statusEl.textContent = "还有 " + (CARDS.length - placedNow) + " 张没放";
+    return;
+  }
+  submitted = true;
+  var rows = [];
+  var counts = { heart: 0, cancer: 0, neuro: 0, met: 0 };
+  var right = 0, related = 0, wrong = 0;
+  CARDS.forEach(function (card) {
+    var btn = buckets.querySelector('.c03-card[data-id="' + card.id + '"]');
+    if (!btn) return;
+    var placedCat = bucketOf(btn);
+    if (counts[placedCat] !== undefined) counts[placedCat] += 1;
+    var ok = placedCat === card.cat;
+    var rel = !ok && card.ties.indexOf(placedCat) >= 0;
+    if (ok) { right += 1; btn.classList.add("right"); }
+    else if (rel) { related += 1; btn.classList.add("c03-related"); }
+    else { wrong += 1; btn.classList.add("wrong"); }
+    rows.push({ card: card, placed: placedCat, ok: ok, rel: rel });
+  });
+
+  var head = "12 张卡，主类放对 <b>" + right + " / 12</b>";
+  if (related) head += "；另有 <b>" + related + " 张</b>放进了它的「相关类」";
+  if (wrong) head += "；完全放错 <b>" + wrong + " 张</b>";
+  head += "。";
+
+  var html = "<h4>归位结果 · 逐卡判断依据</h4>";
+  html += "<p>" + head + "你的归位是：心血管 <b>" + counts.heart + "</b> · 癌症 <b>" + counts.cancer + "</b> · 神经退行 <b>" + counts.neuro + "</b> · 代谢失调 <b>" + counts.met + "</b>。</p>";
+  html += '<div class="c03-crossbox"><h4>跨类提醒</h4><ul>';
+  crossReminders(rows, right, related, wrong).forEach(function (t) { html += "<li>" + t + "</li>"; });
+  html += "</ul></div>";
+  html += '<ol class="c03-review">';
+  rows.forEach(function (r) {
+    html += "<li>" + statOf(r) + '<span class="c03-req">' + r.card.text + "</span>" +
+      '<p class="c03-why"><b>为什么归这一类：</b>' + r.card.why + "</p>" +
+      '<p class="c03-cross"><b>还会牵连：</b>' + crossNames(r.card) + "。" + r.card.cross + "</p></li>";
+  });
+  html += "</ol>";
+  html += '<p class="mini">本工作台的结果是教学简化，不构成诊断或处方；指标解读、检查项目与用药请与医生讨论。</p>';
+  result.className = "c03-result";
+  result.innerHTML = html;
+
+  feedback.className = "wb-feedback show " + (right === 12 ? "ok" : "no");
+  feedback.innerHTML = "<b>" + (right === 12 ? "12 张全对，归位完成。" : "主类放对 " + right + " / 12。") + "</b>逐卡依据与牵连线都在下方；" +
+    (related + wrong > 0 ? "先看放错或放偏的那几张——错在哪里，往往比全对更有信息。" : "分布很整齐，但分拣正确不代表可以自己下判断。") +
+    "指标怎么解读、检查怎么做，仍然要交给医生。";
+  conclusion.className = "c03-conclusion";
+  statusEl.textContent = "主类放对 " + right + " / 12 · 相关类 " + related + " 张";
+  hint.textContent = "可以点「重置」再练一次，或直接往下读正文。";
+  if (window.OUTLIVE && window.OUTLIVE.saveNote) {
+    window.OUTLIVE.saveNote("ch03-risk", "四骑士归位：主类放对 " + right + " / 12，相关类 " + related + " 张，完全放错 " + wrong + " 张。");
+  }
+}
+
+function resetAll() {
+  submitted = false;
+  picked = null;
+  build();
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+  result.className = "c03-result c03-off";
+  result.innerHTML = "";
+  conclusion.className = "c03-conclusion c03-off";
+  statusEl.textContent = "已放入 0 / 12";
+  hint.textContent = "先把 12 张卡都放进某个桶，再提交。";
+}
+
+Array.prototype.slice.call(buckets.querySelectorAll(".bucket")).forEach(function (bucketEl) {
+  bucketEl.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".c03-card")) return;
+    place(bucketEl);
+  });
+});
+Array.prototype.slice.call(buckets.querySelectorAll("[data-drop]")).forEach(function (btn) {
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var bucketEl = btn.closest(".bucket");
+    if (bucketEl) place(bucketEl);
+  });
+});
+
+submit.addEventListener("click", judge);
+reset.addEventListener("click", resetAll);
+build();
+})();</script>
+</body>
+</html>

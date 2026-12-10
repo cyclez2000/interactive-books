@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 · 神经网络：从噪声里长出的记忆 — 《涌现：从混沌到秩序》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch05">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 05 / 10 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">神经网络：从噪声里长出的记忆</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第五章 · NEURAL NETS</p>
+    <span class="opener-num" aria-hidden="true">05</span>
+    <h1>神经网络：从噪声里长出的记忆</h1>
+    <p class="lede">「一起激活的，会连在一起」。把这句话变成连接权重，再把权重变成一张能量地形，一张被噪声咬坏掉五分之一的图，就会自己一路滚回谷底、变回原来的样子。下面这台机器用 100 个神经元记住几个图案：你调「记几个」和「咬坏多重」，它会当场告诉你——记忆能存多少，是有预算的。</p>
+    <p class="bookmap">原书对应：<b>第 5 章 Neural Nets</b></p>
+  </header>
+
+  <!-- ============ 实验 05A：霍普菲尔德记忆网 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 05A · 霍普菲尔德记忆网 — 存进去的图案，自己会从噪声里浮出来</h2>
+      <span class="panel-sub">每个神经元只看自己收到的加权和；整张网却收敛成一张图</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="hop" aria-label="实验台：左上是被噪声咬坏的线索图案，右上是网络正在松弛的状态和持续下降的能量曲线；中间一排是已存图案以及当前状态与它们的重叠度；底部是回忆成功率随存储模式数 P 变化的柱状图"></canvas>
+      <p class="figcap">左格是它拿到的<b>线索</b>——从目标图案上「咬」掉初始噪声比例的格子；右格是网络的<b>当前状态</b>（被改动过的格子闪一下琥珀色）。右上的曲线只记录网络自己松弛的那一段：它每改一格，能量就往下走一点（线索被咬坏时能量读数会短暂抬高——那是我们在加噪声，不是网络在更新）。中间一排是它记住的图案（前 P 个）：缩略图下的横条是当前状态与这张图的<b>重叠度</b>（从正中往右 = 正相关，往左 = 反着像；＋1.00 表示逐格完全相同；暗一档的是还没被记住的）。最下方的柱状图是每种 P 下的<b>回忆成功率</b>（每组 100 次试验）：天蓝 = 达标（≥ 80%），珊瑚 = 塌陷，柱子塌下去的位置就是这台机器的<b>容量上限</b>；琥珀虚线标出「容量边界 P*」（成功率仍 ≥ 80% 的最大 P），灰色虚线是大网络的理想刻度 0.14N（教学近似）。所有数字都是小网络的实测统计，有 ±几个百分点的抖动。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="pcount">存储模式数 P</label><input id="pcount" type="range" min="1" max="12" step="1" value="3"><output>3 个</output></div>
+        <div class="ctl"><label for="cnoise">初始噪声（咬坏比例）</label><input id="cnoise" type="range" min="0" max="50" step="5" value="20"><output>20%</output></div>
+        <button class="btn" type="button" id="memReset">重新记忆</button>
+        <button class="btn primary" type="button" id="cueNow">回忆一次</button>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="存储模式数预设">
+          <button class="chip" type="button" data-p="1">P=1 · 只记一个</button>
+          <button class="chip" type="button" data-p="3" aria-pressed="true">P=3 · 轻松</button>
+          <button class="chip" type="button" data-p="6">P=6 · 临界</button>
+          <button class="chip" type="button" data-p="10">P=10 · 超载</button>
+        </div>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">存储模式数 P<b class="plain" id="stP">—</b></span>
+      <span class="stat">初始噪声<b class="plain" id="stQ">—</b></span>
+      <span class="stat">重叠度（与目标模式）<b class="cyan" id="stOver">—</b></span>
+      <span class="stat">能量 ε（每神经元）<b class="amber" id="stErg">—</b></span>
+      <span class="stat">回忆成功率（100 次试验）<b class="cyan" id="stSucc">—</b></span>
+      <span class="stat">本机试验 · 成功<b class="plain" id="stLive">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先别动它，看它把「杯」从 20% 的损坏里捞回来——右格的翻动会一块块停下来，能量曲线同时往下滑。然后把「存储模式数 P」往右推：推到 <b>6</b> 还算稳，推到 <b>7</b> 成功率掉到一半上下，推到 <b>10</b>「想起」几乎变成撞运气；失败的样子有两种——滚进<b>别的图案</b>的谷底，或卡在几笔混在一起的<b>混合态</b>。再把噪声从 10% 拉到 40%，你会看到容量的刻度尺跟着收缩：起点离谷底越远，能容纳的记忆越少。<b>「重新记忆」</b>=把统计和计数器清干净、从头再记一遍；<b>「回忆一次」</b>=跳过等待、马上再考它一次。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">5.1</span>一个神经元只会做一件事</h2>
+    <p>在霍兰的用法里，神经元不值得神秘化：它把若干输入乘上各自的权重、加起来，过阈值就输出「亮」，没过就输出「灭」。单看一个，它连「看见」都谈不上——它只知道自己那几个输入的数字。</p>
+    <p>网络里真正携带知识的是<strong>连接</strong>。<em>w<sub>ij</sub></em> 表示神经元 i 和 j 之间「要不要一起亮」。把这些权重写出来的规则极其朴素，就是唐纳德·赫布 1949 年的那句话：</p>
+    <blockquote class="quote">
+      <p>「当细胞 A 的轴突离细胞 B 足够近、并且反复或持续地参与让 B 放电时，两个细胞都会发生某种生长或代谢变化，使 A 让 B 放电的效率提高。」</p>
+      <cite>—— Donald Hebb，《行为的组织》（1949）；后来被压缩成一句话：一起激活的，会连在一起</cite>
+    </blockquote>
+    <p>写成公式就是让每条连接记住两端在已存图案里「同号」的程度：把每张图案 ξ 的<strong>外积</strong> ξ·ξᵀ 加起来（<strong>Hebb 规则</strong>，也叫外积规则）。请注意两件事。第一，<em>它不需要老师</em>：没有谁告诉网络「这是杯、那是星」，它只是统计「哪些格子总是一起点亮」。第二，知识是<strong>分布式</strong>的：没有一个神经元存着某张图的某一部分，信息在连接里，而不在任何一个点上。</p>
+
+    <h2><span class="h2no">5.2</span>回忆 = 从山坡滚回谷底</h2>
+    <p>1982 年，霍普菲尔德把二值神经元和对称连接凑在一起，注意到一个漂亮的事实：这样的网络存在一个<strong>能量函数</strong>，而「每次只改一个神经元」的更新永远不会让能量上升。整张网的演化因此像一颗球在崎岖地形上向低处滚——一定会停在一个<strong>谷底</strong>。于是「记住」只是把图案放进谷底：存进去的每张图（如果没超载）都会成为一个<strong>吸引子</strong>；<strong>回忆</strong>就是从被噪声咬坏的起点出发，一路往下滚，落回最近的谷底。你不是在库里「检索」记忆，而是让它自己滑回来——上面右格那些一块块停下来的翻动，就是这个过程。</p>
+    <p>这里藏着本书反复出现的主题：<strong>约束满足</strong>。网络里的每条连接都在提一个小要求——「我们俩最好同号」；一个状态要想停得住，就得同时讨好所有连接。没有任何神经元在做全局规划，但大量局部偏好叠在一起，收敛出一个整体站得住的状态。几何里的三角形就是同一个道理：三条线段各自只满足「端点相接」的局部约束，合起来却「成了」一个三角形——三角形的身份不属于任何一条线段，它是约束被同时满足时<em>长出来</em>的东西。</p>
+    <p>左上那条持续下降的曲线就是这个能量（每神经元口径）。它下降的每一步，都是某个神经元听了邻居们的劝、改了自己的意见。你可以盯着一轮回忆看：翻动从密集到稀疏，能量从起点滑到底，最后一切安静下来——结论出来了。</p>
+    <div class="note tip">
+      <span class="note-t">这台机器是怎么跑动的：外积分解</span>
+      <p>100 个神经元两两之间的权重有上万个数字，直接存矩阵又笨又慢。注意权重是外积之和，于是某格的局部场可以改写成 <b>h<sub>i</sub> = Σ<sub>p</sub> ξ<sub>i</sub><sup>p</sup>·overlap<sub>p</sub></b>——只要维护「当前状态与每张图案的重叠度」这十几个数字，每改一格就增量更新一次。另外，机器内部先把每张图案的<b>平均底色减掉</b>再算投影（否则大片的空白会压过笔画，稀疏图案的能量地形是歪的）；界面上显示的重叠度则是减底色之前的原始值，+1.00 就等于逐格相同。首页那台小网络用了同样的花招，这里只是把它升级成了能测容量的仪器。</p>
+    </div>
+
+    <h2><span class="h2no">5.3</span>记忆的预算：容量上限</h2>
+    <p>现在看成功率曲线的形状。P 很小的时候，网络几乎每次都从损坏里把图案捞回来；P 往上走，新图案开始给旧图案的局部场「加噪」——每张图都在所有格子上留下一点自己的影子，P 越大，这些影子越吵（串扰大致随 P 增长、随神经元数 N 摊薄）。到某个点，谷底开始互相吞并：要么滚进<strong>别人的</strong>谷底——「想起了另一张图」，要么卡在两三张图之间的<strong>混合态</strong>——笔画互相缝在一起，谁也不像。推到极端，连一张完完整整、没被咬过的图案自己都站不住了。</p>
+    <p>对随机图案、非常大的网络，教科书给出的存储容量约 <strong>0.14N</strong>（教学用的近似值，不是定律）。这台机器 N=100，理论刻度在 14 附近；但它在 <strong>6–7 个</strong>图案上就开始崩——因为这里的图案彼此<em>相关</em>（星、心、树共享大块笔画），越像的记忆越挤。这正是霍兰想让人看到的那种「约束」：容量不是被某一条规则写死的，而是从「所有记忆同时要求被满足」里挤出来的一个额度。</p>
+    <div class="note warn">
+      <span class="note-t">两个滑杆其实在拧同一件事</span>
+      <p>把 P 拧大，是往地形里塞更多的坑；把噪声拧大，是把起点扔得更远。两者都会让「滚回正确的坑」变难——所以你会看到，噪声一升，能维持高成功率的 P 立刻缩水（柱状图上的绿色 ▲ 往左跑）。反过来，噪声调到 0，连容量边缘的图案都还能勉强稳住；这告诉你：<b>所谓容量，是「地形」和「起点有多糟」一起决定的</b>。</p>
+    </div>
+
+    <h2><span class="h2no">5.4</span>霍兰的三角感知器</h2>
+    <p>为了让「从局部规则里长出概念」说得更具体，霍兰在第 5 章描述了一台小小的<strong>三角感知器</strong>。它的输入不是整张图，而是一批<strong>线段单元</strong>——画面上哪条线段（某个位置、某个角度的短线）亮着，对应的单元就响；所有单元通过连接权重汇到一个<strong>输出单元</strong>上。没有任何一行代码告诉它「三角形」这个词，也没有人给它贴过标签。</p>
+    <p>训练方式朴素得可疑：给它看一幅由线段拼成的画，输出单元按当前权重猜「像三角形 / 不像」；猜完就按 <strong>Hebb 规则</strong>把「这次一起亮过的连线」调强或调弱；输出单元的<strong>阈值</strong>会缓慢漂移（相当于耐心在变），单元还有一点<strong>疲劳</strong>——刚响过的会暂时迟钝，免得整张图一次性轰响。跑上许多轮之后，权重自己沉淀出一条分界线：三角形的那几种线段组合会把输出拉过阈值，非三角形的拉不过去。「三角形」没有出现在任何一行指令里——它表现为一组被反复强化的<strong>共现结构</strong>，也就是说，概念在这里是权重上的一块稳定地形。</p>
+    <p>把它和我们刚玩的霍普菲尔德网络并排放：一个把「杯、星、心」放进能量地形的谷底，一个把「三角形」放进一条分类边界——机制是同一套：局部规则、大量单元、反馈，外加「什么组合反复出现就被加固」。霍兰用这台小机器说明的就是这件事：连「三角形」这么像是纯逻辑的概念，在神经网里也可以被还原为约束满足与共现统计。</p>
+    <div class="note crit warn">
+      <span class="note-t">别急着浪漫化它</span>
+      <p>三角感知器学到的是「哪些线段总一起出现」的<b>统计影子</b>，不是几何定义：三角形画小一点、转个角度、或换一枝笔，它可能就不认账了。它没有「理解」三角形，它只是把世界切成了「像」和「不像」两堆——而这个被切出来的类别，确实会随着训练成为一个稳定的东西。这就是这台机器诚实的地方：涌现出来的概念，先是统计的稳定，然后才是你可能附加上去的含义。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">5.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">关于 Hebb 规则「一起激活的，会连在一起」，最准确的理解是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>权重由老师逐条写入，网络只是照表查答案</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>每个神经元把图案的一部分存在自己身上，所以拆掉一个就少一块记忆</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>权重统计「哪些单元总是一起激活」——知识分布式地存在连接里，不需要监督者</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>权重是随机初始化后固定的，和激活模式无关</span></button>
+    <p class="explain">Hebb 规则就是共现统计：把图案的外积累加起来，谁和谁一起亮，谁之间的连接就强。没有监督者核对过答案（所以 A 错）；信息也不落在任何单个神经元上，拆掉少数几个并不会丢掉某一块图形（所以 B 错）——这正是「分布式表示」的含义。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在实验 05A 里把 P 从 3 推到 10，回忆成功率明显下降。直接原因是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>神经元数量变少了</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>每张新记忆都给旧记忆的局部场添进一点干扰；串扰随 P 增大，谷底开始互相吞并</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>能量函数失效了，系统不再收敛</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>初始噪声被系统自动调大了</span></button>
+    <p class="explain">神经元数、噪声、更新规则都没变，变的是存储量：P 越大，每张图案对其他图案造成的「影子」越多。表现为两种失败：滚进别人的谷底（想起另一张图），或卡在混合态。0.14N 是随机图案、大网络的经验上限（教学近似）；图案彼此越相关，实际容量越低。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">霍兰的三角感知器「学会了认三角形」，最恰当的描述是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它先理解了三角形的几何定义，再按定义分类</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它把训练集里所有三角形逐张背了下来，仅此而已</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它必须由人逐张标注「是/不是三角形」才能学习</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它从未被告知「三角形」，却把世界分成「像 / 不像」两堆——概念表现为权重上被反复强化的共现结构</span></button>
+    <p class="explain">它没有任何标签、没有几何知识，只按 Hebb 规则加固「一起亮过」的连线（所以 A、C 错）；它也不是逐张背诵，而是把统计规律沉淀进权重，因此换一种画法可能就失灵——这既是它「学到概念」的证据，也是它的边界。B 反而低估了它：它的权重对新颖的三角形也有一些泛化能力。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>你现在见过两种「自己形成秩序」的网：一种把记忆放成能量地形的谷底，一种把类别压进权重里的分类边界。霍兰嫌它们都太「软」——说不清楚「规则生成规则」到底是怎么一回事。下一章，他会发明一套能把这件事<em>写清楚</em>的骨架：<b>约束生成程序（cgp）</b>。你会亲手把几个小状态机接起来，看着「可能的形状」被一条条规则削出来。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch04-checkers.html"><span class="dir">← 上一章</span><span class="t">跳棋：会自己变强的机器</span></a>
+      <a class="next" href="ch06-cgp.html"><span class="dir">下一章 →</span><span class="t">约束生成程序：涌现的骨架</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 05A：霍普菲尔德记忆网
+   - 100 个神经元（10×10），12 个图案按固定顺序存前 P 个
+   - Hebb 外积分解：局部场 h_i = Σ_p η_i^p · o_p，o_p 增量维护
+   - 图案先减平均底色（中心化）再算投影；界面显示的"重叠度"是原始相关
+   - 后台用同一套算法做 12×100 次试验，统计各 P 的回忆成功率
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("hop");
+  if (!cv) return;
+  const LW = 960, LH = 640;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+
+  /* ============ 1. 图案（10×10，按 P 从小到大的顺序） ============ */
+  const COLS = 10, ROWS = 10, N = COLS * ROWS;
+  const GLYPHS = [
+    { name: "月", rows: [
+      "..####....", ".####.....", "####......", "###.......",
+      "###.......", "###.......", "####......", ".####.....",
+      "..####....", ".........."] },
+    { name: "箭", rows: [
+      "....##....", "...####...", "..######..", ".########.",
+      "##########", "...####...", "...####...", "...####...",
+      "..........", ".........."] },
+    { name: "杯", rows: [
+      "##......##", "##......##", "##......##", "##......##",
+      ".########.", "..######..", "..........", "..........",
+      "..........", ".........."] },
+    { name: "叉", rows: [
+      "##......##", ".##....##.", "..##..##..", "...####...",
+      "....##....", "...####...", "..##..##..", ".##....##.",
+      "##......##", ".........."] },
+    { name: "竖", rows: [
+      "..##..##..", "..##..##..", "..##..##..", "..##..##..",
+      "..##..##..", "..##..##..", "..##..##..", "..##..##..",
+      "..##..##..", ".........."] },
+    { name: "横", rows: [
+      "..........", "..........", "##########", "##########",
+      "..........", "..........", "##########", "##########",
+      "..........", ".........."] },
+    { name: "拱", rows: [
+      "..######..", ".##....##.", "##......##", "##......##",
+      "##......##", "##......##", "##......##", "..........",
+      "..........", ".........."] },
+    { name: "沙漏", rows: [
+      ".########.", "..######..", "...####...", "....##....",
+      "....##....", "...####...", "..######..", ".########.",
+      "..........", ".........."] },
+    { name: "星", rows: [
+      "....##....", "...####...", "##########", ".########.",
+      "..######..", "..######..", ".##....##.", ".#......#.",
+      "..#....#..", ".........."] },
+    { name: "心", rows: [
+      "..........", ".##....##.", "##########", "##########",
+      ".########.", "..######..", "...####...", "....##....",
+      "..........", ".........."] },
+    { name: "树", rows: [
+      "....##....", "...####...", "..######..", "...####...",
+      "....##....", "....##....", "..######..", ".########.",
+      ".########.", ".........."] },
+    { name: "闪", rows: [
+      "...######.", "..######..", ".######...", "######....",
+      "..#####...", "...####...", "....###...", ".....##...",
+      "..........", ".........."] },
+  ];
+  const M = GLYPHS.length;
+
+  const xi = [];            // 图案 ±1
+  const eta = [];           // 中心化图案：xi − 平均底色
+  for (let g = 0; g < M; g++) {
+    const x = new Int8Array(N);
+    let mu = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const v = GLYPHS[g].rows[r].charAt(c) === "#" ? 1 : -1;
+        x[r * COLS + c] = v;
+        mu += v;
+      }
+    }
+    mu /= N;
+    const e = new Float32Array(N);
+    for (let i = 0; i < N; i++) e[i] = x[i] - mu;
+    xi.push(x);
+    eta.push(e);
+  }
+
+  /* —— 图案缩略图（预渲染到小画布，绘制时直接 drawImage） —— */
+  const ON_RGB = [95, 200, 232], OFF_RGB = [16, 21, 28];
+  function makeThumb(g) {
+    const t = document.createElement("canvas");
+    t.width = COLS; t.height = ROWS;
+    const gx = t.getContext("2d");
+    const im = gx.createImageData(COLS, ROWS);
+    for (let i = 0, q = 0; i < N; i++, q += 4) {
+      const col = xi[g][i] > 0 ? ON_RGB : OFF_RGB;
+      im.data[q] = col[0]; im.data[q + 1] = col[1]; im.data[q + 2] = col[2];
+      im.data[q + 3] = 255;
+    }
+    gx.putImageData(im, 0, 0);
+    return t;
+  }
+  const thumbs = [];
+  for (let g = 0; g < M; g++) thumbs.push(makeThumb(g));
+
+  /* ============ 2. 颜色 / 字体（实验屏是深色的，像一台亮着的示波器） ============ */
+  const SCREEN = "#0a0e13";              // 屏幕底色
+  const IND = "#5fc8e8", PALE = "#10151c", LINE = "#1c2632";   // 点亮 / 熄灭 / 网格线
+  const TXT = "#cfd6e0", TXT2 = "#8b98a8", TXT3 = "#74889b";   // 主标签 / 次标签 / 刻度
+  const AMBER = "#f0a94c", CORAL = "#ee6a5a", MINT = "#5cb6a4", PURP = "#a48bff";
+  const FONT = '"JetBrains Mono", Consolas, monospace';
+  function text(str, x, y, size, color, align, weight) {
+    ctx.font = (weight || 500) + " " + size + "px " + FONT;
+    ctx.fillStyle = color;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(str, x, y);
+  }
+  function ovlColor(v) {
+    if (v >= 0.8) return MINT;
+    if (v >= 0.4) return AMBER;
+    if (v >= 0) return TXT3;
+    return CORAL;
+  }
+  function ovlText(v) {
+    return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+  }
+
+  /* ============ 3. 桌面布局（逻辑坐标 960×640） ============ */
+  const GX_CUE = 36, GX_ST = 336, GY = 54, CELL = 24;   // 两个 10×10 大格
+  const RX = 620, RW = 324;                              // 右栏
+  const EY = 54, EH = 170;                               // 能量图
+  const SHELF_Y = 336, SLOT = 76, THUMB = 60;            // 记忆陈列
+  const CAP_X = 76, CAP_Y = 462, CAP_W = 856, CAP_H = 130; // 容量图
+
+  /* ============ 4. 网络状态与实验状态机 ============ */
+  const RD = CT.reduced;                 // 尊重"减少动态效果"
+  let P = 3;                             // 存储的模式数
+  let noise = 0.20;                      // 初始噪声（被咬坏的比例）
+  const st = new Int8Array(N);           // 当前状态
+  const cue = new Int8Array(N);          // 本轮线索（损坏后的起点）
+  const over = new Float32Array(M);      // 中心化重叠度（动力学量）
+  const corr = new Float32Array(M);      // 原始重叠度（界面显示）
+  const flash = new Float32Array(N);     // 改动闪色计时
+
+  let phase = "hold";                    // show → corrupt → relax → hold
+  let phaseT = 0, q = 0;
+  let flips = 0, stable = 0, stepN = 0, conv = false;
+  let resOK = false, resIdx = -1, resOv = 0;
+  let trialsLive = 0, oksLive = 0;
+  let memFlash = 0;                      // 「重新记忆」的写入扫描动画
+  let animT = 0;
+  let nPct = 20;                         // 当前噪声（百分数，滑杆口径）
+
+  function refitAll() {
+    for (let p = 0; p < P; p++) {
+      let a = 0, b = 0;
+      const e = eta[p], x = xi[p];
+      for (let i = 0; i < N; i++) {
+        a += e[i] * st[i];
+        b += x[i] * st[i];
+      }
+      over[p] = a / N;
+      corr[p] = b / N;
+    }
+  }
+  function refitCorr() {                  // 显示用（松弛中每帧一次）
+    for (let p = 0; p < P; p++) {
+      let b = 0;
+      const x = xi[p];
+      for (let i = 0; i < N; i++) b += x[i] * st[i];
+      corr[p] = b / N;
+    }
+  }
+  function energy() {                     // ε = −½ Σ o_p²
+    let e = 0;
+    for (let p = 0; p < P; p++) e -= over[p] * over[p];
+    return e / 2;
+  }
+
+  function newTrial() {
+    q = CT.randInt(0, P - 1);
+    const xq = xi[q];
+    for (let i = 0; i < N; i++) { cue[i] = xq[i]; st[i] = xq[i]; flash[i] = 0; }
+    phase = "show"; phaseT = 0; conv = false; flips = 0; stable = 0; stepN = 0;
+    refitAll();
+  }
+
+  const flipIdx = [];                     // 待"咬坏"的格子顺序
+  let revealN = 0;
+  function beginCorrupt() {
+    for (let i = 0; i < N; i++) {
+      st[i] = xi[q][i];                   // 从干净的图案开始，被一口口咬坏
+      cue[i] = Math.random() < noise ? -xi[q][i] : xi[q][i];
+      flash[i] = 0;
+    }
+    flipIdx.length = 0;
+    for (let i = 0; i < N; i++) if (cue[i] !== st[i]) flipIdx.push(i);
+    CT.shuffle(flipIdx);
+    revealN = 0;
+    phase = "corrupt"; phaseT = 0;
+    refitAll();
+  }
+  function beginRelax() {
+    for (let i = 0; i < flipIdx.length; i++) st[flipIdx[i]] = cue[flipIdx[i]];
+    refitAll();
+    eHist.length = 0;
+    flips = 0; stable = 0; stepN = 0; conv = false;
+    phase = "relax"; phaseT = 0;
+  }
+  function classify(count) {
+    refitCorr();
+    let best = -1, bi = 0;
+    for (let p = 0; p < P; p++) if (corr[p] > best) { best = corr[p]; bi = p; }
+    resIdx = bi;
+    resOv = corr[q];
+    resOK = resOv >= 0.8 && resOv >= best - 1e-9;
+    if (count) {
+      trialsLive++;
+      if (resOK) oksLive++;
+    }
+  }
+  function beginHold() {
+    classify(true);
+    phase = "hold"; phaseT = 0;
+  }
+  function relaxStep(k) {
+    for (let n = 0; n < k; n++) {
+      const i = (Math.random() * N) | 0;
+      let h = 0;
+      for (let p = 0; p < P; p++) h += eta[p][i] * over[p];
+      const ns = h >= 0 ? 1 : -1;
+      if (ns !== st[i]) {
+        const d = (ns - st[i]) / N;
+        for (let p = 0; p < P; p++) over[p] += eta[p][i] * d;
+        st[i] = ns;
+        flash[i] = 0.5;
+        flips++;
+        stable = 0;
+      } else if (++stable >= 2 * N) { conv = true; }
+      stepN++;
+      if (stepN >= 20 * N) conv = true;
+      if (conv) return;
+    }
+  }
+
+  /* ============ 5. 后台统计：同一套算法量成功率 ============ */
+  const T_TRIALS = 100;
+  const bS = new Int8Array(N), bO = new Float32Array(M);
+  function rngFrom(seed) {                // xorshift32，保证曲线可复现
+    let a = seed >>> 0 || 123456789;
+    return function () {
+      a ^= a << 13; a >>>= 0;
+      a ^= a >> 17;
+      a ^= a << 5; a >>>= 0;
+      return a / 4294967296;
+    };
+  }
+  function trialBatch(P2, noise2, rnd) {
+    const q2 = (rnd() * P2) | 0;
+    const xq = xi[q2];
+    for (let i = 0; i < N; i++) bS[i] = rnd() < noise2 ? -xq[i] : xq[i];
+    for (let p = 0; p < P2; p++) {
+      let acc = 0;
+      const e = eta[p];
+      for (let i = 0; i < N; i++) acc += e[i] * bS[i];
+      bO[p] = acc / N;
+    }
+    let stb = 0, steps = 0;
+    const lim = 20 * N;
+    while (steps < lim) {
+      const i = (rnd() * N) | 0;
+      let h = 0;
+      for (let p = 0; p < P2; p++) h += eta[p][i] * bO[p];
+      const ns = h >= 0 ? 1 : -1;
+      steps++;
+      if (ns !== bS[i]) {
+        const d = (ns - bS[i]) / N;
+        for (let p = 0; p < P2; p++) bO[p] += eta[p][i] * d;
+        bS[i] = ns;
+        stb = 0;
+      } else if (++stb >= 2 * N) break;
+    }
+    let aq = 0, best = -1;
+    for (let p = 0; p < P2; p++) {
+      let a = 0;
+      const x = xi[p];
+      for (let i = 0; i < N; i++) if (bS[i] === x[i]) a++;
+      a /= N;
+      if (p === q2) aq = a;
+      if (a > best) best = a;
+    }
+    return aq >= 0.9 && aq >= best - 1e-9;
+  }
+  const rateCache = Object.create(null);
+  let rates = null, capP = 0;
+  function ensureRates(n2) {
+    let r = rateCache[n2];
+    if (!r) {
+      r = new Float32Array(M);
+      for (let P2 = 1; P2 <= M; P2++) {
+        const rnd = rngFrom(1000003 + P2 * 7919 + n2 * 104729);
+        let ok = 0;
+        for (let t = 0; t < T_TRIALS; t++) if (trialBatch(P2, n2 / 100, rnd)) ok++;
+        r[P2 - 1] = ok / T_TRIALS;
+      }
+      rateCache[n2] = r;
+    }
+    rates = r;
+    capP = 0;
+    for (let p = 1; p <= M; p++) if (r[p - 1] >= 0.8) capP = p;
+  }
+
+  /* ============ 6. 绘制 ============ */
+  const eHist = [];                       // 本次试验的能量序列
+  const E_MAX = 240;
+
+  function drawCells(x0, y0, cell, arr, withFlash) {
+    ctx.fillStyle = PALE;
+    ctx.fillRect(x0, y0, COLS * cell, ROWS * cell);
+    ctx.fillStyle = IND;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (arr[r * COLS + c] > 0) ctx.fillRect(x0 + c * cell, y0 + r * cell, cell, cell);
+      }
+    }
+    if (withFlash) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const i = r * COLS + c;
+          if (flash[i] > 0) {
+            ctx.globalAlpha = Math.min(1, flash[i] / 0.5) * 0.95;
+            ctx.fillStyle = AMBER;
+            ctx.fillRect(x0 + c * cell, y0 + r * cell, cell, cell);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, COLS * cell - 1, ROWS * cell - 1);
+  }
+
+  function drawEnergy() {
+    const x0 = RX, y0 = EY, w = RW, h = EH;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+    /* 纵轴：0 在顶，底 = 本次试验最低能量（留 12% 余量） */
+    let eMin = 0;
+    for (let k = 0; k < eHist.length; k++) if (eHist[k] < eMin) eMin = eHist[k];
+    const eBot = eMin === 0 ? -1 : eMin * 1.12;
+    text("0", x0 + 6, y0 + 13, 9, TXT3, "left");
+    text(eBot.toFixed(2), x0 + 6, y0 + h - 10, 9, TXT3, "left");
+    if (eHist.length > 1) {
+      ctx.strokeStyle = PURP;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let k = 0; k < eHist.length; k++) {
+        const x = x0 + 6 + k / (E_MAX - 1) * (w - 14);
+        const y = y0 + 8 + (eHist[k] / eBot) * (h - 22);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      /* 当前点 */
+      const k = eHist.length - 1;
+      const cx = x0 + 6 + k / (E_MAX - 1) * (w - 14);
+      const cy = y0 + 8 + (eHist[k] / eBot) * (h - 22);
+      ctx.fillStyle = PURP;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      text("等待下一轮回忆…", x0 + w / 2, y0 + h / 2, 10.5, TXT3, "center");
+    }
+  }
+
+  function drawShelf() {
+    const y0 = SHELF_Y;
+    const bestP = (function () {
+      let best = -1, bi = -1;
+      for (let p = 0; p < P; p++) if (corr[p] > best) { best = corr[p]; bi = p; }
+      return bi;
+    })();
+    for (let p = 0; p < M; p++) {
+      const x = 20 + p * SLOT;
+      const cx = x + SLOT / 2;
+      const stored = p < P;
+      /* 缩略图 */
+      ctx.globalAlpha = stored ? 1 : 0.32;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(thumbs[p], x + 8, y0, THUMB, THUMB);
+      ctx.globalAlpha = 1;
+      /* 名称 / 数值 */
+      text((p + 1) + " " + GLYPHS[p].name, x + 4, y0 + THUMB + 13, 10, stored ? TXT2 : TXT3, "left");
+      if (stored) {
+        text(ovlText(corr[p]), x + SLOT - 4, y0 + THUMB + 13, 10, ovlColor(corr[p]), "right");
+      } else {
+        text("未记", x + SLOT - 4, y0 + THUMB + 13, 10, TXT3, "right");
+      }
+      /* 重叠度条：从中心向两侧 */
+      const by = y0 + THUMB + 19, half = 27;
+      ctx.strokeStyle = LINE;
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.5, by - 1);
+      ctx.lineTo(cx + 0.5, by + 6);
+      ctx.stroke();
+      if (stored) {
+        const v = Math.max(-1, Math.min(1, corr[p]));
+        const w = Math.abs(v) * half;
+        ctx.fillStyle = ovlColor(v);
+        if (v >= 0) ctx.fillRect(cx, by, w, 5);
+        else ctx.fillRect(cx - w, by, w, 5);
+      }
+      /* 高亮圈：目标 = 琥珀，当前最像 = 薄荷 */
+      if (stored && p === q) {
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 6.5, y0 - 1.5, THUMB + 3, THUMB + 3);
+      }
+      if (stored && p === bestP && phase !== "show" && phase !== "corrupt" && p !== q) {
+        ctx.strokeStyle = MINT;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 9.5, y0 + 1.5, THUMB - 3, THUMB - 3);
+      }
+      /* 「重新记忆」的写入扫描 */
+      if (memFlash > 0 && stored && p < Math.ceil((1 - memFlash / 1.1) * P)) {
+        ctx.globalAlpha = Math.min(1, memFlash) * 0.85;
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 6.5, y0 - 1.5, THUMB + 3, THUMB + 3);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function drawCapacity() {
+    const x0 = CAP_X, y0 = CAP_Y, w = CAP_W, h = CAP_H;
+    const base = y0 + h;
+    const xd0 = 0.42, xd1 = 15.2;
+    const px = function (v) { return x0 + (v - xd0) / (xd1 - xd0) * w; };
+    /* 网格线与纵轴刻度 */
+    ctx.lineWidth = 1;
+    for (let f = 0; f <= 1.0001; f += 0.5) {
+      const y = base - f * h;
+      ctx.strokeStyle = f === 0 ? LINE : "#161b22";
+      ctx.beginPath();
+      ctx.moveTo(x0, y + 0.5);
+      ctx.lineTo(x0 + w, y + 0.5);
+      ctx.stroke();
+      text(Math.round(f * 100) + "%", x0 - 8, y + 3, 9, TXT3, "right");
+    }
+    /* 0.14N 理想刻度 */
+    const x14 = px(14);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = TXT3;
+    ctx.beginPath();
+    ctx.moveTo(x14, y0);
+    ctx.lineTo(x14, base);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    text("0.14N≈14", x14 + 4, base - 5, 9, TXT3, "left");
+    /* 柱子：达标（≥80%）= 天蓝，塌陷 = 珊瑚；当前 P 加琥珀描边 */
+    const step = px(2) - px(1);
+    const bw = step * 0.56;
+    if (!rates) return;
+    for (let p = 1; p <= M; p++) {
+      const cx = px(p);
+      const r = rates[p - 1];
+      const hh = Math.max(1, r * h);
+      const top = base - hh;
+      ctx.fillStyle = r >= 0.8 ? IND : CORAL;
+      ctx.fillRect(cx - bw / 2, top, bw, hh);
+      if (p === P) {
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - bw / 2 + 0.5, top + 0.5, bw - 1, hh - 1);
+      }
+      text(String(Math.round(r * 100)), cx, top - 3.5, 9, p === P ? TXT : TXT3, "center", p === P ? 700 : 500);
+      text(String(p), cx, base + 13, 9.5, p === P ? TXT : TXT3, "center", p === P ? 700 : 500);
+    }
+    /* 容量分界线：成功率仍 ≥ 80% 的最大 P（琥珀虚线） */
+    if (capP > 0) {
+      const xc = px(capP + 0.5);
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = AMBER;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xc, y0);
+      ctx.lineTo(xc, base);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      text("容量边界 P*=" + capP, xc + 6, base + 26, 9, AMBER, "left");
+    } else {
+      text("所有档位成功率都低于 80%", x0 + 6, base + 26, 9, CORAL, "left");
+    }
+  }
+
+  function render(dt) {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    ctx.fillStyle = SCREEN;
+    ctx.fillRect(0, 0, LW, LH);
+
+    /* —— 标题行 —— */
+    text("线索（起点，含噪声）", GX_CUE, 44, 11, TXT2, "left", 600);
+    text("网络当前状态", GX_ST, 44, 11, TXT2, "left", 600);
+    text("能量 ε（每神经元）· 只会往下走", RX, 44, 11, TXT2, "left", 600);
+
+    /* —— 两个大格 —— */
+    drawCells(GX_CUE, GY, CELL, cue, false);
+    drawCells(GX_ST, GY, CELL, st, true);
+
+    /* 结果光圈（停稳后呼吸） */
+    if (phase === "hold" && !RD) {
+      ctx.globalAlpha = 0.35 + 0.22 * Math.sin(animT * 3.4);
+      ctx.strokeStyle = resOK ? MINT : CORAL;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(GX_ST - 5.5, GY - 5.5, COLS * CELL + 9, ROWS * CELL + 9);
+      ctx.globalAlpha = 1;
+    }
+
+    /* —— 能量图 —— */
+    drawEnergy();
+
+    /* —— 状态文字栏 —— */
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(thumbs[q], RX, 240, 50, 50);
+    ctx.globalAlpha = 1;
+    text("目标「" + GLYPHS[q].name + "」", RX + 62, 254, 12, TXT, "left", 700);
+    let phaseStr = "";
+    if (phase === "show") phaseStr = "看清它，再咬坏…";
+    else if (phase === "corrupt") phaseStr = "线索被一口口咬坏…";
+    else if (phase === "relax") phaseStr = "松弛中 · 已改口 " + flips + " 次";
+    else phaseStr = "已停稳";
+    text(phaseStr, RX + 62, 272, 10.5, TXT2, "left");
+    if (phase === "hold") {
+      let rstr, rcol;
+      if (resOK) { rstr = "✓ 想起来了 · 重叠度 " + ovlText(resOv); rcol = MINT; }
+      else if (corr[resIdx] >= 0.8) { rstr = "✗ 想成了「" + GLYPHS[resIdx].name + "」· " + ovlText(corr[resIdx]); rcol = CORAL; }
+      else { rstr = "✗ 卡在混合态 · 最高 " + ovlText(corr[resIdx]); rcol = CORAL; }
+      text(rstr, RX + 62, 290, 10.5, rcol, "left", 600);
+    } else if (phase === "relax") {
+      let bv = -2, bi = 0;
+      for (let p = 0; p < P; p++) if (corr[p] > bv) { bv = corr[p]; bi = p; }
+      text("目前最像：「" + GLYPHS[bi].name + "」" + ovlText(bv), RX + 62, 290, 10.5, TXT2, "left");
+    }
+
+    /* —— 分隔线 + 记忆陈列 —— */
+    ctx.strokeStyle = LINE;
+    ctx.beginPath();
+    ctx.moveTo(16, 306.5);
+    ctx.lineTo(944, 306.5);
+    ctx.stroke();
+    text("已存图案（前 P 个）与当前状态的重叠度", 20, 326, 11, TXT2, "left", 600);
+    text("横条向右 = 正相关，向左 = 反着像 · ＋1.00 = 一模一样", 940, 326, 10, TXT3, "right");
+    drawShelf();
+
+    /* —— 分隔线 + 容量图 —— */
+    ctx.strokeStyle = LINE;
+    ctx.beginPath();
+    ctx.moveTo(16, 434.5);
+    ctx.lineTo(944, 434.5);
+    ctx.stroke();
+    text("回忆成功率 vs 存储模式数 P（每组 100 次试验 · 初始噪声 " + nPct + "%）", 20, 452, 11, TXT2, "left", 600);
+    text("天蓝 = 达标（≥ 80%）· 珊瑚 = 塌陷 · 琥珀虚线 = 容量边界 · ┄ 理想刻度 0.14N", 940, 452, 10, TXT3, "right");
+    drawCapacity();
+  }
+
+  /* ============ 7. 读数（HTML） ============ */
+  const $ = function (id) { return document.getElementById(id); };
+  function readout() {
+    $("stP").textContent = P + " 个";
+    $("stQ").textContent = nPct + "%";
+    $("stOver").textContent = ovlText(corr[q]);
+    $("stErg").textContent = energy().toFixed(3);
+    const r = rates ? rates[P - 1] : 0;
+    $("stSucc").textContent = Math.round(r * 100) + "%";
+    $("stSucc").className = r >= 0.8 ? "cyan" : r >= 0.5 ? "amber" : "red";
+    $("stLive").textContent = trialsLive + " · " + oksLive;
+  }
+
+  /* ============ 8. 主循环 ============ */
+  CT.ticker(function (dt) {
+    animT += dt;
+    for (let i = 0; i < N; i++) if (flash[i] > 0) flash[i] -= dt;
+    if (memFlash > 0) memFlash -= dt;
+    phaseT += dt;
+
+    if (phase === "show") {
+      if (phaseT >= 0.55) beginCorrupt();
+    } else if (phase === "corrupt") {
+      const want = Math.floor(Math.min(1, phaseT / 0.7) * flipIdx.length);
+      while (revealN < want) {
+        const i = flipIdx[revealN++];
+        st[i] = cue[i];
+        flash[i] = 0.5;
+      }
+      refitCorr();
+      if (phaseT >= 0.7) beginRelax();
+    } else if (phase === "relax") {
+      relaxStep(RD ? 2 : 6);
+      refitCorr();
+      if (eHist.length < E_MAX) eHist.push(energy());
+      if (conv) beginHold();
+    } else {                                   // hold
+      if (phaseT >= 1.9) newTrial();
+    }
+    render(dt);
+    readout();
+  }, RD ? 12 : 30);
+
+  /* ============ 9. 交互 ============ */
+  CT.range("pcount", function (v) {
+    const nv = Math.round(v);
+    if (nv !== P) {
+      P = nv;
+      if (q >= P) newTrial();                          // 目标不在已存集合里了
+      else if (phase === "corrupt" || phase === "relax") newTrial();  // 记忆集合中途变了，这一轮重来
+      else refitAll();
+      paintChips();
+    }
+    return P + " 个";
+  });
+  CT.range("cnoise", function (v) {
+    nPct = Math.round(v);
+    noise = nPct / 100;
+    ensureRates(nPct);
+    return nPct + "%";
+  });
+
+  function paintChips() {
+    document.querySelectorAll("[data-p]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseInt(b.dataset.p, 10) === P));
+    });
+  }
+  document.querySelectorAll("[data-p]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const el = document.getElementById("pcount");
+      el.value = b.dataset.p;
+      el.dispatchEvent(new Event("input"));
+    });
+  });
+  $("memReset").addEventListener("click", function () {
+    trialsLive = 0; oksLive = 0;
+    eHist.length = 0;
+    memFlash = 1.1;
+    newTrial();
+  });
+  $("cueNow").addEventListener("click", function () { newTrial(); });
+
+  /* ============ 10. 启动 ============ */
+  ensureRates(nPct);
+  newTrial();                      // 选好第一个目标，并亮出"完美状态"
+  classify(false);                 // 只做判定，不计入"本机试验"计数
+  phase = "hold";
+  phaseT = 1.2;                    // 先让它停稳一会儿，随后自动开始第一轮
+  paintChips();
+  readout();
+  render(0);
+})();
+</script>
+</body>
+</html>

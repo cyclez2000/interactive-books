@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 课 · 时间：复利只奖励早开始的人 — 《财富的代数》财富工坊</title>
+<meta name="description" content="《财富的代数》第四课：同样的月供、同样的假设收益，25、35、45 岁开始差距有多大？用复利时间机算清晚开始的追赶成本。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 课私有样式 c04- ===== */
+.c04-rows { display: grid; gap: 10px; margin: 0 0 10px; }
+.c04-start {
+  display: grid; grid-template-columns: minmax(104px, 128px) minmax(0, 1fr) 92px;
+  gap: 4px 14px; align-items: center;
+  text-align: left; border: 1px solid var(--line); background: var(--card);
+  padding: 11px 14px 10px; cursor: pointer; font-family: inherit; color: inherit;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.c04-start:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--ph3-soft) 22%, var(--card)); }
+.c04-start.active { border-color: var(--ph3); background: color-mix(in srgb, var(--ph3-soft) 42%, var(--card)); box-shadow: inset 3px 0 0 var(--ph3); }
+.c04-age { display: block; font-family: var(--serif); font-weight: 700; font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+.c04-age small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; color: var(--muted); margin-top: 3px; }
+.c04-bar { display: block; height: 14px; background: var(--paper-3); border: 1px solid var(--line); overflow: hidden; }
+.c04-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--dian-2), var(--dian)); transition: width 0.35s ease; }
+.c04-start.active .c04-bar i { background: linear-gradient(90deg, var(--jin-2), var(--jin)); }
+.c04-val { text-align: right; font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--dian-2); white-space: nowrap; }
+.c04-pick-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+.c04-pick-note b { color: var(--dian-2); }
+.c04-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+.c04-field { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 46%, var(--card)); padding: 10px 12px 9px; }
+.c04-field label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.c04-field label b { font-family: var(--serif); font-size: 18px; color: var(--qing-2); }
+.c04-field input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--ph3); }
+.c04-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: var(--muted); }
+.c04-out { margin: 14px 0 0; padding: 13px 15px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--ph3-soft) 28%, var(--card)); }
+.c04-out h4 { margin: 0 0 8px; font-size: 14.5px; }
+.c04-out p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c04-catch { display: grid; gap: 8px; margin: 10px 0 9px; }
+.c04-crow { display: grid; grid-template-columns: minmax(126px, 1.05fr) minmax(0, 2fr); gap: 10px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.c04-crow.hot { border-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 38%, var(--card)); }
+.c04-ck { font-family: var(--serif); font-weight: 700; font-size: 12.5px; color: var(--ink); }
+.c04-cv b { font-family: var(--serif); font-size: 15px; color: var(--zhu-2); }
+.c04-note-small { font-size: 11.5px !important; line-height: 1.75 !important; color: var(--ink-3) !important; }
+.c04-note-small:last-child { margin-bottom: 0 !important; }
+.c04-conclusion { display: block; margin: 20px 0 0; padding: 15px 17px 12px; border: 1px solid var(--line-strong); border-top: 3px solid var(--ph3); background: color-mix(in srgb, var(--ph3-soft) 32%, var(--card)); }
+.c04-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c04-conclusion p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c04-conclusion p:last-child { margin-bottom: 0; }
+.c04-off { display: none !important; }
+@media (max-width: 760px) {
+  .c04-start { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+  .c04-age { grid-column: 1; grid-row: 1; }
+  .c04-val { grid-column: 2; grid-row: 1; }
+  .c04-bar { grid-column: 1 / -1; grid-row: 2; }
+  .c04-sliders { grid-template-columns: 1fr; }
+  .c04-crow { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">✦</span><span><span class="bt">财富的代数</span> <span class="bs">财富工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 04 / 08 · PART II</span>
+<span class="tb-title">复利时间机</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 04 · TIME</p>
+<p class="chapno">第 <b>04</b> / 08 课 · PART II · 四个变量 · <span class="coords">约 30 分钟</span></p>
+<h1>时间：<br>复利只奖励早开始的人</h1>
+<p class="lede">周敏今年二十八岁，刚决定每个月固定投入一千元（教学示例，下同）。她的同事比她大十岁，收入更高，却总说「等我再攒攒、等行情好一点」。两个人算了一笔账：同样每月一千元、同样假设年化 6%、都算到六十五岁，早开始的周敏和晚十年的同事，最后账户里会差多少？答案不是「多一点」，而是接近翻倍——这不是收益率的神话，而是年限的算术。这一课不劝你立刻把钱全押进去，也不承诺任何收益；它只想训练你一种判断力：在财富的方程里，哪一段可以拉长，哪一段是过去就补不回来的，以及为什么「从明天开始」通常比「再研究研究」更划算。</p>
+<p class="bookmap">原书对应：<b>讲时间与复利的部分（大意）</b> · 复利 · 72 法则 · 定投 · 波动是门票</p>
+</header>
+
+<!-- ================= 观测台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">观测台 04</span>
+<h2>复利时间机</h2>
+<span class="station-sub">THE COMPOUNDING TIME MACHINE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>同一笔钱，三条起跑线</h3>
+<p class="mini">这台时间机只做一件事：把同一个月供放进不同的开始年龄，让你看到终值差多少，再反推晚开始的人每月要多存多少才追得上。三条年龄、6% 的假设收益率与追赶算法，都是本教程的教学简化与教学示例，不是原书公式；收益假设不代表未来，也不构成投资建议。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 04 · 教学示例</span></div>
+<p class="quote">三个人在同一年出生，都在六十五岁停止投入：A 从 25 岁开始，B 从 35 岁开始，C 从 45 岁开始。三个人每月都只投 1000 元，假设年化收益统一为 6%。到六十五岁那天，三个账户会差多少？</p>
+<p>这份材料不需要你懂多少金融知识，只需要你先承认一件事：同样的动作、同样的金额、同样的假设收益率，唯一的差别是「开始得早不早」。它就是本课要你亲手拨动的那台机器。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">复利时间机 · 三条起跑线，同一笔月供</span>
+<span class="wb-status" id="c04-status" aria-live="polite">先点一条起跑线，再拖滑杆</span>
+</div>
+<div class="wb-body">
+<p class="chip-row-label">第一步 · 三条时间线（月投 1000 元，假设年化 6%，一律算到 65 岁）</p>
+<div class="c04-rows" role="group" aria-label="三条起跑线终值对照">
+<button class="c04-start" type="button" data-s="25" aria-pressed="false">
+<span class="c04-age">25 岁开始<small>投入 40 年 · 480 期</small></span>
+<span class="c04-bar"><i></i></span>
+<span class="c04-val">—</span>
+</button>
+<button class="c04-start" type="button" data-s="35" aria-pressed="false">
+<span class="c04-age">35 岁开始<small>投入 30 年 · 360 期</small></span>
+<span class="c04-bar"><i></i></span>
+<span class="c04-val">—</span>
+</button>
+<button class="c04-start" type="button" data-s="45" aria-pressed="false">
+<span class="c04-age">45 岁开始<small>投入 20 年 · 240 期</small></span>
+<span class="c04-bar"><i></i></span>
+<span class="c04-val">—</span>
+</button>
+</div>
+<p class="c04-pick-note" id="c04-pick-note">三条起跑线用的是同一个月供、同一个假设收益率，只有开始年龄不同。先点一条，再拖下面两条滑杆。</p>
+
+<p class="chip-row-label">第二步 · 换一组假设，看结果怎么变</p>
+<div class="c04-sliders">
+<div class="c04-field">
+<label for="c04-rate">假设年化收益 <b id="c04-rate-v">6%</b></label>
+<input type="range" id="c04-rate" min="0" max="10" step="0.5" value="6" aria-label="假设年化收益，0 到 10 百分比">
+<span class="c04-scale"><span>0%</span><span>10%</span></span>
+</div>
+<div class="c04-field">
+<label for="c04-monthly">每月投入 <b id="c04-monthly-v">1,000 元</b></label>
+<input type="range" id="c04-monthly" min="500" max="5000" step="100" value="1000" aria-label="每月投入金额，500 到 5000 元">
+<span class="c04-scale"><span>500 元</span><span>5,000 元</span></span>
+</div>
+</div>
+
+<div class="c04-out c04-off" id="c04-out"></div>
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c04-submit" type="button">提交 / 检查</button>
+<button class="btn ghost small" id="c04-reset" type="button">重置</button>
+<span class="hint" id="c04-hint">先选一条起跑线，再拖两条滑杆，最后提交看追赶账。</span>
+</div>
+</div>
+
+<div class="c04-conclusion c04-off" id="c04-conclusion">
+<h4>收束 · 时间 &gt; 时机</h4>
+<p>复利奖励的不是聪明，也不是「买在最低点」，而是「早一点、久一点、不中断」。你可以换一个投资方案，也可以等一个更好的价格，但没有任何方案能把已经过去的十年还给你。所以在财富的方程里，时间是最该被优先拉长的变量：先让它开始走，再慢慢优化其他变量。</p>
+<p>这个判断的边界是：早开始不等于乱开始。先留出应急金、别借钱投资、别让短期要用的钱进场；收益率要用保守假设，不要把教学演示当成预期。当本金太小时，提升收入比优化收益率更重要——但即便如此，「今天开始」也仍然比「等有钱了再开始」便宜。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>时间不等于时机。时机是「什么时候买入」，你控制不了，也几乎无法复盘；时间是「什么时候开始、持续多久」，今天就能决定。很多人在等一个更好的时机，其实是在用一个永远补不回来的变量，去换一个更不确定的变量。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>最贵的决定，是「等有钱了再开始」</h2>
+<p>周敏二十四岁那年听同事聊基金，听不太懂，但她做了一件很简单的事：发薪日后第三天，自动转出一千元（教学示例）。她当时的想法不是「我要靠这个发财」，而是「先让它转着，反正一千元不影响生活」。四年后，账户里的数字并没有让她惊喜，但她已经养成了一个不依赖意志力的动作。</p>
+<p>她的同事走的是另一条路。收入更高，却总说「等月供宽裕一点」「等行情明朗一点」。这些话听起来都合理，问题在于它们没有截止日期。收入会涨，但涨到多少才算「宽裕」？行情什么时候算「明朗」？没有人能回答。于是「等有钱了再开始」就慢慢变成了「一直没有开始」——这不是懒惰，而是人类面对不确定时的正常反应。</p>
+<p>复利（compounding）的机制并不神秘：你投入的钱产生收益，收益留在账户里，下一轮连收益一起产生收益。它放大的是「钱在场上待的时间」，而不是「你有多聪明」。所以复利曲线有一个很气人的形状：前几年几乎是平的，你每个月存进去的钱看上去没长多少；到了后面，曲线才突然抬头。大多数放弃的人，都是在平坦的那一段放弃的。</p>
+<p>更麻烦的是，平坦段最容易被误读成「这事没用」。你定投两年，账户只比本金多一点，于是你觉得自己在瞎忙；但复利不按「努力」计费，它按「年限」计费。你少在场一年，就少了一年的复利机会，而这个损失不会因为你在别处更努力而补回来。</p>
+<p>本金小的时候，复利的绝对数字确实不惊人，但你在养的是两样东西：一个是账户里的本金，另一个是「每月自动扣款、不因为心情和行情改变」的行为习惯。后者往往比前者更值钱，因为它决定了你未来十年的钱有没有一直在场。等收入涨上来时，账户里已经有一条正在走的曲线，你只需要把每月金额调大；而不是从零开始，再花几年说服自己。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.2</span>72 法则：给时间一个刻度</h2>
+<p>要理解时间有多值钱，可以先用一个粗糙但好用的工具：72 法则。用 72 除以假设年化收益率，得到的是本金翻倍大约需要多少年。假设年化 6%，72 ÷ 6 = 12，也就是大约十二年翻一倍；假设年化 8%，大约九年翻一倍。注意，这是近似算法，不是承诺，也没有考虑通胀与税收——它属于通用理财常识，不是原书公式。</p>
+<div class="numgrid">
+<div class="numcard"><span class="num-b">12</span><span class="num-u">年</span><span class="num-cap">假设年化 6% 时，本金翻倍大约需要的年数（72 法则，近似）</span></div>
+<div class="numcard"><span class="num-b">24</span><span class="num-u">年</span><span class="num-cap">同样假设下，1 万元变成约 4 万元所需的时间，也是两轮翻倍</span></div>
+<div class="numcard"><span class="num-b">72</span><span class="num-u">÷ 收益率</span><span class="num-cap">法则的用法：分子固定，分母是你假设的年化收益率（百分比数字）</span></div>
+</div>
+<p>72 法则真正想告诉你的是：翻倍的时间对收益率很敏感，但收益率不归你管。你没法命令市场每年给你 6%，更没法保证它不先跌个两成再涨回来。你能决定的是两件事——每个月放进去多少，以及放多久。前者受收入限制，后者只受一个因素限制：你什么时候开始。</p>
+<p>所以在「时间」和「收益率」之间，普通人的优先级应该是反过来的：先把时间拉长，再谈收益。一个每年稳稳定投、假设年化 6% 的人，很可能比一个追逐高收益、中途被波动吓下车的人走得更远。这不是因为前者更聪明，而是因为前者没有中断。</p>
+<div class="callout tip"><span class="tag">做法</span><p>把「开始日」变成一个自动动作：选一个发薪日之后的固定日子，设一笔小到不会中断的自动转入。金额从两百元起也可以，重点不是数字，而是让「开始」发生、并且不依赖你的意志力。设完之后，把这个日子写进本课页尾的财富手记。</p></div>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.3</span>晚开始的追赶成本，可以算出来</h2>
+<p>「晚开始十年」到底贵在哪？贵的不只是少存了十年、少存了十二万（按每月一千元算），而是这十二万本来可以在后面的三十年里继续复利。晚开始的人想追平，通常只有两条路：要么提高每月投入，要么提高假设收益率。后者不可控，前者要真金白银。</p>
+<p>在这类教学假设下，如果 25 岁开始的人每月投一千元，35 岁开始的人想追到同一个终值，月供大致要翻倍；45 岁才开始的人想追上 25 岁的人，月供可能要四倍以上。而且这还只是「追平账户数字」，没算上晚开始那十年里你承受的焦虑、错过的选择权，以及中途可能因为急用钱而中断的风险。</p>
+<p>换算成更直观的说法：晚开始十年，不是「少存十年」，而是「用更贵的价格，买同一段复利」。你后面多存进去的每一块钱，都在替前面缺席的那些年还债。所以「从下个月开始」和「从明年开始」看起来只差十一个月，实际差的是十一个月的复利起点——而复利起点一旦错过，就再也买不回来。</p>
+<p>这也是为什么本课把时间放在收益率之前：收益率你可以调整预期，时间却只有一次机会。市场明天还会开门，你的三十岁不会重来。</p>
+<p>还有一个常被忽略的成本：晚开始的人更容易把「追赶」变成赌。因为时间不够，就想靠更高的收益率、更集中的押注去补，结果反而把风险放大——这恰恰是复利最怕的事：它需要你留在场内，而不是在最后几年孤注一掷。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.4</span>时间比时机可靠：不择时，接受波动</h2>
+<p>很多人不开始，不是在等钱，而是在等时机：等市场跌一跌、等一个「更好的买点」、等某位专家说可以进场了。问题是，时机有两个特点：第一，它事后看才清楚；第二，它不进入你的复利方程。你买入的价格影响的是起点，而年限决定的是整条曲线有多长。对长期资金来说，后者通常比前者重要得多。</p>
+<p>长期收益也不是每年均匀到账的。假设年化 6% 听起来温和，但它背后完全可能是这样的年份：某一年跌去两成，另一年涨回三成，还有几年原地踏步（假设情形，教学演示）。波动（volatility）和回撤（drawdown）不是复利的事故，而是长期收益的门票——你想拿到高于存款的长期回报，就得接受账户在某些年份看起来很难看。真正毁掉复利的，往往不是下跌本身，而是下跌时你离场、上涨时你还没回来。</p>
+<p>所以更现实的做法是把决策变少：设一个自动定投（dollar-cost averaging），让钱在固定日期自动进去；把注意力从「今天该不该买」挪到「我能不能连续投五年、十年」。定投不保证赚钱，也不保证买在低点，它真正的作用是把你从「择时」这件你并不擅长的事情里解放出来。时间是可以拉长的，时机是不能计划的。</p>
+<blockquote class="quote-block">时间是你唯一无法补足的变量：你可以多赚一点、少花一点，但没办法把已经过去的十年买回来。<span class="src">——加洛韦论时间与复利（大意，见原书讲时间的部分）</span></blockquote>
+<p>这也是长期主义和「躺平」的区别：长期主义不是什么都不做，而是把该做的动作变得极少、极稳——固定日期、固定金额、固定规则，其余时间用来提升收入和照顾生活。你把注意力放在能积累的地方，时间才会站在你这边。</p>
+</section>
+
+<section class="prose">
+<h2><span class="h2no">4.5</span>三种误读，一条边界</h2>
+<p>关于复利，有几种很流行的误读，需要在开始之前先拆掉。</p>
+<p><b>误读一：复利是暴富机器。</b>不是。在保守的假设收益率下，复利需要二三十年才显出威力；你听到的那些「几年翻十倍」的故事，背后通常是极高的风险、极好的运气，或者幸存者偏差。复利更像种树，不像买彩票。</p>
+<p><b>误读二：收益率越高越好。</b>不是。更高的预期收益，通常对应更深的回撤和更高的亏损概率；如果你在回撤里拿不住，账面上的高收益跟你没有关系。对大多数人来说，一条能坚持二十年的保守假设，比一条坚持不了三年的高收益假设更有价值。</p>
+<p><b>误读三：晚开始就完了。</b>也不对。晚开始确实更贵，但「更贵」不等于「不值得」。四十五岁开始仍然能积累出一笔可观的资金；真正让晚开始彻底失效的，是「反正晚了，干脆不开始」。时间是乘法里的一个因子，不是及格线。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>这一课不是在说「越早开始越赚钱」，更不是叫你现在就加大投入。复利要成立，前提是你能持续在场：先留出应急金（emergency fund，常见做法是三到十二个月支出，属于经验法则）、别借钱投资、别把短期要用的钱放进去。当本金小到无法覆盖基本生活时，第一变量是提高收入，而不是硬挤月供。复利只奖励「持续在场」的人，不奖励「把自己逼到断供」的人。</p></div>
+<p>把这一课收束成一句话：你不需要预测市场，只需要让自己早一点开始、久一点留下。下一课我们处理另一个「防」的变量——当你知道自己无法预测哪一次打击会来时，该怎么不把全部身家押在一个篮子里。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把要点钉牢</h2></section>
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">如果只能改一个变量来放大复利结果，本课认为对普通上班族最可靠的是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把假设年化收益从 6% 提高到 10%</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>早开始，并尽量不中断地延长投资年限</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>每天盯盘，努力找到更好的买卖时机</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>等收入翻倍、手头宽裕之后再开始</span></button>
+<p class="explain">B 正确：时间与年限是普通人最能控制的变量，早开始、不中断比猜收益率可靠，复利按年限计费，不按聪明计费。A 收益率不可控，高预期通常伴随更深回撤；C 择时很难复盘，也容易做反；D 正是本课反对的「等有钱了再开始」，会把开始无限推迟。</p>
+</div>
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">关于 72 法则，下面哪种理解是对的？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>年化收益必须达到 72% 才值得投资</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>人必须工作到 72 岁才能实现财务自由</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>假设年化 6% 时，本金翻倍大约需要 12 年</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>每年应当把收入的 72% 存起来</span></button>
+<p class="explain">C 正确：72 除以假设年化收益率，得到本金翻倍的大致年数，6% 对应约 12 年，属于近似估算；它只适合做量级判断，不能拿来做精确规划。A、B、D 都把这个工具错当成收益率门槛、退休年龄或强制储蓄比例；它不考虑通胀与税收，更不是收益承诺。</p>
+</div>
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">「晚开始十年」的代价，最准确的描述是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>除了少存的那部分本金，还少了这段时间的复利，通常要靠大幅提高月供才能追平</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只是少存了 120 期本金，之后补上同样的钱就完全一样</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>晚开始的人只要把收益率预期调高，就一定能追上</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>晚开始十年只影响心理感受，对最终金额几乎没有影响</span></button>
+<p class="explain">A 正确：少的不只是本金，更是这些本金本可以继续复利的年限，所以追平通常要显著提高月供；而且晚开始的人更容易为了追赶而放大风险。B 忽略了复利起点；C 把不可控的收益率当成必然；D 与本课的计算方向相反，晚开始的差距会随时间越拉越大。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">财富手记</span>
+<span class="wb-title">你的财富手记</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下两件事：①你的「开始日」是哪一天（具体到日期最好）；②你打算每月自动投入多少元。再补一句：如果未来某个月想中断，你准备靠什么把它续上？（答案不必漂亮，要真实。）</p>
+<textarea class="memo" data-note="ch04-note" rows="6" aria-label="财富手记：开始日、每月自动投入金额与中断时的续上办法" placeholder="例如：开始日 2026 年 11 月 15 日；每月自动转入 800 元；如果某个月紧张，就先把金额降到 200 元，但不停止……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-zhuanzhu.html"><span class="dir">← 上一课</span><span class="t">03 专注：把时间押在天赋上</span></a>
+<a class="next" href="ch05-duoyuanhua.html"><span class="dir">下一课 →</span><span class="t">05 多元化：别把人生押在一个篮子里</span></a>
+</nav>
+<p class="small" style="margin:16px 0 0;font-size:11.5px;color:var(--muted);">本页所有收益率、终值、追赶倍数均为教学假设与演示，不代表未来收益；人物与情境为教学示例，与真实人物无关。本教程不构成投资、税务或法律建议，投资有风险，决策请结合自身情况。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var STARTS = [{ age: 25, years: 40 }, { age: 35, years: 30 }, { age: 45, years: 20 }];
+var selected = null;
+var submitted = false;
+var initial = { rate: 6, monthly: 1000 };
+
+function fv(monthly, years, annualRate) {
+  var n = Math.round(years * 12), r = annualRate / 12;
+  if (r === 0) return monthly * n;
+  return monthly * (Math.pow(1 + r, n) - 1) / r;
+}
+function requiredMonthly(target, years, annualRate) {
+  var n = Math.round(years * 12), r = annualRate / 12;
+  if (n <= 0) return 0;
+  if (r === 0) return target / n;
+  return target * r / (Math.pow(1 + r, n) - 1);
+}
+function wan(v) {
+  if (!isFinite(v) || v <= 0) return "0 元";
+  if (v >= 1e8) return (v / 1e8).toFixed(2).replace(/\.0$/, "") + " 亿";
+  return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, "") + " 万";
+}
+function yuan(v) { return Math.round(v).toLocaleString("zh-CN"); }
+function pct(v) { return (v * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
+
+function read() {
+  return { rate: Number($("c04-rate").value) / 100, monthly: Number($("c04-monthly").value) };
+}
+function fvsOf(v) {
+  var out = {};
+  STARTS.forEach(function (s) { out[s.age] = fv(v.monthly, s.years, v.rate); });
+  return out;
+}
+function setStatus(t) { $("c04-status").textContent = t; }
+function feedback(t, ok) {
+  var el = $("c04-feedback");
+  el.textContent = t;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c04-feedback"); el.textContent = ""; el.className = "wb-feedback"; }
+
+function paintLabels() {
+  var v = read();
+  $("c04-rate-v").textContent = pct(v.rate);
+  $("c04-monthly-v").textContent = yuan(v.monthly) + " 元";
+}
+function paintRows() {
+  var v = read();
+  var fvs = fvsOf(v);
+  var max = Math.max(fvs[25], fvs[35], fvs[45], 1);
+  document.querySelectorAll(".c04-start").forEach(function (row) {
+    var age = Number(row.dataset.s);
+    var bar = row.querySelector(".c04-bar i");
+    var val = row.querySelector(".c04-val");
+    if (bar) bar.style.width = Math.max(2, fvs[age] / max * 100).toFixed(1) + "%";
+    if (val) val.textContent = "≈ " + wan(fvs[age]);
+  });
+  var note = $("c04-pick-note");
+  if (selected) {
+    var s = STARTS.filter(function (x) { return x.age === selected; })[0];
+    note.innerHTML = "你选中了 <b>" + selected + " 岁开始</b>：投入 " + s.years + " 年、共 " + (s.years * 12) + " 期，按当前假设，六十五岁时约为 <b>" + wan(fvs[selected]) + "</b>。";
+  } else {
+    note.textContent = "三条起跑线用的是同一个月供、同一个假设收益率，只有开始年龄不同。先点一条，再拖下面两条滑杆。";
+  }
+}
+function renderOut() {
+  var v = read();
+  var fvs = fvsOf(v);
+  var rows = [
+    { k: "35 岁开始 追 25 岁开始", target: fvs[25], years: 30, hot: true },
+    { k: "45 岁开始 追 35 岁开始", target: fvs[35], years: 20, hot: false },
+    { k: "45 岁开始 追 25 岁开始", target: fvs[25], years: 20, hot: false }
+  ];
+  var html = "";
+  html += "<h4>追赶账 · 晚开始 10 年，每月要多存多少才追得上</h4>";
+  html += "<p>月供固定 " + yuan(v.monthly) + " 元、假设年化 " + pct(v.rate) + "、都算到 65 岁。如果目标是把终值追平，后开始的人需要把月供提到：</p>";
+  html += "<div class='c04-catch'>";
+  rows.forEach(function (item) {
+    var need = requiredMonthly(item.target, item.years, v.rate);
+    var ratio = v.monthly > 0 ? need / v.monthly : 0;
+    html += "<div class='c04-crow" + (item.hot ? " hot" : "") + "'><span class='c04-ck'>" + item.k + "</span><span class='c04-cv'>目标 ≈ <b>" + wan(item.target) + "</b> → 每月约 <b>" + yuan(need) + "</b> 元（约 " + ratio.toFixed(1) + " 倍）</span></div>";
+  });
+  html += "</div>";
+  var firstNeed = requiredMonthly(fvs[25], 30, v.rate);
+  var firstRatio = v.monthly > 0 ? (firstNeed / v.monthly).toFixed(1) : "—";
+  html += "<p class='c04-note-small'>第一行就是「晚 10 年」的代价：按这组教学假设，月供要接近原来的 <b>" + firstRatio + "</b> 倍，才能追平 25 岁开始的人。后两行说明：晚 20 年，追平成本还要再翻一倍以上。</p>";
+  html += "<p class='c04-note-small'>口径说明：以上全部是按固定年化收益反推的教学演示，不计税、不计通胀，也没有考虑波动与中断；现实中的收益率不会每年一样，实际结果只会更不确定。不构成投资建议。</p>";
+  var out = $("c04-out");
+  out.innerHTML = html;
+  out.classList.remove("c04-off");
+}
+
+document.querySelectorAll(".c04-start").forEach(function (row) {
+  row.addEventListener("click", function () {
+    selected = Number(row.dataset.s);
+    document.querySelectorAll(".c04-start").forEach(function (r) {
+      var on = r === row;
+      r.classList.toggle("active", on);
+      r.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    paintRows();
+    clearFeedback();
+    setStatus("已选中 " + selected + " 岁开始 · 可以提交");
+  });
+});
+
+["c04-rate", "c04-monthly"].forEach(function (id) {
+  $(id).addEventListener("input", function () {
+    paintLabels();
+    paintRows();
+    if (submitted) renderOut();
+  });
+});
+
+$("c04-submit").addEventListener("click", function () {
+  if (!selected) {
+    feedback("先点一条起跑线：25 岁、35 岁还是 45 岁开始？选完之后再提交，追赶账才有对照目标。", false);
+    return;
+  }
+  submitted = true;
+  renderOut();
+  $("c04-conclusion").classList.remove("c04-off");
+  setStatus("已生成追赶账 · 看下方结果");
+  var text = selected === 25
+    ? "你选的是最早开始的那条：它的终值里，很大一部分来自「在场的时间」，而不是你多存进去的本金。"
+    : selected === 35
+      ? "你选了 35 岁开始：晚 10 年，在同样假设下月供要接近翻倍才能追平 25 岁开始的人——这就是「再等等」的价格。"
+      : "你选了 45 岁开始：晚 20 年，想追上 25 岁开始的人，月供要四倍以上。好消息是，现在开始仍然比不开始强得多。";
+  feedback(text + " 注意看两件事：追赶倍数有多高，以及这个计算没有把波动和中途中断算进去。", true);
+  $("c04-conclusion").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+$("c04-reset").addEventListener("click", function () {
+  selected = null;
+  submitted = false;
+  $("c04-rate").value = initial.rate;
+  $("c04-monthly").value = initial.monthly;
+  document.querySelectorAll(".c04-start").forEach(function (r) {
+    r.classList.remove("active");
+    r.setAttribute("aria-pressed", "false");
+  });
+  $("c04-out").classList.add("c04-off");
+  $("c04-out").innerHTML = "";
+  $("c04-conclusion").classList.add("c04-off");
+  paintLabels();
+  paintRows();
+  clearFeedback();
+  setStatus("先点一条起跑线，再拖滑杆");
+  $("c04-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+paintLabels();
+paintRows();
+})();</script>
+</body>
+</html>

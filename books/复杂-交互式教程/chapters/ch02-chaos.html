@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 · 混沌：确定却不可预测 — 《复杂》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch02">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 02 / 11 章</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">混沌：确定却不可预测</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第二章 · DYNAMICS, CHAOS, AND PREDICTION</p>
+    <span class="opener-num" aria-hidden="true">02</span>
+    <h1>混沌：确定却不可预测</h1>
+    <p class="lede">下面这台仪器只做一件事：反复代入一条再简单不过的公式。但它的输出里藏着 20 世纪最反直觉的科学发现之一——完全确定的规则，可以产生看上去完全随机的行为。</p>
+    <p class="bookmap">原书对应：<b>第 2 章 Dynamics, Chaos, and Prediction</b></p>
+  </header>
+
+  <!-- ============ 实验一：分岔图 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 02A · 分岔图 — 一张图读完整个混沌史</h2>
+      <span class="panel-sub">点击图上任意位置，把它投进右边的轨道仪器</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="bifur" aria-label="逻辑斯谛映射分岔图：横轴为参数r，纵轴为长期迭代值x"></canvas>
+      <p class="figcap">横轴是公式里的参数 <b>r</b>（从 2.4 到 4.0），纵轴是迭代 300 次之后系统停留的位置。<b>左侧一根线 = 稳定在一个值</b>；分叉成两根 = 在两个值之间振荡；分叉的尽头是一片"点云" = 混沌。</p>
+    </div>
+    <footer class="panel-foot">
+      <div class="chips" role="group" aria-label="分岔图预设">
+        <button class="chip" type="button" data-r="2.80">r = 2.80 稳定</button>
+        <button class="chip" type="button" data-r="3.20">r = 3.20 周期 2</button>
+        <button class="chip" type="button" data-r="3.50">r = 3.50 周期 4</button>
+        <button class="chip" type="button" data-r="3.5699">r = 3.5699 混沌之门</button>
+        <button class="chip" type="button" data-r="3.83">r = 3.83 周期 3 窗口</button>
+        <button class="chip" type="button" data-r="3.90">r = 3.90 混沌</button>
+      </div>
+    </footer>
+    <p class="panel-note">找找看：混沌区（点云）里夹着几道<b>白色裂缝</b>——这些是"周期窗口"，系统突然从混沌掉回规则振荡，然后又跌回混沌。r = 3.83 附近那道裂缝非常明显。</p>
+  </section>
+
+  <!-- ============ 实验二：轨道仪器 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title">实验 02B · 轨道仪器 — 追踪一粒种子的命运</h2>
+      <span class="panel-sub">蛛网图（左）+ 时间序列（右）</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="orbit" aria-label="左侧为蛛网图，右侧为迭代值随时间变化的序列"></canvas>
+      <p class="figcap">左：<b>蛛网图</b>把每次代入选成一个"竖—横"折角，轨道的长期去向一目了然。右：同一轨道的<b>时间序列</b>。打开"双轨对照"，让两个初值只差十亿分之一，看它们如何分道扬镳。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="rVal">参数 r</label><input id="rVal" type="range" min="2.4" max="4" step="0.0005" value="3.2"><output>3.2000</output></div>
+        <button class="chip" type="button" id="btnSeed">随机初值</button>
+        <button class="chip" type="button" id="btnTwin" aria-pressed="false">双轨对照（初值 +10⁻⁹）</button>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">r<b class="plain" id="stR">3.2000</b></span>
+      <span class="stat">长期行为判定<b class="cyan" id="stBehav">周期 2</b></span>
+      <span class="stat">李雅普诺夫指数 λ<b class="amber" id="stLyap">—</b></span>
+      <span class="stat">第 140 步双轨差异<b class="red" id="stDelta">0</b></span>
+    </div>
+    <p class="panel-note">玩法：把 r 推进到 3.9 附近，观察 λ 由负变正的那一刻；再点"双轨对照"——在稳定区，两条轨道会<b>重新会合</b>；在混沌区，十亿分之一的差异会滚成完全不同的命运。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">2.1</span>一条公式，一个生态系统</h2>
+    <p>故事的主角叫<strong>逻辑斯谛映射</strong>（logistic map），原本是生态学家用来描述"种群数量不能无限增长"的最朴素模型：今年有 <code>xₙ</code> 比例的种群，明年就是</p>
+    <p style="text-align:center"><code>xₙ₊₁ = r · xₙ · (1 − xₙ)</code></p>
+    <p>其中 <code>r</code> 是繁殖率参数。公式里没有任何随机数、没有任何外部干扰，每一步都由上一步精确决定。1976 年，生态学家罗伯特·梅（Robert May）在《自然》上撰文提醒同行：<em>这样一条人畜无害的公式，行为可以复杂得令人震惊</em>。上面两张图就是这场震惊的全貌。</p>
+
+    <h2><span class="h2no">2.2</span>倍周期之路：从秩序到混沌</h2>
+    <p>在分岔图上从右往左看（或从左往右玩），故事是这样的：</p>
+    <ul>
+      <li><strong>r &lt; 3</strong>：无论从哪里出发，种群最终稳定在同一个值——一个"不动点"。</li>
+      <li><strong>r = 3 附近</strong>：不动点分裂成两个值，种群开始<strong>隔年振荡</strong>（周期 2）。</li>
+      <li><strong>r ≈ 3.45</strong>：周期 2 再分裂为周期 4；接着是 8、16、32……分岔越来越密。</li>
+      <li><strong>r ≈ 3.5699</strong>：分岔序列累积到一个临界点，之后进入<strong>混沌区</strong>——迭代值几乎填满整段区间，永不重复。</li>
+      <li><strong>混沌区内</strong>：不时出现"周期窗口"，系统短暂回到规则振荡（周期 3、5、6……），再被湍流吞没。</li>
+    </ul>
+    <p>1950 年代的物理学家费根鲍姆（Mitchell Feigenbaum）发现了一件更惊人的事：各次分岔之间的间距之比，收敛到一个固定常数 <strong>4.669…</strong>（费根鲍姆常数）——不管公式长什么样。二次函数也好，正弦函数也好，某些流体实验也好，只要走向混沌的机制是倍周期，就都走同一条路。</p>
+    <div class="note tip">
+      <span class="note-t">普适性的第一次亮相</span>
+      <p>"细节不同、命运相同"——这种<strong>普适性</strong>（universality）正是复杂性科学后来反复追求的东西：跨越具体系统的差异，寻找共同的模式。记住这个感觉，第 8 章的大象还会用到它。</p>
+    </div>
+
+    <h2><span class="h2no">2.3</span>蝴蝶效应：确定性不等于可预测</h2>
+    <p>混沌最深刻的性质是<strong>对初值的敏感依赖</strong>。打开实验里的"双轨对照"：两个初值只差 10⁻⁹（十亿分之一），在稳定区它们会越靠越近，重新会合；但在混沌区，差异大约每一代翻一倍，几十代后就相差十万八千里。<em>李雅普诺夫指数 λ</em> 就是衡量这种分离速率的数字：λ &gt; 0，近邻轨道指数分离——这就是混沌的判据。</p>
+    <p>这件事在 1963 年被气象学家爱德华·洛伦兹（Edward Lorenz）在计算机上撞见。他中途重跑一段天气模拟，输入时把初值从 0.506127 抹成 0.506，结果两条天气曲线迅速变得毫不相干。这就是"<strong>蝴蝶效应</strong>"：初始条件的微小差异会被动力学放大到宏观尺度。</p>
+    <p>于是就有了一个影响深远的区分：<strong>确定性与可预测性是两回事</strong>。逻辑斯谛映射完全确定，但长期预测实际不可能；大气完全遵守物理定律，但靠谱的天气预报大约只有一到两周。<em>混沌不是随机：它短期可预测，只是长期不可预测。</em></p>
+    <div class="note warn">
+      <span class="note-t">别把混沌当成"随机"或"不可知"</span>
+      <p>混沌系统有严格的结构：吸引子、分形、普适常数。它也不是"任何东西都会发生"——例如逻辑斯谛映射的值永远被限制在 [0, 1] 区间内，就像天气再乱也长不出台风以外的物理量。米歇尔的原书把这种"混乱中的秩序"称为复杂系统建模的第一课。</p>
+    </div>
+
+    <h2><span class="h2no">2.4</span>混沌之前：庞加莱的错误礼物</h2>
+    <p>混沌不是 20 世纪后半叶才有的新故事。1880 年代，庞加莱（Henri Poincaré）在研究"三体问题"——三个天体在引力下如何运动——时发现：连这样一个纯引力系统，长期行为也无法用公式解析地预报，轨道对初始位置极为敏感。他一度以为那是自己的计算错误，最终才意识到这是系统本身的性质。半个多世纪后洛伦兹在计算机上"重新发现"了同一件事。</p>
+    <p>从三体问题出发，一个更广的图景浮出水面：<strong>自然界大量系统是非线性、非平衡、充满反馈的</strong>——正是韦弗说的"有组织的复杂性"。线性思维能拆开的东西，它们拆不开：你无法把鸟群拆成一只只鸟来理解，也无法把天气拆成一周天来理解。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">2.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">逻辑斯谛映射不含任何随机数，为什么混沌区的行为看起来像随机？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 因为计算机浮点数算错了</button>
+    <button class="opt" type="button" data-k="b">B. 因为对初值敏感：微小的数值差异被指数放大，导致长期行为无法预测</button>
+    <button class="opt" type="button" data-k="c">C. 因为公式里偷偷用了伪随机数</button>
+    <button class="opt" type="button" data-k="d">D. 其实一点都不随机，只是我们懒得算</button>
+    <p class="explain">规则的确定性恰恰是混沌最反直觉的地方：每一步都精确可知，但误差的指数放大让长期轨迹在实用上不可预测。这也是"内禀的"不可预测性，与外来噪声无关。</p>
+  </div>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在实验里把 r 设为 3.2，系统长期的典型行为是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 稳定在一个不动点</button>
+    <button class="opt" type="button" data-k="b">B. 在两个值之间周期振荡</button>
+    <button class="opt" type="button" data-k="c">C. 在四个值之间周期振荡</button>
+    <button class="opt" type="button" data-k="d">D. 混沌，充满整段区间</button>
+    <p class="explain">r = 3.2 已经越过 3.0 的第一次倍周期分岔，但还没到 3.45 的第二次，所以是周期 2。你要在蛛网图上看到轨道最终闭合成一个"矩形"回路。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">流体实验、电子电路、生态模型……走向混沌时都出现相同的倍周期结构，这说明？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 它们本质上其实是同一个系统</button>
+    <button class="opt" type="button" data-k="b">B. 物理实验的数据造假了</button>
+    <button class="opt" type="button" data-k="c">C. 混沌的某些性质具有普适性，与系统细节无关</button>
+    <button class="opt" type="button" data-k="d">D. 一切都只是巧合</button>
+    <p class="explain">这就是费根鲍姆普适性：走向混沌的路径和比例常数不依赖具体方程，只依赖某种"机制类别"。几百年后的科学史会把这类发现视为复杂性研究的原型成功之一。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>到目前为止我们只在"预测"这个维度上玩。下一章换两件工具：香农的<strong>熵</strong>——给"不确定性"本身装一个刻度盘；以及图灵的<strong>纸带</strong>——给"计算"下定义。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch01-intro.html"><span class="dir">← 上一章</span><span class="t">什么是复杂系统？</span></a>
+      <a class="next" href="ch03-info.html"><span class="dir">下一章 →</span><span class="t">信息与计算</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 02：逻辑斯谛映射
+   ============================================================ */
+(function () {
+  "use strict";
+  const RL = 2.4, RR = 4.0;
+  const f = function (r, x) { return r * x * (1 - x); };
+
+  /* ---------- 02A 分岔图 ---------- */
+  const cvB = document.getElementById("bifur");
+  const sB = CT.screen(cvB, 960, 360);
+  const ctxB = sB.ctx;
+  const BW = 960, BH = 360;
+  const MX = 56, MT = 20, MB = 58, MR = 22;      // 边距
+  const PW = BW - MX - MR, PH = BH - MT - MB;
+  let rCur = 3.2, hoverX = null;
+  let cache = null;
+
+  function px(r) { return MX + (r - RL) / (RR - RL) * PW; }
+  function py(v) { return MT + (1 - v) * PH; }
+
+  function buildCache() {
+    cache = document.createElement("canvas");
+    cache.width = cvB.width; cache.height = cvB.height;
+    const c = cache.getContext("2d");
+    c.setTransform(cache.width / BW, 0, 0, cache.height / BH, 0, 0);
+
+    c.fillStyle = "#0a0e13"; c.fillRect(0, 0, BW, BH);
+
+    // 网格与坐标
+    c.font = "11px Consolas, monospace";
+    c.textAlign = "center"; c.textBaseline = "top";
+    for (let r = 2.5; r <= 4.001; r += 0.25) {
+      const x = px(r);
+      c.strokeStyle = "rgba(34,48,64,0.55)";
+      c.beginPath(); c.moveTo(x, MT); c.lineTo(x, MT + PH); c.stroke();
+      c.fillStyle = "#74889b";
+      c.fillText(r.toFixed(2), x, MT + PH + 10);
+    }
+    c.textAlign = "right"; c.textBaseline = "middle";
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      const y = py(v);
+      c.strokeStyle = "rgba(34,48,64,0.55)";
+      c.beginPath(); c.moveTo(MX, y); c.lineTo(MX + PW, y); c.stroke();
+      c.fillStyle = "#74889b";
+      c.fillText(v.toFixed(2), MX - 8, y);
+    });
+    c.textAlign = "left";
+    c.fillStyle = "#74889b";
+    c.font = "11px Consolas, monospace";
+    c.fillText("x 的长期取值", MX, MT - 12);
+    c.textAlign = "left";
+    c.fillText("参数 r →", MX, MT + PH + 30);
+
+    // 分岔点云
+    const step = 1 / (window.devicePixelRatio || 1) * 1.6;
+    for (let i = 0; i < PW; i += 0.75) {
+      const r = RL + i / PW * (RR - RL);
+      let x = 0.5000001;                       // 避开 x=0.5 的特殊轨道
+      for (let k = 0; k < 300; k++) { x = f(r, x); if (x < 0) x = 1e-9; if (x > 1) x = 1 - 1e-9; }
+      c.fillStyle = "rgba(240,169,76,0.34)";
+      for (let k = 0; k < 140; k++) {
+        x = f(r, x); if (x < 0) x = 1e-9; if (x > 1) x = 1 - 1e-9;
+        c.fillRect(MX + i, py(x) - 0.6, 1.4, 1.4);
+      }
+    }
+
+    // 关键坐标注释
+    const marks = [
+      { r: 3.0,    t: "r=3.0 倍周期开始" },
+      { r: 3.5699, t: "r=3.5699 混沌之门" },
+      { r: 3.83,   t: "r=3.83 周期 3 窗口" },
+    ];
+    c.font = "11px Consolas, monospace";
+    c.textAlign = "center"; c.textBaseline = "top";
+    marks.forEach(function (m, i) {
+      const x = px(m.r);
+      c.strokeStyle = "rgba(95,200,232,0.35)";
+      c.setLineDash([4, 4]);
+      c.beginPath(); c.moveTo(x, MT); c.lineTo(x, MT + PH); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = "rgba(95,200,232,0.85)";
+      const ty = MT + PH + 28 + (i % 2) * 14;
+      c.fillText(m.t, Math.max(MX + 60, Math.min(MX + PW - 60, x)), ty);
+    });
+    c.textAlign = "left";
+  }
+
+  function drawBif() {
+    if (!cache || cache.width !== cvB.width || cache.height !== cvB.height) buildCache();
+    const x = ctxB;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.drawImage(cache, 0, 0);
+    x.setTransform(cvB.width / BW, 0, 0, cvB.height / BH, 0, 0);
+
+    // 当前 r 指示线
+    const cx = px(rCur);
+    x.strokeStyle = "rgba(238,106,90,0.95)";
+    x.lineWidth = 1.4;
+    x.beginPath(); x.moveTo(cx, MT); x.lineTo(cx, MT + PH); x.stroke();
+    x.fillStyle = "#ee6a5a";
+    x.beginPath();
+    x.moveTo(cx - 5, MT - 6); x.lineTo(cx + 5, MT - 6); x.lineTo(cx, MT + 2);
+    x.closePath(); x.fill();
+    x.font = "11px Consolas, monospace";
+    x.textAlign = "center"; x.textBaseline = "bottom";
+    x.fillText("r = " + rCur.toFixed(4), cx, MT - 9);
+
+    // 悬停读数
+    if (hoverX !== null) {
+      const rr = RL + (hoverX - MX) / PW * (RR - RL);
+      if (rr >= RL && rr <= RR) {
+        x.strokeStyle = "rgba(255,255,255,0.25)";
+        x.setLineDash([3, 3]);
+        x.beginPath(); x.moveTo(hoverX, MT); x.lineTo(hoverX, MT + PH); x.stroke();
+        x.setLineDash([]);
+        x.textAlign = hoverX > MX + PW - 80 ? "right" : "left";
+        x.fillStyle = "rgba(255,255,255,0.55)";
+        x.fillText("r≈" + rr.toFixed(3), hoverX + 6, MT + 12);
+      }
+    }
+  }
+
+  cvB.addEventListener("pointermove", function (e) {
+    hoverX = sB.toLocal(e).x;
+    drawBif();
+  });
+  cvB.addEventListener("pointerleave", function () { hoverX = null; drawBif(); });
+  cvB.addEventListener("click", function (e) {
+    const p = sB.toLocal(e);
+    const rr = RL + (p.x - MX) / PW * (RR - RL);
+    if (rr < RL || rr > RR) return;
+    setR(Math.round(rr * 10000) / 10000);
+  });
+
+  /* ---------- 02B 轨道仪器 ---------- */
+  const cvT = document.getElementById("orbit");
+  const sT = CT.screen(cvT, 960, 400);
+  const ctxT = sT.ctx;
+  const TW = 960, TH = 400;
+  const C = { x0: 30, y0: 34, size: 310 };      // 蛛网图区域
+  const S = { x0: 420, y0: 34, w: 510, h: 310 }; // 时间序列区域
+  const INNER = S.y0 + S.h;
+  let x0 = 0.512, twin = false, NSTEPS = 140;
+  let info = { behav: "—", lyap: 0, delta: 0 };
+
+  function cvx(x) { return C.x0 + x * C.size; }
+  function cvy(x) { return C.y0 + (1 - x) * C.size; }
+  function tsx(n) { return S.x0 + n / NSTEPS * S.w; }
+  function tsy(x) { return S.y0 + (1 - x) * S.h; }
+
+  function clamp01(x) { return Math.max(1e-9, Math.min(1 - 1e-9, x)); }
+
+  function analyze(r) {
+    // 周期检测
+    let x = 0.512345;
+    for (let i = 0; i < 2000; i++) x = clamp01(f(r, x));
+    const seq = [];
+    for (let i = 0; i < 72; i++) { x = clamp01(f(r, x)); seq.push(x); }
+    let behav = null;
+    for (let p = 1; p <= 32; p++) {
+      let ok = true;
+      for (let k = 40; k < 72; k++) {
+        if (Math.abs(seq[k] - seq[k - p]) > 1e-5) { ok = false; break; }
+      }
+      if (ok) { behav = p === 1 ? "稳定不动点" : "周期 " + p; break; }
+    }
+    // 李雅普诺夫指数
+    let y = 0.512345, sum = 0, cnt = 0;
+    for (let i = 0; i < 500; i++) y = clamp01(f(r, y));
+    for (let i = 0; i < 3000; i++) {
+      y = clamp01(f(r, y));
+      const d = Math.abs(r * (1 - 2 * y));
+      sum += Math.log(Math.max(d, 1e-12)); cnt++;
+    }
+    const lyap = sum / cnt;
+    if (!behav) behav = lyap > 0.005 ? "混沌" : "长周期 / 临界";
+    info.behav = behav;
+    info.lyap = lyap;
+  }
+
+  function drawOrbit() {
+    const r = rCur;
+    ctxT.setTransform(cvT.width / TW, 0, 0, cvT.height / TH, 0, 0);
+    ctxT.fillStyle = "#0a0e13"; ctxT.fillRect(0, 0, TW, TH);
+    ctxT.font = "11px Consolas, monospace";
+
+    /* —— 蛛网图 —— */
+    ctxT.strokeStyle = "#223040";
+    ctxT.strokeRect(C.x0, C.y0, C.size, C.size);
+    // 对角线
+    ctxT.setLineDash([3, 4]);
+    ctxT.strokeStyle = "rgba(116,136,155,0.5)";
+    ctxT.beginPath(); ctxT.moveTo(cvx(0), cvy(0)); ctxT.lineTo(cvx(1), cvy(1)); ctxT.stroke();
+    ctxT.setLineDash([]);
+    // 抛物线
+    ctxT.strokeStyle = "rgba(95,200,232,0.65)";
+    ctxT.lineWidth = 1.4;
+    ctxT.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const xx = i / 90;
+      const yy = f(r, xx);
+      if (i === 0) ctxT.moveTo(cvx(xx), cvy(yy)); else ctxT.lineTo(cvx(xx), cvy(yy));
+    }
+    ctxT.stroke();
+    ctxT.lineWidth = 1;
+    // 迭代折线
+    let xx = clamp01(x0);
+    for (let k = 0; k < 70; k++) {
+      const yy = clamp01(f(r, xx));
+      const a = 0.14 + 0.65 * (k / 70);
+      ctxT.strokeStyle = "rgba(240,169,76," + a.toFixed(2) + ")";
+      ctxT.beginPath(); ctxT.moveTo(cvx(xx), cvy(xx)); ctxT.lineTo(cvx(xx), cvy(yy)); ctxT.stroke();
+      ctxT.beginPath(); ctxT.moveTo(cvx(xx), cvy(yy)); ctxT.lineTo(cvx(yy), cvy(yy)); ctxT.stroke();
+      xx = yy;
+    }
+    // 轨道起始点
+    ctxT.fillStyle = "#57d98b";
+    ctxT.beginPath(); ctxT.arc(cvx(clamp01(x0)), cvy(clamp01(x0)), 3.2, 0, Math.PI * 2); ctxT.fill();
+    ctxT.fillStyle = "#74889b";
+    ctxT.textAlign = "left"; ctxT.textBaseline = "bottom";
+    ctxT.fillText("蛛网图：抛物线 y = r·x·(1−x) 与对角线之间的往返   ·  起点 x₀ = " + x0.toFixed(4), C.x0, C.y0 - 8);
+
+    /* —— 时间序列 —— */
+    ctxT.strokeStyle = "#223040";
+    ctxT.strokeRect(S.x0, S.y0, S.w, S.h);
+    [0, 0.5, 1].forEach(function (v) {
+      ctxT.strokeStyle = "rgba(34,48,64,0.6)";
+      ctxT.beginPath(); ctxT.moveTo(S.x0, tsy(v)); ctxT.lineTo(S.x0 + S.w, tsy(v)); ctxT.stroke();
+      ctxT.fillStyle = "#74889b";
+      ctxT.textAlign = "right"; ctxT.textBaseline = "middle";
+      ctxT.fillText(v.toFixed(1), S.x0 - 8, tsy(v));
+    });
+
+    // 双轨
+    let a = clamp01(x0), b = clamp01(x0 + 1e-9);
+    const ptsA = [], ptsB = [];
+    for (let n = 0; n <= NSTEPS; n++) {
+      ptsA.push(a); ptsB.push(b);
+      a = clamp01(f(r, a)); b = clamp01(f(r, b));
+    }
+    info.delta = Math.abs(ptsA[NSTEPS] - ptsB[NSTEPS]);
+
+    function line(pts, color, width) {
+      ctxT.strokeStyle = color; ctxT.lineWidth = width;
+      ctxT.beginPath();
+      for (let n = 0; n <= NSTEPS; n++) {
+        const X = tsx(n), Y = tsy(pts[n]);
+        if (n === 0) ctxT.moveTo(X, Y); else ctxT.lineTo(X, Y);
+      }
+      ctxT.stroke(); ctxT.lineWidth = 1;
+    }
+    if (twin) line(ptsB, "rgba(95,200,232,0.85)", 1.1);
+    line(ptsA, "#f0a94c", 1.4);
+
+    ctxT.fillStyle = "#74889b";
+    ctxT.textAlign = "left"; ctxT.textBaseline = "bottom";
+    ctxT.fillText("时间序列 xₙ（" + NSTEPS + " 步）" + (twin ? "   · 青色 = 初值 +10⁻⁹" : ""), S.x0, S.y0 - 8);
+    ctxT.textAlign = "right";
+    ctxT.fillText("n →", S.x0 + S.w, INNER + 22);
+
+    /* —— 读数 —— */
+    const $ = function (id) { return document.getElementById(id); };
+    $("stR").textContent = r.toFixed(4);
+    $("stBehav").textContent = info.behav;
+    const ly = $("stLyap");
+    ly.textContent = (info.lyap >= 0 ? "+" : "") + info.lyap.toFixed(3);
+    ly.className = info.lyap > 0.005 ? "red" : info.lyap < -0.005 ? "" : "amber";
+    $("stDelta").textContent = info.delta > 1e-6 ? info.delta.toExponential(1) : "≈ 0";
+  }
+
+  function refresh() {
+    analyze(rCur);
+    drawOrbit();
+    drawBif();
+  }
+
+  const slider = CT.range("rVal", function (v) {
+    rCur = v;
+    refresh();
+    return v.toFixed(4);
+  });
+
+  function setR(r) {
+    rCur = Math.max(RL, Math.min(RR, r));
+    slider.value = rCur;
+    slider.dispatchEvent(new Event("input"));
+  }
+
+  document.querySelectorAll("[data-r]").forEach(function (b) {
+    b.addEventListener("click", function () { setR(parseFloat(b.dataset.r)); });
+  });
+
+  document.getElementById("btnSeed").addEventListener("click", function () {
+    x0 = Math.round(CT.rand(0.05, 0.95) * 10000) / 10000;
+    refresh();
+  });
+  const btnTwin = document.getElementById("btnTwin");
+  btnTwin.addEventListener("click", function () {
+    twin = !twin;
+    btnTwin.setAttribute("aria-pressed", String(twin));
+    refresh();
+  });
+
+  window.addEventListener("resize", function () { setTimeout(refresh, 60); });
+  setR(3.2);
+})();
+</script>
+</body>
+</html>

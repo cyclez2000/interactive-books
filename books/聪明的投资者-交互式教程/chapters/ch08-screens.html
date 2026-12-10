@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 课 · 两张清单：尺子与边界 — 《聪明的投资者》天平室</title>
+<meta name="description" content="《聪明的投资者》第 08 课：把第 14 章的七条选股标准做成一把可以逐项打勾的尺子。六家虚构公司、八个指标、一次过尺，看它通过几条、卡在哪一条，再读第 6、7 章的两张清单。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 08 课私有样式 c08- ===== */
+.c08-lede { margin: 0 0 12px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c08-lede b { color: var(--zhu-2); }
+
+.c08-firms { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.c08-firm { display: block; width: 100%; text-align: left; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); padding: 9px 11px 8px; border-radius: 2px; cursor: pointer; font-family: var(--sans); }
+.c08-firm:hover { border-color: var(--ink-3); }
+.c08-firm[aria-pressed="true"] { border-color: var(--zhu); background: var(--zhu-soft); box-shadow: inset 0 0 0 1px var(--zhu); }
+.c08-firm .c08-fn { display: block; font-family: var(--serif); font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.c08-firm .c08-fs { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--muted); margin-top: 3px; }
+.c08-firm .c08-fl { display: block; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 6px; }
+.c08-firm.pass .c08-fl { color: var(--dian-2); }
+.c08-firm.fail .c08-fl { color: var(--zhu); }
+
+.c08-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0 0 14px; }
+.c08-kv { background: var(--card); padding: 8px 10px 7px; }
+.c08-kv .c08-k { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: 0.06em; color: var(--muted); line-height: 1.4; }
+.c08-kv .c08-v { display: block; font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 3px; line-height: 1.2; }
+
+.c08-rhead { margin: 0 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--jin-2); text-transform: uppercase; }
+.c08-rules { display: grid; border: 1px solid var(--line); margin: 0 0 12px; }
+.c08-rule { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 20px; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--card); }
+.c08-rule:last-child { border-bottom: 0; }
+.c08-rno { font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+.c08-rk { display: block; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.c08-rstd { display: block; font-family: var(--kai); font-size: 11px; line-height: 1.55; color: var(--muted); margin-top: 1px; }
+.c08-rv { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+.c08-lamp { font-family: var(--mono); font-size: 13px; text-align: center; color: var(--muted); }
+.c08-rule[data-s="pass"] { background: color-mix(in srgb, var(--dian-soft) 42%, var(--card)); }
+.c08-rule[data-s="pass"] .c08-lamp { color: var(--dian-2); }
+.c08-rule[data-s="fail"] { background: color-mix(in srgb, var(--zhu-soft) 42%, var(--card)); }
+.c08-rule[data-s="fail"] .c08-lamp { color: var(--zhu); }
+.c08-rule[data-s="fail"] .c08-rv { color: var(--zhu-2); }
+
+.c08-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.c08-actions .small { flex: 1 1 220px; min-width: 0; }
+.c08-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+.c08-sum b { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--qing-2); }
+.c08-sum span { font-size: 12.5px; color: var(--ink-3); }
+
+.c08-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c08-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c08-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c08-conclusion p:last-child { margin-bottom: 0; }
+
+@media (max-width: 620px) {
+  .c08-rule { grid-template-columns: 20px minmax(0, 1fr) 20px; row-gap: 2px; }
+  .c08-rno { grid-area: 1 / 1; }
+  .c08-rmid { grid-area: 1 / 2; }
+  .c08-lamp { grid-area: 1 / 3; }
+  .c08-rv { grid-area: 2 / 2 / 3 / 4; text-align: left; white-space: normal; }
+}
+</style>
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">衡</span><span><span class="bt">聪明的投资者</span> <span class="bs">天平室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 08 / 09 · PART III</span>
+<span class="tb-title">两张清单</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 08 · TWO CHECKLISTS</p>
+<p class="chapno">第 <b>08</b> / 09 课 · PART III · 选股与纪律 · <span class="coords">约 25 分钟</span></p>
+<h1>两张清单：<br>尺子与边界</h1>
+<p class="lede">假设你面前摊着六十家公司的年报。你没有时间把六十家都读完，也不该把六十家都读完。真实的选股，第一件事不是找最好的，而是把大部分先排除掉——标准越硬，剩下的越少，你才有时间把剩下的那几家读透。格雷厄姆给了两份清单：一份是给防御型投资者的七条尺子，一份是给进取型投资者的负面清单，中间还夹着一条今天很少有人走的路。它们都不保证你找到好公司，只保证你不至于在最基本的几件事上犯错。这一课练的是：把一句「看起来还行」的直觉，换成七条能逐项打勾、也能逐项打叉的标准。</p>
+<p class="bookmap">原书对应：<b>第 6 章「进取型投资者的组合策略：负面方法」</b> · 第 7 章「正面方法」 · 第 14 章「防御型投资者的股票选择」 · 七条标准与两张清单（大意）</p>
+</header>
+
+<!-- ================= 测算台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">测算台 08</span>
+<h2>筛选台</h2>
+<span class="station-sub">STOCK SCREENER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>先让尺子说话，再让眼睛说话</h3>
+<p class="mini">这件工具站在五步的第一环「值」之前：先用硬标准把范围缩小，再谈值多少。六家公司、八个指标、七条标准，全部是教学示例——公司名与数字都是虚构的，判词也只是按第 14 章口径做的教学归类，不是对任何真实企业的评价。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课案卷</span><span>EXHIBIT 08 · 原书大意 / 教学示例</span></div>
+<p class="quote">一位投资者翻完六十家公司的年报，挑出三家「看起来不错」的。后来他才发现，这三家里有两家在过去十年里亏过钱，另一家已经停发股息六年——他只是没去看那几栏。</p>
+<p>筛选不是为了找到最好的公司，是为了先把不合格的排除掉。少了这一步，你的「研究」只是在给自己已经喜欢的公司找理由。</p>
+</div>
+
+<div class="workbench" id="c08-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">筛选台 · 六家虚构公司，七条标准</span>
+<span class="wb-status" id="c08-status" aria-live="polite">已选 1 / 6 · 北岸机械 · 待过尺</span>
+</div>
+<div class="wb-body">
+
+<p class="c08-lede"><b>怎么做：</b>点一张公司卡选中它，再点「开始过尺」，看它逐条通过还是卡住。卡住的那一条，就是它出局的原因。</p>
+
+<div class="c08-firms" id="c08-firms" role="group" aria-label="六家虚构公司"></div>
+
+<div class="c08-sheet" id="c08-sheet" aria-label="当前公司的指标底稿"></div>
+
+<p class="c08-rhead">七条标准 · 现值与上限</p>
+<div class="c08-rules" id="c08-rules" role="list"></div>
+
+<div class="c08-actions">
+<button class="btn primary" id="c08-run" type="button">开始过尺 →</button>
+<span class="small">指标本身不判对错，判定在七条上：一条不通过，整家公司就不合格。通过筛选只说明它够格进入研究名单，不说明它值得买。</span>
+</div>
+
+</div>
+<div class="wb-feedback" id="c08-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c08-reset" type="button">重置</button>
+<span class="hint" id="c08-hint">点公司卡换一家，再点「开始过尺」；重置回到第一家。</span>
+</div>
+</div>
+
+<div class="c08-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你一个顺序：先用硬指标把范围缩小，再把剩下的几家读透，最后用倍数确认价格。七条标准不是为了让你的名单更长，是为了让它更短——短到你真的读得完。</p>
+<p>边界：这套尺子写在 1973 年，量的是资产与盈利，量不到生意质量，也量不到管理层的诚信。它会漏掉轻资产的好公司，也会放进正在变坏的便宜公司。通过筛选只是「够格进入研究名单」，离「该买」还有两步：估值与缓冲。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「筛掉」与「选中」不是一件事。筛掉只需要一条不通过，是排除法的产物；选中是一个买入决定，除七条之外还要回答价格、生意质量与你能持有多久。把「通过筛选」当成「可以买」，是这一课最常见的误读。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">8.1</span>先排除，再选择</h2>
+<p>格雷厄姆讲选股，先讲的是不选什么。第 6 章整章是一份负面清单：高等级的优先股、次级债券与外国债券、新发行的证券、价格已经很高的成长股，以及把「市场时机」当成一种方法（大意）。理由很朴素：对大多数投资者来说，知道该避开什么，比知道该买什么更有用。</p>
+<p>第 7 章转向正面：价格显著低于净流动资产的便宜货、由并购重组一类事件驱动的特殊情况、以及相关的对冲安排。第 14 章再给防御型投资者一套可以照着做的标准——规模、财务、盈利、股息、增长、市盈率、市净率，七条。</p>
+<p>三章的顺序值得注意：先划掉，再挑选，最后才谈买入价。多数人是倒着做的：先看上一季涨得好的，再找理由，最后才想起问价格。顺序一反，清单就变成了事后追认——你不是在用标准筛选，而是在用标准给自己的决定盖章。</p>
+<p>先排除还有一个技术上的好处：排除只需要一条理由，选择需要很多条理由。一家公司只要十年里亏过一年，就不符合第 3 条，你不必再算它的市盈率。而人一旦开始喜欢一家公司，就会替它把后面的每一条都补齐。</p>
+
+<h2><span class="h2no">8.2</span>七条尺子，七个上限</h2>
+<p><b>规模。</b>第 14 章的口径是：工业公司年销售额不低于约 1 亿美元，公用事业公司总资产不低于约 5,000 万美元（1973 年版）。它挡掉的是那些一次经营失误就可能归零的小公司。</p>
+<p><b>财务稳健。</b>流动比率不低于 2，长期负债不超过净流动资产（营运资本）。前者问短期还不还得上，后者问长期债务有没有被流动资产兜住。</p>
+<p><b>盈利稳定。</b>过去十年每年都有盈利。注意是「每年」，不是「十年合计」：十年里九年赚钱、一年亏光，这条也不算过。</p>
+<p><b>股息记录。</b>至少连续二十年支付股息。这条测的不是慷慨，是公司在两次危机里都没有停过。</p>
+<p><b>盈利增长。</b>过去十年每股收益增长至少三分之一，约合每年 3%。格雷厄姆用的是三年平均值，避免把某一年的高点当成起点。</p>
+<p><b>市盈率。</b>股价不超过过去三年平均盈利的 15 倍。</p>
+<p><b>市净率。</b>股价不超过净资产的 1.5 倍；如果超过，就要求市盈率更低，两者乘积不超过 22.5（15 × 1.5）。这是「或者」的关系，不是「并且」。</p>
+<p>把这七条排在一起，会发现它们全是上限：不许太贵、不许太紧、不许太短。它们不回答「这家公司值多少钱」，只回答「它有没有资格进入你的研究名单」。这个区别，是本课最要紧的一句话。</p>
+<p>后人常把第六条与第七条合成一条式子：股价约等于「22.5 × 每股收益 × 每股净资产」的平方根。它好用，但要说清楚：这个式子常被叫作「格雷厄姆数字」，是后人从两条标准推出来的归纳，不是原书里的公式。原书给的是两条线，不是一条公式；把线读成公式，容易忘记它背后那个「或者」。</p>
+
+<h2><span class="h2no">8.3</span>第 7 章的边界：net-net 与特殊情况</h2>
+<p>格雷厄姆的便宜货，不是「跌了很多的股票」，而是价格低于净流动资产的股票。净流动资产大致是流动资产减去全部负债；按他的口径，价格要低到净流动资产的三分之二以下，才算留出了足够的安全边际（大意）。你买的不是故事，是一堆打了折的资产。</p>
+<p>这类机会在今天很少见，原因有两个：市场比 1970 年代更有效率；而剩下的那些，往往便宜得有理由——管理层糟糕、行业萎缩、资产难以变现。格雷厄姆自己也知道这一点，所以他要求分散买入一篮子，并且有耐心等它兑现。分散不是为了提高收益，是为了让单家公司的失败不致命。</p>
+<p>特殊情况是另一条路：并购、重组、拆分、套利。它们的回报来自事件本身，与大盘涨跌关系不大。听上去很稳，其实门槛更高——要会读交易文件、估完成概率、在事件失败时迅速退出。格雷厄姆明确说，这些方法需要专业训练、分散和持续跟踪，不适合把投资当副业的人（大意）。</p>
+<p>对大多数人来说，第 7 章真正有用的不是方法，而是态度：先问「我凭什么相信这笔交易会赚钱」，再问「能赚多少」。顺序反过来，你就会先被收益率吸引，再去找理由。</p>
+
+<h2><span class="h2no">8.4</span>尺子量不到的东西</h2>
+<p>把七条当成尺子用，你很快会发现它量的是资产与盈利，量不到生意。</p>
+<p><b>第一，轻资产的好公司会被漏掉。</b>一家以软件、品牌或网络为主的公司，可能没有多少存货和厂房，流动比率漂亮，市净率高得离谱，也从不付息——七条里要挂三条。它可能是一家好公司。尺子没有错，它只是不打算回答「这家公司十年后会怎样」。</p>
+<p><b>第二，便宜可能是变坏的证据。</b>一家市盈率 6 倍、市净率 0.6 倍的公司，可能正处在盈利下滑、股息中断的第三年。第 3、4 条正是为了挡掉这一类，但挡不干净：报表总是滞后于现实，等记录变坏时价格已经跌了一段，等记录变好时价格已经涨了一段。</p>
+<p><b>第三，尺子量的是报表，不是事实。</b>七条里至少四条依赖报表：盈利、增长、股息、净资产。报表若被修饰过，尺子量到的就是修饰后的东西。第 07 课练的拆解，在这里直接决定筛选结果——同一个「十年连续盈利」，用不同的口径可以得出不同的答案。</p>
+<p><b>第四，尺子有年份。</b>1 亿美元的规模门槛、20 年的股息记录、15 倍的市盈率，都写在 1970 年代的美国市场里：那时的利率、税制、上市公司结构与今天不同。规模门槛要按今天的市值换算，股息记录的含义也变了——今天的公司更愿意回购，而不是派息。</p>
+<div class="callout tip"><span class="tag">做法</span><p>给自己的清单规定顺序：一票否决的放前面（盈利记录、股息记录、财务稳健），需要计算的放后面（市盈率、市净率、增长）。这样几十家里有大半在第一轮出局，你只需要为剩下的几家算倍数、读报表。每砍掉一家，写一句理由；写不出理由的，留下。</p></div>
+
+<h2><span class="h2no">8.5</span>反例与边界：三条站得住的批评</h2>
+<p><b>批评一：这套标准会系统性错过好公司。</b>它偏向有形资产、低估值、长股息记录，而批评者说，这个时代最受追捧的恰恰是以无形资产、品牌、网络效应为主的公司。这个批评成立。格雷厄姆自己在晚年也承认，优质公司值得付更高的价格（他投资 GEICO 是一个常被提到的例子），只是仍然要求价格留出缓冲。所以七条不是投资的真理，是在特定约束下的一种可行解：它帮你少犯低级错误，代价是放弃大部分高估值的好生意。</p>
+<p><b>批评二：机械筛选会买到「便宜但变坏」的公司。</b>清单能挡住已经显形的坏记录，挡不住正在发生的坏过程。一家公司的十年盈利记录可以是满分，同时它的行业正在被替代。清单越机械，这个漏洞越明显：它奖励的是过去，而你要买的是未来。</p>
+<p><b>批评三：清单会给人虚假的确定感。</b>打七个勾会产生一种「我检查过了」的安心，而真正的风险常常在清单之外——管理层诚信、会计政策、行业结构。清单越整齐，人越容易停止思考。这是所有检查表的通病，不是格雷厄姆一个人的问题。</p>
+<blockquote class="quote-block">符合这些标准的公司，仍然可能不值得买。标准的作用是把范围缩小，不是替你作决定。<span class="src">——《聪明的投资者》第 14 章，大意 / 教学概括</span></blockquote>
+<p>那还要不要用？要，但要知道它是哪一类工具：它是一个排除器，不是一个选择器。排除器的价值在于节省时间、减少低级错误，不在于提高命中率。先用七条把六十家缩到六家，再用第 07 课的方法读这六家的报表，最后用第 03 课的天平称一称价格——这个顺序，才是格雷厄姆那三章连起来的意思。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>七条全过不是买入信号，七条全挂也不等于坏公司。清单是一张滤网，不是一台秤：它筛掉的是「不符合这套方法」的公司，不是「不好」的公司。把这两件事混在一起，你会以为自己有了判断力，其实只是有了一张表。</p></div>
+<p>下一课是最后一课。我们要把这些工具收进一份文件：你的目标、仓位、再平衡的触发条件、买入时要求的缓冲、能接受的费用、以及什么时候记录。写完它，这九课才算真的结束。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">8.Q</span>小测：把这一课钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">第 14 章给防御型投资者的七条标准里，市盈率与市净率的上限分别是多少？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>10 倍与 1 倍</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>15 倍与 1.5 倍</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>20 倍与 2 倍</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>15 倍与 2 倍</span></button>
+<p class="explain">七条标准里，市盈率上限是过去三年平均盈利的 15 倍，市净率上限是净资产的 1.5 倍。第 7 条还留了一个「或者」：市净率超过 1.5 倍时，只要市盈率乘市净率不超过 22.5（正好是 15 乘以 1.5），仍然算通过。把这两个数记成一对，比背七条原文有用。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">第 6 章的「负面清单」，主要解决什么问题？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>列出一批被低估、可以直接买入的公司名单</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>提供一套判断大盘高低点的指标</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>先把不该做的事排除掉，缩小研究范围</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>证明分散投资没有意义，集中才有效</span></button>
+<p class="explain">格雷厄姆先讲「不做什么」：优先股、次级与外国债券、新发行证券、价格已高的成长股、把市场时机当方法。负面清单不产生买入名单，它的作用是减法和节省时间——排除只需要一条理由，而选择需要很多条。先把大部分可能性划掉，你才有可能把剩下的那几家研究透。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">「net-net」指的是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>净利润连续多年为负的公司</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>市盈率低于 10 倍的股票</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>连续二十年支付股息的公用事业公司</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>价格低于净流动资产的股票</span></button>
+<p class="explain">net-net 指价格低于净流动资产（流动资产减去全部负债）的股票。格雷厄姆的口径更苛刻：要低到净流动资产的三分之二以下，才算有安全边际。他买的是打了折的资产，不是故事。这类机会今天很少见，而且往往便宜得有理由，所以需要分散持有、耐心等待。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">投资日志</span>
+<span class="wb-title">你的记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你最近研究过的一家公司（或一只基金的前十大持仓里的一家）：按七条标准逐条对照，它会在第几条出局？如果七条全过，再说一句：你愿意为它付的价格，比现在的价格低多少？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch08-note" rows="6" aria-label="第 08 课投资日志：用七条标准检查一家公司" placeholder="例如：我研究过一家做工业零部件的公司。规模够，流动比率 2.1，长期负债不到净流动资产的一半，十年里只有一年亏损——卡在第 3 条。它的市盈率 9 倍，看起来很便宜，但那一年的亏损来自主要客户流失，不像是偶发。结论：它出局，不是因为贵，是因为我看不清它明年还会不会盈利。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch07-earnings.html"><span class="dir">← 上一课</span><span class="t">每股收益：一个被修饰过的数字</span></a>
+<a class="next" href="ch09-policy.html"><span class="dir">下一课 →</span><span class="t">结业：写出你的投资政策</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是读书与思考材料，不构成投资建议。六家公司、全部指标、判定与判词均为教学示例，不对应任何真实企业；七条标准的阈值引自原书口径，解释部分为教学概括。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var FIRMS = [
+  { name: "北岸机械", sector: "工业设备", size: "大", cr: 2.4, lev: 0.6, pYears: 10, divY: 20, growth: 41, pe: 13.5, pb: 1.62,
+    verdict: "七条全过。按格雷厄姆的口径，它够格进入你的研究名单——注意是研究名单，不是买入清单。它是靠 22.5 的乘积规则才过第 7 条的：市盈率 13.5 倍、市净率 1.62 倍，乘积 21.9，离上限只剩一点余地。盈利下滑三成，这条就会翻成不通过。" },
+  { name: "河湾纺织", sector: "纺织与家纺", size: "中", cr: 1.7, lev: 0.9, pYears: 10, divY: 20, growth: 22, pe: 8.4, pb: 1.05,
+    verdict: "卡在第 1 条：规模只有「中」。另外流动比率 1.7 不到 2，十年每股收益只增长 22%，也差一截。三条指向同一件事：它太小、太紧，遇到一次行业下行，可能同时失去盈利和股息。它便宜，但便宜不是它留下的理由。" },
+  { name: "远山软件", sector: "软件服务", size: "大", cr: 3.1, lev: 0.2, pYears: 10, divY: 0, divNote: "从未付息",
+    growth: 480, pe: 26.0, pb: 5.2,
+    verdict: "卡在第 4 条：没有连续二十年的付息记录，它从未付息。同时挂了第 6、7 条——26 倍市盈率、5.2 倍市净率，乘积 135。这正是七条尺子最容易被批评的地方：一家轻资产、高增长、把钱留在生意里的公司，在这里一条都过不了。" },
+  { name: "南岭食品", sector: "食品加工", size: "大", cr: 2.2, lev: 0.4, pYears: 9, divY: 20, growth: 35, pe: 10.2, pb: 1.4,
+    verdict: "只卡一条：过去十年里有一年亏损。其余六条都过——10.2 倍市盈率、1.4 倍市净率、连续二十年付息。这样的公司最考验人：它看起来只差一点，问题是你得判断那一年的亏损是一次性的，还是周期的一部分。判断不了，就当作不通过。" },
+  { name: "东港航运", sector: "沿海航运", size: "中", cr: 1.2, lev: 1.8, pYears: 6, divY: 0, divNote: "已中断",
+    growth: -12, pe: 6.1, pb: 0.62,
+    verdict: "只过两条：6.1 倍市盈率、0.62 倍市净率。它便宜，而且便宜得有理由——十年里亏过四年、股息中断、每股收益负增长。这是机械筛选最容易买到的那一类：每个数字都像便宜货，生意本身在往下走。七条里的第 3、4 条就是为它写的。" },
+  { name: "川原水务", sector: "公用事业", size: "大", cr: 1.9, lev: 1.1, pYears: 10, divY: 20, growth: 36, pe: 14.2, pb: 1.72,
+    verdict: "卡在第 2 条：流动比率 1.9，长期负债是净流动资产的 1.1 倍，两项都没过线。第 7 条也没过——1.72 倍市净率乘以 14.2 倍市盈率是 24.4，超过 22.5。它离合格只差一点，但「差一点」在筛选里就是不通过：标准不负责体谅。" }
+];
+
+var RULES = [
+  { n: "规模足够大", std: "规模 = 大（1973 年版：工业公司年销售额约 1 亿美元以上）",
+    val: function (f) { return f.size; },
+    ok: function (f) { return f.size === "大"; } },
+  { n: "财务稳健", std: "流动比率 ≥ 2，且长期负债 / 净流动资产 ≤ 1",
+    val: function (f) { return "流动 " + f.cr.toFixed(1) + " · 负债 " + f.lev.toFixed(1); },
+    ok: function (f) { return f.cr >= 2 && f.lev <= 1; } },
+  { n: "盈利稳定", std: "过去 10 年每年都有盈利",
+    val: function (f) { return f.pYears + " / 10 年"; },
+    ok: function (f) { return f.pYears === 10; } },
+  { n: "股息记录", std: "至少连续 20 年支付股息",
+    val: function (f) { return f.divY >= 20 ? "连续 20 年以上" : (f.divNote || "连续 " + f.divY + " 年"); },
+    ok: function (f) { return f.divY >= 20; } },
+  { n: "盈利增长", std: "10 年每股收益累计增长 ≥ 33%",
+    val: function (f) { return (f.growth > 0 ? "+" : "") + f.growth + "%"; },
+    ok: function (f) { return f.growth >= 33; } },
+  { n: "市盈率适中", std: "≤ 15 倍（过去三年平均盈利）",
+    val: function (f) { return f.pe.toFixed(1) + " 倍"; },
+    ok: function (f) { return f.pe <= 15; } },
+  { n: "市净率适中", std: "≤ 1.5 倍；若超过，则市盈率 × 市净率 ≤ 22.5",
+    val: function (f) { return f.pb.toFixed(2) + " 倍 · 乘积 " + (f.pe * f.pb).toFixed(1); },
+    ok: function (f) { return f.pb <= 1.5 || f.pe * f.pb <= 22.5; } }
+];
+
+var METRICS = [
+  { k: "规模", get: function (f) { return f.size; } },
+  { k: "流动比率", get: function (f) { return f.cr.toFixed(1); } },
+  { k: "长期负债 / 净流动资产", get: function (f) { return f.lev.toFixed(1); } },
+  { k: "10 年盈利", get: function (f) { return f.pYears + " / 10"; } },
+  { k: "20 年股息", get: function (f) { return f.divY >= 20 ? "是" : "否"; } },
+  { k: "10 年 EPS 增长", get: function (f) { return (f.growth > 0 ? "+" : "") + f.growth + "%"; } },
+  { k: "市盈率", get: function (f) { return f.pe.toFixed(1) + "×"; } },
+  { k: "市净率", get: function (f) { return f.pb.toFixed(2) + "×"; } }
+];
+
+var state = { sel: 0 };
+var firmsEl = document.getElementById("c08-firms");
+var sheetEl = document.getElementById("c08-sheet");
+var rulesEl = document.getElementById("c08-rules");
+var statusEl = document.getElementById("c08-status");
+var feedback = document.getElementById("c08-feedback");
+var hint = document.getElementById("c08-hint");
+var runBtn = document.getElementById("c08-run");
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.appendChild(document.createTextNode(String(text)));
+  return n;
+}
+
+function countPass(res) {
+  var k = 0;
+  for (var i = 0; i < res.length; i++) if (res[i]) k++;
+  return k;
+}
+
+function screenFirm(f) {
+  var out = [];
+  for (var i = 0; i < RULES.length; i++) out.push(RULES[i].ok(f));
+  return out;
+}
+
+function renderFirms(done) {
+  firmsEl.innerHTML = "";
+  for (var i = 0; i < FIRMS.length; i++) {
+    (function (idx) {
+      var f = FIRMS[idx];
+      var b = el("button", "c08-firm");
+      b.type = "button";
+      b.setAttribute("aria-pressed", idx === state.sel ? "true" : "false");
+      b.appendChild(el("span", "c08-fn", f.name));
+      b.appendChild(el("span", "c08-fs", f.sector + " · 规模 " + f.size));
+      var lamp = el("span", "c08-fl", "未过尺");
+      if (done) {
+        var p = countPass(screenFirm(f));
+        lamp.textContent = p + " / 7";
+        b.className += p === 7 ? " pass" : " fail";
+      }
+      b.appendChild(lamp);
+      b.addEventListener("click", function () { selectFirm(idx); });
+      firmsEl.appendChild(b);
+    })(i);
+  }
+}
+
+function renderSheet() {
+  var f = FIRMS[state.sel];
+  sheetEl.innerHTML = "";
+  for (var i = 0; i < METRICS.length; i++) {
+    var kv = el("div", "c08-kv");
+    kv.appendChild(el("span", "c08-k", METRICS[i].k));
+    kv.appendChild(el("span", "c08-v", METRICS[i].get(f)));
+    sheetEl.appendChild(kv);
+  }
+}
+
+function renderRules(res) {
+  var f = FIRMS[state.sel];
+  rulesEl.innerHTML = "";
+  for (var i = 0; i < RULES.length; i++) {
+    var r = RULES[i];
+    var row = el("div", "c08-rule");
+    row.setAttribute("role", "listitem");
+    row.appendChild(el("span", "c08-rno", i < 9 ? "0" + (i + 1) : String(i + 1)));
+    var mid = el("div", "c08-rmid");
+    mid.appendChild(el("span", "c08-rk", r.n));
+    mid.appendChild(el("span", "c08-rstd", r.std));
+    row.appendChild(mid);
+    row.appendChild(el("span", "c08-rv", r.val(f)));
+    if (res) {
+      row.setAttribute("data-s", res[i] ? "pass" : "fail");
+      row.appendChild(el("span", "c08-lamp", res[i] ? "✓" : "✗"));
+    } else {
+      row.appendChild(el("span", "c08-lamp", "·"));
+    }
+    rulesEl.appendChild(row);
+  }
+}
+
+function renderAll(done) {
+  renderFirms(done);
+  renderSheet();
+  renderRules(done ? screenFirm(FIRMS[state.sel]) : null);
+}
+
+function defaultStatus() {
+  return "已选 " + (state.sel + 1) + " / 6 · " + FIRMS[state.sel].name + " · 待过尺";
+}
+
+function clearFeedback() {
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+}
+
+function selectFirm(idx) {
+  state.sel = idx;
+  renderAll(null);
+  clearFeedback();
+  statusEl.textContent = defaultStatus();
+  hint.textContent = "点公司卡换一家，再点「开始过尺」；重置回到第一家。";
+}
+
+function showFeedback(res, f) {
+  var passed = countPass(res);
+  var firstFail = -1;
+  for (var i = 0; i < res.length; i++) { if (!res[i]) { firstFail = i; break; } }
+
+  feedback.innerHTML = "";
+  var sum = el("p", "c08-sum");
+  sum.appendChild(el("b", null, passed));
+  sum.appendChild(el("span", null, firstFail < 0
+    ? " / 7 条全过 · 没有卡住的地方"
+    : " / 7 条通过 · 第 " + (firstFail + 1) + " 条「" + RULES[firstFail].n + "」卡住了它"));
+  feedback.appendChild(sum);
+
+  var p = el("p");
+  p.appendChild(el("b", null, "判词："));
+  p.appendChild(document.createTextNode(f.verdict));
+  feedback.appendChild(p);
+
+  feedback.appendChild(el("p", "hint", "现值与上限见上方七行。换一家公司再试，卡住的地方会不一样。"));
+  feedback.className = "wb-feedback show" + (passed === 7 ? " ok" : (passed >= 5 ? "" : " no"));
+}
+
+function run() {
+  var f = FIRMS[state.sel];
+  var res = screenFirm(f);
+  renderAll(true);
+  showFeedback(res, f);
+  statusEl.textContent = "已过尺 · " + f.name + " · " + countPass(res) + " / 7 条";
+  hint.textContent = "再点一次「开始过尺」不会变；换一家公司，判词才会变。";
+}
+
+runBtn.addEventListener("click", run);
+
+document.getElementById("c08-reset").addEventListener("click", function () {
+  state.sel = 0;
+  renderAll(null);
+  clearFeedback();
+  statusEl.textContent = defaultStatus();
+  hint.textContent = "点公司卡换一家，再点「开始过尺」；重置回到第一家。";
+});
+
+renderAll(null);
+})();</script>
+</body>
+</html>

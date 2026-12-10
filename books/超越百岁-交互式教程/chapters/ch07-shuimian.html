@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 课 · 睡眠：被低估的基础设施 — 《超越百岁》长寿工坊</title>
+<meta name="description" content="《超越百岁》第七课：把「睡够」拆成时长、规律、质量三个数字。用睡眠清算台记下一周七天的睡眠，算出睡眠债与规律性评分，看清为什么周末补觉补不回睡眠结构。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 07 课私有样式 c07- ===== */
+.c07-off { display: none; }
+.c07-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.c07-day { display: grid; gap: 5px; }
+.c07-day label { font-family: var(--serif); font-weight: 700; font-size: 12.5px; color: var(--ink-2); }
+.c07-day input {
+  width: 100%; padding: 7px 4px;
+  border: 1px solid var(--line-strong); border-radius: 0;
+  background: var(--card); color: var(--ink);
+  font-family: var(--mono); font-size: 13px; text-align: center;
+}
+.c07-day input:focus { outline: none; border-color: var(--dian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dian) 16%, transparent); }
+.c07-chart { margin: 0 0 6px; padding: 10px 12px 8px; border: 1px solid var(--line); background: var(--paper-2); }
+.c07-chart-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0 0 8px; }
+.c07-chart-top b { font-family: var(--serif); font-size: 12.5px; color: var(--ink-2); }
+.c07-chart-top span { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
+.c07-grid { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; height: 120px; align-items: end; border-bottom: 1px solid var(--line-strong); }
+.c07-grid::before { content: ""; position: absolute; left: 0; right: 0; bottom: 80px; border-top: 1px dashed var(--jin); opacity: 0.85; }
+.c07-cell { height: 120px; display: flex; align-items: flex-end; }
+.c07-bar { display: block; width: 100%; min-height: 2px; background: var(--ph3); border: 1px solid color-mix(in srgb, var(--ph3) 60%, var(--ink)); transition: height 0.25s ease; }
+.c07-bar.c07-low { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--zhu) 58%, white) 0 6px, var(--zhu) 6px 12px); }
+.c07-bar.c07-good { background: var(--dian); }
+.c07-xaxis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; text-align: center; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.c07-xaxis b { display: block; font-size: 10.5px; color: var(--ink-2); font-weight: 400; }
+.c07-shift { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; margin: 16px 0 2px; }
+.c07-shift label { font-family: var(--serif); font-weight: 700; font-size: 13.5px; color: var(--ink-2); }
+.c07-shift output { font-family: var(--mono); font-size: 13px; color: var(--ph3); }
+.c07-shift input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--ph3); }
+.c07-fine { margin: 6px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.8; color: var(--muted); }
+.c07-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.c07-note { margin: 16px 0 0; padding: 11px 13px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 38%, var(--card)); font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c07-note b { color: var(--ink); }
+.c07-out { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--line-strong); background: var(--card); }
+.c07-out h4 { margin: 0 0 10px; font-size: 14.5px; }
+.c07-out p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-out p:last-child { margin-bottom: 0; }
+.c07-out strong { color: var(--ink); }
+.c07-read { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.c07-rc { border: 1px solid var(--line); background: var(--paper-2); padding: 10px 12px; }
+.c07-rc span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--jin-2); }
+.c07-rc b { display: block; font-family: var(--serif); font-size: 23px; line-height: 1.25; margin: 3px 0 1px; color: var(--ink); }
+.c07-rc em { font-style: normal; font-size: 10.5px; color: var(--ink-3); }
+.c07-rc.c07-warn b { color: var(--zhu); }
+.c07-rc.c07-good b { color: var(--dian); }
+.c07-score { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 6px 16px; align-items: center; margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--paper-2); }
+.c07-score .gauge { margin: 0 auto; }
+.c07-out .c07-diag { margin: 14px 0 0; padding: 11px 13px; border-left: 3px solid var(--ph3); background: color-mix(in srgb, var(--ph3-soft) 42%, var(--card)); }
+.c07-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c07-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c07-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c07-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .c07-read { grid-template-columns: repeat(2, 1fr); }
+  .c07-score { grid-template-columns: 1fr; }
+  .c07-grid, .c07-cell { height: 96px; }
+  .c07-grid::before { bottom: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c07-bar { transition: none; }
+}
+</style>
+</head>
+<body data-chapter="ch07">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">∞</span><span><span class="bt">超越百岁</span> <span class="bs">长寿工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 07 / 08 · PART III</span>
+<span class="tb-title">睡眠</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 07 · SLEEP</p>
+<p class="chapno">第 <b>07</b> / 08 课 · PART III · 支柱三：睡眠 · <span class="coords">约 30 分钟</span></p>
+<h1>睡眠：<br>被低估的基础设施</h1>
+<p class="lede">许宁四十岁，做产品经理（教学示例）。工作日的晚上十一点半关电脑，躺下还要刷四十分钟手机；周一到周五平均睡六个半小时，周六一口气补到十点。她一直觉得自己「睡够了」——七天平均下来七小时二十分，账面很漂亮。可每天下午三点，她端着咖啡站在会议室门口，脑子像隔着一层毛玻璃；有一次在高速上打了个盹，方向盘偏出去半米，她才第一次认真问：我到底是睡少了，还是睡法有问题？这一课要练的，是把「我觉得我睡够了」这句模糊的自我评价，拆成三个能写在纸上的数字，再做一次属于你自己的睡眠清算。</p>
+<p class="bookmap">原书对应：<b>睡眠：被低估的基础设施</b> · 睡眠债 · 睡眠规律性 · 睡眠呼吸暂停（大意）· 五根支柱之一</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 07</span>
+<h2>睡眠清算台</h2>
+<span class="station-sub">THE SLEEP LEDGER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把一周的睡眠摊在台面上</h3>
+<p class="mini">这件工具只做一件事：把你这一周七天睡了多少、周末与工作日的入睡时间差多少，摊成两笔账——总量（睡眠债）和节奏（规律性）。模型用 8 小时当教学刻度的中点，不代表人人需要 8 小时；睡眠债与规律性评分都是本教程的教学简化，不是医学评估，也不构成诊断或处方。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一周的睡眠账</span><span>EXHIBIT 07 · 教学示例</span></div>
+<p class="quote">「我周一到周五都睡六个半小时，周末补两天，平均下来也有七个多小时吧？可周日晚上一躺下就睡不着，周一早上像被人打了一顿。」——许宁，四十岁，产品经理（教学示例）。</p>
+<p>这句自我报告里其实藏着两本账：一周的总时长，和每天之间摆动的幅度。把两本账分开记，才会发现她的问题不完全是「睡得少」，更是「睡得乱」。</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">睡眠清算台 · 记七天，看两笔账</span>
+<span class="wb-status" id="c07-status" aria-live="polite">合计 49h · 日均 7h · 待清算</span>
+</div>
+<div class="wb-body">
+
+<div class="c07-days" role="group" aria-label="周一至周日的睡眠小时数">
+<div class="c07-day"><label for="c07-d1">周一</label><input type="number" id="c07-d1" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+<div class="c07-day"><label for="c07-d2">周二</label><input type="number" id="c07-d2" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+<div class="c07-day"><label for="c07-d3">周三</label><input type="number" id="c07-d3" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+<div class="c07-day"><label for="c07-d4">周四</label><input type="number" id="c07-d4" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+<div class="c07-day"><label for="c07-d5">周五</label><input type="number" id="c07-d5" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+<div class="c07-day"><label for="c07-d6">周六</label><input type="number" id="c07-d6" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+<div class="c07-day"><label for="c07-d7">周日</label><input type="number" id="c07-d7" min="3" max="12" step="0.5" value="7" inputmode="decimal"></div>
+</div>
+
+<div class="c07-chart">
+<div class="c07-chart-top"><b>你记下的这一周</b><span>虚线 = 8 小时（教学量级）</span></div>
+<div class="c07-fig" id="c07-chart" role="img" aria-label="一周睡眠柱状图，等待输入">
+<div class="c07-grid" id="c07-grid" aria-hidden="true"></div>
+<div class="c07-xaxis" id="c07-xaxis" aria-hidden="true"></div>
+</div>
+</div>
+
+<div class="c07-shift">
+<label for="c07-shift">周末与工作日的入睡时间差</label>
+<output id="c07-shift-out" for="c07-shift">1 小时</output>
+<input type="range" id="c07-shift" min="0" max="4" step="0.5" value="1" aria-describedby="c07-shift-hint">
+</div>
+<p class="c07-fine" id="c07-shift-hint">定义：周六、周日的平均入睡时间，比工作日平均入睡时间晚多少小时；四舍五入到半小时。0 表示基本一样。起床时间的摆动也属于这一类，这里先只算入睡时间。</p>
+
+<div class="c07-presets" role="group" aria-label="预设情形">
+<button class="btn ghost small" type="button" data-preset="late">熬夜型</button>
+<button class="btn ghost small" type="button" data-preset="regular">规律型</button>
+<button class="btn ghost small" type="button" data-preset="revenge">报复性补觉型</button>
+</div>
+
+<p class="c07-note"><b>怎么算（教学模型）：</b>睡眠债 = 七天里每一天「8 − 当日时长」的正数部分相加，<b>多睡的部分不抵扣</b>；规律性评分（0–100）= 50% ×「七天时长稳定分」+ 50% ×「入睡时间稳定分」，其中时长稳定分 = 100 − 30 × 七天睡眠时长的标准差，入睡时间稳定分 = 100 − 25 × 周末与工作日的入睡时间差（小时）。8 小时与这两条公式都是本教程的教学简化，不是医学标准，也不是原书公式。</p>
+
+<div class="c07-out c07-off" id="c07-out" aria-live="polite">
+<h4>清算结果 · 两笔账分开记</h4>
+<div class="c07-read">
+<div class="c07-rc"><span>周总时长</span><b id="c07-r-total">0</b><em>小时 / 七天</em></div>
+<div class="c07-rc"><span>日均</span><b id="c07-r-avg">0</b><em>小时 / 天</em></div>
+<div class="c07-rc" id="c07-rc-debt"><span>睡眠债</span><b id="c07-r-debt">0</b><em>小时（只算缺口）</em></div>
+<div class="c07-rc" id="c07-rc-score"><span>规律性评分</span><b id="c07-r-score">0</b><em>分 / 100（教学模型）</em></div>
+</div>
+<div class="c07-score">
+<div class="gauge" id="c07-gauge"><span class="gauge-num" id="c07-gauge-num">0</span><span class="gauge-cap">规律性</span></div>
+<div class="meters">
+<div class="meter"><span class="m-label">七天时长稳定</span><span class="m-track"><i id="c07-m-bar1"></i></span><span class="m-val" id="c07-m-val1">0</span></div>
+<div class="meter"><span class="m-label">入睡时间稳定</span><span class="m-track"><i id="c07-m-bar2"></i></span><span class="m-val" id="c07-m-val2">0</span></div>
+</div>
+</div>
+<p class="c07-diag" id="c07-diag"></p>
+<p class="c07-fine" id="c07-overline"></p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c07-submit" type="button">清算这一周</button>
+<button class="btn ghost small" id="c07-reset" type="button">重置</button>
+<span class="hint" id="c07-hint">先填七天大概的睡眠小时数，再把入睡时间差调一调，然后点「清算这一周」。</span>
+</div>
+</div>
+
+<div class="c07-conclusion c07-off" id="c07-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>你刚做的，是把「我觉得我睡够了」这句模糊的自我评价，换成了两笔能写在纸上的账：一笔是总量（睡眠债），一笔是时间点（规律性）。这两笔账不能互相抵消——每天睡满 8 小时但入睡时间在十点和两点之间摆动的人，和每天睡 7 小时但作息稳定的人，身体收到的信号很可能完全不同。<b>先看哪一笔更差，然后只改那一笔。</b></p>
+<p>边界也要说清楚：这是教学模型，只认你自己填的数字，看不到睡眠质量，也判断不了有没有睡眠呼吸暂停；7–9 小时是教学量级，不是给所有人的处方。如果你有打鼾伴憋醒、白天不可抑制地犯困，或者失眠已经持续数周，这张表不能替代一次面诊——请到睡眠门诊或呼吸科做评估。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>睡眠债 ≠ 睡少了。睡眠债是「累计缺口」，是账；规律性是「时间点的摆动」，是节奏。一个人可以总时长够、债很小，却因为每天入睡时间摆动三小时而一直处在倒时差的状态；反过来，睡得不算少但每天都晚两小时，也会被抓出来。两个数字必须分开看。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>夜里那八个小时，身体没有关机</h2>
+<p>我们习惯把睡眠当成一天的「关机时间」：灯一关，人往床上一躺，第二天早上重新开机。可从身体的角度看，那七八个小时是一天里最忙的一班——路面要重铺，管道要检修，垃圾要清运，所有这些活都排在车流最少的时候做。阿提亚把睡眠称作身体的维修时间（大意），这个说法朴素，却比大多数养生口号准确：<strong>你不是在休息，你是在施工。</strong></p>
+<p>施工的内容比多数人以为的多。大脑在睡眠里整理白天的记忆：学过的东西被重新编码，短时记忆才有机会变成长期记忆；同时，脑内的代谢废物被更高效地清运。后一部分更多来自机制研究，证据只能算「较弱」，但方向相当一致。代谢系统也在夜里换挡：哪怕只少睡一晚，第二天身体对胰岛素的反应就可能变钝，食欲相关的激素也更容易把人推向高糖高油的食物；这类短期实验的证据属于「较强」的一档，但它说明的是短期效应，不等于长期结局。</p>
+<p>免疫与修复同样排在夜里。睡不够的人更容易感冒、伤口愈合更慢、接种疫苗之后的抗体反应更弱（大意；证据中等偏强）。情绪和认知则更直接：一晚没睡好，注意力就会飘、反应变慢、更容易被情绪带走——这一点几乎人人有亲身经验，不需要论文来证明。</p>
+<p>所以「睡眠不足」的影响才会那么弥散：不是某一个器官坏了，而是很多系统都没做完保养。你砍掉的不是一段「休息」，而是一笔维修预算。第二天你仍然站着，还能开会、回消息、哄孩子，看起来一切正常——但那是靠咖啡因和肾上腺素借来的钱，账单会在某一周一起寄到。</p>
+<blockquote class="quote-block">大意是：睡眠不是一天结束后的关机，而是身体集中维修、清理与整理的时间；把它当成可以随时挪用的一段时间，等于把维修预算一次次挪去应急，直到哪天修不动了。<span class="src">——阿提亚论睡眠（大意）</span></blockquote>
+
+<h2><span class="h2no">7.2</span>三个数字：多长、多稳、多深</h2>
+<p>关于睡眠，公共讨论几乎只有一个数字：几个小时。但「睡了有没有用」至少由三件事决定——时长、规律性、质量。三个数字里只要有一个明显出问题，另外两个都可能白搭。</p>
+<p>第一个是时长。多数成年人每晚 7–9 小时，是常见的<strong>教学量级</strong>；个体差异真实存在，有人六小时就够，也有人需要九小时以上。本教程不把 8 小时写成所有人的处方，只把它当作算账时的一个教学刻度。可以说的一般趋势是：长期明显少于 7 小时的人，代谢、心血管、认知与情绪方面的风险信号通常更多；而长期要睡九小时以上仍然觉得困，也不该简单归因于「懒」，值得和医生聊一次。</p>
+<p>第二个是规律性。入睡和起床的时间每天差不多，身体才有一张稳定的时间表。昼夜节律（circadian rhythm）靠光照和固定作息来对表；周末比工作日晚睡两小时，等于一周里给自己安排了一次往西飞、再往东飞的短途旅行。偶尔一次尚可，周复一周，代谢和情绪指标都会跟着晃。这一条的证据以观察性研究为主（中等），但方向相当一致：规律性本身，和睡多久一样重要。</p>
+<p>第三个是质量。没有仪器也能摸到一点轮廓，先回答三个问题：躺下之后多久能睡着、夜里醒几次；打鼾响不响，有没有被憋醒、呛醒过；白天有没有不可抑制的犯困——开会、坐车、看屏幕时会控制不住地打瞌睡。第三条尤其值得留意，它是睡眠呼吸暂停（sleep apnea）最常见的线索之一，但判断要交给医生。</p>
+<p>质量最容易被时长掩盖。一个人每天睡足九小时，却整夜打鼾、反复憋醒，他的账面比谁都漂亮，白天却像根本没睡；另一个人只睡七小时，醒来清爽、白天稳定。所以「我睡了几个小时」只是三个数字里的一个，而且是最好量、最容易被当成全部的那一个。</p>
+
+<h2><span class="h2no">7.3</span>睡眠债：能还一部分，还不回原样</h2>
+<p>睡眠债（sleep debt）是这个领域最实用的一个比喻：每天欠一点，缺口会累计。清算台把它算成七天里每一晚「8 小时 − 实际时长」的正数部分相加——注意，多睡的部分不抵扣。为什么不让抵扣？因为身体不是按七天平均值结算的。连续几天少睡之后，注意力和血糖反应会先掉一档，周末那两晚补不回中间掉的这一档。</p>
+<p>那周末补觉到底有用吗？有用，但有限。研究里比较一致的一点是：补觉能缓解主观困倦、部分恢复某些表现指标（证据中等）；可有些东西补不回来。夜里的睡眠不是均匀的一块：前半夜深睡更多，后半夜做梦的阶段更多。熬夜砍掉的通常是前半段，睡懒觉补回来的是后半段——总时长也许一样，结构已经不同。</p>
+<p>节律更难补。周末睡到十一点，等于把生物钟往后推；周日晚上睡不着、周一早上像被人打了一顿，不是矫情，是时差。你可以把这一周理解成一次往返的短途红眼航班：飞出去一天，飞回来一天，中间那几天在倒。</p>
+<p>所以睡眠债的正确用法不是「先欠着、周末还」，而是两个动作：尽量不欠；欠了也别指望一次还清。真要说性价比最高的一件事，不是买什么助眠产品，而是<strong>固定一个起床时间，包括周末</strong>。它是你给生物钟钉下的锚；锚一稳，入睡时间会自己慢慢靠过来。</p>
+<p>一个不那么精确、但很好记的类比：信用卡的最低还款。你还掉的是一部分利息（主观困倦缓解了），本金（结构与节律的错位）还挂在账上。偶尔还一次没关系，长期只还最低，迟早出问题。</p>
+
+<h2><span class="h2no">7.4</span>咖啡因和酒精：两个假装帮忙的室友</h2>
+<p>咖啡因是最普遍的一种「睡眠借款」。它并不真的消除疲劳，而是把「困」的信号挡在门外：腺苷在脑子里越积越多，你只是暂时感觉不到。麻烦在于它代谢得慢，而且人和人差得很远。用半衰期粗略估算，大致是五小时上下（教学量级；有人三小时就过去，有人接近八小时）——下午三点喝的那杯，到晚上十一点体内可能还剩四分之一。你以为它「早就过了」，它其实还在替你值夜班。</p>
+<p>酒精是另一个更容易被误解的帮手。它让人更快入睡，所以很多人把它当成助眠工具；但它打乱的是后半夜：睡眠变浅、更容易醒、做梦的阶段被压缩，还会加重打鼾与呼吸暂停中的呼吸事件（大意）。于是「喝一点好睡觉」经常变成「更快睡着，睡得更差」——第二天早上那种发木的感觉，就是账单。</p>
+<p>这两样东西不必用道德词汇去谈。不是意志力问题，是时间和剂量的问题。对多数人来说，比「戒掉」更现实的调整是：把咖啡因的最后一杯往前挪，把酒放在离睡觉更远的位置。具体挪到几点、喝多少，取决于你几点睡、代谢快慢和身体状况；不确定的时候，问医生比看网上的「标准答案」可靠。（这一段是生活方式层面的教学简化，不构成建议。）</p>
+<p>还要把一句话说在前面：任何助眠的药物或补充剂，本教程都不讨论、不推荐。它们属于「外源性分子」，用不用、用多久，必须由医生结合个人情况判断。这一课只谈行为与环境——因为那才是大多数人真正能自己动手的部分。</p>
+
+<h2><span class="h2no">7.5</span>四句流行说法，一条不能自己扛的边界</h2>
+<p>关于睡眠的流行说法里，至少有四句值得拆开看看。</p>
+<p>第一句：「睡够 8 小时就行。」8 小时是时长，不是全部。一个每天睡 8 小时、但入睡时间在十点和两点之间来回摆动的人，和一个每天睡 7 小时、作息稳定的人，身体收到的信号很可能不一样。</p>
+<p>第二句：「周末补觉能还清。」部分能，部分不能。困意大概补得回来，结构和节律补不回来；而且补得越狠，周一越难受。</p>
+<p>第三句：「喝点酒助眠。」这是最常见的自我治疗，也是性价比最低的一种：它让你更快睡着，却让后半夜的睡眠结构更差，还会让打鼾更严重。长期靠酒入睡，还会把「不喝就睡不着」写进习惯里。</p>
+<p>第四句：「睡懒觉是懒。」不是。想睡更久，可能是睡眠债，可能是作息错位，也可能是身体在提示别的问题。把睡眠问题道德化，最大的坏处是让人不敢说、也不敢去查。</p>
+
+<div class="callout tip"><span class="tag">做法</span><p>今天就能做的一个动作：挑一个你周末也愿意接受的起床时间，然后连续两周每天在同一个时间起床——包括周末。起床后一小时内到户外待十分钟，让眼睛见到自然光；光照是给生物钟对表最强的信号（这一条证据较强）。先别急着改入睡时间，先钉住起床，两周后再看晚上会不会自然开始困。</p></div>
+
+<p>上面这些，都是「日常调整」的层面。有几件事不该由你自己扛，也不该由这套教程来判断：一是入睡困难、早醒或夜里频繁醒来持续数周，白天已经受到影响；二是打鼾很响，家人见过你睡觉时呼吸停顿，或者你自己被憋醒、呛醒；三是白天不可抑制地犯困，坐着开会、甚至开车时会打瞌睡。出现这些情况，应该去睡眠门诊或呼吸科做评估。睡眠呼吸暂停是一个可以评估和处理的问题，但诊断与治疗必须由医生完成——本教程不诊断、不治疗，也不推荐任何药物或补充剂。如果你开车时已经会打瞌睡，请先处理安全：不要带着这个问题上路。</p>
+
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「睡不好是因为我不够自律」是这一课最想拆掉的判断。倒班、照顾老人孩子、住得吵、下班太晚，都是结构性的限制，不是意志力问题；把这些全算成个人失败，除了增加羞耻感，什么也修不好。另一边也要小心：承认限制不等于放弃——在能动的范围里固定一个起床时间、把最后一杯咖啡往前挪，仍然是你说了算的部分。</p></div>
+
+<p>睡眠是八课里最不花哨的一根支柱：它没有可以炫耀的配速，也没有能晒出来的餐盘，但它每天都在后台结算。你今晚几点睡、明早几点起，就是这一课留下的唯一作业。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「睡眠债」，下面哪种说法最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它是每天缺口累计出来的账：短期内能补回一部分困倦，但补不回被打乱的睡眠结构与节律。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要周末连续睡两个十小时，一周的睡眠债就能一次还清。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它只跟一周的总时长有关，跟每天几点入睡没有关系。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它只要睡够某个小时数，就不需要任何处理。</span></button>
+<p class="explain">睡眠债是累计缺口，不是一次性能还清的欠款：补觉能缓解主观困倦、部分恢复表现，但后半夜的睡眠结构与昼夜节律的错位补不回来。B 把「部分恢复」当成「一次还清」；C 只看总量，忽略了规律性这个独立的维度；D 把教学模型说成医学诊断与用药依据，越界了——是否用药必须由医生判断。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">睡前喝一点酒，最可能发生的是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>入睡更快，而且整夜的深睡比例会更高。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>完全不影响睡眠结构，只影响第二天的胃口。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>可能更快入睡，但后半夜的睡眠结构会被打乱，夜里更容易醒。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有超过三杯才影响睡眠，一杯红酒可以放心当助眠。</span></button>
+<p class="explain">酒精的麻烦在于「看起来有效」：它缩短入睡时间，却打乱后半夜——睡眠变浅、容易醒、做梦阶段被压缩，还会加重打鼾与呼吸事件。A 把入睡快误当成整夜睡得好；B 否定了酒精对结构的影响；D 既给了统一的量，又把酒当助眠工具推荐，这两点都不成立。具体喝不喝、喝多少，因人而异，有睡眠或呼吸问题的人更该与医生讨论。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">下面哪种情况，最该去做就医评估，而不是继续用本课的方法自我调整？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>偶尔加班到十二点，第二天多睡一小时就恢复了。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>打鼾很响，夜里被憋醒，白天开会时控制不住地打瞌睡。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>周末比工作日晚睡两小时，周一早上有点困。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>换季时入睡比平时慢二十分钟，过几天就好了。</span></button>
+<p class="explain">打鼾很响、被憋醒、白天不可抑制地犯困，这三条合在一起是睡眠呼吸暂停的典型线索，需要睡眠门诊或呼吸科评估——本教程不诊断、不治疗，也不能用一张清算表替代面诊。A、C、D 都是常见的短期波动，可以先从固定起床时间、减少咖啡因这些方向调整；但如果持续数周并影响白天，同样应该就医。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">百岁簿</span>
+<span class="wb-title">你的百岁簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你最近一周最早的入睡时间和最晚的入睡时间，相差多少；再写下你愿意固定的一个作息锚点（例如「每天七点起床，包括周末」），以及这周最先能做到的一次。（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch07-note" rows="6" aria-label="第 07 课百岁簿：一周入睡时间波动与想固定的作息锚点" placeholder="例如：上周最早十二点二十睡，最晚两点半，差了两个小时。我决定先把起床时间固定在七点十分，周末最多晚半小时。这周先做到周三和周四两天——那两天不用加班。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch06-yingyang.html"><span class="dir">← 上一课</span><span class="t">营养：没有完美食谱</span></a>
+<a class="next" href="ch08-qingxu.html"><span class="dir">下一课 →</span><span class="t">情绪健康：最后一根支柱</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成医疗建议；持续的失眠、打鼾伴憋醒、白天不可抑制地犯困，请到睡眠门诊或呼吸科评估。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var TARGET = 8;
+var IDS = ["c07-d1", "c07-d2", "c07-d3", "c07-d4", "c07-d5", "c07-d6", "c07-d7"];
+var SHORT = ["一", "二", "三", "四", "五", "六", "日"];
+var STORE_KEY = "ch07-sleep";
+var DEFAULTS = [7, 7, 7, 7, 7, 7, 7];
+var PRESETS = {
+  late:    { days: [6, 6, 5.5, 6, 6.5, 7.5, 8], shift: 1.5 },
+  regular: { days: [7.5, 7.5, 7.5, 7.5, 7.5, 8, 8], shift: 0.5 },
+  revenge: { days: [6, 6, 6, 5.5, 6, 9.5, 10], shift: 3.5 }
+};
+
+var els = {
+  days: IDS.map(function (id) { return document.getElementById(id); }),
+  grid: document.getElementById("c07-grid"),
+  xaxis: document.getElementById("c07-xaxis"),
+  chart: document.getElementById("c07-chart"),
+  shift: document.getElementById("c07-shift"),
+  shiftOut: document.getElementById("c07-shift-out"),
+  status: document.getElementById("c07-status"),
+  out: document.getElementById("c07-out"),
+  feedback: document.getElementById("c07-feedback"),
+  conclusion: document.getElementById("c07-conclusion"),
+  hint: document.getElementById("c07-hint"),
+  submit: document.getElementById("c07-submit"),
+  reset: document.getElementById("c07-reset"),
+  rTotal: document.getElementById("c07-r-total"),
+  rAvg: document.getElementById("c07-r-avg"),
+  rDebt: document.getElementById("c07-r-debt"),
+  rScore: document.getElementById("c07-r-score"),
+  rcDebt: document.getElementById("c07-rc-debt"),
+  rcScore: document.getElementById("c07-rc-score"),
+  gauge: document.getElementById("c07-gauge"),
+  gaugeNum: document.getElementById("c07-gauge-num"),
+  mBar1: document.getElementById("c07-m-bar1"),
+  mVal1: document.getElementById("c07-m-val1"),
+  mBar2: document.getElementById("c07-m-bar2"),
+  mVal2: document.getElementById("c07-m-val2"),
+  diag: document.getElementById("c07-diag"),
+  foot: document.getElementById("c07-overline")
+};
+
+var HINT0 = "先填七天大概的睡眠小时数，再把入睡时间差调一调，然后点「清算这一周」。";
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function n1(v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); }
+function readDays(writeBack) {
+  var vals = [];
+  for (var i = 0; i < 7; i++) {
+    var raw = parseFloat(els.days[i].value);
+    if (!isFinite(raw)) raw = DEFAULTS[i];
+    var v = clamp(Math.round(raw * 10) / 10, 3, 12);
+    if (writeBack && String(v) !== els.days[i].value) els.days[i].value = String(v);
+    vals.push(v);
+  }
+  return vals;
+}
+function readShift() {
+  var s = parseFloat(els.shift.value);
+  return isFinite(s) ? clamp(s, 0, 4) : 1;
+}
+function stats(vals, shift) {
+  var total = 0, debt = 0, over = 0, i, sq = 0;
+  for (i = 0; i < 7; i++) {
+    total += vals[i];
+    if (vals[i] < TARGET) debt += TARGET - vals[i];
+    else over += vals[i] - TARGET;
+  }
+  var avg = total / 7;
+  for (i = 0; i < 7; i++) sq += (vals[i] - avg) * (vals[i] - avg);
+  var sdv = Math.sqrt(sq / 7);
+  var steady = Math.round(clamp(100 - sdv * 30, 0, 100));
+  var clock = Math.round(clamp(100 - shift * 25, 0, 100));
+  return {
+    total: total, avg: avg, debt: debt, over: over, sd: sdv,
+    steady: steady, clock: clock, score: Math.round(steady * 0.5 + clock * 0.5)
+  };
+}
+
+function renderChart(vals) {
+  var g = "", x = "", labels = [], i;
+  for (i = 0; i < 7; i++) {
+    var h = vals[i];
+    var pct = Math.round(h / 12 * 100);
+    var cls = "c07-bar";
+    if (h < 7) cls += " c07-low";
+    else if (h >= TARGET) cls += " c07-good";
+    g += '<div class="c07-cell"><span class="' + cls + '" style="height:' + pct + '%"></span></div>';
+    x += "<span>周" + SHORT[i] + "<b>" + h.toFixed(1) + "</b></span>";
+    labels.push("周" + SHORT[i] + " " + h.toFixed(1) + " 小时");
+  }
+  els.grid.innerHTML = g;
+  els.xaxis.innerHTML = x;
+  els.chart.setAttribute("aria-label",
+    "一周睡眠柱状图：" + labels.join("，") + "；虚线为 8 小时教学目标（教学量级）。");
+}
+
+function diagnose(vals, shift, st) {
+  var text;
+  if (st.debt <= 2) {
+    text = "总量几乎不欠账（累计缺口 " + n1(st.debt) + " 小时）";
+  } else if (st.debt <= 4) {
+    text = "总量只有一点小缺口（" + n1(st.debt) + " 小时）";
+  } else if (st.debt <= 8) {
+    text = "总量欠了 " + n1(st.debt) + " 小时，差不多是大半个晚上的缺口";
+  } else {
+    text = "总量欠了 " + n1(st.debt) + " 小时，比一整个晚上还多";
+  }
+  if (st.score >= 80) {
+    text += "；节奏也稳，身体不用每天倒时差。";
+  } else if (st.score >= 60) {
+    text += "；但入睡时间在摆动，身体在两种作息之间来回切换。";
+  } else {
+    text += "；而且时间点摆得太开，等于每周给自己安排了一次小型倒时差。";
+  }
+  var tail;
+  if (st.debt > 4 && st.score < 70) tail = "先只改一件：把起床时间钉住，或者把总量补上，别同时动两件事。";
+  else if (st.debt > 4) tail = "节奏已经够稳，接下来只需要把平均时长往前挪半小时。";
+  else if (st.score < 70) tail = "总量不是问题，问题在时间点：先把起床时间固定住。";
+  else tail = "这一周可以打勾，守住同一个起床时间就行。";
+  var extra = "";
+  if (st.over > 0) extra = " 多睡的 " + n1(st.over) + " 小时没有算进还款——睡眠债只累计缺口那一侧。";
+  else extra = " 这一周没有一天超过 8 小时，所以也不存在「多睡抵扣」。";
+  return "<strong>诊断：</strong>" + text + extra + "<br><strong>下一步：</strong>" + tail;
+}
+
+function fillOut(vals, shift, st) {
+  els.rTotal.textContent = n1(st.total);
+  els.rAvg.textContent = n1(st.avg);
+  els.rDebt.textContent = n1(st.debt);
+  els.rScore.textContent = String(st.score);
+  els.rcDebt.className = "c07-rc" + (st.debt >= 5 ? " c07-warn" : (st.debt <= 2 ? " c07-good" : ""));
+  els.rcScore.className = "c07-rc" + (st.score >= 80 ? " c07-good" : (st.score < 60 ? " c07-warn" : ""));
+  els.gauge.style.setProperty("--v", String(st.score));
+  els.gauge.className = "gauge" + (st.score >= 80 ? " g2" : (st.score < 60 ? " g3" : ""));
+  els.gaugeNum.textContent = String(st.score);
+  els.mBar1.style.width = st.steady + "%";
+  els.mVal1.textContent = String(st.steady);
+  els.mBar2.style.width = st.clock + "%";
+  els.mVal2.textContent = String(st.clock);
+  els.diag.innerHTML = diagnose(vals, shift, st);
+  els.foot.innerHTML = "口径：规律性评分 = 时长稳定 " + st.steady + " 分 × 50% + 入睡时间稳定 " + st.clock +
+    " 分 × 50%，取整到 0–100。这是教学简化，不是医学评估；它看不到睡眠质量，也判断不了有没有睡眠呼吸暂停。";
+}
+
+function outVisible() { return !els.out.classList.contains("c07-off"); }
+
+function paint() {
+  var vals = readDays(false);
+  var shift = readShift();
+  var st = stats(vals, shift);
+  renderChart(vals);
+  els.shiftOut.textContent = n1(shift) + " 小时";
+  els.status.textContent = "合计 " + n1(st.total) + "h · 日均 " + n1(st.avg) + "h" +
+    (outVisible() ? " · 睡眠债 " + n1(st.debt) + "h · 规律性 " + st.score + " 分" : " · 待清算");
+  if (outVisible()) fillOut(vals, shift, st);
+}
+
+function submit() {
+  var vals = readDays(true);
+  var shift = readShift();
+  var st = stats(vals, shift);
+  els.out.classList.remove("c07-off");
+  fillOut(vals, shift, st);
+  renderChart(vals);
+
+  var good = st.score >= 75 && st.debt <= 4;
+  var msg;
+  if (good) {
+    msg = "<b>这一周可以打勾。</b>总时长 <b>" + n1(st.total) + " 小时</b>、日均 <b>" + n1(st.avg) +
+      " 小时</b>，睡眠债 <b>" + n1(st.debt) + " 小时</b>，规律性 <b>" + st.score +
+      " 分</b>。接下来别加码：守住同一个起床时间，就是最划算的动作。";
+  } else if (st.debt > 4 && st.score < 70) {
+    msg = "<b>两笔账都有缺口。</b>睡眠债 <b>" + n1(st.debt) + " 小时</b>，规律性 <b>" + st.score +
+      " 分</b>。别同时改：先固定起床时间一周（包括周末），再看时长——同时改两件事的人，通常两周后两件都放弃。";
+  } else if (st.debt > 4) {
+    msg = "<b>睡得稳，但总量偏少。</b>作息这条已经不错（规律性 " + st.score + " 分），欠的是时长：睡眠债 <b>" +
+      n1(st.debt) + " 小时</b>。把平均时长往前挪半小时，比突然周末补一天更容易做到，也更划算。";
+  } else {
+    msg = "<b>总量够，时间点太乱。</b>睡眠债只有 <b>" + n1(st.debt) + " 小时</b>，说明你睡得并不算少；但规律性只有 <b>" +
+      st.score + " 分</b>，身体每周都在倒时差。先钉住起床时间，哪怕周末也只晚一小时。";
+  }
+  els.feedback.className = "wb-feedback show " + (good ? "ok" : "no");
+  els.feedback.innerHTML = msg;
+
+  els.conclusion.className = "c07-conclusion";
+  els.hint.textContent = "可以继续改数字看变化，或点「重置」回到初始的一周。";
+  els.status.textContent = "已清算：睡眠债 " + n1(st.debt) + "h · 规律性 " + st.score + " 分";
+
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ days: vals, shift: shift }));
+  } catch (e) { /* 隐私模式等环境下静默降级 */ }
+}
+
+function applyPreset(name) {
+  var p = PRESETS[name];
+  if (!p) return;
+  for (var i = 0; i < 7; i++) els.days[i].value = String(p.days[i]);
+  els.shift.value = String(p.shift);
+  els.out.className = "c07-out c07-off";
+  els.feedback.className = "wb-feedback";
+  els.feedback.innerHTML = "";
+  els.conclusion.className = "c07-conclusion c07-off";
+  els.hint.textContent = "已套用预设，可继续微调数字，再点「清算这一周」。";
+  paint();
+}
+
+function resetAll() {
+  for (var i = 0; i < 7; i++) els.days[i].value = String(DEFAULTS[i]);
+  els.shift.value = "1";
+  els.out.className = "c07-out c07-off";
+  els.feedback.className = "wb-feedback";
+  els.feedback.innerHTML = "";
+  els.conclusion.className = "c07-conclusion c07-off";
+  els.diag.innerHTML = "";
+  els.foot.innerHTML = "";
+  els.hint.textContent = HINT0;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 静默降级 */ }
+  paint();
+}
+
+function restore() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (!d || !d.days || d.days.length !== 7) return false;
+    var clean = [], i, v;
+    for (i = 0; i < 7; i++) {
+      v = parseFloat(d.days[i]);
+      if (!isFinite(v) || v < 3 || v > 12) return false;
+      clean.push(clamp(Math.round(v * 10) / 10, 3, 12));
+    }
+    for (i = 0; i < 7; i++) els.days[i].value = String(clean[i]);
+    var s = parseFloat(d.shift);
+    els.shift.value = String(isFinite(s) ? clamp(s, 0, 4) : 1);
+    return true;
+  } catch (e) { return false; }
+}
+
+els.days.forEach(function (input) {
+  input.addEventListener("input", paint);
+  input.addEventListener("change", function () { readDays(true); paint(); });
+});
+els.shift.addEventListener("input", paint);
+Array.prototype.slice.call(document.querySelectorAll("[data-preset]")).forEach(function (b) {
+  b.addEventListener("click", function () { applyPreset(b.getAttribute("data-preset")); });
+});
+els.submit.addEventListener("click", submit);
+els.reset.addEventListener("click", resetAll);
+
+if (restore()) els.hint.textContent = "已载入你上次清算的数值（只存在你自己的浏览器里），可直接点「清算这一周」。";
+paint();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第六章 · 运动——力量与荣耀 — 《生命进化的跃升》交互式教程</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch06">
+
+<nav class="topbar">
+  <a href="../index.html">← 岩芯</a>
+  <a class="tb-gloss" href="../glossary.html">术语表</a>
+  <span class="tb-mid">INVENTION 06 / 10</span>
+  <span class="tb-title">运动——力量与荣耀</span>
+  <span class="tb-spacer"></span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜潜</button>
+</nav>
+<div class="corestrip" data-corestrip aria-label="十章岩芯导航"></div>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第六章 · MOVEMENT <span style="color:var(--sulfur)">/</span> 力量与荣耀</p>
+    <span class="opener-num" aria-hidden="true">06</span>
+    <h1>运动<span class="h1sub">力量与荣耀</span></h1>
+    <p class="lede">运动看起来是动物才有的本事：奔跑、游泳、振翅、心跳。但把镜头推到分子尺度，所谓运动，不过是肌球蛋白的头反复抓住肌动蛋白，拉一下，松开，再抓。每一次拉动都要烧掉一个 ATP。第六章是整本书的转轴——从这里开始，演化不再只是化学反应，而是力量、速度与可见的生命。</p>
+    <p class="bookmap">原书对应：<b>第六章「运动——力量与荣耀」</b><span class="sep">/</span>肌动蛋白与肌球蛋白、横桥循环、力量—速度关系、肌肉的演化</p>
+  </header>
+
+  <!-- ============ 实验 06A：肌肉功率台 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title"><span class="live"></span>实验 06A · 肌肉功率台</h2>
+      <span class="panel-sub">让一个肌节在负载下收缩 · 钙是开关，ATP 是燃料</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="mvCanvas" aria-label="一个肌节的滑动丝动画：钙离子开启横桥，肌球蛋白头拉动肌动蛋白，下方是力—速度曲线和长度—张力曲线"></canvas>
+      <p class="figcap"><b>琥珀色粗丝</b>是肌球蛋白（myosin），<b>薄荷色细丝</b>是肌动蛋白（actin）。当钙离子（青绿色小点）打开开关，肌球蛋白的头会抓住细丝、拉一下、再松开；这个循环每走一步都要水解一个 ATP。下方的<b>力—速度曲线</b>说明：负载越重，收缩越慢；<b>功率</b>在中间某个负载达到峰值——这就是为什么没有一种肌肉既能举最重、又能跑最快。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="mvCa">钙离子开关</label><input id="mvCa" type="range" min="0" max="100" step="1" value="80"><output>80%</output></div>
+        <div class="ctl"><label for="mvLoad">负载</label><input id="mvLoad" type="range" min="0" max="100" step="1" value="30"><output>30%</output></div>
+        <div class="ctl"><label for="mvAtp">ATP 供应</label><input id="mvAtp" type="range" min="0" max="100" step="1" value="90"><output>90%</output></div>
+        <div class="ctl"><label for="mvLen">肌节长度</label><input id="mvLen" type="range" min="15" max="34" step="1" value="22"><output>2.2 µm</output></div>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="选择肌纤维类型">
+          <button class="chip" type="button" id="mvSlow" aria-pressed="true">慢肌 · 耐力</button>
+          <button class="chip" type="button" id="mvFast" aria-pressed="false">快肌 · 爆发</button>
+        </div>
+        <span class="panel-sub">把负载拉到 100%：速度归零；把负载拉到 0：力量归零。功率在中间最大。</span>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">相对力<b class="amber" id="mvForce">—</b></span>
+      <span class="stat">相对速度<b class="cyan" id="mvSpeed">—</b></span>
+      <span class="stat">相对功率<b class="violet" id="mvPower">—</b></span>
+      <span class="stat">ATP 周转<b class="plain" id="mvAtpOut">—</b></span>
+      <span class="stat">肌节长度<b class="plain" id="mvLenOut">—</b></span>
+    </div>
+    <p class="panel-note">玩法：先把「钙离子开关」拉到 0%，横桥全部松开——肌肉是软的。再拉回 80%，看肌球蛋白的头如何抓住细丝。然后把「负载」从 0 慢慢推到 100%：速度下降、力量上升，功率在中段到达峰值。最后把「ATP 供应」拉到 0%：横桥卡在结合状态，这就是尸僵——不是肌肉“变硬了”，而是它无法松开。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">6.1</span>肌肉不是发动机，是分子棘轮</h2>
+    <p>我们把肌肉想象成一台发动机：燃料燃烧，产生推力。但在分子尺度上，肌肉更像一排会划桨的手。每一只“手”是一个<strong>肌球蛋白</strong>（myosin）分子，它抓住一根<strong>肌动蛋白</strong>（actin）细丝，把头一掰，细丝就被拉动几纳米；然后它松开，重新上膛，再抓下一次。成千上万个这样的头同时工作，宏观上就是我们看到的收缩。</p>
+    <p>这个循环叫<strong>横桥循环</strong>（cross-bridge cycle）。ATP 结合到肌球蛋白头上，让它与肌动蛋白分离；ATP 水解，把头“扳”到待发状态；头结合到细丝上；磷酸和 ADP 依次释放，头完成<em>动力冲程</em>；最后 ATP 再结合，循环重新开始。没有 ATP，头就卡在结合状态——这正是动物死后出现尸僵的原因。</p>
+    <p>钙离子不是燃料，而是<strong>开关</strong>。静息时，细丝上的肌钙蛋白把原肌球蛋白压在结合位点上，肌球蛋白抓不到；神经信号到来，钙离子释放，原肌球蛋白滚开，横桥才能结合。钙把“能不能动”与“有没有燃料”分开——这是肌肉能够快速开关的关键。</p>
+
+    <div class="pull">肌肉不是一台发动机，<br>而是一排会划桨的分子。<cite>本章实验的一个概括</cite></div>
+
+    <h2><span class="h2no">6.2</span>力量与速度的取舍</h2>
+    <p>肌肉能产生多大的力，取决于两件事：有多少横桥同时结合，以及肌节处于什么长度。肌节太长，粗丝与细丝没有重叠，横桥抓不到；肌节太短，细丝在中间互相干扰，力量也会下降。所以<strong>长度—张力曲线</strong>有一个中间的最优平台——大约在 2.2 微米附近。</p>
+    <p>当肌肉开始收缩，负载决定速度。这就是<strong>希尔曲线</strong>（Hill curve）：负载越重，收缩越慢；负载为零时速度最大，但力量为零；负载等于最大等长力时速度为零，力量最大。功率是力量与速度的乘积，所以它在两者之间达到峰值——大约在最大力的三分之一处。短跑运动员需要功率，举重运动员需要力量，马拉松运动员需要效率；没有一种肌肉能把三件事同时做到极致。</p>
+    <p>快肌与慢肌的差别，也不只是“力气大小”。快肌的肌球蛋白 ATP 酶活性更高，横桥循环更快，所以速度高、耐力低；慢肌线粒体更多、毛细血管更密，能持续供能，但峰值功率较低。你的肌肉里同时有这两种纤维，比例大致由基因和训练共同决定。</p>
+
+    <h2><span class="h2no">6.3</span>从鳍到翅：运动如何改写生命</h2>
+    <p>运动不是动物发明的。细菌用鞭毛旋转，草履虫用纤毛划水，植物也能做慢速的向性运动。但动物把运动推向了一个新的尺度：<strong>肌肉</strong>让身体可以在秒级时间内改变位置，让捕食、逃跑、求偶和迁徙成为可能。肌肉加上骨骼，构成了一个可以把化学能转换成宏观机械功的系统。</p>
+    <p>肌球蛋白不是一个基因，而是一个庞大的蛋白家族。不同的肌球蛋白负责肌肉收缩、细胞分裂、货物运输和听觉毛细胞。肌动蛋白也同样古老——它是细胞骨架的核心。换句话说，动物并没有从零发明运动；它只是把一套古老的分子机器，放大成了一副可以奔跑和飞行的身体。</p>
+    <p>飞行是这场军备竞赛的极端案例。蜂鸟每秒钟可以扇动几十次翅膀，昆虫的间接飞行肌甚至能利用胸廓的弹性储能，把神经信号频率与翅膀频率解耦。代价是极高的代谢率：一只蜂鸟每天吃下的花蜜，可能超过它体重的一半。</p>
+
+    <h2><span class="h2no">6.4</span>运动的代价</h2>
+    <p>每一次收缩都要消耗 ATP。ATP 来自线粒体的氧化磷酸化，而氧气要靠肺、鳃或气管送进来。于是肌肉、循环和呼吸被绑在同一张账本上：运动能力越强，能量需求越高，供氧系统也必须同步升级。这正是为什么大型动物的演化，往往伴随着心脏、肺和血管的重构。</p>
+    <p>当供氧跟不上时，肌肉会转向无氧代谢，产生乳酸和氢离子，pH 下降，收缩效率降低——这就是疲劳的一部分。疲劳不是“意志力不够”，而是肌肉在告诉你：账本已经透支。反过来，训练能增加线粒体密度、毛细血管数量和缓冲能力，让同样的动作变得更便宜。</p>
+    <p>所以“力量与荣耀”并不是一个文学修辞。运动把生命从被动漂流的物体，变成能选择方向的行动者；而每一次选择，都要用 ATP 来付账。每一次心跳、每一次振翅，背后都是无数次 ATP 水解的合奏。</p>
+
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验 06A 把肌节简化成两根细丝和一根粗丝：横桥的几何、钙开关和 ATP 循环都被压缩成几个滑杆；力—速度曲线用的是 Hill 方程的简化形式，长度—张力曲线也是示意。它没有模拟串联弹性、疲劳、乳酸堆积或不同纤维的招募顺序。把它当作建立直觉的脚手架，而不是肌肉的定量模型。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">在横桥循环中，直接为“动力冲程”提供能量的是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>钙离子与肌钙蛋白结合</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>肌球蛋白头上的 ATP 水解，以及随后磷酸和 ADP 的释放</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>肌动蛋白本身的弹性回弹</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>神经递质与肌细胞膜上的钠离子通道</span></button>
+    <p class="explain">钙离子是<b>开关</b>，神经递质是<b>信号</b>；真正把化学能变成机械功的，是肌球蛋白头对 ATP 的水解。ATP 结合让头与细丝分离，水解让头“上膛”，随后磷酸和 ADP 的释放驱动动力冲程。B 正确。A、D 控制“是否允许收缩”，不提供动力；C 不是主要能量来源。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么肌肉的功率在中等负载时最大，而不是在最大力量或最大速度时？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为中等负载时 ATP 最多</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为中等负载时钙离子浓度最高</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为功率是力量与速度的乘积：最大力量时速度为零，最大速度时力量为零，峰值在两者之间</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为中等负载时肌肉长度最短</span></button>
+    <p class="explain">功率 = 力 × 速度。负载为 0 时，速度最大但力为 0；负载达到最大等长力时，力最大但速度为 0。两个极端都让乘积归零，所以峰值落在中间。C 正确。A、B、D 都不是功率峰值的数学原因。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">把实验里的 ATP 供应拉到 0%，为什么横桥会“卡住”？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为肌球蛋白与肌动蛋白的分离需要 ATP 结合；没有 ATP，头就停留在结合状态</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为钙离子会被 ATP 直接泵回肌浆网</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为肌动蛋白会自行降解</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为神经信号需要 ATP 才能传到肌肉</span></button>
+    <p class="explain">横桥循环里，<b>ATP 结合</b>才是让肌球蛋白与肌动蛋白分离的步骤。ATP 耗尽时，头停留在强结合状态，肌肉无法松弛——这就是尸僵。A 正确。B 描述的是钙回收（也需要 ATP），但不是“卡住”的直接原因；C、D 不符合横桥循环。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>运动把化学能变成了可见的力量。下一章换一个方向：不是把世界推动，而是把世界<em>看见</em>。一块感光斑，如何一步步变成一台相机？</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch05-sex.html"><span class="dir">← 上一章</span><span class="t">性——地球上最伟大的彩票</span></a>
+      <a class="next" href="ch07-vision.html"><span class="dir">下一章 →</span><span class="t">视觉——来自盲目之地</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 06A：肌肉功率台
+   - 上：肌节滑动丝 + 横桥循环
+   - 左下：力—速度曲线 / 功率曲线
+   - 右下：长度—张力曲线
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("mvCanvas");
+  if (!cv) return;
+
+  const LW = 1000, LH = 580;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const C = {
+    amber: "#e6a24a", mint: "#63d3ad", cyan: "#6cc9d6", red: "#df6a52",
+    dim: "#7d968a", txt: "#d3ded5", line: "#1d332b", violet: "#a78bd6",
+  };
+  const MONO = "'Cascadia Mono', Consolas, monospace";
+  const SERIF = "'Source Han Serif SC', 'Songti SC', 'SimSun', serif";
+
+  let ca = 0.80, load = 0.30, atp = 0.90, len = 2.20, type = "slow";
+  let animLen = 2.20, lastLen = 2.20, phase = 0;
+
+  function overlap(L) {
+    if (L <= 1.5) return 0;
+    if (L < 2.0) return (L - 1.5) / 0.5;
+    if (L <= 2.4) return 1;
+    return Math.max(0, 1 - (L - 2.4) / 1.1);
+  }
+
+  function vmaxFactor() { return type === "fast" ? 1.35 : 1.0; }
+
+  function calc() {
+    const act = Math.pow(ca, 1.35);
+    const ov = overlap(len);
+    const f0 = act * ov * (type === "fast" ? 0.92 : 1);
+    const atpF = 0.30 + 0.70 * atp;
+    const vRel = atpF * (1 - load) / (1 + 4 * load);
+    const v = vmaxFactor() * vRel;
+    const force = f0 * load;
+    const power = force * v;
+    const pMax = f0 * vmaxFactor() * atpF * 0.0952;
+    return { act: act, ov: ov, f0: f0, atpF: atpF, vRel: vRel, v: v, force: force, power: power, pMax: pMax };
+  }
+
+  function line(x1, y1, x2, y2, color, w, dash) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = w || 1;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSarcomere(m) {
+    /* 外框 */
+    ctx.save();
+    CT.rr(ctx, 24, 68, 952, 238, 12);
+    ctx.fillStyle = "rgba(10, 30, 24, .42)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    CT.label(ctx, "肌节 / SARCOMERE", 40, 92, { font: "600 10.5px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, (type === "fast" ? "快肌" : "慢肌") + " · " + (animLen).toFixed(2) + " µm", 958, 92, {
+      font: "9.5px " + MONO, color: C.dim, align: "right", stroke: false,
+    });
+
+    const cx = 500, cy = 188, scale = 128;
+    const zL = cx - animLen * scale / 2;
+    const zR = cx + animLen * scale / 2;
+    const yTop = 166, yBot = 210;
+
+    /* A 带 / 粗丝区域 */
+    const aL = cx - 0.8 * scale, aR = cx + 0.8 * scale;
+    ctx.save();
+    ctx.fillStyle = "rgba(230, 162, 74, .055)";
+    ctx.fillRect(aL, 124, aR - aL, 96);
+    ctx.setLineDash([3, 4]);
+    line(aL, 124, aL, 220, "rgba(230, 162, 74, .25)", 1);
+    line(aR, 124, aR, 220, "rgba(230, 162, 74, .25)", 1);
+    ctx.restore();
+    CT.label(ctx, "A 带", (aL + aR) / 2, 136, { font: "8.5px " + MONO, color: "rgba(230, 162, 74, .55)", align: "center", stroke: false });
+
+    /* 长度括号 */
+    ctx.save();
+    ctx.strokeStyle = "rgba(211, 222, 213, .4)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(zL, 112); ctx.lineTo(zL, 104); ctx.lineTo(zR, 104); ctx.lineTo(zR, 112);
+    ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "肌节长度 " + animLen.toFixed(2) + " µm", cx, 101, {
+      font: "9px " + MONO, color: "rgba(211, 222, 213, .6)", align: "center", stroke: false,
+    });
+
+    /* 钙离子云 */
+    const nCa = Math.round(ca * 26);
+    for (let i = 0; i < nCa; i++) {
+      const a = i * 2.399;
+      const x = cx + Math.cos(a) * (40 + (i * 37) % 330);
+      const y = 148 + Math.sin(a * 1.7) * 58 + Math.sin(phase + i) * 3;
+      ctx.globalAlpha = .22 + .45 * ca;
+      ctx.fillStyle = C.mint;
+      ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * .5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* Z 线 */
+    [zL, zR].forEach(function (x) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(211, 222, 213, .75)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, 132); ctx.lineTo(x, 232); ctx.stroke();
+      ctx.strokeStyle = "rgba(211, 222, 213, .25)";
+      ctx.lineWidth = 1;
+      for (let k = -40; k <= 40; k += 10) {
+        ctx.beginPath(); ctx.moveTo(x, 188 + k); ctx.lineTo(x + (k % 20 === 0 ? 6 : -6), 188 + k + 6); ctx.stroke();
+      }
+      ctx.restore();
+    });
+    CT.label(ctx, "Z", zL, 246, { font: "9px " + MONO, color: "rgba(211, 222, 213, .65)", align: "center", stroke: false });
+    CT.label(ctx, "Z", zR, 246, { font: "9px " + MONO, color: "rgba(211, 222, 213, .65)", align: "center", stroke: false });
+
+    /* 细丝（肌动蛋白）：从两侧 Z 线向内 */
+    function thin(xStart, dir, y) {
+      const xEnd = xStart + dir * 1.0 * scale;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(99, 211, 173, .95)";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(xStart, y); ctx.lineTo(xEnd, y); ctx.stroke();
+      ctx.strokeStyle = "rgba(12, 60, 46, .65)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xStart, y); ctx.lineTo(xEnd, y); ctx.stroke();
+      ctx.restore();
+
+      /* 原肌球蛋白：钙低时盖住结合位点 */
+      ctx.save();
+      ctx.strokeStyle = ca < .25 ? "rgba(223, 106, 82, .75)" : "rgba(125, 150, 138, .28)";
+      ctx.lineWidth = ca < .25 ? 3 : 1.4;
+      ctx.setLineDash(ca < .25 ? [] : [4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(xStart, y - 5);
+      ctx.lineTo(xEnd, y - 5);
+      ctx.stroke();
+      ctx.restore();
+      return xEnd;
+    }
+    const leftTip = thin(zL, 1, yTop);
+    const rightTip = thin(zR, -1, yTop);
+    thin(zL, 1, yBot);
+    thin(zR, -1, yBot);
+
+    /* 粗丝（肌球蛋白） */
+    ctx.save();
+    ctx.beginPath();
+    const thickL = cx - 0.8 * scale, thickR = cx + 0.8 * scale;
+    ctx.moveTo(thickL, cy);
+    ctx.quadraticCurveTo(thickL + 18, cy - 9, thickL + 44, cy - 7);
+    ctx.lineTo(thickR - 44, cy - 7);
+    ctx.quadraticCurveTo(thickR - 18, cy - 9, thickR, cy);
+    ctx.quadraticCurveTo(thickR - 18, cy + 9, thickR - 44, cy + 7);
+    ctx.lineTo(thickL + 44, cy + 7);
+    ctx.quadraticCurveTo(thickL + 18, cy + 9, thickL, cy);
+    ctx.closePath();
+    const tg = ctx.createLinearGradient(0, cy - 8, 0, cy + 8);
+    tg.addColorStop(0, "#f0bb6c");
+    tg.addColorStop(1, "#b06b2b");
+    ctx.fillStyle = tg;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 214, 154, .4)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "肌球蛋白（粗丝）", cx, cy + 4, {
+      font: "9px " + MONO, color: "rgba(28, 18, 4, .85)", align: "center", stroke: false,
+    });
+
+    /* 横桥：沿粗丝排列的肌球蛋白头 */
+    const heads = 11;
+    for (let i = 0; i < heads; i++) {
+      const x = thickL + 30 + i * (thickR - thickL - 60) / (heads - 1);
+      for (let side = 0; side < 2; side++) {
+        const yBase = cy + (side === 0 ? -6 : 6);
+        const yActin = side === 0 ? yTop : yBot;
+        const inOverlap = (x >= zL && x <= leftTip) || (x >= rightTip && x <= zR);
+        const attached = inOverlap && ca > .18 && atp > .04;
+        const swing = Math.sin(phase * 1.3 + i * .85 + side * 1.7);
+        const headX = x + (attached ? 9 + swing * 5 : 6 + swing * 4);
+        const headY = side === 0 ? yBase - 12 - swing * 3 : yBase + 12 + swing * 3;
+        ctx.save();
+        ctx.strokeStyle = attached ? "rgba(230, 162, 74, .95)" : "rgba(230, 162, 74, .35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, yBase); ctx.lineTo(headX, headY); ctx.stroke();
+        ctx.fillStyle = attached ? C.amber : "rgba(230, 162, 74, .4)";
+        ctx.beginPath(); ctx.ellipse(headX, headY, 4.5, 2.6, swing * .4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (attached && side === 0) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(99, 211, 173, .35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(headX, headY); ctx.lineTo(headX + 4, yActin + 2); ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    /* ATP 火花 */
+    if (atp > .05) {
+      for (let i = 0; i < 7; i++) {
+        const x = thickL + 50 + ((i * 97 + phase * 30) % (thickR - thickL - 100));
+        const y = cy - 13 + Math.sin(phase * 2 + i) * 3;
+        ctx.globalAlpha = .25 + .45 * atp;
+        ctx.fillStyle = C.amber;
+        ctx.beginPath(); ctx.arc(x, y, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* 标签 */
+    CT.label(ctx, "肌动蛋白（细丝）", 42, 154, { font: "8.5px " + MONO, color: "rgba(99, 211, 173, .8)", stroke: false });
+    ctx.save();
+    ctx.strokeStyle = "rgba(99, 211, 173, .28)";
+    ctx.beginPath(); ctx.moveTo(128, 157); ctx.lineTo(168, 164); ctx.stroke();
+    ctx.restore();
+
+    if (ca < .2) {
+      CT.label(ctx, "钙不足：原肌球蛋白盖住结合位点，横桥无法结合", 500, 276, {
+        font: "10px " + MONO, color: C.red, align: "center", stroke: false,
+      });
+    } else if (atp < .08) {
+      CT.label(ctx, "ATP 耗尽：横桥卡在结合状态（尸僵）", 500, 276, {
+        font: "10px " + MONO, color: C.red, align: "center", stroke: false,
+      });
+    } else {
+      CT.label(ctx, "Ca²⁺ 开关打开 · ATP 水解驱动横桥循环", 500, 276, {
+        font: "9.5px " + MONO, color: "rgba(99, 211, 173, .7)", align: "center", stroke: false,
+      });
+    }
+  }
+
+  function chartBase(x, y, w, h, title, xlab, ylab, ylab2) {
+    ctx.save();
+    CT.rr(ctx, x, y, w, h, 8);
+    ctx.fillStyle = "rgba(6, 20, 16, .55)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .85)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, title, x + 14, y + 20, { font: "600 10px " + MONO, color: C.amber, stroke: false });
+    if (ylab2) CT.label(ctx, ylab2, x + w - 14, y + 20, { font: "8.5px " + MONO, color: C.cyan, align: "right", stroke: false });
+    const x0 = x + 48, x1 = x + w - 16;
+    const y0 = y + 34, y1 = y + h - 30;
+    /* 网格 */
+    ctx.save();
+    ctx.strokeStyle = "rgba(125, 150, 138, .13)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const yy = y0 + (y1 - y0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      const xx = x0 + (x1 - x0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
+    }
+    ctx.restore();
+    CT.label(ctx, xlab, (x0 + x1) / 2, y1 + 24, { font: "8.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, ylab, x0 - 8, y0 + 8, { font: "8.5px " + MONO, color: C.dim, align: "right", stroke: false });
+    return { x0: x0, x1: x1, y0: y0, y1: y1 };
+  }
+
+  function drawCurves(m) {
+    /* 力—速度 + 功率 */
+    const A = chartBase(26, 322, 576, 222, "力—速度 / 功率", "速度 / Vmax", "力 / F0", "功率 / Pmax");
+    ctx.save();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = C.amber;
+    ctx.beginPath();
+    for (let f = 0; f <= 1.0001; f += .02) {
+      const v = (1 - f) / (1 + 4 * f);
+      const px = A.x0 + v * (A.x1 - A.x0);
+      const py = A.y1 - f * (A.y1 - A.y0);
+      if (f === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C.cyan;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let f = 0; f <= 1.0001; f += .02) {
+      const v = (1 - f) / (1 + 4 * f);
+      const p = (f * v) / 0.0952;
+      const px = A.x0 + v * (A.x1 - A.x0);
+      const py = A.y1 - p * (A.y1 - A.y0);
+      if (f === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    /* 当前点 */
+    const px = A.x0 + m.vRel * (A.x1 - A.x0);
+    const py = A.y1 - load * (A.y1 - A.y0);
+    const pp = A.y1 - (m.pMax > 0 ? m.power / m.pMax : 0) * (A.y1 - A.y0);
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = "rgba(211, 222, 213, .25)";
+    ctx.beginPath(); ctx.moveTo(px, A.y0); ctx.lineTo(px, A.y1); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = C.amber;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.cyan;
+    ctx.beginPath(); ctx.arc(px, pp, 4, 0, Math.PI * 2); ctx.fill();
+    CT.label(ctx, "当前负载 " + (load * 100).toFixed(0) + "%", Math.min(px + 8, A.x1 - 82), Math.max(A.y0 + 14, py - 8), {
+      font: "9px " + MONO, color: C.amber, stroke: true,
+    });
+
+    /* 轴刻度 */
+    CT.label(ctx, "0", A.x0, A.y1 + 12, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, "1", A.x1, A.y1 + 12, { font: "8px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, "1", A.x0 - 6, A.y0 + 3, { font: "8px " + MONO, color: C.dim, align: "right", stroke: false });
+    CT.label(ctx, "0", A.x0 - 6, A.y1 + 3, { font: "8px " + MONO, color: C.dim, align: "right", stroke: false });
+    /* 长度—张力 */
+    const B = chartBase(618, 322, 356, 222, "长度—张力", "肌节长度 / µm", "力 / F0");
+    ctx.save();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = C.mint;
+    ctx.beginPath();
+    for (let L = 1.4; L <= 3.6001; L += .02) {
+      const ov = overlap(L);
+      const bx = B.x0 + (L - 1.4) / 2.2 * (B.x1 - B.x0);
+      const by = B.y1 - ov * (B.y1 - B.y0);
+      if (L === 1.4) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    const bx = B.x0 + (len - 1.4) / 2.2 * (B.x1 - B.x0);
+    const by = B.y1 - m.ov * (B.y1 - B.y0);
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = "rgba(211, 222, 213, .25)";
+    ctx.beginPath(); ctx.moveTo(bx, B.y0); ctx.lineTo(bx, B.y1); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = C.mint;
+    ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
+    CT.label(ctx, len.toFixed(2) + " µm", bx, by - 9, {
+      font: "9px " + MONO, color: C.mint, align: "center", stroke: true,
+    });
+    CT.label(ctx, "2.2", B.x0 + (2.2 - 1.4) / 2.2 * (B.x1 - B.x0), B.y1 + 12, {
+      font: "8px " + MONO, color: C.dim, align: "center", stroke: false,
+    });
+    CT.label(ctx, "最优平台", B.x0 + (2.2 - 1.4) / 2.2 * (B.x1 - B.x0), B.y0 + 12, {
+      font: "8.5px " + MONO, color: "rgba(99, 211, 173, .7)", align: "center", stroke: false,
+    });
+  }
+
+  function paintStats(m) {
+    const f = document.getElementById("mvForce");
+    if (!f) return;
+    f.textContent = (load * m.act * m.ov).toFixed(2) + " F₀";
+    document.getElementById("mvSpeed").textContent = m.vRel.toFixed(2) + " Vmax";
+    document.getElementById("mvPower").textContent = (m.pMax > 0 ? m.power / m.pMax : 0).toFixed(2) + " Pmax";
+    document.getElementById("mvAtpOut").textContent = (0.15 + 0.85 * m.vRel).toFixed(2) + "×";
+    document.getElementById("mvLenOut").textContent = len.toFixed(2) + " µm";
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    CT.bg(ctx, LW, LH, true);
+    CT.label(ctx, "肌肉功率台 / MUSCLE BENCH", 26, 28, { font: "600 11px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "负载 " + (load * 100).toFixed(0) + "% · 钙 " + (ca * 100).toFixed(0) + "% · ATP " + (atp * 100).toFixed(0) + "%", 26, 45, {
+      font: "9.5px " + MONO, color: C.dim, stroke: false,
+    });
+    CT.label(ctx, type === "fast" ? "FAST TWITCH" : "SLOW TWITCH", 974, 28, {
+      font: "600 10px " + MONO, color: type === "fast" ? C.red : C.mint, align: "right", stroke: false,
+    });
+
+    const m = calc();
+    drawSarcomere(m);
+    drawCurves(m);
+    paintStats(m);
+  }
+
+  /* 控件 */
+  CT.range("mvCa", function (v) { ca = v / 100; draw(); return v + "%"; });
+  CT.range("mvLoad", function (v) { load = v / 100; draw(); return v + "%"; });
+  CT.range("mvAtp", function (v) { atp = v / 100; draw(); return v + "%"; });
+  CT.range("mvLen", function (v) { len = v / 10; animLen = len; lastLen = len; draw(); return len.toFixed(1) + " µm"; });
+
+  const slow = document.getElementById("mvSlow"), fast = document.getElementById("mvFast");
+  function setType(t) {
+    type = t;
+    slow.setAttribute("aria-pressed", t === "slow" ? "true" : "false");
+    fast.setAttribute("aria-pressed", t === "fast" ? "true" : "false");
+    draw();
+  }
+  if (slow) slow.addEventListener("click", function () { setType("slow"); });
+  if (fast) fast.addEventListener("click", function () { setType("fast"); });
+
+  /* 动画 */
+  if (!CT.reduced) {
+    CT.ticker(function (dt) {
+      if (len !== lastLen) { animLen = len; lastLen = len; }
+      const m = calc();
+      if (m.vRel > .02) {
+        animLen -= (0.12 + 0.95 * m.vRel) * dt * 0.5;
+        if (animLen < len - 0.48) animLen = len;
+      } else {
+        animLen = len;
+      }
+      phase += dt * (1.5 + 7 * m.vRel) * (0.25 + 0.75 * atp);
+      draw();
+    }, 30);
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
+

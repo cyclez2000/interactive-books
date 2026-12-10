@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 课 · 两种寿命：活多久，与活得好多久 — 《超越百岁》长寿工坊</title>
+<meta name="description" content="《超越百岁》第一课：寿命和健康跨度是两把不同的尺子。用生命曲线模拟器，把「活多久」与「活得好多久」画成同一条线，看清真正值得延长的那一段。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 课私有样式 c01- ===== */
+.c01-out { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--line-strong); background: var(--card); }
+.c01-out h4 { margin: 0 0 8px; font-size: 14.5px; }
+.c01-out p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c01-out p:last-child { margin-bottom: 0; }
+.c01-out ul { margin: 6px 0 9px; padding-left: 1.2em; }
+.c01-out li { font-size: 12.8px; line-height: 1.8; color: var(--ink-2); margin: 0 0 5px; }
+.c01-out strong { color: var(--ink); }
+.c01-off { display: none; }
+.c01-controls { display: grid; gap: 14px; margin: 4px 0 16px; }
+.c01-ctl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+.c01-ctl label { font-size: 13.5px; color: var(--ink-2); font-family: var(--serif); font-weight: 700; }
+.c01-ctl output { font-family: var(--mono); font-size: 13px; color: var(--zhu); }
+.c01-ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--panel-2); }
+.c01-ctl .c01-unit { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
+.c01-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.c01-life { border: 1px solid var(--line-strong); background: var(--paper-2); padding: 14px 14px 10px; }
+.c01-life-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+.c01-life-top b { font-family: var(--serif); font-size: 14px; }
+.c01-life-top span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c01-bar { position: relative; display: flex; height: 46px; border: 1px solid var(--line-strong); background: var(--card); overflow: hidden; }
+.c01-bar .c01-seg-health { background: linear-gradient(180deg, color-mix(in srgb, var(--dian) 78%, white), var(--dian)); }
+.c01-bar .c01-seg-sick { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--zhu) 72%, white) 0 8px, var(--zhu) 8px 16px); }
+.c01-bar .c01-seg-label { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--kai); font-size: 11.5px; color: var(--on-accent); text-shadow: 0 1px 2px rgba(0,0,0,0.35); padding: 0 8px; white-space: nowrap; }
+.c01-axis { display: flex; justify-content: space-between; margin-top: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+.c01-axis i { font-style: normal; }
+.c01-read { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 0; }
+.c01-read .c01-rc { border: 1px solid var(--line); background: var(--card); padding: 10px 12px; }
+.c01-read .c01-rc span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--jin-2); }
+.c01-read .c01-rc b { display: block; font-family: var(--serif); font-size: 24px; line-height: 1.25; margin: 3px 0 1px; color: var(--ink); }
+.c01-read .c01-rc em { font-style: normal; font-size: 11px; color: var(--ink-3); }
+.c01-read .c01-rc.warn b { color: var(--zhu); }
+.c01-read .c01-rc.good b { color: var(--dian); }
+.c01-note { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 42%, var(--card)); font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c01-note b { color: var(--ink); }
+.c01-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 34%, var(--card)); }
+.c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c01-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c01-read { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">∞</span><span><span class="bt">超越百岁</span> <span class="bs">长寿工坊</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 01 / 08 · PART I</span>
+<span class="tb-title">两种寿命</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">LESSON 01 · TWO KINDS OF LIFE</p>
+<p class="chapno">第 <b>01</b> / 08 课 · PART I · 诊断：寿命与风险 · <span class="coords">约 30 分钟</span></p>
+<h1>两种寿命：<br>活多久，与活得好多久</h1>
+<p class="lede">林越四十五岁，体检报告上第一次出现了几个箭头：低密度脂蛋白偏高、空腹血糖 6.1、B 超写着轻度脂肪肝（教学示例）。医生说不严重，注意饮食、明年复查。他把报告折起来塞进包里，继续加班。直到半年后父亲脑梗，在医院躺了三年才走——那三年里父亲认得人，却再也没能自己下床。葬礼上林越忽然想到：父亲活到了八十二岁，可最后那三年，算不算「活着」？我们习惯用「活了多久」评价一生，却几乎从不问「最后那些年是怎么过的」。这一课要练的，就是换一把尺子。</p>
+<p class="bookmap">原书对应：<b>健康跨度与寿命</b> · 边际十年 · 带病期的压缩（大意）· 全书总目标</p>
+</header>
+
+<!-- ================= 工位 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">工位 01</span>
+<h2>生命曲线模拟器</h2>
+<span class="station-sub">THE LIFE CURVE</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>把「活多久」拆成两段</h3>
+<p class="mini">这件工具只做一件事：让你把一条命画成两段——能自己生活的「健康跨度」，与需要别人照顾的「依赖期」。四个滑杆调的是你的假设，不是预测；曲线越靠右，依赖期越长。这是本教程的教学模型，不是原书公式，更不是寿命预测。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料 · 一次体检与一场葬礼</span><span>EXHIBIT 01 · 教学示例</span></div>
+<p class="quote">「我爸活了八十二岁，最后三年在床上。我妈的身体比他差多了，可她现在七十八，还每天自己买菜、自己坐公交去医院复查。有时候我会想，到底谁活得比较长？」——林越，四十五岁，项目经理（教学示例）。</p>
+<p>这个问题里没有医学，只有一把被用错了的尺子。要回答它，先得把「活多久」拆成两件事：活了多少年，以及有多少年是自己说了算的。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">生命曲线模拟器 · 调三个数，看两段人生</span>
+<span class="wb-status" id="c01-status" aria-live="polite">健康跨度占比 88% · 依赖期约 6 年</span>
+</div>
+<div class="wb-body">
+
+<div class="c01-controls">
+<div class="c01-ctl">
+<label for="c01-age">现在的年龄</label>
+<output id="c01-age-out" for="c01-age">40 岁</output>
+<input type="range" id="c01-age" min="25" max="75" step="1" value="40" aria-describedby="c01-age-out">
+</div>
+<div class="c01-ctl">
+<label for="c01-healthy">健康自主终点：你预计还能完全自理的年龄</label>
+<output id="c01-healthy-out" for="c01-healthy">82 岁</output>
+<input type="range" id="c01-healthy" min="55" max="100" step="1" value="82" aria-describedby="c01-healthy-out">
+</div>
+<div class="c01-ctl">
+<label for="c01-life">寿命终点：一条命的最后一岁</label>
+<output id="c01-life-out" for="c01-life">88 岁</output>
+<input type="range" id="c01-life" min="60" max="110" step="1" value="88" aria-describedby="c01-life-out">
+</div>
+<div class="c01-ctl">
+<label for="c01-target">你希望健康跨度占余生的比例</label>
+<output id="c01-target-out" for="c01-target">90%</output>
+<input type="range" id="c01-target" min="60" max="99" step="1" value="90" aria-describedby="c01-target-out">
+</div>
+</div>
+
+<div class="c01-presets" role="group" aria-label="预设情形">
+<button class="btn ghost small" type="button" data-preset="average">平均情形</button>
+<button class="btn ghost small" type="button" data-preset="compressed">高压缩情形</button>
+<button class="btn ghost small" type="button" data-preset="warning">预警情形</button>
+</div>
+
+<div class="c01-life" aria-live="polite">
+<div class="c01-life-top"><b>你设定的那条命</b><span>LIFE CURVE · 教学模型</span></div>
+<div class="c01-bar" id="c01-bar" role="img" aria-label="生命曲线：健康跨度与依赖期的比例">
+<div class="c01-seg-health" id="c01-seg-health"></div>
+<div class="c01-seg-sick" id="c01-seg-sick"></div>
+<span class="c01-seg-label" id="c01-seg-label">健康跨度</span>
+</div>
+<div class="c01-axis"><i>现在 <span id="c01-axis-now">40</span> 岁</i><i>健康终点 <span id="c01-axis-healthy">82</span> 岁</i><i>生命终点 <span id="c01-axis-life">88</span> 岁</i></div>
+</div>
+
+<div class="c01-read">
+<div class="c01-rc"><span>健康跨度</span><b id="c01-r-healthy">42</b><em>年（可自理）</em></div>
+<div class="c01-rc" id="c01-rc-sick"><span>依赖期</span><b id="c01-r-sick">6</b><em>年（需人照顾）</em></div>
+<div class="c01-rc" id="c01-rc-ratio"><span>健康占比</span><b id="c01-r-ratio">88%</b><em>健康跨度 / 余生</em></div>
+<div class="c01-rc" id="c01-rc-gap"><span>离你的目标</span><b id="c01-r-gap">2%</b><em>还差几个百分点</em></div>
+</div>
+
+<p class="c01-note"><b>怎么读：</b>绿色是「自己说了算」的年数，红色是「需要别人照顾」的年数。模型里有两个开关你其实能影响：红色段从哪一年开始（健康自主终点），以及它有多长。蓝色滑杆只是你的期望，不改变模型读数。</p>
+
+<div class="c01-out c01-off" id="c01-out" aria-live="polite"></div>
+
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c01-submit" type="button">读取我的曲线</button>
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint" id="c01-hint">先调滑杆，看看绿色与红色各占多少，再点「读取我的曲线」。</span>
+</div>
+</div>
+
+<div class="c01-conclusion c01-off" id="c01-conclusion">
+<h4>收束 · 这个动作交给了你什么</h4>
+<p>「活多久」是寿命，「活得好多久」是健康跨度。同一段余生，健康跨度占九成的人和占六成的人，过的是两种完全不同的晚年：前者在公园里追上孙子，后者在病床上被翻动身体。真正值得投资的不是最后多活的那几年，而是<b>依赖期开始的那一年，能不能往后推、能不能变短</b>。</p>
+<p>边界也要说清楚：这是教学模型，不是寿命预测，更不是「努力就能掌控」的承诺。遗传、意外、医疗条件、经济状况都会改变结果；有人再怎么努力也会生病。你唯一能做的，是把「健康那一段」的概率提高一点、把「依赖那一段」的概率压低一点——而这已经值得了。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>健康跨度不等于「永远不生病」。它的意思是：即使带着慢性病，你仍然能自己吃饭、走路、思考、决定自己的生活。带着高血压活到九十岁还能旅行，和没病却在七十岁卧床，是两回事。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>同一段余生，两种过法</h2>
+<p>我们评价一个人的一生，几乎只用一把尺子：活了多少年。墓碑上刻生卒年，讣告里写「享年八十有二」，亲戚们说「他算长寿了」。可如果你真的陪一位老人走过最后几年，就会知道「长寿」这个词有多粗：有人八十岁还在自己修水管、坐高铁去看老朋友；有人在同样的八十岁，已经三年没有下过楼，吃饭要人喂，翻身要人帮，清醒的时候多，能做的事少。两个人的寿命一样长，过的却是两种人生。</p>
+<p>阿提亚把这两件事分开命名：<b>寿命（lifespan）</b>是你活了多少年；<b>健康跨度（healthspan）</b>是其中身体与心智都还够用、生活能自己安排的那些年。前者是一条线，后者是这条线里颜色不同的两段。多数人把全部注意力放在线有多长，却很少看颜色的比例。</p>
+<p>这不是文字游戏。比例一变，晚年的样子就全变了。健康跨度占九成，意味着八十五岁去世的人到八十三岁还能自己出门；占六成，意味着同样八十五岁去世的人，从六十多岁起就需要人照顾。死亡的时间没变，人生的内容差了二十年。</p>
+
+<h2><span class="h2no">1.2</span>为什么医疗越发达，那段「不好受的时间」反而变长了</h2>
+<p>过去一百年，人类最伟大的成就之一，是把急性病从「要命」变成「能治」：感染、创伤、心梗、中风，原本会迅速结束生命的，现在大多能被抢救回来。这当然是好事。但它带来一个副作用：很多原本会很快结束的病程，被拉成了一条很长、很慢的下坡路。人活下来了，却带着受损的心脏、衰弱的肌肉、退化的认知，一年一年地往下走。</p>
+<p>阿提亚用「<b>边际十年（marginal decade）</b>」来指生命最后那十年。他关心的问题很直接：这十年，是一个人还能去公园、见朋友、抱孙辈的十年，还是插着管子、认不出家人的十年？医学 2.0 擅长把死亡往后推，却很少认真经营这十年；而真正决定一个人晚年体验的，恰恰是这十年。</p>
+<p>这就是为什么「压缩带病期」这个说法值得记住（大意）：不是不让你生病，也不是追求长生，而是把「需要别人照顾」的那段时间尽量往后推、尽量压短，让生命的结尾更接近「突然结束」，而不是「漫长衰败」。这件事没有开关，只能靠几十年的积累慢慢改变。</p>
+<p>把话说得更直白些：如果一个人活到九十岁，但从七十岁起就需要别人照顾，那么他真正「赚到」的，其实是前面那七十年；后面二十年只是用医疗系统换来的时间。时间当然宝贵，可如果这段时间里他既不能自己出门，也不能决定今天吃什么，那它和「多活了几年」就不是同一件事。医疗能把死亡往后推，却未必能把生活一起往后推——后面这件事，得由你自己提前经营。</p>
+
+<h2><span class="h2no">1.3</span>最后十年，其实是你现在正在写的</h2>
+<p>人有一种顽固的错觉：老是以后的事，等退休了再管。可身体的很多能力，是缓慢复利的：肌肉量、骨密度、心肺功能、平衡能力、认知储备，都在四十岁以后悄悄往下走，而且下坡的坡度取决于你现在怎么用它。等到六十岁发现爬楼开始喘，那不是六十岁那年出的问题，而是前面二十年一点点攒出来的。</p>
+<p>更麻烦的是，功能下降不是线性的。一个人可能很多年都只是「有点累」，然后在某一次摔倒、一次感染、一次手术之后突然掉一个台阶，再也回不到原来的水平。你以为是意外，其实是那天之前，身体已经只剩一格电了。<b>健康的老年不是老出来的，是攒出来的。</b></p>
+<p>这种下坡最阴险的地方，是它几乎没有痛感。肌肉少一点、骨密度低一点、心肺差一点、平衡弱一点，体检单上都不会标红，日常也感觉不出来；直到某一天需要多用一点储备——爬一段没电梯的楼梯、拎一袋米上楼、发一场烧、做一次小手术——余量不够的人才突然发现，自己已经站在那个台阶下面了。储备不是等出事才去借的东西，它只能提前存。</p>
+<p>这也是「从终点往回推」的意义：先想清楚你希望八十岁、九十岁还能做什么，再倒推今天该保住哪些能力。等你真的老了再去想，可选项会少很多。第 04 课会给你一件专门做这件事的工具，这一课你只需要先承认：最后十年不是命，是你现在每天都在写的一封信。</p>
+
+<div class="callout tip"><span class="tag">做法</span><p>今晚花五分钟，写下三件你希望自己八十五岁还能做的事——不是「身体健康」这种愿望，而是具体动作：自己爬五层楼、抱得动孙辈、独自坐地铁去看一场展览、自己剪脚趾甲。写完再看一眼：这三件事里，有哪一件是今天的你已经在为它积累的？如果没有，那它就是你这周要动起来的第一件事。</p></div>
+
+<h2><span class="h2no">1.4</span>体检报告上的「正常」，量不出你担心的事</h2>
+<p>多数人的健康信息来自一年一次的体检：抽血、B 超、心电图，报告上排着一列指标和「正常/异常」。这套系统很有用，但它回答的是「你现在有没有病」，而不是「你十年后还有多少功能」。一个久坐、肌肉很少、平衡很差的人，体检可以全部正常；一个血压偏高、血糖在边缘、从不运动的人，也可能被写一句「未见明显异常，建议随访」。</p>
+<p>所以医学 3.0 的第一件事，是把问题从「有没有病」换成「风险有多大、功能还剩多少」（下一课展开）。它不否定体检，而是在体检之外再加几个维度：你的心肺能力如何？力量够不够？睡眠规律吗？血糖和血脂在什么趋势上？家族里有哪些早发疾病？这些问题没有一项能靠一次体检的「正常」回答。</p>
+<p>但也要小心另一个极端：把所有指标都当成敌人，每天称体重、测血糖、刷健康资讯，越看越焦虑。指标是地图，不是领土；你关心的不是数字本身，而是数字背后的生活——能不能自己走路、能不能睡得着、能不能有力气抱孩子。别让「管理健康」变成新的焦虑来源。具体检查项目与指标解读，请与医生讨论。</p>
+<p>一个实用的练习是：下次拿到体检报告，先别急着看箭头，挑出三个你想问医生的问题——这个指标过去三年的趋势是什么？它和我的家族史、我的症状有什么关系？如果现在不处理，五年后可能会怎样？能问出这三个问题，你就已经从「等结果」变成了「参与判断」；至于答案，交给医生，而不是交给搜索引擎。</p>
+
+<h2><span class="h2no">1.5</span>这一课真正要你带走的一个判断</h2>
+<p>如果这一课只留一句话，那就是：<b>把「活得更久」换成「把能自己活的那一段拉长」。</b>这不是鸡汤，它会改变你很多具体选择：你会更在意今天有没有动、睡没睡够、有没有一个能说话的人，而不只是体检单上有没有箭头；你会愿意为十年后的自己做一点今天不舒服的事；你也会在父母老去时，更早地问医生「怎么保住功能」，而不只是「怎么延长生命」。</p>
+<p>接下来七课会带你把这件事拆开：先看清医学思维的差别（第 02 课），再认四类主要风险（第 03 课），然后从终点往回推（第 04 课），最后落到运动、营养、睡眠、情绪这四根行为支柱上（第五根「外源性分子」是工具，本教程只讲证据与边界）。你不需要一次改完，只要每次只动一个最小动作。</p>
+<p>也不必把这一课当成新的人生纲领。它更像一次换尺子：以前你问「我还能活多少年」，现在你问「我还能自己活多少年」；以前你为体检单上的箭头焦虑，现在你知道该带着哪三个问题去见医生。尺子换了，很多小决定的方向就会跟着变——今天多走二十分钟、今晚早睡半小时、这周给一个老朋友打电话，这些事突然有了理由。</p>
+<blockquote class="quote-block">大意是：我们真正该担心的，不是死亡本身，而是死之前那十年——那时你还在，却已经不能过自己想过的生活；所以目标不是活得更久，而是把「活得像自己」的时间尽量延长。<span class="src">——阿提亚论健康跨度与边际十年（大意）</span></blockquote>
+
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「健康跨度」很容易被误读成新的自律竞赛：好像只要吃得干净、练得够狠，就能保证晚年体面。不是的。遗传、意外、医疗条件、经济状况、照护责任都会改变结果，有人一辈子自律仍然生病，有人抽烟喝酒也活到九十。这本教程谈的是<b>概率与选择</b>，不是因果保证，更不是把「生病」归咎于个人不努力。你能做的，只是在你还能选择的时候，多留一点余地。</p></div>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">「健康跨度」（healthspan）最准确的含义是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>一个人活了多少年。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>一生中身体与心智都还够用、生活能自己安排的那些年。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>完全没有慢性病的年数。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>从退休到去世的时间。</span></button>
+<p class="explain">健康跨度说的是「功能还在的年数」，不等于「没有病」：带着控制良好的慢性病、仍能自理与决策，也算健康跨度。A 说的是寿命；C 把健康跨度窄化成「无病」，忽略了很多带病仍能好好生活的人；D 把退休年龄当成分界，退休并不等于失能。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">「边际十年」（marginal decade）指的是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>二十五岁到三十五岁这段最能拼的十年。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>退休后的第一个十年。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>生命最后那十年，决定晚年是生活还是漫长的衰退。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>医学上宣布无法治疗之后的十年。</span></button>
+<p class="explain">边际十年是全书的核心意象：它指生命最后的那十年，也是最容易被医疗系统忽略的一段。教程关心的是这十年里人还能不能自主生活，而不是把它当成「等死的时间」。A、B 把人生阶段错位；D 把它误解成临终阶段，实际上很多人进入边际十年时还没有明确的绝症诊断。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">关于「只延长寿命」，下面哪种判断是对的？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要活得够久，健康跨度自然会跟着变长。</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>寿命是唯一能测量的指标，所以只能盯它。</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>现代医疗已经把带病期缩短了，所以不用再管。</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>如果延长的只是依赖别人的年份，那多活的那些年未必值得。</span></button>
+<p class="explain">关键在「延长的部分是什么」。医疗进步救回了急性事件，却可能把病程拉成漫长的失能期；如果多出来的年份需要别人全天照顾、再也无法过自己的生活，那它和「多活了几年」不是同一件事。A 把两个指标混为一谈；B 忽略了功能指标；C 与事实相反，带病期在很多地区反而在变长（大意）。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">百岁簿</span>
+<span class="wb-title">你的百岁簿</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下你希望自己八十五岁还能做的三件具体的事（动作，不是愿望），以及今天就能为其中一件做的一个最小动作。最后补一句：如果只能保住一件，你保哪一件？（只存在你自己的浏览器里，不会上传。）</p>
+<textarea class="memo" data-note="ch01-note" rows="6" aria-label="第 01 课百岁簿：八十五岁还想做的三件事与今天的最小动作" placeholder="例如：1）自己拎着菜上三楼；2）抱得动未来的孙辈；3）一个人坐高铁去看展览。今天的最小动作：下班提前一站下车，走二十分钟，顺便练两次单脚站立。只能保一件的话，我保「拎菜上三楼」——它同时需要力量和平衡……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="../index.html"><span class="dir">← 课程总览</span><span class="t">回到八课目录</span></a>
+<a class="next" href="ch02-yixue.html"><span class="dir">下一课 →</span><span class="t">医学 3.0：等病来，还是提前防</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是学习材料，不构成医疗建议；检查项目与用药请与医生讨论。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var AGE = 40, HEALTHY = 82, LIFE = 88, TARGET = 90;
+var PRESETS = {
+  average:    { age: 40, healthy: 80, life: 88, target: 90 },
+  compressed: { age: 40, healthy: 92, life: 96, target: 92 },
+  warning:    { age: 45, healthy: 70, life: 88, target: 90 }
+};
+
+var els = {
+  age: document.getElementById("c01-age"),
+  healthy: document.getElementById("c01-healthy"),
+  life: document.getElementById("c01-life"),
+  target: document.getElementById("c01-target"),
+  ageOut: document.getElementById("c01-age-out"),
+  healthyOut: document.getElementById("c01-healthy-out"),
+  lifeOut: document.getElementById("c01-life-out"),
+  targetOut: document.getElementById("c01-target-out"),
+  status: document.getElementById("c01-status"),
+  bar: document.getElementById("c01-bar"),
+  segHealth: document.getElementById("c01-seg-health"),
+  segSick: document.getElementById("c01-seg-sick"),
+  segLabel: document.getElementById("c01-seg-label"),
+  axisNow: document.getElementById("c01-axis-now"),
+  axisHealthy: document.getElementById("c01-axis-healthy"),
+  axisLife: document.getElementById("c01-axis-life"),
+  rHealthy: document.getElementById("c01-r-healthy"),
+  rSick: document.getElementById("c01-r-sick"),
+  rRatio: document.getElementById("c01-r-ratio"),
+  rGap: document.getElementById("c01-r-gap"),
+  rcSick: document.getElementById("c01-rc-sick"),
+  rcRatio: document.getElementById("c01-rc-ratio"),
+  rcGap: document.getElementById("c01-rc-gap"),
+  out: document.getElementById("c01-out"),
+  feedback: document.getElementById("c01-feedback"),
+  conclusion: document.getElementById("c01-conclusion"),
+  hint: document.getElementById("c01-hint"),
+  submit: document.getElementById("c01-submit"),
+  reset: document.getElementById("c01-reset")
+};
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function readInputs() {
+  AGE = parseInt(els.age.value, 10);
+  HEALTHY = parseInt(els.healthy.value, 10);
+  LIFE = parseInt(els.life.value, 10);
+  TARGET = parseInt(els.target.value, 10);
+  // 逻辑约束：健康终点至少比现在晚 2 年；寿命终点至少比健康终点晚 1 年
+  var minHealthy = Math.min(99, AGE + 2);
+  if (HEALTHY < minHealthy) { HEALTHY = minHealthy; els.healthy.value = HEALTHY; }
+  if (LIFE < HEALTHY + 1) { LIFE = HEALTHY + 1; els.life.value = LIFE; }
+  if (LIFE > 110) { LIFE = 110; els.life.value = LIFE; }
+}
+
+function model() {
+  var remaining = Math.max(1, LIFE - AGE);
+  var healthyYears = Math.max(1, HEALTHY - AGE);
+  var sickYears = Math.max(0, LIFE - HEALTHY);
+  var ratio = Math.round(healthyYears / remaining * 100);
+  return {
+    remaining: remaining,
+    healthyYears: healthyYears,
+    sickYears: sickYears,
+    ratio: ratio,
+    gap: ratio - TARGET
+  };
+}
+
+function paint() {
+  readInputs();
+  var m = model();
+  els.ageOut.textContent = AGE + " 岁";
+  els.healthyOut.textContent = HEALTHY + " 岁";
+  els.lifeOut.textContent = LIFE + " 岁";
+  els.targetOut.textContent = TARGET + "%";
+  els.axisNow.textContent = AGE;
+  els.axisHealthy.textContent = HEALTHY;
+  els.axisLife.textContent = LIFE;
+
+  var hPct = Math.round(m.healthyYears / m.remaining * 100);
+  var sPct = 100 - hPct;
+  els.segHealth.style.width = hPct + "%";
+  els.segSick.style.width = sPct + "%";
+  els.segHealth.style.flex = "0 0 " + hPct + "%";
+  els.segSick.style.flex = "0 0 " + sPct + "%";
+  els.segLabel.textContent = "健康跨度 " + hPct + "% · 依赖期 " + sPct + "%";
+  els.segLabel.style.left = hPct > 34 ? "10px" : "auto";
+  els.segLabel.style.right = hPct > 34 ? "auto" : "10px";
+  els.segLabel.style.color = hPct > 34 ? "var(--on-accent)" : "var(--on-accent)";
+  els.bar.setAttribute("aria-label", "生命曲线：健康跨度 " + hPct + "%，依赖期 " + sPct + "%");
+
+  els.rHealthy.textContent = m.healthyYears;
+  els.rSick.textContent = m.sickYears;
+  els.rRatio.textContent = m.ratio + "%";
+  els.rGap.textContent = (m.gap >= 0 ? "+" : "") + m.gap + "%";
+
+  els.rcSick.classList.toggle("warn", m.sickYears >= 10);
+  els.rcSick.classList.toggle("good", m.sickYears <= 4);
+  els.rcRatio.classList.toggle("good", m.ratio >= TARGET);
+  els.rcRatio.classList.toggle("warn", m.ratio < TARGET);
+  els.rcGap.classList.toggle("good", m.gap >= 0);
+  els.rcGap.classList.toggle("warn", m.gap < 0);
+
+  els.status.textContent = "健康占比 " + m.ratio + "% · 依赖期约 " + m.sickYears + " 年";
+  if (els.out && !els.out.classList.contains("c01-off")) renderOut(m, false);
+}
+
+function diagnosis(m) {
+  var lines = [];
+  if (m.sickYears >= 12) {
+    lines.push("<strong>依赖期偏长。</strong>按你设的假设，生命最后 " + m.sickYears + " 年需要别人照顾——差不多是一个孩子从小学到大学的长度。这个模型中，把红色段的起点往后推，比把终点往后拖更有价值。");
+  } else if (m.sickYears >= 7) {
+    lines.push("<strong>依赖期已经不短。</strong>" + m.sickYears + " 年需要照顾，足以改变一个家庭的分工与一个老人的尊严感。你还有时间把这段压短：让健康终点每往后挪一年，红色的部分就少一年。");
+  } else if (m.sickYears >= 3) {
+    lines.push("<strong>这是一个相对体面的假设。</strong>依赖期 " + m.sickYears + " 年，接近「功能保持得不错」的情形。但别忘了这只是设定；真正的问题是：为了让这个设定成真，你今天在做什么？");
+  } else {
+    lines.push("<strong>极短的依赖期。</strong>如果这是你对未来的期望，那它要求从现在到八十多岁的每一天都保持相当高的活动水平——这不是靠退休后补回来的。");
+  }
+  if (m.ratio < TARGET) {
+    lines.push("你的健康占比是 <strong>" + m.ratio + "%</strong>，比目标低 <strong>" + Math.abs(m.gap) + " 个百分点</strong>。把目标写下来并不改变结果，但能让你在「要不要去运动」这种小决定上，多一个参照系。");
+  } else {
+    lines.push("你的健康占比 <strong>" + m.ratio + "%</strong> 已经达到目标——但请看住那条红线：健康跨度不是自动维持的，它是你每天的选择在替它续期。");
+  }
+  return lines;
+}
+
+function renderOut(m, submitted) {
+  var html = "<h4>" + (submitted ? "模型读数 · 你刚刚设定的那条命" : "模型读数") + "</h4>";
+  html += "<ul>";
+  html += "<li>你设定的余生还剩 <strong>" + m.remaining + " 年</strong>，其中 <strong>" + m.healthyYears + " 年</strong>属于健康跨度，<strong>" + m.sickYears + " 年</strong>属于依赖期。</li>";
+  html += "<li>健康跨度占比 <strong>" + m.ratio + "%</strong>；你的目标是 " + TARGET + "%，当前" + (m.gap >= 0 ? "高出 " + m.gap : "差 " + Math.abs(m.gap)) + " 个百分点。</li>";
+  html += "</ul>";
+  diagnosis(m).forEach(function (t) { html += "<p>" + t + "</p>"; });
+  html += "<p><strong>这不是预测。</strong>它只是一个让你看清「两段比例」的秤：你调的是假设，不是命运。真正能改变曲线的是你从今天到八十岁之间的长期行为，而且只改变概率，不保证结果。</p>";
+  els.out.innerHTML = html;
+  els.out.classList.remove("c01-off");
+}
+
+function submit() {
+  readInputs();
+  var m = model();
+  renderOut(m, true);
+
+  var ok = m.ratio >= 90 && m.sickYears <= 5;
+  els.feedback.className = "wb-feedback show " + (ok ? "ok" : "no");
+  els.feedback.innerHTML = "<b>" + (ok ? "这是一条被压缩得很好的曲线。" : "你的曲线还有可压缩的空间。") + "</b>" +
+    "健康占比 <b>" + m.ratio + "%</b>，依赖期 <b>" + m.sickYears + " 年</b>。" +
+    "先别改数字，看一眼红色那段：你愿意用现在每周的哪两小时，去换它短一点？";
+  els.conclusion.className = "c01-conclusion";
+  els.status.textContent = "健康占比 " + m.ratio + "% · 依赖期约 " + m.sickYears + " 年";
+  els.hint.textContent = "可以继续调滑杆看变化，或点「重置」回到初始设定。";
+  if (window.OUTLIVE && window.OUTLIVE.saveNote) {
+    window.OUTLIVE.saveNote("ch01-curve", "健康占比 " + m.ratio + "% / 依赖期 " + m.sickYears + " 年 / 目标 " + TARGET + "%");
+  }
+}
+
+function applyPreset(name) {
+  var p = PRESETS[name];
+  if (!p) return;
+  els.age.value = p.age;
+  els.healthy.value = p.healthy;
+  els.life.value = p.life;
+  els.target.value = p.target;
+  if (els.out && !els.out.classList.contains("c01-off")) { els.out.classList.add("c01-off"); els.out.innerHTML = ""; }
+  if (els.feedback) { els.feedback.className = "wb-feedback"; els.feedback.innerHTML = ""; }
+  els.conclusion.className = "c01-conclusion c01-off";
+  els.hint.textContent = "已套用预设，可继续微调滑杆。";
+  paint();
+}
+
+function resetAll() {
+  els.age.value = 40;
+  els.healthy.value = 82;
+  els.life.value = 88;
+  els.target.value = 90;
+  els.out.className = "c01-out c01-off";
+  els.out.innerHTML = "";
+  els.feedback.className = "wb-feedback";
+  els.feedback.innerHTML = "";
+  els.conclusion.className = "c01-conclusion c01-off";
+  els.hint.textContent = "先调滑杆，看看绿色与红色各占多少，再点「读取我的曲线」。";
+  paint();
+}
+
+[els.age, els.healthy, els.life, els.target].forEach(function (el) {
+  el.addEventListener("input", paint);
+});
+Array.prototype.slice.call(document.querySelectorAll("[data-preset]")).forEach(function (b) {
+  b.addEventListener("click", function () { applyPreset(b.getAttribute("data-preset")); });
+});
+els.submit.addEventListener("click", submit);
+els.reset.addEventListener("click", resetAll);
+paint();
+})();</script>
+</body>
+</html>

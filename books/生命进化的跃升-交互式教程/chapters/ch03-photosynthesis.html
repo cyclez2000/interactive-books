@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 · 光合作用——太阳的召唤 — 《生命进化的跃升》交互式教程</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+  <a href="../index.html">← 岩芯</a>
+  <a class="tb-gloss" href="../glossary.html">术语表</a>
+  <span class="tb-mid">INVENTION 03 / 10</span>
+  <span class="tb-title">光合作用——太阳的召唤</span>
+  <span class="tb-spacer"></span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜潜</button>
+</nav>
+<div class="corestrip" data-corestrip aria-label="十章岩芯导航"></div>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">第三章 · PHOTOSYNTHESIS <span style="color:var(--sulfur)">/</span> 太阳的召唤</p>
+    <span class="opener-num" aria-hidden="true">03</span>
+    <h1>光合作用<span class="h1sub">太阳的召唤</span></h1>
+    <p class="lede">光合作用是地球历史上最慷慨的一次“技术转让”：植物、藻类和蓝细菌把阳光变成糖，把氧气当成废料排出去。正是这笔废料，让后来所有需要大量能量的生命——包括我们——有了呼吸的可能。</p>
+    <p class="bookmap">原书对应：<b>第三章「光合作用——太阳的召唤」</b><span class="sep">/</span>叶绿素、光系统 II、水的裂解、Z 方案、大氧化事件</p>
+  </header>
+
+  <!-- ============ 实验 03A：水的裂解 ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <h2 class="panel-title"><span class="live"></span>实验 03A · 水的裂解</h2>
+      <span class="panel-sub">光 → 电子 → 质子梯度 → 糖</span>
+    </header>
+    <div class="panel-screen">
+      <canvas id="phCanvas" aria-label="类囊体膜上的光系统 II、细胞色素 b6f、光系统 I 与 ATP 合酶；光能被吸收后，水在光系统 II 处裂解，电子沿膜传递，质子被泵入类囊体腔，最终生成 ATP 与 NADPH"></canvas>
+      <p class="figcap">光是能量，但光合作用真正“发明”的是一台<b>电子泵</b>：光系统 II 用光能把自己变成极强的氧化剂，硬生生从水里夺走电子，副产品是 O₂；电子沿膜上的链条传递，同时把质子泵进类囊体腔；质子回流时驱动 ATP 合酶。光系统 I 再把电子提升一次，最终交给 NADPH。右边是叶绿素的吸收光谱——<b>红光和蓝光被吸收得最好，绿光反而被反射</b>，这就是叶子看起来是绿色的原因。</p>
+    </div>
+    <footer class="panel-foot col">
+      <div class="row">
+        <div class="ctl"><label for="phLight">光照强度</label><input id="phLight" type="range" min="0" max="100" step="1" value="80"><output>80%</output></div>
+        <div class="ctl"><label for="phWave">波长</label><input id="phWave" type="range" min="400" max="700" step="5" value="660"><output>660 nm</output></div>
+        <div class="ctl"><label for="phWater">水的供应</label><input id="phWater" type="range" min="0" max="100" step="1" value="90"><output>90%</output></div>
+        <div class="ctl"><label for="phCO2">CO₂ 供应</label><input id="phCO2" type="range" min="0" max="100" step="1" value="60"><output>60%</output></div>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="波长预设">
+          <button class="chip" type="button" id="phRed" aria-pressed="true">红光 · 660 nm</button>
+          <button class="chip" type="button" id="phGreen" aria-pressed="false">绿光 · 550 nm</button>
+          <button class="chip" type="button" id="phFar" aria-pressed="false">远红光 · 700 nm</button>
+        </div>
+        <span class="panel-sub">把水关掉：电子链停摆，O₂ 立刻归零。</span>
+      </div>
+    </footer>
+    <div class="stats">
+      <span class="stat">O₂ 释放<b class="mint" id="phO2">—</b></span>
+      <span class="stat">ATP<b class="amber" id="phAtp">—</b></span>
+      <span class="stat">NADPH<b class="cyan" id="phNadph">—</b></span>
+      <span class="stat">固碳<b class="violet" id="phFix">—</b></span>
+      <span class="stat">相对效率<b class="plain" id="phQ">—</b></span>
+    </div>
+    <p class="panel-note">玩法：保持红光，把光照从 0 拉到 100%，看 O₂ 和 ATP 一起上升。然后把波长拉到 550 nm 的绿光——吸收光谱在这里有一个谷，电子链立刻变慢。再把水关掉：没有电子供体，光系统 II 再强也巧妇难为无米之炊。最后把 CO₂ 拉到 0：光反应还在跑，但碳固定停摆，ATP 与 NADPH 就会“积压”。</p>
+  </section>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">3.1</span>太阳的召唤</h2>
+    <p>光合作用的起点是光。叶绿素分子吸收一个光子，电子被提升到高能态；这个激发态电子如果被及时捕获，就能驱动后续的电子传递。问题在于，光能必须被<strong>稳定地</strong>转换成化学能，而不是以荧光或热的形式散掉。光系统把叶绿素、蛋白质和一系列电子载体组织在一起，让这件事以极高的效率发生。</p>
+    <p>光合作用有两个光系统，串联工作。光系统 II（PSII）先吸收光，把水裂解，释放电子、质子和氧气；电子经过质体醌（PQ）、细胞色素 b6f、质体蓝素（PC），到达光系统 I（PSI）；PSI 再吸收一次光，把电子提升到更高的能级，最终交给铁氧还蛋白和 NADP⁺，生成 NADPH。这个“先降后升”的电子路径，被画成 Z 字形，所以叫<strong>Z 方案</strong>。</p>
+
+    <h2><span class="h2no">3.2</span>水的裂解：一场暴力的化学</h2>
+    <p>水是很稳定的分子。要把水拆成 O₂、质子和电子，需要一种极强的氧化剂。PSII 里的<strong>放氧复合体</strong>（Mn₄CaO₅）就是这个氧化剂：它用四个锰原子和钙原子组成一个簇，经过四次光驱动循环，积累四个正电荷，最终把两个水分子拆开，释放一个 O₂ 和四个质子、四个电子。</p>
+    <p>这是生命史上最“暴力”的化学反应之一。它让生命第一次拥有了几乎无限的电子来源——水。此前的光合作用只能用硫化氢、铁离子等有限的电子供体；一旦学会用水，光合作用就可以在地球上大规模铺开。代价是氧气：氧气是强氧化剂，对当时的厌氧生命有毒。生命制造了自己的毒气，也最终学会了呼吸它。</p>
+
+    <div class="pull">光合作用把阳光<br>变成了历史的燃料。<cite>本章实验的一个概括</cite></div>
+
+    <h2><span class="h2no">3.3</span>大氧化事件</h2>
+    <p>大约 24 亿年前，地球大气中的氧气含量出现了一次显著上升，地质学家称之为<strong>大氧化事件</strong>（Great Oxidation Event）。它的直接证据包括条带状铁建造、红色砂岩、以及硫同位素的分馏异常。氧气最初被海洋中的铁、硫和火山气体消耗掉，直到这些“汇”被填满，才在大气中积累起来。</p>
+    <p>氧气改变了一切。它让有氧呼吸成为可能——同样一份葡萄糖，有氧呼吸能产生比无氧发酵多得多的 ATP；它为复杂细胞的演化提供了能量基础；它在大气上层形成臭氧层，挡住了紫外线，让生命可以走向陆地。但氧气也带来了新的伤害：自由基会破坏蛋白质、脂质和 DNA，生命必须发明一套抗氧化系统。</p>
+
+    <h2><span class="h2no">3.4</span>光合作用的账本</h2>
+    <p>光合作用的效率并不高。在自然条件下，植物把阳光转化成生物量的效率通常只有百分之一到百分之几；大部分光能变成了热、荧光，或者被叶片的反射和透射浪费掉。即便如此，它仍然是地球上最大的能量入口：几乎所有生态系统的能量，最终都来自光合作用。</p>
+    <p>光合作用还制造了一个全球性的“化学不平衡”：大气中有 21% 的氧气，同时有大量的有机物。如果没有持续的光合作用，氧气会在几百万年内被氧化反应消耗掉。我们呼吸的每一口氧气，都是光合作用刚刚生产出来的“新鲜废料”。</p>
+
+    <div class="note tip">
+      <span class="note-t">关于本章的实验</span>
+      <p>实验 03A 把光合作用压缩成几个滑杆：吸收光谱、电子流速、O₂/ATP/NADPH 产量都是示意值。它没有模拟光抑制、非光化学淬灭、Calvin 循环的详细步骤、光呼吸或不同天线的差异。它要建立的是“光—水—电子—质子—糖”的因果链，而不是一个可用的作物模型。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">3.5</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">在产氧光合作用中，电子最终来自哪里？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>来自 CO₂</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>来自水的裂解</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>来自叶绿素分子本身，叶绿素被永久消耗</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>来自 ATP</span></button>
+    <p class="explain">PSII 的放氧复合体从水中夺取电子，水被氧化成 O₂、H⁺ 和 e⁻。B 正确。CO₂ 是碳源，不是电子供体；叶绿素是天线和反应中心，不会被永久消耗；ATP 是能量货币，不是电子来源。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">为什么说氧气既是生命的“废料”，又是后来复杂生命的“燃料”？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为氧气能直接提供碳骨架</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为氧气能阻止所有突变</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为氧气是有氧呼吸的末端电子受体，能让同样的食物释放更多 ATP；但它也会产生自由基，造成氧化损伤</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为氧气是光合作用的直接产物，所以越多越好</span></button>
+    <p class="explain">氧气的高电负性让它成为极好的末端电子受体，有氧呼吸因此能产生大量 ATP；同时氧气可以形成自由基，带来氧化胁迫。C 正确。A、B 不符合生化事实；D 忽略了氧气的毒性和调节。</p>
+  </div>
+
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">把实验中的 CO₂ 供应拉到 0，为什么固碳会停止，而光反应可能还在跑？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为 CO₂ 是 Calvin 循环的碳源；没有碳受体，ATP 与 NADPH 无法被消耗，电子链也会因产物积压而受限</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为 CO₂ 是光系统 II 的电子供体</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为没有 CO₂ 就没有水</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为 CO₂ 会直接吸收光子</span></button>
+    <p class="explain">CO₂ 在 Calvin 循环中被固定成有机物；没有 CO₂，ATP 和 NADPH 的消耗端停摆，电子链也会因反馈而受限。A 正确。B 把电子供体（水）与碳源（CO₂）混为一谈；C、D 都不符合光合作用的机制。</p>
+  </div>
+
+  <div class="note tip">
+    <span class="note-t">带着这些继续</span>
+    <p>光合作用把能量带进了生物圈，但要把这份能量变成“复杂细胞”，还需要一次更激进的合并。下一章：一个古菌吞下了一个细菌。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a class="prev" href="ch02-dna.html"><span class="dir">← 上一章</span><span class="t">DNA——生命密码</span></a>
+      <a class="next" href="ch04-complex-cell.html"><span class="dir">下一章 →</span><span class="t">复杂细胞——命运的邂逅</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ============================================================
+   实验 03A：水的裂解
+   光 + 水 → 电子流 → O₂ / ATP / NADPH → 固碳
+   ============================================================ */
+(function () {
+  "use strict";
+  const cv = document.getElementById("phCanvas");
+  if (!cv) return;
+
+  const LW = 1000, LH = 580;
+  const s = CT.screen(cv, LW, LH);
+  const ctx = s.ctx;
+  const C = {
+    amber: "#e6a24a", mint: "#63d3ad", cyan: "#6cc9d6", red: "#df6a52",
+    dim: "#7d968a", txt: "#d3ded5", line: "#1d332b", violet: "#a78bd6",
+  };
+  const MONO = "'Cascadia Mono', Consolas, monospace";
+
+  let intensity = .80, wave = 660, water = .90, co2 = .60;
+  let phase = 0, t = 0;
+
+  function gauss(x, c, s) { return Math.exp(-Math.pow(x - c, 2) / (2 * s * s)); }
+  function absorption(w) {
+    return Math.min(1, .10 + gauss(w, 430, 28) + .92 * gauss(w, 662, 24));
+  }
+  function waveColor(w) {
+    if (w < 430) return "#8b6bd6";
+    if (w < 485) return "#5b8fdf";
+    if (w < 535) return "#63c98f";
+    if (w < 585) return "#d6c24a";
+    if (w < 625) return "#e69a3f";
+    if (w < 680) return "#df5a3c";
+    return "#8a2f38";
+  }
+  function calc() {
+    const a = absorption(wave);
+    const light = intensity * a;
+    const waterF = .15 + .85 * water;
+    const e = light * waterF * (.35 + .65 * co2);
+    const o2 = e * .25;
+    const atp = e * 1.4;
+    const nadph = e * .5;
+    const fix = Math.min(atp / 3, nadph / 2) * (.30 + .70 * co2);
+    const q = a * waterF * (.40 + .60 * co2) * 100;
+    return { a: a, light: light, e: e, o2: o2, atp: atp, nadph: nadph, fix: fix, q: q };
+  }
+
+  function drawMembrane(m) {
+    const x0 = 54, x1 = 700, cy = 258;
+    const stromaY = 214, lumenY = 302;
+
+    /* 区域 */
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 34, 28, .35)";
+    CT.rr(ctx, x0, 80, x1 - x0, 170, 10); ctx.fill();
+    ctx.fillStyle = "rgba(5, 18, 14, .55)";
+    CT.rr(ctx, x0, 300, x1 - x0, 126, 10); ctx.fill();
+    ctx.restore();
+    CT.label(ctx, "基质 / STROMA", 128, 98, { font: "8.5px " + MONO, color: "rgba(108, 201, 214, .65)", stroke: false });
+    CT.label(ctx, "类囊体腔 / LUMEN", x0 + 12, 418, { font: "8.5px " + MONO, color: "rgba(99, 211, 173, .65)", stroke: false });
+    CT.label(ctx, "Z 方案 / Z-SCHEME", x1 - 12, 98, { font: "8.5px " + MONO, color: "rgba(230, 162, 74, .55)", align: "right", stroke: false });
+
+    /* 光 */
+    const lc = waveColor(wave);
+
+    /* 太阳 */
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const sg = ctx.createRadialGradient(84, 84, 2, 84, 84, 34);
+    sg.addColorStop(0, "rgba(255, 244, 214, .95)");
+    sg.addColorStop(.22, lc);
+    sg.addColorStop(.55, "rgba(223, 90, 60, .22)");
+    sg.addColorStop(1, "rgba(223, 90, 60, 0)");
+    ctx.globalAlpha = .45 + .5 * intensity;
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(84, 84, 36, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    CT.label(ctx, "光 / " + wave + " nm", 58, 130, { font: "8.5px " + MONO, color: lc, stroke: false });
+
+    /* 光束 */
+    const beamAlpha = .10 + .20 * intensity;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = lc;
+    ctx.globalAlpha = beamAlpha;
+    ctx.beginPath();
+    ctx.moveTo(68, 68); ctx.lineTo(108, 68); ctx.lineTo(280, 238); ctx.lineTo(214, 238);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(398, 68); ctx.lineTo(438, 68); ctx.lineTo(512, 238); ctx.lineTo(446, 238);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .25 + .35 * intensity;
+    ctx.strokeStyle = "rgba(255, 236, 208, .85)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(100, 96); ctx.lineTo(250, 238); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(418, 96); ctx.lineTo(480, 238); ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "hν", 418, 86, { font: "9px " + MONO, color: lc, stroke: false });
+
+    /* 光子 */
+    for (let i = 0; i < 12; i++) {
+      const f = ((phase * .35 + i / 12) % 1);
+      const x = 100 + f * 170, y = 80 + f * 150;
+      ctx.globalAlpha = .25 + .55 * intensity;
+      ctx.fillStyle = lc;
+      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      const f2 = ((phase * .3 + i / 12 + .4) % 1);
+      ctx.beginPath(); ctx.arc(420 + f2 * 95, 80 + f2 * 150, 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* 膜：双层脂质 */
+    for (let x = 62; x < x1 - 6; x += 14) {
+      ctx.fillStyle = "rgba(42, 94, 76, .85)";
+      ctx.beginPath(); ctx.arc(x, 246, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, 270, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(42, 94, 76, .3)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, 249); ctx.lineTo(x, 267); ctx.stroke();
+    }
+    CT.label(ctx, "类囊体膜", x0 + 4, 238, { font: "8px " + MONO, color: "rgba(42, 94, 76, .9)", stroke: false });
+
+    /* 蛋白复合体 */
+    function protein(x, w, color, labelText, sub) {
+      ctx.save();
+      const pg = ctx.createLinearGradient(0, 220, 0, 296);
+      pg.addColorStop(0, color);
+      pg.addColorStop(1, "rgba(7, 24, 19, .95)");
+      CT.rr(ctx, x - w / 2, 220, w, 76, 9);
+      ctx.fillStyle = pg;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(211, 222, 213, .28)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, .16)";
+      ctx.beginPath(); ctx.moveTo(x - w / 2 + 8, 226); ctx.lineTo(x + w / 2 - 8, 226); ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, labelText, x, 252, { font: "600 10px " + MONO, color: "#eaf4ec", align: "center", stroke: false });
+      if (sub) CT.label(ctx, sub, x, 268, { font: "7.5px " + MONO, color: "rgba(234, 244, 236, .7)", align: "center", stroke: false });
+    }
+    protein(250, 64, "#1f5b46", "PS II", "放氧");
+    protein(350, 46, "#5d4a1e", "b6f", "质子泵");
+    protein(480, 64, "#1d4f5e", "PS I", "还原");
+    protein(600, 50, "#5a3a1e", "ATP", "合酶");
+
+    /* ATP 合酶转子 */
+    ctx.save();
+    ctx.translate(600, 300);
+    ctx.rotate(phase * (0.3 + m.e * 2));
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.fillStyle = "rgba(230, 162, 74, .85)";
+      ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(12, -3); ctx.lineTo(12, 3); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+
+    /* 电子链 */
+    const path = [
+      { x: 250, y: 246 }, { x: 285, y: 228 }, { x: 322, y: 238 }, { x: 350, y: 252 },
+      { x: 388, y: 286 }, { x: 425, y: 286 }, { x: 456, y: 250 }, { x: 480, y: 246 },
+      { x: 520, y: 226 }, { x: 558, y: 214 }, { x: 610, y: 206 },
+    ];
+    ctx.save();
+    ctx.strokeStyle = "rgba(108, 201, 214, .35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    path.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.stroke();
+    ctx.restore();
+    /* 电子点 */
+    const total = path.length - 1;
+    for (let k = 0; k < 5; k++) {
+      const f = ((phase * .28 + k / 5) % 1) * total;
+      const i = Math.min(total - 1, Math.floor(f));
+      const u = f - i;
+      const x = CT.lerp(path[i].x, path[i + 1].x, u);
+      const y = CT.lerp(path[i].y, path[i + 1].y, u);
+      ctx.save();
+      ctx.shadowColor = C.cyan; ctx.shadowBlur = 8;
+      ctx.fillStyle = C.cyan;
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    CT.label(ctx, "e⁻", 535, 216, { font: "8px " + MONO, color: C.cyan, stroke: false });
+    CT.label(ctx, "PQ", 302, 222, { font: "7.5px " + MONO, color: "rgba(230, 162, 74, .75)", align: "center", stroke: false });
+    CT.label(ctx, "PC", 400, 300, { font: "7.5px " + MONO, color: "rgba(108, 201, 214, .75)", align: "center", stroke: false });
+    CT.label(ctx, "Fd", 538, 206, { font: "7.5px " + MONO, color: "rgba(167, 139, 214, .8)", align: "center", stroke: false });
+
+    /* 水裂解 */
+    for (let i = 0; i < 3; i++) {
+      const x = 236 + i * 14, y = 350 + (i % 2) * 8;
+      ctx.fillStyle = "rgba(108, 201, 214, " + (.45 + .4 * water) + ")";
+      ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(211, 222, 213, " + (.35 + .35 * water) + ")";
+      ctx.beginPath(); ctx.arc(x - 5, y + 4, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 5, y + 4, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    CT.label(ctx, "2 H₂O", 250, 374, { font: "9px " + MONO, color: C.cyan, align: "center", stroke: false });
+    if (m.e > .03) {
+      CT.arrow(ctx, 250, 330, 250, 306, "rgba(99, 211, 173, .7)", 1.5);
+    }
+
+    /* O2 气泡 */
+    const o2n = Math.round(m.o2 * 8);
+    for (let i = 0; i < o2n; i++) {
+      const yy = 320 - ((t * (10 + i * 2) + i * 23) % 60);
+      const xx = 286 + Math.sin(t + i) * 6;
+      ctx.globalAlpha = .3 + .4 * (1 - (320 - yy) / 60);
+      ctx.strokeStyle = C.mint;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(xx, yy, 2.5 + (i % 2), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    CT.label(ctx, "O₂", 292, 310, { font: "8.5px " + MONO, color: C.mint, stroke: false });
+
+    /* 质子 */
+    for (let i = 0; i < 8; i++) {
+      const x = 210 + (i * 43) % 420;
+      const y = 318 + (i % 3) * 8;
+      ctx.globalAlpha = .15 + .5 * Math.min(1, m.e * 2);
+      ctx.fillStyle = C.mint;
+      ctx.beginPath(); ctx.arc(x, y, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    CT.label(ctx, "H⁺", 650, 320, { font: "8.5px " + MONO, color: C.mint, stroke: false });
+
+    /* 质子回流箭头 */
+    CT.arrow(ctx, 600, 318, 600, 304, "rgba(230, 162, 74, .8)", 2);
+    CT.arrow(ctx, 600, 216, 600, 204, "rgba(230, 162, 74, .8)", 2);
+    CT.label(ctx, "ATP", 620, 206, { font: "8.5px " + MONO, color: C.amber, stroke: false });
+    CT.arrow(ctx, 350, 298, 350, 324, "rgba(99, 211, 173, .55)", 1.5);
+    CT.label(ctx, "H⁺ 泵", 358, 318, { font: "7.5px " + MONO, color: "rgba(99, 211, 173, .7)", stroke: false });
+
+    /* NADPH */
+    CT.arrow(ctx, 610, 206, 648, 206, "rgba(167, 139, 214, .8)", 1.5);
+    CT.label(ctx, "NADPH", 652, 209, { font: "8px " + MONO, color: C.violet, stroke: false });
+
+    /* 状态 */
+    CT.label(ctx, "吸收 " + (m.a * 100).toFixed(0) + "% · 电子流 " + (m.e * 100).toFixed(0) + "%", 700, 286, {
+      font: "9px " + MONO, color: C.dim, align: "right", stroke: false,
+    });
+  }
+
+  function drawSpectrum(m) {
+    const x = 736, y = 80, w = 238, h = 176;
+    ctx.save();
+    CT.rr(ctx, x, y, w, h, 9);
+    ctx.fillStyle = "rgba(8, 26, 21, .7)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+    ctx.stroke();
+    ctx.restore();
+    CT.label(ctx, "叶绿素吸收 / ABSORPTION", x + 10, y + 17, { font: "600 9px " + MONO, color: C.amber, stroke: false });
+
+    const x0 = x + 30, x1 = x + w - 14, y0 = y + 30, y1 = y + h - 28;
+    ctx.strokeStyle = "rgba(125, 150, 138, .12)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const yy = y0 + (y1 - y0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke();
+    }
+    for (let i = 0; i <= 3; i++) {
+      const xx = x0 + (x1 - x0) * i / 3;
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
+    }
+
+    /* 吸收曲线 */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x0, y1);
+    for (let wv = 400; wv <= 700; wv += 2) {
+      const a = absorption(wv);
+      ctx.lineTo(x0 + (wv - 400) / 300 * (x1 - x0), y1 - a * (y1 - y0));
+    }
+    ctx.lineTo(x1, y1);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(99, 211, 173, .16)";
+    ctx.fill();
+    ctx.strokeStyle = C.mint;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let wv = 400; wv <= 700; wv += 2) {
+      const a = absorption(wv);
+      const xx = x0 + (wv - 400) / 300 * (x1 - x0);
+      const yy = y1 - a * (y1 - y0);
+      if (wv === 400) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    /* 当前波长 */
+    const xx = x0 + (wave - 400) / 300 * (x1 - x0);
+    const yy = y1 - m.a * (y1 - y0);
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = waveColor(wave);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = waveColor(wave);
+    ctx.beginPath(); ctx.arc(xx, yy, 4, 0, Math.PI * 2); ctx.fill();
+
+    CT.label(ctx, "400", x0, y1 + 13, { font: "7.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, "550", x0 + (x1 - x0) / 2, y1 + 13, { font: "7.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, "700", x1, y1 + 13, { font: "7.5px " + MONO, color: C.dim, align: "center", stroke: false });
+    CT.label(ctx, "430", x0 + (430 - 400) / 300 * (x1 - x0), y0 + 10, { font: "7px " + MONO, color: "rgba(99, 211, 173, .7)", align: "center", stroke: false });
+    CT.label(ctx, "662", x0 + (662 - 400) / 300 * (x1 - x0), y0 + 10, { font: "7px " + MONO, color: "rgba(99, 211, 173, .7)", align: "center", stroke: false });
+
+    /* 当前色块 */
+    ctx.fillStyle = waveColor(wave);
+    CT.rr(ctx, x + 10, y + h - 18, 18, 8, 3); ctx.fill();
+    CT.label(ctx, "当前 " + wave + " nm · 吸收 " + (m.a * 100).toFixed(0) + "%", x + 34, y + h - 10, {
+      font: "8px " + MONO, color: C.dim, stroke: false,
+    });
+  }
+
+  function drawLedger(m) {
+    const y = 446, h = 88, w = 300;
+    const boxes = [
+      { x: 40, t: "水的裂解", v: "2 H₂O → O₂ + 4H⁺ + 4e⁻", n: "O₂ " + (m.o2 / .25 * 100).toFixed(0) + "%", c: C.mint },
+      { x: 350, t: "光能捕获", v: "光 → ATP + NADPH", n: "ATP " + (m.atp / 1.4 * 100).toFixed(0) + "%", c: C.amber },
+      { x: 660, t: "碳固定", v: "CO₂ → 糖", n: "固碳 " + (m.fix / .25 * 100).toFixed(0) + "%", c: C.violet },
+    ];
+    boxes.forEach(function (b) {
+      ctx.save();
+      CT.rr(ctx, b.x, y, w, h, 9);
+      ctx.fillStyle = "rgba(8, 26, 21, .55)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(29, 51, 43, .9)";
+      ctx.stroke();
+      ctx.restore();
+      CT.label(ctx, b.t, b.x + 12, y + 20, { font: "600 9.5px " + MONO, color: b.c, stroke: false });
+      CT.label(ctx, b.v, b.x + 12, y + 42, { font: "9px " + MONO, color: "rgba(211, 222, 213, .65)", stroke: false });
+      CT.label(ctx, b.n, b.x + w - 12, y + 70, { font: "600 14px " + MONO, color: b.c, align: "right", stroke: false });
+    });
+    CT.arrow(ctx, 330, y + 48, 346, y + 48, "rgba(125, 150, 138, .5)", 1.5);
+    CT.arrow(ctx, 640, y + 48, 656, y + 48, "rgba(125, 150, 138, .5)", 1.5);
+  }
+
+  function paintStats(m) {
+    const el = document.getElementById("phO2");
+    if (!el) return;
+    el.textContent = (m.o2 / .25 * 100).toFixed(0) + "%";
+    document.getElementById("phAtp").textContent = (m.atp / 1.4 * 100).toFixed(0) + "%";
+    document.getElementById("phNadph").textContent = (m.nadph / .5 * 100).toFixed(0) + "%";
+    document.getElementById("phFix").textContent = (m.fix / .25 * 100).toFixed(0) + "%";
+    document.getElementById("phQ").textContent = m.q.toFixed(0) + "%";
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / LW, 0, 0, cv.height / LH, 0, 0);
+    CT.bg(ctx, LW, LH, true);
+    CT.label(ctx, "光合作用台 / PHOTOSYNTHESIS", 26, 28, { font: "600 11px " + MONO, color: C.amber, stroke: false });
+    CT.label(ctx, "光 " + (intensity * 100).toFixed(0) + "% · " + wave + " nm · 水 " + (water * 100).toFixed(0) + "% · CO₂ " + (co2 * 100).toFixed(0) + "%", 26, 45, {
+      font: "9px " + MONO, color: C.dim, stroke: false,
+    });
+    const m = calc();
+    CT.label(ctx, m.q > 25 ? "PHOTOSYNTHESIS ACTIVE" : "LIMITED", 974, 28, {
+      font: "600 10px " + MONO, color: m.q > 25 ? C.mint : C.red, align: "right", stroke: false,
+    });
+    drawMembrane(m);
+    drawSpectrum(m);
+    drawLedger(m);
+    paintStats(m);
+  }
+
+  CT.range("phLight", function (v) { intensity = v / 100; draw(); return v + "%"; });
+  CT.range("phWave", function (v) { wave = v; draw(); return v + " nm"; });
+  CT.range("phWater", function (v) { water = v / 100; draw(); return v + "%"; });
+  CT.range("phCO2", function (v) { co2 = v / 100; draw(); return v + "%"; });
+
+  const red = document.getElementById("phRed"), green = document.getElementById("phGreen"), far = document.getElementById("phFar");
+  function setWave(w) {
+    wave = w;
+    const el = document.getElementById("phWave");
+    el.value = w;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    red.setAttribute("aria-pressed", w === 660 ? "true" : "false");
+    green.setAttribute("aria-pressed", w === 550 ? "true" : "false");
+    far.setAttribute("aria-pressed", w === 700 ? "true" : "false");
+  }
+  if (red) red.addEventListener("click", function () { setWave(660); });
+  if (green) green.addEventListener("click", function () { setWave(550); });
+  if (far) far.addEventListener("click", function () { setWave(700); });
+
+  if (!CT.reduced) {
+    CT.ticker(function (dt) { t += dt; phase += dt; draw(); }, 24);
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
+

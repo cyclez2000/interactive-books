@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 课 · 反应：让它简便易行 — 《原子习惯》习惯实验室</title>
+<meta name="description" content="从《原子习惯》第 11–14 章出发，用一台阻力试验台亲手把习惯压进两分钟：量启动摩擦、删掉多余步骤、设计承诺机制，让好习惯真的开始。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  .c06-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: end;
+    margin: 14px 0 6px;
+  }
+  .c06-field { display: grid; gap: 5px; min-width: 0; }
+  .c06-field label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .c06-field input[type="text"],
+  .c06-field select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .c06-field input[type="text"]:focus,
+  .c06-field select:focus {
+    outline: none;
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px var(--indigo-soft);
+  }
+  .c06-range { display: grid; grid-template-columns: minmax(0, 1fr) 5.5em; gap: 10px; align-items: center; }
+  .c06-range output {
+    font-family: var(--mono);
+    font-size: 13px;
+    text-align: right;
+    color: var(--indigo-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .c06-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .c06-a-result { margin-top: 14px; }
+  .c06-ladder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 12px; }
+  .c06-rung {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .c06-rung.c06-hot { border-color: var(--moss); background: var(--moss-soft); }
+  .c06-rung-h {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: baseline;
+    margin: 0 0 7px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .c06-rung-h .c06-time { font-size: 17px; color: var(--ink); letter-spacing: 0; }
+  .c06-rung p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+  .c06-rung .c06-start { margin-top: 7px; padding-top: 7px; border-top: 1px dotted var(--line-strong); font-size: 12.5px; color: var(--ink-3); }
+  .c06-bars { display: grid; gap: 8px; margin: 12px 0 4px; }
+  .c06-bar-row {
+    display: grid;
+    grid-template-columns: 8.5em minmax(0, 1fr) 4.5em;
+    gap: 10px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .c06-bar { height: 12px; border-radius: 999px; background: var(--paper-3); overflow: hidden; }
+  .c06-bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--indigo); transition: width 0.3s ease; }
+  .c06-bar > i.c06-warm { background: var(--rust); }
+  .c06-bar > i.c06-cool { background: var(--moss); }
+  .c06-bar-num { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+  .c06-out {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .c06-out h4 { margin: 0 0 8px; font-size: 14.5px; }
+  .c06-out-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+  .c06-copy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .c06-scale { margin: 12px 0 6px; }
+  .c06-scale svg { display: block; width: 100%; height: auto; }
+  .c06-slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 9px; margin: 12px 0 6px; }
+  .c06-slider {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .c06-slider label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 3px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .c06-slider label b { font-family: var(--mono); font-size: 13px; color: var(--indigo-2); }
+  .c06-slider small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .c06-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 10px 0 2px; }
+  .c06-score .c06-num { font-family: var(--serif); font-size: 30px; line-height: 1.1; color: var(--indigo-2); }
+  .c06-score .c06-zone { font-size: 12.5px; color: var(--ink-3); }
+  .c06-score .c06-zone b { color: var(--ink); }
+  .c06-contract {
+    position: relative;
+    margin-top: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .c06-contract::after {
+    content: "承诺";
+    position: absolute;
+    right: 16px;
+    bottom: 10px;
+    font-family: var(--kai);
+    font-size: 26px;
+    letter-spacing: 0.2em;
+    color: var(--rust);
+    opacity: 0.24;
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+  .c06-contract h4 { margin: 0 0 9px; font-family: var(--serif); font-size: 17px; }
+  .c06-contract .c06-out-text { font-family: var(--kai); }
+  .c06-meter { display: flex; gap: 5px; align-items: center; margin: 10px 0 2px; }
+  .c06-meter i {
+    display: inline-block;
+    width: 26px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+  }
+  .c06-meter i.c06-on { background: var(--rust); border-color: var(--rust); }
+  .c06-meter span { margin-left: 6px; font-size: 11.5px; color: var(--muted); }
+  .c06-note { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+  .c06-conclusion {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--moss-soft);
+    border: 1px solid var(--moss);
+    border-left: 4px solid var(--moss);
+    border-radius: 0 12px 12px 0;
+  }
+  .c06-conclusion h4 { margin: 0 0 8px; font-size: 16px; color: var(--moss-2); }
+  .c06-conclusion p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .c06-conclusion p:last-child { margin-bottom: 0; }
+  .c06-conclusion b { color: var(--ink); }
+  @media (max-width: 720px) {
+    .c06-form { grid-template-columns: 1fr; }
+    .c06-ladder { grid-template-columns: 1fr; }
+    .c06-bar-row { grid-template-columns: 7em minmax(0, 1fr) 4em; font-size: 11.5px; }
+  }
+</style>
+</head>
+<body data-chapter="ch06">
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">格</span><span><span class="bt">原子习惯</span> <span class="bs">习惯实验室</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">LESSON 06 / 08 · 第三定律</span>
+<span class="tb-title">阻力试验台</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 06 · FRICTION</p>
+<p class="chapno">第 <b>06</b> / 08 课 · 第三定律 · <span class="coords">约 25–35 分钟</span></p>
+<h1>反应：让它简便易行</h1>
+<p class="lede">你一定有过这种晚上：计划里写着读二十页、跑三公里、写五百字，结果洗完澡已经十一点，手机一滑就到了第二天。第二天你骂自己懒，但更可能的事实是：启动这一步太重了。这一课不讨论怎么更自律，而是讨论怎么把动作改到「几乎无法拒绝」——先拆开行动与酝酿，再量一量摩擦，把入口压进两分钟，最后用一次决定替未来的自己省意志力。练完你会带走三件工具和一条判断：先降低启动门槛，再谈坚持。</p>
+<p class="bookmap">原书对应：<b>第 11–14 章（第三定律）</b> · 重复与自动化 · 最小努力 · 两分钟法则 · 承诺机制</p>
+</header>
+
+<!-- ============ 实验台 ============ -->
+<section class="station" data-law="3">
+<div class="station-head">
+<span class="station-no">实验台 06</span>
+<h2>阻力试验台</h2>
+<span class="station-sub">THE FRICTION BENCH</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard">
+<h3>工具卡：阻力试验台</h3>
+<p class="mini">这件工具只训练一个动作：<b>把「我做不到」翻译成「启动太重」</b>。三页分别处理三种阻力：A 把完整动作压到两分钟，B 把摩擦调到看得见的刻度，C 用承诺机制锁住一次决定。台面上的句子、分值与评分都是教学示例，不是原书案例；原书讲的是原理，调到你的生活里要你自己动手。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 06 · 教学示例</span></div>
+<p class="quote">「去年我给自己定了个目标：每天跑五公里。第一个星期跑了四次，第二周下雨，第三周加班，第四周我连跑鞋放在哪都不记得了。」<br>「今年我换了个版本：晚饭后换上跑鞋，出门走五分钟。奇怪的是，大多数时候我会顺路跑起来。」</p>
+<p>同一件事，两个版本。差别不在意志力，而在启动的阻力。这份材料要你先别急着评价「谁更自律」，而是找出：第二个人究竟改动了哪一个动作？</p>
+</div>
+
+<div class="workbench" id="c06-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">三个标签页 · 把启动改到足够容易</span>
+<span class="wb-status" id="c06-status" aria-live="polite">A 待压缩 · B 摩擦 37/50 · C 待生成</span>
+</div>
+<div class="wb-body">
+<div class="c06-tabs" data-tabs>
+<div class="tabs" role="tablist" aria-label="阻力试验台的三个标签页">
+<button class="tab active" type="button" role="tab" data-tab="a" aria-selected="true">A · 两分钟压缩器</button>
+<button class="tab" type="button" role="tab" data-tab="b" aria-selected="false">B · 摩擦刻度</button>
+<button class="tab" type="button" role="tab" data-tab="c" aria-selected="false">C · 承诺机制生成器</button>
+</div>
+
+<!-- ===== A ===== -->
+<div class="tab-panel show" data-panel="a">
+<p class="small">先写下一个「完整动作」，然后把它压到两分钟以内。压缩的不是目标，是<b>开始</b>：两分钟版本只需要你做出起跑动作，做完就可以理直气壮地停。</p>
+<div class="c06-form">
+  <div class="c06-field">
+    <label for="c06-habit-input">你的完整动作</label>
+    <input id="c06-habit-input" type="text" maxlength="40" placeholder="例：每天读 20 页书" value="每天读 20 页书">
+  </div>
+  <div class="c06-field">
+    <label for="c06-habit-preset">或从教学示例里挑一个</label>
+    <select id="c06-habit-preset">
+      <option value="">— 用我自己写的 —</option>
+      <option value="read">阅读：每天读 20 页书</option>
+      <option value="run">跑步：每天跑 5 公里</option>
+      <option value="write">写作：每天写 1000 字</option>
+      <option value="save">存钱：每月存 2000 元</option>
+      <option value="phone">戒手机：睡前不刷手机</option>
+    </select>
+  </div>
+  <div class="c06-field">
+    <label for="c06-habit-min">原计划一次要花多久</label>
+    <div class="c06-range">
+      <input type="range" id="c06-habit-min" min="5" max="60" step="5" value="30" aria-label="原计划一次要花多少分钟">
+      <output for="c06-habit-min" id="c06-habit-min-v">30 分钟</output>
+    </div>
+  </div>
+  <div class="c06-field">
+    <span class="c06-note">两分钟是入口，不是终点。压缩完，记得看第三张卡「下一周怎么加码」。</span>
+  </div>
+</div>
+<div class="c06-actions">
+  <button class="btn solid small" id="c06-minify" type="button">压缩成两分钟</button>
+</div>
+
+<div class="c06-a-result is-off" id="c06-a-result">
+  <div class="c06-ladder">
+    <div class="c06-rung">
+      <div class="c06-rung-h"><span>完整版</span><span class="c06-time" id="c06-a-fulllabel">30 分钟</span></div>
+      <p id="c06-a-full">每天读 20 页书</p>
+    </div>
+    <div class="c06-rung c06-hot">
+      <div class="c06-rung-h"><span>两分钟版本</span><span class="c06-time">120 秒</span></div>
+      <p id="c06-a-mini">先翻开书，读一页。</p>
+      <p class="c06-start" id="c06-a-start">启动句：洗完澡，坐到床边，我翻开书读一页。</p>
+    </div>
+    <div class="c06-rung">
+      <div class="c06-rung-h"><span>下一周加码</span><span class="c06-time">+1 小格</span></div>
+      <p id="c06-a-push">连续七天做到后，把一页加到三页。</p>
+    </div>
+  </div>
+  <div class="c06-bars" aria-label="启动成本对比">
+    <div class="c06-bar-row"><span>完整版启动成本</span><span class="c06-bar"><i class="c06-warm" id="c06-a-fullbar"></i></span><span class="c06-bar-num" id="c06-a-fullnum">30 分钟</span></div>
+    <div class="c06-bar-row"><span>两分钟版启动成本</span><span class="c06-bar"><i class="c06-cool" id="c06-a-minibar"></i></span><span class="c06-bar-num">2 分钟</span></div>
+  </div>
+  <div class="c06-copy-row">
+    <button class="btn ghost small" id="c06-a-copy" type="button" disabled>复制我的两分钟版本</button>
+    <span class="hint">先存下来，今晚就用一次。</span>
+  </div>
+</div>
+<p class="c06-note">为什么是两分钟？因为它小到不需要「进入状态」，也小到不好意思拒绝自己。真正要练的不是「坚持读完」，是「每天都把自己放到书前面」。</p>
+</div>
+
+<!-- ===== B ===== -->
+<div class="tab-panel" data-panel="b">
+<p class="small">情境（教学示例）：晚饭后读 20 页书。把五个摩擦源拖到你觉得真实的位置——左端是顺滑，右端是卡住。刻度会算出总分，并给出先改哪一项。</p>
+<div class="c06-scale">
+<svg id="c06-gauge" viewBox="0 0 640 120" role="img" aria-label="摩擦刻度：从左到右依次为顺滑、适中、卡顿，标记表示当前摩擦分">
+  <defs>
+    <clipPath id="c06-gauge-clip"><rect x="20" y="38" width="600" height="26" rx="13"></rect></clipPath>
+  </defs>
+  <text x="20" y="22" fill="var(--muted)" font-size="9.5" letter-spacing="0.1em" style="font-family:var(--mono)">FRICTION SCALE · 启动摩擦</text>
+  <g clip-path="url(#c06-gauge-clip)">
+    <rect x="20" y="38" width="200" height="26" fill="var(--moss-soft)"></rect>
+    <rect x="220" y="38" width="200" height="26" fill="var(--amber-soft)"></rect>
+    <rect x="420" y="38" width="200" height="26" fill="var(--rust-soft)"></rect>
+  </g>
+  <g stroke="var(--line-strong)" stroke-width="1">
+    <line x1="20" y1="64" x2="20" y2="74"></line>
+    <line x1="140" y1="64" x2="140" y2="70"></line>
+    <line x1="260" y1="64" x2="260" y2="74"></line>
+    <line x1="380" y1="64" x2="380" y2="70"></line>
+    <line x1="500" y1="64" x2="500" y2="74"></line>
+    <line x1="620" y1="64" x2="620" y2="74"></line>
+  </g>
+  <g fill="var(--muted)" font-size="9" text-anchor="middle" style="font-family:var(--mono)">
+    <text x="20" y="90">0 · 顺滑</text>
+    <text x="260" y="90">20</text>
+    <text x="380" y="90">30</text>
+    <text x="500" y="90">40</text>
+    <text x="620" y="90">50 · 卡死</text>
+  </g>
+  <g id="c06-marker" transform="translate(464,0)">
+    <line x1="0" y1="30" x2="0" y2="64" stroke="var(--ink)" stroke-width="1.4"></line>
+    <path d="M0 34 L-6 26 L6 26 Z" fill="var(--ink)"></path>
+    <circle cx="0" cy="51" r="3" fill="var(--ink)"></circle>
+  </g>
+</svg>
+</div>
+<div class="c06-slider-grid">
+  <div class="c06-slider">
+    <label for="c06-f-distance"><span>距离 · 书放在哪</span><b id="c06-f-distance-v">7</b></label>
+    <input type="range" id="c06-f-distance" min="0" max="10" step="1" value="7" aria-label="距离摩擦">
+    <small>左：伸手就够到　右：要专门起身去找</small>
+  </div>
+  <div class="c06-slider">
+    <label for="c06-f-prep"><span>准备 · 读哪一页定好了吗</span><b id="c06-f-prep-v">6</b></label>
+    <input type="range" id="c06-f-prep" min="0" max="10" step="1" value="6" aria-label="准备摩擦">
+    <small>左：书签已夹好　右：坐下来才开始找</small>
+  </div>
+  <div class="c06-slider">
+    <label for="c06-f-steps"><span>步骤 · 从坐下到开始几步</span><b id="c06-f-steps-v">8</b></label>
+    <input type="range" id="c06-f-steps" min="0" max="10" step="1" value="8" aria-label="步骤摩擦">
+    <small>左：一步到位　右：五步以上</small>
+  </div>
+  <div class="c06-slider">
+    <label for="c06-f-time"><span>时间 · 有没有固定时段</span><b id="c06-f-time-v">7</b></label>
+    <input type="range" id="c06-f-time" min="0" max="10" step="1" value="7" aria-label="时间摩擦">
+    <small>左：固定锚点　右：看心情再说</small>
+  </div>
+  <div class="c06-slider">
+    <label for="c06-f-distract"><span>干扰 · 手机在不在旁边</span><b id="c06-f-distract-v">9</b></label>
+    <input type="range" id="c06-f-distract" min="0" max="10" step="1" value="9" aria-label="干扰摩擦">
+    <small>左：另一个房间　右：就在手边</small>
+  </div>
+</div>
+<div class="c06-score">
+  <span class="c06-num" id="c06-f-total">37 / 50</span>
+  <span class="c06-zone">判定：<b id="c06-f-zone">卡顿</b> · 摩擦指数 <b id="c06-f-pct">74%</b></span>
+</div>
+<div class="c06-out">
+  <h4>摩擦处方</h4>
+  <p class="c06-out-text" id="c06-f-text"></p>
+  <div class="c06-copy-row">
+    <button class="btn ghost small" id="c06-b-copy" type="button">复制摩擦处方</button>
+  </div>
+</div>
+<p class="c06-note">反用也成立：对坏习惯，把同一组刻度往右推——手机放远、零食不进门、App 移出首屏。你对抗的不是欲望，是「太顺手」。</p>
+</div>
+
+<!-- ===== C ===== -->
+<div class="tab-panel" data-panel="c">
+<p class="small">有些决定只做一次，就能替你站岗很久。填三件事，生成一张承诺机制卡片：你想练什么、用什么方式锁住、锁多久。它是设计，不是发誓。</p>
+<div class="c06-form">
+  <div class="c06-field">
+    <label for="c06-c-habit">要练的习惯</label>
+    <input id="c06-c-habit" type="text" maxlength="40" placeholder="例：晚饭后读 20 页书" value="晚饭后读 20 页书">
+  </div>
+  <div class="c06-field">
+    <label for="c06-c-type">机制类型</label>
+    <select id="c06-c-type">
+      <option value="once">一次性决定（让好习惯自动发生）</option>
+      <option value="block">给坏习惯设障（加摩擦）</option>
+      <option value="public">公开承诺（借社交成本）</option>
+      <option value="auto">技术自动化（定时、自动转账）</option>
+    </select>
+  </div>
+  <div class="c06-field">
+    <label for="c06-c-term">锁多久</label>
+    <select id="c06-c-term">
+      <option value="7">7 天</option>
+      <option value="14">14 天</option>
+      <option value="30" selected>30 天</option>
+    </select>
+  </div>
+  <div class="c06-field">
+    <label for="c06-c-lock">具体怎么锁（一条可执行的安排）</label>
+    <input id="c06-c-lock" type="text" maxlength="60" placeholder="例：把手机交给室友，晚上十点后不取回">
+  </div>
+</div>
+<div class="c06-actions">
+  <button class="btn solid small" id="c06-c-build" type="button">生成承诺机制卡</button>
+</div>
+<div class="c06-meter" id="c06-c-meter" aria-hidden="true">
+  <i></i><i></i><i></i><i></i><i></i><span id="c06-c-meter-label">强度 0 / 5</span>
+</div>
+<div class="c06-contract is-off" id="c06-c-contract">
+  <h4 id="c06-c-title">承诺机制 · 一次性决定</h4>
+  <p class="c06-out-text" id="c06-c-text"></p>
+  <div class="c06-copy-row">
+    <button class="btn ghost small" id="c06-c-copy" type="button" disabled>复制这张卡</button>
+    <span class="hint">期限到了就重新评估，别把机制变成永久惩罚。</span>
+  </div>
+</div>
+<p class="c06-note">承诺机制的力气来自「提前」：在你还冷静的时候，替将来那个很累的自己做一个决定。它最好可逆、有期限、不依赖羞辱；不可逆的极端手段，往往在失控那天反噬你。</p>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c06-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c06-submit" type="button">汇总这台设计</button>
+<button class="btn ghost small" id="c06-reset" type="button">重置试验台</button>
+<span class="hint" id="c06-hint">先压缩一个动作，再拉摩擦刻度，最后生成一张承诺卡。</span>
+</div>
+</div>
+
+<div class="c06-conclusion is-off" id="c06-conclusion">
+<h4>收束 · 你把「意志力」换成了「设计」</h4>
+<p>这台试验台只做一件事：把「我做不到」翻译成「启动太重」。两分钟版本降低入口，摩擦刻度暴露隐形成本，承诺机制替未来的你关上一扇门。三样都不是更努力，而是更省力——省下来的力气，才够你把动作做久。</p>
+<p><b>边界：</b>设计只能解决「可由你安排的那部分」。当阻力来自疾病、照护、贫困，或来自他人对你的控制时，把问题算在自己头上并不公平，也不是这一课的意思。结构性的部分，需要结构性的支持。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「让行动更容易」不是「把标准降低」。两分钟版本处理的是<b>开始</b>，标准版本处理的是<b>完成</b>；把两分钟当终点，习惯会停在门口；把两分钟当入口，它才是门。</p>
+</div>
+</section>
+
+<!-- ============ 正文 ============ -->
+<section class="prose">
+<h2><span class="h2no">6.1</span>行动与酝酿：为什么准备让人感觉很努力</h2>
+<p>第 11 章里，作者把「酝酿」和「行动」分得很清楚。酝酿是做准备：查资料、列计划、买装备、看别人怎么练；行动是真正会产生结果的那一下：翻开书、穿上鞋、写下第一句。两者都花时间，但只有后者累计结果。前者再多，也只是把「我还没开始」包装成「我正在路上」。</p>
+<p>酝酿为什么诱人？因为它安全。计划不会失败，买跑鞋不会出丑，看教程不会暴露自己还不会。你可以用源源不断的准备，换来一种「我在进步」的感觉，同时避开那个真正会检验水平的小动作。很多人不是不想行动，而是太擅长用准备来止痛。</p>
+<p>分辨的方法很朴素：问这个动作有没有留下可检查的结果。看完十篇早起攻略，没有；今晚把闹钟放到客厅，有。整理笔记不算错，但如果整理笔记成了不写稿的理由，它就是酝酿。计划同理：计划本身没有产出，计划的产出是「下一步做什么」，写完就该结束。</p>
+<p>这一课要把准备缩短，短到只为下一次行动服务。你不需要再一份更完美的计划，你需要一个今晚就能执行的版本。第 11 章还有一句提醒，大意是：慢一点没关系，别后退。习惯靠的不是某一次跑得多远，而是那条没有断掉的线。重复还有一个长期效果：动作会逐渐自动化——第 11 章真正关心的不是「多做」，而是「重复到不需要想」，这也是频率比强度更重要的原因。</p>
+<blockquote class="quote-block">「成功是日常习惯的产物，而不是一生一次的转变。」<span class="src">——原书观点，大意是（第 1 章）</span></blockquote>
+
+<h2><span class="h2no">6.2</span>最省力法则：摩擦是一笔看不见的税</h2>
+<p>第 12 章讲「最省力法则」：人倾向于选择阻力最小的路径。这不是道德缺陷，是身体在节能。你可以凭意志力逆着它走几次，但很难逆着它走一年。所以关键不在于「我有多想」，而在于从「想」到「做」之间隔了多少步。</p>
+<p>每一步都在收税。书在客厅、手机在床头、跑鞋塞在柜子最底层、想看的课程藏在三个 App 后面——这些都不是大障碍，却足以让一个疲惫的晚上选择「算了」。反过来，把书摊在枕头上、把运动服放在床边、把零食留在超市，动作就自动变短了。环境不改变你的愿望，它改变愿望实现的成本。</p>
+<div class="compare2">
+  <div class="cmp-col bad">
+    <div class="cmp-h">给好习惯加摩擦（常见失败配置）</div>
+    <div class="cmp-body"><ul>
+      <li>书在客厅书架上，想读时先去拿</li>
+      <li>跑鞋收进鞋柜，运动服在另一个抽屉</li>
+      <li>手机放在枕边，方便「只看一眼」</li>
+      <li>今天读哪页，坐下再想</li>
+    </ul></div>
+  </div>
+  <div class="cmp-col good">
+    <div class="cmp-h">给好习惯减摩擦（同一件事的另一版）</div>
+    <div class="cmp-body"><ul>
+      <li>书摊在枕头上，书签夹在今晚那一页</li>
+      <li>跑鞋放在门口，运动服搭在椅背上</li>
+      <li>手机放客厅充电，卧室只留闹钟</li>
+      <li>洗完澡就坐到书桌前，先读一页</li>
+    </ul></div>
+  </div>
+</div>
+<p>注意右栏没有一条要求你「更爱读书」或「更有毅力」。它只改动了物件的摆放，让正确的动作变成最省力的那一个。意志力是消耗品，环境是一次性投资；把决定写进房间，比每天重新说服自己便宜得多。</p>
+<div class="callout tip"><span class="tag">练习要点</span><p>做一次「摩擦盘点」：为你想做的动作列出从「想到」到「开始」的全部步骤，然后只做一件事——<b>删掉其中一步</b>。同时为最想戒的动作增加一步。一次只动一处，连续观察三天，再决定要不要动第二处。</p></div>
+<p>边界要说清：摩擦只决定「启动的概率」，不解决「任务本身的难度」。写不出来的稿子，不会因为桌面整洁就自己写出来；跑不下来的五公里，也不会因为鞋放在门口就变轻。减摩擦是让你先上场，上场之后还得练。</p>
+
+<h2><span class="h2no">6.3</span>两分钟法则：把门槛降到你无法拒绝</h2>
+<p>第 13 章给出一个很实用的做法：新习惯应该能在两分钟内完成。注意，它不是让你永远只做两分钟，而是让「开始」这件事小到无法拒绝。两分钟够你翻开书、穿上鞋、打开文档、做一个俯卧撑，也够你停下来——而停下来这件事，本身就在削弱「我做不到」的信念。</p>
+<p>为什么有效？因为它把「开始」和「完成」拆开了。人对「完成整件事」的想象会带来压力：二十页、五公里、一千字，每一个都足够让身体说「改天吧」。但「读一页」「出门走五分钟」几乎不触发抵抗。先让身体到场，后面会发生什么，常常比预想的好。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th>想做的事</th><th>两分钟版本（教学示例）</th><th>启动句（时间 + 地点 + 动作）</th></tr></thead>
+<tbody>
+<tr><td>每天读 20 页</td><td>翻开书，读一页就合上</td><td>洗完澡，坐到床边，我翻开书读一页。</td></tr>
+<tr><td>每天跑 5 公里</td><td>换上跑鞋，出门走五分钟</td><td>晚饭后，我换上跑鞋，出门走五分钟。</td></tr>
+<tr><td>每天写 1000 字</td><td>打开文档，写一句话并保存</td><td>倒完早上的咖啡，我打开文档写一句话。</td></tr>
+<tr><td>每天背 30 个单词</td><td>打开词表，只背三个</td><td>地铁坐下后，我打开词表背三个词。</td></tr>
+</tbody>
+</table>
+</div>
+<p>两分钟版本要具体到「一个动作」，不能是「看看书」「运动一下」这种模糊指令。模糊会重新把选择权交还给疲惫的你，而疲惫的你只会选择手机。启动句最好带上时间与地点，因为「什么时候做」本身也是一道摩擦。</p>
+<p>还有一层常被忽略：两分钟法则真正训练的，是「每天都出现在现场」的频率。第 11 章讲，习惯的形成更依赖重复的次数，而不是连续多少天看起来完美；三天打鱼两天晒网地每次做一小时，比每天稳定地做两分钟更难变成自动动作。频率先立住，强度再慢慢加。</p>
+
+<h2><span class="h2no">6.4</span>承诺机制：一次性决定，替未来的你省意志力</h2>
+<p>第 14 章讨论的是如何让好习惯几乎自动发生、让坏习惯几乎不可能发生。方法之一叫「承诺机制」：在你还冷静的时候，主动给未来的自己设一道限制或一条自动规则。它的价值在于把意志力从「每天消耗」变成「一次性投资」。</p>
+<p>生活里已经有很多这样的机制，只是我们没把它当工具用：工资自动转账到储蓄账户、提前备好一周的午餐、取消不用的订阅、把游戏机收进柜子、给路由器设定时断网。共同点是：你只做一次决定，之后环境替你执行。你不需要每天早上重新说服自己省钱，因为钱已经不在活期账户里了。</p>
+<p>设计承诺机制时，问三件事。第一，它是否具体到一个可执行的安排？「我要少玩手机」不是机制，「晚上十点把手机交给室友，早上七点取回」才是。第二，它是否与目标一致、而不是自欺？如果目标是早睡，却用「熬夜就吃一顿大餐」来惩罚自己，机制本身就在奖励熬夜。第三，它是否可逆、有期限？好的机制是三十天的脚手架，不是永久的牢笼。</p>
+<p>它还有一个容易被忽略的用途：把「好习惯」变成默认选项。提前把明天的衣服拿出来、把书放到包里、把要做的事写进日历，都是小型的承诺机制。你不是在逼自己，而是在减少明天需要做的决定。决定越少，行动越稳。</p>
+<p>教学上可以这样整理：一天里有些选择会决定后面一串行为，可以叫「决定性时刻」。晚上九点半把手机留在客厅，往往决定了十点后的一个小时怎么过；周末花十分钟备好下周的午餐，决定了工作日晚上会不会点外卖。承诺机制之所以有用，正是因为它常常作用在这些关键的分叉口上——你只需要在少数时刻做对选择，而不是每次都靠意志力硬拼。</p>
+
+<h2><span class="h2no">6.5</span>省力不是偷懒：三个必须说清的误读</h2>
+<p>第一个误读：把「省力」理解成「降低标准」。两分钟版本降低的是入口，不是完成质量。你可以用两分钟开始，然后用标准版本要求自己；但如果你永远停在两分钟，习惯就只剩下一个仪式。正确的顺序是：先把开始变简单，再把标准慢慢加回去。</p>
+<p>第二个误读：承诺机制越狠越有效。不可逆的极端手段——把工资卡交出去、公开羞辱自己、删掉所有娱乐软件——看起来决心很大，但往往在失控那天反噬你。更好的机制是可逆的、有期限的、有退出条件的；它约束行为，不羞辱人格。涉及伴侣、孩子、下属时尤其要小心：未经同意的「监督」不是问责，是控制。</p>
+<p>第三个误读：所有失败都能用「设计」解释。当一个人被照护、通勤、疾病、贫困压着，「把书放到枕边」并不能解决他的问题。习惯设计能让你在有余地的生活里多做成几件事，但它不是对结构性困境的解释，更不是新一轮「你不努力」的说辞。把能设计的部分设计好，其余的部分，承认它不由你一个人决定。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「让好习惯简便易行」最容易被滥用成一句正确的废话：任何坚持不了的事，都可以推给「阻力太大」；任何坚持了的事，都可以夸成「设计得好」。这两种说法都省事，也都不诚实。<b>设计能提高概率，不能保证结果</b>；工具只能让行动更容易发生，不能替你行动。你能做的是把牌打得更好，不是要求牌一定赢。</p></div>
+<p>回到那个跑步的例子：第二个人不是更有毅力，他只是把「跑五公里」改成了「出门走五分钟」。这个改动没有让他变强，却让他每天都能到场；到场次数够多之后，跑起来才变成自然发生的事。你要的不是更漂亮的计划，而是更小的门槛和更厚的连续性。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">6.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「酝酿」与「行动」，下面哪种说法最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>酝酿没有价值，应该完全不做计划</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>行动会产生结果，酝酿让人感觉在推进却不产生结果</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>酝酿得越久，真正行动时就越稳</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者只是叫法不同，实质一样</span></button>
+<p class="explain"><b>B。</b>酝酿有用，但它服务于下一次行动，不能替代行动。A 走极端；C 是典型的拖延包装；D 混淆了两者，计划、买装备、看教程本身都不产生可检查的结果。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">两分钟法则的正确用法是下面哪一种？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>永远只做两分钟，绝不加码</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>把两分钟当作最终目标</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>先做两分钟，然后立刻把强度加到最大</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>先把启动动作压到两分钟内，稳定后再逐步加码</span></button>
+<p class="explain"><b>D。</b>两分钟是入口，用来绕过「开始」的抵抗。A 和 B 把入口当终点；C 忽略了身体需要适应，突然加量往往以放弃收场。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 3 题</span>
+<p class="q-text">想减少睡前刷手机，最符合「加摩擦」思路的做法是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>每天睡前靠意志力提醒自己「别刷了」</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>把充电器移到客厅，睡前把手机留在客厅</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>把手机换成老年机，从此完全不用智能手机</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>刷一次手机就罚自己跑五公里</span></button>
+<p class="explain"><b>B。</b>加摩擦要具体、可持续、可逆。A 是把问题押回意志力；C 过于极端、难以长期维持；D 是惩罚而非摩擦设计，容易带来新的自责与反弹。更好的做法是让手机多走几步，而不是每天和欲望硬拼。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">实验记录</span>
+<span class="wb-title">你的实验记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">写下一个你真想开始、却总也开不了头的动作：它的两分钟版本是什么？从「想到」到「开始」之间现在有几步，你准备先删掉哪一步？最后写一条你愿意试用七天的小承诺机制。</p>
+<textarea class="memo" data-note="ch06-note" rows="6" placeholder="想开始的完整动作：……&#10;两分钟版本（具体到一个动作）：……&#10;现在的步骤数 / 先删掉的那一步：……&#10;七天的承诺机制：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch05-kewang.html"><span class="dir">← 上一课</span><span class="t">第 05 课 渴望</span></a>
+<a class="next" href="ch07-jiangli.html"><span class="dir">下一课 →</span><span class="t">第 07 课 奖励</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var H = window.HABIT;
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- 共用 ---------- */
+  var fb = $("c06-feedback");
+  var status = $("c06-status");
+  var conclusion = $("c06-conclusion");
+  var state = { a: null, c: null, bText: "" };
+
+  function setFeedback(kind, html) {
+    fb.className = "wb-feedback " + kind;
+    fb.innerHTML = html;
+  }
+  function clearFeedback() {
+    fb.className = "wb-feedback";
+    fb.innerHTML = "";
+  }
+
+  /* ---------- A · 两分钟压缩器 ---------- */
+  var PRESETS = {
+    read: {
+      full: "每天读 20 页书", minutes: 30,
+      mini: "洗完澡坐到床边，翻开书读一页，然后允许自己合上。",
+      start: "洗完澡，坐到床边，我翻开书读一页。",
+      push: "连续七天做到后，把一页加到三页；仍然只要求「翻开」。"
+    },
+    run: {
+      full: "每天跑 5 公里", minutes: 40,
+      mini: "晚饭后换上跑鞋，出门走五分钟，然后回家也可以。",
+      start: "晚饭后，我换上跑鞋，出门走五分钟。",
+      push: "走稳两周后，把五分钟里的第一分钟改成慢跑。"
+    },
+    write: {
+      full: "每天写 1000 字", minutes: 45,
+      mini: "倒完咖啡打开文档，写一句话并保存，今天的任务就完成了。",
+      start: "倒完早上的咖啡，我打开文档写一句话。",
+      push: "写满两周后，把一句话改成三句话，不追字数。"
+    },
+    save: {
+      full: "每月存 2000 元", minutes: 10,
+      mini: "发薪日打开银行 App，设置一笔 50 元的自动转账。",
+      start: "发薪日当天，我打开银行 App 设置一笔 50 元自动转账。",
+      push: "连续三个月后，把自动转账加到 100 元；只加一档。"
+    },
+    phone: {
+      full: "睡前不刷手机", minutes: 15,
+      mini: "上床前把手机放到客厅充电，然后回房间。",
+      start: "上床前，我把手机放到客厅充电，然后回房间。",
+      push: "稳定一周后，再加一条：早上起床后半小时不碰手机。"
+    }
+  };
+
+  var habitInput = $("c06-habit-input");
+  var presetSel = $("c06-habit-preset");
+  var minRange = $("c06-habit-min");
+  var minOut = $("c06-habit-min-v");
+  var aResult = $("c06-a-result");
+  var copyA = $("c06-a-copy");
+
+  function updateMinOut() {
+    minOut.textContent = minRange.value + " 分钟";
+  }
+
+  presetSel.addEventListener("change", function () {
+    var p = PRESETS[presetSel.value];
+    if (!p) return;
+    habitInput.value = p.full;
+    minRange.value = String(p.minutes);
+    updateMinOut();
+  });
+
+  minRange.addEventListener("input", updateMinOut);
+
+  $("c06-minify").addEventListener("click", function () {
+    var text = habitInput.value.trim();
+    if (!text) {
+      setFeedback("info", "先在左边写下一个完整的动作，例：每天读 20 页书。没有动作，就没有可以压缩的东西。");
+      habitInput.focus();
+      return;
+    }
+    var p = PRESETS[presetSel.value] || null;
+    var minutes = parseInt(minRange.value, 10) || 30;
+    var mini = p ? p.mini : "只做「" + text + "」的第一个动作，计时两分钟就停，允许自己到点收工。";
+    var start = p ? p.start : "在固定的时间与地点，我先把「" + text + "」的第一步做出来，两分钟就够。";
+    var push = p ? p.push : "连续七天稳定后，每周只加一个小刻度：多一分钟、多一页，或多一个步骤。";
+
+    $("c06-a-full").textContent = text;
+    $("c06-a-fulllabel").textContent = minutes + " 分钟";
+    $("c06-a-mini").textContent = mini;
+    $("c06-a-start").textContent = "启动句：" + start;
+    $("c06-a-push").textContent = push;
+    $("c06-a-fullnum").textContent = minutes + " 分钟";
+    $("c06-a-fullbar").style.width = Math.max(5, Math.round((minutes / 60) * 100)) + "%";
+    $("c06-a-minibar").style.width = Math.max(3, Math.round((2 / 60) * 100)) + "%";
+
+    aResult.classList.remove("is-off");
+    copyA.disabled = false;
+    state.a = { text: text, mini: mini, start: start, push: push, minutes: minutes };
+    clearFeedback();
+    refreshStatus();
+  });
+
+  copyA.addEventListener("click", function () {
+    if (!state.a) return;
+    H.copyText(
+      "两分钟版本（" + state.a.minutes + " 分钟 → 2 分钟）：" + state.a.mini +
+      "\n启动句：" + state.a.start +
+      "\n下一周加码：" + state.a.push
+    );
+  });
+
+  /* ---------- B · 摩擦刻度 ---------- */
+  var FACTORS = [
+    { key: "distance", label: "距离", def: 7, action: "把书拿到你坐下就会看见的位置——桌上、枕边或沙发扶手。" },
+    { key: "prep", label: "准备", def: 6, action: "今晚先把书签夹在明晚要读的那一页，取消「今天读哪页」这个选择。" },
+    { key: "steps", label: "步骤", def: 8, action: "把「坐下到翻书」之间的动作删到一步：书摊开、灯打开、人坐下。" },
+    { key: "time", label: "时间", def: 7, action: "给动作一个固定锚点：洗完澡就坐到书桌前，先读一页，再决定要不要继续。" },
+    { key: "distract", label: "干扰", def: 9, action: "手机放到另一个房间充电，书桌上只留书和水。" }
+  ];
+
+  function readFriction() {
+    return FACTORS.map(function (f) {
+      var el = $("c06-f-" + f.key);
+      var v = el ? parseInt(el.value, 10) : f.def;
+      return { key: f.key, label: f.label, action: f.action, value: v, el: el };
+    });
+  }
+
+  function frictionStats() {
+    var rows = readFriction();
+    var total = 0;
+    rows.forEach(function (r) { total += r.value; });
+    var sorted = rows.slice().sort(function (x, y) { return y.value - x.value; });
+    var pct = Math.round((total / 50) * 100);
+    var zone = total <= 16 ? "顺滑" : (total <= 32 ? "适中" : "卡顿");
+    return { rows: rows, total: total, top: sorted.slice(0, 2), pct: pct, zone: zone };
+  }
+
+  var marker = $("c06-marker");
+
+  function renderFriction() {
+    var f = frictionStats();
+    f.rows.forEach(function (r) {
+      var out = $("c06-f-" + r.key + "-v");
+      if (out) out.textContent = String(r.value);
+    });
+    var x = 20 + (f.total / 50) * 600;
+    if (marker) marker.setAttribute("transform", "translate(" + x.toFixed(1) + ",0)");
+    $("c06-f-total").textContent = f.total + " / 50";
+    $("c06-f-zone").textContent = f.zone;
+    $("c06-f-pct").textContent = f.pct + "%";
+
+    var text =
+      "摩擦处方（教学示例）\n" +
+      "总分：" + f.total + " / 50（" + f.zone + "）\n" +
+      "先改这两项，一次只改一项：\n" +
+      "1. " + f.top[0].label + "（" + f.top[0].value + " / 10）：" + f.top[0].action + "\n" +
+      "2. " + f.top[1].label + "（" + f.top[1].value + " / 10）：" + f.top[1].action + "\n" +
+      "改完连续观察三天；如果启动仍然困难，再回来调下一项。";
+    state.bText = text;
+    $("c06-f-text").textContent = text;
+    refreshStatus();
+  }
+
+  FACTORS.forEach(function (f) {
+    f.el = $("c06-f-" + f.key);
+    if (f.el) f.el.addEventListener("input", renderFriction);
+  });
+
+  $("c06-b-copy").addEventListener("click", function () {
+    H.copyText(state.bText || "先把摩擦刻度拉一下，处方会出现在这里。");
+  });
+
+  /* ---------- C · 承诺机制 ---------- */
+  var TYPES = {
+    once: {
+      label: "一次性决定", strength: 3,
+      statement: "我做一次决定，让它在接下来的 {term}里自动生效：{lock}。"
+    },
+    block: {
+      label: "给坏习惯设障", strength: 4,
+      statement: "我不靠每天抵抗，而是给相反的动作增加摩擦：{lock}。"
+    },
+    public: {
+      label: "公开承诺", strength: 3,
+      statement: "我把这个选择告诉至少一个人，并请他在 {term}里定期问我一句：{lock}。"
+    },
+    auto: {
+      label: "技术自动化", strength: 5,
+      statement: "我用一条自动规则替未来的自己做决定：{lock}。"
+    }
+  };
+  var TERMS = { "7": "7 天", "14": "14 天", "30": "30 天" };
+
+  var cHabit = $("c06-c-habit");
+  var cType = $("c06-c-type");
+  var cTerm = $("c06-c-term");
+  var cLock = $("c06-c-lock");
+  var contract = $("c06-c-contract");
+  var copyC = $("c06-c-copy");
+
+  function renderMeter(strength) {
+    var dots = $("c06-c-meter").querySelectorAll("i");
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle("c06-on", i < strength);
+    }
+    $("c06-c-meter-label").textContent = "强度 " + strength + " / 5";
+  }
+
+  $("c06-c-build").addEventListener("click", function () {
+    var habit = cHabit.value.trim();
+    if (!habit) {
+      setFeedback("info", "C 页缺一个习惯：先写下你要练什么，例：晚饭后读 20 页书。");
+      cHabit.focus();
+      return;
+    }
+    var typeKey = cType.value;
+    var meta = TYPES[typeKey] || TYPES.once;
+    var term = TERMS[cTerm.value] || cTerm.value;
+    var lock = cLock.value.trim() || "把它放到看不见、够不着的地方";
+    var stmt = meta.statement.replace("{term}", term).replace("{lock}", lock);
+    var text =
+      "【承诺机制 · " + meta.label + "】\n" +
+      "关于「" + habit + "」，在接下来 " + term + " 内，我选择：\n" +
+      stmt + "\n\n" +
+      "退出条件：满 " + term + " 后重新评估；出现健康、工作或家庭上的明显损害时，可以暂停并重新设计。\n" +
+      "签名：____________　日期：______ 年 __ 月 __ 日";
+
+    $("c06-c-title").textContent = "承诺机制 · " + meta.label + " · " + term;
+    $("c06-c-text").textContent = text;
+    renderMeter(meta.strength);
+    contract.classList.remove("is-off");
+    copyC.disabled = false;
+    state.c = { text: text, label: meta.label, term: term };
+    clearFeedback();
+    refreshStatus();
+  });
+
+  copyC.addEventListener("click", function () {
+    if (state.c) H.copyText(state.c.text);
+  });
+
+  /* ---------- 汇总 / 重置 ---------- */
+  function refreshStatus() {
+    var f = frictionStats();
+    status.textContent =
+      (state.a ? "A 已压缩" : "A 待压缩") +
+      " · B 摩擦 " + f.total + "/50" +
+      " · " + (state.c ? "C 已生成" : "C 待生成");
+  }
+
+  $("c06-submit").addEventListener("click", function () {
+    var f = frictionStats();
+    var html = "<b>这台试验台给你的三个结论：</b><br>";
+    html += state.a
+      ? "A｜两分钟版本：" + H.esc(state.a.mini) + "（原动作约 " + state.a.minutes + " 分钟）"
+      : "A｜还没压缩。回到 A 页，把完整动作压成两分钟的启动版。";
+    html += "<br>B｜摩擦 " + f.total + "/50（" + f.zone + "）。最该先改「" + f.top[0].label + "」：" + f.top[0].action;
+    html += "<br>C｜" + (state.c
+      ? "承诺机制：" + H.esc(state.c.label) + "，期限 " + H.esc(state.c.term) + "。"
+      : "还没生成。把「靠自觉」换成一次具体的设计。");
+    setFeedback(state.a && state.c ? "good" : "info", html);
+    conclusion.classList.remove("is-off");
+    status.textContent = "已汇总 · 可以继续调整";
+  });
+
+  $("c06-reset").addEventListener("click", function () {
+    state = { a: null, c: null, bText: "" };
+
+    habitInput.value = "";
+    presetSel.value = "";
+    minRange.value = "30";
+    updateMinOut();
+    aResult.classList.add("is-off");
+    copyA.disabled = true;
+
+    FACTORS.forEach(function (f) {
+      var el = $("c06-f-" + f.key);
+      if (el) el.value = String(f.def);
+    });
+    renderFriction();
+
+    cHabit.value = "";
+    cType.selectedIndex = 0;
+    cTerm.value = "30";
+    cLock.value = "";
+    contract.classList.add("is-off");
+    copyC.disabled = true;
+    renderMeter(0);
+
+    clearFeedback();
+    conclusion.classList.add("is-off");
+    refreshStatus();
+  });
+
+  /* ---------- 初始化 ---------- */
+  updateMinOut();
+  renderFriction();
+  renderMeter(0);
+  refreshStatus();
+})();
+</script>
+</body>
+</html>

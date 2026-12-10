@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 站 · 基本面：算得出来的与算不出来的 — 《漫步华尔街》漫步者手册</title>
+<meta name="description" content="《漫步华尔街》第 04 站：用「估值敏感度台」拨动每股收益、增长率、贴现率与派息率，看戈登模型如何把四个假设乘成一个价格，又在哪里直接失效。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 站私有样式 c04- ===== */
+.c04-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.c04-presets .chip { font-size: 12px; }
+.c04-note { margin: 0 0 14px; font-family: var(--kai); font-size: 12px; line-height: 1.8; color: var(--muted); min-height: 4.2em; }
+.c04-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 11px 12px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); }
+.c04-plabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu-2); text-transform: uppercase; }
+.c04-predict .chip { font-size: 12px; }
+.c04-pnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.c04-stats { grid-template-columns: repeat(3, 1fr); }
+.c04-stats .stat-num { font-size: 19px; }
+.c04-price { margin: 0 0 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-3); }
+.c04-model { margin: 0; font-family: var(--kai); font-size: 12px; line-height: 1.7; color: var(--dian-2); }
+.c04-model.c04-bad { color: var(--zhu-2); }
+.c04-bad-num { color: var(--zhu) !important; }
+.c04-grid-label { margin: 18px 0 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.c04-tbl { font-size: 12.5px; }
+.c04-tbl th { font-size: 9px; }
+.c04-tbl td { padding: 7px 10px; }
+.c04-cell { min-width: 64px; }
+.c04-v { display: block; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.c04-bar { display: block; height: 3px; margin-top: 4px; background: var(--qing); opacity: 0.55; }
+.c04-invalid { display: block; font-family: var(--kai); font-size: 11px; color: var(--zhu-2); }
+.c04-focus { background: color-mix(in srgb, var(--jin-soft) 58%, var(--card)) !important; }
+.c04-focus .c04-v { color: var(--ink); font-weight: 700; }
+.c04-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 0; }
+.c04-actions .hint { margin: 0; }
+.c04-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c04-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c04-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.c04-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c04-stats { grid-template-columns: 1fr 1fr; }
+  .c04-note { min-height: 5.4em; }
+  .c04-pnote { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">漫</span><span><span class="bt">漫步华尔街</span> <span class="bs">漫步者手册</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">STOP 04 / 09 · PART II</span>
+<span class="tb-title">算得出来的</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜航</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">STOP 04 · FIRM FOUNDATIONS</p>
+<p class="chapno">第 <b>04</b> / 09 站 · PART II · 预测与证据 · <span class="coords">约 25 分钟</span></p>
+<h1>基本面：<br>算得出来的与算不出来的</h1>
+<p class="lede">先做一道除法。一家公司每股赚 3 元，把六成分给股东，生意每年长 4%，你对这笔投资要求 8% 的年回报。按最朴素的股利贴现模型，它值 46.80 元。现在只改一个数：增长率从 4% 提到 6%。同一个公式、同一家公司，估值变成 95.40 元。你没有得到任何新信息，只是把两个假设之间的距离缩短了一半。这一站要练的不是背公式，而是分清：哪一部分是算出来的，哪一部分是猜出来的，以及猜错的时候，数字会离得多远。模型越精确，越容易让人忘记它只是在复述自己的假设；而市场从不为精确付费，只为正确付费。</p>
+<p class="bookmap">原书对应：<b>坚实基础理论与基本面分析的讨论</b> · 关键词：内在价值、股利贴现、安全边际、市盈率（大意）</p>
+</header>
+
+<!-- ================= 第 04 站 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">第 04 站</span>
+<h2>估值敏感度台</h2>
+<span class="station-sub">VALUATION SENSITIVITY</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>四个假设，一个价格</h3>
+<p class="mini">这件工具站在五步走法的第二步「证据」。它把戈登增长模型摊成四个滑杆：每股收益、增长率、贴现率、派息率，让你看见估值对每个假设有多敏感，以及公式在什么情况下会直接失效。所有读数都是教学示意，不对应任何真实公司，也不是对价格的预测。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本站材料</span><span>EXHIBIT 04 · 原书命题 / 教学示例</span></div>
+<p class="quote">坚实基础理论的起点是一个朴素的信念：一张股票是一份生意，它的价值来自未来能分到手的现金流，而不是昨天收盘的报价。（大意）</p>
+<p>这句话在教科书里很干净，落到桌面上全是泥。现金流要预测，增长率要假设，风险要定价，每一样都没有标准答案。所以问题不是「要不要算」，而是「算完之后，你敢不敢把假设写出来给别人看」。下面这台仪器只做一件事：把假设与结论之间的距离量给你看。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">估值敏感度台 · 假设变一点，价格变多少</span>
+<span class="wb-status" id="c04-status" aria-live="polite">已载入「稳定消费」</span>
+</div>
+<div class="wb-body">
+
+<div class="c04-presets" role="group" aria-label="预置案例">
+<button class="chip active" type="button" data-preset="stable">稳定消费</button>
+<button class="chip" type="button" data-preset="growth">高增长</button>
+<button class="chip" type="button" data-preset="cycle">周期</button>
+</div>
+<p class="c04-note" id="c04-case-note">稳定消费（教学示例，不是真实公司）：每股收益 3 元、增长 4%、贴现率 8%、派息 60%，市场报价 42 元。假设这门生意已进入成熟期，增速接近通胀。</p>
+
+<div class="c04-predict" role="group" aria-label="算之前先押一个">
+<span class="c04-plabel">算之前先押：</span>
+<span class="small" style="margin:0">把贴现率固定在 12%、派息 60%，增长率从 4% 提到 8%，估值大约怎么变？</span>
+<button class="chip" type="button" data-predict="double">大约翻倍</button>
+<button class="chip" type="button" data-predict="half">大约涨一半</button>
+<button class="chip" type="button" data-predict="flat">基本不变</button>
+<p class="c04-pnote">先凭直觉押一个，别动滑杆。增长率只动了 4 个百分点，你的答案取决于你把注意力放在分子还是分母上。</p>
+</div>
+
+<div class="wb-grid">
+<div class="wb-panel">
+<h4>四个假设</h4>
+<div class="slider-row">
+<label for="c04-eps">每股收益 EPS：公司每股赚多少 <span class="readout" id="c04-eps-out">3.0 元</span></label>
+<input class="range" type="range" id="c04-eps" min="1" max="20" step="0.5" value="3">
+<span class="scale-ends"><span>1 元 · 薄利</span><span>20 元 · 很赚钱</span></span>
+</div>
+<div class="slider-row">
+<label for="c04-g">增长率 g：利润能长多快 <span class="readout" id="c04-g-out">4.0%</span></label>
+<input class="range" type="range" id="c04-g" min="0" max="20" step="0.5" value="4">
+<span class="scale-ends"><span>0% · 不增长</span><span>20% · 罕见的高增长</span></span>
+</div>
+<div class="slider-row">
+<label for="c04-r">贴现率 r：你要求的年回报 <span class="readout" id="c04-r-out">8.0%</span></label>
+<input class="range" type="range" id="c04-r" min="5" max="15" step="0.5" value="8">
+<span class="scale-ends"><span>5% · 很低的门槛</span><span>15% · 要求很高</span></span>
+</div>
+<div class="slider-row">
+<label for="c04-pay">派息率：利润分掉多少 <span class="readout" id="c04-pay-out">60%</span></label>
+<input class="range" type="range" id="c04-pay" min="0" max="100" step="5" value="60">
+<span class="scale-ends"><span>0% · 全部留在公司</span><span>100% · 全部派掉</span></span>
+</div>
+<p class="mini" style="margin:8px 0 0">公式：估值 = EPS × 派息率 × (1 + g) ÷ (r − g)。分母是 r 与 g 的距离，所以真正决定估值的不是增长本身，而是增长离你的要求有多近。</p>
+</div>
+
+<div class="wb-panel">
+<h4>读数 · 这一组假设值多少</h4>
+<div class="stats c04-stats" aria-live="off">
+<div class="stat"><span class="stat-num" id="c04-stat-value">—</span><span class="stat-label">每股估值（元）</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-ratio">—</span><span class="stat-label">估值 ÷ 现价</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-pe">—</span><span class="stat-label">隐含市盈率</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-g">—</span><span class="stat-label">g 加 1 个点</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-r">—</span><span class="stat-label">r 加 1 个点</span></div>
+<div class="stat"><span class="stat-num" id="c04-stat-spread">—</span><span class="stat-label">r − g（百分点）</span></div>
+</div>
+<p class="c04-price" id="c04-price">市场报价（教学示例）：42.00 元</p>
+<p class="c04-model" id="c04-model" aria-live="polite">r − g = 4.0 个百分点 · 公式有效</p>
+</div>
+</div>
+
+<p class="c04-grid-label">g × r 估值区间 · 九种假设组合</p>
+<div id="c04-grid"></div>
+
+<p class="small" style="margin:12px 0 0">模型：单阶段戈登增长模型，假设增长永续、派息率固定、贴现率不变。当 r ≤ g 时分母不为正，公式不输出数值——这不是「更值钱」，是模型失效。所有数字都是教学示意。</p>
+
+<div class="c04-actions">
+<button class="btn primary" id="c04-run" type="button">按这组假设算一遍 →</button>
+<span class="hint" id="c04-hint">滑杆随时可以改，按按钮才会给判词。</span>
+</div>
+
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn ghost small" id="c04-reset" type="button">重置</button>
+<span class="hint">重置回到「稳定消费」，清掉押注与判词。</span>
+</div>
+</div>
+
+<div class="c04-conclusion" id="c04-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>它给你的不是目标价，是一种问法：这个价格背后需要哪些假设？其中哪一个最脆弱？如果那个假设错一半，我还剩下多少？会按计算器的人很多，肯把假设写在纸上、并且愿意在假设变化时改口的人很少。后者才是估值的门槛。</p>
+<p>边界：这是一个单阶段永续增长模型，不是任何真实公司的估值。真实世界的增长会分阶段衰减，派息政策会变，贴现率跟着利率走，会计口径还会被重述。它能训练你对假设的敏感度，不能替你判断一家公司。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>精确与准确不是一回事。精确说的是小数点后有几位，准确说的是离真相有多近——46.80 元可以非常精确，同时离真相很远。模型输出与安全边际也不是一回事：模型给你一个点，安全边际要求你按区间行动，并为区间的宽度留出折扣。把点当成区间，是估值里最常见的一次偷懒。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>一张股票，一门生意</h2>
+<p>先做一个除法。一家公司每股赚 3 元，把其中六成分给股东，剩下的留在公司里继续做生意。如果这门生意能一直以 4% 的速度增长，而你对这笔投资要求的年回报是 8%，那么按最朴素的股利贴现模型，它今天的价值是 3×0.6×1.04÷(8%−4%)，等于 46.80 元。</p>
+<p>这个数不是从天上掉下来的。它是四个假设乘出来的：每股赚多少、利润分多少、生意长多快、你要求多高。把其中任何一个换掉，答案就变；四个都换，答案可以差出几倍。所以「算出价值」这句话，严格说来应该是「在这些假设下，算出价值」。</p>
+<p>书里把这条路线叫坚实基础理论：资产有一个由未来现金流决定的内在价值，价格围绕它波动，偏离就是机会（大意）。它不新。格雷厄姆在《证券分析》和《聪明的投资者》里反复讲同一件事——把股票当成一门生意的一部分，先算它值多少，再谈它卖多少。马尔基尔对这条路线有敬意，也有保留：敬意在于它给了估值一套纪律，保留在于它的输入太多、太不确定（大意）。</p>
+<blockquote class="quote-block">坚实基础理论的要点不是「价格一定回到价值」，而是「价值可以被独立地估算」；至于什么时候回到、以什么方式回到，它不回答。<span class="src">——《漫步华尔街》相关讨论，大意 / 教学概括</span></blockquote>
+<p>股利贴现模型是这套思路最干净的版本：一股股票的价值，等于它未来所有股利按某个贴现率折回今天的总和。如果假设股利按固定速度永续增长，这个无穷级数会收敛成一个分数，也就是页面里用的戈登增长模型。它的好处是透明：你能一眼看见每一个假设。它的坏处也是透明：你能一眼看见自己有多少个假设。</p>
+
+<h2><span class="h2no">4.2</span>四个旋钮，一条除法</h2>
+<p>把公式拆开，能改变估值的只有四样东西：每股收益、派息率、增长率、贴现率。前三个来自公司，最后一个来自你。贴现率不是一个客观数字，它大致等于无风险利率加风险溢价：无风险利率可以观察，风险溢价只能估计，而估计的依据往往是你自己的胆子。</p>
+<p>真正让人吃亏的不是公式，是分母。估值正比于 1/(r−g)：分子里的 (1+g) 让估值慢慢长，分母里的 (r−g) 让估值跳。增长率从 4% 提到 6%、贴现率保持 8%，估值从 46.80 元变成 95.40 元——翻了一倍，只因为你把两个百分点的距离缩短了一半。</p>
+<p>这也解释了模型为什么会有红线。当 r ≤ g，分母变成零或负数，公式会给出无穷大或者负数。现实中永续增长率不可能长期高于贴现率：那意味着这家公司最终会大过整个经济。所以当滑杆把 r 推到 g 之下，页面不会给你一个天文数字，它会告诉你模型失效。这条红线本身就是知识。</p>
+<p>贴现率还连着利率。利率上行，分母变大，所有长久期资产一起被压估值；这就是成长股对加息格外敏感的原因——它们的价值大部分在很远的未来，折现的路径最长。基本面分析因此不能只看公司，还要看钱的价格。而「钱的价格」这件事，没有哪家公司能控制。</p>
+<div class="callout tip"><span class="tag">做法</span><p>不要只算一个数。把 g、r、派息率各写三档：悲观、中性、乐观，九个组合会给你一个区间。如果区间宽到无法决策，那不是你算得不够细，是你对这家公司了解得还不够多；如果区间窄得反常，再问一句：是不是三档其实写得差不多？</p></div>
+
+<h2><span class="h2no">4.3</span>比率只是入口</h2>
+<p>估值模型不常直接用在日常判断里，更常用的是比率：市盈率（价格÷每股收益）、市净率（价格÷每股净资产）、股息率（每股股利÷价格）。它们都是同一个问题的简化版：你为一块钱的盈利、净资产或股利，愿意付多少钱。</p>
+<p>比率的问题在于，分母会骗人。周期股在盈利高点时每股收益很大，市盈率显得很低，看上去便宜；等周期下行，盈利掉下来，市盈率反而变高。买在「低市盈率」上的人，可能正好买在周期顶部。市净率对轻资产公司意义有限，一家软件公司的价值不在服务器的账面值里；股息率高也可能只是公司没有增长机会，只好把钱分掉。</p>
+<p>会计是另一层。折旧年限、摊销口径、一次性损益、股权激励、表外负债，都会改变分子和分母。两家市盈率相同的公司，盈利质量可能差很远。跨市场比较还要小心准则差异：同一个词，在不同报表里未必是同一件事。</p>
+<p>周期还会改写分母。同一家公司在周期顶部和底部，盈利可以差好几倍；用哪一年的盈利当 EPS，直接决定你算出的是便宜还是昂贵。行业里常见的做法是用「正常化盈利」，把周期拉平取平均，但那又引入了一个新的假设：这一轮的周期，和上一轮一样长吗？</p>
+<p>还有一件常被忽略的事：股利只是把现金交回股东的一种方式。回购、还债、再投资都会改变每股价值，但只有股利会进入股利贴现模型。模型对「钱怎么还给股东」很敏感，对「钱有没有被创造出来」反而不敏感。</p>
+<p>价值与成长的区别也在这里。价值股看当下的现金流与资产，成长股看未来的增长；前者怕价值陷阱，后者怕增长不再。法马与弗伦奇在九十年代初把「价值」操作化成账面市值比高的股票，那是一个学术定义，不等于「便宜的好公司」。一个定义能用来做研究，不等于能用来做决定。</p>
+
+<h2><span class="h2no">4.4</span>卖方预测与那枚硬币</h2>
+<p>卖方分析师写报告、给评级、报目标价。他们的激励结构里有几件事和准确性无关：覆盖的公司要维护关系，评级分布长期偏向「买入」，季度考核看的是相对排名。多项研究的方向一致：卖方预测整体偏乐观，且离得越远，修正幅度越大。这不是道德问题，是激励问题。</p>
+<p>目标价通常只看十二个月，而且总是以一组假设为前提。一句「目标价 58 元」，完整说法是「在收入增长 15%、利润率 18%、贴现率 9% 的假设下，我认为十二个月后它值 58 元」。前两组数字一旦不成立，58 元就只是一个印刷体。</p>
+<p>还有一种更难的边界：市场报价可能比你的模型更接近真相。价格是很多人用真钱投票的结果，里面有你没有的信息——订单、供应链、监管风向、竞争对手的动作。当模型与市价差得很远时，先假设自己漏了什么，通常比先宣布市场错了更划算。</p>
+<p>也不是所有公司都能用股利贴现模型。不分红的公司、盈利剧烈波动的周期股、亏损的成长公司、受资本约束的金融企业，都不适合。用 DDM 去估一家把利润全投进研发的公司，会系统性低估它——不是因为它被低估，而是因为模型看不见留在公司里的那部分价值。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>「模型算出来 46.80 元」不是事实，是一个条件句的结论。把它当成事实，你会做两件错事：在假设已经变化时不肯改口，在市场不同意时认定市场愚蠢。模型的价值不在于给出答案，而在于逼你把假设写下来，好让错误可以被发现。</p></div>
+
+<h2><span class="h2no">4.5</span>安全边际与边界</h2>
+<p>格雷厄姆给的解法不是更准的模型，是更大的折扣：只在价格明显低于估算价值时买入，让估算的错误不至于致命。这就是安全边际。它听起来像「打折买」，其实不是：折扣的大小应该随假设的不确定性上升——生意越难估，要求的折扣越大。</p>
+<p>安全边际也不能救命。2008 年的银行股，市净率看起来很低，账面价值却在几个月里被反复减记；周期股的低市盈率，在盈利腰斩之后变成了高市盈率。当分母本身在崩塌时，任何「便宜」都是移动靶。</p>
+<p>所以基本面分析的正确用法，不是「算出目标价然后等它到」，而是：用一套可以复述的假设，把价格放进一个区间；再判断这个区间与市价的距离，是否大到值得承担犯错的风险。距离够大、假设够稳、你有耐心等，三件事同时成立，才构成一个决定。缺一件，模型就只是给自己壮胆。</p>
+<p>最后一条边界关于时间。价值回归没有时刻表。一只股票可以便宜三年五年，然后在某一年补涨；也可以便宜十年，因为它所在的行业真的在萎缩。模型能告诉你贵或便宜，不能告诉你什么时候。这就是为什么仓位、分散与期限，和估值本身一样重要。</p>
+<p>价值陷阱是另一个方向的反例：估值很便宜，生意却在退化。低市盈率、低市净率、高股息率三样同时出现，可能是市场在提前定价一个你不愿意承认的事实。便宜可以是机会，也可以是证据——区别在于你有没有认真回答「为什么它这么便宜」。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把这一站的判断钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">其他条件不变，把贴现率从 8% 调到 9%，增长率保持 4%。按戈登模型，估值大约怎么变？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>大约下降 5%，因为贴现率只动了 1 个百分点</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>大约下降 20%，因为分母从 4 个百分点变成了 5 个百分点</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>大约上升，因为高贴现率意味着高增长</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>完全不变，贴现率只影响别的资产</span></button>
+<p class="explain">估值与 (r−g) 成反比：r−g 从 4 个百分点变成 5 个百分点，估值变成原来的 4/5，也就是下降 20%。这正是「敏感度」的含义——1 个百分点的利率变化，在分母上被放大成两成的估值变化，与每股收益和派息率无关。选 A 是把变化幅度当了线性；C、D 违背了公式的基本方向。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 2 题</span>
+<p class="q-text">「安全边际」最接近下面哪一种做法？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把模型精度提到小数点后四位，让估值更可信</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只在市场下跌的日子里买入</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>专挑市盈率最低的股票，越便宜越好</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>在估算不确定时要求足够大的价格折扣，让犯错不至于致命</span></button>
+<p class="explain">安全边际是对「估算会错」这件事的定价：假设越不可靠，要求的折扣越大。它不等于抄底，也不等于挑低市盈率——周期股的低市盈率往往是盈利高点的假象。A 把精度当成了准确，恰恰是这一站要拆掉的混淆；B、C 把一种结果当成了方法。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 3 题</span>
+<p class="q-text">一位分析师给出「十二个月目标价 58 元」。最合理的理解是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>58 元是这家公司未来现金流的准确价值</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要模型没算错，价格一年内一定到 58 元</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它是一组特定假设下的估计，假设变了结论就变</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>目标价高于现价，就说明这笔投资会赚钱</span></button>
+<p class="explain">目标价是条件句的缩写：给定增长、利润率、贴现率等假设，十二个月后「应该」值多少。它既不是现金流的真值，也不是价格一定会到达的位置——市场可以在一年里变得更悲观或更乐观。D 混淆了「估值高于价格」与「收益为正」：前者是判断，后者还要看时间、成本与仓位。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">路书</span>
+<span class="wb-title">你的步行日志</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你真正关心的标的（不用写名字），写下你对它的四个假设：增长、派息、风险、你要求的回报。然后写一句：哪一个假设最脆弱，如果它错一半，我的结论会变成什么？只存在你自己的浏览器里，不会上传。</p>
+<textarea class="memo" data-note="ch04-note" rows="6" aria-label="第 04 站路书：四个假设与最脆弱的那一个" placeholder="例如：我按「收入年增 8%、净利率 12%、要求回报 10%」估过一家公司，算出 60 元，当时市价 45 元，我觉得便宜。现在回看，最脆弱的假设是净利率——它处在历史高位。如果净利率回到 8%，估值大概是 40 元，比市价还低。结论从「便宜」变成「差不多」，而我当时没有做这一步。"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本段已走完</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-chart.html"><span class="dir">← 上一站</span><span class="t">技术分析：图表会说话吗</span></a>
+<a class="next" href="ch05-efficient.html"><span class="dir">下一站 →</span><span class="t">有效市场：价格已经知道了吗</span></a>
+</nav>
+<p class="small" style="margin:14px 0 0">本页是读书与思维训练材料，不构成投资建议。所有读数、概率与模拟均为教学示意，不代表真实市场或未来收益。</p>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+
+var PRESETS = {
+  stable: {
+    name: "稳定消费", eps: 3, g: 4, r: 8, payout: 60, price: 42,
+    note: "稳定消费（教学示例，不是真实公司）：每股收益 3 元、增长 4%、贴现率 8%、派息 60%，市场报价 42 元。假设这门生意已进入成熟期，增速接近通胀。"
+  },
+  growth: {
+    name: "高增长", eps: 2, g: 15, r: 10, payout: 20, price: 56,
+    note: "高增长（教学示例，不是真实公司）：每股收益 2 元、增长 15%、贴现率 10%、派息 20%，市场报价 56 元。g 已经高过 r，模型会直接失效——这正是它该失效的地方。"
+  },
+  cycle: {
+    name: "周期", eps: 5, g: 2, r: 9, payout: 50, price: 38,
+    note: "周期（教学示例，不是真实公司）：每股收益 5 元、增长 2%、贴现率 9%、派息 50%，市场报价 38 元。当期收益处在高位时，任何按当期收益估值的模型都会显得很便宜。"
+  }
+};
+
+var state = { preset: "stable", eps: 3, g: 4, r: 8, payout: 60, price: 42, prediction: null };
+
+var epsEl = document.getElementById("c04-eps");
+var gEl = document.getElementById("c04-g");
+var rEl = document.getElementById("c04-r");
+var payEl = document.getElementById("c04-pay");
+var epsOut = document.getElementById("c04-eps-out");
+var gOut = document.getElementById("c04-g-out");
+var rOut = document.getElementById("c04-r-out");
+var payOut = document.getElementById("c04-pay-out");
+var statusEl = document.getElementById("c04-status");
+var feedback = document.getElementById("c04-feedback");
+var caseNote = document.getElementById("c04-case-note");
+var hint = document.getElementById("c04-hint");
+var runBtn = document.getElementById("c04-run");
+var gridMount = document.getElementById("c04-grid");
+var priceEl = document.getElementById("c04-price");
+var modelEl = document.getElementById("c04-model");
+var statValue = document.getElementById("c04-stat-value");
+var statRatio = document.getElementById("c04-stat-ratio");
+var statPe = document.getElementById("c04-stat-pe");
+var statG = document.getElementById("c04-stat-g");
+var statR = document.getElementById("c04-stat-r");
+var statSpread = document.getElementById("c04-stat-spread");
+var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
+var predictBtns = Array.prototype.slice.call(document.querySelectorAll("[data-predict]"));
+
+var LABELS = { "double": "大约翻倍", half: "大约涨一半", flat: "基本不变" };
+var clamp = (window.RW && window.RW.clamp) || function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+function fmtMoney(x) {
+  if (x >= 1000) return x.toFixed(0);
+  if (x >= 100) return x.toFixed(1);
+  return x.toFixed(2);
+}
+function fmtSigned(x) {
+  var r = Math.round(x);
+  return (r > 0 ? "+" : "") + r + "%";
+}
+function gordon(eps, g, r, payout) {
+  var spread = r - g;
+  if (spread <= 0.0001) return null;
+  return eps * (payout / 100) * (1 + g / 100) / (spread / 100);
+}
+function curValue() {
+  return gordon(state.eps, state.g, state.r, state.payout);
+}
+
+function bands(v, lo, hi) {
+  var raw = [v - 2, v, v + 2];
+  var out = [], i, x, guard = 0;
+  for (i = 0; i < raw.length; i++) {
+    x = clamp(raw[i], lo, hi);
+    if (out.indexOf(x) < 0) out.push(x);
+  }
+  while (out.length < 3 && guard < 8) {
+    guard++;
+    if (out[out.length - 1] + 2 <= hi) out.push(out[out.length - 1] + 2);
+    else out.unshift(Math.max(lo, out[0] - 2));
+  }
+  return out;
+}
+
+function paintGrid() {
+  var gs = bands(state.g, 0, 20);
+  var rs = bands(state.r, 5, 15);
+  var vals = [], maxV = 0, i, j, v;
+  for (i = 0; i < gs.length; i++) {
+    vals[i] = [];
+    for (j = 0; j < rs.length; j++) {
+      v = gordon(state.eps, gs[i], rs[j], state.payout);
+      vals[i][j] = v;
+      if (v !== null && v > maxV) maxV = v;
+    }
+  }
+  var html = '<div class="table-wrap"><table class="tbl c04-tbl" aria-label="增长率与贴现率的九种组合下的每股估值">';
+  html += '<thead><tr><th scope="col">g ＼ r</th>';
+  for (j = 0; j < rs.length; j++) html += '<th scope="col">' + rs[j].toFixed(1) + "%</th>";
+  html += "</tr></thead><tbody>";
+  for (i = 0; i < gs.length; i++) {
+    html += '<tr><th scope="row">g ' + gs[i].toFixed(1) + "%</th>";
+    for (j = 0; j < rs.length; j++) {
+      var cls = "c04-cell";
+      if (gs[i] === state.g && rs[j] === state.r) cls += " c04-focus";
+      v = vals[i][j];
+      if (v === null) {
+        html += '<td class="' + cls + '"><span class="c04-invalid">失效</span></td>';
+      } else {
+        var w = maxV > 0 ? Math.max(4, Math.round(v / maxV * 100)) : 0;
+        html += '<td class="' + cls + '"><span class="c04-v">' + fmtMoney(v) + '</span><i class="c04-bar" style="width:' + w + '%"></i></td>';
+      }
+    }
+    html += "</tr>";
+  }
+  html += "</tbody></table></div>";
+  gridMount.innerHTML = html;
+}
+
+function paint() {
+  epsOut.textContent = state.eps.toFixed(1) + " 元";
+  gOut.textContent = state.g.toFixed(1) + "%";
+  rOut.textContent = state.r.toFixed(1) + "%";
+  payOut.textContent = Math.round(state.payout) + "%";
+  priceEl.textContent = "市场报价（教学示例）：" + fmtMoney(state.price) + " 元";
+
+  var v = curValue();
+  var diff = state.r - state.g;
+  if (v === null) {
+    statValue.textContent = "—";
+    statRatio.textContent = "—";
+    statPe.textContent = "—";
+    statG.textContent = "—";
+    statR.textContent = "—";
+    statSpread.textContent = diff.toFixed(1);
+    statSpread.className = "stat-num c04-bad-num";
+    modelEl.textContent = "r − g = " + diff.toFixed(1) + " 个百分点 · 公式失效";
+    modelEl.className = "c04-model c04-bad";
+    statusEl.textContent = "模型失效 · 增长率不能长期高于贴现率";
+  } else if (v <= 0) {
+    statValue.textContent = "0.00";
+    statRatio.textContent = "0.00×";
+    statPe.textContent = "0.0×";
+    statG.textContent = "—";
+    statR.textContent = "—";
+    statSpread.textContent = diff.toFixed(1);
+    statSpread.className = "stat-num";
+    modelEl.textContent = "派息率为 0 · 模型给不出价值";
+    modelEl.className = "c04-model c04-bad";
+    statusEl.textContent = "派息为 0 · 股利贴现模型无从计算";
+  } else {
+    statValue.textContent = fmtMoney(v);
+    statRatio.textContent = (v / state.price).toFixed(2) + "×";
+    statPe.textContent = (v / state.eps).toFixed(1) + "×";
+    var vg = gordon(state.eps, state.g + 1, state.r, state.payout);
+    var vr = gordon(state.eps, state.g, state.r + 1, state.payout);
+    statG.textContent = vg === null ? "失效" : fmtSigned((vg / v - 1) * 100);
+    statR.textContent = vr === null ? "—" : fmtSigned((vr / v - 1) * 100);
+    statSpread.textContent = diff.toFixed(1);
+    statSpread.className = "stat-num";
+    modelEl.textContent = "r − g = " + diff.toFixed(1) + " 个百分点 · 公式有效";
+    modelEl.className = "c04-model";
+    statusEl.textContent = "估值 " + fmtMoney(v) + " 元 · 现价 " + fmtMoney(state.price) + " 元";
+  }
+  paintGrid();
+}
+
+function clearFeedback() {
+  feedback.className = "wb-feedback";
+  feedback.innerHTML = "";
+}
+
+function paintPrediction() {
+  predictBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-predict") === state.prediction);
+  });
+}
+
+function setPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.eps = p.eps;
+  state.g = p.g;
+  state.r = p.r;
+  state.payout = p.payout;
+  state.price = p.price;
+  state.prediction = null;
+  epsEl.value = p.eps;
+  gEl.value = p.g;
+  rEl.value = p.r;
+  payEl.value = p.payout;
+  caseNote.textContent = p.note;
+  presetBtns.forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-preset") === key);
+  });
+  paintPrediction();
+  paint();
+  clearFeedback();
+  hint.textContent = "滑杆随时可以改，按按钮才会给判词。";
+}
+
+function run() {
+  var v = curValue();
+  paint();
+  statusEl.textContent = v === null
+    ? "模型失效 · 增长率不能长期高于贴现率"
+    : "已算 · 估值 " + fmtMoney(v) + " 元 · 现价 " + fmtMoney(state.price) + " 元";
+  var s1 = gordon(3, 4, 12, 60);
+  var s2 = gordon(3, 8, 12, 60);
+  var mult = (s2 / s1).toFixed(2);
+  var cls = "wb-feedback show";
+
+  var predLine;
+  if (!state.prediction) {
+    predLine = "这次没有押注，所以没有「押中/押错」可谈。";
+  } else if (state.prediction === "double") {
+    predLine = "你押「大约翻倍」。把 r 固定在 12%、派息 60%、EPS 3 元，g 从 4% 提到 8%，估值从 " + s1.toFixed(2) + " 元变成 " + s2.toFixed(2) + " 元，" + mult + " 倍。押对了。";
+    cls += " ok";
+  } else if (state.prediction === "half") {
+    predLine = "你押「大约涨一半」。实际是 " + s1.toFixed(2) + " → " + s2.toFixed(2) + " 元，" + mult + " 倍：分母从 8 个百分点缩到 4 个百分点，估值不是加了一半，是乘了二。";
+    cls += " no";
+  } else {
+    predLine = "你押「基本不变」。实际是 " + s1.toFixed(2) + " → " + s2.toFixed(2) + " 元，" + mult + " 倍。增长率只动了 4 个百分点，估值翻倍——因为你动的是分母。";
+    cls += " no";
+  }
+
+  var head, body;
+  if (v === null) {
+    head = "<b>模型失效。</b>当前 r = " + state.r.toFixed(1) + "%、g = " + state.g.toFixed(1) + "%，r − g = " + (state.r - state.g).toFixed(1) + " 个百分点。戈登模型要求永续增长率长期低于贴现率；分母不为正时，它不会给你「更高的估值」，它什么都不给你。";
+    body = "把 g 调到 r 以下三到四个百分点，再看估值：同一家公司，只因为分母从负数变回正数，模型就恢复了。这不是模型聪明，是你给了它一个它能处理的世界。";
+  } else if (v <= 0) {
+    head = "<b>0 元。</b>派息率为 0，意味着公司把利润全部留在内部；股利贴现模型看不见任何现金流，所以它给出的不是「便宜」，是「无从计算」。";
+    body = "这是模型的一条硬边界：不分红或分红极少的公司，要用别的办法估——自由现金流、资产、分部加总，或者干脆承认估不了。换回一个有派息的情景，再看敏感度，会公平得多。";
+  } else {
+    var ratio = v / state.price;
+    var gapPct = (Math.abs(ratio - 1) * 100).toFixed(0);
+    head = "<b>" + fmtMoney(v) + " 元。</b>相对现价 " + fmtMoney(state.price) + " 元，比值 " + ratio.toFixed(2) + "，隐含市盈率 " + (v / state.eps).toFixed(1) + " 倍；g 加 1 个点估值变成 " + statG.textContent + "，r 加 1 个点变成 " + statR.textContent + "。";
+    if (state.g >= state.r - 2) {
+      body = "分母只剩 " + (state.r - state.g).toFixed(1) + " 个百分点。g 每靠近 r 一个点，估值不是线性上升，而是被一个越来越小的除数放大。这正是「精确」和「准确」分家的地方：小数点后两位依然可靠，结论已经不可靠。";
+    } else if (ratio >= 1.5) {
+      body = "模型给的价比市场报价高 " + gapPct + "%。先别急着说市场错了：市价里有模型没有的东西——订单、竞争、监管、管理层，还有别人掌握而你不知道的信息。差距大，首先说明你的假设与市场不同，其次才说明有人错。";
+    } else if (ratio <= 0.7) {
+      body = "模型给的价只有市场报价的 " + (ratio * 100).toFixed(0) + "%。要么市场在为模型看不到的增长付钱，要么它付多了。这两种可能在事前长得一模一样，这也是「便宜」从来不能单独使用的原因。";
+    } else {
+      body = "模型与市价相差约 " + gapPct + "%，落在「算得清、但没有结论」的区间。基本面分析多数时候停在这里：不是每一个价格都能被一套假设判定为贵或便宜。";
+    }
+  }
+
+  var tail = "边界：这是教学示意模型，不是任何真实公司。它假设增长永续、派息稳定、贴现率不变；真实公司的增长会衰减，派息会变，利率会动，会计口径还会改。";
+
+  feedback.className = cls;
+  feedback.innerHTML = "<b>" + head + "</b>" + predLine + "<br>" + body + " " + tail + "<br><span class=\"small\">再看一眼：把 r 换成 10%，同样从 4% 提到 8%，估值会变成三倍以上。g 越靠近 r，这条除法越像放大器。</span>";
+  hint.textContent = "试试把 g 和 r 各推高一格，看两个敏感度谁大。";
+}
+
+presetBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setPreset(b.getAttribute("data-preset")); });
+});
+
+predictBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.prediction = b.getAttribute("data-predict");
+    paintPrediction();
+    clearFeedback();
+    statusEl.textContent = "已押「" + LABELS[state.prediction] + "」· 按按钮看结果";
+  });
+});
+
+[[epsEl, "eps"], [gEl, "g"], [rEl, "r"], [payEl, "payout"]].forEach(function (pair) {
+  pair[0].addEventListener("input", function () {
+    state[pair[1]] = Number(pair[0].value);
+    state.preset = "custom";
+    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+    paint();
+    clearFeedback();
+    hint.textContent = "假设已改 · 按「算一遍」看这组数字意味着什么。";
+  });
+});
+
+runBtn.addEventListener("click", run);
+
+document.getElementById("c04-reset").addEventListener("click", function () {
+  setPreset("stable");
+  feedback.className = "wb-feedback show";
+  feedback.innerHTML = "<b>已重置。</b>回到「稳定消费」：EPS 3 元、g 4%、r 8%、派息 60%、现价 42 元，押注与判词都清空了。重置不是回到「正确答案」，而是让你重新把假设写一遍——这一次，先写你认为最脆弱的那一个。";
+});
+
+setPreset("stable");
+})();</script>
+</body>
+</html>

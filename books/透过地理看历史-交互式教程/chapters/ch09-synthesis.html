@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 09 幅 · 结业：把地理读成因果 — 《透过地理看历史》舆图推演所</title>
+<meta name="description" content="从六个历史现场里选一个，用十二张地理条件卡拼出一条「地形 → 通道 → 粮道」的因果链，提交后对照参考链，看自己缺了哪一环、跳了哪一步；最后写一份三百字的推演报告。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 09 幅私有样式 c09- ===== */
+.c09-scenes { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.c09-scenes .chip { font-size: 13.5px; padding: 5px 12px; }
+.c09-scenes .chip .yr { font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; opacity: 0.7; margin-left: 4px; }
+.c09-brief { border: 1px solid var(--line); background: var(--paper-2); padding: 11px 14px; margin: 12px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c09-brief b { color: var(--zhu); }
+.c09-stagerow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+.c09-stagerow h4 { font-size: 14px; margin: 0; }
+.c09-stagerow .n { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
+.c09-bank { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.c09-card { display: block; width: 100%; text-align: left; }
+.c09-card b { display: block; font-weight: 700; font-size: 13.5px; line-height: 1.5; }
+.c09-card span { display: block; font-family: var(--sans); font-size: 11.5px; line-height: 1.55; color: var(--ink-3); margin-top: 2px; }
+.c09-card.picked { opacity: 0.5; }
+.c09-chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.c09-slot { position: relative; min-height: 108px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--paper-2) 65%, transparent); padding: 9px 10px 8px; }
+.c09-slot .k { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 5px; }
+.c09-slot .ph { display: block; font-family: var(--kai); font-size: 12px; color: var(--muted); line-height: 1.6; }
+.c09-slot .cd { display: block; font-family: var(--kai); font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+.c09-slot .cd small { display: block; font-family: var(--sans); font-size: 11px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; }
+.c09-slot .rm { position: absolute; right: 7px; top: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); background: none; border: 0; padding: 2px; }
+.c09-slot .rm:hover { color: var(--zhu); }
+.c09-slot.filled { border-style: solid; border-color: var(--zhu); background: var(--card); }
+.c09-slot.slot4 { background: transparent; }
+.c09-slot.optional .ph { color: color-mix(in srgb, var(--muted) 75%, transparent); }
+.c09-ref { display: none; margin-top: 16px; border: 1px solid var(--line-strong); background: var(--card); padding: 15px 17px 13px; }
+.c09-ref.show { display: block; }
+.c09-ref h4 { font-size: 15.5px; margin: 0 0 4px; }
+.c09-ref .sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); margin: 0 0 12px; }
+.c09-ref ol { list-style: none; padding: 0; margin: 0 0 10px; counter-reset: c09step; }
+.c09-ref li { position: relative; padding: 0 0 11px 40px; border-left: 1px solid var(--line); margin: 0 0 0 8px; }
+.c09-ref li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.c09-ref li::before { counter-increment: c09step; content: counter(c09step); position: absolute; left: -9px; top: 0; width: 17px; height: 17px; display: grid; place-items: center; background: var(--panel); color: var(--panel-ink); font-family: var(--mono); font-size: 9.5px; }
+.c09-ref .stg { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--zhu); margin-right: 6px; }
+.c09-ref b { font-size: 14px; }
+.c09-ref p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-3); }
+.c09-ref .caveat { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed var(--line); font-family: var(--kai); font-size: 12px; color: var(--muted); line-height: 1.7; }
+.c09-find { margin: 0; }
+.c09-find li { margin: 5px 0; }
+.c09-count { margin: 0 18px 16px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--muted); }
+.c09-count.ok { color: var(--dian); }
+.c09-verdict { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 45%, var(--card)); font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+.c09-verdict .flag { display: inline-block; font-family: var(--kai); font-size: 11.5px; letter-spacing: 0.12em; padding: 1px 8px; margin-right: 8px; border: 1px solid var(--line-strong); color: var(--ink-3); }
+.c09-verdict.ok { border-left-color: var(--dian); }
+.c09-verdict.ok .flag { border-color: var(--dian); color: var(--dian); }
+.c09-verdict.bad { border-left-color: var(--zhu); }
+.c09-verdict.bad .flag { border-color: var(--zhu); color: var(--zhu); }
+.c09-verdict b { color: var(--ink); }
+.c09-conclusion { margin-top: 16px; padding: 15px 17px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 28%, var(--card)); }
+.c09-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c09-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c09-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c09-chain { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body data-chapter="ch09">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">舆</span><span><span class="bt">透过地理看历史</span> <span class="bs">舆图推演所</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SHEET 09 / 09 · PART IV</span>
+<span class="tb-title">结业 · 因果</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">SHEET 09 · READING GEOGRAPHY AS CAUSE</p>
+<p class="chapno">第 <b>09</b> / 09 幅 · PART IV · 结业 · <span class="coords">约 35 分钟</span></p>
+<h1>结业：把地理读成因果</h1>
+<p class="lede">天宝十四载十一月，安禄山从范阳起兵。一个月后，洛阳陷落；可接下来，叛军在一道关下面停了大半年。从幽州到洛阳，一路是平原，骑兵跑得比消息还快；从洛阳到长安，中间隔着崤山与潼关，路窄得只容几万人排开。同一支军队，前一段势如破竹，后一段寸步难行。这不是士气问题，是地形问题——但也只是一部分问题：潼关最终还是破了，破在守将出关决战，不在山不够高。这一幅是结业。你要做的不是再记一个结论，而是把前八幅用过的动作串成一条链，再亲手指出：这条链在哪一环最脆。</p>
+<p class="bookmap">本书主题：<b>五步法 · 三种因果 · 解释的边界</b> · 地理概念：地形、通道、关隘、粮道、态势 · 历史跨度：战国至清</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">推演台 09</span>
+<h2>因果链构建器</h2>
+<span class="station-sub">CAUSAL CHAIN BUILDER</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>一条链，四次提问，一个缺口</h3>
+<p class="mini">这件工具站在五步的最后一环：它不问你「记住没有」，只问你「接得上吗」。选一个历史现场，从十二张地理条件卡里挑三到四张，按你的理解排成一条链；提交后，页面会把它与一份参考链并排，指出你缺了哪一环、多拿了哪一张、哪两步的顺序跳了。<b>参考链不是标准答案</b>，它只是一份写得比较完整的作业；本页的匹配规则也是教学示意，不评价你的历史判断对不对。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 09 · 教学场景（据史实转述）</span></div>
+<p class="quote">叛军自范阳南下，沿河北平原推进，旬月之间渡河而南；洛阳既下，前锋抵潼关，却顿兵关下，不能西进一步。</p>
+<p>这是《资治通鉴》相关卷次所记战事的大意转述，不是原文。把它拆开看：河北平原给了叛军速度，潼关给了朝廷时间，而江淮的漕米给了朝廷继续打下去的底气。三件事分别属于「形」「塞」「粮」，缺一件，这条链就断了。</p>
+</div>
+
+<div class="workbench" id="c09-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">因果链构建器 · 选现场，挑卡片，排出一条能站住的链</span>
+<span class="wb-status" id="c09-status" aria-live="polite">未选现场 · 已选 0 / 4</span>
+</div>
+<div class="wb-body">
+<p class="strip"><b>怎么玩：</b>先点一个历史现场，再依次点卡片——<b>你点选的顺序，就是链条的顺序</b>。三张起，四张止；点链条上的「×」可以撤回。排好后按「提交判词」，页面会给出参考链与缺口分析。<b>提示：</b>一条完整的链通常要回答四个问题——在什么地形上、走哪条通道、粮从哪里来、最后落到谁身上。</p>
+
+<div class="c09-stagerow">
+<h4>一 · 选历史现场</h4>
+<span class="n">SIX SCENES</span>
+</div>
+<div class="chips c09-scenes" id="c09-scenes">
+<button class="chip" type="button" data-scene="qin">秦灭六国<span class="yr">前 230—前 221</span></button>
+<button class="chip" type="button" data-scene="chu">楚汉相争<span class="yr">前 206—前 202</span></button>
+<button class="chip" type="button" data-scene="sgd">三国鼎立<span class="yr">208—222</span></button>
+<button class="chip" type="button" data-scene="anshi">安史之乱<span class="yr">755—763</span></button>
+<button class="chip" type="button" data-scene="song">宋室南渡<span class="yr">1127—1141</span></button>
+<button class="chip" type="button" data-scene="cao">明清漕运<span class="yr">1415—1901</span></button>
+</div>
+<p class="c09-brief" id="c09-brief">先选一个现场。选定之后，这里会出现一段背景，告诉你这一局要解释的是什么。</p>
+
+<div class="c09-stagerow">
+<h4>二 · 挑地理条件卡</h4>
+<span class="n">TWELVE CARDS</span>
+</div>
+<div class="sort-bank c09-bank" id="c09-bank"></div>
+
+<div class="c09-stagerow">
+<h4>三 · 排成因果链</h4>
+<span class="n" id="c09-tip">按点选顺序排列 · 三张起</span>
+</div>
+<div class="c09-chain" id="c09-chain"></div>
+
+<div class="c09-verdict" id="c09-verdict"><span class="flag">判词</span><span id="c09-vtext">还没提交。先拼一条链，再让它接受检验。</span></div>
+
+<div class="c09-ref" id="c09-ref"></div>
+</div>
+
+<div class="wb-feedback" id="c09-feedback" aria-live="polite"></div>
+
+<div class="wb-foot">
+<button class="btn primary small" id="c09-submit" type="button">提交判词</button>
+<button class="btn ghost small" id="c09-reset" type="button">重置</button>
+<span class="hint" id="c09-hint">选现场 → 点卡片 → 提交；参考链只作对照，不是标准答案。</span>
+</div>
+</div>
+
+<div class="c09-conclusion">
+<h4>收束 · 这个工具交给了你什么</h4>
+<p>整套教程能给你的，不是九个结论，而是一种可以复查的解释习惯：先定位，再找通道，再问粮，最后承认哪一环是自己猜的。能说出「在什么条件下我会错」，这条解释才算完成。</p>
+<p>边界在于：五步法不保证解释正确，它只保证解释可被检验。它挡不住「事后归因」——任何结果都能找到一块地形来对应。真正把解释与故事分开的，是反例、量级与对照组。</p>
+</div>
+<p class="station-note"><b>关键区分：</b>「解释得通」与「解释得对」是两件事。前者只要你找到一条能讲圆的路；后者要求你说得出在什么条件下它会错。前者是叙事，后者是推理。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">9.1</span>五步：五个可以互相替换的提问</h2>
+<p>前面七幅图，反复用过五个动作。<b>形</b>：地形、海拔、坡度，一块地能不能住人、能不能走车；<b>水</b>：河流、降水、改道，水从哪里来、往哪里去；<b>塞</b>：关隘与通道，人和货只能从哪几个口子过；<b>粮</b>：粮仓、漕运、屯田，军队和城市吃什么；<b>势</b>：谁在什么位置上，面对的是谁。</p>
+<p>这五步不是一张流程表，是五个可以互相替换的提问角度。一个问题用「形」问不出来，就换「粮」去问。秦灭六国，从「形」看是关中被山围住，从「塞」看是函谷与武关两道门，从「粮」看是郑国渠与巴蜀两个仓，从「势」看是六国彼此猜忌、秦可以各个击破。四个答案都对，但它们回答的不是同一个问题。你要是把它们混在一起，就会得到一句谁也不得罪、也谁都用不上的话。</p>
+<div class="grid-cards">
+<div class="mini-card"><span class="k">STEP 01</span><h4>形</h4><p>高原、平原、盆地、山口。先看地，再看人。</p></div>
+<div class="mini-card"><span class="k">STEP 02</span><h4>水</h4><p>河往哪流，雨落在哪边，堤修在哪一段。</p></div>
+<div class="mini-card"><span class="k">STEP 03</span><h4>塞</h4><p>关隘与通道。所有的「过不去」，都是成本问题。</p></div>
+<div class="mini-card"><span class="k">STEP 04</span><h4>粮</h4><p>粮仓、漕运、屯田。打仗打的是运输。</p></div>
+<div class="mini-card"><span class="k">STEP 05</span><h4>势</h4><p>位置与对手。同一个地方，站错方向就全错。</p></div>
+</div>
+<p>用五步法读史，最大的好处不是得出新结论，而是<b>知道自己漏了哪一步</b>。读到一个解释，先把它拆成五个格子：它在讲形、讲水、讲塞、讲粮，还是讲势？空着的格子，往往就是这条解释最脆的地方。</p>
+<p>这五步也不是五个并列的清单，它们有先后。形决定水往哪里流，水决定粮能长在哪里，粮决定关隘与通道值得修在哪一段，而关隘一旦修成，又会反过来改变势——谁被挡在外面，谁被放进里面。一条完整的解释，通常能听见这五个齿轮咬合的声音；听不见，多半是中间某一环被跳过了。</p>
+
+<h2><span class="h2no">9.2</span>三种因果：必要的、加速的、偶然的</h2>
+<p>一条地理解释要站得住，先得说清它在因果链里是哪一种。</p>
+<p><b>必要条件：</b>没有它，结果不会发生；但有它，结果也未必发生。运河对北京就是必要条件——没有漕运，几十万人口的首都撑不住；可运河不等于盛世，元代有运河，明初也修运河，盛衰各有时。必要条件的正确说法是「离了它不行」，不是「有了它就行」。</p>
+<p><b>加速条件：</b>它不决定结果，只决定速度与成本。骑兵的机动、关隘的得失、漕运的通断，多半属于这一类。加速条件最容易被误读成决定条件，因为它总是出现在故事的转折处。</p>
+<p><b>偶然：</b>某一天的风、某一个人的病、某一次临阵的决断。它们让历史的走向在岔路口偏了一点。地理能解释「为什么这座城难守」，解释不了「为什么那天守将开了门」。</p>
+<p>把三种混为一谈，是最常见的错误。说「地理决定历史」的人，往往把必要条件说成了充分条件；说「地理无关紧要」的人，往往把加速条件当成了背景噪音。两种说法都省事，也都省掉了检验。</p>
+<p>还可以再细分一层：同一个条件，在不同尺度上属于不同类型。屯田在「北方能不能统一南方」这个问题里只是加速条件——它让北方更耐耗，却没有改变南北的地理格局；但在「某一座边城能守几个月」这个问题里，它接近必要条件，因为城里的存粮就是倒计时的秒针。换一个问题，同一件事的分量就变了。</p>
+<div class="callout tip"><span class="tag">读法</span><p>检验一条地理解释，问四句：一、如果这个条件不存在，结果会不会不同？二、有没有相反的案例？三、它的量级够不够——是差一成，还是差十倍？四、它解释的是「为什么可能」，还是「为什么必然」？四句里有一句答不上，这条解释就只能算假说。</p></div>
+
+<h2><span class="h2no">9.3</span>拆一条链：安禄山为什么停在潼关</h2>
+<p>拿天宝十五载的战事做一次示范。<b>第一环，地形：</b>幽州在华北平原的北端，往南是几百公里的平地，无险可守。<b>第二环，通道：</b>叛军沿平原南下，渡河之后直指洛阳——平原给它速度，也给它补给线。<b>第三环，关隘：</b>洛阳以西，崤山与黄河之间挤出一条窄路，潼关卡在上面。几万人展不开，骑兵的优势消失。<b>第四环，粮道：</b>朝廷靠江淮的漕米续命；叛军靠河北的仓储。谁的后勤先断，谁就先撑不住。</p>
+<p>这条链写成一句话就是：平原给了叛军速度，关隘拿走了速度，粮道决定谁能耗。四个环，缺一个就讲不通：只讲「潼关险」，解释不了它为什么最终还是破了；只讲「唐军腐败」，解释不了叛军为什么在关下停了大半年。</p>
+<p>而它破的时候，破在第五个环上——那是「势」，也是人：守将哥舒翰被逼出关决战，全军覆没。<b>这一环不在地理里</b>，但它是这条链的断点。写解释时把它写进去，比假装地理能解释一切要诚实。</p>
+<p>这也是构建器让你排四张卡的原因：前三张是地理，第四张常常是「势」——那个把地理条件变成结果的位置与对手。你排得出来，说明你知道解释到哪里为止。</p>
+<p>写链的时候，最容易漏的是粮。因为粮不戏剧：它没有关隘的险、没有骑兵的快，只有账本上的数字和河道里的船。可历史上大多数「守不住」，最后都落在粮上——城不是被攻破的，是吃完的。一条只讲「形」与「塞」的解释，读起来最有气势，也最容易在第三步塌掉。</p>
+<p>第二容易漏的是「谁在付钱」。修墙、养兵、挖河，每一件都要有人出粮出工；出得起，地理条件才变成现实，出不起，再好的地形也只是地图上的褶皱。所以读到这里，你应该已经习惯多问一句：这笔账记在谁头上？</p>
+
+<h2><span class="h2no">9.4</span>反例：同一个条件，两种结果</h2>
+<p>关中既能守，也能困。四塞挡住了敌人，也挡住了漕粮；唐高宗以后皇帝一趟趟去洛阳「就食」，不是关中的山不够高，是关中的地不够多。同一个地形，在军事账上是资产，在财政账上是负债。</p>
+<p>运河也一样。它把江南的米送到北京，也把帝国的财政绑在一条需要年年疏浚的河上。1855 年黄河在铜瓦厢改道，运河被冲断；此后漕粮改海运，1901 年停漕。一条河的兴衰，能决定一座都城的命运，也能让一个王朝的账本失去平衡。</p>
+<p>长江天险同样两面。采石、瓜洲、荆襄，这些渡口在南北对峙时是赌桌；可一旦上游失守，顺流而下只是一天的事。守江必守淮，守淮必守荆襄——这句兵家常谈，说的其实是「天险要靠前面的缓冲区才成立」。</p>
+<p>所以地理不提供答案，它提供一张<b>成本表</b>：在这个位置上，做什么贵，做什么便宜。谁来付这笔钱、愿不愿意付、能不能付，是政治问题。把成本表当成判决书，是这套教程最想拦住的一种误读。</p>
+<p>四川是另一个例子。盆地四面是山，关起门来能自成一国，这是它的红利；可一旦天下已定，外面的政权只要守住几个隘口，就能把它困在里面。封闭在乱世是资产，在治世是负债。同一块地形，褒贬取决于你站在哪一段时间里。</p>
+
+<h2><span class="h2no">9.5</span>边界：地理解释不了什么</h2>
+<p>同样的潼关，哥舒翰守不住，吴玠在和尚原、仙人关却挡得住金军；同样的长江，南朝守了两百年，南明守了不到一年。地形不认人，但战争认人。组织的效率、财政的余量、决策的速度，常常比地形更能决定胜负。</p>
+<p>还有一种常见的越界：用地理去解释文化或制度。说「因为北方有草原，所以北方尚武」，这是把环境当成了性格。人可以在同样的环境里做出完全不同的选择，而且常常在几十年内就换了选择。</p>
+<blockquote class="quote-block">天时不如地利，地利不如人和。<span class="src">——《孟子·公孙丑下》</span></blockquote>
+<p>这句话常被读成「地理不重要」，其实它讲的是排序：三者都有用，但越靠后越难替代。地理给你一张牌桌，人和决定你怎么打。反过来也成立——牌桌太差，怎么打都难；可牌桌再好，也替不了出牌的人。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>有一种说法很流行：所有历史都能用地理重写一遍。危险在于，它把「解释得通」当成了「解释得对」。任何结果都能找到一块地形来对应，这叫事后归因，不叫因果。真正的检验是反过来做：先看地理条件，再问「在这个条件下，有几种可能」，然后看历史选了哪一种、为什么。</p></div>
+<p>写到这里，这套教程的正事就结束了。剩下的是一件长期的手艺：读到一个解释，先拆成五步，再看它是必要、加速还是偶然，最后找它的反例。做久了你会发现，地理不是答案，它是一组约束条件；历史不是被地形决定的，它是在地形允许的几种可能里，被人选出来的那一种。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">9.Q</span>小测：把方法钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本教程的五步法，「关隘与通道」对应哪一步？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>形</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>水</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>塞</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>粮</span></button>
+<p class="explain">五步是形、水、塞、粮、势。形讲地形与海拔，水讲河流与降水，塞讲关隘与通道，粮讲粮仓与漕运，势讲位置与对手。把关隘归到「形」是最常见的混淆：山是形，卡在山口的那道门是塞。前者是自然条件，后者是自然条件加上人的选择。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">「大运河是北京成为首都的必要条件之一」，这句话的意思是：<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要修好运河，北京就一定能成为并维持首都</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>没有运河，北京很难养活庞大的人口；但有运河，也不必然带来盛世</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>运河是北京成为首都的唯一原因</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>运河与北京的首都地位没有关系，只是巧合</span></button>
+<p class="explain">必要条件的意思是「离了它不行」，不是「有了它就行」。没有漕运，几十万人口的首都撑不住；但运河不等于盛世，元、明、清都有运河，盛衰各有时。A 与 C 把必要条件说成了充分条件，D 走向另一个极端，把结构性的运输问题当成了巧合。</p>
+</div>
+
+<div class="quiz" data-answer="d">
+<span class="qno">第 3 题</span>
+<p class="q-text">要检验「关中四塞使秦易于统一」这一解释，下面哪种做法最有效？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>再找几本史书，看有没有人也这么说</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>把秦的胜利归因于商鞅变法，取代地理解释</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>强调地形只是背景，历史主要由人决定</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>找同样有险可守却未能统一的政权作对照，并追问四塞在其中起了多大作用</span></button>
+<p class="explain">检验一条解释，靠的是对照与量级，不是再找几个同意的声音。A 只是增加同温层，B 是换一个解释而不是检验它，C 是表态不是论证。D 找反例、做对照，并追问「起了多大作用」——这正是把「解释得通」推向「解释得对」的动作。</p>
+</div>
+
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">批注</span>
+<span class="wb-title">《推演报告》· 三百字</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">从本页六个现场里任选一个（也可以换一个你熟悉的），写一份三百字的推演报告，按四段写：<b>结论</b>（一句话）、<b>链条</b>（形→塞→粮→势）、<b>证据</b>（至少一件具体史实）、<b>反例</b>（在什么条件下你的解释会错）。不要写成读后感。</p>
+<textarea class="memo" data-note="ch09-report" rows="9" placeholder="结论：……&#10;链条：……&#10;证据：……&#10;反例：如果……，这条解释就不成立。"></textarea>
+<p class="c09-count" id="c09-count" aria-live="polite">0 字 · 建议 250—350 字</p>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch08-greatwall.html"><span class="dir">← 上一幅</span><span class="t">长城内外：四百毫米线</span></a>
+<a class="next" href="../glossary.html"><span class="dir">下一幅 →</span><span class="t">舆图志：名词与图幅索引</span></a>
+</nav>
+</footer>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+
+  var CARDS = [
+    { id: "c1", t: "关中四塞", k: "形", d: "渭河平原三面环山，东出只有崤函一道。" },
+    { id: "c2", t: "汉中与巴蜀", k: "粮", d: "秦岭以南的盆地，粮足，路险。" },
+    { id: "c3", t: "河北平原", k: "形", d: "一望无际，无险可守，却有粮有马。" },
+    { id: "c4", t: "淮河—秦岭", k: "形", d: "水田与旱地在这里换手，南北在此分界。" },
+    { id: "c5", t: "长江中游与荆襄", k: "塞", d: "据上游者，可以顺流而下。" },
+    { id: "c6", t: "河西走廊", k: "道", d: "夹在祁连山与北山之间的一条窄道。" },
+    { id: "c7", t: "太行八陉", k: "道", d: "山西高原与华北平原之间的八条横谷。" },
+    { id: "c8", t: "崤函道与潼关", k: "塞", d: "黄河与崤山之间的一条窄路，东西之间的门闩。" },
+    { id: "c9", t: "大运河", k: "粮", d: "南北向的人工水道，把江淮的米送到北方。" },
+    { id: "c10", t: "江南圩田", k: "粮", d: "围湖造田，一亩田要几亩水来换。" },
+    { id: "c11", t: "敖仓与屯田", k: "粮", d: "把粮仓放在前线，把兵种在粮仓边上。" },
+    { id: "c12", t: "燕山与幽州", k: "形", d: "华北平原的北端，北面靠山，南面是平原。" }
+  ];
+
+  var SCENES = {
+    qin: {
+      name: "秦灭六国", span: "前 230—前 221",
+      brief: "六国不是同时被打败的。秦的节奏，取决于它能不能在每一次东出之后，把粮从关中与巴蜀运到前线。",
+      ref: ["c1", "c8", "c2"], stages: ["地形", "关隘", "粮道"],
+      why: ["关中是被山围住的渭河平原，东出的正门只有一道。", "谁控制崤函道，谁就控制出关与入关的节奏。", "秦岭以南的粮仓，让关中的兵能打持久战。"]
+    },
+    chu: {
+      name: "楚汉相争", span: "前 206—前 202",
+      brief: "两边的兵差不多，差的是粮道：谁能把粮送到荥阳、成皋一线，谁就能在鸿沟边上多待一年。",
+      ref: ["c2", "c8", "c11"], stages: ["地形", "关隘", "粮道"],
+      why: ["刘邦被封在汉中、巴蜀，第一步是有路可出。", "出关之后，成皋、荥阳一线成了双方拉锯的轴。", "敖仓的粟，决定了谁能在一地耗下去。"]
+    },
+    sgd: {
+      name: "三国鼎立", span: "208—222",
+      brief: "赤壁之后不是立刻三分。真正定下来的是三条线：秦岭—淮河、荆襄、江淮。",
+      ref: ["c4", "c5", "c11"], stages: ["地形", "通道", "粮道"],
+      why: ["淮河—秦岭是南北对峙的第一道分界。", "荆襄在上游，谁占襄阳，谁就握着顺流的船。", "屯田把兵种在边境，粮道短了一截。"]
+    },
+    anshi: {
+      name: "安史之乱", span: "755—763",
+      brief: "叛军一个月从范阳打到洛阳，却在潼关停了大半年。问题不在兵，在门。",
+      ref: ["c3", "c8", "c9"], stages: ["地形", "关隘", "粮道"],
+      why: ["从幽州南下，一路无险，骑兵的机动优势被放大。", "洛阳到长安之间，只剩这一道门。", "江淮的漕米一断，长安的禁军就先乱。"]
+    },
+    song: {
+      name: "宋室南渡", span: "1127—1141",
+      brief: "南渡之后，防线从淮河退到长江。退的是线，撑住的是田。",
+      ref: ["c4", "c5", "c10"], stages: ["地形", "通道", "粮道"],
+      why: ["淮河—秦岭失守之后，南北界线退到长江。", "采石、瓜洲这些渡口，成了攻守双方的赌桌。", "圩田养得起一个偏安朝廷，也养得起一支水军。"]
+    },
+    cao: {
+      name: "明清漕运", span: "1415—1901",
+      brief: "首都吃的是江南的米。这条链一断，朝廷就得搬家，或者改走海路。",
+      ref: ["c12", "c9", "c10"], stages: ["地形", "通道", "粮源"],
+      why: ["北京卡在华北平原北端，靠山面平原，本地粮不够。", "运河是最稳定的一条粮道；海运也走过，但风险更高。", "江南的圩田，是这条通道的源头。"]
+    }
+  };
+
+  var S = { scene: "qin", chain: [], submitted: false };
+  var MAX = 4;
+
+  var el = {
+    scenes: document.getElementById("c09-scenes"),
+    bank: document.getElementById("c09-bank"),
+    chain: document.getElementById("c09-chain"),
+    brief: document.getElementById("c09-brief"),
+    status: document.getElementById("c09-status"),
+    vtext: document.getElementById("c09-vtext"),
+    verdict: document.getElementById("c09-verdict"),
+    ref: document.getElementById("c09-ref"),
+    feedback: document.getElementById("c09-feedback"),
+    tip: document.getElementById("c09-tip")
+  };
+
+  function cardById(id) {
+    for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i];
+    return null;
+  }
+
+  function buildBank() {
+    var html = "";
+    CARDS.forEach(function (c) {
+      html += '<button class="sort-item c09-card" type="button" data-card="' + c.id + '">' +
+        "<b>" + c.t + "</b><span>" + c.d + "</span></button>";
+    });
+    el.bank.innerHTML = html;
+    el.bank.querySelectorAll("[data-card]").forEach(function (b) {
+      b.addEventListener("click", function () { addCard(b.dataset.card); });
+    });
+  }
+
+  function addCard(id) {
+    if (S.chain.indexOf(id) >= 0) return;
+    if (S.chain.length >= MAX) {
+      el.tip.textContent = "已经四张了，先撤回一张";
+      return;
+    }
+    S.chain.push(id);
+    S.submitted = false;
+    render();
+  }
+
+  function removeCard(i) {
+    S.chain.splice(i, 1);
+    S.submitted = false;
+    render();
+  }
+
+  function buildChain() {
+    var html = "";
+    for (var i = 0; i < MAX; i++) {
+      var id = S.chain[i];
+      var c = id ? cardById(id) : null;
+      html += '<div class="c09-slot' + (c ? " filled" : "") + (i === 3 ? " slot4 optional" : "") + '">' +
+        '<span class="k">0' + (i + 1) + (i === 3 ? " · 可留空" : "") + "</span>";
+      if (c) {
+        html += '<span class="cd">' + c.t + "<small>" + c.d + "</small></span>" +
+          '<button class="rm" type="button" data-rm="' + i + '" aria-label="撤回第' + (i + 1) + '张">×</button>';
+      } else {
+        html += '<span class="ph">' + (i === 0 ? "第一张：地形" : i === 1 ? "第二张：通道或关隘" : i === 2 ? "第三张：粮道" : "第四张：势，可不填") + "</span>";
+      }
+      html += "</div>";
+    }
+    el.chain.innerHTML = html;
+    el.chain.querySelectorAll("[data-rm]").forEach(function (b) {
+      b.addEventListener("click", function () { removeCard(Number(b.dataset.rm)); });
+    });
+  }
+
+  function lcs(a, b) {
+    var m = a.length, n = b.length, dp = [], i, j;
+    for (i = 0; i <= m; i++) { dp[i] = []; for (j = 0; j <= n; j++) dp[i][j] = 0; }
+    for (i = 1; i <= m; i++) {
+      for (j = 1; j <= n; j++) {
+        dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function evaluate() {
+    var sc = SCENES[S.scene], ref = sc.ref, chain = S.chain;
+    var missing = ref.filter(function (id) { return chain.indexOf(id) < 0; });
+    var extra = chain.filter(function (id) { return ref.indexOf(id) < 0; });
+    var common = chain.filter(function (id) { return ref.indexOf(id) >= 0; });
+    var ordered = lcs(common, ref) === common.length;
+    return { missing: missing, extra: extra, ordered: ordered, common: common, sc: sc };
+  }
+
+  function prejudge() {
+    var n = S.chain.length;
+    if (n === 0) return "还没提交。先拼一条链，再让它接受检验。";
+    if (n === 1) {
+      return "第一张是「" + cardById(S.chain[0]).t + "」。它给了什么可能？接着找那条把可能变成路径的通道。";
+    }
+    var kinds = S.chain.map(function (id) { return cardById(id).k; });
+    var hasLink = kinds.indexOf("塞") >= 0 || kinds.indexOf("道") >= 0;
+    var hasFood = kinds.indexOf("粮") >= 0;
+    if (!hasLink) {
+      return "两张了，但还没有通道或关隘。地形到结果之间，得有一条人走的路——没有它，链条就跳过去了。";
+    }
+    if (!hasFood) {
+      return n >= 3 ? "三张都有，可是链条里没有粮。军队吃什么、城里的存粮能撑几天，这一环空着，解释就还是悬的。" :
+        "通道有了，下一张该问粮：粮从哪里来，能送多远。";
+    }
+    if (kinds[0] === "粮") {
+      return "第一张是粮。粮通常在中段，不在开头——把它放在最前面，等于说「先有粮，才有地形」，那是另一套解释了。";
+    }
+    return "已选 " + n + " 张：形 → " + (hasLink ? "塞 / 道" : "？") + " → 粮。" +
+      (n >= 3 ? "看起来成形了，按「提交判词」接受检验。" : "再补一张，链条更完整。");
+  }
+
+  function verdictText(r) {
+    if (S.chain.length < 3) {
+      return { ok: false, html: "<b>链太短。</b>至少三张：地形、通道或关隘、粮道。少于三张，你只是给了一个印象，不是一条解释。" };
+    }
+    if (r.missing.length === 0 && r.extra.length === 0 && r.ordered) {
+      return { ok: true, html: "<b>链成立。</b>你选的三张与参考链一致，顺序也对：地形给了可能，关隘定了成本，粮道决定能撑多久。接下来请看下面的参考链，比较你的措辞与它的差别。" };
+    }
+    if (r.missing.length === 0 && r.extra.length === 0 && !r.ordered) {
+      return { ok: false, html: "<b>卡选对了，链没接上。</b>三张卡都对，但次序有一处跳跃。因果链的次序不是排版问题——把粮道放在关隘之前，等于说「先有粮，才有关」，那是另一套解释了。" };
+    }
+    if (r.missing.length === 0) {
+      return { ok: false, html: "<b>该有的都有，但多拿了。</b>你选的卡覆盖了参考链，却多了一张不在这一环的卡。多余的环节不会让解释更完整，只会让它更含糊。" };
+    }
+    if (r.missing.length === 1) {
+      return { ok: false, html: "<b>缺了一环。</b>链条在这里断了：找不到那张卡，说明你还没有想清楚这一环由什么承担。补上它，再看一遍因果是不是顺了。" };
+    }
+    return { ok: false, html: "<b>链没接上。</b>缺了两环以上。先别急着换卡，回到背景那一段，问自己：这场仗在什么地形上打？人从哪条路来？粮从哪来？" };
+  }
+
+  function feedbackHTML(r) {
+    if (S.chain.length < 3) {
+      return "<p>先选现场，再点卡片。三张起，四张止；你点选的顺序就是链条的顺序。</p>";
+    }
+    var parts = [];
+    if (r.missing.length) {
+      var m = r.missing.map(function (id) { return "「" + cardById(id).t + "」"; }).join("、");
+      parts.push("<li><b>缺环：" + m + "。</b>这一环在参考链里承担的是「" + r.sc.stages[r.sc.ref.indexOf(r.missing[0])] + "」，你的链里没有人接手。</li>");
+    }
+    if (r.extra.length) {
+      var e = r.extra.map(function (id) { return "「" + cardById(id).t + "」"; }).join("、");
+      parts.push("<li><b>多拿：" + e + "。</b>它未必错，但在这条链里它是远处的背景，不是这一环的原因。解释里每多一环，就要多一份证据。</li>");
+    }
+    if (!r.ordered && r.common.length > 1) {
+      parts.push("<li><b>顺序跳跃：</b>把你这几张卡按参考链的次序重排一次，读一遍，看看句子是否更顺。顺序错了，往往说明你把「原因」和「条件」搞反了。</li>");
+    }
+    if (!r.missing.length && !r.extra.length && r.ordered) {
+      parts.push("<li><b>三环齐了。</b>现在做一件更难的事：给每一环补一条具体证据（一个地名、一年、一件事），看看能不能撑住。</li>");
+    }
+    return "<p><b>对照结果 · " + r.sc.name + "</b></p><ul class='c09-find'>" + parts.join("") + "</ul><p>参考链不是标准答案。它的用处是让你看见自己漏了哪一步，而不是让你改成和它一样。</p>";
+  }
+
+  function refHTML(r) {
+    var sc = r.sc, html = "";
+    html += "<h4>参考链 · " + sc.name + "</h4><p class='sub'>REFERENCE CHAIN · " + sc.span + "</p><ol>";
+    sc.ref.forEach(function (id, i) {
+      var c = cardById(id);
+      html += "<li><span class='stg'>" + sc.stages[i] + "</span><b>" + c.t + "</b><p>" + sc.why[i] + "</p></li>";
+    });
+    html += "</ol><p class='caveat'>参考链只写到第四环之前。如果你填了第四张「势」，它多半是对的，但本页不给它打分——位置与对手的判断，需要你自己找证据。</p>";
+    return html;
+  }
+
+  function render() {
+    var sc = SCENES[S.scene];
+    document.querySelectorAll("#c09-scenes .chip").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.scene === S.scene);
+    });
+    el.brief.innerHTML = "<b>" + sc.name + "（" + sc.span + "）</b>　" + sc.brief;
+    el.bank.querySelectorAll("[data-card]").forEach(function (b) {
+      b.classList.toggle("picked", S.chain.indexOf(b.dataset.card) >= 0);
+    });
+    buildChain();
+    el.status.textContent = sc.name + " · 已选 " + S.chain.length + " / " + MAX;
+    el.tip.textContent = S.chain.length >= MAX ? "满四张 · 可撤回再换" : "按点选顺序排列 · 三张起";
+
+    if (!S.submitted) {
+      el.verdict.classList.remove("ok", "bad");
+      el.vtext.textContent = prejudge();
+      el.ref.classList.remove("show");
+      el.ref.innerHTML = "";
+      el.feedback.classList.remove("show", "ok", "no");
+      el.feedback.innerHTML = "";
+      return;
+    }
+
+    var r = evaluate();
+    var v = verdictText(r);
+    el.verdict.classList.toggle("ok", v.ok);
+    el.verdict.classList.toggle("bad", !v.ok);
+    el.vtext.innerHTML = v.html;
+    el.ref.innerHTML = refHTML(r);
+    el.ref.classList.add("show");
+    el.feedback.innerHTML = feedbackHTML(r);
+    el.feedback.classList.add("show", v.ok ? "ok" : "no");
+  }
+
+  document.querySelectorAll("#c09-scenes .chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      S.scene = b.dataset.scene;
+      S.chain = [];
+      S.submitted = false;
+      render();
+    });
+  });
+
+  document.getElementById("c09-submit").addEventListener("click", function () {
+    S.submitted = true;
+    render();
+  });
+
+  document.getElementById("c09-reset").addEventListener("click", function () {
+    S.scene = "qin";
+    S.chain = [];
+    S.submitted = false;
+    render();
+  });
+
+  buildBank();
+
+  /* 推演报告字数 */
+  var memo = document.querySelector('[data-note="ch09-report"]');
+  var count = document.getElementById("c09-count");
+  function countChars() {
+    var n = (memo.value || "").replace(/\s/g, "").length;
+    count.textContent = n + " 字 · " + (n >= 250 && n <= 350 ? "长度合适" : n < 250 ? "再写一点，建议 250—350 字" : "偏长，可以删到 350 字以内");
+    count.classList.toggle("ok", n >= 250 && n <= 350);
+  }
+  if (memo) {
+    memo.addEventListener("input", countChars);
+    countChars();
+  }
+
+  render();
+})();</script>
+</body>
+</html>

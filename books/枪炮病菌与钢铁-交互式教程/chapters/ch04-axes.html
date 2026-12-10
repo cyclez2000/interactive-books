@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 站 · 大陆轴线：东西与南北 — 《枪炮、病菌与钢铁》终极因勘测局</title>
+<meta name="description" content="拖动大陆轴线，观察同纬度匹配度、传播速度与气候带数量如何一起变化；用屏障开关和欧亚、美洲、非洲三案例，检验轴线假说的解释力与边界。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 04 站私有样式 c04- ===== */
+.c04-disclaim { margin: 0 0 16px; }
+.c04-disclaim b { color: var(--zhu); }
+.c04-lab { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 20px; align-items: start; }
+.c04-stage { min-width: 0; }
+.c04-axis-wrap { border: 1px solid var(--line); background: var(--paper-2); padding: 8px; }
+.c04-svg { display: block; width: 100%; height: auto; }
+.c04-band { fill: var(--card); }
+.c04-band.alt { fill: var(--paper-2); }
+.c04-band-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.c04-band-label { fill: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: 0.06em; }
+.c04-axis-eq { stroke: var(--dian); stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.75; }
+.c04-axis-halo { stroke: var(--card); stroke-width: 7; stroke-linecap: round; }
+.c04-axis-line { stroke: var(--zhu); stroke-width: 3; stroke-linecap: round; }
+.c04-axis-dot { fill: var(--card); stroke: var(--zhu); stroke-width: 2; }
+.c04-readout h4, .c04-barriers h4, .c04-cases h4 { font-size: 14.5px; margin: 0 0 10px; }
+.c04-stage .slider-row { grid-template-columns: 1fr 60px; }
+.c04-stage .slider-row label { grid-column: 1 / -1; margin-bottom: -4px; }
+.c04-readout .meter-row { grid-template-columns: 116px 1fr 60px; }
+.c04-readout .meter-name { font-size: 12.5px; line-height: 1.4; letter-spacing: 0.01em; }
+.c04-explain { margin: 14px 0 0; min-height: 5.6em; font-size: 12.5px; line-height: 1.78; color: var(--ink-3); background: var(--card); border-left: 3px solid var(--dian); padding: 10px 12px; }
+.c04-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-3); }
+.c04-barriers { margin-top: 16px; border-top: 1px dashed var(--line-strong); padding-top: 14px; }
+.c04-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.c04-switches .switch { font-size: 13px; align-items: flex-start; }
+.c04-switches .switch .track { margin-top: 2px; }
+.c04-sw-label { display: flex; flex-direction: column; line-height: 1.45; }
+.c04-switch-eff { font-family: var(--mono); font-size: 9px; letter-spacing: 0.02em; color: var(--muted); margin-top: 1px; }
+.c04-cases { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+.c04-case-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.c04-case { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 1px solid var(--line); background: var(--paper-2); padding: 12px; }
+.c04-case-head { display: flex; flex-direction: column; gap: 1px; }
+.c04-case-no { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--zhu); }
+.c04-case-head h5 { margin: 0; font-size: 15px; }
+.c04-case-dir { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.03em; color: var(--muted); }
+.c04-case .mini { margin: 0; font-size: 11.5px; line-height: 1.65; }
+.c04-pred { display: flex; flex-wrap: wrap; gap: 5px; }
+.c04-pred .chip { font-size: 11.5px; padding: 4px 9px; }
+.c04-load { margin-top: auto; align-self: flex-start; font-size: 11.5px; padding: 4px 9px; }
+.c04-reveal-txt { display: none; margin: 0; padding-top: 8px; border-top: 1px dashed var(--line-strong); font-size: 11.5px; line-height: 1.72; color: var(--ink-2); }
+.c04-reveal-txt.show { display: block; }
+.c04-reveal-txt b { color: var(--zhu); }
+.c04-pred-guide { margin: 0 0 10px; }
+.c04-fb-list { margin: 8px 0 6px; padding-left: 1.1em; }
+.c04-fb-list li { margin: 5px 0; font-size: 12.5px; line-height: 1.7; }
+.c04-model { margin: 8px 0 0; }
+.c04-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
+.c04-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
+.c04-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.c04-conclusion p:last-child { margin-bottom: 0; }
+.c04-off { display: none; }
+@media (max-width: 860px) {
+  .c04-lab { grid-template-columns: 1fr; }
+  .c04-case-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .c04-switches { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-chapter="ch04">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">因</span><span><span class="bt">枪炮、病菌与钢铁</span> <span class="bs">终极因勘测局</span></span></a>
+<span class="tb-spacer"></span>
+<span class="tb-mid">SITE 04 / 08 · PART II</span>
+<span class="tb-title">大陆轴线</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+<p class="kicker">SITE 04 · SPACIOUS SKIES AND TILTED AXES</p>
+<p class="chapno">第 <b>04</b> / 08 站 · PART II · 根因 · <span class="coords">约 25 分钟</span></p>
+<h1>大陆轴线：东西与南北</h1>
+<p class="lede">把新月沃地的一套粮食包摊在地图上：二粒小麦、大麦、兵豆、绵羊、山羊。它们从西亚出发，几千年内出现在希腊、埃及、伊朗、印度河流域；而大致同一时期，玉米从墨西哥向南北扩散，却像在泥里走路。同样的作物、同样的技术，为什么有的地方走得快，有的地方走得慢？戴蒙德给出的答案听上去近乎地理课：看大陆的形状。这一站把「大陆轴线」当成一台可以拖动的仪器——你转动轴线的角度、打开一道道屏障，观察同纬度匹配度、传播速度与需跨越的气候带如何一起变化；然后你要判断：这台仪器能解释什么，不能解释什么。</p>
+<p class="bookmap">原书对应：<b>第 10 章「辽阔的天空与偏斜的轴线」</b> · 大陆轴线 · 同纬度传播 · 传播屏障</p>
+</header>
+
+<!-- ================= 工作台 ================= -->
+<section class="station">
+<div class="station-head">
+<span class="station-no">勘测台 04</span>
+<h2>轴线实验室</h2>
+<span class="station-sub">AXIS LABORATORY</span>
+</div>
+<div class="station-body">
+
+<div class="toolcard" data-label="工具卡">
+<h3>轴线是速率因素</h3>
+<p class="mini">这件工具站在论证链的「机制」一环：它解释同样的物种、同样的技术，为什么在不同大陆上的移动成本不同。拖动轴线，看三条读数怎么变；打开屏障，看成本怎么叠加。注意：三条读数是简化的示意指数，不是测量数据；它比较的是方向差异，不评价任何社会的「先进」与「落后」，也不预测具体历史事件。</p>
+</div>
+
+<div class="case">
+<div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 04 · 教学转述</span></div>
+<p class="quote">约公元前 8500 年，新月沃地开始出现奠基作物。几千年后，同一套粮食包出现在希腊、埃及与伊朗；而玉米从墨西哥向南北扩散，据戴蒙德叙述，要漫长得多。</p>
+<p>同样的作物、同样的技术，快慢差这么多。答案不在人身上，而在它们要穿过的地理：大陆朝哪个方向伸展，中间横着多少道屏障。</p>
+</div>
+
+<div class="workbench" id="c04-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">轴线实验室 · 拖动轴线，读出传播难度</span>
+<span class="wb-status" id="c04-status" aria-live="polite">轴线 0° · 南北向 · 屏障 0 项</span>
+</div>
+<div class="wb-body">
+<p class="strip c04-disclaim"><b>教学示意模型：</b>三条读数由几条简化规则算出，刻度是相对指数，用来比较方向与屏障的差异；它们不是测量数据，也不代表任何真实大陆的全部情况。</p>
+
+<div class="c04-lab">
+<div class="c04-stage">
+<div class="c04-axis-wrap">
+<svg class="c04-svg" viewBox="0 0 360 200" role="img" aria-label="大陆轴线方向示意图：横带为纬度带，红色直线为大陆主轴">
+<rect class="c04-band alt" x="24" y="16" width="312" height="33.6"></rect>
+<rect class="c04-band" x="24" y="49.6" width="312" height="33.6"></rect>
+<rect class="c04-band alt" x="24" y="83.2" width="312" height="33.6"></rect>
+<rect class="c04-band" x="24" y="116.8" width="312" height="33.6"></rect>
+<rect class="c04-band alt" x="24" y="150.4" width="312" height="33.6"></rect>
+<line class="c04-band-line" x1="24" y1="49.6" x2="336" y2="49.6"></line>
+<line class="c04-band-line" x1="24" y1="83.2" x2="336" y2="83.2"></line>
+<line class="c04-band-line" x1="24" y1="116.8" x2="336" y2="116.8"></line>
+<line class="c04-band-line" x1="24" y1="150.4" x2="336" y2="150.4"></line>
+<line class="c04-axis-eq" x1="24" y1="100" x2="336" y2="100"></line>
+<text class="c04-band-label" x="30" y="36">高纬</text>
+<text class="c04-band-label" x="30" y="69.6">中纬</text>
+<text class="c04-band-label" x="30" y="103">赤道</text>
+<text class="c04-band-label" x="30" y="136.6">中纬</text>
+<text class="c04-band-label" x="30" y="170.2">高纬</text>
+<text class="c04-band-label" x="330" y="36" text-anchor="end">北</text>
+<text class="c04-band-label" x="330" y="170.2" text-anchor="end">南</text>
+<g id="c04-axis-g" transform="rotate(0 180 100)">
+<line class="c04-axis-halo" x1="180" y1="21" x2="180" y2="179"></line>
+<line class="c04-axis-line" x1="180" y1="21" x2="180" y2="179"></line>
+<circle class="c04-axis-dot" cx="180" cy="21" r="4"></circle>
+<circle class="c04-axis-dot" cx="180" cy="179" r="4"></circle>
+</g>
+</svg>
+</div>
+<div class="slider-row">
+<label for="c04-angle">轴线方向（0°南北 → 90°东西）</label>
+<input class="range" type="range" id="c04-angle" min="0" max="90" step="1" value="0">
+<span class="readout" id="c04-angle-val">0°</span>
+</div>
+<p class="c04-note" id="c04-axis-note">南北向：传播路线与纬线垂直，必须穿过最多的气候带。</p>
+
+<div class="c04-barriers">
+<h4>屏障开关</h4>
+<div class="c04-switches">
+<label class="switch"><input type="checkbox" id="c04-b-sahara"><span class="track"></span><span class="c04-sw-label">撒哈拉沙漠<span class="c04-switch-eff">气候带 +2 · 速度 −16</span></span></label>
+<label class="switch"><input type="checkbox" id="c04-b-panama"><span class="track"></span><span class="c04-sw-label">巴拿马地峡<span class="c04-switch-eff">气候带 +1 · 速度 −10</span></span></label>
+<label class="switch"><input type="checkbox" id="c04-b-andes"><span class="track"></span><span class="c04-sw-label">安第斯山<span class="c04-switch-eff">气候带 +2 · 速度 −12 · 匹配 −7</span></span></label>
+<label class="switch"><input type="checkbox" id="c04-b-rain"><span class="track"></span><span class="c04-sw-label">热带雨林<span class="c04-switch-eff">气候带 +1 · 速度 −11 · 匹配 −5</span></span></label>
+<label class="switch"><input type="checkbox" id="c04-b-medit"><span class="track"></span><span class="c04-sw-label">地中海<span class="c04-switch-eff">速度 −4（通道兼门槛）</span></span></label>
+</div>
+<p class="mini" style="margin:10px 0 0">开关打开表示「传播路上存在这道阻力」。屏障不是开关式的一堵墙，而是一段有成本的梯度：速度被扣分、气候带数量上升，作物包还可能被拆散。</p>
+</div>
+</div>
+
+<div class="c04-readout">
+<h4>实时读数</h4>
+<div class="meters">
+<div class="meter-row">
+<span class="meter-name">同纬度气候匹配度</span>
+<span class="meter-track"><i id="c04-m1"></i></span>
+<span class="meter-val" id="c04-v1">12%</span>
+</div>
+<div class="meter-row">
+<span class="meter-name">作物/技术传播速度</span>
+<span class="meter-track"><i id="c04-m2"></i></span>
+<span class="meter-val" id="c04-v2">8</span>
+</div>
+<div class="meter-row">
+<span class="meter-name">需跨越气候带数</span>
+<span class="meter-track"><i id="c04-m3"></i></span>
+<span class="meter-val" id="c04-v3">8 带</span>
+</div>
+</div>
+<p class="c04-explain" id="c04-explain">轴线接近南北向：传播要穿过一个又一个气候带，日照长度、霜期与降雨都要重新适应。当前需跨越约 8 个气候带。</p>
+</div>
+</div>
+
+<div class="c04-cases">
+<h4>三案例对照 · 先预测，再对照戴蒙德</h4>
+<p class="mini c04-pred-guide">给三个案例各选一个传播速度预测（快 / 中 / 慢），然后点下方「对照戴蒙德的解释」。</p>
+<div class="c04-case-grid">
+<div class="c04-case" data-case="eurasia">
+<div class="c04-case-head"><span class="c04-case-no">CASE A</span><h5>欧亚大陆</h5><span class="c04-case-dir">东西向 · 约 8,000 英里</span></div>
+<p class="mini">新月沃地、地中海与东亚连在同一纬度走廊上。</p>
+<div class="c04-pred" role="group" aria-label="预测欧亚大陆的传播速度">
+<button class="chip" type="button" data-case="eurasia" data-pred="fast">快</button>
+<button class="chip" type="button" data-case="eurasia" data-pred="mid">中</button>
+<button class="chip" type="button" data-case="eurasia" data-pred="slow">慢</button>
+</div>
+<button class="btn ghost small c04-load" type="button" data-load="eurasia">载入此案例设置</button>
+<p class="c04-reveal-txt" id="c04-rev-eurasia"></p>
+</div>
+<div class="c04-case" data-case="americas">
+<div class="c04-case-head"><span class="c04-case-no">CASE B</span><h5>美洲</h5><span class="c04-case-dir">南北向 · 约 9,000 英里</span></div>
+<p class="mini">南北狭长，中间是地峡、雨林与高原。</p>
+<div class="c04-pred" role="group" aria-label="预测美洲的传播速度">
+<button class="chip" type="button" data-case="americas" data-pred="fast">快</button>
+<button class="chip" type="button" data-case="americas" data-pred="mid">中</button>
+<button class="chip" type="button" data-case="americas" data-pred="slow">慢</button>
+</div>
+<button class="btn ghost small c04-load" type="button" data-load="americas">载入此案例设置</button>
+<p class="c04-reveal-txt" id="c04-rev-americas"></p>
+</div>
+<div class="c04-case" data-case="africa">
+<div class="c04-case-head"><span class="c04-case-no">CASE C</span><h5>非洲</h5><span class="c04-case-dir">南北向为主 · 内部差异大</span></div>
+<p class="mini">撒哈拉与赤道雨林把大陆切成几段。</p>
+<div class="c04-pred" role="group" aria-label="预测非洲的传播速度">
+<button class="chip" type="button" data-case="africa" data-pred="fast">快</button>
+<button class="chip" type="button" data-case="africa" data-pred="mid">中</button>
+<button class="chip" type="button" data-case="africa" data-pred="slow">慢</button>
+</div>
+<button class="btn ghost small c04-load" type="button" data-load="africa">载入此案例设置</button>
+<p class="c04-reveal-txt" id="c04-rev-africa"></p>
+</div>
+</div>
+</div>
+</div>
+<div class="wb-feedback" id="c04-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c04-submit" type="button" disabled>对照戴蒙德的解释</button>
+<button class="btn ghost small" id="c04-reset" type="button">重置实验</button>
+<span class="hint" id="c04-hint">先拖动轴线、打开几道屏障，再给三个案例选预测。</span>
+</div>
+</div>
+
+<div class="c04-conclusion c04-off" id="c04-conclusion">
+<h4>收束 · 轴线是一把尺子，不是剧本</h4>
+<p>拖到 90°，三条读数同时朝一个方向变：同纬度匹配度上升、传播速度指数上升、需跨越的气候带下降；再把屏障逐个打开，速度被扣分、气候带数量上升。这个实验想让你记住的不是某个具体分数，而是一个关系：<b>传播的成本随环境梯度上升，而大陆的形状决定了梯度的密度。</b></p>
+<p>但边界必须一起带走：轴线是<b>速率因素</b>，不是命运保证。中国的东西轴线没有阻止它长期统一，欧洲的破碎地形也没有阻止它率先工业化；美洲南北向的轴线没有让美洲社会变得「简单」，非洲的南北向轴线也没有阻止班图扩张沿赤道附近快速推进。它解释的是传播的成本，不是胜负、制度或文明的高低。</p>
+</div>
+
+<p class="station-note"><b>关键区分：</b>「传播慢」不等于「发展慢」，更不等于「人不行」。轴线解释的是作物、牲畜、技术与病菌在空间里的移动成本；它不评价任何社会的价值，也不预测具体历史事件。把轴线当成宿命，等于把一把尺子当成了判决书。</p>
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">4.1</span>同一条纬线，相似的一年</h2>
+<p>打开一张世界地图，沿着北纬 35° 画一条线：从地中海东岸出发，穿过伊朗高原、中国北方，一直到日本。这条线上的地方，太阳高度角相近，一年中昼夜长短的变化相似，季节的节奏也大致同步。对一种作物来说，这意味着它熟悉的日照长度、霜期与生长季没有突然改变。</p>
+<p>戴蒙德在第十章把这种相似性当作传播的「润滑剂」。作物不是标准件，它要适应当地的降雨、土壤、病虫害，也要适应播种与收获的时间。传播距离越远、跨越的环境梯度越大，需要被重新筛选、重新培育的次数就越多。东西向的传播把大部分路程留在同一纬度带里，南北向的传播则几乎每走一段就要换一套环境。</p>
+<p>但「同纬度」只是起点，不是保证。同一条纬线上可以有沙漠、雨林、高原与海岸：北纬 30° 附近既有湿润的东亚，也有干旱的撒哈拉。海拔每升高一千米，气温大约下降 6℃；山脉还会制造迎风坡与背风坡的差别，河流与土壤也各有各的脾气。所以戴蒙德说的不是「同纬度等于同环境」，而是「同纬度减少了需要适应的变量数量」——这是一个概率性的说法，不是一条自然定律。</p>
+<div class="callout tip"><span class="tag">读法</span><p>以后每次读到「某作物沿东西方向传播」，先别急着记结论，问自己一句：它省掉的是哪几个变量？日照与季节，还是降雨、土壤与病虫害？如果只省掉了其中一部分，传播仍然可能很慢——这正是轴线假说最容易被夸大的地方。</p></div>
+
+<h2><span class="h2no">4.2</span>大陆的形状：8,000 英里与 9,000 英里</h2>
+<p>戴蒙德给出的两个数字很直观：欧亚大陆的东西跨度约 8,000 英里，美洲的南北跨度约 9,000 英里。两个大陆差不多长，但一个主要沿纬线铺开，另一个主要沿经线铺开。同样的传播距离，在欧亚是「沿着气候带走」，在美洲是「横穿气候带」。</p>
+<p>在欧亚，新月沃地的粮食包——二粒小麦、一粒小麦、大麦、兵豆、豌豆，以及绵羊、山羊、猪、牛——沿着相似纬度向东、向西扩散。马在邻近的欧亚草原被驯化后，也沿着这条东西走廊进入其他地区；轮车、冶金、文字、甚至病原体，都搭上同一条走廊；马与战车还让军事技术的传播沿这条走廊发生。传播的单位不是「文明」，而是一样一样具体的作物、牲畜、工具与制度，它们中的大部分会在途中被改造、被筛选，也会有一部分掉队。</p>
+<p>在美洲，情况反过来。玉米从墨西哥被驯化之后，向安第斯方向、向北美东部的扩散都异常漫长；据戴蒙德叙述，玉米抵达北美东部时，已是它被驯化之后几千年的事。羊驼与驼马没有离开安第斯山区；美洲没有可拉犁、可乘骑的大型役畜，运输靠人背，信息与货物的移动速度因此受限。这里的差别不是「谁更勤奋」，而是「同样的努力，走在哪条线上」。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th>大陆</th><th>主轴方向</th><th>长度（据戴蒙德）</th><th>传播的典型后果</th></tr></thead>
+<tbody>
+<tr><td>欧亚大陆</td><td>东西向</td><td class="num">约 8,000 英里</td><td>粮食包、马匹、文字与技术沿相似纬度扩散</td></tr>
+<tr><td>美洲</td><td>南北向</td><td class="num">约 9,000 英里</td><td>玉米的南北扩散漫长；羊驼与驼马没有离开安第斯</td></tr>
+<tr><td>非洲</td><td>南北向为主</td><td class="num">—</td><td>撒哈拉与赤道雨林切割；班图扩张沿赤道推进较快</td></tr>
+</tbody>
+</table>
+<p class="chart-cap">表：大陆主轴与传播后果。长度是戴蒙德书中的粗略量级，不是精确测量值；非洲内部差异很大，不能当成一个整体来比较。</p>
+</div>
+<blockquote class="quote-block">戴蒙德的表述大意是：粮食生产的传播速度，部分取决于大陆轴线的方向——东西向的欧亚大陆让作物与牲畜在相似纬度上扩散，而南北向的美洲与非洲则要穿越不同的气候带。<span class="src">—— 据原书第 10 章「辽阔的天空与偏斜的轴线」大意，非逐字引文</span></blockquote>
+
+<h2><span class="h2no">4.3</span>屏障：不是一堵墙，而是一段梯度</h2>
+<p>轴线决定大方向，屏障决定实际能不能走通。撒哈拉把地中海世界与撒哈拉以南的非洲切开；巴拿马地峡把中美洲与南美洲挤成一条狭窄的、覆盖热带雨林的通道；安第斯山在美洲西缘竖起一道从热带到高山寒带的环境梯度；热带雨林与地中海则分别是湿度与海路的门槛。</p>
+<p>这些屏障的作用方式各不相同。沙漠与海洋考验的是「能不能过去」，高山与雨林考验的是「过去之后还能不能活」。作物包在穿越屏障时，往往不是整体平移，而是被拆散：耐旱的作物留下了，喜湿的作物留下了，牲畜可能因为缺少牧场、遇到新的疾病或没有合适的繁殖条件而掉队。这也是为什么考古记录里常见「作物到了、牲畜没到」或者「牲畜到了、耕作方式没到」的情况。</p>
+<p>地中海是个有意思的例子。它当然是一道水面，需要船与航海知识；但它的岛屿、半岛与海岸线又提供了许多跳板。对作物与技术来说，地中海既是门槛，也是走廊——这正是「屏障」这个词容易误导人的地方：屏障不是一个开关，而是一段有成本的梯度。你在工作台里打开的每一个开关，都应该被理解为「成本上升」，而不是「此路不通」。</p>
+
+<h2><span class="h2no">4.4</span>这个解释解释不了什么</h2>
+<p>轴线假说很有力，但它解释的是速率，不是结局。戴蒙德自己在 2003 年的后记里承认，地理条件让某些事情更可能发生，却不会替历史写下剧本。这句话不是客套，而是这套理论能被认真对待的前提。</p>
+<p>最明显的反例是政治结构。中国有东西向的轴线，却长期维持了大一统的帝国；欧洲的地形破碎、山脉与半岛把大陆切成许多小块，反而长期保持多个政体竞争的局面。轴线的方向并不能预测统一还是分裂——这要交给政治史与制度史去解释（第 07 站会重新处理中国这个案例）。换句话说，轴线解释的是「粮食与技术传得多快」，不是「谁最终赢」。</p>
+<p>第二个误用，是把「传播慢」当成「落后」。美洲的传播慢，不等于美洲社会简单：阿兹特克与印加都有庞大的城市、复杂的官僚系统与工程能力。缺少可传播的牲畜与技术包，与「没有能力」是两件事。第三个误用，是把轴线当成宿命：如果地理写好了结局，那么殖民者与反殖民者的具体行动、疾病的具体流行过程、制度的选择就都成了无关紧要的细节。戴蒙德本人并不接受这种读法。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>更稳妥的表述是：<b>大陆轴线是一组「速率因素」，它改变的是传播的成本与概率，而不是结果本身。</b>用它解释历史，必须和其他条件一起使用：可驯化物种的分布（第 03 站）、病菌的演化（第 05 站）、以及国家与技术的组织能力（第 06 站）。任何把轴线单独抽出来、宣称「地理决定了一切」的读法，都比戴蒙德本人走得更远。</p></div>
+
+<h2><span class="h2no">4.5</span>怎么用这台仪器</h2>
+<p>把轴线当作一台仪器，而不是一个结论。遇到某项技术、作物或制度传播得快或慢的现象时，可以依次问四个问题：传播的路径大致沿哪条线？路径上的环境梯度有多大？中间有没有屏障，是「过不去」还是「过得去但代价高」？传播的东西是「整套包」还是「单件」？整套粮食包（作物加牲畜加耕作方式）对环境的匹配要求更高，单件技术则更容易被借用和改造。</p>
+<p>这台仪器最容易出错的地方，是把示意图上的箭头当成历史事实。地图上的箭头是后人画的，箭头下面的每一次移动，都是具体的人、具体的季节、具体的失败与妥协。戴蒙德的价值不在于画出了正确的箭头，而在于提醒我们：为什么有些箭头画起来毫不费力，有些箭头却要用几千年。</p>
+<p>带着这台仪器读下一站，会更容易看清病菌的位置。病菌不是从天上掉下来的礼物，它也是传播与共处的产物：家畜在哪里、人群有多密、接触有多频繁，决定了病原体池有多深。轴线解释了「东西为什么传得快」，病菌要解释的是「为什么欧亚人带着一整套病原体出门，而美洲人几乎没有可以对等输出的东西」。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">4.Q</span>小测：把事实钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">戴蒙德认为东西向轴线有利于作物与技术传播，最核心的机制是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>东西向的大陆面积更大，能养活更多人口</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>同纬度地区日照、季节与气候带相近，作物需要的适应性改造较少</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>东西向的大陆河流更多，水上运输更方便</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>东西向大陆的人口天生更擅长发明</span></button>
+<p class="explain">B 正确：机制是同纬度降低了环境变量的变化幅度，作物与牲畜不必反复适应新的日照、季节与气候带。A 谈的是面积与人口，不是轴线方向本身的作用。C 把河流走向与大陆轴线混为一谈；欧亚的许多大河是南北向的。D 是种族主义式的解释，正是戴蒙德要反驳的东西。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">下面哪一项，是轴线假说最不能解释的？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>欧亚的作物包与牲畜沿东西方向扩散较快</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>玉米在美洲的南北扩散耗时漫长</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>中国与欧洲在政治统一与分裂上的不同走向</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>大型家畜在欧亚大陆内部传播较顺畅</span></button>
+<p class="explain">C 正确：政治结构是轴线假说最难处理的部分。中国是东西轴线却长期统一，欧洲地形破碎却长期竞争——这要由政治史、制度与地理竞争来解释，而不是轴线方向。A、B、D 都是传播速率问题，正是轴线假说的适用范围。把 C 硬塞给轴线，就是「地理决定一切」的误读。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">「轴线是速率因素，不是命运保证」——下面哪种解读最准确？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>轴线改变传播成本与概率，但不能单独预测胜负、制度或社会发展水平</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>轴线完全不重要，传播快慢纯属巧合</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>只要是南北向轴线，那里的社会就一定落后</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>轴线可以精确预测每一个历史事件的发生时间</span></button>
+<p class="explain">A 正确：轴线是解释传播成本的结构变量，它改变概率，不写剧本。B 走到了另一个极端，等于放弃解释；欧亚与美洲的传播差异不是巧合。C 把速率误读成等级，还带着「落后」这种价值判断，正是教程要拆掉的读法。D 把社会科学当成算命，忽视偶然、制度与人的选择。</p>
+</div>
+
+<!-- ================= 档案笔记 ================= -->
+<div class="workbench">
+<div class="wb-head">
+<span class="wb-label">档案笔记</span>
+<span class="wb-title">你的勘测记录</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<p class="small">挑一个你熟悉的「技术扩散快 / 慢」现象（可以是历史上的，也可以是身边的产品、方言或习惯），用轴线假说的语言解释它为什么快或慢；再写一个这句解释覆盖不到的细节。</p>
+<textarea class="memo" data-note="ch04-note" rows="6" placeholder="我想解释的现象是：……&#10;用轴线假说看，它的传播路径与环境梯度是：……&#10;这个解释覆盖不到的细节是：……"></textarea>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本站完成</button>
+<nav class="pager" aria-label="翻页">
+<a href="ch03-domestication.html"><span class="dir">← 上一站</span><span class="t">可驯化的，与不可驯化的</span></a>
+<a class="next" href="ch05-germs.html"><span class="dir">下一站 →</span><span class="t">病菌：牧场的意外遗产</span></a>
+</nav>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+  "use strict";
+  var G = window.GGS || {};
+  var clamp = G.clamp || function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  var angleEl = document.getElementById("c04-angle");
+  var angleVal = document.getElementById("c04-angle-val");
+  var axisG = document.getElementById("c04-axis-g");
+  var statusEl = document.getElementById("c04-status");
+  var hint = document.getElementById("c04-hint");
+  var feedback = document.getElementById("c04-feedback");
+  var conclusion = document.getElementById("c04-conclusion");
+  var submit = document.getElementById("c04-submit");
+  var resetBtn = document.getElementById("c04-reset");
+  var noteEl = document.getElementById("c04-axis-note");
+  var explainEl = document.getElementById("c04-explain");
+  var m1 = document.getElementById("c04-m1"), v1 = document.getElementById("c04-v1");
+  var m2 = document.getElementById("c04-m2"), v2 = document.getElementById("c04-v2");
+  var m3 = document.getElementById("c04-m3"), v3 = document.getElementById("c04-v3");
+
+  var BARRIERS = [
+    { id: "c04-b-sahara", key: "sahara", label: "撒哈拉", zones: 2, speed: 16, match: 0 },
+    { id: "c04-b-panama", key: "panama", label: "巴拿马地峡", zones: 1, speed: 10, match: 0 },
+    { id: "c04-b-andes", key: "andes", label: "安第斯山", zones: 2, speed: 12, match: 7 },
+    { id: "c04-b-rain", key: "rain", label: "热带雨林", zones: 1, speed: 11, match: 5 },
+    { id: "c04-b-medit", key: "medit", label: "地中海", zones: 0, speed: 4, match: 0 }
+  ];
+
+  var CASES = {
+    eurasia: {
+      name: "欧亚大陆", angle: 90, on: ["medit"], expect: "fast",
+      short: "同纬度走廊很长，粮食包与技术包容易整包移动。",
+      why: "东西向主轴让新月沃地的作物包（小麦、大麦、兵豆与绵羊、山羊等）大体沿相似纬度向东、向西扩散；马、轮车、文字与冶金也沿着同一条走廊传递。地中海是轻微门槛，海岸与岛屿又让它兼有通道作用。结果是同一套粮食包能覆盖很大的面积。"
+    },
+    americas: {
+      name: "美洲", angle: 0, on: ["panama", "andes", "rain"], expect: "slow",
+      short: "南北跨度长，中间要跨越地峡、雨林与高原。",
+      why: "南北向主轴约 9,000 英里；从墨西哥高原向安第斯或向北美东部，都要穿过地峡、热带雨林与不同日照长度。据戴蒙德叙述，玉米的扩散耗时数千年；羊驼与驼马没有向北传，缺少役畜与轮车让运输与信息更慢。"
+    },
+    africa: {
+      name: "非洲", angle: 8, on: ["sahara", "rain", "medit"], expect: "slow",
+      short: "南北向为主，撒哈拉与雨林切割；但班图扩张沿赤道不慢，别把非洲当整体。",
+      why: "非洲整体南北向；撒哈拉把地中海沿岸与撒哈拉以南隔开，赤道雨林与降雨带又要求作物重新适应。但班图语族的扩张沿赤道附近的森林边缘推进，速度并不慢——所以把「非洲」当成一个整体、或把「南北向」当宿命，都会掩盖这种内部差异。"
+    }
+  };
+  var PRED_LABEL = { fast: "快", mid: "中", slow: "慢" };
+  var preds = { eurasia: null, americas: null, africa: null };
+
+  function barrierState() {
+    var st = {};
+    BARRIERS.forEach(function (b) {
+      var el = document.getElementById(b.id);
+      st[b.key] = !!(el && el.checked);
+    });
+    return st;
+  }
+  function compute() {
+    var angle = Number(angleEl.value) || 0;
+    var st = barrierState();
+    var extraZones = 0, penalty = 0, matchDrop = 0, names = [];
+    BARRIERS.forEach(function (b) {
+      if (st[b.key]) {
+        extraZones += b.zones;
+        penalty += b.speed;
+        matchDrop += b.match;
+        names.push(b.label);
+      }
+    });
+    var latMatch = clamp(Math.round(12 + 82 * angle / 90 - matchDrop), 4, 97);
+    var speed = clamp(Math.round(8 + 84 * angle / 90 - penalty), 3, 98);
+    var zones = clamp(Math.round(8 * (90 - angle) / 90) + extraZones, 0, 14);
+    return { angle: angle, latMatch: latMatch, speed: speed, zones: zones, names: names };
+  }
+
+  function dirWord(angle) {
+    if (angle <= 15) return "南北向";
+    if (angle >= 75) return "东西向";
+    return "斜向";
+  }
+  function meterClassFor(v, goodAt, warnAt) {
+    return v >= goodAt ? "good" : v >= warnAt ? "warn" : "danger";
+  }
+  function paint(silent) {
+    var r = compute();
+    angleVal.textContent = r.angle + "°";
+    if (axisG) axisG.setAttribute("transform", "rotate(" + r.angle + " 180 100)");
+    v1.textContent = r.latMatch + "%";
+    m1.style.width = r.latMatch + "%";
+    m1.className = meterClassFor(r.latMatch, 70, 40);
+    v2.textContent = String(r.speed);
+    m2.style.width = r.speed + "%";
+    m2.className = meterClassFor(r.speed, 60, 30);
+    v3.textContent = r.zones + " 带";
+    m3.style.width = Math.min(100, r.zones / 14 * 100) + "%";
+    m3.className = r.zones <= 2 ? "good" : r.zones <= 6 ? "warn" : "danger";
+
+    var note;
+    if (r.angle === 0) note = "南北向：传播路线与纬线垂直，必须穿过最多的气候带。";
+    else if (r.angle === 90) note = "东西向：传播路线大体沿纬线，气候带变化最少。";
+    else note = "斜向：介于南北与东西之间，部分路程同纬度，部分跨带。";
+    noteEl.textContent = note;
+
+    var head;
+    if (r.angle <= 15) head = "轴线接近南北向：传播要穿过一个又一个气候带，日照长度、霜期与降雨都要重新适应。";
+    else if (r.angle >= 75) head = "轴线接近东西向：传播大体沿同一纬度带进行，作物面对的日照与季节大致不变，适应性改造更少。";
+    else head = "轴线斜穿：一部分路程留在同纬度，一部分要跨过气候带，传播成本居中。";
+    head += "当前需跨越约 " + r.zones + " 个气候带。";
+    if (r.names.length) {
+      head += "已打开屏障：" + r.names.join("、") + "。每跨一道环境梯度，作物包就要重新筛选一次，牲畜还可能掉队。";
+    } else {
+      head += "目前没有打开屏障，这是一个理想化的连贯大陆基线。";
+    }
+    explainEl.textContent = head;
+
+    if (!silent) statusEl.textContent = "轴线 " + r.angle + "° · " + dirWord(r.angle) + " · 屏障 " + r.names.length + " 项";
+  }
+
+  function refreshSubmit() {
+    submit.disabled = !(preds.eurasia && preds.americas && preds.africa);
+  }
+  function selectPred(caseKey, pred) {
+    preds[caseKey] = pred;
+    var chips = document.querySelectorAll('.c04-pred .chip[data-case="' + caseKey + '"]');
+    Array.prototype.forEach.call(chips, function (ch) {
+      ch.classList.toggle("active", ch.getAttribute("data-pred") === pred);
+      ch.classList.remove("right", "wrong");
+      ch.setAttribute("aria-pressed", ch.getAttribute("data-pred") === pred ? "true" : "false");
+    });
+    var card = document.querySelector('.c04-case[data-case="' + caseKey + '"]');
+    var name = card ? card.querySelector("h5").textContent : caseKey;
+    hint.textContent = "已为「" + name + "」预测：" + PRED_LABEL[pred] + "。三个案例都选完后即可对照。";
+    refreshSubmit();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".c04-pred .chip"), function (chip) {
+    chip.setAttribute("aria-pressed", "false");
+    chip.addEventListener("click", function () {
+      selectPred(chip.getAttribute("data-case"), chip.getAttribute("data-pred"));
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".c04-load"), function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-load");
+      var c = CASES[key];
+      if (!c) return;
+      angleEl.value = c.angle;
+      BARRIERS.forEach(function (b) {
+        var el = document.getElementById(b.id);
+        if (el) el.checked = c.on.indexOf(b.key) !== -1;
+      });
+      paint();
+      hint.textContent = "已载入「" + c.name + "」的设置：轴线 " + c.angle + "°，屏障 " + c.on.length + " 项。";
+    });
+  });
+
+  submit.addEventListener("click", function () {
+    var correct = 0;
+    var html = '<p><b>三个案例的预测对照：</b></p><ul class="c04-fb-list">';
+    Object.keys(CASES).forEach(function (key) {
+      var c = CASES[key];
+      var picked = preds[key];
+      var ok = picked === c.expect;
+      if (ok) correct += 1;
+      var chips = document.querySelectorAll('.c04-pred .chip[data-case="' + key + '"]');
+      Array.prototype.forEach.call(chips, function (ch) {
+        ch.classList.remove("right", "wrong");
+        var k = ch.getAttribute("data-pred");
+        if (k === c.expect) ch.classList.add("right");
+        if (k === picked && !ok) ch.classList.add("wrong");
+      });
+      var rev = document.getElementById("c04-rev-" + key);
+      if (rev) {
+        rev.innerHTML = "<b>戴蒙德会怎么解释：</b>" + c.why;
+        rev.classList.add("show");
+      }
+      html += "<li>" + (ok ? "✓" : "✗") + " <b>" + c.name + "</b>：你预测「" + PRED_LABEL[picked] + "」，戴蒙德的预期是「" + PRED_LABEL[c.expect] + "」。 " + c.short + "</li>";
+    });
+    html += "</ul>";
+    html += '<p><b>你预测对了 ' + correct + " / 3。</b>这个数字不重要，重要的是理由：轴线的长短、方向与屏障，决定了同一套作物包要走过多少种环境。</p>";
+    html += '<p class="small c04-model">注意：「快 / 慢」是相对比较，不是精确排名；戴蒙德的解释也只是一个可以被检验的假设，不是测量结果。你若把非洲当成一个整体，就会错过班图扩张这个反例。</p>';
+    feedback.innerHTML = html;
+    feedback.className = "wb-feedback show " + (correct === 3 ? "ok" : "no");
+    conclusion.classList.remove("c04-off");
+    hint.textContent = "三个案例已对照。往下读收束，再进入正文。";
+  });
+
+  resetBtn.addEventListener("click", function () {
+    angleEl.value = 0;
+    BARRIERS.forEach(function (b) {
+      var el = document.getElementById(b.id);
+      if (el) el.checked = false;
+    });
+    preds = { eurasia: null, americas: null, africa: null };
+    Array.prototype.forEach.call(document.querySelectorAll(".c04-pred .chip"), function (ch) {
+      ch.classList.remove("active", "right", "wrong");
+      ch.setAttribute("aria-pressed", "false");
+    });
+    Object.keys(CASES).forEach(function (key) {
+      var rev = document.getElementById("c04-rev-" + key);
+      if (rev) { rev.classList.remove("show"); rev.innerHTML = ""; }
+    });
+    feedback.innerHTML = "";
+    feedback.className = "wb-feedback";
+    conclusion.classList.add("c04-off");
+    paint();
+    refreshSubmit();
+    hint.textContent = "已重置。先拖动轴线、打开几道屏障，再给三个案例选预测。";
+  });
+
+  angleEl.addEventListener("input", function () { paint(true); });
+  angleEl.addEventListener("change", function () { paint(); });
+  BARRIERS.forEach(function (b) {
+    var el = document.getElementById(b.id);
+    if (el) el.addEventListener("change", function () { paint(); });
+  });
+
+  paint();
+  refreshSubmit();
+})();</script>
+</body>
+</html>

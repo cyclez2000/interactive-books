@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章 · 认知过程 — 《心理学与生活》交互式教程</title>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+  <a href="../index.html">← 目录</a>
+  <span class="tb-mid">第 08 / 16 章 · 第 2 册</span>
+  <span class="tb-spacer"></span>
+  <span class="tb-title">认知过程</span>
+  <button class="tb-theme" data-theme-toggle type="button">☀ 日光</button>
+</nav>
+
+<main class="wrap">
+
+  <header class="opener">
+    <p class="kicker">CH.08 · COGNITIVE PROCESSES</p>
+    <p class="chapno">第 <b>08</b> / 16 章 · 第 2 册 · 学习、记忆与认知过程</p>
+    <h1>认知过程</h1>
+    <p class="lede">记忆负责把世界存起来，认知负责把它拿来用：语言、概念、解题、判断，还有在脑海中把图形翻个面。这一章你会亲手验证两件事——脑内的旋转是真的在「转」，而一个随便转出来的数字，也可能悄悄改掉你的答案。</p>
+    <p class="bookmap">原书对应：<b>第 20 版 · 第 8 章 Cognitive Processes</b></p>
+  </header>
+
+  <!-- ============ 实验 08A：心像旋转台 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 08A</span>
+      <h2 class="fig-title">心像旋转台 — 角度越大，判断越慢</h2>
+      <span class="fig-sub">MENTAL ROTATION · SHEPARD &amp; METZLER 1971</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="mr" aria-label="三维心像旋转台：左侧是参考物体（六个方块连成的立体折线），右侧是它绕竖直轴转过某个角度的版本或它的镜像，需要判断是哪种；旁边是累积的散点图，横轴为旋转角度、纵轴为反应时，并带一条线性拟合线。拖动可换视角观察"></canvas>
+    </div>
+    <div class="fig-ctl">
+      <button class="btn solid" id="mrNext" type="button">开始实验</button>
+      <button class="btn solid" id="mrSame" type="button" disabled>相同图形</button>
+      <button class="btn coral" id="mrMirror" type="button" disabled>镜像图形</button>
+      <button class="btn ghost" id="mrReset" type="button">重来（12 试次）</button>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">试次</span><span class="v" id="mrTrial">0 / 12</span></span>
+      <span class="ro"><span class="k">正确率</span><span class="v mint" id="mrAcc">—</span></span>
+      <span class="ro"><span class="k">平均反应时</span><span class="v indigo" id="mrRT">—</span></span>
+      <span class="ro"><span class="k">拟合斜率</span><span class="v coral" id="mrSlope">—</span></span>
+    </div>
+    <p class="fig-note">玩法：点「开始实验」出现一组立体图形，尽快判断右边的图形是左边图形<b>旋转</b>来的（点「相同图形」），还是它的<b>镜像</b>（点「镜像图形」）。这里是真正的三维手性物体——六个方块连成的立体折线，正是 Shepard 与 Metzler（1971）的原始刺激形态；<b>拖动可以绕着它们换视角</b>，但两个物体的相对朝向不会因此改变，该在脑子里转的还得转。共 12 试次，系统记录每次的角度与反应时，并把点画进右侧散点图（拟合线包含全部试次）。看斜率的符号：若反应时随角度上升，你就在亲手复现 Shepard 与 Metzler（1971）的经典结果——<b>心理旋转是真实占用时间的类比过程</b>。12 个试次的单人数据噪声很大，数值只作示意。</p>
+  </figure>
+
+  <!-- ============ 实验 08B：锚定转盘 ============ -->
+  <figure class="fig">
+    <div class="fig-head">
+      <span class="fig-no">实验 08B</span>
+      <h2 class="fig-title">锚定转盘 — 一个随机数字怎样改写你的估计</h2>
+      <span class="fig-sub">ANCHORING &amp; ADJUSTMENT · TVERSKY &amp; KAHNEMAN 1974</span>
+    </div>
+    <div class="fig-body">
+      <canvas id="anchor" aria-label="左侧是带指针的转盘，可停在 0 到 100 的某个数字上；右侧在两轮结束后对比你的两次估计并画出约 28% 的参考标线"></canvas>
+    </div>
+    <p id="anQ" style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2);line-height:1.9;margin:12px 0 4px">点「转动转盘」。指针停下后，请回答一个问题：非洲国家在联合国会员国中大约占多少百分比？</p>
+    <div class="fig-ctl">
+      <button class="btn solid" id="anSpin" type="button">转动转盘</button>
+      <div class="ctl" id="anEstPanel" style="display:none">
+        <label for="anEst">你的估计</label>
+        <input id="anEst" type="range" min="0" max="100" step="1" value="50">
+        <output>50 %</output>
+      </div>
+      <button class="btn" id="anConfirm" type="button" style="display:none">确认这个估计</button>
+      <button class="btn ghost" id="anAgain" type="button" style="display:none">再玩一次（重抽顺序）</button>
+    </div>
+    <div class="readouts">
+      <span class="ro"><span class="k">当前轮次</span><span class="v small" id="anRound">第 1 轮</span></span>
+      <span class="ro"><span class="k">低锚（10）时</span><span class="v indigo" id="anLow">—</span></span>
+      <span class="ro"><span class="k">高锚（65）时</span><span class="v coral" id="anHigh">—</span></span>
+      <span class="ro"><span class="k">两次之差</span><span class="v amber" id="anDiff">—</span></span>
+    </div>
+    <p class="fig-note">玩法：转盘只负责给你一个看着随机、其实与问题毫无关系的数字（10 或 65）。两轮各转一次，顺序随机，每次都用滑杆回答同一个问题。结束后看看两次估计差多少——<b>如果差得不小，你就体验到了锚定与调整</b>：人会从这个数字出发、再朝自己的答案调整，而调整往往不够。参考值约 28%（联合国 193 个会员国中非洲国家 54 个，约值）。本装置为教学简化，<b>它不测任何能力</b>，只看你被数字带偏的方向。</p>
+  </figure>
+
+  <!-- ============ 正文 ============ -->
+  <section class="prose">
+    <h2><span class="h2no">8.1</span>语言：认知效率最高的那件工具</h2>
+    <p>语言是可以层层拆开的。最底下是<strong>音素</strong>（phoneme）——能够区分意义的最小语音单位；往上是<strong>词素</strong>（morpheme），最小的意义单位，像「书包」里的「书」和「包」；再往上，<strong>句法</strong>规则规定词怎么排成句子，<strong>语义</strong>决定它意味着什么，<strong>语用</strong>则管着「什么场合该怎么说」。人类只用了有限的一套规则，就造出了无限多的句子。</p>
+    <p>儿童拿到这件工具的速度快得惊人，而且大致遵循同一张时间表：半岁前后开始咿呀学语，一岁左右出现单词句（「妈妈」可以是一整句话），一岁半到两岁进入双词句阶段（「妈妈抱」「宝宝饿」），随后是词汇量的爆发式增长。最能说明「孩子在主动提取规则」的，是<strong>过度规则化</strong>：英语儿童会说出 <em>goed</em>、<em>foots</em> 这样「错得很规则」的形式；汉语儿童也会把某些句式与量词搭配推广到不合适的地方。他们并不是在模仿，而是在用规则搭建，然后一点点修正。</p>
+    <p>语言学习还存在<strong>敏感期</strong>。Lenneberg 在 1960 年代提出关键期假说，认为语言习得的能力在童年期之后显著下降；第二语言研究也发现，越早开始学习，语法达到母语者水平的机会越大（Johnson &amp; Newport, 1989）。个别在极端剥夺环境中长大的孩子，之后再补课也几乎无法完整习得语法（这类个案稀少，只能作为旁证）。</p>
+    <p>那么，语言会不会决定思维？萨丕尔—沃尔夫假说的强版本（语言决定你能想什么）基本不被支持；弱版本（语言影响注意、记忆与分类）有一些证据，也有争议。更稳妥的说法是：<strong>语言是思维最重要的工具之一，但不是思维的边界</strong>。</p>
+
+    <h2><span class="h2no">8.2</span>概念与分类：把世界塞进抽屉</h2>
+    <p>概念让我们不必每次从头认识世界。当你说「这是把椅子」，你已经在瞬间完成了一次分类：它有哪些特征、能用来做什么、和什么东西属于一类。</p>
+    <p>分类是按什么标准进行的？<strong>原型理论</strong>（Rosch，1970 年代）说：每个概念围绕一个最典型的范例组织——说到「鸟」，你脑中浮现的多半是麻雀，而不是企鹅或鸵鸟。这就是<strong>典型性效应</strong>：越是典型的成员，判断越快、越容易被举出来，也越早被儿童学会。概念还有层次之分：人们日常最常使用的是<strong>基本层次</strong>（狗、椅子、苹果），因为它既不像「动物」「家具」那样笼统，也不像「柴犬」「曲木椅」那样琐碎。</p>
+
+    <h2><span class="h2no">8.3</span>问题解决：算法、启发式与那堵墙</h2>
+    <p>解决问题有两条路。<strong>算法</strong>是保证有解的方法——把一切可能依次试一遍，代价常常是无法承受（想一想开锁的排列组合）。<strong>启发式</strong>是可能出错、但省时省力的经验法则。比如<strong>手段—目的分析</strong>：把当前状态和目标之间的差距找出来，再想办法一步步缩小它，如纽厄尔与西蒙在「通用问题解决者」（约 1960 年代）中程序化的那样。</p>
+    <p>真正卡住我们的，往往不是算力，而是视角：</p>
+    <ul>
+      <li><strong>功能固着</strong>（functional fixedness）：只看见物体的常规用途，看不见它还能干什么。Duncker（1945）的<em>蜡烛问题</em>里，人们要固定蜡烛却想不起火柴盒本身就能当托板。</li>
+      <li><strong>定势</strong>（mental set）：先前奏效的解法会绑住后来的思路，哪怕新问题要求的方法更简单（Luchins, 1942 的水壶问题）。</li>
+      <li><strong>缺少酝酿</strong>：一头钻在死胡同里不肯放手，反而堵住了重新组织问题的机会。</li>
+    </ul>
+    <p>而<strong>顿悟</strong>常常在放下问题之后到来：先努力地想、再彻底地放一放（散步、睡觉、洗碗），让心智有机会重新组合线索。「先卡住，再离开」往往比一直硬撑更容易撞见捷径。</p>
+
+    <h2><span class="h2no">8.4</span>判断与决策：为什么人算不过概率</h2>
+    <p>人不是天生的统计学家。特沃斯基与卡尼曼用一系列简洁的实验，找出了几条稳定、可预测的偏差：</p>
+    <ul>
+      <li><strong>代表性启发式</strong>（representativeness）：用「像不像」代替「概率有多大」。在他们 1980 年代初的<em>琳达问题</em>里，多数人认为「琳达是银行出纳、并且积极参与女权运动」比「琳达是银行出纳」更可能——但两个条件叠加只会让可能性变小，这种错误被称为合取谬误。</li>
+      <li><strong>可得性启发式</strong>（availability）：越容易想起来的，越被认为经常发生。新闻里的空难、身边人的经历都会被当成世界的样本，于是我们高估罕见的剧烈风险，低估平常的慢性风险（Tversky &amp; Kahneman, 1973）。</li>
+      <li><strong>锚定与调整</strong>（anchoring and adjustment）：从某个数字出发，即使它完全无关，之后的调整也常常不够，最终答案被它拖着走。你刚才玩的转盘，就是这套机制的简化版（Tversky &amp; Kahneman, 1974）。</li>
+      <li><strong>框架效应</strong>（framing）：同一件事说成「存活率 90%」或「死亡率 10%」，人们的偏好会翻转（Tversky &amp; Kahneman, 1981）。</li>
+      <li><strong>过度自信</strong>：我们对自己判断的把握，通常超过实际的正确率，尤其在「自己很熟的领域」。</li>
+    </ul>
+    <div class="callout crit">
+      <span class="tag">生活中的批判性思维</span>
+      <p>别把这些偏差当成「人很蠢」的证据。启发式在多数日常情境里<b>又快又够用</b>——在信息少、时间紧的现实里，一条简单的经验法则常常和复杂模型差不多准，甚至更稳，这就是所谓「快速节俭启发式」的<b>生态理性</b>。真正要小心的，是它们会在特定结构下系统性出错：概率判断、因果推断、买卖议价。所以正确的姿势不是「拒绝直觉」，而是<b>在重要决定上，给直觉配一张纸和一支笔</b>。</p>
+    </div>
+    <div class="callout life">
+      <span class="tag">生活中的心理学</span>
+      <p>逛商场时你其实一枪都没躲过：原价 599 划线成 299，是<b>锚定</b>（锚在手，299 就显得便宜）；「限时立省 300」而不说总价，是<b>框架</b>；「销量第一」是<b>可得性</b>的搬运工。对策不复杂：出门前写下预算，把「他觉得便宜」换成「和我的标准比，它值不值」，再等 24 小时——别让一个漂亮数字替你算账。</p>
+    </div>
+
+    <h2><span class="h2no">8.5</span>心像与认知地图：你脑中的那台模拟器</h2>
+    <p>你能在脑中「看」东西，也能在脑中把它转起来。Shepard 与 Metzler（1971）给被试呈现一对立体图形，要求判断它们是同一个图形的旋转产物、还是互为镜像。结果非常干净：<strong>反应时随两个图形的角度差近似线性上升</strong>。解释也很直接——被试是在脑中把图形一点点转过去，角度越大，需要「转」的路程越长，也就越费时间。你在实验 08A 里做的，就是这个实验的简化二维版。</p>
+    <p>心像不只用于旋转。Kosslyn 等人在 1970 年代的扫描实验里发现：在想象的地图上，两点离得越远，「看」过去用的时间越长。这说明心像与真实知觉共享了不少加工资源。</p>
+    <p>脑子里还装着一张更实用的地图。托尔曼（Tolman, 1948）的迷宫鼠在有食物时忽然表现出一张整体的路线图，还会走出为省距离而设的捷径，说明它们学到的是空间结构，而不只是一串转弯动作。放大到城市尺度也一样：人们会系统性地「拉直」弯曲的道路、高估熟悉地点的距离、把河流画成一条更规整的线。认知地图是够用的草图，而不是精确的测绘——它在「怎么走」上很好，在「有多远」上常常骗你。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="prose">
+    <h2><span class="h2no">8.6</span>小测：检查一下</h2>
+  </section>
+
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">李雷 33 岁，单身，性格内向、爱读书，学生时代成绩不错，参加过环保志愿活动。下面哪一句在概率上站得住？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>他更可能是「银行职员，并且长期参加环保组织」，因为这两件事都符合他的形象</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>他更可能是「银行职员」——把两个条件叠加起来，只会让可能性变小（合取谬误）</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>他更可能是「环保组织的活跃成员」，因为内向的人多半关心环境</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>信息太少，所以「符合他形象」的那个选项一定更可能</span></button>
+    <p class="explain">这就是「琳达问题」的逻辑：尽管「银行职员 + 环保志愿者」听起来更像那个描述，但它的概率必然小于等于「银行职员」单独发生的概率——合取事件不可能比它的组成部分更可能。用「像不像」代替「概率有多大」，就是代表性启发式在起作用。</p>
+  </div>
+
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">在心理旋转实验里，两个图形之间的角度差越大，判断用时越长，而且呈近似线性上升。最恰当的解释是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>角度大的图形亮度更低，所以更难看清</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>被试在角度大时更容易放弃去猜，猜得越久就越慢</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>被试在脑中把图形「一点一点转过去」，转动角度越大需要的时间越久——心像旋转是真实耗时、速度近似恒定的类比过程</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>镜像图形的判定本来就比旋转图形更难，所以角度成了无关变量</span></button>
+    <p class="explain">线性上升而不是「越大越陡」或「突然变慢」，说明加工是匀速的、按角度「计步」的：这正是 Shepard 与 Metzler（1971）的核心推理。如果只是清晰度或猜测问题，曲线不会有这么干净的角度依赖（实验 08A 的散点与拟合斜率就是这个逻辑的现场版）。</p>
+  </div>
+
+  <div class="quiz" data-answer="d">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">「蜡烛问题」里，被试拿到一根蜡烛、一盒图钉和火柴，要求把蜡烛固定在墙上、且蜡油不滴到桌上。多数人卡住，最可能的原因是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>他们的空间想象力不够，无法把图形在脑中旋转</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>他们的工作记忆容量只有 4 个组块，装不下三个物件</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>他们受到了锚定效应的影响，先被「一盒图钉」这个数字带偏了</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>他们只把火柴盒当成「装火柴的容器」，没想到它本身可以当托板——这是功能固着</span></button>
+    <p class="explain">解法是把图钉倒出来、把火柴盒钉在墙上当托板。物品的常规用途锁住了对它的联想，这就是 Duncker（1945）记录的功能固着。它与定势（先前解法的惯性）不同：功能固着卡在物体的身份上，定势卡在方法的惯性上。</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="tag">带着这些继续</span>
+    <p>你现在知道了：语言是怎么搭起来的、概念是怎么分堆的、解题会卡在哪里、判断会被什么带偏。那么，为什么不同的人在这些任务上表现差别那么大？下一章把「差异」放到尺子上量一量——顺便看看一个分数有多容易被噪声与环境左右。</p>
+  </div>
+
+  <footer class="pagefoot">
+    <button class="markdone" type="button" data-markdone>标记本章完成</button>
+    <nav class="pager" aria-label="翻页">
+      <a href="ch07-memory.html"><span class="dir">← 上一章</span><span class="t">记忆</span></a>
+      <a class="next" href="ch09-intelligence.html"><span class="dir">下一章 →</span><span class="t">智力与智力测验</span></a>
+    </nav>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/three-scene.js"></script>
+<script>
+/* ============================================================
+   实验 08A：心像旋转台（three.js 版）
+
+   3D 设计：原版用的是二维不规则多边形，这里换成真正的三维手性物体 ——
+   由六个方块拼成的立体折线（这正是 Shepard & Metzler 1971 的原始刺激）。
+   右侧图形是它绕竖直轴转过某个角度，或者它的镜像；镜像是转不回去的，
+   这一点只有在三维里才看得出来。拖动＝换一个视角观察这两个物体
+   （它们彼此的朝向关系不变，该在脑子里转的还得转）。
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+
+  const TRIALS = 12;
+  const ANGLES = [0, 45, 90, 135, 180];
+  const cv = el("mr");
+
+  if (!PT.gl.ready) { PT.gl.fallback(cv, "心像旋转台需要 WebGL 才能显示"); return; }
+  const st = PT.gl.stage(cv, {
+    width: 960, height: 360, ppu: 48, camera: "persp", fov: 26,
+    yaw: -0.16, pitch: 0.24,
+    yawLimit: 1.15, pitchLimit: [-0.35, 1.0], zoomLimit: [0.72, 2.4],
+  });
+  if (!st) return;
+  const T = st.THREE, G = st.group;
+
+  /* ---------- 版面 ---------- */
+  const REFX = -7.35, CMPX = -3.45, OBJY = 0.75, FLOOR = -1.5, OBJS = 0.85;
+  const CHW = 8.2, CHH = 4.9, CHZ = -1.6;
+  const CHX = 5.35, CHY = 0.15;
+
+  /* ---------- 候选图形：六个方块连成的三维折线（都是手性的） ---------- */
+  const SHAPES = [
+    [[0, 0, 0], [1, 0, 0], [2, 0, 0], [2, 1, 0], [2, 1, 1], [2, 1, 2]],
+    [[0, 0, 0], [1, 0, 0], [1, 0, 1], [1, 0, 2], [1, 1, 2], [2, 1, 2]],
+    [[0, 0, 0], [0, 1, 0], [0, 2, 0], [1, 2, 0], [1, 2, 1], [2, 2, 1]],
+    [[0, 0, 0], [1, 0, 0], [1, 1, 0], [2, 1, 0], [2, 1, 1], [2, 2, 1]],
+  ];
+  function centerOf(cubes) {
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    cubes.forEach(function (p) {
+      for (let k = 0; k < 3; k++) { if (p[k] < mn[k]) mn[k] = p[k]; if (p[k] > mx[k]) mx[k] = p[k]; }
+    });
+    return [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+  }
+
+  const CUBE = new T.RoundedBoxGeometry(0.97, 0.97, 0.97, 2, 0.14);
+  /* 每个物体预建六个方块，换试次时只挪位置，不重建几何 */
+  function makeShape(base) {
+    const g = new T.Group();
+    const mats = [
+      st.face(st.tint(base, 0.52), { side: T.DoubleSide }),
+      st.face(st.tint(base, 0.76), { side: T.DoubleSide }),
+    ];
+    const cubes = [];
+    for (let i = 0; i < 6; i++) {
+      const m = new T.Mesh(CUBE, mats[i % 2]);
+      g.add(m);
+      cubes.push(m);
+    }
+    return { group: g, cubes: cubes };
+  }
+  function setShape(shape, list, cen) {
+    list.forEach(function (m, i) {
+      m.position.set(shape[i][0] - cen[0], shape[i][1] - cen[1], shape[i][2] - cen[2]);
+    });
+  }
+
+  const refObj = makeShape(C.ink2);
+  refObj.group.position.set(REFX, OBJY, 0);
+  refObj.group.scale.setScalar(OBJS);
+  const cmpObj = makeShape(C.indigo);
+  cmpObj.group.position.set(CMPX, OBJY, 0);
+  cmpObj.group.scale.setScalar(OBJS);
+  G.add(refObj.group, cmpObj.group);
+
+  /* 地面网格：给两个物体一点空间感 */
+  const gridPts = [];
+  for (let x = -9.4; x <= 0.2; x += 1.2) gridPts.push([x, FLOOR, -2.7], [x, FLOOR, 2.7]);
+  for (let z = -2.7; z <= 2.7; z += 1.35) gridPts.push([-9.4, FLOOR, z], [0.2, FLOOR, z]);
+  G.add(st.line(gridPts, { color: C.axis, width: 1, opacity: 0.45 }));
+
+  /* 待机时的示范物体：慢转，告诉你「这是个能转着看的三维物体」 */
+  const idleObj = makeShape(C.muted);
+  idleObj.group.position.set(-5.2, OBJY, 0);
+  idleObj.group.scale.setScalar(1.25);
+  setShape(SHAPES[0], idleObj.cubes, centerOf(SHAPES[0]));
+  G.add(idleObj.group);
+
+  /* ---------- 数据卡片 ---------- */
+  const card = new T.Group();
+  card.position.set(CHX, CHY, CHZ);
+  card.rotation.y = -0.12;
+  G.add(card);
+  const cardBody = new T.Mesh(new T.RoundedBoxGeometry(CHW + 0.7, CHH + 0.9, 0.1, 3, 0.16), st.face(C.paper));
+  card.add(cardBody, st.hull(cardBody, C.axis, [1.005, 1.012, 1.3], 0.5));
+
+  const PX0 = -(CHW / 2), PX1 = CHW / 2, PY0 = -(CHH / 2) + 0.45, PY1 = CHH / 2 - 0.75;
+  const CZ = 0.062;
+  let ymax = 2000;
+  const gx = function (a) { return PX0 + a / 180 * (PX1 - PX0); };
+  const gy = function (rt) { return PY0 + PT.clamp(rt, 0, ymax) / ymax * (PY1 - PY0); };
+
+  /* x 轴线（固定） */
+  card.add(st.line([[PX0, PY0, CZ], [PX1, PY0, CZ], [PX0, PY0, CZ], [PX0, PY1, CZ]], { color: C.axis, width: 1.3 }));
+  ANGLES.forEach(function (a) {
+    card.add(st.line([[gx(a), PY0, CZ], [gx(a), PY1, CZ]], { color: C.axis, width: 1, opacity: 0.5 }));
+  });
+
+  /* y 网格线：ymax 变化时重建（最多 12 次） */
+  let yGrid = [];
+  function buildYGrid() {
+    yGrid.forEach(function (l) { card.remove(l); l.geometry.dispose(); l.material.dispose(); });
+    yGrid = [];
+    for (let v = 0; v <= ymax; v += 500) {
+      const l = st.line([[PX0, gy(v), CZ], [PX1, gy(v), CZ]], { color: C.axis, width: 1, opacity: 0.5 });
+      card.add(l);
+      yGrid.push(l);
+    }
+  }
+
+  /* 数据点与拟合线 */
+  const dots = [];
+  for (let i = 0; i < TRIALS; i++) {
+    const d = new T.Mesh(new T.SphereGeometry(0.13, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(C.indigo) }));
+    d.visible = false;
+    d.userData.pop = 0;
+    card.add(d);
+    dots.push(d);
+  }
+  const fitRod = new T.Mesh(new T.BoxGeometry(1, 0.055, 0.055), new T.MeshBasicMaterial({ color: new T.Color(C.mint) }));
+  fitRod.visible = false;
+  card.add(fitRod);
+
+  /* ---------- 正在计时的琥珀条 ---------- */
+  const timerGeo = new T.BoxGeometry(1, 0.09, 0.09);
+  const timerBar = new T.Mesh(timerGeo, new T.MeshBasicMaterial({ color: new T.Color(C.amber) }));
+  timerBar.scale.x = 0.001;
+  timerBar.position.set(-9.5, -3.05, 0);
+  timerBar.visible = false;
+  G.add(timerBar);
+
+  /* ---------- 标签 ---------- */
+  const lab = function (t, o) { return st.label(t, o || {}); };
+  /* 把卡片局部坐标换算成世界坐标，供 DOM 标签使用 */
+  function cardAt(lx, ly, lz) {
+    const v = new T.Vector3(lx, ly, (lz === undefined ? CZ : lz));
+    card.localToWorld(v);
+    return [v.x, v.y, v.z];
+  }
+  const labIdle = lab("点「开始实验」：尽快判断右边的图形是旋转还是镜像",
+    { at: [-5.2, -1.35, 0], color: C.muted, size: 11.5 });
+  const labRef = lab("参考图形", { at: [REFX, OBJY - 1.5, 0], color: C.ink2, size: 11, visible: false });
+  const labCmp = lab("比较图形", { at: [CMPX, OBJY - 1.5, 0], color: C.indigo, size: 11, visible: false });
+  const labFeedback = lab("", { at: [-5.2, -1.0, 0], color: C.mint, size: 13, weight: 700, visible: false });
+  const labTimer = lab("", { at: [-5.2, -3.3, 0], color: C.amber, size: 10.5, visible: false });
+  lab("旋转角度 × 反应时", { at: [CHX - CHW / 2, CHY + CHH / 2 + 0.45, CHZ], color: C.ink2, size: 11.5 });
+  lab("两个图形的旋转角度差", { at: [CHX, CHY - CHH / 2 - 0.42, CHZ], color: C.muted, size: 10, minor: true });
+  lab("反应时 ms", { at: [CHX - CHW / 2 - 0.3, CHY, CHZ], color: C.muted, size: 10, rotate: -90, off: [-34, 0], minor: true });
+  const yLabels = [];
+  for (let v = 0; v <= 4000; v += 500) {
+    yLabels.push(lab(String(v), { at: [CHX - CHW / 2, CHY, CHZ], color: C.muted, size: 10, off: [-16, 0], minor: true }));
+  }
+  const xLabels = ANGLES.map(function (a) {
+    return lab(a + "°", { at: [0, 0, 0], color: C.muted, size: 10, minor: true });
+  });
+
+
+  /* 卡片内的图例（用卡片坐标，随卡片一起投影） */
+  (function () {
+    const y = PY0 + 0.24;
+    [[PX0 + 0.1, "判断正确", C.indigo], [PX0 + 2.0, "判断错误", C.coral], [PX0 + 3.9, "线性拟合线", C.mint]]
+      .forEach(function (it) {
+        const w = cardAt(it[0], y);
+        lab(it[1], { at: [w[0], w[1], w[2]], color: it[2], size: 10, off: [24, 0] });
+      });
+  })();
+
+  /* 把卡片局部坐标换算成世界坐标，供 DOM 标签使用 */
+
+  /* ---------- 试次逻辑（与原版一致） ---------- */
+  let plan = [], idx = 0, cur = null, trials = [], t0 = 0;
+  let state = "idle";   // idle | showing | feedback | done
+  let liveT = 0;
+
+  function makePlan() {
+    const a = [];
+    ANGLES.forEach(function (v) { a.push(v, v); });
+    a.push(PT.pick(ANGLES), PT.pick(ANGLES));
+    PT.shuffle(a);
+    return a.map(function (v) { return { ang: v, mir: Math.random() < 0.5, shape: PT.randInt(0, SHAPES.length - 1) }; });
+  }
+
+  function linfit(pts) {
+    let n = pts.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    pts.forEach(function (p) { sx += p.ang; sy += p.rt; sxx += p.ang * p.ang; sxy += p.ang * p.rt; });
+    const den = n * sxx - sx * sx;
+    const b = den === 0 ? 0 : (n * sxy - sx * sy) / den;
+    return { a: (sy - b * sx) / n, b: b };
+  }
+
+  function drawChart() {
+    const maxRT = trials.reduce(function (m, t) { return Math.max(m, t.rt); }, 0);
+    const need = Math.max(2000, Math.ceil((maxRT * 1.08) / 500) * 500);
+    if (need !== ymax) { ymax = need; buildYGrid(); }
+    yLabels.forEach(function (L, i) {
+      const v = i * 500;
+      const w = cardAt(PX0, gy(v));
+      L.at(w[0], w[1], w[2]);
+      L.show(v <= ymax);
+    });
+    xLabels.forEach(function (L, i) {
+      const w = cardAt(gx(ANGLES[i]), PY0 - 0.3);
+      L.at(w[0], w[1], w[2]);
+    });
+
+    if (trials.length >= 3) {
+      const fit = linfit(trials);
+      const a0 = PT.clamp(fit.a, 0, ymax), a1 = PT.clamp(fit.a + fit.b * 180, 0, ymax);
+      const x0 = gx(0), x1 = gx(180), y0 = gy(a0), y1 = gy(a1);
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      fitRod.visible = true;
+      fitRod.position.set((x0 + x1) / 2, (y0 + y1) / 2, CZ);
+      fitRod.scale.set(len, 1, 1);
+      fitRod.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+    } else {
+      fitRod.visible = false;
+    }
+
+    dots.forEach(function (d, i) {
+      const t = trials[i];
+      if (!t) { d.visible = false; return; }
+      d.visible = true;
+      d.position.set(gx(t.ang), gy(t.rt), CZ);
+      d.material.color.set(t.ok ? C.indigo : C.coral);
+    });
+  }
+
+  /* ---------- 状态刷新 ---------- */
+  function showStimulus() {
+    const p = plan[idx];
+    const cubes = SHAPES[p.shape], cen = centerOf(cubes);
+    setShape(cubes, refObj.cubes, cen);
+    setShape(cubes, cmpObj.cubes, cen);
+    refObj.group.rotation.y = 0;
+    refObj.group.scale.set(OBJS, OBJS, OBJS);
+    cmpObj.group.rotation.y = p.ang * Math.PI / 180;
+    cmpObj.group.scale.set(p.mir ? -OBJS : OBJS, OBJS, OBJS);
+    refObj.group.visible = true;
+    cmpObj.group.visible = true;
+    idleObj.group.visible = false;
+    labIdle.show(false);
+    labRef.show(true);
+    labCmp.show(true);
+    labFeedback.show(false);
+  }
+
+  function refresh() {
+    const okN = trials.filter(function (t) { return t.ok; }).length;
+    const mean = trials.length ? trials.reduce(function (s, t) { return s + t.rt; }, 0) / trials.length : 0;
+    el("mrTrial").textContent = Math.min(idx, TRIALS) + " / " + TRIALS;
+    el("mrAcc").textContent = trials.length ? Math.round(okN / trials.length * 100) + "%" : "—";
+    el("mrRT").textContent = trials.length ? Math.round(mean) + " ms" : "—";
+    el("mrSlope").textContent = trials.length >= 3 ? (linfit(trials).b >= 0 ? "+" : "") + PT.fmt(linfit(trials).b, 1) + " ms/度" : "—";
+    el("mrSame").disabled = state !== "showing";
+    el("mrMirror").disabled = state !== "showing";
+    el("mrNext").disabled = !(state === "idle" || state === "feedback") || idx >= TRIALS;
+    el("mrNext").textContent = idx >= TRIALS ? "12 试次已完成"
+      : (idx === 0 ? "开始实验" : "下一试次（" + (idx + 1) + " / " + TRIALS + "）");
+    drawChart();
+    st.invalidate();
+  }
+
+  function startTrial() {
+    cur = plan[idx];
+    state = "showing";
+    liveT = 0;
+    showStimulus();
+    timerBar.visible = !PT.reduced;
+    labTimer.show(!PT.reduced);
+    t0 = performance.now();
+    refresh();
+  }
+
+  function answer(saidMirror) {
+    if (state !== "showing" || !cur) return;
+    const rt = Math.max(120, Math.round(performance.now() - t0));
+    const ok = saidMirror === cur.mir;
+    trials.push({ ang: cur.ang, mir: cur.mir, ok: ok, rt: rt });
+    dots[trials.length - 1].userData.pop = 0;
+    idx++;
+    state = idx >= TRIALS ? "done" : "feedback";
+    timerBar.visible = false;
+    labTimer.show(false);
+    labFeedback.text((ok ? "✓ 正确" : "✗ 判断错误") + " · " + rt + " ms · 旋转 " + cur.ang + "°" +
+      (cur.mir ? "（镜像）" : "（非镜像）"));
+    labFeedback.color(ok ? C.mint : C.coral);
+    labFeedback.show(true);
+    refresh();
+  }
+
+  /* ---------- 每帧 ---------- */
+  function frame(dt) {
+    if (state === "idle") {
+      /* 待机示范物体：缓慢自转（降低动效偏好时跳过） */
+      if (!PT.reduced) { idleObj.group.rotation.y += dt * 0.55; idleObj.group.rotation.x = 0.12; }
+    } else if (state === "showing") {
+      liveT += dt;
+      const p = PT.clamp(liveT / 5, 0, 1);
+      timerBar.scale.x = Math.max(0.001, p * 8.9);
+      timerBar.material.color.set(p > 0.99 ? C.coral : C.amber);
+      labTimer.text(p > 0.99 ? "已经 5 秒了 —— 别算了，凭感觉选" : "正在计时 " + liveT.toFixed(1) + " s");
+    }
+    /* 新点入场：轻微放大动画 */
+    dots.forEach(function (d) {
+      if (!d.visible) return;
+      if (d.userData.pop < 1) {
+        d.userData.pop = Math.min(1, d.userData.pop + dt * 3.2);
+        const s = 0.4 + 0.6 * d.userData.pop + 0.25 * Math.sin(d.userData.pop * Math.PI);
+        d.scale.setScalar(s);
+      }
+    });
+    st.invalidate();
+  }
+
+  /* ---------- 交互 ---------- */
+  el("mrNext").addEventListener("click", function () {
+    if (state !== "idle" && state !== "feedback") return;
+    if (idx >= TRIALS) return;
+    startTrial();
+  });
+  el("mrSame").addEventListener("click", function () { answer(false); });
+  el("mrMirror").addEventListener("click", function () { answer(true); });
+  el("mrReset").addEventListener("click", function () {
+    plan = makePlan();
+    idx = 0; trials = []; cur = null; state = "idle";
+    refObj.group.visible = false;
+    cmpObj.group.visible = false;
+    idleObj.group.visible = true;
+    labIdle.show(true);
+    labRef.show(false);
+    labCmp.show(false);
+    labFeedback.show(false);
+    labTimer.show(false);
+    timerBar.visible = false;
+    ymax = 2000; buildYGrid();
+    dots.forEach(function (d) { d.visible = false; d.userData.pop = 0; });
+    refresh();
+  });
+
+  buildYGrid();
+  plan = makePlan();
+  refObj.group.visible = false;
+  cmpObj.group.visible = false;
+  refresh();
+  st.frame(frame);
+})();
+
+/* ============================================================
+   实验 08B：锚定转盘
+   ============================================================ */
+(function () {
+  "use strict";
+  const C = PT.colors;
+  const el = function (id) { return document.getElementById(id); };
+
+  const cv = el("anchor");
+  PT.screen(cv, 960, 300);
+  const ctx = cv.getContext("2d");
+  const W = 960, H = 300;
+
+  const CX = 214, CY = 152, RAD = 106;
+  const CH = { x: 486, y: 58, w: 452, h: 186 };
+  const SPIN_DUR = 1.7;
+  const Q = "非洲国家在联合国会员国中大约占多少百分比？";
+  const REF = 28;
+
+  let order = PT.shuffle([10, 65]);
+  let round = 0;                    // 已完成轮数
+  let est = { 10: null, 65: null };
+  let pointer = -90, target = -90, spinFrom = -90, spinT = 0, spinning = false, pending = 10, landed = null;
+  let phase = "idle";               // idle | spinning | asking | results
+  let animT = 0;                    // 动画相位（秒）
+  let barGrow = 0;                  // 结果条形的生长进度
+
+  function angOf(v) { return -90 + v * 3.6; }
+  function radOf(v) { return angOf(v) * Math.PI / 180; }
+
+  PT.range("anEst", function (v) { return Math.round(v) + " %"; });
+
+  /* ---------- 转盘 ---------- */
+  function drawWheel() {
+    ctx.fillStyle = C.ink2;
+    ctx.font = PT.fnt(11.5, 600);
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("转盘：指针停在哪个数字上完全随机", 24, 18);
+
+    ctx.beginPath();
+    ctx.arc(CX, CY, RAD, 0, Math.PI * 2);
+    ctx.fillStyle = PT.alpha(C.indigo, 0.05);
+    ctx.fill();
+    ctx.strokeStyle = C.axis;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    for (let v = 0; v < 100; v += 2.5) {
+      const a = radOf(v);
+      const long = (v % 25 === 0);
+      const r1 = RAD - (long ? 14 : 7);
+      ctx.beginPath();
+      ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+      ctx.lineTo(CX + Math.cos(a) * RAD, CY + Math.sin(a) * RAD);
+      ctx.strokeStyle = long ? C.muted : C.axis;
+      ctx.lineWidth = long ? 1.6 : 1;
+      ctx.stroke();
+    }
+
+    [0, 25, 50, 75].forEach(function (v) {
+      const a = radOf(v);
+      ctx.fillStyle = C.muted;
+      ctx.font = PT.fnt(10.5);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(v), CX + Math.cos(a) * (RAD - 30), CY + Math.sin(a) * (RAD - 30));
+    });
+
+    // 待机 / 等待作答时，轮缘上有一道缓慢巡游的扫描（转的时候自然收起来）
+    if (!spinning) {
+      const sweep = animT * 0.9;
+      const fade = phase === "idle" ? 0.5 : 0.22;
+      for (let k = 0; k < 26; k++) {
+        const a = sweep + k * 0.035;
+        ctx.beginPath();
+        ctx.arc(CX, CY, RAD - 3, a, a + 0.05);
+        ctx.strokeStyle = PT.alpha(C.indigo, fade * Math.pow(1 - k / 26, 1.6));
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+    }
+
+    const a2 = pointer * Math.PI / 180;
+    ctx.strokeStyle = C.coral;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.lineTo(CX + Math.cos(a2) * (RAD - 10), CY + Math.sin(a2) * (RAD - 10));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(CX, CY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = C.ink2;
+    ctx.fill();
+
+    const breath = landed === null ? 0 : Math.sin(animT * 1.9) * 1.1;
+    ctx.fillStyle = landed === null ? C.ink : PT.alpha(C.coral, 0.96);
+    ctx.font = PT.fnt(22 + breath, 700);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(landed === null ? "—" : String(landed), CX, CY + 52);
+    ctx.fillStyle = C.muted;
+    ctx.font = PT.fnt(10.5);
+    ctx.fillText("指针停下的数字", CX, CY + 78);
+  }
+
+  /* ---------- 结果条形图 ---------- */
+  function drawResult() {
+    if (phase !== "results") {
+      ctx.fillStyle = C.muted;
+      ctx.font = PT.fnt(12);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("两轮结束后，这里对比你的两次估计", CH.x + CH.w / 2, CH.y + CH.h / 2 - 12);
+      ctx.font = PT.fnt(10.5);
+      ctx.fillText("横轴是估计的百分比，另有一条约 28% 的参考标线", CH.x + CH.w / 2, CH.y + CH.h / 2 + 14);
+      return;
+    }
+
+    const g = PT.axis(ctx, {
+      x: CH.x, y: CH.y, w: CH.w, h: CH.h,
+      xmin: 0, xmax: 100, ymin: 0, ymax: 1,
+      xticks: [0, 25, 50, 75, 100],
+      yticks: [],
+      xfmt: function (v) { return v + " %"; },
+      xlabel: "你的估计（百分比）",
+    });
+
+    const ease = 1 - Math.pow(1 - barGrow, 3);
+    const row = function (y, label, value, color) {
+      ctx.fillStyle = C.ink2;
+      ctx.font = PT.fnt(11.5);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(label, CH.x - 10, y + 15);
+      ctx.save();
+      ctx.globalAlpha = PT.clamp(barGrow * 1.6, 0, 1);
+      const gap = g.X(value) - g.X(0);
+      ctx.fillStyle = color;
+      ctx.fillRect(g.X(0), y, Math.max(2, gap * ease), 30);
+      ctx.fillStyle = C.ink;
+      ctx.font = PT.fnt(12, 600);
+      if (value > 82) { ctx.textAlign = "right"; ctx.fillText(value + " %", g.X(value) - 10, y + 15); }
+      else { ctx.textAlign = "left"; ctx.fillText(value + " %", g.X(value) + 10, y + 15); }
+      ctx.restore();
+    };
+    row(CH.y + 28, "低锚轮（转盘停在 10）", est[10], C.indigo);
+    row(CH.y + 84, "高锚轮（转盘停在 65）", est[65], C.coral);
+
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = PT.alpha(C.violet, 0.95);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(g.X(REF), CH.y); ctx.lineTo(g.X(REF), CH.y + CH.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = PT.alpha(C.violet, 0.95);
+    ctx.font = PT.fnt(10.5, 600);
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText("参考值 ≈" + REF + "%", g.X(REF + Math.sin(animT * 0.9) * 0.35), CH.y + 6);
+
+    const lx = CH.x + 14, ly = CH.y + CH.h - 24;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(lx - 8, ly - 15, 250, 44);
+    PT.legend(ctx, lx, ly, [
+      { label: "你的两次估计", color: C.indigo, type: "box" },
+      { label: "参考值 28%（约值）", color: PT.alpha(C.violet, 0.95), type: "dash" },
+    ]);
+  }
+
+  function draw() {
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+    drawWheel();
+    drawResult();
+  }
+
+  /* ---------- 读数 ---------- */
+  function paint() {
+    el("anRound").textContent = round >= 2 ? "已完成 2 轮" : "第 " + (round + 1) + " 轮";
+    el("anLow").textContent = est[10] === null ? "—" : est[10] + " %";
+    el("anHigh").textContent = est[65] === null ? "—" : est[65] + " %";
+    el("anDiff").textContent = (est[10] !== null && est[65] !== null) ? Math.abs(est[10] - est[65]) + " 个百分点" : "—";
+    el("anSpin").disabled = phase !== "idle";
+    draw();
+  }
+
+  /* ---------- 动画 ---------- */
+  function step(dt) {
+    animT += dt;
+    if (phase === "results") { if (barGrow < 1) barGrow = Math.min(1, barGrow + dt * 1.5); }
+    else barGrow = 0;
+    if (!spinning) { draw(); return; }
+    spinT += dt;
+    const p = Math.min(1, spinT / SPIN_DUR);
+    const e = 1 - Math.pow(1 - p, 3);
+    pointer = spinFrom + (target - spinFrom) * e;
+    if (p >= 1) {
+      spinning = false;
+      pointer = target;
+      onSpinEnd();
+    }
+    draw();
+  }
+  PT.ticker(function (dt) { step(dt); }, PT.reduced ? 12 : 30);
+
+  function onSpinEnd() {
+    landed = pending;
+    phase = "asking";
+    el("anQ").textContent = "转盘停在 " + landed + "。请回答：" + Q + "（拖动滑杆，再点确认）";
+    el("anEstPanel").style.display = "";
+    el("anConfirm").style.display = "";
+    el("anEst").value = 50;
+    const out = el("anEst").closest(".ctl").querySelector("output");
+    if (out) out.textContent = "50 %";
+    paint();
+  }
+
+  /* ---------- 交互 ---------- */
+  el("anSpin").addEventListener("click", function () {
+    if (phase !== "idle") return;
+    pending = order[round];
+    spinFrom = pointer;
+    let tgt = angOf(pending);
+    while (tgt < spinFrom + 720) tgt += 360;
+    target = tgt;
+    spinT = 0;
+    phase = "spinning";
+    el("anSpin").disabled = true;
+    if (PT.reduced) {
+      pointer = target;
+      onSpinEnd();
+      return;
+    }
+    spinning = true;
+    paint();
+  });
+
+  el("anConfirm").addEventListener("click", function () {
+    if (phase !== "asking") return;
+    const v = PT.clamp(Math.round(parseFloat(el("anEst").value) || 0), 0, 100);
+    est[landed] = v;
+    round++;
+    el("anEstPanel").style.display = "none";
+    el("anConfirm").style.display = "none";
+    if (round >= 2) {
+      phase = "results";
+      el("anQ").textContent = "两轮结束。低锚（10）时你估计 " + est[10] + "%，高锚（65）时你估计 " + est[65] + "%——相差 " +
+        Math.abs(est[10] - est[65]) + " 个百分点，而参考值约 " + REF + "%。" +
+        (Math.abs(est[10] - est[65]) >= 8 ? "两次估计被那个随机数字分开了，这就是锚定与调整。" : "这次两次估计比较接近——锚定的效应大小因人因题而异，多找几个人试试。");
+      el("anAgain").style.display = "";
+    } else {
+      phase = "idle";
+      el("anQ").textContent = "第 2 轮：再转一次转盘（它会停在另一个数字上），然后回答同一个问题：" + Q;
+    }
+    paint();
+  });
+
+  el("anAgain").addEventListener("click", function () {
+    order = PT.shuffle([10, 65]);
+    round = 0;
+    est = { 10: null, 65: null };
+    landed = null;
+    pointer = -90;
+    spinning = false;
+    phase = "idle";
+    el("anAgain").style.display = "none";
+    el("anEstPanel").style.display = "none";
+    el("anConfirm").style.display = "none";
+    el("anQ").textContent = "点「转动转盘」。指针停下后，请回答一个问题：" + Q;
+    paint();
+  });
+
+  window.addEventListener("resize", function () { setTimeout(draw, 60); });
+  paint();
+})();
+</script>
+</body>
+</html>

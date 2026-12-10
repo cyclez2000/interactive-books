@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 章 · 火树银花：神经元如何发放脉冲 — 《心智的10大模型》</title>
+<meta name="description" content="《心智的10大模型》第 01 章交互教程：从乌贼巨轴突与霍奇金-赫胥黎方程到带泄漏整合发放（LIF）示波台，亲手调节电流、漏电阻、阈值与不应期，理解全或无脉冲与频率编码。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ===== 第 01 章私有样式 c01- ===== */
+.c01-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  margin-top: 14px;
+}
+.c01-scope-wrap {
+  margin: 14px 0;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--panel-ink);
+  padding: 12px 14px 10px;
+}
+.c01-scope-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--panel-muted);
+}
+.c01-scope-top b {
+  color: var(--jin-on-panel);
+  font-weight: 400;
+}
+.c01-scope-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.c01-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 8px 0 2px;
+  font-size: 11.5px;
+  color: var(--panel-muted);
+}
+.c01-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.c01-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+}
+.c01-lg-v i { background: #6ec5bc; height: 2.5px; }
+.c01-lg-th i { background: #dfc079; border-top: 1px dashed #dfc079; }
+.c01-lg-rest i { background: #8cb2d9; }
+.c01-lg-spk i { background: #de7b6b; height: 8px; width: 3px; }
+@media (max-width: 780px) {
+  .c01-controls {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body data-chapter="ch01">
+
+<nav class="topbar">
+  <a class="brand" href="../index.html"><span class="mark" aria-hidden="true">脑</span><span><span class="bt">心智的10大模型</span> <span class="bs">模型实验室</span></span></a>
+  <span class="tb-spacer"></span>
+  <span class="tb-mid">MODEL 01 · LIF &amp; HH</span>
+  <span class="tb-title">第 01 章 · 火树银花</span>
+  <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+
+<header class="opener">
+  <p class="kicker">PART I · 单神经元与脉冲计算</p>
+  <p class="chapno">第 <b>01</b> 章 · 生物电、离子通道与脉冲编码 · <span class="coords">MODEL 01 / 10</span></p>
+  <h1>火树银花：<br>神经元如何发放脉冲</h1>
+  <p class="lede">大脑里每一毫秒都在上演微型烟火秀：几百亿个神经元用大小几乎一模一样的电脉冲互相传话。为什么神经细胞既不是连续播报电压的调频电台，也不是死气沉沉的铜线？本章从乌贼巨轴突的四维微分方程出发，看物理学家和神经科学家如何把它压扁成一颗「漏电水桶」——<b>带泄漏整合发放（LIF）模型</b>。</p>
+  <p class="bookmap">对应原书：<b>第 1 章《火树银花》（电生理、霍奇金-赫胥黎模型与 LIF 简化）</b></p>
+</header>
+
+<section class="station">
+  <div class="station-head">
+    <span class="station-no">实验台 01</span>
+    <h2>电生理示波台</h2>
+    <span class="station-sub">LEAKY INTEGRATE-AND-FIRE OSCILLOSCOPE</span>
+  </div>
+  <div class="station-body">
+    <div class="toolcard" data-label="工具卡">
+      <h3>把细胞膜变成一条可调节的示波曲线</h3>
+      <p class="mini">下方示波器运行的是 <b>LIF 教学示意模型</b>（固定膜电容 C<sub>m</sub> = 1 nF，时间窗口 200 ms）。你注入的直流电流 <code>I</code> 会给细胞膜充电，而漏电阻（等效为膜时间常数 <code>τ<sub>m</sub></code>）会不断把电荷漏回胞外。一旦膜电位 <code>V(t)</code> 撞上阈值 <code>V<sub>th</sub></code>，神经元立刻发出一个标准「全或无」动作电位尖峰（+40 mV），随后重置回 -70 mV 并进入绝对不应期 <code>t<sub>ref</sub></code>。</p>
+    </div>
+
+    <div class="case">
+      <div class="case-meta">
+        <span>实验室案卷 · 1952 PLYMOUTH</span>
+        <span>现象：强电流并没有把脉冲「撑得更高」</span>
+      </div>
+      <p class="quote">「把刺激电流从 1.5 纳安拧到 4.5 纳安时，示波器上的尖峰依然停在同样的高度——增加的从来不是单个烟花的亮度，而是烟花炸开的密集程度。」</p>
+      <p>先点一遍四个预设，再动手拉动滑杆，观察为什么神经元在阈值以下会「漏电」，在阈值以上却用频率编码，最后又如何撞上不应期天花板。</p>
+    </div>
+
+    <div class="workbench" id="c01-wb">
+      <div class="wb-head">
+        <span class="wb-label">WORKBENCH</span>
+        <span class="wb-title">实时膜电位示波器（教学示意模型）</span>
+        <span class="wb-status" id="c01-status" aria-live="polite">状态：节律发放</span>
+      </div>
+      <div class="wb-body">
+        <p class="chip-row-label">STEP 1 · 选择典型电生理状态预设</p>
+        <div class="chips" id="c01-presets">
+          <button class="chip" type="button" data-preset="rest">静息态（I = 0）</button>
+          <button class="chip" type="button" data-preset="sub">阈下漏电（I 太小）</button>
+          <button class="chip active" type="button" data-preset="tonic">节律发放</button>
+          <button class="chip" type="button" data-preset="sat">高频饱和（受不应期限制）</button>
+        </div>
+
+        <div class="c01-scope-wrap" aria-label="神经元膜电位实时示波器">
+          <div class="c01-scope-top">
+            <span>CHANNEL 1 · V<sub>m</sub>(t) TRACE &amp; SPIKE RASTER</span>
+            <span>时间跨度 <b>0 – 200 ms</b> · 教学示意模型</span>
+          </div>
+          <svg id="c01-svg" viewBox="0 0 760 300" role="img" aria-label="LIF 神经元膜电位随时间变化的示波器曲线"></svg>
+          <div class="c01-legend">
+            <span class="c01-lg-v"><i></i>膜电位 V(t) 与动作电位尖峰</span>
+            <span class="c01-lg-th"><i></i>发放阈值 V<sub>th</sub></span>
+            <span class="c01-lg-rest"><i></i>静息电位 -70 mV</span>
+            <span class="c01-lg-spk"><i></i>顶部脉冲事件刻度</span>
+          </div>
+        </div>
+
+        <div class="stats" aria-label="电生理读数">
+          <div class="stat">
+            <span class="stat-num" id="c01-rate">59.3 Hz</span>
+            <span class="stat-label">发放频率（Hz）</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="c01-count">12</span>
+            <span class="stat-label">200 ms 内脉冲总数</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="c01-vmax">-55.0 mV</span>
+            <span class="stat-label">最高亚阈值电位（mV）</span>
+          </div>
+        </div>
+
+        <p class="chip-row-label" style="margin-top:16px;">STEP 2 · 调节细胞膜物理参数</p>
+        <div class="c01-controls">
+          <div class="slider-row">
+            <label for="c01-i"><span>输入电流 <i>I</i></span><span class="readout" id="c01-i-val">1.5 nA</span></label>
+            <input class="range" id="c01-i" type="range" min="0" max="4.5" step="0.1" value="1.5">
+            <div class="scale-ends"><span>0.0 nA（无输入）</span><span>2.2 nA</span><span>4.5 nA（强刺激）</span></div>
+          </div>
+
+          <div class="slider-row">
+            <label for="c01-tau"><span>膜时间常数 <i>τ<sub>m</sub></i> / 漏电阻 <i>R<sub>m</sub></i></span><span class="readout" id="c01-tau-val">20 ms (20 MΩ)</span></label>
+            <input class="range" id="c01-tau" type="range" min="5" max="40" step="1" value="20">
+            <div class="scale-ends"><span>5 ms（漏电极快）</span><span>20 ms</span><span>40 ms（保电很慢）</span></div>
+          </div>
+
+          <div class="slider-row">
+            <label for="c01-vth"><span>发放阈值 <i>V<sub>th</sub></i></span><span class="readout" id="c01-vth-val">-55 mV</span></label>
+            <input class="range" id="c01-vth" type="range" min="-65" max="-40" step="1" value="-55">
+            <div class="scale-ends"><span>-65 mV（极易触发）</span><span>-55 mV</span><span>-40 mV（难触发）</span></div>
+          </div>
+
+          <div class="slider-row">
+            <label for="c01-tref"><span>绝对不应期 <i>t<sub>ref</sub></i></span><span class="readout" id="c01-tref-val">3 ms</span></label>
+            <input class="range" id="c01-tref" type="range" min="1" max="15" step="1" value="3">
+            <div class="scale-ends"><span>1 ms（上限 1000 Hz）</span><span>8 ms</span><span>15 ms（强限速）</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-feedback show" id="c01-feedback" aria-live="polite"></div>
+      <div class="wb-foot">
+        <button class="btn ghost small" id="c01-reset" type="button">重置</button>
+        <span class="hint" id="c01-hint">试着固定 I = 1.0 nA，只把时间常数 τ<sub>m</sub> 往下拉，看看「漏电」如何把细胞拦在阈值之下。</span>
+      </div>
+    </div>
+
+    <div class="c-conclusion">
+      <h4>收束 · 为什么需要两套模型看同一颗脉冲？</h4>
+      <p>霍奇金-赫胥黎模型像把显微镜推到分子门口，靠 4 个耦合微分方程解释单个动作电位是怎么由钠钾离子门控「自己推自己」炸出来的；而 LIF 模型故意删掉钠钾通道细节，直接规定「到阈值就发尖峰并重置」，换来了用一台笔记本模拟几万个神经元连接的计算速度。</p>
+    </div>
+    <p class="station-note"><b>关键区分：</b>在示波器上，<b>电流大小</b>改写的是脉冲之间的「时间间隔」（频率编码），而不是单个尖峰的「电压高度」（全或无定律）；<b>漏电阻与阈值</b>决定门槛，<b>绝对不应期</b>决定极限转速。</p>
+  </div>
+</section>
+
+<section class="prose">
+  <h2><span class="h2no">1.1</span>从蛙腿抽搐到乌贼巨轴突：把生物电拆成电路</h2>
+  <p>18 世纪末，意大利解剖学家路易吉·伽伐尼在实验室里注意到：当铜钩和铁架接触到解剖后的青蛙腿神经时，肌肉会猛然抽搐。那不是死后余魂，也不是古典医学里玄妙的「动物精气」，而是真真切切的电流。到了 19 世纪中叶，德国生理学家埃米尔·杜布瓦-雷蒙已经能在神经纤维上测出微弱的电信号变化——神经元果然是一台用电说话的机器。</p>
+  <p>可知道「有电」还远远不够。电线靠自由电子在铜里奔跑，电流越往前漏得越快；而神经元浸泡在温热的盐水里，细胞膜本质上是一层绝缘的脂质双分子层，导电性能远不如铜丝。如果只靠被动导电，一段几厘米长的神经信号还没传到指尖就会衰减殆尽。显然，神经纤维沿途必须装有某种主动「翻新」信号的中继机制。</p>
+  <p>真正把这套机制看穿的，是英国生物物理学家艾伦·霍奇金与安德鲁·赫胥黎。20 世纪 30 年代末到 50 年代初，他们在普利茅斯海洋生物实验室找到了一种堪称天赐的实验对象——<b>乌贼巨轴突</b>。哺乳动物大脑里的轴突通常细如游丝，直径只有一两微米，任何玻璃电极一插就碎；而乌贼用来驱动喷射逃逸的巨轴突直径可达 0.5 到 1 毫米，肉眼就能看见，足以把细银丝电极直接顺着轴突中心穿进去。</p>
+
+  <div class="callout tip">
+    <span class="tag">实验技巧 · 电压钳（VOLTAGE CLAMP）</span>
+    <p>光有粗轴突还不够，因为细胞膜电压变化会打开离子通道，而离子流动反过来又会改写膜电压，两者像咬住自己尾巴的蛇一样纠缠不清。霍奇金与赫胥黎引入的<b>电压钳技术</b>，用负反馈放大器强行把膜电压死死钉在预设台阶上，再测量维持这个电压需要注入多少电流。电压不再乱跑之后，钠电流和钾电流的时间曲线终于清晰地分了家。</p>
+  </div>
+
+  <h2><span class="h2no">1.2</span>霍奇金-赫胥黎方程：四维世界里的钠钾二重奏</h2>
+  <p>借助电压钳与离子替换实验，霍奇金和赫胥黎发现，细胞膜在电学上就像一个平行电路：脂质双分子层把膜内外的电荷隔开，扮演<b>电容器 C<sub>m</sub></b>；镶嵌在膜上的蛋白质通道则像受电压控制的开关电阻，分别允许钠离子（Na<sup>+</sup>）和钾离子（K<sup>+</sup>）跨膜流动，此外还有一条始终微微漏水的背景漏电通路。</p>
+  <p>静息时，细胞内富含钾离子，细胞外富含钠离子，膜电位稳定在约 <b>-70 毫伏</b>。当外来的兴奋输入把膜电位抬高到临界值附近时，一场精确编排的接力赛开始了：首先，对电压敏感的钠通道激活门（用变量 <code>m</code> 描述）迅速打开，大量带正电的 Na<sup>+</sup> 顺着浓度差和电位差涌入胞内，使膜电位在不到 1 毫秒内飙升至 +30 到 +40 毫伏；几乎紧随其后，钠通道的失活门（变量 <code>h</code>）自动关上闸门阻止钠离子继续涌入，与此同时，动作慢半拍的钾通道门（变量 <code>n</code>）缓缓打开，带正电的 K<sup>+</sup> 向外涌出，把膜电位拽回甚至短暂压低到静息电位以下。</p>
+  <p>为了精准拟合乌贼巨轴突的每一个弯曲弧度，霍奇金和赫胥黎在 1952 年写下了由 <b>4 个耦合非线性微分方程</b>组成的模型——一个追踪膜电位 <code>V</code>，另外三个分别追踪门控概率 <code>m</code>、<code>h</code>、<code>n</code> 的开合动力学。这套方程精准到令人惊叹，直到今天仍是单细胞生物物理模拟的黄金标准。</p>
+
+  <div class="formula-box">
+    <span class="f-label">EQUATIONS · HH 四维方程 vs LIF 一维简化</span>
+    HH 电流平衡：C<sub>m</sub> (dV/dt) = I − g<sub>Na</sub> m<sup>3</sup>h (V − E<sub>Na</sub>) − g<sub>K</sub> n<sup>4</sup> (V − E<sub>K</sub>) − g<sub>L</sub> (V − E<sub>L</sub>)<br>
+    LIF 整合方程：τ<sub>m</sub> (dV/dt) = −(V − V<sub>rest</sub>) + R<sub>m</sub> I &nbsp;&nbsp;|&nbsp;&nbsp; 若 V ≥ V<sub>th</sub>：发放尖峰并重置 V ← V<sub>reset</sub>（持续 t<sub>ref</sub>）
+  </div>
+
+  <h2><span class="h2no">1.3</span>球形奶牛的典范：把细胞抽象成漏电水桶</h2>
+  <p>霍奇金-赫胥黎模型虽然精确，却有一个致命的工程代价：为了算清楚一颗神经元的 1 秒钟，计算机得反复求解四个相互耦合的非线性方程和十几个指数函数。如果我们想模拟大脑皮层里几万甚至上百万个互相连接的神经元，给每个细胞都配齐完整的钠钾门控方程，算力立刻会被细节淹没。</p>
+  <p>于是，计算神经科学家拿出了物理学家的经典武器——把奶牛抽象成球体。在许多网络尺度的问题里，我们根本不关心动作电位上升沿究竟是 0.3 毫秒还是 0.4 毫秒，也不关心钠通道究竟有三个还是四个激活亚基；我们真正关心的只有两件事：<b>神经元什么时候发放脉冲，以及它一秒钟发几次</b>。</p>
+  <p>顺着这个思路，科学家回到了法国生理学家路易·拉皮克早在 1907 年就提出过的简化直觉：把神经元看作一个只由电阻和电容并联而成的 <b>RC 电路</b>，这就是<b>带泄漏整合发放（Leaky Integrate-and-Fire, LIF）模型</b>。在上面的实验台里，你可以把它直接想象成一只底部打了小孔的木桶：输入电流 <code>I</code> 就像往桶里倒水，电容把水位（膜电位 <code>V</code>）存起来，而漏电阻 <code>R<sub>m</sub></code> 决定小孔漏水有多快。两者的乘积 <code>τ<sub>m</sub> = R<sub>m</sub> C<sub>m</sub></code> 叫作<b>膜时间常数</b>，它刻画了神经元「记性有多长」——时间常数越短，前脚刚攒的电荷后脚就漏光，微弱或零散的输入永远冲不到桶沿。</p>
+
+  <div class="quote-block">
+    模型并不是为了把真实世界一比一复刻到屏幕里，而是为了看清哪几个关键齿轮在真正推动系统运转；删掉钠钾通道的分子细节后，LIF 反而把「积分、漏电与阈值触发」这一核心计算逻辑暴露得清清楚楚。（大意）
+    <span class="src">—— 改写自《心智的10大模型》第 1 章关于建模抽象与 LIF 模型的讨论</span>
+  </div>
+
+  <h2><span class="h2no">1.4</span>全或无定律与频率编码：信号为何不靠「音量」传话</h2>
+  <p>一旦你在实验台把电流慢慢推过临界值，就会发现两个看似矛盾却彼此咬合的规则：<b>全或无定律</b>与<b>频率编码</b>。</p>
+  <p>所谓「全或无」，是指神经元只有「发」和「不发」两种表态。当电流太小或漏电太快时，水位停在阈值线下方（即「阈下漏电」），下游神经元几乎什么也收不到；一旦膜电位撞上阈值，由于正反馈机制在真实细胞里会瞬间拉满钠电导，每一次动作电位都会冲到几乎相同的峰值高度并沿轴突无衰减地传向远方。为什么大脑不直接用电压高低来表达刺激强弱？因为长距离电缆传输里充满热噪声和膜漏电，模拟电压稍微衰减 20% 就会让信息彻底失真，而把脉冲做成统一规格的「标准数字炮弹」，就能沿途不断再生、抗住干扰。</p>
+  <p>既然单个炮弹大小固定，大脑又怎么区分「轻触羽毛」和「被针扎了一下」？答案就在<b>发放频率</b>里。强电流无法把尖峰撑高，却能大幅缩短下一次充电撞线所需的时间，让脉冲排得越来越密。然而频率也不能无限飙升：钠通道失活门关闭后的恢复需要时间，这段窗口叫作<b>绝对不应期（t<sub>ref</sub>）</b>。在实验台切换到「高频饱和」状态时可以看到，无论再怎么加大电流，脉冲间隔都不可能短于不应期，神经元发放率最终被死死锁在 <code>1 / t<sub>ref</sub></code> 的天花板下方。</p>
+
+  <h2><span class="h2no">1.5</span>批判与边界：LIF 丢掉了哪些真实大脑的绝技？</h2>
+  <p>把复杂的生物细胞压缩成一维方程加上一条手动重置规则，让 LIF 成为脉冲神经网络最常青的积木。但正如全书反复提醒的，每一种简化都有明确的失效边界。当你把示波器里的完美节拍拿去对照活体大脑皮层记录时，至少有两项关键生理现实被 LIF 整块切掉了。</p>
+
+  <div class="callout crit">
+    <span class="tag">模型边界 · 树突非线性与自适应放电</span>
+    <p><b>第一，点神经元抹平了树突的局部计算。</b>LIF 把整颗神经元当成一个处处等电位的球，默认所有突触输入都在胞体里简单相加。然而真实锥体神经元长着茂密的树突分枝，单根树突分支上分布着 NMDA 受体和电压门控钙通道，可以独立产生局部树突尖峰——这意味着一条树突就能在信号抵达胞体前先完成非线性「与门」甚至异或运算，一颗真实神经元往往相当于一个多层微网络。</p>
+    <p><b>第二，标准 LIF 没有脉冲频率自适应（adaptation）。</b>你在实验台注入恒定超阈值电流，LIF 就会像节拍器一样一模一样地敲下去；但真实大脑里大量皮层神经元在持续刺激下会越发越慢，甚至把输入切分成阵发式的簇状脉冲（bursting），背后依赖的是钙激活钾通道或慢失活电流累积的「疲劳记忆」。要捕捉这些现象，研究者不得不在 LIF 上外挂自适应变量（如 AdEx 模型），甚至退回多房室与 HH 级别的细节里去。</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="prose">
+  <h2><span class="h2no">1.Q</span>小测：把直觉钉牢</h2>
+</section>
+
+<div class="quiz" data-answer="b">
+  <span class="qno">QUIZ 01 · 历史与实验方法</span>
+  <p class="q-text">霍奇金和赫胥黎当年选择乌贼巨轴突，并发明「电压钳」技术，最核心的原因是什么？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>只有乌贼神经才依靠钠离子和钾离子传递电信号</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>巨轴突粗到足以插入电极，而电压钳能把膜电压固定在阶跃值上，从而分离出钠、钾电流各自随时间的变化</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>乌贼巨轴突完全没有背景漏电通路，不需要测量漏电导</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>哺乳动物神经元不需要遵循电容充放电物理定律</span></button>
+  <div class="explain"><b>解析：</b>乌贼巨轴突直径约 0.5–1 毫米，使胞内插电极成为可能；而电压变化与离子电导互相耦合，只有靠电压钳把 V 死死钉住，才能把 Na<sup>+</sup> 与 K<sup>+</sup> 电流干净分离开来并拟合出 m、h、n 门控方程。</div>
+</div>
+
+<div class="quiz" data-answer="d">
+  <span class="qno">QUIZ 02 · 示波台推演</span>
+  <p class="q-text">在 LIF 示波台里，如果把超阈值输入电流 <i>I</i> 再加大一倍，膜电位曲线和脉冲最直接的变化是什么？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>单个动作电位的峰值会从 +40 mV 翻倍涨到 +80 mV</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>静息电位基准线会被拉低到 -140 mV</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>细胞膜的时间常数 τ<sub>m</sub> 会自动缩短一半</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>尖峰高度依然保持「全或无」不变，但每次从重置爬回阈值的时间缩短，发放频率提高并受限于 1 / t<sub>ref</sub></span></button>
+  <div class="explain"><b>解析：</b>神经元靠「全或无」保证长距离传输不失真，信息强弱被编码在脉冲发放频率里。电流越大，充电越快，脉冲间隔越短，但总周期永远无法小于绝对不应期 t<sub>ref</sub>。</div>
+</div>
+
+<div class="quiz" data-answer="a">
+  <span class="qno">QUIZ 03 · 模型边界</span>
+  <p class="q-text">把生物神经元简化为标准单点 LIF 模型时，下列哪一项真实神经计算特性被主动「扔掉」了？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>树突分支上的局部非线性计算，以及恒定刺激下越发越慢的脉冲频率自适应</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>细胞膜的电容蓄电效应与背景漏电特性</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>阈下整合与到达阈值后的脉冲重置机制</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>把输入电流强度转化为输出脉冲频率的能力</span></button>
+  <div class="explain"><b>解析：</b>电容蓄电、漏电、阈值重置以及频率编码正是 LIF 模型保留的核心骨架；而被删减掉的是钠钾门控的精细波形、树突空间分枝上的局部非线性，以及慢离子通道造成的频率自适应。</div>
+</div>
+
+<div class="workbench">
+  <div class="wb-head">
+    <span class="wb-label">LOGBOOK</span>
+    <span class="wb-title">本章实验批注（自动保存至本机）</span>
+    <span class="wb-status" data-note-status aria-live="polite">未修改</span>
+  </div>
+  <div class="wb-body">
+    <label for="c01-memo" class="small" style="display:block;margin-bottom:8px;">试着记录：保持输入电流 <code>I = 1.0 nA</code> 不变，只把膜时间常数 <code>τ<sub>m</sub></code>（漏电阻）往下调，为什么原本能连续发放的神经元突然停火了？这对应细胞膜发生了什么变化？</label>
+    <textarea class="memo" id="c01-memo" data-note="ch01-note" rows="5" placeholder="写下你对漏电时间常数、全或无尖峰或 LIF 模型取舍的理解……"></textarea>
+  </div>
+  <div class="wb-foot">
+    <button class="btn ghost small" type="button" data-note-clear="ch01-note">清空本页批注</button>
+    <span class="hint">批注自动存于本地浏览器，可在 <a href="../glossary.html#archive">概念词典与实验日志</a> 中统一导出。</span>
+  </div>
+</div>
+
+<footer class="pagefoot">
+  <button class="markdone" type="button" data-markdone>标记本模型实验完成</button>
+  <nav class="pager" aria-label="翻页">
+    <a href="../index.html"><span class="dir">← 上一站</span><span class="t">返回总览 · 心智模型实验室</span></a>
+    <a class="next" href="ch02-logic.html"><span class="dir">下一章 →</span><span class="t">第 02 章 · 粉色逻辑机</span></a>
+  </nav>
+</footer>
+
+</main>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var DEFAULTS = { i: 1.5, tau: 20, vth: -55, tref: 3 };
+  var PRESETS = {
+    rest:  { i: 0.0, tau: 20, vth: -55, tref: 3, hint: "电流为 0 时，膜电位停在 -70 mV 静息平衡点，没有脉冲产生。" },
+    sub:   { i: 0.6, tau: 20, vth: -55, tref: 3, hint: "试着把时间常数 τ_m 调高或把阈值 V_th 往左拉，看看能否让这条阈下曲线跨过门槛。" },
+    tonic: { i: 1.5, tau: 20, vth: -55, tref: 3, hint: "试着固定 I = 1.0 nA，只把时间常数 τ_m 往下拉，看看「漏电」如何把细胞拦在阈值之下。" },
+    sat:   { i: 4.5, tau: 25, vth: -55, tref: 7, hint: "现在调大或调小绝对不应期 t_ref，观察极限发放频率 1000 / t_ref 如何锁住脉冲密度。" }
+  };
+
+  var V_REST = -70;
+  var V_RESET = -70;
+  var V_SPIKE = 40;
+  var T_TOTAL = 200;
+  var DT = 0.2;
+
+  var iEl = document.getElementById("c01-i");
+  var tauEl = document.getElementById("c01-tau");
+  var vthEl = document.getElementById("c01-vth");
+  var trefEl = document.getElementById("c01-tref");
+
+  var iValEl = document.getElementById("c01-i-val");
+  var tauValEl = document.getElementById("c01-tau-val");
+  var vthValEl = document.getElementById("c01-vth-val");
+  var trefValEl = document.getElementById("c01-tref-val");
+
+  var svgEl = document.getElementById("c01-svg");
+  var statusEl = document.getElementById("c01-status");
+  var rateEl = document.getElementById("c01-rate");
+  var countEl = document.getElementById("c01-count");
+  var vmaxEl = document.getElementById("c01-vmax");
+  var fbEl = document.getElementById("c01-feedback");
+  var hintEl = document.getElementById("c01-hint");
+  var resetBtn = document.getElementById("c01-reset");
+  var presetBtns = document.querySelectorAll("#c01-presets .chip");
+
+  function simulate(p) {
+    var steps = Math.round(T_TOTAL / DT);
+    var v = V_REST;
+    var refRemain = 0;
+    var pts = [];
+    var spikes = [];
+    var maxSubV = V_REST;
+    var rm = p.tau;
+
+    for (var s = 0; s <= steps; s++) {
+      var t = s * DT;
+      if (refRemain > 0) {
+        v = V_RESET;
+        refRemain -= DT;
+        if (refRemain < 1e-6) refRemain = 0;
+        pts.push({ t: t, v: v });
+      } else {
+        if (v > maxSubV && v < p.vth) maxSubV = v;
+        pts.push({ t: t, v: v });
+        var dv = (-(v - V_REST) + rm * p.i) * (DT / p.tau);
+        var nextV = v + dv;
+        if (nextV >= p.vth) {
+          maxSubV = p.vth;
+          spikes.push(t + DT);
+          pts.push({ t: t + DT * 0.45, v: V_SPIKE });
+          pts.push({ t: t + DT * 0.95, v: V_RESET });
+          v = V_RESET;
+          refRemain = p.tref;
+        } else {
+          v = nextV;
+        }
+      }
+    }
+
+    var vSteady = V_REST + rm * p.i;
+    var rateHz = 0;
+    if (spikes.length >= 2) {
+      var meanIsi = (spikes[spikes.length - 1] - spikes[0]) / (spikes.length - 1);
+      rateHz = 1000 / meanIsi;
+    } else if (spikes.length === 1 && vSteady > p.vth) {
+      var tCharge = -p.tau * Math.log((vSteady - p.vth) / (vSteady - V_REST));
+      rateHz = 1000 / (tCharge + p.tref);
+    }
+
+    return {
+      pts: pts,
+      spikes: spikes,
+      rateHz: rateHz,
+      maxSubV: maxSubV,
+      vSteady: vSteady,
+      maxRate: 1000 / p.tref
+    };
+  }
+
+  function buildSvg(p, sim) {
+    var W = 760, H = 300;
+    var padL = 58, padR = 18, padT = 36, padB = 28;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var vMin = -82, vMax = 50;
+
+    function xOf(t) {
+      return padL + (t / T_TOTAL) * plotW;
+    }
+    function yOf(v) {
+      return padT + ((vMax - v) / (vMax - vMin)) * plotH;
+    }
+
+    var out = [];
+    out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#121a20" rx="2"/>');
+    out.push('<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#0d1419" stroke="rgba(238,242,240,0.14)" stroke-width="1"/>');
+
+    // Raster track header
+    out.push('<rect x="' + padL + '" y="10" width="' + plotW + '" height="18" fill="#0a0f13" stroke="rgba(238,242,240,0.12)" stroke-width="1"/>');
+    out.push('<text x="' + (padL - 8) + '" y="22" text-anchor="end" fill="rgba(238,242,240,0.58)" font-family="monospace" font-size="9">SPIKES</text>');
+
+    var vTicks = [40, 0, -40, -70];
+    for (var i = 0; i < vTicks.length; i++) {
+      var vt = vTicks[i];
+      var y = yOf(vt);
+      out.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(238,242,240,0.08)" stroke-width="1"/>');
+      out.push('<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="rgba(238,242,240,0.58)" font-family="monospace" font-size="10">' + vt + ' mV</text>');
+    }
+
+    for (var tt = 0; tt <= T_TOTAL; tt += 25) {
+      var xt = xOf(tt);
+      out.push('<line x1="' + xt.toFixed(1) + '" y1="' + padT + '" x2="' + xt.toFixed(1) + '" y2="' + (H - padB) + '" stroke="rgba(238,242,240,0.06)" stroke-width="1"/>');
+      out.push('<text x="' + xt.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" fill="rgba(238,242,240,0.55)" font-family="monospace" font-size="10">' + tt + ' ms</text>');
+    }
+
+    // Resting line (-70 mV)
+    var yRest = yOf(V_REST);
+    out.push('<line x1="' + padL + '" y1="' + yRest.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yRest.toFixed(1) + '" stroke="#8cb2d9" stroke-width="1" stroke-dasharray="4 4" opacity="0.72"/>');
+    out.push('<text x="' + (W - padR - 6) + '" y="' + (yRest + 13).toFixed(1) + '" text-anchor="end" fill="#8cb2d9" font-family="monospace" font-size="10">静息 -70 mV</text>');
+
+    // Threshold line (V_th)
+    var yTh = yOf(p.vth);
+    out.push('<line x1="' + padL + '" y1="' + yTh.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yTh.toFixed(1) + '" stroke="#dfc079" stroke-width="1.3" stroke-dasharray="6 4"/>');
+    out.push('<text x="' + (W - padR - 6) + '" y="' + (yTh - 5).toFixed(1) + '" text-anchor="end" fill="#dfc079" font-family="monospace" font-size="10">阈值 Vth = ' + p.vth + ' mV</text>');
+
+    // Membrane potential polyline
+    var dParts = [];
+    for (var j = 0; j < sim.pts.length; j++) {
+      var pt = sim.pts[j];
+      if (pt.t > T_TOTAL) continue;
+      var px = xOf(pt.t).toFixed(1);
+      var py = yOf(pt.v).toFixed(1);
+      dParts.push((j === 0 ? "M" : "L") + px + "," + py);
+    }
+    out.push('<path d="' + dParts.join(" ") + '" fill="none" stroke="#6ec5bc" stroke-width="2" stroke-linejoin="round"/>');
+
+    // Spike raster ticks + peak dots
+    for (var k = 0; k < sim.spikes.length; k++) {
+      var ts = sim.spikes[k];
+      if (ts > T_TOTAL) continue;
+      var xs = xOf(ts).toFixed(1);
+      out.push('<line x1="' + xs + '" y1="12" x2="' + xs + '" y2="26" stroke="#de7b6b" stroke-width="2"/>');
+      out.push('<circle cx="' + xs + '" cy="' + yOf(V_SPIKE).toFixed(1) + '" r="2.6" fill="#de7b6b"/>');
+    }
+
+    svgEl.innerHTML = out.join("");
+  }
+
+  function updateFeedback(p, sim) {
+    var vssText = sim.vSteady.toFixed(1);
+    var statusText = "";
+    var cls = "wb-feedback show";
+    var html = "";
+
+    if (p.i === 0) {
+      statusText = "状态：静息平衡（0 Hz）";
+      html =
+        "<p><b>静息态：</b>没有外部输入电流（I = 0 nA），膜电位安稳停在 <b>-70.0 mV</b>。细胞膜内外的离子浓度差仍在维持待机张力，只是大门尚未被推开。</p>" +
+        "<p><b>模型取舍提示：</b>真实神经元在无外部输入时仍会有微弱的随机突触噪声（自发放电），而标准教学 LIF 在无驱动时是一条完美直线。</p>";
+    } else if (sim.spikes.length === 0) {
+      statusText = "状态：阈下漏电（稳态 " + vssText + " mV < " + p.vth + " mV）";
+      cls = "wb-feedback show no";
+      html =
+        "<p><b>被漏电阻拦在门槛下：</b>虽然持续注入了 <b>" + p.i.toFixed(1) + " nA</b> 电流，但细胞膜一边充电一边通过漏电阻 <code>R<sub>m</sub></code> 漏电，最终在稳态电位 <b>" + vssText + " mV</b> 处达到「进水 = 漏水」平衡，始终够不到阈值 <b>" + p.vth + " mV</b>。</p>" +
+        "<p><b>为什么必须够线才能说话？</b>动作电位遵循<b>全或无定律</b>——达不到阈值就不会有再生性的钠离子内流，因此下游几乎收不到长距离脉冲信号。试着把 <code>I</code> 或时间常数 <code>τ<sub>m</sub></code> 调大，看看水位何时冲破门槛。</p>";
+    } else {
+      var satRatio = sim.rateHz / sim.maxRate;
+      if (satRatio >= 0.6) {
+        statusText = "状态：高频逼近不应期上限（" + sim.rateHz.toFixed(1) + " Hz）";
+        cls = "wb-feedback show ok";
+        html =
+          "<p><b>撞上不应期天花板：</b>强电流把理论稳态推高到了 <b>" + vssText + " mV</b>，每次重置后几乎瞬间再次冲过阈值。但请注意示波器顶部：每一个尖峰依然固定在 <b>+40 mV</b>，神经元从未用「更高振幅」表达强刺激，而是把 <b>" + sim.spikes.length + " 个脉冲</b>密集排成了 <b>" + sim.rateHz.toFixed(1) + " Hz</b> 的高频脉冲串（<b>频率编码</b>）。</p>" +
+          "<p><b>为何再加电流也快不起来？</b>绝对不应期 <code>t<sub>ref</sub> = " + p.tref + " ms</code> 把最大理论频率锁死在 <b>" + sim.maxRate.toFixed(1) + " Hz</b>。在 LIF 模型里，我们省去了霍奇金-赫胥黎方程中钠通道失活门 <code>h</code> 慢慢恢复的微分细节，直接用一段硬性钳位期来换取简洁与高速。</p>";
+      } else {
+        statusText = "状态：稳定节律发放（" + sim.rateHz.toFixed(1) + " Hz）";
+        cls = "wb-feedback show ok";
+        html =
+          "<p><b>全或无与频率编码正在工作：</b>输入电流推动膜电位不断爬坡撞向 <b>" + p.vth + " mV</b>，每次触发都产生同样高度（+40 mV）的标准尖峰并重置回 -70 mV。当前稳态目标为 <b>" + vssText + " mV</b>，最终形成间隔均匀的 <b>" + sim.rateHz.toFixed(1) + " Hz</b> 脉冲流。</p>" +
+          "<p><b>LIF 与 HH 的取舍：</b>霍奇金-赫胥黎模型要算 4 条非线性方程才能画出单个尖峰的精确弧度；LIF 把那套离子门控一笔带过，只保留「漏电整合 + 阈值重置」，却已经足以精确再现脉冲发放时刻与频率随电流增长的规律。</p>";
+      }
+    }
+
+    statusEl.textContent = statusText;
+    fbEl.className = cls;
+    fbEl.innerHTML = html;
+  }
+
+  function currentParams() {
+    return {
+      i: parseFloat(iEl.value),
+      tau: parseFloat(tauEl.value),
+      vth: parseFloat(vthEl.value),
+      tref: parseFloat(trefEl.value)
+    };
+  }
+
+  function syncPresetChips(p) {
+    presetBtns.forEach(function (btn) {
+      var pr = PRESETS[btn.dataset.preset];
+      var match = pr &&
+        Math.abs(pr.i - p.i) < 1e-6 &&
+        Math.abs(pr.tau - p.tau) < 1e-6 &&
+        Math.abs(pr.vth - p.vth) < 1e-6 &&
+        Math.abs(pr.tref - p.tref) < 1e-6;
+      btn.classList.toggle("active", !!match);
+    });
+  }
+
+  function render() {
+    var p = currentParams();
+    iValEl.textContent = p.i.toFixed(1) + " nA";
+    tauValEl.textContent = p.tau.toFixed(0) + " ms (" + p.tau.toFixed(0) + " MΩ)";
+    vthValEl.textContent = p.vth.toFixed(0) + " mV";
+    trefValEl.textContent = p.tref.toFixed(0) + " ms";
+
+    var sim = simulate(p);
+    buildSvg(p, sim);
+
+    rateEl.textContent = sim.rateHz.toFixed(1) + " Hz";
+    countEl.textContent = String(sim.spikes.length);
+    vmaxEl.textContent = sim.maxSubV.toFixed(1) + " mV";
+
+    updateFeedback(p, sim);
+    syncPresetChips(p);
+  }
+
+  function applyValues(cfg) {
+    iEl.value = String(cfg.i);
+    tauEl.value = String(cfg.tau);
+    vthEl.value = String(cfg.vth);
+    trefEl.value = String(cfg.tref);
+    if (cfg.hint) hintEl.textContent = cfg.hint;
+    render();
+  }
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var pr = PRESETS[btn.dataset.preset];
+      if (pr) applyValues(pr);
+    });
+  });
+
+  [iEl, tauEl, vthEl, trefEl].forEach(function (el) {
+    el.addEventListener("input", render);
+  });
+
+  resetBtn.addEventListener("click", function () {
+    applyValues(PRESETS.tonic);
+  });
+
+  applyValues(DEFAULTS);
+})();
+</script>
+</body>
+</html>
