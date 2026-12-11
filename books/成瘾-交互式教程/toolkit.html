@@ -3,512 +3,544 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>工具舱：六件仪器与八张速查表 — 《超越百岁》长寿工坊</title>
-<meta name="description" content="《超越百岁》长寿工坊工具舱：六件可保存、可复制的仪器——基线体检表、生命曲线、四骑士风险地图、百岁十项全能、运动周处方与五支柱周卡，外加八张速查表与就诊前问题清单。">
+<title>工具舱：四件平衡仪器与八课速查 — 《成瘾》平衡台</title>
+<meta name="description" content="《成瘾》平衡台工具舱：刺激失衡速测、四绳自缚卡生成器、渴求冲浪计时器、30 天多巴胺校准卡，以及八课实验台速查表。纯静态离线运行。">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/styles.css">
 <style>
-.tk-jump{margin:18px 0 0}.tk-jump .chip{text-decoration:none}
-.tk-sec{margin:42px 0 0}
-.tk-cheat-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:26px 0 10px;font-size:16.5px;font-family:var(--serif)}
-.tk-cheat-k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:400}
-.tk-grid2{grid-template-columns:1fr 1fr}
-.tk-score{display:flex;align-items:baseline;gap:7px;margin-bottom:6px}
-.tk-score b{font-family:var(--serif);font-size:30px;line-height:1;color:var(--qing-2)}
-.tk-score span{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.tk-diag{margin:8px 0 0;font-size:13px;line-height:1.85;color:var(--ink-2)}
-.tk-diag b{color:var(--ink)}
-.tk-need{display:block;margin:6px 0 0;font-family:var(--kai);font-size:12px;line-height:1.75;color:var(--ink-3)}
-.tk-ok{color:var(--dian)!important}.tk-warn{color:var(--zhu)!important}
-.tk-controls{display:grid;gap:14px;margin:0 0 14px}
-.tk-ctl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline}
-.tk-ctl label{font-size:13.5px;font-family:var(--serif);font-weight:700;color:var(--ink-2)}
-.tk-ctl output{font-family:var(--mono);font-size:13px;color:var(--zhu)}
-.tk-ctl input[type="range"]{grid-column:1/-1;width:100%;accent-color:var(--panel-2)}
-.tk-curve{border:1px solid var(--line-strong);background:var(--paper-2);padding:12px 13px 10px}
-.tk-bar{position:relative;display:flex;height:40px;border:1px solid var(--line-strong);background:var(--card);overflow:hidden}
-.tk-bar .tk-seg-health{background:linear-gradient(180deg,color-mix(in srgb,var(--dian) 78%,white),var(--dian))}
-.tk-bar .tk-seg-sick{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--zhu) 68%,white) 0 8px,var(--zhu) 8px 16px)}
-.tk-bar .tk-bar-tip{position:absolute;top:50%;transform:translateY(-50%);padding:0 8px;font-family:var(--kai);font-size:11px;color:var(--on-accent);white-space:nowrap}
-.tk-axis{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
-.tk-readings{margin:12px 0 0}
-.tk-meters{margin:12px 0 0}
-.tk-f-heart{background:var(--zhu)!important}.tk-f-cancer{background:var(--jin)!important}.tk-f-neuro{background:var(--qing)!important}.tk-f-met{background:var(--dian)!important}.tk-f-dec{background:var(--ph1)!important}
-.tk-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:11.5px;color:var(--ink-3)}
-.tk-legend span{display:inline-flex;align-items:center;gap:5px}
-.tk-legend span::before{content:"";width:9px;height:9px;background:var(--line-strong)}
-.tk-legend .tk-lg-heart::before{background:var(--zhu)}.tk-legend .tk-lg-cancer::before{background:var(--jin)}.tk-legend .tk-lg-neuro::before{background:var(--qing)}.tk-legend .tk-lg-met::before{background:var(--dian)}
-.tk-dim{opacity:.45}
-.tk-out{margin-top:14px}.tk-off{display:none}
-.tk-weekcard{margin:10px 0 0;padding:12px 14px;border:1px dashed var(--line-strong);background:color-mix(in srgb,var(--paper-2) 52%,var(--card));font-family:var(--kai);font-size:13px;line-height:1.95;color:var(--ink-2);white-space:pre-wrap}
-.tk-selects{display:grid;gap:10px;margin:4px 0 14px}
-.tk-sel{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center}
-.tk-sel label{font-size:13px;font-family:var(--serif);font-weight:700;color:var(--ink-2)}
-.tk-sel select{width:100%;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);padding:7px 9px;font-size:12.5px;border-radius:2px}
-.tk-focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px;margin:0 0 4px;padding:0;border:0}
-.tk-focus legend{font-family:var(--serif);font-weight:700;font-size:13.5px;color:var(--ink-2);margin:0 0 7px;padding:0}
-.tk-return-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 0}
-.tk-return{display:block;padding:13px 15px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);transition:border-color .15s ease,background .15s ease}
-.tk-return-k{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
-.tk-return b{display:block;font-family:var(--serif);font-size:15px;margin:4px 0 3px}
-.tk-return-d{display:block;font-size:12px;line-height:1.7;color:var(--ink-3)}
-.tk-foot{max-width:800px;margin:0 auto}
-.tk-foot p{font-size:12px;line-height:1.85;color:var(--ink-3);margin:0 0 8px}
-.tk-foot a{color:var(--qing-2)}
-@media(max-width:760px){.tk-grid2{grid-template-columns:1fr}.tk-return-grid{grid-template-columns:1fr}.tk-sel{grid-template-columns:1fr;gap:4px}}
+/* ===== 工具舱私有样式 tk- ===== */
+.tk-jump { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 20px 0 0; padding: 10px 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 58%, var(--card)); }
+.tk-jump a { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--qing-2); text-decoration: none; border-bottom: 1px dotted var(--line-strong); padding-bottom: 1px; }
+.tk-card { border: 1px solid var(--line-strong); background: var(--card); padding: 18px 20px; margin: 16px 0 0; }
+.tk-card h3 { margin: 0 0 6px; font-size: 18px; }
+.tk-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.75; }
+.tk-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tk-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.tk-field label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--jin-2); }
+.tk-field input[type="text"], .tk-field select, .tk-field textarea {
+  border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink);
+  padding: 8px 10px; font-size: 13.5px; font-family: inherit; border-radius: 2px;
+}
+.tk-field textarea { min-height: 70px; resize: vertical; line-height: 1.65; }
+.tk-range-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tk-range-row label { flex: 0 0 155px; font-size: 13px; color: var(--ink-2); }
+.tk-range-row input[type="range"] { flex: 1; }
+.tk-range-row .tk-val { flex: 0 0 46px; text-align: right; font-family: var(--mono); font-size: 12px; color: var(--qing-2); font-weight: 700; }
+.tk-out { margin-top: 14px; padding: 13px 15px; border-left: 3px solid var(--qing); background: color-mix(in srgb, var(--paper-2) 65%, var(--card)); font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.tk-out b { color: var(--ink); }
+.tk-out.warn { border-left-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 35%, var(--card)); }
+.tk-out.ok { border-left-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 30%, var(--card)); }
+.tk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.tk-status { font-family: var(--kai); font-size: 12px; color: var(--muted); }
+.tk-timer-box { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--panel-ink); margin-bottom: 12px; }
+.tk-clock { font-family: var(--mono); font-size: 36px; letter-spacing: 0.06em; color: var(--jin-on-panel); min-width: 120px; }
+.tk-phase { font-size: 13px; line-height: 1.75; color: var(--panel-ink); flex: 1 1 240px; }
+.tk-phase small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--panel-muted); margin-bottom: 4px; }
+.tk-days { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 12px 0; }
+.tk-day { appearance: none; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink-2); padding: 8px 0; font-family: var(--mono); font-size: 11px; cursor: pointer; border-radius: 2px; transition: all 0.12s ease; }
+.tk-day:hover { border-color: var(--qing); }
+.tk-day.done { background: var(--dian); border-color: var(--dian); color: #fff; font-weight: 700; }
+.tk-day.lapse { background: var(--zhu-soft); border-color: var(--zhu); color: var(--zhu-2); }
+.tk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--card); border: 1px solid var(--line-strong); margin-top: 12px; }
+.tk-table th, .tk-table td { padding: 9px 11px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.7; }
+.tk-table thead th { border-top: 0; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--jin-2); background: var(--paper-2); }
+.tk-return-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.tk-return { display: block; text-decoration: none; border: 1px solid var(--line-strong); background: var(--card); padding: 14px 15px; color: inherit; }
+.tk-return:hover { border-color: var(--qing); }
+.tk-return-k { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--jin-2); margin-bottom: 4px; }
+.tk-return b { display: block; font-size: 15px; margin-bottom: 4px; color: var(--ink); }
+.tk-return-d { display: block; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.tk-foot { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.85; color: var(--muted); }
+@media (max-width: 780px) {
+  .tk-grid-2, .tk-return-grid { grid-template-columns: 1fr; }
+  .tk-days { grid-template-columns: repeat(6, 1fr); }
+  .tk-range-row { flex-wrap: wrap; gap: 6px; }
+  .tk-range-row label { flex: 1 1 100%; }
+}
 </style>
 </head>
-<body data-page="toolkit">
+<body id="tk-top" data-page="toolkit">
+
 <nav class="topbar">
-<a class="brand" href="index.html"><span class="mark" aria-hidden="true">∞</span><span><span class="bt">超越百岁</span> <span class="bs">长寿工坊</span></span></a>
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">⇄</span><span><span class="bt">成瘾</span> <span class="bs">平衡台</span></span></a>
 <span class="tb-spacer"></span>
-<span class="tb-mid">TOOLKIT · 工具舱</span>
-<span class="tb-title">六件仪器 · 速查表</span>
+<span class="tb-mid">TOOLKIT · 平衡工具舱</span>
+<span class="tb-title">四件实用仪器与速查</span>
 <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
 </nav>
+
 <main class="wrap">
-<header class="opener" id="tk-top">
-<p class="kicker">TOOLKIT · SIX INSTRUMENTS</p>
-<p class="chapno">长寿工坊 · 工具舱 · <span class="coords">随时取用 · 不必按课序</span></p>
-<h1>工具舱：<br>六件仪器，把判断带在身边</h1>
-<p class="lede">八课读完，最容易发生的事是：点头，然后回到那个照旧忙碌的周一。工具舱要解决的正是这件事——把散在八课里的动作收进一页。先做一次基线体检，看清哪些底数你其实不知道；把生命曲线与四骑士风险画成能调、能看的线；再排一张十项全能卡、一张周训练处方、一张五支柱周卡。它们不替你判断，只帮你把模糊的担心整理成能带去门诊、能明天就做的问题。</p>
-<nav class="chips tk-jump" aria-label="本页工具目录">
-<a class="chip" href="#tk-tool-01">01 基线体检</a>
-<a class="chip" href="#tk-tool-02">02 生命曲线</a>
-<a class="chip" href="#tk-tool-03">03 四骑士地图</a>
-<a class="chip" href="#tk-tool-04">04 十项全能</a>
-<a class="chip" href="#tk-tool-05">05 周处方</a>
-<a class="chip" href="#tk-tool-06">06 五支柱周卡</a>
-<a class="chip" href="#tk-cheat">07 速查表</a>
-<a class="chip" href="#tk-links">08 继续</a>
-</nav>
-<div class="callout note"><span class="tag">使用说明</span><p>本页公式、评分、达标线与候选清单都是<strong>教学简化 / 教学概括</strong>，不是原书公式或医学指南。评分只用于排序与提醒，<strong>不是患病概率，不构成诊断或处方</strong>；涉及指标、检查与用药，请与医生讨论。内容只写入本机，不联网。</p></div>
+
+<header class="ch-head">
+<p class="kicker">TOOLKIT · 平衡工具舱</p>
+<h1>四件随手可用的平衡仪器</h1>
+<p class="lede">不用重读整套课——当你想快速摸底某个习惯、给自己绑一套护栏、熬过一阵突发冲动，或者打卡 30 天校准计划时，直接打开这一页。所有数据只存在你的浏览器本地。</p>
+<div class="tk-jump">
+  <a href="#t1">01 失衡速测器</a>
+  <a href="#t2">02 四绳自缚卡</a>
+  <a href="#t3">03 渴求冲浪计时器</a>
+  <a href="#t4">04 30 天校准盘</a>
+  <a href="#t5">05 八课速查表</a>
+</div>
 </header>
 
-<section class="station" id="tk-tool-01">
-<div class="station-head"><span class="station-no">工具 01</span><h2>基线体检表</h2><span class="station-sub">BASELINE CHECK-UP</span></div>
-<div class="station-body">
-<div class="toolcard" data-label="工具卡"><h3>先看清「底数」，再谈「努力」</h3><p class="mini">八项只问一件事：关于自己的身体，你「知道」多少。正向项勾上得 1 分；第 8 项反向计分——它描述被动的默认反应，没勾上才得 1 分，所以刚打开时是 1 / 8。分数不是健康评分，而是「你手上有没有可用的信息」。</p></div>
-<div class="workbench">
-<div class="wb-head"><span class="wb-label">CHECK-UP</span><span class="wb-title">基线体检 · 八项自检</span><span class="wb-status" id="tk-base-status" aria-live="polite">1 / 8 · 底数还薄</span></div>
-<div class="wb-body">
-<div class="checklist" id="tk-base-list"></div>
-<div class="wb-panel tk-out">
-<div class="tk-score"><b id="tk-base-score">1</b><span>/ 8 分</span></div>
-<p class="tk-diag" id="tk-base-diag" aria-live="polite">八项里只有一项自动得分：你没勾「等身体出问题才检查」。先勾一遍，看看还空着哪些。</p>
-<span class="tk-need" id="tk-base-need">还空着的：七项「知道」类的底数。</span>
+<!-- ============ 01 刺激失衡速测器 ============ -->
+<section class="sec" id="t1">
+<div class="sec-head">
+  <span class="sec-no">01 · BALANCE CHECK</span>
+  <h2>刺激失衡速测器</h2>
 </div>
-</div>
-<div class="wb-foot"><button class="btn ghost small" id="tk-base-clear" type="button">清空勾选</button><span class="hint" id="tk-base-say" aria-live="polite">勾选会自动保存在本机浏览器。</span></div>
-</div>
-<p class="station-note"><b>关键区分：</b>它量的是「知道不知道」，不是「健不健康」。全勾上不等于没病，分低也不等于身体差——它只说明你和医生对话时手上的材料够不够。</p>
-</div>
-</section>
-
-<section class="station" id="tk-tool-02">
-<div class="station-head"><span class="station-no">工具 02</span><h2>生命曲线模拟器</h2><span class="station-sub">THE LIFE CURVE</span></div>
-<div class="station-body">
-<div class="toolcard" data-label="工具卡"><h3>两段人生，一条可以调的线</h3><p class="mini">三个滑杆调的是假设，不是预测：当前年龄、预计还能完全自理的年龄、生命的最后一岁。绿色是「自己说了算」的年数，斜纹是需要别人照顾的依赖期。这是教学模型，不是寿命预测，遗传与意外都会改变结果。</p></div>
-<div class="workbench">
-<div class="wb-head"><span class="wb-label">LIFE CURVE</span><span class="wb-title">生命曲线模拟器 · 三个假设</span><span class="wb-status" id="tk-cur-status" aria-live="polite">健康占比 88% · 依赖期约 6 年</span></div>
-<div class="wb-body">
-<div class="tk-controls">
-<div class="tk-ctl"><label for="tk-cur-age">现在的年龄</label><output id="tk-cur-age-out" for="tk-cur-age">40 岁</output><input type="range" id="tk-cur-age" min="25" max="75" step="1" value="40"></div>
-<div class="tk-ctl"><label for="tk-cur-healthy">健康自主终点：预计还能完全自理的年龄</label><output id="tk-cur-healthy-out" for="tk-cur-healthy">82 岁</output><input type="range" id="tk-cur-healthy" min="55" max="100" step="1" value="82"></div>
-<div class="tk-ctl"><label for="tk-cur-life">寿命终点：一条命的最后一岁</label><output id="tk-cur-life-out" for="tk-cur-life">88 岁</output><input type="range" id="tk-cur-life" min="60" max="110" step="1" value="88"></div>
-</div>
-<div class="tk-curve" aria-live="polite">
-<div class="tk-bar" id="tk-cur-bar" role="img" aria-label="生命曲线：健康跨度与依赖期">
-<div class="tk-seg-health" id="tk-cur-seg-health"></div><div class="tk-seg-sick" id="tk-cur-seg-sick"></div><span class="tk-bar-tip" id="tk-cur-bar-tip">健康跨度</span>
-</div>
-<div class="tk-axis"><i>现在 <span id="tk-cur-axis-now">40</span> 岁</i><i>健康终点 <span id="tk-cur-axis-healthy">82</span> 岁</i><i>生命终点 <span id="tk-cur-axis-life">88</span> 岁</i></div>
-</div>
-<div class="numgrid tk-readings">
-<div class="numcard"><span class="num-b" id="tk-cur-r-healthy">42</span><span class="num-u">年</span><span class="num-cap">健康跨度（可自理）</span></div>
-<div class="numcard"><span class="num-b" id="tk-cur-r-sick">6</span><span class="num-u">年</span><span class="num-cap">依赖期（需人照顾）</span></div>
-<div class="numcard"><span class="num-b" id="tk-cur-r-ratio">88%</span><span class="num-cap">健康占比：健康跨度 / 余生</span></div>
-</div>
-<p class="tk-diag" id="tk-cur-diag" aria-live="polite">按初始假设：余生约 48 年，其中 6 年需要别人照顾。把健康终点往后挪一年，依赖期就少一年。</p>
-</div>
-<div class="wb-foot"><button class="btn ghost small" id="tk-cur-reset" type="button">重置</button><span class="hint" id="tk-cur-say" aria-live="polite">拖动滑杆，读数实时更新并自动保存。</span></div>
-</div>
-<p class="station-note"><b>关键区分：</b>健康跨度不等于「永远不生病」。带着控制良好的慢性病、仍能自理，也算；这条线真正想压短的是依赖期。</p>
+<div class="tk-card">
+  <h3>先看账本：这个习惯把天平压歪了多少？</h3>
+  <p class="tk-sub">选一个最近最容易失控的行为（如睡前刷短视频、熬夜打游戏、情绪性吃零食、频繁看盘/购物），按最近两周的真实感受拉动四根滑杆。</p>
+  <div class="tk-field">
+    <label for="tk-habit">目标行为名称</label>
+    <input id="tk-habit" type="text" placeholder="例如：睡前刷短视频 / 深夜外卖出单">
+  </div>
+  <div class="tk-range-row">
+    <label for="tk-r1">1. 想要 vs 喜欢落差（越想停越停不下）</label>
+    <input id="tk-r1" type="range" min="0" max="10" value="5">
+    <span class="tk-val" id="tk-v1">5</span>
+  </div>
+  <div class="tk-range-row">
+    <label for="tk-r2">2. 耐受上升（时长/强度比半年前更高）</label>
+    <input id="tk-r2" type="range" min="0" max="10" value="4">
+    <span class="tk-val" id="tk-v2">4</span>
+  </div>
+  <div class="tk-range-row">
+    <label for="tk-r3">3. 事后空虚/自责（结束后的基线跌落）</label>
+    <input id="tk-r3" type="range" min="0" max="10" value="5">
+    <span class="tk-val" id="tk-v3">5</span>
+  </div>
+  <div class="tk-range-row">
+    <label for="tk-r4">4. 对睡眠/专注/关系的挤占程度</label>
+    <input id="tk-r4" type="range" min="0" max="10" value="4">
+    <span class="tk-val" id="tk-v4">4</span>
+  </div>
+  <div id="tk-check-out" class="tk-out" aria-live="polite"></div>
+  <div class="tk-btns">
+    <button id="tk-check-save" class="btn solid small" type="button">保存到自察簿</button>
+    <span id="tk-check-status" class="tk-status"></span>
+  </div>
 </div>
 </section>
 
-<section class="station" id="tk-tool-03">
-<div class="station-head"><span class="station-no">工具 03</span><h2>四骑士风险地图</h2><span class="station-sub">FOUR HORSEMEN RISK MAP</span></div>
-<div class="station-body">
-<div class="toolcard" data-label="工具卡"><h3>十二项信号，四个战场</h3><p class="mini">与第 03 课同一套 12 项信号：勾选符合你的项，实时看四类风险的条形。每项等权计 33 分，满格 100——只用于排序与提醒，不是患病概率，也不是筛查清单。信号会互相牵连，这也是四类风险常一起出现的原因。</p></div>
-<div class="workbench">
-<div class="wb-head"><span class="wb-label">RISK MAP</span><span class="wb-title">四骑士风险地图 · 十二项信号</span><span class="wb-status" id="tk-risk-status" aria-live="polite">已勾选 0 / 12</span></div>
-<div class="wb-body">
-<div class="tk-legend"><span class="tk-lg-heart">心血管：斑块与血栓</span><span class="tk-lg-cancer">癌症：细胞失控增殖</span><span class="tk-lg-neuro">神经退行：认知与运动的退坡</span><span class="tk-lg-met">代谢失调：血糖、血脂与内脏脂肪</span></div>
-<div class="checklist tk-grid2" id="tk-risk-list"></div>
-<div class="meters tk-meters" aria-hidden="true">
-<div class="meter"><span class="m-label">心血管</span><span class="m-track"><i class="tk-f-heart" id="tk-risk-bar-heart"></i></span><span class="m-val" id="tk-risk-n-heart">0 / 3</span></div>
-<div class="meter"><span class="m-label">癌症</span><span class="m-track"><i class="tk-f-cancer" id="tk-risk-bar-cancer"></i></span><span class="m-val" id="tk-risk-n-cancer">0 / 3</span></div>
-<div class="meter"><span class="m-label">神经退行</span><span class="m-track"><i class="tk-f-neuro" id="tk-risk-bar-neuro"></i></span><span class="m-val" id="tk-risk-n-neuro">0 / 3</span></div>
-<div class="meter"><span class="m-label">代谢失调</span><span class="m-track"><i class="tk-f-met" id="tk-risk-bar-met"></i></span><span class="m-val" id="tk-risk-n-met">0 / 3</span></div>
+<!-- ============ 02 四绳自缚卡 ============ -->
+<section class="sec" id="t2">
+<div class="sec-head">
+  <span class="sec-no">02 · SELF-BINDING</span>
+  <h2>四绳自缚卡生成器</h2>
 </div>
-<p class="tk-diag" id="tk-risk-diag" aria-live="polite">还没有勾选。先按真实情况勾一遍：哪几项你其实已经知道，只是没记下来？</p>
-</div>
-<div class="wb-foot"><button class="btn ghost small" id="tk-risk-reset" type="button">重置勾选</button><span class="hint" id="tk-risk-say" aria-live="polite">勾选会自动保存在本机浏览器。</span></div>
-</div>
-<p class="station-note"><b>关键区分：</b>风险分高不等于一定会得病，分低也不等于可以不管。它只用来决定先处理哪一类、就诊先问什么。</p>
-</div>
-</section>
-
-<section class="station" id="tk-tool-04">
-<div class="station-head"><span class="station-no">工具 04</span><h2>百岁十项全能生成器</h2><span class="station-sub">CENTENARIAN DECATHLON</span></div>
-<div class="station-body">
-<div class="toolcard" data-label="工具卡"><h3>十六选十，给终点一个画面</h3><p class="mini">从 16 个候选动作里勾选恰好 10 项，再选目标年龄（80 / 90 / 100），生成可复制、可下载的十项全能卡：清单、四类分布、缺口诊断与回推建议。候选与第 04 课同一套；这是教学练习，不是训练处方。</p></div>
-<div class="workbench">
-<div class="wb-head"><span class="wb-label">DECATHLON</span><span class="wb-title">百岁十项全能生成器 · 十六选十</span><span class="wb-status" id="tk-dec-status" aria-live="polite">目标 90 岁 · 已选 0 / 10 项</span></div>
-<div class="wb-body">
-<p class="small">候选动作（恰好勾选 10 项；勾第 11 项会自动退回）：</p>
-<div class="checklist tk-grid2" id="tk-dec-cands"></div>
-<div class="seg" id="tk-dec-age" role="group" aria-label="选择目标年龄">
-<button class="seg-btn active" type="button" data-age="80" aria-pressed="false">80 岁</button>
-<button class="seg-btn" type="button" data-age="90" aria-pressed="true">90 岁</button>
-<button class="seg-btn" type="button" data-age="100" aria-pressed="false">100 岁</button>
-</div>
-<div class="wb-feedback" id="tk-dec-feedback" aria-live="polite"></div>
-<div class="wb-panel tk-out tk-off" id="tk-dec-out" aria-live="polite"></div>
-</div>
-<div class="wb-foot">
-<button class="btn solid small" id="tk-dec-generate" type="button">生成十项全能卡</button>
-<button class="btn ghost small" id="tk-dec-copy" type="button">复制</button>
-<button class="btn ghost small" id="tk-dec-download" type="button">下载 .md</button>
-<button class="btn ghost small" id="tk-dec-reset" type="button">重置</button>
-<span class="hint" id="tk-dec-hint">勾满 10 项后生成；也可先按真实想法勾，再看缺口。</span>
-</div>
-</div>
-<p class="station-note"><b>关键区分：</b>十项全能不是许愿清单，也不是老年人专属。它是一张倒推用的尺子：先定终点要保住什么功能，再倒推今天练什么。</p>
+<div class="tk-card">
+  <h3>在清醒时先设好护栏，别把决定留给最累的那一秒</h3>
+  <p class="tk-sub">对应第 06 课：物理/空间、时间、类别、社会四条绳子，挑你明天就能执行的两三条写具体。</p>
+  <div class="tk-grid-2">
+    <div class="tk-field">
+      <label for="tk-b1">物理 / 空间绳（怎么增加启动摩擦？）</label>
+      <textarea id="tk-b1" placeholder="例如：22:30 后手机放客厅充电，卧室只留纸质书与普通闹钟。"></textarea>
+    </div>
+    <div class="tk-field">
+      <label for="tk-b2">时间绳（什么时候允许 / 什么时候截止？）</label>
+      <textarea id="tk-b2" placeholder="例如：仅午饭后可看 20 分钟，系统设应用限额自动锁屏。"></textarea>
+    </div>
+    <div class="tk-field">
+      <label for="tk-b3">类别绳（红灯禁用 / 黄灯限量 / 绿灯替代）</label>
+      <textarea id="tk-b3" placeholder="例如：红灯=无限瀑布流短视频；绿灯=长视频播客、散步、拉伸。"></textarea>
+    </div>
+    <div class="tk-field">
+      <label for="tk-b4">诚实 / 社会绳（向谁同步？破例怎么复盘？）</label>
+      <textarea id="tk-b4" placeholder="例如：每周日晚向朋友如实汇报本周达标天数，不找借口。"></textarea>
+    </div>
+  </div>
+  <div id="tk-bind-preview" class="tk-out">填写任意一项，下面会实时生成你的自缚卡摘要。</div>
+  <div class="tk-btns">
+    <button id="tk-bind-copy" class="btn solid small" type="button">复制自缚卡</button>
+    <button id="tk-bind-save" class="btn ghost small" type="button">存入自察簿</button>
+    <span id="tk-bind-status" class="tk-status"></span>
+  </div>
 </div>
 </section>
 
-<section class="station" id="tk-tool-05">
-<div class="station-head"><span class="station-no">工具 05</span><h2>运动周处方器</h2><span class="station-sub">WEEKLY EXERCISE PRESCRIBER</span></div>
-<div class="station-body">
-<div class="toolcard" data-label="工具卡"><h3>四个格子，看清一周的结构</h3><p class="mini">四个滑杆对应运动四要素：有氧基础（分钟 / 周）、VO2max 高强度（分钟 / 周）、力量（次 / 周）、稳定性（天 / 周）。达标线是教学量级；总时长按「力量每次 30 分钟、稳定性每天 10 分钟」折算，与第 05 课同一口径。</p></div>
-<div class="workbench">
-<div class="wb-head"><span class="wb-label">WEEK PRESCRIPTION</span><span class="wb-title">运动周处方器 · 四个滑杆</span><span class="wb-status" id="tk-ex-status" aria-live="polite">每周折算约 120 分钟 · 达标 0 / 4</span></div>
-<div class="wb-body">
-<div class="controls tk-controls">
-<div class="tk-ctl"><label for="tk-ex-aerobic">有氧基础：分钟 / 周</label><output id="tk-ex-aerobic-out" for="tk-ex-aerobic">90 分钟 · 接近</output><input type="range" id="tk-ex-aerobic" min="0" max="300" step="10" value="90"></div>
-<div class="tk-ctl"><label for="tk-ex-hiit">VO2max 高强度：分钟 / 周</label><output id="tk-ex-hiit-out" for="tk-ex-hiit">0 分钟 · 缺失</output><input type="range" id="tk-ex-hiit" min="0" max="90" step="5" value="0"></div>
-<div class="tk-ctl"><label for="tk-ex-strength">力量训练：次 / 周</label><output id="tk-ex-strength-out" for="tk-ex-strength">1 次 · 不足</output><input type="range" id="tk-ex-strength" min="0" max="5" step="1" value="1"></div>
-<div class="tk-ctl"><label for="tk-ex-stability">稳定性练习：天 / 周</label><output id="tk-ex-stability-out" for="tk-ex-stability">0 天 · 缺失</output><input type="range" id="tk-ex-stability" min="0" max="7" step="1" value="0"></div>
+<!-- ============ 03 渴求冲浪计时器 ============ -->
+<section class="sec" id="t3">
+<div class="sec-head">
+  <span class="sec-no">03 · URGE SURFING</span>
+  <h2>渴求冲浪计时器（10 分钟）</h2>
 </div>
-<div class="numgrid tk-readings">
-<div class="numcard"><span class="num-b" id="tk-ex-total">120</span><span class="num-u">分钟</span><span class="num-cap">每周折算总时长（教学折算）</span></div>
-<div class="numcard"><span class="num-b" id="tk-ex-pass">0 / 4</span><span class="num-cap">四类达标（教学量级）</span></div>
-</div>
-<p class="tk-diag" id="tk-ex-diag" aria-live="polite">折算口径：有氧与高强度按分钟计，力量每次按 30 分钟、稳定性每天按 10 分钟。先按真实的一周拨一遍，不要按希望的状态。</p>
-<div class="wb-feedback" id="tk-ex-feedback" aria-live="polite"></div>
-<div class="wb-panel tk-out tk-off" id="tk-ex-out" aria-live="polite"></div>
-</div>
-<div class="wb-foot"><button class="btn solid small" id="tk-ex-submit" type="button">读取这周处方</button><button class="btn ghost small" id="tk-ex-reset" type="button">重置</button><span class="hint" id="tk-ex-say" aria-live="polite">滑杆会自动保存到本机。</span></div>
-</div>
-<p class="station-note"><b>关键区分：</b>剂量不等于强度，练得久不等于练得对。最容易被跳过的是稳定性与高强度——先补缺席的那一格，再谈加量。</p>
-</div>
-</section>
-
-<section class="station" id="tk-tool-06">
-<div class="station-head"><span class="station-no">工具 06</span><h2>五支柱周卡</h2><span class="station-sub">FIVE-PILLAR WEEK CARD</span></div>
-<div class="station-body">
-<div class="toolcard" data-label="工具卡"><h3>五个领域，一张只写一个重点的卡</h3><p class="mini">在运动、营养、睡眠、情绪健康、测量与就医五个领域各选一个本周动作，再指定「本周只做这一件」，生成可复制、可下载的周卡，附周五复盘三问。动作都是教学示例；一次改五件事，通常一件也留不下。</p></div>
-<div class="workbench">
-<div class="wb-head"><span class="wb-label">WEEK CARD</span><span class="wb-title">五支柱周卡 · 五选一 + 一个重点</span><span class="wb-status" id="tk-week-status" aria-live="polite">五个领域已就位 · 尚未生成</span></div>
-<div class="wb-body">
-<div class="tk-selects">
-<div class="tk-sel"><label for="tk-week-sport">运动</label><select id="tk-week-sport"><option>快走 3 次，每次 20 分钟</option><option>力量训练 2 次，每次 20 分钟</option><option>每天 5 分钟稳定性练习</option><option>先不加量，只记录现状</option></select></div>
-<div class="tk-sel"><label for="tk-week-food">营养</label><select id="tk-week-food"><option>每餐先吃一份蔬菜</option><option>每餐蛋白吃到一掌心</option><option>含糖饮料换水，最多 1 次</option><option>记录三天吃了什么</option></select></div>
-<div class="tk-sel"><label for="tk-week-sleep">睡眠</label><select id="tk-week-sleep"><option>固定一个入睡时间（±30 分钟）</option><option>睡前一小时关掉屏幕</option><option>咖啡因截止在中午</option><option>记录一周入睡与起床时间</option></select></div>
-<div class="tk-sel"><label for="tk-week-mood">情绪健康</label><select id="tk-week-mood"><option>约一个可以说真话的人聊一次</option><option>每天留十分钟独处</option><option>写下一个压力源</option><option>认真说一次谢谢</option></select></div>
-<div class="tk-sel"><label for="tk-week-med">测量与就医</label><select id="tk-week-med"><option>抄下血压、血脂、血糖、腰围</option><option>问清一段家族病史</option><option>把问题带去下次门诊</option><option>把「该不该检查」写成问题</option></select></div>
-</div>
-<fieldset class="tk-focus">
-<legend>本周只做这一件</legend>
-<label class="check"><input type="radio" name="tk-week-focus" value="sport" checked><span><b>运动</b></span></label>
-<label class="check"><input type="radio" name="tk-week-focus" value="food"><span><b>营养</b></span></label>
-<label class="check"><input type="radio" name="tk-week-focus" value="sleep"><span><b>睡眠</b></span></label>
-<label class="check"><input type="radio" name="tk-week-focus" value="mood"><span><b>情绪健康</b></span></label>
-<label class="check"><input type="radio" name="tk-week-focus" value="med"><span><b>测量与就医</b></span></label>
-</fieldset>
-<div class="wb-feedback" id="tk-week-msg" aria-live="polite"></div>
-<div class="wb-panel tk-out tk-off" id="tk-week-out" aria-live="polite"></div>
-</div>
-<div class="wb-foot">
-<button class="btn solid small" id="tk-week-generate" type="button">生成周卡</button>
-<button class="btn ghost small" id="tk-week-copy" type="button">复制</button>
-<button class="btn ghost small" id="tk-week-download" type="button">下载 .md</button>
-<button class="btn ghost small" id="tk-week-reset" type="button">重置</button>
-<span class="hint" id="tk-week-hint">生成后可复制或下载；选择会自动保存在本机。</span>
-</div>
-</div>
-<p class="station-note"><b>关键区分：</b>周卡不是计划表，也不是考核表。它让你在周五能回答三个问题：哪件真的发生了、哪件被什么挡住、下周只保留哪一件。</p>
+<div class="tk-card">
+  <h3>冲动来袭时，先不答应、也不硬骂，陪这阵浪走完 10 分钟</h3>
+  <p class="tk-sub">对应第 07 课：多数急性渴求会在 5–15 分钟内达到浪峰并开始回落。按下开始，按屏幕提示观察呼吸与身体紧绷感。</p>
+  <div class="tk-timer-box">
+    <div class="tk-clock" id="tk-clock">10:00</div>
+    <div class="tk-phase" id="tk-phase">
+      <small>READY · 准备就绪</small>
+      先给此刻的冲动打个分（1–10），按下「开始冲浪」后把手离开诱惑源。
+    </div>
+  </div>
+  <div class="tk-btns">
+    <button id="tk-t-start" class="btn solid small" type="button">开始 10 分钟冲浪</button>
+    <button id="tk-t-short" class="btn ghost small" type="button">3 分钟速版</button>
+    <button id="tk-t-pause" class="btn ghost small" type="button" disabled>暂停</button>
+    <button id="tk-t-reset" class="btn ghost small" type="button">重置</button>
+    <span id="tk-t-status" class="tk-status"></span>
+  </div>
 </div>
 </section>
 
-<section class="tk-sec" id="tk-cheat">
-<div class="section-head"><span class="no">速查 · REFERENCE</span><h2>八张速查表，随时可查</h2><span class="hint">教学概括 · 按需取用</span></div>
-
-<h3 class="tk-cheat-h">速查 1 · 四骑士与可测信号<span class="tk-cheat-k">TK-A · 与第 03 课同口径</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>四类风险</th><th>主战场</th><th>常见可测信号</th><th>容易漏看的入口</th></tr></thead>
-<tbody>
-<tr><td>心血管（ASCVD）</td><td>心梗、卒中</td><td>血压、血脂 / ApoB、Lp(a)、吸烟史</td><td>家庭自测记录、家族史</td></tr>
-<tr><td>癌症</td><td>细胞失控增殖</td><td>筛查记录、饮酒、吸烟、家族史</td><td>「从没做过」本身就是一个信号</td></tr>
-<tr><td>神经退行</td><td>认知与运动功能的退坡</td><td>听力、睡眠（打鼾 / 憋醒）、社交、体能</td><td>中年听力下降、社交隔离</td></tr>
-<tr><td>代谢失调</td><td>2 型糖尿病、脂肪肝</td><td>腰围、甘油三酯、空腹血糖、HbA1c</td><td>「还没到糖尿病」的边缘</td></tr>
-</tbody>
-</table></div>
-
-<h3 class="tk-cheat-h">速查 2 · 五根支柱<span class="tk-cheat-k">TK-B · 教学概括</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>支柱</th><th>一周落点</th><th>一句话提醒</th></tr></thead>
-<tbody>
-<tr><td>运动</td><td>四要素各就各位</td><td>稳定性与力量是底座，有氧与高强度是发动机</td></tr>
-<tr><td>营养</td><td>蛋白、蔬菜纤维、少加工</td><td>能坚持二十年的方案，胜过完美三周</td></tr>
-<tr><td>睡眠</td><td>时长、规律、质量</td><td>打鼾伴憋醒、白天犯困，值得就医评估</td></tr>
-<tr><td>情绪健康</td><td>关系、恢复、意义</td><td>求助不是软弱，和血压一样真实</td></tr>
-<tr><td>外源性分子</td><td>药物与补剂交给医生</td><td>不推荐任何具体产品、剂量或疗程</td></tr>
-</tbody>
-</table></div>
-
-<h3 class="tk-cheat-h">速查 3 · 运动四要素与教学剂量<span class="tk-cheat-k">TK-C · 教学量级</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>要素</th><th>教学量级</th><th>它解决什么</th></tr></thead>
-<tbody>
-<tr><td>稳定性</td><td>≥3 天 / 周</td><td>关节在动作里稳住的能力，是地基</td></tr>
-<tr><td>力量</td><td>≥2 次 / 周</td><td>拎菜、抱孩子、从地上自己站起来</td></tr>
-<tr><td>有氧基础（Zone 2）</td><td>≥120 分钟 / 周</td><td>打底、恢复与代谢基础</td></tr>
-<tr><td>VO2max 高强度</td><td>≥20 分钟 / 周</td><td>心肺上限，给意外留余量</td></tr>
-</tbody>
-</table></div>
-<p class="small">教学量级因人而异；已有伤病、慢病或孕产期人群，开始前请与医生或康复专业人士讨论。</p>
-
-<h3 class="tk-cheat-h">速查 4 · 营养三杠杆<span class="tk-cheat-k">TK-D · 教学概括</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>杠杆</th><th>可调项</th><th>一句话提醒</th></tr></thead>
-<tbody>
-<tr><td>热量</td><td>吃多少</td><td>先看趋势，别每天称</td></tr>
-<tr><td>宏量营养素与食物质量（如蛋白）</td><td>吃什么</td><td>每餐一掌心蛋白，多蔬菜与纤维，少超加工</td></tr>
-<tr><td>进食窗口</td><td>什么时候吃</td><td>不追极端；能长期保持才算数</td></tr>
-</tbody>
-</table></div>
-
-<h3 class="tk-cheat-h">速查 5 · 睡眠三数字<span class="tk-cheat-k">TK-E · 教学量级</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>数字</th><th>怎么看</th><th>一句话提醒</th></tr></thead>
-<tbody>
-<tr><td>时长</td><td>多数成年人 7–9 小时（教学量级）</td><td>周末补觉补不回规律</td></tr>
-<tr><td>规律</td><td>入睡时间波动越小越好</td><td>固定一个作息锚点</td></tr>
-<tr><td>质量</td><td>打鼾、憋醒、白天嗜睡</td><td>出现这三种，值得就医评估</td></tr>
-</tbody>
-</table></div>
-
-<h3 class="tk-cheat-h">速查 6 · 情绪三问<span class="tk-cheat-k">TK-F · 教学概括</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>问题</th><th>看的是什么</th></tr></thead>
-<tbody>
-<tr><td>我能对谁说真话？</td><td>关系的深度，不是人脉的数量</td></tr>
-<tr><td>压力能在周末恢复吗？</td><td>恢复能力，而非压力大小</td></tr>
-<tr><td>有一件事让我觉得有意义吗？</td><td>意义感，最容易被推迟的一格</td></tr>
-</tbody>
-</table></div>
-
-<h3 class="tk-cheat-h">速查 7 · 就诊前准备的三个问题<span class="tk-cheat-k">TK-G · 沟通模板</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>带上的问题</th><th>为什么带它</th></tr></thead>
-<tbody>
-<tr><td>我现在最该先处理哪一类风险？</td><td>把排序交给医生，而不是自己排序</td></tr>
-<tr><td>这些数字里哪些需要复查？</td><td>用趋势代替单次读数，减少误判</td></tr>
-<tr><td>以我的情况，哪些检查值得讨论？</td><td>指南因地区与个人而异，交给医生判断</td></tr>
-</tbody>
-</table></div>
-<div class="callout tip"><span class="tag">做法</span><p>就诊前把三样东西放在一起：最近的报告、自己记的两周家庭自测记录、家族史的一句话（谁、什么年龄、什么病）。带着记录去，比带着搜索来的结论去更有用；不要自己停药、换药或加补剂。</p></div>
-
-<h3 class="tk-cheat-h">速查 8 · 证据强度三层<span class="tk-cheat-k">TK-H · 给长寿建议打分</span></h3>
-<div class="table-wrap"><table class="tbl">
-<thead><tr><th>层级</th><th>含义</th><th>例子（教学概括）</th></tr></thead>
-<tbody>
-<tr><td>较强</td><td>多项随机对照试验或专业共识</td><td>戒烟、控制血压、规律运动</td></tr>
-<tr><td>中等</td><td>以观察性研究为主</td><td>睡眠规律与代谢、社交与认知</td></tr>
-<tr><td>较弱</td><td>机制推测或个案</td><td>某种补剂「能延寿」的说法</td></tr>
-</tbody>
-</table></div>
-<div class="callout crit"><span class="tag">使用边界</span><p>本页公式、分数、达标线与候选清单都是<strong>教学简化 / 教学概括</strong>，不是原书公式或医学指南。它们不构成诊断、治疗或运动处方；具体目标值、检查项目与频率因地区指南与个人情况而异，<strong>请与医生讨论</strong>。把分数当成排序工具，不要当成判决书。</p></div>
+<!-- ============ 04 30 天多巴胺校准盘 ============ -->
+<section class="sec" id="t4">
+<div class="sec-head">
+  <span class="sec-no">04 · 30-DAY RESET</span>
+  <h2>30 天校准打卡盘</h2>
+</div>
+<div class="tk-card">
+  <h3>点击日期格子切换状态：未打卡 → 已守住（绿） → 滑倒复盘（红）</h3>
+  <p class="tk-sub">对应第 08 课：前 14 天常是最难受的稳态回调期。如果不小心出现一次「滑倒」，标成红色并记录触发原因，第二天照常继续，切忌破窗。</p>
+  <div class="tk-days" id="tk-days" role="group" aria-label="30 天校准打卡"></div>
+  <div id="tk-days-summary" class="tk-out ok">已完成 0 / 30 天。</div>
+  <div class="tk-btns">
+    <button id="tk-days-save" class="btn solid small" type="button">同步进度到自察簿</button>
+    <button id="tk-days-reset" class="btn ghost small" type="button">清空 30 天记录</button>
+    <span id="tk-days-status" class="tk-status"></span>
+  </div>
+</div>
 </section>
 
-<section class="tk-sec" id="tk-links">
-<div class="section-head"><span class="no">继续 · NEXT</span><h2>带上结果，回到课程</h2><span class="hint">三条路 · 随时往返</span></div>
+<!-- ============ 05 八课速查表 ============ -->
+<section class="sec" id="t5">
+<div class="sec-head">
+  <span class="sec-no">05 · QUICK MAP</span>
+  <h2>八课实验台速查表</h2>
+</div>
+<table class="tk-table">
+  <thead>
+    <tr>
+      <th>课次</th>
+      <th>主题与实验台</th>
+      <th>什么时候回来用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="chapters/ch01-tianping.html">第 01 课</a></td><td>快感与痛感 · 天平实验台</td><td>越放松越空虚、怎么刷都不满足时</td></tr>
+    <tr><td><a href="chapters/ch02-duoba.html">第 02 课</a></td><td>多巴胺 · 奖励预测实验台</td><td>明知无聊却管不住手、被提示音牵着走时</td></tr>
+    <tr><td><a href="chapters/ch03-naishou.html">第 03 课</a></td><td>耐受与戒断 · 剂量升级模拟器</td><td>停用头两周焦虑烦躁、怀疑「我离不开它」时</td></tr>
+    <tr><td><a href="chapters/ch04-shuzi.html">第 04 课</a></td><td>数字毒品 · 信息流实验台</td><td>拆解短视频、推送、自动播放如何吸走时间</td></tr>
+    <tr><td><a href="chapters/ch05-wuming.html">第 05 课</a></td><td>不是道德失败 · 归因分诊台</td><td>陷入强烈自责羞耻、想看清压力与逃避链条时</td></tr>
+    <tr><td><a href="chapters/ch06-zifu.html">第 06 课</a></td><td>自缚 · 自缚设计器</td><td>靠意志力反复失败、需要物理/时间/类别护栏时</td></tr>
+    <tr><td><a href="chapters/ch07-chengshi.html">第 07 课</a></td><td>诚实与疼痛 · 渴求冲浪台</td><td>隐瞒放纵、或需要用主动不适帮天平回正时</td></tr>
+    <tr><td><a href="chapters/ch08-pingheng.html">第 08 课</a></td><td>平衡 · 校准计划台</td><td>制定 30 天校准计划、判断是否需要专业求助时</td></tr>
+  </tbody>
+</table>
+
 <div class="tk-return-grid">
-<a class="tk-return" href="index.html"><span class="tk-return-k">HOME · 课程目录</span><b>回到首页</b><span class="tk-return-d">八课目录、三条练习路线与首页自测。</span></a>
-<a class="tk-return" href="glossary.html"><span class="tk-return-k">REFERENCE · 长寿词典</span><b>查术语与误区</b><span class="tk-return-d">术语表、误区对照、十题总测验与百岁簿归档。</span></a>
-<a class="tk-return" href="chapters/ch03-siqishi.html"><span class="tk-return-k">LESSON 03 · 四骑士</span><b>回到风险那一课</b><span class="tk-return-d">12 张风险信号卡的归位练习，与这张地图同一套口径。</span></a>
+  <a class="tk-return" href="index.html">
+    <span class="tk-return-k">HOME · 课程目录</span>
+    <b>回到八课总览</b>
+    <span class="tk-return-d">查看进度条、三分钟自测与三条学习路线。</span>
+  </a>
+  <a class="tk-return" href="glossary.html">
+    <span class="tk-return-k">REFERENCE · 平衡词典</span>
+    <b>查术语与自察簿</b>
+    <span class="tk-return-d">24 条术语卡、8 组误区对照、十题总测验与 Markdown 导出。</span>
+  </a>
+  <a class="tk-return" href="chapters/ch06-zifu.html">
+    <span class="tk-return-k">LESSON 06 · 自缚</span>
+    <b>回到自缚那一课</b>
+    <span class="tk-return-d">把四种绳子放回具体生活场景里再推演一遍。</span>
+  </a>
 </div>
 </section>
 
-<footer class="pagefoot">
-<div class="tk-foot">
-<p><b>免责声明：</b>本页是《超越百岁》长寿工坊的工具页，不是原书摘要或医疗建议。所有公式、评分、达标线与候选清单都是教学简化与教学概括，不是原书公式或医学指南；涉及诊断、检查、用药与训练计划，请与医生或康复专业人士讨论。已有伤病、慢性病、孕产期人群，开始训练前请先咨询医生。</p>
-<p><b>隐私与离线：</b>本页不联网、不加载外部字体、图片或脚本；内容只写入本机 localStorage 的六个 outlive-* 键（基线、曲线、风险、十项、周处方、五支柱），清除浏览器数据即删除。</p>
-<p><a href="#tk-top">↑ 回到顶部</a> · <a href="index.html">课程目录</a> · <a href="glossary.html">长寿词典</a> · <a href="chapters/ch03-siqishi.html">第 03 课</a></p>
-</div>
+<footer class="tk-foot">
+  <p><b>免责声明：</b>本页是《成瘾》平衡台的学习与自察工具页，不构成医疗诊断、药物建议或心理治疗。酒精、镇静催眠药与阿片类的戒断可能有生命危险，<b>切勿自行突然停用</b>；如遇心理危机或严重依赖，请及时就医或拨打心理援助热线 12356（以当地开通为准），紧急情况请拨 120 / 110。</p>
+  <p><b>隐私与离线：</b>本页纯静态离线运行，不加载任何外部脚本或字体；工具数据仅写入本机 <code>localStorage</code> 的 <code>balance-tk-*</code> 与 <code>balance-notes</code> 键，清除浏览器数据即删除。</p>
+  <p><a href="#tk-top">↑ 回到顶部</a> · <a href="index.html">课程目录</a> · <a href="glossary.html">平衡词典</a> · <a href="chapters/ch08-pingheng.html">第 08 课</a></p>
 </footer>
+
 </main>
 
 <script src="assets/app.js"></script>
-<script>(function(){"use strict";
-var T={};
-function $(i){return document.getElementById(i);}
-function all(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function load(k,f){try{var s=localStorage.getItem(k);if(s===null){return f;}var v=JSON.parse(s);return v==null?f:v;}catch(e){return f;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function drop(k){clearTimeout(T[k]);try{localStorage.removeItem(k);}catch(e){}}
-function flash(e,t,c){if(!e){return;}e.textContent=t;e.classList.remove("tk-ok","tk-warn");if(c){e.classList.add("tk-"+c);}}
-function soon(k,v){clearTimeout(T[k]);T[k]=setTimeout(function(){save(k,v);},250);}
-function copyText(x,ok,no){function fb(){var a=document.createElement("textarea");a.value=x;a.setAttribute("readonly","");a.style.position="fixed";a.style.left="-9999px";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok();}catch(e){no();}document.body.removeChild(a);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(ok,fb);}else{fb();}}
-function download(n,x){var b=new Blob([x],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
-function day(){var d=new Date();function p(n){return(n<10?"0":"")+n;}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+<script>(function () {
+"use strict";
 
-/* 01 基线体检表 */
-(function(){
-var I=[["我知道自己最近一次的血压与血脂结果",0],["我每周有至少 120 分钟中等强度有氧",0],["我每周做 2 次力量训练",0],["我多数晚上睡 7–9 小时，且入睡时间相对固定",0],["我每周做稳定性或柔韧练习",0],["我有一两个可以说真话的人",0],["我知道家族里有没有早发疾病史",0],["我通常等身体出问题才去检查",1]];
-var list=$("tk-base-list");if(!list){return;}
-var sc=$("tk-base-score"),dg=$("tk-base-diag"),nd=$("tk-base-need"),st=$("tk-base-status"),sy=$("tk-base-say");
-var sv=load("outlive-baseline",null),ins=[];
-I.forEach(function(it,i){var l=document.createElement("label");l.className="check";l.innerHTML='<input type="checkbox"><span><b>'+it[0]+'</b></span>';var b=l.querySelector("input");if(Array.isArray(sv)&&typeof sv[i]==="boolean"){b.checked=sv[i];}b.addEventListener("change",function(){paint(1);});list.appendChild(l);ins.push(b);});
-function paint(u){var n=0,miss=[],rev=0;ins.forEach(function(b,i){var ok=I[i][1]?!b.checked:b.checked;if(ok){n++;}else if(!I[i][1]){miss.push(I[i][0]);}if(I[i][1]&&b.checked){rev=1;}});sc.textContent=n;
-var d=n>=7?"基线相当完整。接下来看趋势：把最近两次记录放在一起，挑变化最大的一个带去门诊。":n>=5?"底子过半，但还有明显空格。先补最空的那一格，不要一次全上。":n>=3?"基线还比较薄：先从最容易拿到的两项开始，把「知道自己的数」变成习惯。":"底数还没建立。先做一件最小的事：把最近一次体检报告找出来，抄下血压、血脂、血糖、腰围。";
-dg.textContent=d+(rev?" 第 8 项你勾上了——「等出问题才检查」正是要改的默认反应，不计分。":"");
-nd.textContent=miss.length?"还空着的 "+miss.length+" 项："+miss.join("；"):"八项都拿到了：把数字变成趋势，把问题带去门诊。";
-st.textContent=n+" / 8 · "+(n>=7?"底数完整":n>=5?"还差几项":n>=3?"底数偏薄":"底数不足");
-if(u){soon("outlive-baseline",ins.map(function(b){return !!b.checked;}));flash(sy,"✓ 已自动保存到本机","ok");}}
-$("tk-base-clear").addEventListener("click",function(){ins.forEach(function(b){b.checked=false;});drop("outlive-baseline");paint(0);flash(sy,"已清空本机记录","warn");});
-paint(0);
-})();
+function loadJSON(key, fallback) {
+  try {
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
 
-/* 02 生命曲线模拟器 */
-(function(){
-var aE=$("tk-cur-age"),hE=$("tk-cur-healthy"),lE=$("tk-cur-life");if(!aE){return;}
-var aO=$("tk-cur-age-out"),hO=$("tk-cur-healthy-out"),lO=$("tk-cur-life-out"),sgH=$("tk-cur-seg-health"),sgS=$("tk-cur-seg-sick"),tip=$("tk-cur-bar-tip"),bar=$("tk-cur-bar"),axN=$("tk-cur-axis-now"),axH=$("tk-cur-axis-healthy"),axL=$("tk-cur-axis-life"),rH=$("tk-cur-r-healthy"),rS=$("tk-cur-r-sick"),rR=$("tk-cur-r-ratio"),dg=$("tk-cur-diag"),st=$("tk-cur-status"),sy=$("tk-cur-say");
-var sv=load("outlive-curve",null);
-if(sv&&typeof sv==="object"){if(typeof sv.age==="number"){aE.value=clamp(sv.age,25,75);}if(typeof sv.healthy==="number"){hE.value=clamp(sv.healthy,55,100);}if(typeof sv.life==="number"){lE.value=clamp(sv.life,60,110);}}
-function paint(u){var a=parseInt(aE.value,10),h=parseInt(hE.value,10),l=parseInt(lE.value,10);if(h<a+2){h=Math.min(99,a+2);hE.value=h;}if(l<h+1){l=h+1;lE.value=l;}if(l>110){l=110;lE.value=l;}var rem=Math.max(1,l-a),hy=Math.max(1,h-a),sk=Math.max(0,l-h),ratio=Math.round(hy/rem*100);
-aO.textContent=a+" 岁";hO.textContent=h+" 岁";lO.textContent=l+" 岁";axN.textContent=a;axH.textContent=h;axL.textContent=l;var hp=Math.round(hy/rem*100),sp=100-hp;sgH.style.width=hp+"%";sgS.style.width=sp+"%";tip.textContent="健康跨度 "+hp+"% · 依赖期 "+sp+"%";bar.setAttribute("aria-label","生命曲线：健康跨度 "+hp+"%，依赖期 "+sp+"%");rH.textContent=hy;rS.textContent=sk;rR.textContent=ratio+"%";
-var d=sk>=12?"依赖期偏长：最后 "+sk+" 年需要别人照顾。把健康终点往后推，比把寿命终点往后拖更有价值。":sk>=7?"依赖期 "+sk+" 年，足以改变一个家庭的分工。健康终点每往后挪一年，红色部分就少一年。":sk>=3?"依赖期 "+sk+" 年，是个相对体面的假设。但它是设定，不是承诺；真正的问题是今天在做什么。":"极短的依赖期。它要求从今天到八十多岁都保持活动水平——这不是退休后补得回来的。";
-dg.textContent=d;st.textContent="健康占比 "+ratio+"% · 依赖期约 "+sk+" 年";
-if(u){soon("outlive-curve",{age:a,healthy:h,life:l});flash(sy,"✓ 已自动保存到本机","ok");}}
-[aE,hE,lE].forEach(function(e){e.addEventListener("input",function(){paint(1);});});
-$("tk-cur-reset").addEventListener("click",function(){aE.value=40;hE.value=82;lE.value=88;drop("outlive-curve");paint(0);flash(sy,"已重置为初始假设","warn");});
-paint(0);
-})();
+/* ---------- 01 刺激失衡速测器 ---------- */
+var habitEl = document.getElementById("tk-habit");
+var sliders = ["tk-r1", "tk-r2", "tk-r3", "tk-r4"].map(function (id) { return document.getElementById(id); });
+var vals = ["tk-v1", "tk-v2", "tk-v3", "tk-v4"].map(function (id) { return document.getElementById(id); });
+var checkOut = document.getElementById("tk-check-out");
+var checkSave = document.getElementById("tk-check-save");
+var checkStatus = document.getElementById("tk-check-status");
 
-/* 03 四骑士风险地图 */
-(function(){
-var S=[["r01","heart","Lp(a) 偏高，家里没人查过这一项"],["r02","met","腰围和甘油三酯同时偏高，体重却没怎么变"],["r03","cancer","应酬多，几乎每天都要喝几杯"],["r04","neuro","睡觉打鼾很响，白天开会总犯困"],["r05","heart","血压长期偏高，家里量的记录一直在 145/95 上下"],["r06","cancer","四十多岁，从没做过肠镜，也没问过家族史"],["r07","neuro","中年以后听力下降，看电视总把音量开得很大"],["r08","heart","从二十多岁起每天一包烟，戒过两次又复吸"],["r09","met","糖化血红蛋白（HbA1c）5.9%，空腹血糖也偏高"],["r10","cancer","一级亲属在很年轻时得过癌症"],["r11","neuro","一个人住，几乎不和朋友来往，周末常常两天不说话"],["r12","met","体检报告上写着「脂肪肝」，医生只说「注意饮食」"]];
-var CATS=[["heart","心血管"],["cancer","癌症"],["neuro","神经退行"],["met","代谢失调"]];
-var list=$("tk-risk-list");if(!list){return;}
-var st=$("tk-risk-status"),dg=$("tk-risk-diag"),sy=$("tk-risk-say");
-var sv=load("outlive-risk",null),ins=[];
-S.forEach(function(s,i){var l=document.createElement("label");l.className="check";l.innerHTML='<input type="checkbox"><span><b>'+s[2]+'</b></span>';var b=l.querySelector("input");if(Array.isArray(sv)&&typeof sv[i]==="boolean"){b.checked=sv[i];}b.addEventListener("change",function(){paint(1);});list.appendChild(l);ins.push(b);});
-function paint(u){var c={heart:0,cancer:0,neuro:0,met:0},n=0;ins.forEach(function(b,i){if(b.checked){n++;c[S[i][1]]++;}});
-CATS.forEach(function(k){var m=c[k[0]],score=Math.round(m/3*100),bar=$("tk-risk-bar-"+k[0]),val=$("tk-risk-n-"+k[0]);if(bar){bar.style.width=score+"%";}if(val){val.textContent=m+" / 3";}});
-st.textContent="已勾选 "+n+" / 12";
-var top=CATS.slice().sort(function(x,y){return c[y[0]]-c[x[0]];})[0],d;
-if(n===0){d="还没有勾选。先按真实情况勾一遍：哪几项你其实已经知道，只是没记下来？";}
-else if(c[top[0]]===0){d="已勾选的信号还没成组。先看每张卡的主战场，不用急着一次全处理。";}
-else{var names=[];ins.forEach(function(b,i){if(b.checked&&S[i][1]===top[0]){names.push(S[i][2]);}});
-d="最该先处理："+top[1]+"（教学分 "+Math.round(c[top[0]]/3*100)+"）。已勾中："+names.join("；")+"。风险分只用于排序，不是患病概率，也不构成诊断。";
-if(c.heart>0&&c.met>0){d+=" 心血管与代谢失调共享同一片土壤：先处理代谢那侧，往往两边一起受益。";}
-else if(c.neuro>0&&c.met>0){d+=" 睡眠、血糖与认知常互相拖累，值得一起看。";}
-else if(c.cancer>0&&(c.heart>0||c.met>0)){d+=" 癌症与心血管或代谢共享部分可改变的风险，改一件往往同时利好两三类。";}}
-dg.textContent=d;
-if(u){soon("outlive-risk",ins.map(function(b){return !!b.checked;}));flash(sy,"✓ 已自动保存到本机","ok");}}
-$("tk-risk-reset").addEventListener("click",function(){ins.forEach(function(b){b.checked=false;});drop("outlive-risk");paint(0);flash(sy,"已清空本机记录","warn");});
-paint(0);
-})();
+var savedCheck = loadJSON("balance-tk-check", null);
+if (savedCheck) {
+  if (habitEl && savedCheck.habit) habitEl.value = savedCheck.habit;
+  if (Array.isArray(savedCheck.scores)) {
+    sliders.forEach(function (s, i) { if (s && savedCheck.scores[i] != null) s.value = savedCheck.scores[i]; });
+  }
+}
 
-/* 04 百岁十项全能生成器 */
-(function(){
-var TASKS=[["floor","从地上自己站起来","sta"],["grand","抱起 10 公斤的孙辈","str"],["stairs","拎两袋菜上三楼","str"],["walk","连续快走 30 分钟","aer"],["slope","独自走完一段上坡","aer"],["stand","单脚站立 30 秒","skl"],["chair","不扶扶手从椅子上站起","str"],["luggage","把行李箱举上行李架","str"],["shoe","弯腰系鞋带","sta"],["crowd","在拥挤人群中不摔倒","skl"],["swim","游 200 米","aer"],["bike","骑 10 公里","aer"],["stretch","做一套完整的拉伸","sta"],["carry","提 15 公斤重物走 20 米","str"],["toenail","自己剪脚趾甲","sta"],["bus","小跑着赶上公交","skl"]];
-var CATS=[["sta","稳定性"],["str","力量"],["aer","有氧"],["skl","技能与平衡"]];
-var box=$("tk-dec-cands");if(!box){return;}
-var ageWrap=$("tk-dec-age"),st=$("tk-dec-status"),fb=$("tk-dec-feedback"),out=$("tk-dec-out"),hint=$("tk-dec-hint");
-var MAX=10,age=90,generated=0,sv=load("outlive-decathlon",null),ins=[];
-function cname(k){for(var i=0;i<CATS.length;i++){if(CATS[i][0]===k){return CATS[i][1];}}return k;}
-TASKS.forEach(function(t,i){var l=document.createElement("label");l.className="check";l.innerHTML='<input type="checkbox" value="'+t[0]+'"><span><b>'+(i+1)+". "+t[1]+'</b><span class="ck-note">主类：'+cname(t[2])+'</span></span>';var b=l.querySelector("input");b.addEventListener("change",function(){onPick(b);});box.appendChild(l);ins.push(b);});
-function picks(){return ins.filter(function(b){return b.checked;}).map(function(b){return b.value;});}
-function pt(){var ids=picks();return TASKS.filter(function(t){return ids.indexOf(t[0])>=0;});}
-function counts(){var o={};CATS.forEach(function(c){o[c[0]]=0;});pt().forEach(function(t){o[t[2]]++;});return o;}
-function dim(n){ins.forEach(function(b){b.parentNode.classList.toggle("tk-dim",!b.checked&&n>=MAX);});}
-function setAge(a,u){age=a;all("[data-age]",ageWrap).forEach(function(b){var on=parseInt(b.getAttribute("data-age"),10)===a;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false");});st.textContent="目标 "+age+" 岁 · 已选 "+picks().length+" / 10 项";if(generated){hint.textContent="设置变了：重新点「生成十项全能卡」更新结果。";}if(u){soon("outlive-decathlon",{age:age,picks:picks()});}}
-function onPick(b){var n=picks().length;if(n>MAX){b.checked=false;fb.className="wb-feedback show no";fb.innerHTML="<b>恰好十项。</b>刚勾的是第 11 项——先去掉一项，再选新的。";n=MAX;}else if(n===MAX){fb.className="wb-feedback show ok";fb.innerHTML="<b>十项齐了。</b>点「生成十项全能卡」，看四类分布与缺口。";}else{fb.className="wb-feedback";fb.innerHTML="";}st.textContent="目标 "+age+" 岁 · 已选 "+n+" / 10 项";dim(n);if(generated){hint.textContent="勾选变了：重新点「生成十项全能卡」更新结果。";}soon("outlive-decathlon",{age:age,picks:picks()});}
-function weak(c){for(var i=0;i<CATS.length;i++){if(c[CATS[i][0]]===0){return CATS[i];}}var m=CATS[0];CATS.forEach(function(x){if(c[x[0]]<c[m[0]]){m=x;}});return m;}
-function gap(c){var g=[];CATS.forEach(function(x){var n=c[x[0]];if(n===0){g.push("完全没有「"+x[1]+"」任务");}else if(n===1){g.push("「"+x[1]+"」只有 1 项");}});return g.length?g.join("；")+"。四类对应四条失能路径，缺哪一类，那类场景就先出问题。":"四类都至少 2 项。接下来不是「有没有」，而是「够不够」。";}
-function advice(c){var w=weak(c),head=c[w[0]]<2?"先补「"+w[1]+"」：这一周给它一个能重复的最小动作，先让它不再缺席。":"四类都有覆盖，下一步从最难的一项里挑最小起点，让它每周出现一次。";var note={80:"八十岁是相对近的终点：先保住基础功能，缺口在近几年补上。",90:"九十岁要求多留余量：目标不是刚好够用，而是明显超出当前需求。",100:"一百岁是长期愿景：当方向，别当加码的理由，隔一两年回来改一次。"};return head+(note[age]||note[90])+"怎么练见第 05 课；有伤病或慢性病请先与医生讨论。";}
-function md(){var c=counts(),L=["# 我的百岁十项全能卡","","- 目标年龄："+age+" 岁","- 生成日期："+day(),"- 来源：《超越百岁》长寿工坊 · 工具舱 04（教学练习）","","## 十项清单"];pt().forEach(function(t,i){L.push((i+1)+". "+t[1]+"（主类："+cname(t[2])+"）");});L.push("","## 四类分布");CATS.forEach(function(x){L.push("- "+x[1]+"："+c[x[0]]+" / 10");});L.push("","## 缺口诊断",gap(c),"","## 回推建议",advice(c),"","## 说明","教学练习，不是诊断或训练处方。");return L.join("\n");}
-function render(){var c=counts(),h="<h4>你的百岁十项全能卡 · 目标年龄 "+age+" 岁</h4><p>生成日期："+day()+"（教学练习，已保存在本机）</p><ol>";pt().forEach(function(t){h+="<li>"+t[1]+"　<span class=\"small\">"+cname(t[2])+"</span></li>";});h+="</ol><div class=\"meters tk-meters\">";CATS.forEach(function(x){h+="<div class=\"meter\"><span class=\"m-label\">"+x[1]+"</span><span class=\"m-track\"><i class=\"tk-f-dec\" style=\"width:"+(c[x[0]]/10*100)+"%\"></i></span><span class=\"m-val\">"+c[x[0]]+" / 10</span></div>";});h+="</div><p><b>缺口诊断：</b>"+gap(c)+"</p><p><b>回推建议：</b>"+advice(c)+"</p><p class=\"mini\">教学简化，不是训练处方；怎么练见第 05 课。</p>";out.innerHTML=h;out.classList.remove("tk-off");}
-function reset(){ins.forEach(function(b){b.checked=false;b.parentNode.classList.remove("tk-dim");});generated=0;setAge(90,0);fb.className="wb-feedback";fb.innerHTML="";out.innerHTML="";out.classList.add("tk-off");hint.textContent="勾满 10 项后生成；也可先按真实想法勾，再看缺口。";drop("outlive-decathlon");}
-function gen(){if(picks().length!==MAX){fb.className="wb-feedback show no";fb.innerHTML="<b>还差 "+(MAX-picks().length)+" 项。</b>恰好选满 10 项才能生成。";return;}generated=1;render();fb.className="wb-feedback show ok";fb.innerHTML="<b>已生成。</b>可复制或下载；改动后重新生成即可更新。";hint.textContent="生成后可复制、下载，或继续调整；重置会清空本机记录。";save("outlive-decathlon",{age:age,picks:picks()});}
-all("[data-age]",ageWrap).forEach(function(b){b.addEventListener("click",function(){setAge(parseInt(b.getAttribute("data-age"),10),1);});});
-$("tk-dec-generate").addEventListener("click",gen);
-$("tk-dec-copy").addEventListener("click",function(){if(picks().length!==MAX){fb.className="wb-feedback show no";fb.innerHTML="<b>先选满 10 项并生成。</b>";return;}copyText(md(),function(){fb.className="wb-feedback show ok";fb.innerHTML="<b>已复制到剪贴板。</b>";},function(){fb.className="wb-feedback show no";fb.innerHTML="<b>复制失败，请手动选择或改用下载。</b>";});});
-$("tk-dec-download").addEventListener("click",function(){if(picks().length!==MAX){fb.className="wb-feedback show no";fb.innerHTML="<b>先选满 10 项并生成。</b>";return;}download("超越百岁-百岁十项全能卡.md",md());fb.className="wb-feedback show ok";fb.innerHTML="<b>已开始下载 .md 文件。</b>";});
-$("tk-dec-reset").addEventListener("click",reset);
-if(sv&&typeof sv==="object"&&Array.isArray(sv.picks)){ins.forEach(function(b){b.checked=sv.picks.indexOf(b.value)>=0;});}
-if(sv&&typeof sv==="object"&&typeof sv.age==="number"){setAge([80,90,100].indexOf(sv.age)>=0?sv.age:90,0);}else{st.textContent="目标 90 岁 · 已选 "+picks().length+" / 10 项";}
-dim(picks().length);
-})();
+function renderCheck() {
+  var scores = sliders.map(function (s) { return Number(s ? s.value : 0); });
+  scores.forEach(function (v, i) { if (vals[i]) vals[i].textContent = String(v); });
+  var total = scores.reduce(function (a, b) { return a + b; }, 0);
+  var habit = (habitEl && habitEl.value.trim()) || "当前目标行为";
+  saveJSON("balance-tk-check", { habit: habitEl ? habitEl.value : "", scores: scores });
 
-/* 05 运动周处方器（与第 05 课同一折算口径） */
-(function(){
-var V=[["stability","稳定性练习","稳定性","天",3,"每周 ≥3 天",10],["strength","力量训练","力量","次",2,"每周 ≥2 次",30],["aerobic","有氧基础","有氧基础","分钟",120,"每周 ≥120 分钟",1],["hiit","VO2max 高强度","高强度","分钟",20,"每周 ≥20 分钟",1]];
-if(!$("tk-ex-aerobic")){return;}
-var total=$("tk-ex-total"),pass=$("tk-ex-pass"),diag=$("tk-ex-diag"),out=$("tk-ex-out"),fb=$("tk-ex-feedback"),st=$("tk-ex-status"),sy=$("tk-ex-say");
-var submitted=0,sv=load("outlive-exercise",null),HINT={stability:"靠频率，不靠单次时长",strength:"从每周两次全身训练开始",aerobic:"拆成两三次短时段",hiit:"先有地基，再加快间歇"};
-function num(el){var n=parseInt(el.value,10);return isNaN(n)?0:n;}
-function stat(v,t){if(v>=t){return"达标";}if(v>0&&v>=t*.6){return"接近";}return v>0?"不足":"缺失";}
-function build(){var r=[],tt=0,i,v;for(i=0;i<V.length;i++){v=num($("tk-ex-"+V[i][0]));r.push({d:V[i],v:v,s:stat(v,V[i][4])});tt+=v*V[i][6];}var pc=0,f=null;for(i=0;i<r.length;i++){if(r[i].s==="达标"){pc++;continue;}var g=(r[i].d[4]-r[i].v)/r[i].d[4];if(!f||g>f.g+1e-9){f={r:r[i],g:g};}}return{r:r,total:tt,pass:pc,focus:f};}
-function adv(m){if(m.pass===4){return "四类都到了教学量级：别急着加量，先观察几周睡眠、疲劳与小伤。";}var z=[];m.r.forEach(function(r){if(r.v===0){z.push(r.d[2]);}});if(z.length>=2){return "缺 "+z.length+" 类（"+z.join("、")+"）：先挑最容易起步的一类加一个最小动作，一周后再加第二类。";}if(z.length===1){return "缺的是"+z[0]+"：先给它一个固定的每周位置，比把已有的一类练得更狠更划算。";}if(m.focus){return "离齐四类最近的缺口是"+m.focus.r.d[2]+"（现在 "+m.focus.r.v+" "+m.focus.r.d[3]+"，教学量级 "+m.focus.r.d[5]+"）。";}return "先把四个滑杆按真实的一周拨一遍。";}
-function paint(u){var m=build(),i,r;for(i=0;i<m.r.length;i++){r=m.r[i];$("tk-ex-"+r.d[0]+"-out").textContent=r.v+" "+r.d[3]+" · "+r.s;}total.textContent=m.total;pass.textContent=m.pass+" / 4";st.textContent="每周折算约 "+m.total+" 分钟 · 达标 "+m.pass+" / 4";diag.textContent="折算口径：有氧与高强度按分钟计，力量每次按 30 分钟、稳定性每天按 10 分钟（与第 05 课同一口径）。"+adv(m);if(submitted){renderOut(m);renderFb(m);}if(u){soon("outlive-exercise",{aerobic:num($("tk-ex-aerobic")),hiit:num($("tk-ex-hiit")),strength:num($("tk-ex-strength")),stability:num($("tk-ex-stability"))});flash(sy,"✓ 已自动保存到本机","ok");}}
-function renderOut(m){var h="<h4>这周处方 · 四个格子</h4><ul>";m.r.forEach(function(r){h+="<li><b>"+r.d[1]+"</b>："+r.v+" "+r.d[3]+"（教学量级 "+r.d[5]+"）——"+(r.s==="达标"?"达标":r.s+"，"+HINT[r.d[0]])+"</li>";});h+="</ul><p><b>每周折算 "+m.total+" 分钟，四类达标 "+m.pass+" / 4。</b>"+(m.focus?"最该先补：<b>"+m.focus.r.d[1]+"</b>。":"四类都在教学量级上。")+"</p><p><b>下一周只加这一件：</b>"+adv(m)+"</p><p>教学量级，不构成运动处方；有伤病、心血管疾病、孕产期或长期不运动者，请先与医生或康复专业人士讨论。</p>";out.innerHTML=h;out.classList.remove("tk-off");}
-function renderFb(m){var ok=m.pass===4;fb.className="wb-feedback show "+(ok?"ok":"no");fb.innerHTML="<b>"+(ok?"四类齐了。":"还有 "+(4-m.pass)+" 类没到线，先补结构。")+"</b>每周折算约 <b>"+m.total+" 分钟</b>，达标 <b>"+m.pass+" / 4</b>。逐项说明见结果区。";}
-if(sv&&typeof sv==="object"){["aerobic","hiit","strength","stability"].forEach(function(k){var el=$("tk-ex-"+k);if(el&&typeof sv[k]==="number"){el.value=sv[k];}});}
-["tk-ex-aerobic","tk-ex-hiit","tk-ex-strength","tk-ex-stability"].forEach(function(id){$(id).addEventListener("input",function(){paint(1);});});
-$("tk-ex-submit").addEventListener("click",function(){submitted=1;var m=build();renderOut(m);renderFb(m);sy.textContent="已保存到本机；继续调滑杆，读数会同步更新。";save("outlive-exercise",{aerobic:num($("tk-ex-aerobic")),hiit:num($("tk-ex-hiit")),strength:num($("tk-ex-strength")),stability:num($("tk-ex-stability"))});});
-$("tk-ex-reset").addEventListener("click",function(){$("tk-ex-aerobic").value=90;$("tk-ex-hiit").value=0;$("tk-ex-strength").value=1;$("tk-ex-stability").value=0;submitted=0;out.innerHTML="";out.classList.add("tk-off");fb.className="wb-feedback";fb.innerHTML="";drop("outlive-exercise");paint(0);flash(sy,"已重置为初始状态","warn");});
-paint(0);
-})();
+  var level = "";
+  var advice = "";
+  var cls = "tk-out";
+  if (total <= 12) {
+    level = "轻度倾斜（" + total + " / 40）";
+    advice = "天平目前仍在可控区间。建议先设置一条简单的「时间绳」或「停止线索」，防止耐受悄悄爬升。";
+    cls = "tk-out ok";
+  } else if (total <= 25) {
+    level = "中度失衡（" + total + " / 40）";
+    advice = "已出现较明显的想要-喜欢分离或事后空虚。建议立刻在下方生成「四绳自缚卡」，并尝试 14–30 天暂停校准。";
+  } else {
+    level = "重度透支（" + total + " / 40）";
+    advice = "该行为已显著压低基线并挤占现实生活。优先用物理隔离切断零摩擦入口；若涉及物质依赖或伴随持续情绪崩溃，请尽快联系专业医生或心理支持。";
+    cls = "tk-out warn";
+  }
+  if (checkOut) {
+    checkOut.className = cls;
+    checkOut.innerHTML = "<b>" + habit.replace(/</g, "&lt;") + " · " + level + "</b><br>" + advice;
+  }
+}
+sliders.forEach(function (s) { if (s) s.addEventListener("input", renderCheck); });
+if (habitEl) habitEl.addEventListener("input", renderCheck);
+renderCheck();
 
-/* 06 五支柱周卡 */
-(function(){
-var P=[["sport","运动","tk-week-sport"],["food","营养","tk-week-food"],["sleep","睡眠","tk-week-sleep"],["mood","情绪健康","tk-week-mood"],["med","测量与就医","tk-week-med"]];
-var sel={},ok=1;P.forEach(function(p){sel[p[0]]=$(p[2]);if(!sel[p[0]]){ok=0;}});if(!ok){return;}
-var st=$("tk-week-status"),msg=$("tk-week-msg"),out=$("tk-week-out"),hint=$("tk-week-hint"),radios=all('input[name="tk-week-focus"]'),sv=load("outlive-week",null);
-function focus(){for(var i=0;i<radios.length;i++){if(radios[i].checked){return radios[i].value;}}return "sport";}
-function act(k){return sel[k].options[sel[k].selectedIndex].text;}
-function pname(k){for(var i=0;i<P.length;i++){if(P[i][0]===k){return P[i][1];}}return k;}
-function picks(){var o={};P.forEach(function(p){o[p[0]]=sel[p[0]].selectedIndex;});return o;}
-function cardText(){var f=focus(),L=[];P.forEach(function(p){L.push(p[1]+"："+act(p[0]));});L.push("","本周只做这一件："+pname(f)+"——"+act(f),"","周五复盘三问：","1. 哪一件真的发生了？发生了什么？","2. 哪一件被什么挡住了？是时间、体力，还是情绪？","3. 下周只保留哪一件，只改哪一件？");return L.join("\n");}
-function md(){return "# 我的五支柱周卡\n\n- 生成日期："+day()+"\n- 来源：《超越百岁》长寿工坊 · 工具舱 06（教学练习）\n\n"+cardText()+"\n\n## 说明\n教学练习，不是医疗或运动处方。\n";}
-function render(){out.innerHTML="<h4>我的五支柱周卡 · 教学练习</h4><p>生成日期："+day()+"（已保存在本机）</p><div class=\"tk-weekcard\"></div><p class=\"mini\">教学练习，不是医疗或运动处方。</p>";out.querySelector(".tk-weekcard").textContent=cardText();out.classList.remove("tk-off");}
-function onChoice(u){st.textContent="本周重点："+pname(focus())+" · 尚未生成";if(u){soon("outlive-week",{picks:picks(),focus:focus()});if(!out.classList.contains("tk-off")){render();}}}
-if(sv&&typeof sv==="object"){if(sv.picks&&typeof sv.picks==="object"){P.forEach(function(p){if(typeof sv.picks[p[0]]==="number"){sel[p[0]].selectedIndex=clamp(sv.picks[p[0]],0,sel[p[0]].options.length-1);}});}if(typeof sv.focus==="string"){radios.forEach(function(r){r.checked=r.value===sv.focus;});}}
-P.forEach(function(p){sel[p[0]].addEventListener("change",function(){onChoice(1);});});
-radios.forEach(function(r){r.addEventListener("change",function(){onChoice(1);});});
-$("tk-week-generate").addEventListener("click",function(){render();msg.className="wb-feedback show ok";msg.innerHTML="<b>周卡已生成。</b>可复制或下载；只选一个重点是刻意的——五件事同时改，通常一件也留不下。";hint.textContent="生成后可复制、下载；重置会清空本机记录。";st.textContent="已生成 · 本周重点："+pname(focus());save("outlive-week",{picks:picks(),focus:focus()});});
-$("tk-week-copy").addEventListener("click",function(){copyText(md(),function(){msg.className="wb-feedback show ok";msg.innerHTML="<b>已复制到剪贴板。</b>";},function(){msg.className="wb-feedback show no";msg.innerHTML="<b>复制失败，请手动选择或改用下载。</b>";});});
-$("tk-week-download").addEventListener("click",function(){download("超越百岁-五支柱周卡.md",md());msg.className="wb-feedback show ok";msg.innerHTML="<b>已开始下载 .md 文件。</b>";});
-$("tk-week-reset").addEventListener("click",function(){P.forEach(function(p){sel[p[0]].selectedIndex=0;});radios.forEach(function(r,i){r.checked=i===0;});out.innerHTML="";out.classList.add("tk-off");msg.className="wb-feedback";msg.innerHTML="";st.textContent="五个领域已就位 · 尚未生成";hint.textContent="生成后可复制或下载；选择会自动保存在本机。";drop("outlive-week");});
-onChoice(0);
-})();
-})();
-</script>
+if (checkSave) {
+  checkSave.addEventListener("click", function () {
+    var scores = sliders.map(function (s) { return Number(s.value); });
+    var total = scores.reduce(function (a, b) { return a + b; }, 0);
+    var habit = (habitEl && habitEl.value.trim()) || "未命名行为";
+    var text = "目标行为：" + habit + "\n总分：" + total + "/40（落差 " + scores[0] + " / 耐受 " + scores[1] + " / 空虚 " + scores[2] + " / 挤占 " + scores[3] + "）";
+    if (window.BALANCE && window.BALANCE.saveNote) {
+      window.BALANCE.saveNote("toolkit-balance-check", text);
+      if (checkStatus) checkStatus.textContent = "✓ 已写入自察簿，可在平衡词典底部统一导出";
+    }
+  });
+}
+
+/* ---------- 02 四绳自缚卡 ---------- */
+var bindIds = ["tk-b1", "tk-b2", "tk-b3", "tk-b4"];
+var bindLabels = ["物理/空间绳", "时间绳", "类别绳", "诚实/社会绳"];
+var bindEls = bindIds.map(function (id) { return document.getElementById(id); });
+var bindPreview = document.getElementById("tk-bind-preview");
+var bindCopy = document.getElementById("tk-bind-copy");
+var bindSave = document.getElementById("tk-bind-save");
+var bindStatus = document.getElementById("tk-bind-status");
+
+var savedBind = loadJSON("balance-tk-binding", {});
+bindEls.forEach(function (el, i) { if (el && savedBind[bindIds[i]]) el.value = savedBind[bindIds[i]]; });
+
+function buildBindText() {
+  var lines = [];
+  var data = {};
+  bindEls.forEach(function (el, i) {
+    var v = el ? el.value.trim() : "";
+    data[bindIds[i]] = el ? el.value : "";
+    if (v) lines.push("· " + bindLabels[i] + "：" + v);
+  });
+  saveJSON("balance-tk-binding", data);
+  return lines;
+}
+
+function renderBind() {
+  var lines = buildBindText();
+  if (!bindPreview) return;
+  if (!lines.length) {
+    bindPreview.textContent = "填写任意一项，下面会实时生成你的自缚卡摘要。";
+  } else {
+    bindPreview.innerHTML = "<b>我的四绳自缚卡</b><br>" + lines.map(function (l) { return l.replace(/</g, "&lt;"); }).join("<br>");
+  }
+}
+bindEls.forEach(function (el) { if (el) el.addEventListener("input", renderBind); });
+renderBind();
+
+if (bindCopy) {
+  bindCopy.addEventListener("click", function () {
+    var lines = buildBindText();
+    if (!lines.length) { if (bindStatus) bindStatus.textContent = "请先填写至少一条护栏"; return; }
+    var text = "【四绳自缚卡】\n" + lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (bindStatus) bindStatus.textContent = "✓ 已复制到剪贴板";
+      });
+    } else {
+      if (bindStatus) bindStatus.textContent = "请手动选择上方预览区复制";
+    }
+  });
+}
+if (bindSave) {
+  bindSave.addEventListener("click", function () {
+    var lines = buildBindText();
+    if (!lines.length) { if (bindStatus) bindStatus.textContent = "请先填写至少一条护栏"; return; }
+    if (window.BALANCE && window.BALANCE.saveNote) {
+      window.BALANCE.saveNote("toolkit-self-binding", lines.join("\n"));
+      if (bindStatus) bindStatus.textContent = "✓ 已存入自察簿";
+    }
+  });
+}
+
+/* ---------- 03 渴求冲浪计时器 ---------- */
+var clockEl = document.getElementById("tk-clock");
+var phaseEl = document.getElementById("tk-phase");
+var startBtn = document.getElementById("tk-t-start");
+var shortBtn = document.getElementById("tk-t-short");
+var pauseBtn = document.getElementById("tk-t-pause");
+var resetBtn = document.getElementById("tk-t-reset");
+var tStatus = document.getElementById("tk-t-status");
+
+var totalSec = 600;
+var leftSec = 600;
+var timerId = null;
+
+function fmtClock(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function paintTimer() {
+  if (clockEl) clockEl.textContent = fmtClock(leftSec);
+  if (!phaseEl) return;
+  if (leftSec === 0) {
+    phaseEl.innerHTML = "<small>DONE · 浪峰已过</small>这一阵冲动已经被你完整目送过去了。现在重新给冲动打个分，通常已经明显下降。";
+    return;
+  }
+  var ratio = 1 - leftSec / Math.max(1, totalSec);
+  if (!timerId && leftSec === totalSec) {
+    phaseEl.innerHTML = "<small>READY · 准备就绪</small>先给此刻的冲动打个分（1–10），按下「开始冲浪」后把手离开诱惑源。";
+  } else if (ratio < 0.3) {
+    phaseEl.innerHTML = "<small>PHASE 1 · 识别起浪</small>注意身体哪里在发紧（胸口、手指、下巴）——只描述感觉，不评判，也不立刻行动。";
+  } else if (ratio < 0.7) {
+    phaseEl.innerHTML = "<small>PHASE 2 · 稳住浪峰</small>大脑正在编造「就看一眼没事」的理由。放慢呼气（吸 4 秒、呼 6 秒），让念头自己飘过去。";
+  } else {
+    phaseEl.innerHTML = "<small>PHASE 3 · 观察退潮</small>冲动不是一条直线上升的墙，它正在自然回落。想好计时结束后要去做哪一件绿灯小事。";
+  }
+}
+
+function startTimer(sec) {
+  if (sec) { totalSec = sec; leftSec = sec; }
+  if (timerId) clearInterval(timerId);
+  if (pauseBtn) { pauseBtn.disabled = false; pauseBtn.textContent = "暂停"; }
+  if (tStatus) tStatus.textContent = "计时进行中…";
+  paintTimer();
+  timerId = setInterval(function () {
+    leftSec = Math.max(0, leftSec - 1);
+    paintTimer();
+    if (leftSec === 0) {
+      clearInterval(timerId);
+      timerId = null;
+      if (pauseBtn) pauseBtn.disabled = true;
+      if (tStatus) tStatus.textContent = "✓ 完成一次渴求冲浪";
+    }
+  }, 1000);
+}
+
+if (startBtn) startBtn.addEventListener("click", function () { startTimer(600); });
+if (shortBtn) shortBtn.addEventListener("click", function () { startTimer(180); });
+if (pauseBtn) {
+  pauseBtn.addEventListener("click", function () {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+      pauseBtn.textContent = "继续";
+      if (tStatus) tStatus.textContent = "已暂停";
+    } else if (leftSec > 0) {
+      startTimer();
+    }
+  });
+}
+if (resetBtn) {
+  resetBtn.addEventListener("click", function () {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    totalSec = 600; leftSec = 600;
+    if (pauseBtn) { pauseBtn.disabled = true; pauseBtn.textContent = "暂停"; }
+    if (tStatus) tStatus.textContent = "";
+    paintTimer();
+  });
+}
+paintTimer();
+
+/* ---------- 04 30 天校准打卡盘 ---------- */
+var daysEl = document.getElementById("tk-days");
+var daysSum = document.getElementById("tk-days-summary");
+var daysSave = document.getElementById("tk-days-save");
+var daysReset = document.getElementById("tk-days-reset");
+var daysStatus = document.getElementById("tk-days-status");
+
+var daysState = loadJSON("balance-tk-days", {});
+
+function renderDays() {
+  if (!daysEl) return;
+  daysEl.innerHTML = "";
+  var doneCount = 0;
+  var lapseCount = 0;
+  for (var d = 1; d <= 30; d++) {
+    (function (day) {
+      var st = daysState[day] || 0; // 0 未打, 1 守住, 2 滑倒
+      if (st === 1) doneCount++;
+      if (st === 2) lapseCount++;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tk-day" + (st === 1 ? " done" : st === 2 ? " lapse" : "");
+      btn.textContent = "D" + (day < 10 ? "0" + day : day);
+      btn.title = st === 1 ? "已守住（再点标为滑倒）" : st === 2 ? "滑倒复盘（再点清空）" : "点击标为已守住";
+      btn.addEventListener("click", function () {
+        daysState[day] = ((daysState[day] || 0) + 1) % 3;
+        if (!daysState[day]) delete daysState[day];
+        saveJSON("balance-tk-days", daysState);
+        renderDays();
+      });
+      daysEl.appendChild(btn);
+    })(d);
+  }
+  if (daysSum) {
+    var msg = "已守住 <b>" + doneCount + " / 30</b> 天";
+    if (lapseCount) msg += "，记录滑倒 <b>" + lapseCount + "</b> 次（不破窗，继续推进）";
+    if (doneCount >= 14 && doneCount < 30) msg += "。已跨过最难熬的前两周稳态回调期！";
+    else if (doneCount === 30) msg += "。已完成完整 30 天校准周期，可以回第 08 课决定下一步护栏。";
+    daysSum.innerHTML = msg;
+  }
+}
+renderDays();
+
+if (daysSave) {
+  daysSave.addEventListener("click", function () {
+    var doneList = [], lapseList = [];
+    for (var d = 1; d <= 30; d++) {
+      if (daysState[d] === 1) doneList.push("D" + d);
+      if (daysState[d] === 2) lapseList.push("D" + d);
+    }
+    var text = "30 天校准进度：已守住 " + doneList.length + " 天" + (lapseList.length ? "，滑倒 " + lapseList.length + " 次（" + lapseList.join("、") + "）" : "");
+    if (window.BALANCE && window.BALANCE.saveNote) {
+      window.BALANCE.saveNote("toolkit-30day-reset", text);
+      if (daysStatus) daysStatus.textContent = "✓ 已同步到自察簿";
+    }
+  });
+}
+if (daysReset) {
+  daysReset.addEventListener("click", function () {
+    if (!window.confirm("确定清空 30 天打卡记录吗？")) return;
+    daysState = {};
+    saveJSON("balance-tk-days", daysState);
+    renderDays();
+    if (daysStatus) daysStatus.textContent = "已清空";
+  });
+}
+})();</script>
 </body>
 </html>

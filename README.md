@@ -1,6 +1,6 @@
 # Interactive Books · 交互式书房
 
-把 **31 本经典书籍** 改造成可以亲手操作的交互式教程（实验台 / 工作台 / 推演站 / 随堂测验）。
+把 **30 本经典书籍** 改造成可以亲手操作的交互式教程（实验台 / 工作台 / 推演站 / 随堂测验）。
 
 - **在线直接阅读**：https://cyclez2000.github.io/interactive-books/
 - **纯静态零依赖**：全部由原生 HTML / CSS / JavaScript 构建，下载后直接双击根目录 `index.html` 即可离线使用。
@@ -26,7 +26,7 @@ python -m http.server 8000
 # 然后访问 http://localhost:8000
 ```
 
-## 全套书目（共 31 本）
+## 全套书目（共 30 本）
 
 ### 商业与投资（7 本）
 
@@ -68,13 +68,12 @@ python -m http.server 8000
 | [《成瘾》](https://cyclez2000.github.io/interactive-books/books/%E6%88%90%E7%98%BE-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八课交互式教程 | 把《成瘾》的快乐-疼痛天平拆成八台可以动手的实验台：快感与痛感、多巴胺、耐受与戒断、数字产品、归因、自缚、诚实与疼痛、30 天校准。不背概念，每课动手。 |
 | [《非暴力沟通》](https://cyclez2000.github.io/interactive-books/books/%E9%9D%9E%E6%9A%B4%E5%8A%9B%E6%B2%9F%E9%80%9A-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 交互式教程 | 围绕马歇尔·卢森堡《非暴力沟通》制作的交互式练习教程：观察、感受、需要、请求四要素，八间可以动手的工作台，练习把指责翻译成连接。纯静态，无需联网。 |
 
-### 习惯、成长与健康（7 本）
+### 习惯、成长与健康（6 本）
 
 | 书名 | 交互主题 | 简介 |
 | :--- | :--- | :--- |
-| [《原子习惯》](https://cyclez2000.github.io/interactive-books/books/%E5%8E%9F%E5%AD%90%E4%B9%A0%E6%83%AF-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 交互式教程 | 围绕詹姆斯·克利尔《原子习惯》制作的交互式教程：八张习惯实验台，亲手算复利、改系统、投身份票、设计提示与阻力，练习把「我要改变」变成明天就能执行的动作。纯静态，无需联网。 |
+| [《原子习惯》](https://cyclez2000.github.io/interactive-books/books/%E5%8E%9F%E5%AD%90%E4%B9%A0%E6%83%AF-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 交互式教程 | 围绕詹姆斯·克利尔《原子习惯》（又译《掌控习惯》/ Atomic Habits）制作的交互式教程：八张习惯实验台，亲手算复利、改系统、投身份票、设计提示与阻力，练习把「我要改变」变成明天就能执行的动作。纯静态，无需联网。 |
 | [《慢生产力》](https://cyclez2000.github.io/interactive-books/books/%E6%85%A2%E7%94%9F%E4%BA%A7%E5%8A%9B-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八堂把工作调回人类节奏的练习课 | 把卡尔·纽波特《慢生产力》的三条原则拆成八张可以动手的节律仪：活动审计、WIP 上限、请求分流、年度节律、深工日课表、质量复利、打磨工序、慢周卡。不背概念，每课动手。 |
-| [《掌控习惯》](https://cyclez2000.github.io/interactive-books/books/%E6%8E%8C%E6%8E%A7%E4%B9%A0%E6%83%AF-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 交互式教程 | 围绕詹姆斯·克利尔《掌控习惯》制作的交互式教程：八块习惯控制面板，亲手算复利、改默认设置、签身份工牌、扫描提示、调谐激励、降低启动扭矩、接上反馈，把「我要改变」变成明天就能运行的一套默认设置。纯静态，无需联网。 |
 | [《超越百岁》](https://cyclez2000.github.io/interactive-books/books/%E8%B6%85%E8%B6%8A%E7%99%BE%E5%B2%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八课交互式教程 | 把《超越百岁》的框架拆成八张可以动手的长寿记录盘：寿命与健康跨度、医学 3.0、四骑士、百岁十项全能、运动、营养、睡眠、情绪健康。不背概念，每课动手。 |
 | [《远见》](https://cyclez2000.github.io/interactive-books/books/%E8%BF%9C%E8%A7%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八堂用 45 年看今天的职业规划课 | 把布赖恩·费瑟斯通豪《远见》的长期职业思维拆成八张可以动手的观测台：45 年定位、阶段分拣、燃料盘点、职场数学、价值记分卡、100 小时账本、路径向导、年度策略卡。不背概念，每课动手。 |
 | [《随他们去》](https://cyclez2000.github.io/interactive-books/books/%E9%9A%8F%E4%BB%96%E4%BB%AC%E5%8E%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 10 个练习站，把两句话变成行动 | 把梅尔·罗宾斯《随他们去》（The Let Them Theory）做成 10 个可以动手的练习站：控制审计、压力分流、评价拆弹、情绪对话、决定对齐、比较分类、友谊仪表盘、影响与帮助、爱情与结束。 |
@@ -94,7 +93,7 @@ python -m http.server 8000
 ```text
 interactive-books/
 ├── index.html          # 统一书架总入口（搜索 / 分类筛选 / 夜间模式 / 随机抽书）
-├── books/              # 31 本独立交互式教程（每本均可单独离线打开）
+├── books/              # 30 本独立交互式教程（每本均可单独离线打开）
 ├── README.md
 └── LICENSE
 ```
