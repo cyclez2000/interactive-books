@@ -3,21 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 08 课 · 执行与 WADM 决策矩阵 — 《百万富翁快车道》快车道驾驶舱</title>
-<meta name="description" content="用 WADM 加权平均决策矩阵对比两个关键选项，并生成可执行的 90 天快车道启动卡。">
+<title>第 08 课 · 从点子到资产 — 《百万富翁快车道》快车道驾驶舱</title>
+<meta name="description" content="WADM 加权决策矩阵与 90 天启动卡：把三个候选方向按五项标准打分，选出该做的那一个，再写下 30/60/90 天里程碑、一个指标与止损线。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css">
 <style>
-.tb-back { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; }
-.c08-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-.c08-names input { width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font-size: 13.5px; }
-.c08-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--card); border: 1px solid var(--line-strong); margin-bottom: 12px; }
-.c08-tbl th, .c08-tbl td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: left; }
-.c08-tbl thead th { border-top: 0; background: var(--paper-2); font-family: var(--mono); font-size: 10px; color: var(--jin-2); }
-.c08-tbl input[type="number"] { width: 62px; padding: 4px 6px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font-family: var(--mono); }
-.c08-res { padding: 14px 16px; border-left: 4px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 28%, var(--card)); font-size: 13.5px; line-height: 1.85; }
-.c08-res b { color: var(--ink); }
-@media (max-width: 680px) { .c08-names { grid-template-columns: 1fr; } }
+/* ===== 第 08 课私有样式 c08- ===== */
+.c08-step { margin: 0 0 18px; padding: 0 0 16px; border-bottom: 1px dashed var(--line-strong); }
+.c08-step:last-of-type { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.c08-steplabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--dian-2); text-transform: uppercase; margin: 0 0 9px; }
+.c08-steplabel b { font-family: var(--serif); font-size: 13.5px; letter-spacing: 0.02em; color: var(--ink); text-transform: none; }
+.c08-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 0 0 12px; }
+.c08-opt { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 42%, var(--card)); padding: 9px 11px 8px; }
+.c08-opt label { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; color: var(--muted); margin: 0 0 4px; }
+.c08-opt input { width: 100%; border: 1px solid var(--line-strong); background: var(--card); padding: 7px 9px; font-family: inherit; font-size: 13px; color: var(--ink); border-radius: 2px; }
+.c08-opt input:focus { outline: none; border-color: var(--dian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dian) 14%, transparent); }
+.c08-matrix { overflow-x: auto; margin: 0 0 12px; border: 1px solid var(--line); }
+.c08-matrix table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 12px; }
+.c08-matrix th, .c08-matrix td { border-bottom: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+.c08-matrix thead th { background: color-mix(in srgb, var(--panel) 92%, var(--card)); color: var(--panel-ink); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; font-weight: 400; white-space: nowrap; }
+.c08-matrix tbody tr:last-child td { border-bottom: 0; }
+.c08-matrix .c08-crit { font-size: 12px; color: var(--ink-2); }
+.c08-matrix .c08-crit b { display: block; font-size: 12px; color: var(--ink); }
+.c08-matrix .c08-w { width: 118px; }
+.c08-matrix .c08-w input[type="range"] { width: 62px; vertical-align: middle; accent-color: var(--dian); }
+.c08-matrix .c08-wv { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-left: 4px; }
+.c08-matrix input[type="number"] { width: 62px; border: 1px solid var(--line-strong); background: var(--card); padding: 5px 6px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+.c08-totals { display: grid; gap: 6px; margin: 0 0 12px; }
+.c08-total { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(0, 2fr) 64px; gap: 10px; align-items: center; }
+.c08-total .c08-tn { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c08-total .c08-tb { height: 13px; background: var(--paper-3); border: 1px solid var(--line); }
+.c08-total .c08-tb i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--dian-2), var(--dian)); transition: width 0.3s ease; }
+.c08-total .c08-tv { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; }
+.c08-verdict { margin: 0 0 12px; padding: 12px 14px; border-left: 3px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 30%, var(--card)); }
+.c08-verdict h4 { margin: 0 0 6px; font-size: 14px; }
+.c08-verdict p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c08-verdict p:last-child { margin-bottom: 0; }
+.c08-card { display: grid; gap: 9px; margin: 0 0 10px; }
+.c08-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 9px; align-items: start; }
+.c08-row .c08-rk { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--dian-2); padding-top: 9px; }
+.c08-row input, .c08-row textarea { width: 100%; border: 1px solid var(--line-strong); background: var(--card); padding: 8px 10px; font-family: inherit; font-size: 13px; line-height: 1.65; color: var(--ink); border-radius: 2px; resize: vertical; }
+.c08-row input:focus, .c08-row textarea:focus { outline: none; border-color: var(--dian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dian) 14%, transparent); }
+.c08-checks { display: grid; gap: 7px; margin: 0 0 12px; }
+.c08-check { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line); background: var(--card); padding: 9px 11px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); cursor: pointer; }
+.c08-check input { flex: none; margin: 3px 0 0; width: 15px; height: 15px; accent-color: var(--dian); }
+.c08-check span b { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); font-weight: 400; margin-right: 5px; }
+.c08-check input:checked ~ span { color: var(--ink); font-weight: 600; }
+.c08-bound { display: none; margin: 10px 0 0; padding: 11px 13px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 26%, var(--card)); font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c08-bound.show { display: block; }
+.c08-out { display: none; margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 28%, var(--card)); }
+.c08-out.show { display: block; }
+.c08-out h4 { margin: 0 0 7px; font-size: 15px; }
+.c08-out p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.c08-out p:last-child { margin-bottom: 0; }
+.c08-out .c08-kai { font-family: var(--kai); font-size: 13px; color: var(--ink); }
+@media (max-width: 820px) {
+  .c08-opts { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body data-chapter="ch08">
@@ -27,152 +69,437 @@
 <span class="tb-spacer"></span>
 <a class="tb-back" href="../../../index.html">← 书房</a>
 <span class="tb-mid">LESSON 08 / 08 · PART IV</span>
+<span class="tb-title">从点子到资产</span>
 <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
 </nav>
 
 <main class="wrap">
+
 <header class="opener">
-<p class="kicker">LESSON 08 · EXECUTION &amp; WADM</p>
-<p class="chapno">第 <b>08</b> / 08 课 · PART IV · 落地与系统 · <span class="coords">约 25 分钟</span></p>
-<h1>执行与决策：<br>把点子变成资产</h1>
-<p class="lede">德马科有一句名言：<b>「好点子是免费的，执行才是无价的。」</b> 同样一个点子，99% 的人卡在犹豫、完美主义或选错方向上。这一课用书里的 **WADM（加权平均决策矩阵）** 帮你把情绪剥离，选出最值得押注的 90 天行动。</p>
-<p class="bookmap">原书对应：<b>第 8 篇（大意）</b> · WADM 加权决策矩阵 · 最坏结果分析（WCCA） · 执行胜过点子</p>
+<p class="kicker">LESSON 08 · FROM IDEA TO ASSET</p>
+<p class="chapno">第 <b>08</b> / 08 课 · PART IV · 落地 · <span class="coords">约 35 分钟</span></p>
+<h1>从点子到资产：<br>验证、决策与 90 天启动</h1>
+<p class="lede">前七课给了你地图、方程、需求与五条戒律。但知道这些，和真的做出来，中间隔着一整条河。原书有一句话说得不客气：点子是免费的，值钱的是执行（大意）。这一课把执行拆成三件可以动手的事：用<b>加权矩阵</b>在几个方向里做出选择，用<b>90 天启动卡</b>把选择变成里程碑，用<b>边界检查</b>确保你没有在做一件自己将来会后悔的事。</p>
+<p class="bookmap">原书对应：<b>执行与决策部分（大意）</b> · 点子与执行 · 验证 · 优先级 · 风险与边界</p>
 </header>
 
+<!-- ================= 实验台 08 ================= -->
 <section class="station">
 <div class="station-head">
-  <span class="station-no">实验台 08</span>
-  <h2>WADM 加权决策矩阵台</h2>
-  <span class="station-sub">WEIGHTED AVERAGE DECISION MATRIX</span>
+<span class="station-no">实验台 08</span>
+<h2>WADM 矩阵与 90 天启动卡</h2>
+<span class="station-sub">WEIGHTED DECISION MATRIX · 90-DAY LAUNCH CARD</span>
 </div>
 <div class="station-body">
-  <div class="workbench">
-    <div class="wb-head">
-      <span class="wb-label">WORKBENCH</span>
-      <span class="wb-title">输入两个纠结的选项，调整权重（1–10）与评分（1–10），自动算清胜者</span>
-      <span class="wb-status">结构化决策</span>
-    </div>
-    <div class="wb-body">
-      <div class="c08-names">
-        <input id="c08-na" type="text" value="选项 A：业余做垂直效率小工具（SaaS）">
-        <input id="c08-nb" type="text" value="选项 B：业余接设计/开发外包私单">
-      </div>
-      <table class="c08-tbl">
-        <thead>
-          <tr>
-            <th>评估维度</th>
-            <th>权重 (1-10)</th>
-            <th>选项 A 得分</th>
-            <th>选项 B 得分</th>
-          </tr>
-        </thead>
-        <tbody id="c08-rows"></tbody>
-      </table>
-      <div id="c08-res" class="c08-res" aria-live="polite"></div>
-      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <button id="c08-save" class="btn solid small" type="button">保存决策结果到驾驶日志</button>
-        <span id="c08-st" class="small"></span>
-      </div>
-    </div>
-  </div>
+
+<div class="toolcard" data-label="工具卡">
+<h3>别再凭感觉选方向</h3>
+<p class="mini">WADM（加权决策矩阵）解决的是一个很具体的问题：手上有三个方向，每个都有道理，选哪个？做法是先把「标准」写清楚、给权重，再逐项打分。它的作用不是替你做决定，而是把「我感觉这个好」拆成「我在哪一项上更看重、哪个方向在哪一项上更强」。之后用 90 天启动卡把选择变成时间表，用边界检查把风险提前摆到桌面上。</p>
 </div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 08 · 教学示例</span></div>
+<p class="quote">两个团队，同样的起点。A 团队花了 18 个月打磨产品：功能越加越多，界面改了四版，内测用户说「挺好的」，但没人付钱。B 团队第 6 周上线了一个只能做一件事的小工具，收费 99 元/年，前 20 个客户是创始人一个个私聊来的；第 10 周他们发现客户最在意的不是功能，而是「能不能导出 Excel」，于是砍掉两个计划中的功能，专做导出。</p>
+<p>18 个月后，A 团队还在等「准备好」，B 团队已经有了 300 个付费用户和一份清晰的迭代清单。这份材料要你判断的不是谁更努力，而是：什么时候算「准备好」？以及，你手上的三个方向，到底该先做哪一个？</p>
+</div>
+
+<div class="workbench" id="c08-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">决策与启动 · 三步：矩阵、启动卡、边界检查</span>
+<span class="wb-status" id="c08-status" aria-live="polite">第一步：写下三个方向</span>
+</div>
+<div class="wb-body">
+
+<div class="c08-step">
+<p class="c08-steplabel">STEP 1 · 加权矩阵 <b>五个标准 × 三个方向</b></p>
+<div class="c08-opts">
+<div class="c08-opt"><label for="c08-a">方向 A</label><input type="text" id="c08-a" maxlength="40" placeholder="例如：装修报价工具"></div>
+<div class="c08-opt"><label for="c08-b">方向 B</label><input type="text" id="c08-b" maxlength="40" placeholder="例如：本地商家短视频代运营"></div>
+<div class="c08-opt"><label for="c08-c">方向 C</label><input type="text" id="c08-c" maxlength="40" placeholder="例如：装修知识付费课"></div>
+</div>
+<div class="c08-matrix">
+<table>
+<thead><tr><th>标准</th><th class="c08-w">权重</th><th>方向 A</th><th>方向 B</th><th>方向 C</th></tr></thead>
+<tbody id="c08-matrix-body"></tbody>
+</table>
+</div>
+<div class="c08-totals" id="c08-totals"></div>
+<div class="c08-verdict" id="c08-verdict"></div>
+</div>
+
+<div class="c08-step">
+<p class="c08-steplabel">STEP 2 · 90 天启动卡 <b>里程碑、指标、止损线</b></p>
+<div class="c08-card">
+<div class="c08-row"><span class="c08-rk">30 天</span><input type="text" id="c08-m30" maxlength="90" placeholder="例如：找 10 个目标客户聊，确认他们上次为报价花了多久"></div>
+<div class="c08-row"><span class="c08-rk">60 天</span><input type="text" id="c08-m60" maxlength="90" placeholder="例如：做出能自动出报价单的最小版本，收 5 笔定金"></div>
+<div class="c08-row"><span class="c08-rk">90 天</span><input type="text" id="c08-m90" maxlength="90" placeholder="例如：20 个付费用户，月留存 80%，或明确放弃"></div>
+<div class="c08-row"><span class="c08-rk">一个指标</span><input type="text" id="c08-metric" maxlength="60" placeholder="例如：每周新增付费用户数"></div>
+<div class="c08-row"><span class="c08-rk">止损线</span><input type="text" id="c08-stop" maxlength="90" placeholder="例如：投入超过 5,000 元或 15 周仍无 3 个付费用户，就停"></div>
+</div>
+<button class="btn ghost small" id="c08-gen" type="button">生成 90 天启动卡</button>
+<div class="c08-out" id="c08-out"></div>
+</div>
+
+<div class="c08-step">
+<p class="c08-steplabel">STEP 3 · 边界检查 <b>六道题，避免做对的事做错</b></p>
+<div class="c08-checks">
+<label class="c08-check"><input type="checkbox" data-bound="b1"><span><b>01</b>我不靠放大别人的焦虑、虚构稀缺或承诺收益来卖东西。</span></label>
+<label class="c08-check"><input type="checkbox" data-bound="b2"><span><b>02</b>我了解这个方向涉及的资质、合同与合规要求，必要时会咨询专业人士。</span></label>
+<label class="c08-check"><input type="checkbox" data-bound="b3"><span><b>03</b>我能承受最坏结果：钱亏光、时间白费，也不至于影响家庭基本生活。</span></label>
+<label class="c08-check"><input type="checkbox" data-bound="b4"><span><b>04</b>我没有把全部积蓄或借来的钱押上去，保留了应急金。</span></label>
+<label class="c08-check"><input type="checkbox" data-bound="b5"><span><b>05</b>我知道这件事会占用多少时间，并和家人/伴侣沟通过。</span></label>
+<label class="c08-check"><input type="checkbox" data-bound="b6"><span><b>06</b>即使它最终失败，这段经历也会留下可复用的能力或资产。</span></label>
+</div>
+<div class="c08-bound" id="c08-bound" aria-live="polite"></div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c08-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c08-submit" type="button">写入驾驶日志</button>
+<button class="btn ghost small" id="c08-reset" type="button">重置</button>
+<span class="hint" id="c08-hint">操作提示：先写方向、调权重、打分；再写启动卡；最后过边界检查。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>加权矩阵能帮你做「选哪个」的决策，但它不能替代验证。分数高的是「结构上更值得试」的方向，不是「一定会成」的答案。真正的答案只有市场能给：有人付钱、有人复购、有人推荐。矩阵的作用，是让你更快走到那一步。</p>
+
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">8.1</span>点子不值钱，证据才值钱</h2>
+<p>每个人都有一堆点子。点子之所以不值钱，是因为它几乎没有成本，也几乎不承担风险：说出来的那一刻很爽，做出来的过程很痛。德马科说得很直白：点子本身没有价值，执行才创造价值（大意）。这不是贬低创意，而是提醒你——市场不会为「我想到了」付钱，只会为「你做出来了，而且解决了我的问题」付钱。</p>
+<p>比「点子」更值钱的是<b>证据</b>：有人愿意付钱、有人愿意复购、有人愿意推荐、有人愿意为它改变原来的习惯。证据不需要等产品完美，它可以在很早的阶段出现：一句「我先付你 200 块，你帮我做一版」，一封「你们什么时候上线」的询问邮件，一次真实的转介绍。没有证据之前，你所有的规划都只是假设。</p>
+<p>这也是为什么「先卖后造」在早期那么有效：它把「我觉得有人需要」换成了「有人真的付了钱」。定金、预付、排队名单，都是低成本的证据。它们不能证明生意一定成，但能证明你不是在对着空气做产品。</p>
 </section>
 
 <section class="prose">
-  <h2>防踩坑的最后一道闸门：WCCA（最坏结果分析）</h2>
-  <p>在按下启动键之前，做一次 3 分钟的 **WCCA（Worst-Case Consequence Analysis）**：</p>
-  <ol>
-    <li>这件事最坏的结果是什么？（比如损失 3 个月业余时间 + 500 元服务器费）</li>
-    <li>这个最坏结果发生的概率有多大？</li>
-    <li>我能承受吗？——如果答案是「完全能承受，不会毁掉生活底盘」，那就立刻动手，别再用「还没准备好」拖延一年。</li>
-  </ol>
+<h2><span class="h2no">8.2</span>最小可验证动作：MVP 不是产品，是证据</h2>
+<p>很多人把 MVP（最小可行产品）理解成「做一个功能少一点的版本」。更准确的理解是：<b>用最小的成本，拿到最关键的那个证据</b>。如果你不确定客户愿不愿意付钱，最小可验证动作可能是一张预售页，而不是一个 App；如果你不确定客户最在意哪个功能，最小动作可能是十次访谈，而不是写代码。</p>
+<p>判断最小动作是否合格，有三个标准。<b>便宜</b>：成本低到失败也不心疼。<b>快</b>：几天到几周能完成，而不是几个月。<b>可证伪</b>：结果能明确告诉你「继续」或「停」，而不是「再看看吧」。满足这三条的，才叫验证；不满足的，通常只是「我们开始做项目了」。</p>
+<div class="callout tip"><span class="tag">做法</span><p>把你想做的产品写成一句假设：「如果我做出【某个东西】，【某类人】会愿意付【多少钱】来买」。然后问：验证这句话最便宜的方式是什么？通常是找人聊、收定金、做一个可点击的原型，而不是先写三个月的代码。</p></div>
 </section>
 
-<section class="sec">
-  <div class="quiz" data-answer="a">
-    <p class="q"><b>随堂测 01.</b> 为什么德马科说「好点子其实不值钱」？</p>
-    <div class="opts">
-      <button class="opt" type="button" data-k="a">A. 因为点子只是起点（乘数为 0），只有落地执行、客户反馈与持续迭代才能把点子变成资产</button>
-      <button class="opt" type="button" data-k="b">B. 因为所有好点子都已经被申请专利了</button>
-      <button class="opt" type="button" data-k="c">C. 因为快车道不需要任何商业点子</button>
-    </div>
-    <p class="mark"></p>
-    <p class="explain">解析：好点子没有执行等于零；哪怕是已有的成熟需求，只要你执行得更省心、更专注、客服更好，一样能切走大块市场。</p>
-  </div>
+<section class="prose">
+<h2><span class="h2no">8.3</span>单位经济：一笔生意能不能成立</h2>
+<p>产品有人买，不等于生意能成立。你还要看单位经济：<b>每位客户带来的收入，能不能覆盖获取和服务他的成本</b>。三个数字最关键：客单价、毛利率、获客成本。客单价太低，就要靠海量用户；毛利率太低，卖得越多越累；获客成本高于客户终身价值，就是每卖一单亏一单，规模越大亏得越快。</p>
+<p>很多创业故事只讲增长，不讲单位经济，因为单位经济不好看。但对个人创业者来说，单位经济尤其重要：你没有融资可以烧，没有大团队可以摊薄成本，每一单亏钱都会直接吃掉你的本金和信心。先把一笔生意的账算正，再谈放大。</p>
+<p>还有一个容易被忽略的成本：<b>你的时间</b>。如果你每单要花五小时服务，那即便毛利看起来不错，你实际上还是在用时间换钱。把时间成本算进去，很多「赚钱」的项目其实不赚钱——它只是把你上班的时薪，换成了更低的时薪。</p>
 </section>
 
-<section class="notebox" data-note="ch08-90day">
-  <h4>驾驶日志 · 第 08 课（我的 90 天启动卡）</h4>
-  <p class="small">写下你接下来 90 天只专注的一件事：目标客户是谁？最小可交付版本（MVP）是什么？第 14 天要验证的指标是什么？</p>
-  <textarea placeholder="目标人群：&#10;解决的痛点：&#10;14 天最小验证动作：&#10;WCCA 最坏结果："></textarea>
-  <p class="small" data-note-status>自动保存在本机浏览器</p>
+<section class="prose">
+<h2><span class="h2no">8.4</span>决策：用加权矩阵代替拍脑袋</h2>
+<p>当你有三个方向、每个都有道理时，拍脑袋的结果通常是「选最想做的那个」，而最想做的往往不是最适合的。加权决策矩阵（WADM）把选择拆成两步：先确定标准与权重，再逐项打分。标准可以沿用 CENTS：需求强度、控制与壁垒、时间脱钩、规模上限，再加一条「我的执行优势」。权重由你自己定——你更看重现金流，就给需求强度更高权重；你更想脱离时间，就给时间脱钩更高权重。</p>
+<p>矩阵的价值不在分数，而在<b>暴露分歧</b>。很多人做完矩阵才发现：自己嘴上说最看重「自由」，权重却把「短期收入」拉满；或者某个方向总分不高，但它在自己最在乎的那一项上遥遥领先。这时候要做的是重新检查权重，而不是改分数去迎合直觉。</p>
+<p>矩阵也有边界：它只能处理「可被列出的标准」，处理不了时机、运气和人的状态。分数接近时，选你更愿意长期做的那一个——因为最终让你撑过树苗期的，往往不是分数，而是你愿不愿意继续。</p>
 </section>
 
-<div class="markwrap"><button class="btn solid" type="button" data-markdone>标记本课完成</button></div>
+<section class="prose">
+<h2><span class="h2no">8.5</span>90 天启动与止损线</h2>
+<p>计划最容易死在两个地方：太大、太远。把「一年做出一个产品」拆成 90 天，会清楚很多：30 天验证需求，60 天做出最小版本并收费，90 天看留存或明确放弃。每个阶段只问一个问题，只盯一个指标，避免同时追五个目标。</p>
+<p>止损线比目标更重要。树苗期最怕的不是失败，是<b>不肯承认失败</b>：投入了三个月，觉得再撑三个月就好了；投入了一年，觉得放弃太可惜。沉没成本会把你钉在错误的方向上。提前写下止损条件——「投入超过 X 元或 Y 周仍无 Z 个付费用户，就停」——等于在情绪还没上头的时候，替未来的自己做了决定。</p>
+<p>还要留一条退路：不要裸辞、不要借钱、不要动应急金。最稳的启动方式是「业余时间 + 小成本 + 明确止损」，等它长到能覆盖一部分生活成本，再考虑全职。这不是保守，而是让你有第二次、第三次尝试的机会——创业很少一次成功，活下来的人通常是因为还有下一次。</p>
+</section>
 
+<section class="prose">
+<h2><span class="h2no">8.6</span>风险、幸存者偏差与一条边界</h2>
+<p>这本书最大的争议，是它的幸存者视角：作者本人成功了，书里讲的大多是活下来的案例，而同样努力却失败的人不会被写进书里。这不代表他的框架没用，而是提醒你：<b>不要把它当成成功概率的证明</b>。创业的失败率很高，失败的成本（时间、积蓄、健康、关系）也是真的。</p>
+<p>所以这一课的最后不是「去创业吧」，而是三句更朴素的话。第一，<b>先验证再投入</b>：用最小的成本拿到最关键的证据。第二，<b>控制下行风险</b>：留应急金、别借钱、设止损线，让自己输得起。第三，<b>接受不确定性</b>：你可以做对所有事，仍然失败；这不是你的错，是概率的一部分。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>不是所有人都适合创业，也不是所有人生阶段都适合。有房贷、有小孩、有老人要照顾的人，选择稳定现金流是负责任的决定，不是懦弱。这本书真正能给你的，不是「必须创业」的压力，而是一套检查自己财务结构的工具：你现在走在哪条路上、收入有没有可能变成资产、如果不想赌，至少可以怎么布局。把这些想清楚，比盲目辞职更有价值。</p></div>
+<p>八课到这里结束。回头看一眼第 01 课的那三道诊断题：如果你现在再答一次，答案会不会变？如果会，说明这八课的某个动作已经开始起作用了。接下来不是「学更多」，而是去把其中一两个动作做完。</p>
+</section>
+
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">8.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「最小可验证动作」，本课最准确的理解是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>做一个功能少一点的产品版本</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>用最低成本拿到最关键的那个证据，且结果能明确告诉你继续或停</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>先写三个月的代码，再找用户测试</span></button>
+<p class="explain">B 正确。MVP 的核心是「证据」不是「功能数量」：便宜、快、可证伪。A 只说了形态，没说目的；C 把成本最高的动作放在了最前面。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">加权决策矩阵（WADM）最重要的价值是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它能准确预测哪个方向会成功</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它能让所有人都同意同一个选择</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它把「感觉」拆成标准与权重，暴露你真正看重什么</span></button>
+<p class="explain">C 正确。矩阵是思考工具，不是预测工具：它让权重和评分显性化，帮你发现自己嘴上说的和实际看重的不一致。A 夸大了它的能力；B 忽略了权重分歧本身就是要讨论的内容。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">为什么要在启动前就写下止损线？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为在情绪上头时，人很难承认失败，提前定好条件能保护你</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为止损线能保证项目一定成功</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为有了止损线就不需要验证需求</span></button>
+<p class="explain">A 正确。沉没成本会让人不断加码，提前设定「投入 X 元或 Y 周仍无 Z 个付费用户就停」，等于替未来的自己做了理性决定。B、C 都把止损线当成了万能药。</p>
+</div>
+
+<!-- ================= 驾驶日志 ================= -->
+<div class="workbench" data-note="ch08-note">
+<div class="wb-head">
+<span class="wb-label">驾驶日志</span>
+<span class="wb-title">第 08 课 · 我的 90 天启动卡</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<div class="wb-body">
+<p class="small" style="margin:0 0 10px">把启动卡抄一份，然后只做一件事：把 30 天那格拆成「这周要完成的最小一步」。今天就做，别等周一。</p>
+<textarea class="memo" rows="7" aria-label="第 08 课驾驶日志" placeholder="例如：方向 A（装修报价工具），矩阵得分 78。30 天：找 10 个装修队老板聊，确认改报价的真实耗时；60 天：做出可出报价单的最小版本，收 5 笔定金；90 天：20 个付费用户。指标：每周新增付费用户。止损线：投入超过 5,000 元或 15 周无 3 个付费用户就停。这周最小一步：列出 10 个认识的装修队老板，发出第一条消息。"></textarea>
+</div>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
 <nav class="pager" aria-label="翻页">
-  <a href="ch07-yaoqianshu.html"><span class="dir">← 第 07 课</span><span class="t">五大摇钱树</span></a>
-  <a class="next" href="../glossary.html"><span class="dir">收束 →</span><span class="t">快车道词典、十题总测验与日志导出</span></a>
+<a href="ch07-yaoqianshu.html"><span class="dir">← 上一课</span><span class="t">07 五大摇钱树</span></a>
+<a class="next" href="../toolkit.html"><span class="dir">继续 →</span><span class="t">工具舱：把八课的工具放在一张桌上</span></a>
 </nav>
+<p class="small" style="margin:14px 0 0;font-size:11.5px;line-height:1.8;color:var(--muted)">声明：本页人物、矩阵权重、示例分数与启动卡模板均为教学示例与教学简化，不构成投资、创业、法律或税务建议。任何创业决策都伴随真实失败风险，请先评估自身承受能力。</p>
+</footer>
+
 </main>
 
 <script src="../assets/app.js"></script>
 <script>(function () {
 "use strict";
-var criteria = [
-  { name: "时间解耦潜力（不手停口停）", w: 9, a: 9, b: 2 },
-  { name: "规模与资产估值潜力", w: 8, a: 8, b: 3 },
-  { name: "短期现金流见效速度", w: 6, a: 4, b: 9 },
-  { name: "启动风险可控度（WCCA）", w: 8, a: 8, b: 9 },
-  { name: "长期壁垒与护城河", w: 7, a: 8, b: 4 }
-];
-var tbody = document.getElementById("c08-rows");
-var na = document.getElementById("c08-na"), nb = document.getElementById("c08-nb");
-var res = document.getElementById("c08-res"), saveBtn = document.getElementById("c08-save"), st = document.getElementById("c08-st");
+var A = window.FASTLANE || {};
+var $ = function (id) { return document.getElementById(id); };
 
-function render() {
-  var sumA = 0, sumB = 0, wSum = 0;
-  criteria.forEach(function (c) {
-    sumA += c.w * c.a;
-    sumB += c.w * c.b;
-    wSum += c.w;
+var CRITERIA = [
+  { k: "need", name: "需求强度", hint: "有人已经在为它付钱吗？", w: 5 },
+  { k: "control", name: "控制与壁垒", hint: "你拥有它吗？别人抄得动吗？", w: 4 },
+  { k: "time", name: "时间脱钩", hint: "三十天不工作，收入还在吗？", w: 4 },
+  { k: "scale", name: "规模上限", hint: "能服务多少人而成本不线性上涨？", w: 3 },
+  { k: "edge", name: "我的执行优势", hint: "我比别人强在哪？能持续多久？", w: 4 }
+];
+var EXAMPLE = {
+  names: ["装修报价工具", "本地商家短视频代运营", "装修知识付费课"],
+  scores: [
+    [8, 7, 9, 9, 7],
+    [7, 3, 4, 6, 5],
+    [6, 8, 9, 8, 5]
+  ]
+};
+var weights = {};
+var bound = {};
+
+function setStatus(t) { $("c08-status").textContent = t; }
+function feedback(html, ok) {
+  var el = $("c08-feedback");
+  el.innerHTML = html;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c08-feedback"); el.innerHTML = ""; el.className = "wb-feedback"; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function renderMatrix() {
+  var body = "";
+  CRITERIA.forEach(function (c) {
+    body += "<tr>";
+    body += '<td class="c08-crit"><b>' + c.name + "</b>" + c.hint + "</td>";
+    body += '<td class="c08-w"><input type="range" min="1" max="5" step="1" value="' + c.w + '" data-w="' + c.k + '" aria-label="' + c.name + '权重"><span class="c08-wv" id="c08-wv-' + c.k + '">' + c.w + "</span></td>";
+    for (var j = 0; j < 3; j++) {
+      body += '<td><input type="number" min="0" max="10" step="1" value="' + EXAMPLE.scores[j][CRITERIA.indexOf(c)] + '" data-s="' + j + '" data-c="' + c.k + '" aria-label="方向 ' + "ABC"[j] + ' 在 ' + c.name + ' 的评分"></td>';
+    }
+    body += "</tr>";
   });
-  var avgA = (sumA / Math.max(1, wSum)).toFixed(2);
-  var avgB = (sumB / Math.max(1, wSum)).toFixed(2);
-  var winner = sumA === sumB ? "平局" : (sumA > sumB ? na.value : nb.value);
-  res.innerHTML =
-    "<b>加权总分：</b>选项 A = <b>" + sumA + "</b>（均分 " + avgA + "） · 选项 B = <b>" + sumB + "</b>（均分 " + avgB + "）<br>" +
-    "<b>WADM 推荐胜出：</b>" + winner.replace(/</g, "&lt;");
+  $("c08-matrix-body").innerHTML = body;
+  document.querySelectorAll("[data-w]").forEach(function (r) {
+    r.addEventListener("input", function () {
+      $("c08-wv-" + r.dataset.w).textContent = r.value;
+      paint();
+      clearFeedback();
+    });
+  });
+  document.querySelectorAll("[data-s]").forEach(function (inp) {
+    inp.addEventListener("input", function () { paint(); clearFeedback(); });
+  });
 }
 
-criteria.forEach(function (c, i) {
-  var tr = document.createElement("tr");
-  tr.innerHTML =
-    "<td>" + c.name + "</td>" +
-    '<td><input type="number" min="1" max="10" value="' + c.w + '" data-f="w" data-i="' + i + '"></td>' +
-    '<td><input type="number" min="1" max="10" value="' + c.a + '" data-f="a" data-i="' + i + '"></td>' +
-    '<td><input type="number" min="1" max="10" value="' + c.b + '" data-f="b" data-i="' + i + '"></td>';
-  tbody.appendChild(tr);
-});
+function names() {
+  return [
+    $("c08-a").value.trim() || "方向 A",
+    $("c08-b").value.trim() || "方向 B",
+    $("c08-c").value.trim() || "方向 C"
+  ];
+}
+function readWeights() {
+  var w = {};
+  CRITERIA.forEach(function (c) { w[c.k] = Number(document.querySelector('[data-w="' + c.k + '"]').value); });
+  return w;
+}
+function readScores() {
+  var s = [[], [], []];
+  CRITERIA.forEach(function (c) {
+    for (var j = 0; j < 3; j++) {
+      var inp = document.querySelector('[data-s="' + j + '"][data-c="' + c.k + '"]');
+      s[j].push(Math.max(0, Math.min(10, Number(inp.value) || 0)));
+    }
+  });
+  return s;
+}
+function calc() {
+  var w = readWeights();
+  var s = readScores();
+  var wsum = 0;
+  CRITERIA.forEach(function (c) { wsum += w[c.k]; });
+  var totals = [0, 0, 0];
+  for (var j = 0; j < 3; j++) {
+    for (var i = 0; i < CRITERIA.length; i++) {
+      totals[j] += w[CRITERIA[i].k] * s[j][i];
+    }
+    totals[j] = wsum > 0 ? totals[j] / (wsum * 10) * 100 : 0;
+  }
+  return { totals: totals, wsum: wsum, s: s, w: w };
+}
+function paint() {
+  var r = calc();
+  var nm = names();
+  var html = "";
+  var best = 0;
+  for (var j = 1; j < 3; j++) if (r.totals[j] > r.totals[best]) best = j;
+  for (var j = 0; j < 3; j++) {
+    html += '<div class="c08-total"><span class="c08-tn">' + (j === best ? "★ " : "") + esc(nm[j]) + '</span><span class="c08-tb"><i style="width:' + r.totals[j].toFixed(1) + '%"></i></span><span class="c08-tv">' + r.totals[j].toFixed(1) + "</span></div>";
+  }
+  $("c08-totals").innerHTML = html;
 
-tbody.addEventListener("input", function (e) {
-  var t = e.target;
-  if (!t || !t.dataset.f) return;
-  var idx = +t.dataset.i;
-  criteria[idx][t.dataset.f] = window.FASTLANE.clamp(+t.value || 1, 1, 10);
-  render();
-});
-na.addEventListener("input", render);
-nb.addEventListener("input", render);
-render();
+  var ranked = [0, 1, 2].sort(function (a, b) { return r.totals[b] - r.totals[a]; });
+  var top = ranked[0], second = ranked[1];
+  var gap = r.totals[top] - r.totals[second];
+  var v = "";
+  if (gap < 3) {
+    v = "<h4>结论：分数太接近，先别用分数决定</h4><p>前两名只差 " + gap.toFixed(1) + " 分，在评分误差范围内。这时候更该问的是：哪一个你更愿意做满 90 天？哪一个的第一步更便宜？把决策交给「可执行的下一步」，而不是继续微调分数。</p>";
+  } else {
+    v = "<h4>结论：结构上更值得先试的是「" + esc(nm[top]) + "」</h4><p>它领先第二名 " + gap.toFixed(1) + " 分。注意：这是「值得先试」，不是「一定成功」。下一步不是继续打分，而是去做它最便宜的那个验证动作。</p>";
+  }
+  var weakCriterion = null;
+  CRITERIA.forEach(function (c) { if (c.w >= 4 && r.s[top][CRITERIA.indexOf(c)] <= 4) weakCriterion = c; });
+  if (weakCriterion) v += "<p>提醒：「" + esc(nm[top]) + "」在你很看重的「" + weakCriterion.name + "」上只有 " + r.s[top][CRITERIA.indexOf(weakCriterion)] + " 分。如果这一项不能补强，它可能不是你要的答案。</p>";
+  v += "<p style=\"font-family:var(--kai);font-size:11.5px;color:var(--muted)\">权重总和 " + r.wsum + "；总分按加权平均换算成 0–100。评分与权重都由你填写，是判断工具，不是预测模型。</p>";
+  $("c08-verdict").innerHTML = v;
+  setStatus("已计算 · 首选：" + nm[top]);
+  return { r: r, top: top, names: nm };
+}
 
-saveBtn.addEventListener("click", function () {
-  var sumA = 0, sumB = 0;
-  criteria.forEach(function (c) { sumA += c.w * c.a; sumB += c.w * c.b; });
-  var text = "WADM 决策对比：\n- " + na.value + "：加权总分 " + sumA + "\n- " + nb.value + "：加权总分 " + sumB;
-  window.FASTLANE.saveNote("ch08-wadm", text);
-  st.textContent = "✓ 已保存到驾驶日志";
+function genCard() {
+  var p = paint();
+  var m30 = $("c08-m30").value.trim();
+  var m60 = $("c08-m60").value.trim();
+  var m90 = $("c08-m90").value.trim();
+  var metric = $("c08-metric").value.trim();
+  var stop = $("c08-stop").value.trim();
+  var missing = [];
+  if (!m30) missing.push("30 天");
+  if (!m60) missing.push("60 天");
+  if (!m90) missing.push("90 天");
+  if (!metric) missing.push("一个指标");
+  if (!stop) missing.push("止损线");
+  if (missing.length) {
+    feedback("启动卡还缺：" + missing.join("、") + "。五个格子都要有内容，尤其是止损线——它是在你情绪还没上头时替自己做的决定。", false);
+    return;
+  }
+  var chosen = p.names[p.top];
+  var text = "【第 08 课 · 90 天启动卡】方向：" + chosen + "（矩阵最高分 " + p.r.totals[p.top].toFixed(1) + "）。\n30 天：" + m30 + "\n60 天：" + m60 + "\n90 天：" + m90 + "\n一个指标：" + metric + "\n止损线：" + stop;
+  var box = $("c08-out");
+  box.innerHTML = "<h4>你的 90 天启动卡</h4><p class=\"c08-kai\">方向：<b>" + esc(chosen) + "</b>（矩阵得分 " + p.r.totals[p.top].toFixed(1) + "）</p><p><b>30 天：</b>" + esc(m30) + "<br><b>60 天：</b>" + esc(m60) + "<br><b>90 天：</b>" + esc(m90) + "<br><b>一个指标：</b>" + esc(metric) + "<br><b>止损线：</b>" + esc(stop) + "</p><p style=\"font-family:var(--kai);font-size:11.5px;color:var(--muted)\">已写入页面底部的驾驶日志。现在做一件事：把 30 天那格拆成这周能完成的最小一步。</p>";
+  box.classList.add("show");
+  if (A.saveBlock) A.saveBlock("ch08-note", "【第 08 课 · 90 天启动卡】", text);
+  feedback("启动卡已生成并写入驾驶日志。最后一步：把「这周的最小一步」写进日历，给它一个具体的时间。", true);
+}
+
+function boundText() {
+  var n = Object.keys(bound).length;
+  var el = $("c08-bound");
+  var t = "";
+  if (n === 0) {
+    t = "六道题还没答。它们不评判你，只帮你把风险提前摆出来：边界清楚，才敢往前走。";
+  } else if (n <= 3) {
+    t = "你已经勾选 " + n + " 条，但还有几道边界没有确认。尤其是第 03、04 条（最坏结果与本金安全）——它们是不容商量的底线，不是可选项。";
+  } else if (n === 6) {
+    t = "六条都确认了。记住：勾选不等于风险消失，它只是说明你已经想过最坏情况。启动之后，遇到超出预期的事，回来重读这一页。";
+  } else {
+    t = "还差 " + (6 - n) + " 条。边界检查不是为了让你变得胆小，而是让你在冒险时仍然守得住底线。";
+  }
+  el.textContent = t;
+  el.classList.add("show");
+  return n;
+}
+
+function submitAll() {
+  var p = paint();
+  var m30 = $("c08-m30").value.trim() || "（未填）";
+  var m60 = $("c08-m60").value.trim() || "（未填）";
+  var m90 = $("c08-m90").value.trim() || "（未填）";
+  var metric = $("c08-metric").value.trim() || "（未填）";
+  var stop = $("c08-stop").value.trim() || "（未填）";
+  var b = Object.keys(bound).length;
+  var text = "【第 08 课 · 决策与启动】矩阵首选：" + p.names[p.top] + "（" + p.r.totals[p.top].toFixed(1) + " 分）。\n30 天：" + m30 + "\n60 天：" + m60 + "\n90 天：" + m90 + "\n指标：" + metric + "\n止损线：" + stop + "\n边界检查：" + b + "/6。";
+  if (A.saveBlock) A.saveBlock("ch08-note", "【第 08 课 · 决策与启动】", text);
+  feedback("决策与启动记录已写入驾驶日志。还差最后一步：把这周的最小一步做掉。八课到这里就结束了，剩下的靠行动。", true);
+}
+
+function fillExample() {
+  var nm = EXAMPLE.names;
+  $("c08-a").value = nm[0];
+  $("c08-b").value = nm[1];
+  $("c08-c").value = nm[2];
+  CRITERIA.forEach(function (c, i) {
+    for (var j = 0; j < 3; j++) {
+      document.querySelector('[data-s="' + j + '"][data-c="' + c.k + '"]').value = EXAMPLE.scores[j][i];
+    }
+  });
+  paint();
+  feedback("已载入教学示例的三个方向与评分，你可以直接改成自己的。", true);
+}
+
+function resetAll() {
+  $("c08-a").value = "";
+  $("c08-b").value = "";
+  $("c08-c").value = "";
+  CRITERIA.forEach(function (c, i) {
+    var w = document.querySelector('[data-w="' + c.k + '"]');
+    w.value = c.w;
+    $("c08-wv-" + c.k).textContent = c.w;
+    for (var j = 0; j < 3; j++) {
+      document.querySelector('[data-s="' + j + '"][data-c="' + c.k + '"]').value = 5;
+    }
+  });
+  ["c08-m30", "c08-m60", "c08-m90", "c08-metric", "c08-stop"].forEach(function (id) { $(id).value = ""; });
+  document.querySelectorAll("[data-bound]").forEach(function (cb) { cb.checked = false; });
+  bound = {};
+  $("c08-out").classList.remove("show");
+  $("c08-out").innerHTML = "";
+  $("c08-bound").classList.remove("show");
+  paint();
+  clearFeedback();
+  setStatus("第一步：写下三个方向");
+  if (!A.reduced) $("c08-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+renderMatrix();
+document.querySelectorAll("[data-bound]").forEach(function (cb) {
+  cb.addEventListener("change", function () {
+    if (cb.checked) bound[cb.dataset.bound] = 1;
+    else delete bound[cb.dataset.bound];
+    boundText();
+    clearFeedback();
+  });
 });
+["c08-a", "c08-b", "c08-c"].forEach(function (id) {
+  $(id).addEventListener("input", function () { paint(); clearFeedback(); });
+});
+$("c08-gen").addEventListener("click", genCard);
+$("c08-submit").addEventListener("click", submitAll);
+$("c08-reset").addEventListener("click", resetAll);
+paint();
 })();</script>
 </body>
 </html>

@@ -3,24 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 03 课 · 慢车道方程的数学极限 — 《百万富翁快车道》快车道驾驶舱</title>
-<meta name="description" content="用慢车道极限模拟器亲手拨动年薪、储蓄率、收益率与年限，直观看到 ULL 不可控有限杠杆的天花板。">
+<title>第 03 课 · 慢车道算术 — 《百万富翁快车道》快车道驾驶舱</title>
+<meta name="description" content="慢车道极限模拟器：把年龄、收入、储蓄率、工资增速、市场回报与通胀放进同一个模型，看「存钱定投等退休」在数学上到底要多久，以及它脆弱在哪里。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css">
 <style>
-.tb-back { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; }
-.c03-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-.c03-box { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 50%, var(--card)); padding: 11px 13px; }
-.c03-box label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
-.c03-box label b { font-family: var(--mono); color: var(--qing-2); }
-.c03-box input[type="range"] { width: 100%; accent-color: var(--jin); }
-.c03-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-.c03-kpi { border: 1px solid var(--line-strong); background: var(--card); padding: 12px; }
-.c03-kpi span { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-bottom: 4px; }
-.c03-kpi b { font-family: var(--serif); font-size: 20px; color: var(--ink); }
-.c03-kpi.warn b { color: var(--zhu); }
-.c03-summary { padding: 12px 14px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); font-size: 13px; line-height: 1.85; color: var(--ink-2); }
-@media (max-width: 720px) { .c03-grid, .c03-kpis { grid-template-columns: 1fr; } }
+/* ===== 第 03 课私有样式 c03- ===== */
+.c03-step { margin: 0 0 18px; padding: 0 0 16px; border-bottom: 1px dashed var(--line-strong); }
+.c03-step:last-of-type { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.c03-steplabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--qing-2); text-transform: uppercase; margin: 0 0 9px; }
+.c03-steplabel b { font-family: var(--serif); font-size: 13.5px; letter-spacing: 0.02em; color: var(--ink); text-transform: none; }
+.c03-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 12px; }
+.c03-field { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 46%, var(--card)); padding: 10px 12px 9px; }
+.c03-field label { display: block; font-size: 12px; color: var(--ink-2); margin: 0 0 3px; }
+.c03-field b { display: block; font-family: var(--mono); font-size: 16px; color: var(--qing-2); line-height: 1.35; }
+.c03-field input[type="range"] { width: 100%; margin: 7px 0 1px; accent-color: var(--qing); }
+.c03-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+.c03-toggles { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 2px 0 12px; }
+.c03-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.c03-chart { margin: 0 0 12px; padding: 12px 12px 6px; border: 1px solid var(--line-strong); background: var(--card); }
+.c03-chart svg { display: block; width: 100%; height: auto; }
+.c03-chart-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 2px 0 0; font-size: 11px; color: var(--ink-3); }
+.c03-chart-legend span::before { content: ""; display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: 2px; background: var(--jin); }
+.c03-chart-legend .lg-t::before { background: var(--qing); }
+.c03-chart-legend .lg-f::before { background: var(--dian); }
+.c03-out { margin: 0; }
+.c03-out-cap { margin: 0 0 8px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c03-verdict { margin: 10px 0 0; padding: 12px 14px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 28%, var(--card)); }
+.c03-verdict h4 { margin: 0 0 6px; font-size: 14px; }
+.c03-verdict p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c03-verdict p:last-child { margin-bottom: 0; }
+.c03-compare { margin: 12px 0 0; overflow-x: auto; }
+.c03-compare table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.c03-compare th, .c03-compare td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; line-height: 1.6; }
+.c03-compare th { background: color-mix(in srgb, var(--panel) 92%, var(--card)); color: var(--panel-ink); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; font-weight: 400; white-space: nowrap; }
+.c03-compare td b { color: var(--ink); }
+.c03-note { margin: 10px 0 0; font-family: var(--kai); font-size: 11.5px; line-height: 1.75; color: var(--muted); }
+@media (max-width: 860px) {
+  .c03-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .c03-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body data-chapter="ch03">
@@ -30,142 +54,469 @@
 <span class="tb-spacer"></span>
 <a class="tb-back" href="../../../index.html">← 书房</a>
 <span class="tb-mid">LESSON 03 / 08 · PART II</span>
+<span class="tb-title">慢车道算术</span>
 <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
 </nav>
 
 <main class="wrap">
+
 <header class="opener">
-<p class="kicker">LESSON 03 · THE SLOWLANE EQUATION</p>
-<p class="chapno">第 <b>03</b> / 08 课 · PART II · 财富方程 · <span class="coords">约 25 分钟</span></p>
-<h1>慢车道方程：<br>为什么靠工资很难年轻变富</h1>
-<p class="lede">慢车道的方程写出来只有两项：<b>财富 = 主业收入（工时 × 时薪）+ 市场投资复利</b>。德马科给它贴了一个标签：<b>ULL（不可控有限杠杆）</b>——因为一天最多 24 小时，而股市年化收益率和通胀都不听你指挥。</p>
-<p class="bookmap">原书对应：<b>第 4 篇（大意）</b> · 慢车道方程 · 不可控有限杠杆（ULL） · 5 换 2 交易</p>
+<p class="kicker">LESSON 03 · THE SLOWLANE MATH</p>
+<p class="chapno">第 <b>03</b> / 08 课 · PART II · 方程 · <span class="coords">约 30 分钟</span></p>
+<h1>慢车道算术：<br>为什么「上班四十年」是一条慢路</h1>
+<p class="lede">慢车道不是骗局，它是社会发给大多数人的标准答案：找份稳定工作，省下一部分工资，交给市场复利，等退休。这套答案本身没错——储蓄、分散、长期持有，都是有价值的纪律。但它有一个很少被说出口的交换条件：<b>用你最健康、精力最旺的四十年，去换一个六十五岁才开始的自由</b>。这一课不劝你辞职，只把这条路的账算给你看：它到底要多久，依赖什么，又脆弱在哪。</p>
+<p class="bookmap">原书对应：<b>慢车道部分（大意）</b> · 工资加市场回报 · 四十年时间表 · 对就业与市场的依赖 · 时间作为原始燃料</p>
 </header>
 
+<!-- ================= 实验台 03 ================= -->
 <section class="station">
 <div class="station-head">
-  <span class="station-no">实验台 03</span>
-  <h2>慢车道极限模拟器</h2>
-  <span class="station-sub">SLOWLANE CEILING SIMULATOR</span>
+<span class="station-no">实验台 03</span>
+<h2>慢车道极限模拟器</h2>
+<span class="station-sub">SLOWLANE LIMIT SIMULATOR · 60-YEAR MODEL</span>
 </div>
 <div class="station-body">
-  <div class="workbench">
-    <div class="wb-head">
-      <span class="wb-label">WORKBENCH</span>
-      <span class="wb-title">拨动你的年薪、储蓄率与投资参数，看清攒够 500 万需要多少年</span>
-      <span class="wb-status">目标：500 万净资产</span>
-    </div>
-    <div class="wb-body">
-      <div class="c03-grid">
-        <div class="c03-box">
-          <label for="c03-age">当前年龄 <b id="c03-vage">28 岁</b></label>
-          <input id="c03-age" type="range" min="20" max="50" value="28">
-        </div>
-        <div class="c03-box">
-          <label for="c03-inc">税后年薪 <b id="c03-vinc">24 万</b></label>
-          <input id="c03-inc" type="range" min="6" max="120" step="2" value="24">
-        </div>
-        <div class="c03-box">
-          <label for="c03-save">年储蓄率 <b id="c03-vsave">30%</b></label>
-          <input id="c03-save" type="range" min="5" max="70" step="5" value="30">
-        </div>
-        <div class="c03-box">
-          <label for="c03-rate">扣除通胀后的真实年化收益 <b id="c03-vrate">5%</b></label>
-          <input id="c03-rate" type="range" min="1" max="12" step="0.5" value="5">
-        </div>
-      </div>
 
-      <div class="c03-kpis">
-        <div class="c03-kpi"><span>10 年后净资产</span><b id="c03-y10">-</b></div>
-        <div class="c03-kpi"><span>20 年后净资产</span><b id="c03-y20">-</b></div>
-        <div class="c03-kpi warn"><span>攒够 500 万时的年龄</span><b id="c03-target">-</b></div>
-      </div>
-      <div class="c03-summary" id="c03-sum" aria-live="polite"></div>
-    </div>
-  </div>
+<div class="toolcard" data-label="工具卡">
+<h3>把「四十年」变成一个具体的年龄</h3>
+<p class="mini">这件工具按年模拟一个人的工资、储蓄、投资与支出：收入每年按工资增速上涨，支出按通胀上涨，储蓄投进一个年化回报固定的账户。<b>财务独立</b>按一条教学假设判定：当资产达到年支出的 25 倍（对应 4% 提取率）时，视为可以不再靠工资生活。它能回答三个问题：按你的参数，几岁能独立？中途失业一年会怎样？同样的收入，晚开始十年差多少？所有参数与假设都可以改，结论不是预测。</p>
 </div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 03 · 教学示例</span></div>
+<p class="quote">小周 25 岁，月薪 1.2 万，税后到手按 1 万算。他每月存 2,000 元，工资每年涨 3%，把钱投进一个假设年化 7% 的宽基指数账户。他的计划是「干到 60 岁退休」。他算过：只要坚持，退休时应该有一笔钱。</p>
+<p>这份材料要你算的不是「他能不能坚持」——小周很自律。要算的是：按这组参数，他要到多少岁才真正不靠工资生活？如果 35 岁那年被裁、空窗一年，结果会变成多少？以及，他把 7% 当成确定的，但市场并不保证。</p>
+</div>
+
+<div class="workbench" id="c03-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">慢车道模拟器 · 三步：调参数、看曲线、读诊断</span>
+<span class="wb-status" id="c03-status" aria-live="polite">第一步：拨动参数</span>
+</div>
+<div class="wb-body">
+
+<div class="c03-step">
+<p class="c03-steplabel">STEP 1 · 参数 <b>六个变量，一个时间表</b></p>
+<div class="c03-grid">
+<div class="c03-field">
+<label for="c03-age">现在年龄</label><b id="c03-age-v">25 岁</b>
+<input type="range" id="c03-age" min="20" max="55" step="1" value="25" aria-label="现在年龄，20 到 55 岁">
+<span class="c03-scale"><span>20</span><span>55</span></span>
+</div>
+<div class="c03-field">
+<label for="c03-income">月收入（税后）</label><b id="c03-income-v">10,000 元</b>
+<input type="range" id="c03-income" min="4000" max="60000" step="1000" value="10000" aria-label="月收入，4000 到 60000 元">
+<span class="c03-scale"><span>4 千</span><span>6 万</span></span>
+</div>
+<div class="c03-field">
+<label for="c03-save">储蓄率</label><b id="c03-save-v">20%</b>
+<input type="range" id="c03-save" min="0" max="70" step="5" value="20" aria-label="储蓄率，0 到 70 百分比">
+<span class="c03-scale"><span>0%</span><span>70%</span></span>
+</div>
+<div class="c03-field">
+<label for="c03-wage">工资年增速</label><b id="c03-wage-v">3%</b>
+<input type="range" id="c03-wage" min="0" max="10" step="0.5" value="3" aria-label="工资年增速，0 到 10 百分比">
+<span class="c03-scale"><span>0%</span><span>10%</span></span>
+</div>
+<div class="c03-field">
+<label for="c03-ret">投资年化回报</label><b id="c03-ret-v">7%</b>
+<input type="range" id="c03-ret" min="1" max="10" step="0.5" value="7" aria-label="投资年化回报，1 到 10 百分比">
+<span class="c03-scale"><span>1%</span><span>10%</span></span>
+</div>
+<div class="c03-field">
+<label for="c03-infl">通胀率</label><b id="c03-infl-v">3%</b>
+<input type="range" id="c03-infl" min="0" max="6" step="0.5" value="3" aria-label="通胀率，0 到 6 百分比">
+<span class="c03-scale"><span>0%</span><span>6%</span></span>
+</div>
+</div>
+<div class="c03-toggles">
+<label class="switch"><input type="checkbox" id="c03-shock"> 假设 40 岁那年失业一年（收入中断、支出一半从存款扣）</label>
+</div>
+<div class="c03-presets" role="group" aria-label="预设场景">
+<button class="chip" type="button" data-preset="typical">典型慢车道</button>
+<button class="chip" type="button" data-preset="hardcore">极高储蓄</button>
+<button class="chip" type="button" data-preset="late">晚开始十年</button>
+<button class="chip" type="button" data-preset="rich">高薪高储</button>
+</div>
+</div>
+
+<div class="c03-step">
+<p class="c03-steplabel">STEP 2 · 曲线 <b>资产线什么时候越过「25 倍支出」线</b></p>
+<div class="c03-chart" id="c03-chart" aria-live="polite"></div>
+<div class="c03-out">
+<p class="c03-out-cap" id="c03-out-cap">—</p>
+<div class="dash">
+<div class="dash-grid" id="c03-kpis"></div>
+<p class="dash-cap" id="c03-dashcap"></p>
+</div>
+<div class="c03-verdict" id="c03-verdict"></div>
+</div>
+</div>
+
+<div class="c03-step">
+<p class="c03-steplabel">STEP 3 · 对照 <b>三种人生，同一套假设</b></p>
+<div class="c03-compare" id="c03-compare"></div>
+<p class="c03-note">对照表使用与本页相同的教学假设（4% 提取率、支出=收入×（1−储蓄率）、回报固定）。它想说明的是结构，不是预测：储蓄率、开始时间、收入增速，三个变量对「独立年龄」的影响并不对称。</p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c03-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c03-submit" type="button">读诊断并写入日志</button>
+<button class="btn ghost small" id="c03-reset" type="button">重置参数</button>
+<span class="hint" id="c03-hint">操作提示：先拨参数，看 STEP 2 的曲线与读数；再对照 STEP 3。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>这台模拟器算的是「靠一份工资 + 一个投资账户，什么时候可以不工作」，它不评价这种生活好不好。慢车道真正的价值是<b>确定性</b>：每月有现金流、有社保、有可预期的节奏。这一课要暴露的是它的<b>时间成本</b>与<b>单点依赖</b>，不是否定它。</p>
+
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">3.1</span>慢车道方程：三个乘数，只有一个归你</h2>
+<p>把慢车道写成公式，大概是这个样子：<b>财富 ≈（工资收入 + 市场回报）× 工作年限</b>。你唯一能直接控制的是「储蓄率」和「工作年限」的一部分；工资涨幅由行业、公司、职级决定；市场回报由周期决定；工作年限还要看健康与运气。看起来你在努力，其实大部分变量不在你手里。</p>
+<p>这不是说努力没用。储蓄率是你最能控制的一项，复利也确实存在。问题在于这个公式的结构：它把「自由」放在了最末端，而中间的四十年里，任何一个变量出问题，时间表都要往后推。裁员、重病、离婚、照顾老人、市场横盘十年——这些都不是小概率事件，它们是普通人生的一部分。</p>
+<p>德马科对慢车道的批评经常被误读。他不是说「储蓄愚蠢」——他明确写过，储蓄和指数投资并非没有价值，只是它们对「创造财富」这件事的作用被高估了；他真正反对的是那套<b>时间表</b>：把工资的一小部分投进指数基金，然后等一个遥远的某天。换句话说，他反对的不是“存钱”，是“只存钱，然后把四十年押上去”。</p>
+<div class="callout note"><span class="tag">先把话说清</span><p>对大多数没有创业条件、也不想要创业风险的人，慢车道是理性的选择。它提供稳定现金流、社会保障和可预期的生活。这一课的目的不是让你鄙视它，而是让你在走它的同时，知道它的上限在哪里、依赖在哪里，然后决定要不要在旁边再开一条支路。</p></div>
 </section>
 
 <section class="prose">
-  <h2>慢车道真正的软肋：控制权不在你手里</h2>
-  <p>慢车道并非毫无价值——作为兜底和资产保值工具（把快车道赚来的钱放进稳健投资），它非常好用。但如果你把它当成**唯一**的致富引擎，就会撞上三堵墙：</p>
-  <ul>
-    <li><b>时间墙：</b>主业收入受限于 24 小时/天，你不可能把自己复制成 10 份去上班。</li>
-    <li><b>控制墙：</b>老板决定你涨不涨薪，市场决定基金涨不涨，裁员潮一来现金流直接归零。</li>
-    <li><b>折旧墙：</b>复利真正的爆发期在 25–40 年之后，等你等到那一天，青春与体能已经不可逆地折旧了。</li>
-  </ul>
+<h2><span class="h2no">3.2</span>时间表：为什么「四十年」不是修辞</h2>
+<p>慢车道的核心承诺是「现在忍一忍，以后就自由了」。这句话里藏着一个很少被计算的数字：你要忍多久。按典型的储蓄率和回报假设，一个 25 岁开始工作、每月存下收入 20% 的人，通常要到六十岁前后才接近「不靠工资生活」——而这还是建立在工资持续增长、市场长期上涨、没有重大意外的假设上。</p>
+<p>四十年是什么概念？是 14,600 天工作日，是你孩子从出生到四十岁，是你父母从健康到需要照护，是你的体能从巅峰走到衰退。它不是一段可以「快进」的时间，它就是你的生活本身。把自由推迟到六十五岁，等于把人生最好的那段日子抵押出去，换一个「晚年的安全」。</p>
+<p>更麻烦的是，这个承诺还附带一个隐性前提：<b>你必须健康地活到那一天，并且到那天还想要那种自由</b>。很多人到了六十五岁，身体已经不允许他们去做年轻时想做的事；也有很多人到了那天，发现自己已经习惯了工作，自由反而成了空白。慢车道给你的不是「自由」，而是「老年的安全感」——这两件事经常被混为一谈。</p>
+<blockquote class="quote-block">原书把时间称为你的「原始燃料」（Your Primordial Fuel: Time）——它比钱更稀缺，因为钱可以再赚，时间不能。（大意，见原书论时间的部分）<span class="src">——德马科论时间（大意）</span></blockquote>
 </section>
 
-<section class="sec">
-  <div class="quiz" data-answer="a">
-    <p class="q"><b>随堂测 01.</b> 德马科用「ULL（不可控有限杠杆）」形容慢车道，主要是因为？</p>
-    <div class="opts">
-      <button class="opt" type="button" data-k="a">A. 工时上限写死（有限），且薪资涨幅与市场收益率无法由个人直接控制（不可控）</button>
-      <button class="opt" type="button" data-k="b">B. 因为慢车道完全不允许投资股票</button>
-      <button class="opt" type="button" data-k="c">C. 因为慢车道不需要储蓄</button>
-    </div>
-    <p class="mark"></p>
-    <p class="explain">解析：即使你拼命提高储蓄率，时间上限和外部市场波动依然牢牢锁住了慢车道的增速。</p>
-  </div>
+<section class="prose">
+<h2><span class="h2no">3.3</span>慢车道的真问题：不是储蓄，是依赖</h2>
+<p>慢车道最脆弱的地方，是它把一个人的财务安全绑在了三个他无法控制的东西上：<b>一份工作、一个市场、一副身体</b>。三者中任何一个出问题，整条时间表就会变形。</p>
+<p><b>依赖工作</b>：你的收入来自一个雇主。雇主可以裁你、可以降薪、可以搬迁，也可以在你四十岁时更愿意招一个更便宜的年轻人。你在公司里的价值，不完全由你的努力决定。</p>
+<p><b>依赖市场</b>：你的资产增值依赖一个你无法预测的市场。长期来看，分散投资确实能分享经济增长，但「长期」可能是十年、二十年；如果你在退休前五年遇到一次大跌，计划就会被推迟，而你没有时间等它回来。这就是「回报次序风险」：同样的平均回报，先跌后涨和先涨后跌，对临近退休的人是两种人生。</p>
+<p><b>依赖健康</b>：慢车道假设你能连续工作四十年。可现实是，很多人在五十岁前后就被健康问题或家庭照护责任打断。一旦中断，储蓄曲线会掉头，而支出不会。</p>
+<p>把这三条依赖放在一起看，慢车道的本质就清楚了：它是一台<b>需要连续四十年不出大错</b>的机器。它并不愚蠢，只是它把太多筹码押在了「一切顺利」上。</p>
 </section>
 
-<section class="notebox" data-note="ch03-slowlane">
-  <h4>驾驶日志 · 第 03 课</h4>
-  <p class="small">用上面的模拟器输入你自己的真实数字后，最让你震撼的数字是什么？</p>
-  <textarea placeholder="写下你测算出的到达目标资产的年龄，以及你对「时间成本」的新看法……"></textarea>
-  <p class="small" data-note-status>自动保存在本机浏览器</p>
+<section class="prose">
+<h2><span class="h2no">3.4</span>那还要不要存钱？要，但要换一种存法</h2>
+<p>既然慢车道有这么多依赖，是不是干脆别存了？恰恰相反。储蓄是所有路线的底盘：它给你应急金、给你试错的本钱、给你说「不」的底气。要改的不是「存不存」，而是「只存钱」和「把全部希望放在一个账户上」。</p>
+<p>一个更稳的结构是：<b>底盘 + 支路</b>。底盘是应急金、保险、低成本的长期投资——它保证你不会因为一次意外就出局。支路是你在工作之外，用业余时间验证的一门小生意、一份内容资产、一个能脱离你出勤的收入来源。底盘让你活着，支路让你有机会提前下车。</p>
+<p>这也解释了为什么「副业」这个词经常被误解。副业不是「多打一份工」，而是「多建一条不完全依赖你出勤的收入管道」。如果你下班后只是接更多私单，你仍然是在用时间换钱，只是时薪高了一点；如果你做的东西能在你睡觉时继续被人买走，你才真正开始造资产。第 07 课会具体讲五种可以选的管道。</p>
+<div class="callout tip"><span class="tag">做法</span><p>给自己算三个数字，写在纸上：① 每月必要支出；② 现有现金能撑几个月；③ 如果明天失业，你的第一笔替代收入从哪里来。前两个数字决定你的安全边界，第三个数字决定你有没有支路。三个都答不上来，先别谈投资策略。</p></div>
 </section>
 
-<div class="markwrap"><button class="btn solid" type="button" data-markdone>标记本课完成</button></div>
+<section class="prose">
+<h2><span class="h2no">3.5</span>三个误读，一条边界</h2>
+<p><b>误读一：慢车道等于愚蠢。</b>不是。它是一种在约束条件下的理性选择：稳定、可预期、有社保。真正的问题不是慢车道本身，而是「只有慢车道」——把唯一的收入来源和唯一的希望都押上去。</p>
+<p><b>误读二：复利是骗局。</b>不是。复利是真的，数学模型没问题。问题在于它的<b>时间尺度</b>：复利最需要的是几十年，而人最缺的也是几十年。它适合做底盘，不适合被当成「提前自由」的唯一引擎。</p>
+<p><b>误读三：只要收益率够高，就能提前退休。</b>不一定。收益率是不确定的，而且越高的收益率通常伴随越大的波动；同时，支出也在涨。决定你什么时候自由的，往往不是收益率，而是储蓄率、开始时间和收入结构。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>这台模拟器里的 7% 年化、3% 通胀、3% 工资增速，都是教学假设，不是承诺。真实市场有波动、有费用、有税，也有连续十年不涨的可能。4% 提取率同样只是一个经验法则，不是保证。任何用单一数字告诉你「几岁能退休」的人，都在把复杂问题简化成一句口号。</p></div>
+<p>慢车道的账算完，下一课换一个方程：如果财富不只是「工资加复利」，而是「净利润加资产估值」，那这台机器应该怎么造？</p>
+</section>
 
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">3.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">按本课的说法，德马科对慢车道最核心的批评是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>储蓄和指数投资毫无价值</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它把自由推迟几十年，并且依赖工作、市场与健康三个不可控变量</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它让人变得太保守，不敢消费</span></button>
+<p class="explain">B 正确。作者明确承认储蓄与指数投资有其价值，他反对的是「用工资零头押四十年」这套时间表，以及它对就业、市场与健康的单点依赖。A 把批评说成了全盘否定；C 与财富结构无关。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">「回报次序风险」对临近退休的人意味着什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要平均回报一样，先后顺序无所谓</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>越早亏钱越好，因为可以早点吸取教训</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>同样的平均回报，先大跌后大涨会让人在退休前失去等待回本的时间</span></button>
+<p class="explain">C 正确。临近退休时，账户已经没有足够时间从大跌中恢复，而支出却要开始提取——顺序不同，结果可能完全不同。A 忽略了时间窗口；B 把风险说成了学习机会。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">如果一个人决定继续走慢车道，本课更推荐的做法是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>保留底盘（应急金、保险、长期投资），同时用业余时间建一条不依赖出勤的支路</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>把所有存款取出来创业，孤注一掷</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>提高消费，及时行乐，反正慢车道没希望</span></button>
+<p class="explain">A 正确。「底盘 + 支路」既保住安全边界，又给自己留了提前下车的可能。B 把试错变成了赌博，忽视了失败成本；C 是把对时间表的批评误读成放弃储蓄。</p>
+</div>
+
+<!-- ================= 驾驶日志 ================= -->
+<div class="workbench" data-note="ch03-note">
+<div class="wb-head">
+<span class="wb-label">驾驶日志</span>
+<span class="wb-title">第 03 课 · 我的慢车道诊断</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<div class="wb-body">
+<p class="small" style="margin:0 0 10px">写下三个数字：按模拟器，你几岁能靠现有参数实现财务独立；你最担心哪一个依赖先出问题（工作 / 市场 / 健康）；你准备怎么给自己加一条支路。</p>
+<textarea class="memo" rows="6" aria-label="第 03 课驾驶日志" placeholder="例如：模拟器显示 58 岁，前提是不断缴 20%。最担心的是工作：行业在收缩。支路计划：用周末做一份给同行的模板库，先验证有没有人愿意付 99 元。"></textarea>
+</div>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
 <nav class="pager" aria-label="翻页">
-  <a href="ch02-zaofu.html"><span class="dir">← 第 02 课</span><span class="t">事件 vs 过程与 3F 财富观</span></a>
-  <a class="next" href="ch04-kuaichedao.html"><span class="dir">第 04 课 →</span><span class="t">快车道方程：净利润 + 资产估值</span></a>
+<a href="ch02-zaofu.html"><span class="dir">← 上一课</span><span class="t">02 财富不是事件，是过程</span></a>
+<a class="next" href="ch04-kuaichedao.html"><span class="dir">下一课 →</span><span class="t">04 快车道方程</span></a>
 </nav>
+<p class="small" style="margin:14px 0 0;font-size:11.5px;line-height:1.8;color:var(--muted)">声明：本页参数、回报率、通胀率与 4% 提取率均为教学假设，不构成投资建议，也不代表未来收益。模拟器为简化模型：不含税、费用、社保、房产与波动，真实结果会不同。</p>
+</footer>
+
 </main>
 
 <script src="../assets/app.js"></script>
 <script>(function () {
 "use strict";
-var ageEl = document.getElementById("c03-age"), incEl = document.getElementById("c03-inc"), saveEl = document.getElementById("c03-save"), rateEl = document.getElementById("c03-rate");
-var vAge = document.getElementById("c03-vage"), vInc = document.getElementById("c03-vinc"), vSave = document.getElementById("c03-vsave"), vRate = document.getElementById("c03-vrate");
-var y10El = document.getElementById("c03-y10"), y20El = document.getElementById("c03-y20"), tgtEl = document.getElementById("c03-target"), sumEl = document.getElementById("c03-sum");
+var A = window.FASTLANE || {};
+var $ = function (id) { return document.getElementById(id); };
+var WITHDRAW = 0.04;
 
-function fv(annualSave, r, years) {
-  if (r === 0) return annualSave * years;
-  return annualSave * ((Math.pow(1 + r, years) - 1) / r);
+var PRESETS = {
+  typical: { age: 25, income: 10000, save: 20, wage: 3, ret: 7, infl: 3, shock: false },
+  hardcore: { age: 25, income: 10000, save: 55, wage: 3, ret: 6, infl: 3, shock: false },
+  late: { age: 35, income: 10000, save: 20, wage: 3, ret: 7, infl: 3, shock: false },
+  rich: { age: 28, income: 25000, save: 40, wage: 4, ret: 6, infl: 3, shock: false }
+};
+
+function money(v) {
+  if (A.money) return A.money(v);
+  var a = Math.abs(v);
+  if (a >= 1e8) return (v / 1e8).toFixed(2) + " 亿";
+  if (a >= 1e4) return (v / 1e4).toFixed(1) + " 万";
+  return Math.round(v).toLocaleString("zh-CN");
+}
+function readParams() {
+  return {
+    age: Number($("c03-age").value),
+    income: Number($("c03-income").value),
+    save: Number($("c03-save").value),
+    wage: Number($("c03-wage").value),
+    ret: Number($("c03-ret").value),
+    infl: Number($("c03-infl").value),
+    shock: $("c03-shock").checked
+  };
+}
+function simulate(p) {
+  var age = p.age;
+  var end = Math.min(88, p.age + 60);
+  var income = p.income * 12;
+  var exp = income * (1 - p.save / 100);
+  var assets = 0;
+  var series = [];
+  var fiAge = null;
+  var fiTarget = 0;
+  var shockYear = 15;
+  for (var y = 0; age <= end; y++, age++) {
+    var target = exp * (1 / WITHDRAW);
+    series.push({ age: age, a: assets, t: target });
+    if (fiAge === null && assets >= target) fiAge = age;
+    assets = assets * (1 + p.ret / 100);
+    if (p.shock && y === shockYear) {
+      assets = Math.max(0, assets - exp * 0.5);
+    } else {
+      assets += income * (p.save / 100);
+    }
+    income *= (1 + p.wage / 100);
+    exp *= (1 + p.infl / 100);
+  }
+  var at65 = null;
+  for (var i = 0; i < series.length; i++) {
+    if (series[i].age === 65) { at65 = series[i]; break; }
+  }
+  var real65 = at65 ? at65.a / Math.pow(1 + p.infl / 100, 65 - p.age) : null;
+  var final = series[series.length - 1];
+  return {
+    series: series,
+    fiAge: fiAge,
+    yearsWorked: fiAge === null ? null : fiAge - p.age,
+    at65: at65 ? at65.a : null,
+    real65: real65,
+    target65: at65 ? at65.t : (final ? final.t : 0),
+    monthlySave: p.income * p.save / 100,
+    finalAge: final ? final.age : end,
+    finalAssets: final ? final.a : 0,
+    finalTarget: final ? final.t : 0
+  };
 }
 
-function render() {
-  var age = +ageEl.value, inc = +incEl.value * 10000, savePct = +saveEl.value / 100, rate = +rateEl.value / 100;
-  vAge.textContent = age + " 岁";
-  vInc.textContent = (+incEl.value) + " 万";
-  vSave.textContent = (+saveEl.value) + "%";
-  vRate.textContent = (+rateEl.value) + "%";
+function paintLabels() {
+  var p = readParams();
+  $("c03-age-v").textContent = p.age + " 岁";
+  $("c03-income-v").textContent = Number(p.income).toLocaleString("zh-CN") + " 元";
+  $("c03-save-v").textContent = p.save + "%";
+  $("c03-wage-v").textContent = p.wage + "%";
+  $("c03-ret-v").textContent = p.ret + "%";
+  $("c03-infl-v").textContent = p.infl + "%";
+}
 
-  var annualSave = inc * savePct;
-  var a10 = fv(annualSave, rate, 10);
-  var a20 = fv(annualSave, rate, 20);
-  y10El.textContent = window.FASTLANE.fmtMoney(a10);
-  y20El.textContent = window.FASTLANE.fmtMoney(a20);
+function fmtAge(r) {
+  if (r.fiAge === null) return "80 岁以后";
+  return r.fiAge + " 岁";
+}
 
-  var yearsNeeded = 0;
-  var bal = 0;
-  while (bal < 5000000 && yearsNeeded < 80) {
-    bal = (bal + annualSave) * (1 + rate);
-    yearsNeeded++;
+function drawChart(r, p) {
+  var series = r.series;
+  if (!series.length) return;
+  var max = 1;
+  series.forEach(function (d) { if (d.a > max) max = d.a; if (d.t > max) max = d.t; });
+  var W = 620, H = 230, padL = 44, padR = 12, padT = 14, padB = 30;
+  var n = series.length;
+  function x(i) { return padL + (W - padL - padR) * (i / Math.max(1, n - 1)); }
+  function y(v) { return H - padB - (H - padT - padB) * (v / max); }
+  function line(key) {
+    var pts = [];
+    for (var i = 0; i < n; i++) pts.push(x(i).toFixed(1) + "," + y(series[i][key]).toFixed(1));
+    return pts.join(" ");
   }
-  if (yearsNeeded >= 80) {
-    tgtEl.textContent = "80+ 年";
-    sumEl.innerHTML = "按每年存下 <b>" + window.FASTLANE.fmtMoney(annualSave) + "</b> 计算，仅靠慢车道复利在有生之年几乎无法达到 500 万真实购买力。";
+  var svg = "";
+  svg += '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="资产曲线与独立目标线">';
+  for (var g = 0; g <= 3; g++) {
+    var gy = padT + (H - padT - padB) * g / 3;
+    svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--line)" stroke-width="1" opacity="0.7"/>';
+    var val = max * (1 - g / 3);
+    svg += '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--muted)" font-family="monospace">' + money(val) + "</text>";
+  }
+  svg += '<polyline points="' + line("t") + '" fill="none" stroke="var(--qing)" stroke-width="1.6" stroke-dasharray="5 4"/>';
+  svg += '<polyline points="' + line("a") + '" fill="none" stroke="var(--jin)" stroke-width="2.2"/>';
+  // FI marker
+  if (r.fiAge !== null) {
+    var idx = 0;
+    for (var i = 0; i < n; i++) if (series[i].age <= r.fiAge) idx = i;
+    svg += '<circle cx="' + x(idx).toFixed(1) + '" cy="' + y(series[idx].a).toFixed(1) + '" r="4" fill="var(--dian)" stroke="var(--card)" stroke-width="1.5"/>';
+    svg += '<text x="' + x(idx).toFixed(1) + '" y="' + (y(series[idx].a) - 9).toFixed(1) + '" text-anchor="middle" font-size="9" fill="var(--dian-2)" font-family="monospace">FI ' + r.fiAge + "</text>";
+  }
+  // x axis ticks
+  [0, Math.floor(n / 2), n - 1].forEach(function (i) {
+    svg += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + (i === 0 ? "start" : i === n - 1 ? "end" : "middle") + '" font-size="9" fill="var(--muted)" font-family="monospace">' + series[i].age + " 岁</text>";
+  });
+  svg += "</svg>";
+  $("c03-chart").innerHTML = svg +
+    '<div class="c03-chart-legend"><span>资产（名义）</span><span class="lg-t">25 倍年支出（独立目标）</span><span class="lg-f">越早越过越好</span></div>';
+}
+
+function paintOutput() {
+  var p = readParams();
+  var r = simulate(p);
+  drawChart(r, p);
+  var target65 = r.target65;
+  var html = "";
+  html += '<div class="dash-kpi"><span class="dash-k">FINANCIAL INDEPENDENCE</span><span class="dash-v ' + (r.fiAge !== null && r.fiAge <= 55 ? "g" : "r") + '">' + fmtAge(r) + "</span><span class=\"dash-note\">按 25 倍年支出判定</span></div>";
+  html += '<div class="dash-kpi"><span class="dash-k">YEARS OF WORK</span><span class="dash-v">' + (r.yearsWorked === null ? "40+" : r.yearsWorked) + "</span><span class=\"dash-note\">从 " + p.age + " 岁算起，还需工作年数</span></div>";
+  html += '<div class="dash-kpi"><span class="dash-k">MONTHLY SAVING</span><span class="dash-v">' + money(r.monthlySave) + "</span><span class=\"dash-note\">每月存下的金额</span></div>";
+  html += '<div class="dash-kpi"><span class="dash-k">AT AGE 65</span><span class="dash-v">' + (r.at65 === null ? "—" : money(r.at65)) + "</span><span class=\"dash-note\">65 岁时资产（名义）</span></div>";
+  html += '<div class="dash-kpi"><span class="dash-k">REAL PURCHASING POWER</span><span class="dash-v">' + (r.real65 === null ? "—" : money(r.real65)) + "</span><span class=\"dash-note\">扣除通胀后的购买力</span></div>";
+  html += '<div class="dash-kpi"><span class="dash-k">TARGET AT 65</span><span class="dash-v">' + (target65 ? money(target65) : "—") + "</span><span class=\"dash-note\">那一年「独立」所需的资产</span></div>";
+  $("c03-kpis").innerHTML = html;
+  $("c03-dashcap").textContent = "模型假设：支出 = 收入 ×（1 − 储蓄率），储蓄按年投入，回报固定；收入随工资增速上涨，支出随通胀上涨。" + (p.shock ? "已加入 40 岁失业一年、支出的一半从存款扣。" : "未加入失业或重大支出冲击。");
+
+  var cap = "";
+  cap += "按这组参数，你每月存下 <b>" + money(r.monthlySave) + "</b>，";
+  if (r.fiAge !== null) {
+    cap += "预计在 <b>" + r.fiAge + " 岁</b>左右达到「资产 = 25 倍年支出」的独立线";
+    if (r.yearsWorked !== null) cap += "，也就是还要工作 <b>" + r.yearsWorked + " 年</b>";
+    cap += "。";
   } else {
-    var reachAge = age + yearsNeeded;
-    tgtEl.textContent = reachAge + " 岁（需 " + yearsNeeded + " 年）";
-    sumEl.innerHTML = "你每年存下 <b>" + window.FASTLANE.fmtMoney(annualSave) + "</b>，需要连续坚持 <b>" + yearsNeeded + " 年</b> 才能攒到 500 万，届时你已经 <b>" + reachAge + " 岁</b>——前提还是期间不失业、不生大病、市场不长期低迷。这就是慢车道的「时间税」。";
+    cap += "在 88 岁之前都到不了「资产 = 25 倍年支出」的独立线——这不是说你会穷，而是说光靠这份工资和这个回报，时间表太长了。";
   }
+  $("c03-out-cap").innerHTML = cap;
+
+  var verdict = "";
+  if (r.fiAge === null) {
+    verdict = "<h4>诊断：这台机器到不了站</h4><p>按当前参数，工资加复利在你能工作的时间窗口内撑不起独立目标。可以试三种改法：提高储蓄率、提高收入增速、拉长回报假设——但第三种最不可控，前两种更值得动手。</p><p>注意：这不代表你现在就该焦虑。它说明的是结构问题，不是个人失败：一份工资加一个账户，本来就是一条很长的路。</p>";
+  } else if (r.fiAge <= 45) {
+    verdict = "<h4>诊断：提前到站，但要看参数是否现实</h4><p>按这组参数，你可以在 45 岁前独立。先别高兴，检查两件事：这个储蓄率你能连续维持 20 年吗？这个回报率是假设还是信心？把回报下调 2 个百分点再看一次，如果结论仍然成立，它才更值得相信。</p>";
+  } else if (r.fiAge <= 60) {
+    verdict = "<h4>诊断：能到站，但站台在五十多岁</h4><p>这是典型的慢车道结果：不差，但也不早。你的自由时间表仍然被工资和工作年限绑架。想提前，最有效的杠杆通常不是收益率，而是储蓄率与收入结构——后者意味着你不能只有一份工资。</p>";
+  } else {
+    verdict = "<h4>诊断：站台在六十岁以后</h4><p>按当前参数，你要工作到六十多岁才能不靠工资生活。这不是失败，而是慢车道的常态。值得算一算：如果每月多存 10%，或者多一条每月 3,000 元的支路收入，独立年龄会提前多少？</p>";
+  }
+  $("c03-verdict").innerHTML = verdict;
+  $("c03-status").textContent = "已测算 · " + (r.fiAge === null ? "未到站" : r.fiAge + " 岁独立");
+  return r;
 }
-[ageEl, incEl, saveEl, rateEl].forEach(function (el) { el.addEventListener("input", render); });
-render();
+
+function paintCompare() {
+  var rows = [
+    { key: "typical", name: "典型慢车道", note: "25 岁起，存 20%，工资涨 3%，年化 7%" },
+    { key: "hardcore", name: "极高储蓄", note: "25 岁起，存 55%，工资涨 3%，年化 6%" },
+    { key: "late", name: "晚开始十年", note: "35 岁起，存 20%，工资涨 3%，年化 7%" },
+    { key: "rich", name: "高薪高储", note: "28 岁起，月薪 2.5 万，存 40%，工资涨 4%" }
+  ];
+  var html = "<table><thead><tr><th>场景</th><th>设定</th><th>独立年龄</th><th>独立所需年数</th><th>65 岁资产（名义）</th></tr></thead><tbody>";
+  rows.forEach(function (row) {
+    var p = PRESETS[row.key];
+    var r = simulate(p);
+    html += "<tr><td><b>" + row.name + "</b></td><td>" + row.note + "</td><td><b>" + fmtAge(r) + "</b></td><td>" + (r.yearsWorked === null ? "40+" : r.yearsWorked + " 年") + "</td><td>" + (r.at65 === null ? "—" : money(r.at65)) + "</td></tr>";
+  });
+  html += "</tbody></table>";
+  $("c03-compare").innerHTML = html;
+}
+
+function feedback(html, ok) {
+  var el = $("c03-feedback");
+  el.innerHTML = html;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c03-feedback"); el.innerHTML = ""; el.className = "wb-feedback"; }
+
+function submitAll() {
+  var p = readParams();
+  var r = simulate(p);
+  var text = "【第 03 课 · 慢车道诊断】参数：年龄 " + p.age + "、月收入 " + p.income + "、储蓄率 " + p.save + "%、工资增速 " + p.wage + "%、年化 " + p.ret + "%、通胀 " + p.infl + (p.shock ? "、含 40 岁失业一年" : "") + "。\n结论：独立年龄 " + fmtAge(r) + (r.yearsWorked === null ? "" : "（还需工作 " + r.yearsWorked + " 年）") + "；65 岁名义资产 " + (r.at65 === null ? "—" : money(r.at65)) + "，实际购买力约 " + (r.real65 === null ? "—" : money(r.real65)) + "。";
+  if (A.saveBlock) A.saveBlock("ch03-note", "【第 03 课 · 慢车道诊断】", text);
+  feedback("诊断已写入页面底部的驾驶日志。接下来做一件小事：把「依赖」那一题想清楚——工作、市场、健康，你最担心哪一个先出问题？", true);
+  $("c03-status").textContent = "已写入驾驶日志";
+}
+
+function applyPreset(key) {
+  var p = PRESETS[key];
+  if (!p) return;
+  $("c03-age").value = p.age;
+  $("c03-income").value = p.income;
+  $("c03-save").value = p.save;
+  $("c03-wage").value = p.wage;
+  $("c03-ret").value = p.ret;
+  $("c03-infl").value = p.infl;
+  $("c03-shock").checked = !!p.shock;
+  paintLabels();
+  paintOutput();
+  clearFeedback();
+}
+
+function resetAll() {
+  applyPreset("typical");
+  $("c03-shock").checked = false;
+  paintLabels();
+  paintOutput();
+  clearFeedback();
+  $("c03-status").textContent = "第一步：拨动参数";
+  if (!A.reduced) $("c03-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+["c03-age", "c03-income", "c03-save", "c03-wage", "c03-ret", "c03-infl"].forEach(function (id) {
+  $(id).addEventListener("input", function () { paintLabels(); paintOutput(); clearFeedback(); });
+});
+$("c03-shock").addEventListener("change", function () { paintOutput(); clearFeedback(); });
+document.querySelectorAll("[data-preset]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll("[data-preset]").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    applyPreset(btn.dataset.preset);
+  });
+});
+$("c03-submit").addEventListener("click", submitAll);
+$("c03-reset").addEventListener("click", resetAll);
+paintLabels();
+paintCompare();
+paintOutput();
 })();</script>
 </body>
 </html>

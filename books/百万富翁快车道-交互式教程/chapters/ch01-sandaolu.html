@@ -3,31 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 01 课 · 三条财富路线图 — 《百万富翁快车道》快车道驾驶舱</title>
-<meta name="description" content="用路线图诊断仪亲手测试你当前处在人行道、慢车道还是快车道，并看清三条路线背后的底层假设。">
+<title>第 01 课 · 三条路线图 — 《百万富翁快车道》快车道驾驶舱</title>
+<meta name="description" content="用路线图诊断仪判断你正开在人行道、慢车道还是快车道：三道题的分数背后是三套财富公式，以及三种不同的自由时间表。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css">
 <style>
-.tb-back { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; }
-.tb-back:hover { color: var(--ink); border-color: var(--line-strong); }
-.c01-q { border: 1px solid var(--line); background: var(--card); padding: 13px 15px; margin-bottom: 10px; }
-.c01-q h4 { margin: 0 0 8px; font-size: 14px; }
-.c01-opts { display: flex; flex-wrap: wrap; gap: 8px; }
-.c01-opt { appearance: none; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink-2); padding: 7px 12px; font-size: 12.5px; cursor: pointer; border-radius: 2px; font-family: inherit; text-align: left; }
-.c01-opt:hover { border-color: var(--qing); }
-.c01-opt.on { background: var(--qing); border-color: var(--qing); color: #fff; font-weight: 600; }
-.c01-res { margin-top: 14px; padding: 15px 16px; border-left: 4px solid var(--jin); background: color-mix(in srgb, var(--paper-2) 60%, var(--card)); }
-.c01-res.sidewalk { border-left-color: var(--zhu); background: color-mix(in srgb, var(--zhu-soft) 32%, var(--card)); }
-.c01-res.slowlane { border-left-color: var(--jin); background: color-mix(in srgb, var(--jin-soft) 32%, var(--card)); }
-.c01-res.fastlane { border-left-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 30%, var(--card)); }
-.c01-res h3 { margin: 0 0 6px; font-size: 18px; }
-.c01-res p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
-.c01-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-.c01-barbox { border: 1px solid var(--line); background: var(--card); padding: 9px 11px; font-size: 12px; }
-.c01-barbox b { display: block; margin-bottom: 5px; }
-.c01-track { height: 7px; background: var(--paper-3); overflow: hidden; border-radius: 99px; }
-.c01-track i { display: block; height: 100%; background: var(--qing); transition: width 0.25s ease; }
-@media (max-width: 720px) { .c01-bars { grid-template-columns: 1fr; } }
+/* ===== 第 01 课私有样式 c01- ===== */
+.c01-list { display: grid; gap: 12px; }
+.c01-q { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 40%, var(--card)); padding: 12px 14px 11px; }
+.c01-q-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+.c01-q-no { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--jin-2); border: 1px solid var(--line); padding: 1px 5px; flex: none; }
+.c01-q h4 { margin: 0; font-size: 13.5px; line-height: 1.7; font-family: var(--sans); font-weight: 600; }
+.c01-opts { display: grid; gap: 6px; }
+.c01-opt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 9px; align-items: start; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); padding: 8px 11px; font-size: 12.5px; line-height: 1.7; border-radius: 2px; transition: border-color 0.15s ease, background 0.15s ease; }
+.c01-opt:hover { border-color: var(--line-strong); background: var(--paper-2); }
+.c01-opt .k { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.c01-opt.on { border-color: var(--qing); background: color-mix(in srgb, var(--qing-soft) 55%, var(--card)); }
+.c01-opt.on .k { border-color: var(--qing); background: var(--qing); color: var(--on-accent); }
+.c01-opt[disabled] { cursor: default; }
+.c01-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.c01-progress .c01-track { flex: 1; height: 8px; background: var(--paper-3); border: 1px solid var(--line); }
+.c01-progress .c01-track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--qing), var(--dian)); transition: width 0.3s ease; }
+.c01-progress .c01-num { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.c01-out { display: none; margin: 16px 0 0; border: 1px solid var(--line-strong); background: var(--card); }
+.c01-out.show { display: block; }
+.c01-out-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 15px 10px; background: var(--panel); border-bottom: 3px solid var(--jin); }
+.c01-out-head .c01-verdict { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--panel-ink); }
+.c01-out-head .c01-sub { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--panel-muted); }
+.c01-out-body { padding: 14px 15px 15px; }
+.c01-out-body p { font-size: 13px; line-height: 1.85; color: var(--ink-2); margin: 0 0 9px; }
+.c01-out-body p:last-child { margin-bottom: 0; }
+.c01-out-body b { color: var(--ink); }
+.c01-stack-cap { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); margin: 12px 0 5px; }
+.c01-rx { margin: 12px 0 0; padding: 11px 13px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 28%, var(--card)); }
+.c01-rx h5 { margin: 0 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--jin-2); font-weight: 400; }
+.c01-rx ol { margin: 0; padding-left: 1.3em; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c01-rx li { margin: 0.3em 0; }
+.c01-next { display: none; margin: 14px 0 0; padding: 13px 15px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--dian-soft) 30%, var(--card)); }
+.c01-next.show { display: block; }
+.c01-next h4 { margin: 0 0 7px; font-size: 14px; }
+.c01-next label { display: block; font-size: 12px; line-height: 1.7; color: var(--ink-3); margin: 0 0 5px; }
+.c01-next input { width: 100%; border: 1px solid var(--line-strong); background: var(--card); padding: 8px 10px; font-family: inherit; font-size: 13px; line-height: 1.7; color: var(--ink); border-radius: 2px; }
+.c01-next input:focus { outline: none; border-color: var(--dian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dian) 15%, transparent); }
+.c01-next-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 10px; }
+.c01-next-foot .hint { margin-left: auto; }
+.c01-saved { display: none; margin: 9px 0 0; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--dian-2); }
+.c01-saved.show { display: block; }
+@media (max-width: 620px) {
+  .c01-out-head .c01-sub { display: none; }
+  .c01-next-foot .hint { margin-left: 0; width: 100%; }
+}
 </style>
 </head>
 <body data-chapter="ch01">
@@ -37,162 +62,437 @@
 <span class="tb-spacer"></span>
 <a class="tb-back" href="../../../index.html">← 书房</a>
 <span class="tb-mid">LESSON 01 / 08 · PART I</span>
+<span class="tb-title">三条路线图</span>
 <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
 </nav>
 
 <main class="wrap">
+
 <header class="opener">
 <p class="kicker">LESSON 01 · THREE ROADMAPS</p>
-<p class="chapno">第 <b>01</b> / 08 课 · PART I · 路线图 · <span class="coords">约 20 分钟</span></p>
-<h1>三条财富路线图：<br>人行道、慢车道与快车道</h1>
-<p class="lede">很多人以为「穷人和富人的区别在于够不够努力」。MJ·德马科一上来就否定了这个说法：如果你的车开在去往北边的路上，油门踩穿地板也到不了南方。决定财务结局的不是油门，而是你手里拿的那张**路线图**。</p>
-<p class="bookmap">原书对应：<b>第 1–3 篇（大意）</b> · 人行道 · 慢车道 · 快车道 · 财务地图</p>
+<p class="chapno">第 <b>01</b> / 08 课 · PART I · 路线图 · <span class="coords">约 25 分钟</span></p>
+<h1>三条路线图：<br>人行道、慢车道与快车道</h1>
+<p class="lede">同一家公司、同一年入职、同样的起薪，十年后却活成了三种人。差别不在谁更努力——三个人都很努力。差别在于他们手里拿着三张不同的<b>财务路线图</b>：一张写着「今天就要看起来过得好」，一张写着「忍到六十五岁再说」，一张写着「先造一台不依赖我出勤的机器」。这一课先不教你赚钱，只做一件事：把你现在真正在走的那条路找出来。</p>
+<p class="bookmap">原书对应：<b>第 1–3 篇（大意）</b> · 人行道 · 慢车道 · 快车道 · 财富不是收入</p>
 </header>
 
+<!-- ================= 实验台 01 ================= -->
 <section class="station">
 <div class="station-head">
-  <span class="station-no">实验台 01</span>
-  <h2>路线图诊断仪</h2>
-  <span class="station-sub">ROADMAP DIAGNOSTIC</span>
+<span class="station-no">实验台 01</span>
+<h2>路线图诊断仪</h2>
+<span class="station-sub">ROADMAP DIAGNOSTIC · 10 STATEMENTS</span>
 </div>
 <div class="station-body">
-  <div class="workbench">
-    <div class="wb-head">
-      <span class="wb-label">WORKBENCH</span>
-      <span class="wb-title">按最近一年的真实习惯选 5 题，看看你正在哪条路上开</span>
-      <span class="wb-status" id="c01-st">已选 0 / 5</span>
-    </div>
-    <div class="wb-body">
-      <div class="c01-q" data-q="0">
-        <h4>1. 如果今天突然停止工作，你的现金流能撑多久？</h4>
-        <div class="c01-opts">
-          <button class="c01-opt" type="button" data-lane="side">不到 3 个月，收入一停立刻吃紧</button>
-          <button class="c01-opt" type="button" data-lane="slow">能靠存款撑 1–2 年，但必须尽快找下一份工作</button>
-          <button class="c01-opt" type="button" data-lane="fast">有不依赖本人出勤的资产/系统持续产生现金流</button>
-        </div>
-      </div>
-      <div class="c01-q" data-q="1">
-        <h4>2. 拿到一笔意外奖金（比如 5 万元），你的第一反应是？</h4>
-        <div class="c01-opts">
-          <button class="c01-opt" type="button" data-lane="side">升级手机、旅行或还信用卡，先犒劳自己</button>
-          <button class="c01-opt" type="button" data-lane="slow">存进定期、还房贷或定投宽基指数基金</button>
-          <button class="c01-opt" type="button" data-lane="fast">投入到能放大产能、流量或产品的生意系统里</button>
-        </div>
-      </div>
-      <div class="c01-q" data-q="2">
-        <h4>3. 你如何看待「时间」与「金钱」？</h4>
-        <div class="c01-opts">
-          <button class="c01-opt" type="button" data-lane="side">活在当下最重要，未来的事以后再说</button>
-          <button class="c01-opt" type="button" data-lane="slow">愿意用现在每周 5 天，去换 65 岁后的退休自由</button>
-          <button class="c01-opt" type="button" data-lane="fast">时间比钱贵，核心目标是用系统把收入和工时解耦</button>
-        </div>
-      </div>
-      <div class="c01-q" data-q="3">
-        <h4>4. 决定你今年收入上限的最关键因素是？</h4>
-        <div class="c01-opts">
-          <button class="c01-opt" type="button" data-lane="side">运气、行情、或者临时多打几份零工</button>
-          <button class="c01-opt" type="button" data-lane="slow">老板的调薪幅度、职级晋升和行业年景</button>
-          <button class="c01-opt" type="button" data-lane="fast">我拥有并控制的产品/渠道能服务多少客户</button>
-        </div>
-      </div>
-      <div class="c01-q" data-q="4">
-        <h4>5. 刷到一款让人心动的爆品或服务时，你通常先想到？</h4>
-        <div class="c01-opts">
-          <button class="c01-opt" type="button" data-lane="side">「我也想买一个，分期下来每月也不贵」</button>
-          <button class="c01-opt" type="button" data-lane="slow">「太贵了，找平替或者等打折省点钱」</button>
-          <button class="c01-opt" type="button" data-lane="fast">「它解决了什么痛点？它的获客和利润结构是怎样的？」</button>
-        </div>
-      </div>
 
-      <div id="c01-res" class="c01-res">
-        <h3>请先完成上方 5 项选择</h3>
-        <p>选完后会实时计算你在三条路线上的倾向分布，并给出切入建议。</p>
-      </div>
-    </div>
-  </div>
+<div class="toolcard" data-label="工具卡">
+<h3>先看行为，不看口号</h3>
+<p class="mini">这张诊断仪不问「你想不想变富」，只问过去一年你实际怎么处理钱、时间和风险。十道题，每题只有一个答案最接近你的真实习惯；三档答案分别对应人行道、慢车道、快车道。它给出的是<b>倾向</b>，不是判决——一个人可以同时走在两条路上，重要的是你知不知道自己站在哪里。</p>
 </div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 01 · 教学示例</span></div>
+<p class="quote">2015 年，三个人进了同一家公司做运营，起薪都是 8,000 元。阿凯把工资当消费额度：换手机、分期买车、每年一次旅行，月底清零。林姐把工资当储蓄工具：记账、定投宽基指数、每年存下三成，等着升职加薪。陈默把工资当启动资金：白天上班，晚上给本地商家做小程序，第一年只赚了 4,000 元；第三年他辞掉工作，把工具改成按月订阅。</p>
+<p>十年后，阿凯的收入翻了一倍，账单也翻了一倍；林姐攒下了一笔可观的本金，但每天仍然不敢关手机；陈默的收入不是最高的，却是唯一一个能连着旅行三个月、生意照转的人。三个人都没有中彩票。区别只在他们把钱投向了三种不同的东西：消费、本金、系统。</p>
+</div>
+
+<div class="workbench" id="c01-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">路线图诊断仪 · 三步：作答、判读、写下换道动作</span>
+<span class="wb-status" id="c01-status" aria-live="polite">第一步：先答完 10 道题</span>
+</div>
+<div class="wb-body">
+
+<div class="c01-progress">
+<div class="c01-track"><i id="c01-bar"></i></div>
+<span class="c01-num" id="c01-count">已答 0 / 10</span>
+</div>
+
+<div class="c01-list" id="c01-list"></div>
+
+<div class="c01-out" id="c01-out">
+<div class="c01-out-head">
+<span class="c01-verdict" id="c01-verdict">—</span>
+<span class="c01-sub">ROADMAP PROFILE · 教学口径</span>
+</div>
+<div class="c01-out-body" id="c01-out-body"></div>
+</div>
+
+<div class="c01-next" id="c01-next">
+<h4>第三步 · 写下一个 90 天换道动作</h4>
+<label for="c01-action">不要写「我要努力赚钱」，写一件 90 天内能被验证的小事，例如：帮 5 个本地商家各做一次免费诊断，看有没有人愿意为后续服务付钱。</label>
+<input type="text" id="c01-action" maxlength="160" placeholder="未来 90 天，我要……">
+<div class="c01-next-foot">
+<button class="btn solid small" id="c01-save" type="button">生成诊断卡并存入驾驶日志</button>
+<span class="hint">会写入本页底部的驾驶日志，可随时修改</span>
+</div>
+<p class="c01-saved" id="c01-saved" aria-live="polite">✓ 已存入驾驶日志</p>
+</div>
+
+</div>
+<div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c01-submit" type="button">提交 / 判读</button>
+<button class="btn ghost small" id="c01-reset" type="button">重置</button>
+<span class="hint" id="c01-hint">操作提示：逐题点选，答完 10 题后点「提交 / 判读」。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>路线图不是收入水平。月入三千可以是慢车道（每月固定存钱），月入三十万也可以是人行道（赚多少花多少、没有可出售的资产）。诊断仪只测量你的<b>财务行为</b>，不评价你的职业、学历或努力程度。</p>
+
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">1.1</span>三条路线，其实是三种财富公式</h2>
+<p>德马科在书里把人的财务行为归成三条路线图（roadmap）：人行道（Sidewalk）、慢车道（Slowlane）、快车道（Fastlane）。这三条路不是三种性格，而是三套公式。你用哪一套公式处理收入，收入就会长成哪一种结果。</p>
+<p><b>人行道</b>的公式最短：收入进来，支出出去，差额用负债补上。它的核心不是「穷」，而是「没有下一步」——赚到钱就换成当下的体验或面子，未来的自己不在预算里。<b>慢车道</b>的公式长一点：找一份稳定工作，存下一部分工资，把它交给市场复利，等四十年后退休。它把希望押在三个变量上：你的工作稳定、市场长期上涨、你能健康活到那一天。<b>快车道</b>的公式换了一个主语：不再问「我能赚多少工资」，而是问「我拥有的系统能产出多少净利润，这个系统本身值多少钱」。</p>
+<p>三套公式对应三种「货币」。人行道的货币是<b>看起来有钱</b>；慢车道的货币是<b>以后会有钱</b>；快车道的货币是<b>现在就有自由</b>。这不是道德排序，而是时间表的差别：你愿意把自由放在哪一天兑现。</p>
+<div class="callout note"><span class="tag">先说边界</span><p>「快车道」不等于「快速致富」。德马科反复强调，快车道是一条<b>商业路线</b>，不是一种投机风格：它要求你创造真实价值、承担真实风险、经历真实的失败率。把这本书读成「教你三个月翻身」，是读反了。</p></div>
 </section>
 
 <section class="prose">
-  <h2>为什么「换车道」比「踩油门」更重要？</h2>
-  <p>很多人把**人行道（Sidewalk）**误解为「低收入人群」。其实不少年薪百万的白领、网红或自由职业者同样走在人行道上——只要你的财务公式是「收入 = 消费 + 债务」，哪怕月入十万，本质上也只是在开一辆更贵的车逛人行道。</p>
-  <p>**慢车道（Slowlane）**是社会最推崇的标准脚本：考好大学、找好工作、省吃俭用、把 10%–20% 存进指数基金，等 40 年后退休。它比人行道安全得多，但代价极其昂贵——**它要求你拿最健康、精力最旺的 40 年时间，去换晚年的体面**。</p>
-  <p>**快车道（Fastlane）**并不是「买彩票、炒币、一夜暴富」（那些其实是伪装成快车道的人行道）。快车道的核心是：**把身份从消费者切换到生产者，打造一套自己拥有控制权、能规模化解决他人痛点的系统**。</p>
-  <div class="callout note"><span class="tag">关键区分</span><p>快车道≠「轻松躺赚」。前期搭建系统的强度往往高于普通上班，但它把「时间」从线性换钱，变成了制造可复利、可出售的资产。</p></div>
+<h2><span class="h2no">1.2</span>人行道：不是低收入，是「没有计划」</h2>
+<p>人行道上最容易被误解的一点是：它并不专属于低收入者。年薪百万的高管、接单接到手软的网红、开着豪车的自由职业者，都可能是标准的人行道乘客——只要他的公式仍然是「收入 = 消费 + 债务」，只要他停下工作现金流就立刻断裂。人行道的真正问题不是消费本身，而是<b>没有缓冲、没有资产、没有下一步</b>。</p>
+<p>它有一种很讨喜的外观：即时满足、社交货币、活在当下。这些东西并不邪恶，人本来就需要享受生活。危险在于它们会悄悄变成底线：分期买的手机、贷款换的车、为了配得上新圈子而升级的房租，一旦上去就下不来。你以为自己在改善生活，其实是在给自己加固定成本。下一次加薪不是自由，而是新一轮升级的额度。</p>
+<p>判断自己有没有踩上人行道，可以问三个很土的问题：如果明天失业，我的现金流能撑几个月？我有没有一件东西，在我睡觉时还在替我赚钱？我最近一次买东西，是为了用，还是为了被看见？三个问题里有一个答不上来，就说明还有一段路要走。</p>
 </section>
 
-<section class="sec">
-  <div class="quiz" data-answer="b">
-    <p class="q"><b>随堂测 01.</b> 一位医生年薪 80 万，但月供、豪车和消费几乎花光全部收入，没有额外资产。按本书分类，他最接近哪条路线？</p>
-    <div class="opts">
-      <button class="opt" type="button" data-k="a">A. 快车道，因为年薪远超平均水平</button>
-      <button class="opt" type="button" data-k="b">B. 人行道，因为没有资产缓冲且收入一旦停止立刻崩盘</button>
-      <button class="opt" type="button" data-k="c">C. 慢车道，因为属于高学历专业职业</button>
-    </div>
-    <p class="mark"></p>
-    <p class="explain">解析：人行道的定义不是「赚得少」，而是「没有财务计划、赚多少花多少、把消费当成财富本身」。</p>
-  </div>
+<section class="prose">
+<h2><span class="h2no">1.3</span>慢车道：最体面的默认脚本</h2>
+<p>慢车道是社会发给大多数人的标准剧本：好好读书、找份稳定工作、省吃俭用、把一部分工资放进指数基金、等退休。它不是骗局，甚至可以说是普通人最可靠的底盘之一——储蓄、分散、长期持有，这些原则本身经得起检验。德马科真正质疑的不是「存钱」，而是这个剧本里的<b>时间表</b>和<b>交换条件</b>：它要求你用最健康、精力最旺的四十年，去换一个六十五岁才开始的自由。</p>
+<p>慢车道的公式可以粗略写成：财富 ≈（工资收入 + 市场回报）× 工作年限。三个乘数里，只有一个真正由你控制。工资的涨幅由行业、公司、职级决定；市场回报由周期决定；工作年限则由健康和运气决定。你被要求在一个自己无法控制的系统里，连续稳定地正确四十年。任何一环出问题——裁员、重病、离婚、市场横盘十年——时间表就会往后推。</p>
+<p>它还有一笔隐形成本：时间被整块卖掉了。周一到周五卖给出价的人，周末两天用来恢复，好让自己下周还能继续卖。这套交换很公平，也很昂贵。它换来的不是「有钱」，而是「老了以后不用太担心钱」——这两件事经常被混为一谈。</p>
+<div class="callout tip"><span class="tag">别读反</span><p>这不是劝你把存款取出来梭哈创业。慢车道的底盘值得保留：应急金、保险、低成本的长期投资，都是你走上快车道时不至于摔死的原因。要改的是「唯一的收入来源」和「四十年后才兑现」这两件事，不是把已有的安全网拆掉。</p></div>
 </section>
 
-<section class="notebox" data-note="ch01-roadmap">
-  <h4>驾驶日志 · 第 01 课</h4>
-  <p class="small">写下你目前的真实财务位置：你现在最依赖哪一条路线？你最想改变哪一个日常习惯？</p>
-  <textarea placeholder="例如：目前 80% 在慢车道（靠工资 + 指数定投），但收入上限被工时锁死。希望今年用业余时间开始验证一个不完全依赖个人工时的数字产品……"></textarea>
-  <p class="small" data-note-status>自动保存在本机浏览器</p>
+<section class="prose">
+<h2><span class="h2no">1.4</span>快车道：把收入从出勤里解耦</h2>
+<p>快车道的第一步是换主语：从「我一个月值多少钱」换成「我的系统一个月能产出多少」。这需要你先站到生产者那一侧——不再只问哪里有好东西可以买，而是问这个东西解决了谁的什么问题、成本结构怎样、我能不能做出一个更好的版本。第 05 课会把这件事拆细，这里先记住结论：<b>消费者花钱买结果，生产者造结果并收钱</b>。</p>
+<p>第二步是拥有。快车道的资产必须是你能控制、能定价、能出售的东西：一门生意、一个软件、一套内容、一份租约。你在平台上攒的粉丝、在别人体系里拿的佣金，都不完全属于你——平台改一次规则，你的「资产」就可能归零。第 06 课的控制戒律讲的就是这件事。</p>
+<p>第三步是解耦。只要收入还和你的出勤时间绑在一起，你就仍然在慢车道上，只是换了一个更自由的老板。真正的分界线是：当你连续三十天不工作，收入还在不在？如果不在，你拥有的是一份工作，不是一台机器。</p>
+<p>快车道的前期比慢车道更苦：你要在上班之余验证需求、做产品、找客户，还要接受大部分尝试会失败。它换来的东西也不是「轻松」，而是选择权——你可以决定每天做什么、和谁合作、什么时候停下来。自由不是不用工作，而是<b>不用做你不想做的那份工作</b>。</p>
+<blockquote class="quote-block">三条路线图的分野，不在于你走得多快，而在于你的收入是否还绑在你的时间上。（大意，见原书讲三条路线图的部分）<span class="src">——德马科论路线图（大意）</span></blockquote>
 </section>
 
-<div class="markwrap"><button class="btn solid" type="button" data-markdone>标记本课完成</button></div>
+<section class="prose">
+<h2><span class="h2no">1.5</span>三个误读，一条边界</h2>
+<p><b>误读一：快车道就是暴富。</b>不是。暴富是事件，快车道是过程。炒币、赌博、追热点，本质上是把人行道的「即时满足」包装成了投资；它们可能让你一夜有钱，但不会给你一台能持续产出、能卖掉的机器。德马科把这类东西归为「伪装成快车道的人行道」。</p>
+<p><b>误读二：人行道等于穷人。</b>不是。人行道是一种行为模式，和收入高低无关。真正危险的是脆弱性：没有缓冲、没有资产、没有退路。一个月入五万但零存款的人，抗风险能力可能不如一个月入八千但存下三千的人。</p>
+<p><b>误读三：慢车道很愚蠢。</b>不是。对很多人来说，慢车道是当下最理性的选择：它有稳定现金流、有社会保障、有可预期的生活。这本书的价值不是让你鄙视它，而是让你在走它的同时，别把「唯一的收入来源」和「唯一的希望」都押上去。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>《百万富翁快车道》有明显的选择性偏差：它讲的是活下来的创业者，没讲那些同样努力却失败的人。创业的失败率很高，失败的成本（时间、积蓄、健康、关系）也是真的。把这本书当成「创业一定比上班好」的证明，是误用；把它当成「检查自己财务路线」的镜子，才有价值。任何让你押上全部积蓄、辞掉工作、借钱的建议，都值得你先停下来。</p></div>
+<p>下一课处理一个更基础的问题：如果路线图决定方向，那「财富」本身到底是什么？德马科的答案是三个 F——家庭、健康、自由。少了任何一个，账面上的数字都撑不起「富有」这两个字。</p>
+</section>
 
+<hr class="rule">
+
+<section class="prose"><h2><span class="h2no">1.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 1 题</span>
+<p class="q-text">一位医生年薪 80 万，但房贷、车贷和消费几乎花光全部收入，没有可出售的资产。按本课的分类，他最接近哪条路线？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>快车道，因为收入远高于平均水平</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>人行道，因为没有缓冲、没有资产，收入一停就断流</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>慢车道，因为医生属于高学历稳定职业</span></button>
+<p class="explain">B 正确。人行道的定义是「行为」不是「收入」：赚多少花多少、没有资产、没有下一步。A 把收入水平当成了路线图；C 混淆了职业稳定性与财务行为——慢车道的关键动作是「持续储蓄并把钱交给长期投资」，不是职业本身。</p>
+</div>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 2 题</span>
+<p class="q-text">慢车道最核心的两个特征是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>收入低，而且不会做投资</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>喜欢存钱，但不愿意学习新技能</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>收入与出勤时间绑定，且自由被推迟到几十年后的退休</span></button>
+<p class="explain">C 正确。慢车道并不等于低收入或不会投资，它的结构问题是「用时间换钱」和「把兑现日期推到退休」。这也是为什么高薪上班族仍然在慢车道上：收入再高，只要停下工作就断流，结构就没变。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">快车道方程与工资路径最本质的区别是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>它同时计算「净利润」和「资产估值」，收入可以脱离本人出勤</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它保证更高的年化收益率</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它只需要一个好点子，不需要执行</span></button>
+<p class="explain">A 正确。工资路径只有「一项收入」，快车道多出「一项资产」：净利润是当下现金流，估值是未来现金流的折现。B 是收益承诺，原书从未保证；C 恰好相反——德马科认为点子不值钱，执行才值钱。</p>
+</div>
+
+<!-- ================= 驾驶日志 ================= -->
+<div class="workbench" data-note="ch01-note">
+<div class="wb-head">
+<span class="wb-label">驾驶日志</span>
+<span class="wb-title">第 01 课 · 我的路线图与换道动作</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<div class="wb-body">
+<p class="small" style="margin:0 0 10px">写下三件事：你现在最像哪条路线（可以给百分比）；一个正在维持这条路线、你准备改掉的具体行为；一个 90 天内能被验证的换道动作。不用写得漂亮，写得具体就行。</p>
+<textarea class="memo" rows="6" aria-label="第 01 课驾驶日志" placeholder="例如：目前 80% 慢车道（工资 + 定投）、15% 人行道（每月外卖和订阅）、5% 快车道（周末帮朋友做小程序）。要改的行为：每月固定把 20% 工资转走。90 天动作：找 5 个本地商家聊他们的记账痛点，只问问题，不推销。"></textarea>
+</div>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
 <nav class="pager" aria-label="翻页">
-  <a href="../index.html"><span class="dir">← 返回目录</span><span class="t">快车道驾驶舱首页</span></a>
-  <a class="next" href="ch02-zaofu.html"><span class="dir">第 02 课 →</span><span class="t">事件 vs 过程与 3F 财富观</span></a>
+<a href="../index.html"><span class="dir">← 返回目录</span><span class="t">快车道驾驶舱首页</span></a>
+<a class="next" href="ch02-zaofu.html"><span class="dir">下一课 →</span><span class="t">02 财富不是事件，是过程</span></a>
 </nav>
+<p class="small" style="margin:14px 0 0;font-size:11.5px;line-height:1.8;color:var(--muted)">声明：本页人物、金额与诊断口径均为教学示例与教学简化，不构成投资、创业或财务建议。三条路线图的归类参考原书框架，措辞为本书评述，不是原书原文。</p>
+</footer>
+
 </main>
 
 <script src="../assets/app.js"></script>
 <script>(function () {
 "use strict";
-var picked = {};
-var stEl = document.getElementById("c01-st");
-var resEl = document.getElementById("c01-res");
+var A = window.FASTLANE || {};
+var $ = function (id) { return document.getElementById(id); };
+var LANES = {
+  side: { name: "人行道", short: "人行道", color: "var(--zhu)" },
+  slow: { name: "慢车道", short: "慢车道", color: "var(--jin)" },
+  fast: { name: "快车道", short: "快车道", color: "var(--dian)" }
+};
+var QUESTIONS = [
+  { q: "每月发薪之后，你先做什么？", opts: [
+    { k: "side", t: "先还信用卡、先消费，剩下的再说" },
+    { k: "slow", t: "先把固定比例转进储蓄或定投，再花剩下的" },
+    { k: "fast", t: "先给生意或技能留一笔预算，看它这个月能带来什么" }
+  ]},
+  { q: "你的收入结构，最接近下面哪一句？", opts: [
+    { k: "side", t: "一份工资，没有资产，也没有副业" },
+    { k: "slow", t: "一份工资，加上定投和一点利息" },
+    { k: "fast", t: "至少有一份不完全依赖我出勤的收入" }
+  ]},
+  { q: "如果明天突然失业，你的现金流能撑多久？", opts: [
+    { k: "side", t: "不到三个月就会吃紧" },
+    { k: "slow", t: "能撑一到两年，但必须尽快找到下一份工作" },
+    { k: "fast", t: "生意或资产还在产生现金流，不会立刻断" }
+  ]},
+  { q: "冒出一个新点子时，你通常会？", opts: [
+    { k: "side", t: "想想就算了，或者先买点东西犒劳自己的灵感" },
+    { k: "slow", t: "继续研究，等准备得更充分再说" },
+    { k: "fast", t: "做一个最小版本，尽快让陌生人为它付一次钱" }
+  ]},
+  { q: "你的时间主要卖给了谁？", opts: [
+    { k: "side", t: "谁出价高就卖给谁，加班、接单都接" },
+    { k: "slow", t: "一家公司，按合同按月卖" },
+    { k: "fast", t: "我的系统在替我服务客户，我只处理关键环节" }
+  ]},
+  { q: "下面哪句话更像你？", opts: [
+    { k: "side", t: "我不想让人看低，该花的花" },
+    { k: "slow", t: "现在省一点，老了就轻松了" },
+    { k: "fast", t: "我能不能对不想做的事说不，比开什么车重要" }
+  ]},
+  { q: "过去一年你最大的一笔支出，更接近哪一类？", opts: [
+    { k: "side", t: "消费：车、包、旅行、电子产品" },
+    { k: "slow", t: "储蓄、还贷、基金定投" },
+    { k: "fast", t: "生意投入：设备、软件、广告、学习" }
+  ]},
+  { q: "你怎么看「风险」？", opts: [
+    { k: "side", t: "赌一把，万一呢" },
+    { k: "slow", t: "尽量不冒险，稳定第一" },
+    { k: "fast", t: "用小成本试错，把最坏结果控制在我能承受的范围内" }
+  ]},
+  { q: "最近一次「靠自己做的东西赚到钱」是什么时候？", opts: [
+    { k: "side", t: "没有，我只有工资" },
+    { k: "slow", t: "投资收益，但我没有参与创造" },
+    { k: "fast", t: "卖出过自己做的产品、服务或内容" }
+  ]},
+  { q: "十年后，你最想要哪一种状态？", opts: [
+    { k: "side", t: "过上别人羡慕的生活" },
+    { k: "slow", t: "有一笔足够退休的钱" },
+    { k: "fast", t: "不用为钱工作，能决定每天做什么" }
+  ]}
+];
+var answers = {};
+var graded = false;
 
-function render() {
-  var keys = Object.keys(picked);
-  stEl.textContent = "已选 " + keys.length + " / 5";
-  if (keys.length < 5) return;
-  var counts = { side: 0, slow: 0, fast: 0 };
-  keys.forEach(function (k) { counts[picked[k]]++; });
-  var top = "slow";
-  if (counts.fast >= counts.slow && counts.fast >= counts.side) top = "fast";
-  else if (counts.side >= counts.slow && counts.side >= counts.fast) top = "side";
-
-  var info = {
-    side: { cls: "sidewalk", title: "当前倾向：人行道（Sidewalk）", desc: "你的财务防线偏脆弱，容易受消费和外部波动牵制。第一步不是盲目创业，而是立刻建立现金缓冲、停止用消费证明自己，先从人行道退回安全区。" },
-    slow: { cls: "slowlane", title: "当前倾向：慢车道（Slowlane）", desc: "你有良好的储蓄与长期意识，但收入上限仍受限于「单份工时 + 外部市场收益率」。接下来的课程会帮你算清慢车道天花板，并教你如何用副业/系统切入快车道。" },
-    fast: { cls: "fastlane", title: "当前倾向：快车道（Fastlane）", desc: "你已经具备生产者视角与资产意识！接下来的重点是用第 06 课的 CENTS 五戒律和第 07 课的摇钱树模型，确保你的项目真正可控、可扩展、能脱离本人时间。" }
-  }[top];
-
-  resEl.className = "c01-res " + info.cls;
-  resEl.innerHTML =
-    "<h3>" + info.title + "</h3><p>" + info.desc + "</p>" +
-    '<div class="c01-bars">' +
-    '<div class="c01-barbox"><b>人行道 ' + counts.side + '/5</b><div class="c01-track"><i style="width:' + (counts.side * 20) + '%;background:var(--zhu)"></i></div></div>' +
-    '<div class="c01-barbox"><b>慢车道 ' + counts.slow + '/5</b><div class="c01-track"><i style="width:' + (counts.slow * 20) + '%;background:var(--jin)"></i></div></div>' +
-    '<div class="c01-barbox"><b>快车道 ' + counts.fast + '/5</b><div class="c01-track"><i style="width:' + (counts.fast * 20) + '%;background:var(--dian)"></i></div></div>' +
-    "</div>";
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function setStatus(t) { $("c01-status").textContent = t; }
+function feedback(html, ok) {
+  var el = $("c01-feedback");
+  el.innerHTML = html;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() {
+  var el = $("c01-feedback");
+  el.innerHTML = "";
+  el.className = "wb-feedback";
 }
 
-document.querySelectorAll(".c01-q").forEach(function (q) {
-  var qid = q.dataset.q;
-  q.querySelectorAll(".c01-opt").forEach(function (btn) {
+function renderQuestions() {
+  var mount = $("c01-list");
+  var html = "";
+  QUESTIONS.forEach(function (q, i) {
+    html += '<div class="c01-q" data-q="' + i + '">';
+    html += '<div class="c01-q-head"><span class="c01-q-no">' + (i + 1 < 10 ? "0" : "") + (i + 1) + '</span><h4>' + q.q + '</h4></div>';
+    html += '<div class="c01-opts">';
+    q.opts.forEach(function (o, j) {
+      html += '<button class="c01-opt" type="button" data-q="' + i + '" data-k="' + o.k + '"><span class="k">' + "ABC"[j] + '</span><span>' + o.t + '</span></button>';
+    });
+    html += "</div></div>";
+  });
+  mount.innerHTML = html;
+  mount.querySelectorAll(".c01-opt").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      q.querySelectorAll(".c01-opt").forEach(function (b) { b.classList.remove("on"); });
+      if (graded) return;
+      var qi = btn.dataset.q;
+      var box = btn.closest(".c01-q");
+      box.querySelectorAll(".c01-opt").forEach(function (b) { b.classList.remove("on"); });
       btn.classList.add("on");
-      picked[qid] = btn.dataset.lane;
-      render();
+      answers[qi] = btn.dataset.k;
+      paintProgress();
+      clearFeedback();
     });
   });
-});
+}
+
+function paintProgress() {
+  var n = Object.keys(answers).length;
+  $("c01-bar").style.width = (n / QUESTIONS.length * 100) + "%";
+  $("c01-count").textContent = "已答 " + n + " / " + QUESTIONS.length;
+  setStatus(n < QUESTIONS.length ? "还剩 " + (QUESTIONS.length - n) + " 题" : "已答完，可以提交判读了");
+}
+
+function counts() {
+  var c = { side: 0, slow: 0, fast: 0 };
+  Object.keys(answers).forEach(function (k) { c[answers[k]]++; });
+  return c;
+}
+
+function buildResult() {
+  var c = counts();
+  var total = QUESTIONS.length;
+  var order = ["fast", "slow", "side"].sort(function (a, b) { return c[b] - c[a]; });
+  var top = order[0];
+  var second = order[1];
+  var tied = c[top] === c[second];
+  var verdict = tied
+    ? "混合路线：" + LANES[top].name + " + " + LANES[second].name
+    : "主导路线：" + LANES[top].name;
+
+  var rx = {
+    side: [
+      "先把现金缓冲做起来：目标是 3 个月必要支出，放在随时能取的地方，不碰高风险。",
+      "把「看起来有钱」的支出换成「看不见的资产」：先砍掉一个月的分期或订阅，把钱转进缓冲。",
+      "用业余时间做一次小验证：帮 5 个你认识的人解决一个具体麻烦，看有没有人愿意付钱。"
+    ],
+    slow: [
+      "保留底盘：应急金、保险、低成本长期投资不要拆，这是你试错的安全网。",
+      "把「唯一收入来源」变成两条：用 90 天验证一个不靠出勤的小产品或服务。",
+      "把「四十年计划」倒推成「十年计划」：算一算要提前退出，需要多少本金或多一份什么收入。"
+    ],
+    fast: [
+      "用第 06 课的 CENTS 五戒律检查你的系统：它真的可控、可扩展、能脱离你本人吗？",
+      "把「只有你能做」的环节尽快交给流程、工具或人，否则你只是给自己换了个老板。",
+      "守住三条腿：现金流、健康、关系。快车道的翻车通常不是因为赚得少，而是因为只剩一条腿。"
+    ]
+  };
+  var mixed = ["你身上同时有两条路线在跑，这很常见，也是最有操作空间的状态。",
+    "先判断哪一条路线在替你做决定：如果每个月的结余都流向消费，人行道在主导；如果都流向储蓄，慢车道在主导；如果有一部分流向了会产出东西的系统，快车道在生长。",
+    "接下来 90 天只做一件事：把流向「消费」的那部分挪一部分到「系统」，并且给它一个可验证的指标（客户数、收入、复购），而不是一个感觉。"];
+
+  var stack = "";
+  ["side", "slow", "fast"].forEach(function (k, i) {
+    stack += '<i class="s' + (k === "side" ? 4 : k === "slow" ? 2 : 3) + '" style="width:' + (c[k] / total * 100) + '%"></i>';
+  });
+
+  var html = "";
+  html += "<p>10 道题里，你选了 <b>" + c.side + " 次人行道</b>、<b>" + c.slow + " 次慢车道</b>、<b>" + c.fast + " 次快车道</b>。";
+  if (tied) {
+    html += "两条路线打平——这通常说明你正在换道，或者在不同场景里用着两套公式。</p>";
+  } else {
+    html += "最接近你真实习惯的是<b>" + LANES[top].name + "</b>。</p>";
+  }
+  html += '<div class="c01-stack-cap"><span>ROADMAP PROFILE</span><span>' + verdict + '</span></div>';
+  html += '<div class="stack">' + stack + '</div>';
+  html += '<div class="stack-legend"><span class="g4">人行道 ' + c.side + '</span><span class="g2">慢车道 ' + c.slow + '</span><span class="g3">快车道 ' + c.fast + '</span></div>';
+
+  if (tied) {
+    html += '<div class="c01-rx"><h5>换道处方 · ' + LANES[top].name + " + " + LANES[second].name + '</h5><ol>';
+    mixed.forEach(function (t) { html += "<li>" + t + "</li>"; });
+    html += "</ol></div>";
+  } else {
+    html += '<div class="c01-rx"><h5>换道处方 · ' + LANES[top].name + '</h5><ol>';
+    rx[top].forEach(function (t) { html += "<li>" + t + "</li>"; });
+    html += "</ol></div>";
+  }
+
+  var laneLine = {
+    side: "你现在离「脆弱」最近：收入一停，生活立刻变形。先修缓冲，再谈增长。",
+    slow: "你已经在正确的储蓄轨道上，但收入仍然绑在出勤上，自由被排在了几十年后。",
+    fast: "你已经在造资产，接下来要防的是「假快车道」：看起来像生意，其实离不开你的时间。"
+  }[tied ? second : top];
+  html += "<p style='margin-top:12px'>" + laneLine + "下一课会处理「财富」的定义：账面上的钱，和真正的自由，不是一回事。</p>";
+
+  $("c01-out-body").innerHTML = html;
+  $("c01-verdict").textContent = verdict;
+  $("c01-out").classList.add("show");
+  $("c01-next").classList.add("show");
+  return { c: c, verdict: verdict, top: top, tied: tied };
+}
+
+function submitAll() {
+  if (graded) {
+    feedback("已经判读过一次。想改答案，先点「重置」，题目会回到未作答状态。", true);
+    return;
+  }
+  var left = QUESTIONS.length - Object.keys(answers).length;
+  if (left > 0) {
+    feedback("还有 " + left + " 题没答。不用纠结选得对不对——请选「过去一年你实际这么做」的那一项。", false);
+    setStatus("还有 " + left + " 题未作答");
+    return;
+  }
+  graded = true;
+  document.querySelectorAll(".c01-opt").forEach(function (b) { b.disabled = true; });
+  var r = buildResult();
+  feedback("判读完成。重点不是分数，而是「哪一个答案让你犹豫了」——犹豫的那一题，通常就是最该改的行为。", true);
+  setStatus("已判读 · " + r.verdict);
+  if (!A.reduced) $("c01-out").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function saveCard() {
+  if (!graded) {
+    feedback("先点「提交 / 判读」，有了结果才能生成诊断卡。", false);
+    return;
+  }
+  var action = $("c01-action").value.trim();
+  if (!action) {
+    feedback("第三步还空着。写一件 90 天内能被验证的小事——越具体，越可能真的发生。", false);
+    $("c01-action").focus();
+    return;
+  }
+  var c = counts();
+  var text = "【第 01 课 · 路线图诊断】人行道 " + c.side + " / 慢车道 " + c.slow + " / 快车道 " + c.fast + "（共 10 题）。\n" + $("c01-verdict").textContent + "。\n未来 90 天的换道动作：" + action;
+  if (A.saveBlock) A.saveBlock("ch01-note", "【第 01 课 · 路线图诊断】", text);
+  $("c01-saved").textContent = "✓ 已存入驾驶日志：" + $("c01-verdict").textContent;
+  $("c01-saved").classList.add("show");
+  feedback("诊断卡已写入页面底部的驾驶日志。它还缺一件事：把动作拆成第一步，今天就做。", true);
+}
+
+function resetAll() {
+  graded = false;
+  answers = {};
+  document.querySelectorAll(".c01-opt").forEach(function (b) {
+    b.disabled = false;
+    b.classList.remove("on");
+  });
+  $("c01-out").classList.remove("show");
+  $("c01-next").classList.remove("show");
+  $("c01-out-body").innerHTML = "";
+  $("c01-verdict").textContent = "—";
+  $("c01-action").value = "";
+  $("c01-saved").classList.remove("show");
+  paintProgress();
+  clearFeedback();
+  setStatus("第一步：先答完 10 道题");
+  if (!A.reduced) $("c01-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+renderQuestions();
+paintProgress();
+$("c01-submit").addEventListener("click", submitAll);
+$("c01-reset").addEventListener("click", resetAll);
+$("c01-save").addEventListener("click", saveCard);
 })();</script>
 </body>
 </html>

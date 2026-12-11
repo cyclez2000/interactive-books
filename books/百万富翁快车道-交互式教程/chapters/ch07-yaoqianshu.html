@@ -4,23 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 07 课 · 五大摇钱树 — 《百万富翁快车道》快车道驾驶舱</title>
-<meta name="description" content="用摇钱树架构台对比租赁、软件、内容、分销、人力五种商业系统的被动度与启动成本，设计你的解耦路径。">
+<meta name="description" content="摇钱树匹配器：按启动资金、每周时间、技能与风险偏好，给租赁、软件、内容、分销、人力五种系统排序，并看清每种树的代价与第一步。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css">
 <style>
-.tb-back { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; }
-.c07-trees { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
-.c07-tree { border: 1px solid var(--line-strong); background: var(--card); padding: 11px 10px; cursor: pointer; text-align: center; font-family: inherit; color: inherit; }
-.c07-tree:hover { border-color: var(--qing); }
-.c07-tree.on { border-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 30%, var(--card)); }
-.c07-tree .grade { display: block; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--dian-2); margin-bottom: 4px; }
-.c07-tree b { display: block; font-size: 13px; margin-bottom: 3px; }
-.c07-tree span { font-size: 11px; color: var(--muted); }
-.c07-detail { border: 1px solid var(--line-strong); border-left: 4px solid var(--dian); background: var(--card); padding: 15px 16px; }
-.c07-detail h4 { margin: 0 0 8px; font-size: 17px; }
-.c07-detail p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
-.c07-detail p:last-child { margin-bottom: 0; }
-@media (max-width: 820px) { .c07-trees { grid-template-columns: 1fr 1fr; } }
+/* ===== 第 07 课私有样式 c07- ===== */
+.c07-step { margin: 0 0 18px; padding: 0 0 16px; border-bottom: 1px dashed var(--line-strong); }
+.c07-step:last-of-type { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.c07-steplabel { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--jin-2); text-transform: uppercase; margin: 0 0 9px; }
+.c07-steplabel b { font-family: var(--serif); font-size: 13.5px; letter-spacing: 0.02em; color: var(--ink); text-transform: none; }
+.c07-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin: 0 0 12px; }
+.c07-field { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 46%, var(--card)); padding: 10px 12px 9px; }
+.c07-field label { display: block; font-size: 12px; color: var(--ink-2); margin: 0 0 4px; }
+.c07-field b { display: block; font-family: var(--mono); font-size: 16px; color: var(--jin-2); line-height: 1.35; }
+.c07-field input[type="range"] { width: 100%; margin: 7px 0 1px; accent-color: var(--jin); }
+.c07-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+.c07-skills { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
+.c07-rowline { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; margin: 0 0 12px; }
+.c07-rowline .c07-lbl { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+.c07-rank { display: grid; gap: 10px; margin: 0; }
+.c07-tree { border: 1px solid var(--line); background: var(--card); padding: 12px 14px 11px; }
+.c07-tree.top { border-color: var(--dian); background: color-mix(in srgb, var(--dian-soft) 22%, var(--card)); }
+.c07-tree-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 6px; }
+.c07-tree-head .c07-rk { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); border: 1px solid var(--line); padding: 1px 5px; }
+.c07-tree-head h4 { margin: 0; font-size: 15px; }
+.c07-tree-head .c07-sc { margin-left: auto; font-family: var(--mono); font-size: 14px; color: var(--dian-2); }
+.c07-tree p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c07-tree p:last-child { margin-bottom: 0; }
+.c07-tree .c07-why { color: var(--ink-3); }
+.c07-tree .c07-first { margin: 0; padding: 8px 10px; border-left: 2px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 24%, var(--card)); font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+.c07-tree .c07-first b { color: var(--jin-2); }
+.c07-plan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 10px; }
+.c07-plan label { display: block; font-size: 12px; line-height: 1.65; color: var(--ink-3); margin: 0 0 5px; }
+.c07-plan label b { display: block; font-size: 13px; color: var(--ink); margin-bottom: 1px; }
+.c07-plan input, .c07-plan select { width: 100%; border: 1px solid var(--line-strong); background: var(--card); padding: 8px 10px; font-family: inherit; font-size: 13px; color: var(--ink); border-radius: 2px; }
+.c07-plan input:focus, .c07-plan select:focus { outline: none; border-color: var(--dian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dian) 15%, transparent); }
+.c07-conclusion { display: none; margin: 13px 0 0; padding: 13px 15px; border: 1px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 28%, var(--card)); }
+.c07-conclusion.show { display: block; }
+.c07-conclusion h4 { margin: 0 0 6px; font-size: 14px; }
+.c07-conclusion p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+.c07-conclusion p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .c07-grid, .c07-plan { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body data-chapter="ch07">
@@ -30,104 +56,430 @@
 <span class="tb-spacer"></span>
 <a class="tb-back" href="../../../index.html">← 书房</a>
 <span class="tb-mid">LESSON 07 / 08 · PART IV</span>
+<span class="tb-title">五大摇钱树</span>
 <button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
 </nav>
 
 <main class="wrap">
+
 <header class="opener">
 <p class="kicker">LESSON 07 · FIVE MONEY TREES</p>
-<p class="chapno">第 <b>07</b> / 08 课 · PART IV · 落地与系统 · <span class="coords">约 20 分钟</span></p>
-<h1>五大摇钱树：<br>让系统替你工作</h1>
-<p class="lede">要真正满足「时间戒律」，你必须种下一棵**摇钱树（商业系统）**——前期需要高强度浇水修剪，一旦长成，就能在你不亲自到场的情况下持续产出果实。德马科总结了五种最经典的摇钱树系统。</p>
-<p class="bookmap">原书对应：<b>第 5、7 篇（大意）</b> · 租赁 · 软件 · 内容 · 分销 · 人力资源系统</p>
+<p class="chapno">第 <b>07</b> / 08 课 · PART IV · 落地 · <span class="coords">约 30 分钟</span></p>
+<h1>五大摇钱树：<br>让系统替你转动</h1>
+<p class="lede">「被动收入」是这十年被用得最滥的词：广告里说，搭好系统就能躺赚，睡后收入源源不断。现实要朴素得多——任何一棵摇钱树都要先经历一段<b>树苗期</b>：你浇水、施肥、除虫，却几乎看不到回报。这一课把原书概括的五种系统摆在一起（大意）：租赁、软件、内容、分销、人力。它们都能长成资产，但启动资金、现金流速度、可扩展性与控制权差别极大。选错树不可怕，可怕的是你以为自己种的是树，其实还是在打一份没有下班的工。</p>
+<p class="bookmap">原书对应：<b>五大摇钱树部分（大意）</b> · 租赁系统 · 软件系统 · 内容系统 · 分销系统 · 人力资源系统</p>
 </header>
 
+<!-- ================= 实验台 07 ================= -->
 <section class="station">
 <div class="station-head">
-  <span class="station-no">实验台 07</span>
-  <h2>摇钱树架构台</h2>
-  <span class="station-sub">PASSIVITY &amp; LEVERAGE MATRIX</span>
+<span class="station-no">实验台 07</span>
+<h2>摇钱树匹配器</h2>
+<span class="station-sub">MONEY TREE MATCHER · 5 SYSTEMS</span>
 </div>
 <div class="station-body">
-  <div class="workbench">
-    <div class="wb-head">
-      <span class="wb-label">WORKBENCH</span>
-      <span class="wb-title">点击五种摇钱树，对比被动度评级、启动门槛与普通人切入路径</span>
-      <span class="wb-status">5 种核心系统</span>
-    </div>
-    <div class="wb-body">
-      <div class="c07-trees" id="c07-trees"></div>
-      <div class="c07-detail" id="c07-detail" aria-live="polite"></div>
-    </div>
-  </div>
+
+<div class="toolcard" data-label="工具卡">
+<h3>先看条件，再选树</h3>
+<p class="mini">这件工具按四个条件给你的匹配度排序：<b>启动资金</b>、<b>每周能投入的时间</b>、<b>现有技能</b>、<b>是否需要较快现金流</b>，再加上风险偏好。五棵树各有属性（资金需求、时间需求、现金流速度、规模上限、控制度），匹配分是本教程设计的教学算法，只用于帮你比较结构，不是推荐。排序之后，它会给出每棵树的第一步，以及一张「树苗计划」卡。</p>
 </div>
+
+<div class="case">
+<div class="case-meta"><span>本课材料</span><span>EXHIBIT 07 · 教学示例</span></div>
+<p class="quote">五个人，五种选择。老赵用积蓄买了一套小公寓出租，租金扣完贷款还剩一点，但空置一个月就白干。小谢写代码，做了一个给小团队用的排班工具，前八个月几乎没有收入。阿禾是高中老师，把十年的作文教学方法写成一套课，第三年才开始稳定卖。阿泰谈下了两个县的建材代理权，第一年就跑通了现金流。老许开了家设计公司，从一个人做到十二个人，收入不错，但他每天要处理的事比创业前更多。</p>
+<p>五年后，五个人的账面收入差距不小，但更值得看的不是收入，而是：谁能在不工作的情况下继续收钱？谁的资产能被卖掉？谁一停下来就断流？</p>
+</div>
+
+<div class="workbench" id="c07-wb">
+<div class="wb-head">
+<span class="wb-label">WORKBENCH</span>
+<span class="wb-title">摇钱树匹配器 · 三步：填条件、看排序、写树苗计划</span>
+<span class="wb-status" id="c07-status" aria-live="polite">第一步：填四个条件</span>
+</div>
+<div class="wb-body">
+
+<div class="c07-step">
+<p class="c07-steplabel">STEP 1 · 你的条件 <b>诚实一点，别按理想填</b></p>
+<div class="c07-grid">
+<div class="c07-field">
+<label for="c07-capital">能拿出的启动资金</label><b id="c07-capital-v">2 万元</b>
+<input type="range" id="c07-capital" min="0" max="500000" step="5000" value="20000" aria-label="启动资金，0 到 50 万元">
+<span class="c07-scale"><span>0</span><span>50 万</span></span>
+</div>
+<div class="c07-field">
+<label for="c07-hours">每周能投入的时间</label><b id="c07-hours-v">10 小时</b>
+<input type="range" id="c07-hours" min="2" max="60" step="1" value="10" aria-label="每周可投入小时数，2 到 60">
+<span class="c07-scale"><span>2</span><span>60 小时</span></span>
+</div>
+</div>
+<p class="c07-rowline"><span class="c07-lbl">我的技能</span><span class="hint">可多选，按你真正能交付的水平选</span></p>
+<div class="c07-skills" id="c07-skills"></div>
+<div class="c07-rowline">
+<span class="c07-lbl">现金流</span>
+<label class="switch"><input type="checkbox" id="c07-cash"> 我需要在 6 个月内看到现金流</label>
+</div>
+<div class="c07-rowline">
+<span class="c07-lbl">风险偏好</span>
+<span class="seg" id="c07-risk">
+<button class="seg-btn active" type="button" data-risk="low">保守</button>
+<button class="seg-btn" type="button" data-risk="mid">适中</button>
+<button class="seg-btn" type="button" data-risk="high">激进</button>
+</span>
+</div>
+</div>
+
+<div class="c07-step">
+<p class="c07-steplabel">STEP 2 · 匹配排序 <b>分数不是推荐，是结构比较</b></p>
+<div class="c07-rank" id="c07-rank"></div>
+</div>
+
+<div class="c07-step">
+<p class="c07-steplabel">STEP 3 · 树苗计划 <b>选一棵树，写下 90 天的第一件事</b></p>
+<div class="c07-plan">
+<div>
+<label for="c07-which"><b>我选的树</b>不一定是最高的那棵，选你愿意浇水的。</label>
+<select id="c07-which"></select>
+</div>
+<div>
+<label for="c07-first"><b>90 天第一个可交付物</b>能被别人看到、用到、甚至买到的东西。</label>
+<input type="text" id="c07-first" maxlength="100" placeholder="例如：一个只有 3 个功能的排班表模板 + 使用说明">
+</div>
+<div>
+<label for="c07-customer"><b>第一个客户从哪里来</b>具体到人名、群名或渠道。</label>
+<input type="text" id="c07-customer" maxlength="100" placeholder="例如：前同事所在的 4 家小型设计工作室">
+</div>
+<div>
+<label for="c07-cost"><b>树苗期能承受的成本</b>钱和时间，给自己画一条止损线。</label>
+<input type="text" id="c07-cost" maxlength="100" placeholder="例如：最多投入 3,000 元与 12 周；12 周内没有 3 个付费用户就停">
+</div>
+</div>
+<button class="btn ghost small" id="c07-gen" type="button">生成树苗计划卡</button>
+<div class="c07-conclusion" id="c07-conclusion"></div>
+</div>
+
+</div>
+<div class="wb-feedback" id="c07-feedback" aria-live="polite"></div>
+<div class="wb-foot">
+<button class="btn solid small" id="c07-submit" type="button">写入驾驶日志</button>
+<button class="btn ghost small" id="c07-reset" type="button">重置</button>
+<span class="hint" id="c07-hint">操作提示：先填条件看排序，再选一棵写下计划。</span>
+</div>
+</div>
+
+<p class="station-note"><b>关键区分：</b>五种系统都<strong>不是</strong>「搭好就躺赚」。租赁要处理空置与维修，软件要持续迭代与支持，内容要持续创作，分销要维护渠道，人力要管人。它们的差别在于：<b>你投入的是一次性建设，还是持续出卖时间</b>。选树之前先问自己：我愿意为哪一种「麻烦」长期负责？</p>
+
+</div>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+<h2><span class="h2no">7.1</span>五棵树，一条共同点</h2>
+<p>原书把可以承载快车道事业的系统概括成五类（大意）：<b>租赁系统</b>（real estate、设备、空间）、<b>软件/计算机系统</b>（应用、SaaS、自动化工具）、<b>内容系统</b>（书、课程、媒体、社群）、<b>分销系统</b>（加盟、经销、授权、渠道网络）、<b>人力资源系统</b>（公司、团队、服务型机构）。五种系统的共同点不是「被动」，而是<b>可积累</b>：你今天做的事，会在明天继续产生价值，而不是做一次收一次钱。</p>
+<p>它们也有一个共同的代价：<b>树苗期</b>。在树苗期，你投入的时间、金钱和注意力远大于回报，甚至完全没有回报。很多人不是选错了树，而是在树苗期就放弃了，然后得出结论「被动收入都是骗人的」。更常见的情况是：他们选的树需要三年的树苗期，却按三个月的耐心在浇水。</p>
 </section>
 
 <section class="prose">
-  <h2>普通人最容易启动的组合：内容 + 软件</h2>
-  <p>租赁系统（房产、专利授权）被动度最高，但前期资本门槛也最高；人力资源系统（雇团队管理）最难管、人员流动摩擦大。对没有大额启动资金的普通人来说，**计算机/软件系统**和**内容系统**是今天杠杆率最高、边际复制成本接近于零的两棵树——而且它们可以组合：用内容获客，用软件或数字产品交付。</p>
+<h2><span class="h2no">7.2</span>五种系统：各自的代价与上限</h2>
+<h3>租赁系统：用资本换现金流</h3>
+<p>租赁是最古老的摇钱树：你拥有一项资产，把它租出去，收租金。房产、车位、仓库、设备、甚至摄影器材，都属于这一类。它的优点是现金流相对稳定、可预测，控制权在你手里；缺点是启动资金高、流动性差、维护麻烦，而且收益高度依赖地段与租户质量。租金不是纯利润：空置、维修、税费、贷款利息、折旧都要扣掉，一套「看起来月租五千」的房子，真实净现金流可能只有一半。</p>
+<h3>软件系统：用代码换规模</h3>
+<p>软件系统（SaaS、App、插件、工具）是边际成本最低的一种：多一个用户的成本几乎为零，所以规模上限很高。但它有两个高门槛：一是技术能力，二是获客能力。做出产品只是第一步，让客户持续付费、持续留存、持续拉新，才是真正难的部分。软件也是最容易被「看起来很酷但没人付钱」骗到的领域——功能再多，不如先解决一个具体的小麻烦。</p>
+<h3>内容系统：用作品换复利</h3>
+<p>书、课程、专栏、视频、播客、社群，都属于内容系统。它的启动成本最低（一台电脑就能开始），但复利最慢：你要先积累作品、信任和分发渠道，收入往往滞后一到三年。内容的好处是它同时是<b>资产</b>和<b>获客渠道</b>：一篇好文章可以持续带来客户，一套好课程可以持续卖出。它的风险是注意力波动和平台依赖——你的内容放在别人平台上，规则一变，分发就可能归零。</p>
+<h3>分销系统：用渠道换网络</h3>
+<p>分销、代理、加盟、授权，本质上是「借别人的网络卖东西」，或者「让别人帮你卖」。它的现金流通常比内容快，因为你在卖已有需求的产品；启动资金中等，但需要很强的渠道能力与供应链理解。控制权取决于合约结构：如果你只是品牌下面的一个加盟商，控制分很低；如果你拥有区域代理权或独家授权，控制分会高一些。规模取决于网络能铺多广，而网络的维护成本会随着层级增加。</p>
+<h3>人力资源系统：用团队换时间</h3>
+<p>开公司、建团队、做服务型机构，是最传统的路径。它的现金流快（有客户就有收入），控制权高，但时间依赖也高：很多公司表面上是「系统」，实际上是创始人每天在原地看着。真正的人力系统，是把交付拆成可复用的流程、把决策权分给可靠的人、把客户关系沉淀在组织里。做不到这三点，你只是给自己创造了一份更累的工作。</p>
+<div class="callout tip"><span class="tag">怎么选</span><p>别看哪种「最赚钱」，先看三种约束：<b>你有多少启动资金</b>、<b>你每周能投入多少时间</b>、<b>你能承受多久没有现金流</b>。资金少、时间少、需要快现金流的人，适合从分销或内容切入；资金中等、有技术、能等的人，适合软件；资金充足、追求稳定的人，可以看租赁；有管理能力、想做长期组织的人，才适合人力系统。</p></div>
 </section>
 
-<section class="sec">
-  <div class="quiz" data-answer="a">
-    <p class="q"><b>随堂测 01.</b> 五大摇钱树中，哪两种系统最适合缺乏大额启动资金的普通人、且边际复制成本接近于零？</p>
-    <div class="opts">
-      <button class="opt" type="button" data-k="a">A. 计算机/软件系统 与 内容系统</button>
-      <button class="opt" type="button" data-k="b">B. 租赁系统（大型商业地产）与 人力资源系统</button>
-      <button class="opt" type="button" data-k="c">C. 纯线下夫妻店 与 个人计时咨询</button>
-    </div>
-    <p class="mark"></p>
-    <p class="explain">解析：软件与内容一旦开发/创作完成，多卖一份给第 10,000 个客户的边际成本几乎为零，天然契合规模与时间戒律。</p>
-  </div>
+<section class="prose">
+<h2><span class="h2no">7.3</span>树苗期：为什么「被动」之前必须「主动」</h2>
+<p>所有摇钱树都要经历一段主动投入期。租赁要先去研究地段、算现金流、找租客；软件要先写代码、找种子用户；内容要先写够一批作品；分销要先谈下第一单；人力要先跑通第一个项目。这段时间里，你做的事情和你上班没有区别——甚至更累，因为你没有保底工资。</p>
+<p>区别在于：树苗期结束后，你留下的是<b>系统</b>，而不是一份被消耗掉的工时。判断自己是在种树还是在打工，有一个很简单的标准：这份投入会不会留下可复用的东西？客户名单、产品、内容库、渠道关系、交付流程——留下这些，才叫积累；只留下工资，那还是打工。</p>
+<p>树苗期还有一个现实约束：<b>你得先活下来</b>。最稳的做法不是裸辞，而是用业余时间种树，等树长到能覆盖一部分生活成本，再考虑全职。这也是第 03 课「底盘 + 支路」的具体应用：底盘保证你不至于饿死，支路让你有时间等树长大。</p>
 </section>
 
-<section class="notebox" data-note="ch07-tree">
-  <h4>驾驶日志 · 第 07 课</h4>
-  <p class="small">结合你现有的技能和资源，你最适合先种哪一棵（或哪两棵组合）摇钱树？</p>
-  <textarea placeholder="写下你的摇钱树选择，以及它如何帮你把收入和工时解耦……"></textarea>
-  <p class="small" data-note-status>自动保存在本机浏览器</p>
+<section class="prose">
+<h2><span class="h2no">7.4</span>三个误读，一条边界</h2>
+<p><b>误读一：摇钱树就是被动收入。</b>不是。它更准确的名字是「可积累的收入系统」：系统建好之后，你的时间投入会大幅下降，但维护、迭代、客服、合规仍然要人做。真正的「完全不投入」几乎不存在；能做到的，是「投入不再和收入线性绑定」。</p>
+<p><b>误读二：多棵树一起种更稳。</b>不一定。树苗期需要集中注意力，同时种五棵树，通常五棵都长不好。更稳的顺序是：先种一棵，长到能自我维持，再考虑第二棵。所谓「多元化」，是在你有第一份稳定现金流之后才谈的事。</p>
+<p><b>误读三：选对树就能赢。</b>不是。同一棵树，有人种成资产，有人种成负担。差别在执行：有没有真实需求、有没有控制权、有没有把交付标准化。树只是载体，CENTS 才是土壤。</p>
+<div class="callout crit"><span class="tag">别急着下结论</span><p>这一课列的五种系统是原书框架的通俗概括（大意），现实里的生意经常是混合体：一个内容创作者同时有课程（内容）、社群（内容 + 人力）、带货佣金（分销）；一家软件公司也会做渠道代理。别把分类当成教条，它的用途是帮你比较「资金、时间、现金流、规模、控制」这五个维度，而不是给生意贴标签。</p></div>
+<p>最后一课把前面的东西收成一张可执行的卡：怎么验证、怎么决策、怎么在 90 天里做出第一个可以被市场检验的东西。</p>
 </section>
 
-<div class="markwrap"><button class="btn solid" type="button" data-markdone>标记本课完成</button></div>
+<hr class="rule">
 
+<section class="prose"><h2><span class="h2no">7.Q</span>小测：把要点钉牢</h2></section>
+
+<div class="quiz" data-answer="c">
+<span class="qno">第 1 题</span>
+<p class="q-text">关于「摇钱树」，本课最准确的说法是？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>树一旦种下，就完全不需要维护</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>只有软件和内容算摇钱树，其他都是打工</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>它是可积累的收入系统：前期主动投入，后期投入不再与收入线性绑定</span></button>
+<p class="explain">C 正确。「被动」是相对的：系统建好后仍需维护，但你的时间不再是收入的直接乘数。A 把「可积累」误解成「零维护」；B 缩小了范围，租赁、分销、人力系统同样可以积累。</p>
+</div>
+
+<div class="quiz" data-answer="b">
+<span class="qno">第 2 题</span>
+<p class="q-text">启动资金很少、每周时间有限、又需要较快现金流的人，更适合从哪种系统切入？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>重资产租赁</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>分销或内容：启动成本低、可以边做边验证</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>立刻招人做人力系统</span></button>
+<p class="explain">B 正确。分销借已有需求，现金流相对快；内容启动成本低但回报慢，适合与分销或服务搭配。A 需要资金且回本慢；C 在没有跑通交付前招人，只会放大成本。</p>
+</div>
+
+<div class="quiz" data-answer="a">
+<span class="qno">第 3 题</span>
+<p class="q-text">「树苗期」最重要的现实约束是什么？<span class="mark"></span></p>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>你得先活下来：用底盘保生活，用支路等树长大，而不是裸辞硬扛</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>树苗期越短越好，最好三个月回本</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>树苗期不需要投入，只需要等</span></button>
+<p class="explain">A 正确。树苗期需要持续投入却回报很少，所以要先有现金流底盘，避免在树长大前被迫放弃。B 忽视不同系统的周期差异；C 把「等待」误当成「投入」。</p>
+</div>
+
+<!-- ================= 驾驶日志 ================= -->
+<div class="workbench" data-note="ch07-note">
+<div class="wb-head">
+<span class="wb-label">驾驶日志</span>
+<span class="wb-title">第 07 课 · 我的树苗计划</span>
+<span class="wb-status" data-note-status>自动保存在本机</span>
+</div>
+<div class="wb-body">
+<p class="small" style="margin:0 0 10px">写下你选的树、90 天第一个可交付物、第一个客户来源，以及止损线。再加一句：这棵树的树苗期，我愿意给它多久？</p>
+<textarea class="memo" rows="6" aria-label="第 07 课驾驶日志" placeholder="例如：选内容树（组合分销）。90 天交付：12 篇「本地装修报价避坑」系列，每篇一个真实案例。客户来源：本地装修群 + 前同事的装修队。止损线：12 周投入不超过 3,000 元与 60 小时；没有 3 个咨询就换题。树苗期我愿意给 9 个月。"></textarea>
+</div>
+</div>
+
+<footer class="pagefoot">
+<button class="markdone" type="button" data-markdone>标记本课完成</button>
 <nav class="pager" aria-label="翻页">
-  <a href="ch06-cencs.html"><span class="dir">← 第 06 课</span><span class="t">CENTS 五大戒律</span></a>
-  <a class="next" href="ch08-zhixing.html"><span class="dir">第 08 课 →</span><span class="t">执行与 WADM 决策矩阵</span></a>
+<a href="ch06-cencs.html"><span class="dir">← 上一课</span><span class="t">06 CENTS 五戒律</span></a>
+<a class="next" href="ch08-zhixing.html"><span class="dir">下一课 →</span><span class="t">08 从点子到资产</span></a>
 </nav>
+<p class="small" style="margin:14px 0 0;font-size:11.5px;line-height:1.8;color:var(--muted)">声明：本页人物、项目与匹配算法均为教学示例与教学简化，不构成投资或创业建议。五种系统的分类是原书框架的通俗概括（大意），现实生意常为混合形态。</p>
+</footer>
+
 </main>
 
 <script src="../assets/app.js"></script>
 <script>(function () {
 "use strict";
-var trees = [
-  { grade: "A", name: "租赁系统", sub: "房产/设备/授权", passivity: "极高（约 95%）", cap: "资金或知识产权门槛高", how: "买下或创造可出租的资产（商业地产、专利、版权、SaaS 基础设施），靠持续租金回流。通常是快车道赚到第一桶金后的绝佳蓄水池。" },
-  { grade: "A-", name: "计算机/软件", sub: "SaaS/App/工具", passivity: "高（约 85%）", cap: "技术/产品门槛中等，资金门槛极低", how: "写一次代码，24 小时全球自动交付与收款。维护成本远低于人工交付，且享有极高的行业退出估值倍数（4–8x）。" },
-  { grade: "B+", name: "内容系统", sub: "书/课程/媒体", passivity: "中高（约 80%）", cap: "创作与分发门槛，资金门槛极低", how: "把专业经验封装成书、电子教程、模板库或深度播客。一次创作长期复利，还能为软件或高客单产品源源不断导入信任流量。" },
-  { grade: "B", name: "分销系统", sub: "电商/连锁/渠道", passivity: "中（约 60%）", cap: "供应链、品牌与物流整合能力", how: "把好产品送到海量消费者手里（独立品牌电商、连锁加盟体系、自动化分发网络）。切忌只做低门槛无壁垒的纯搬运。" },
-  { grade: "C", name: "人力资源系统", sub: "团队/外包/代理", passivity: "中低（约 40%）", cap: "管理、招聘与 SOP 标准化能力", how: "通过雇佣和管理团队来替代你的个人工时（如设计工作室、律所、连锁门店）。管理成本最高，必须配合清晰 SOP 才能真正解放老板。" }
+var A = window.FASTLANE || {};
+var $ = function (id) { return document.getElementById(id); };
+
+var SKILLS = [
+  { k: "write", t: "写作 / 内容" },
+  { k: "code", t: "编程 / 产品" },
+  { k: "sell", t: "销售 / 商务" },
+  { k: "supply", t: "供应链 / 采购" },
+  { k: "manage", t: "管理 / 带人" },
+  { k: "asset", t: "房产 / 资产" },
+  { k: "design", t: "设计 / 剪辑" }
 ];
+var TREES = [
+  {
+    k: "rental", name: "租赁系统", en: "RENTAL",
+    need: 9, hours: 4, cash: 7, scale: 4, control: 9,
+    skills: ["asset", "manage"],
+    desc: "房产、车位、仓库、设备：用资本换现金流，稳定但重且需要维护。",
+    first: "先算清一套标的的真实净现金流（租金 − 空置 − 维修 − 税费 − 贷款利息），再决定要不要上杠杆。"
+  },
+  {
+    k: "software", name: "软件系统", en: "SOFTWARE",
+    need: 3, hours: 8, cash: 2, scale: 10, control: 8,
+    skills: ["code", "design"],
+    desc: "SaaS、App、工具：边际成本低、规模上限高，但技术门槛与获客难度都不小。",
+    first: "做一个只有三个按钮的工具，先卖给 10 个已经在为类似问题付费的客户。"
+  },
+  {
+    k: "content", name: "内容系统", en: "CONTENT",
+    need: 1, hours: 6, cash: 3, scale: 9, control: 7,
+    skills: ["write", "design", "sell"],
+    desc: "书、课程、专栏、社群：启动成本最低、复利最慢，同时是最好的获客渠道。",
+    first: "连续写 12 篇只解决同一个问题的系列，看有没有人收藏、转发、愿意为进阶内容付钱。"
+  },
+  {
+    k: "distribution", name: "分销系统", en: "DISTRIBUTION",
+    need: 5, hours: 6, cash: 8, scale: 7, control: 6,
+    skills: ["sell", "supply", "manage"],
+    desc: "加盟、经销、代理、授权：借已有需求与渠道，现金流较快，但需要看合约里的控制权。",
+    first: "先争取一个小区域的代理或经销权，完整跑通一单从进货到回款的链路。"
+  },
+  {
+    k: "human", name: "人力系统", en: "HUMAN RESOURCES",
+    need: 4, hours: 9, cash: 9, scale: 6, control: 8,
+    skills: ["manage", "sell", "design"],
+    desc: "公司、团队、服务型机构：现金流快、控制权高，但最容易变成「更累的工作」。",
+    first: "先接一个你熟悉的细分项目，把交付拆成可复用的 SOP，再招第一个人。"
+  }
+];
+var picked = {};
+var risk = "mid";
 
-var wrap = document.getElementById("c07-trees");
-var detail = document.getElementById("c07-detail");
-
-function select(idx) {
-  var t = trees[idx];
-  wrap.querySelectorAll(".c07-tree").forEach(function (el, i) { el.classList.toggle("on", i === idx); });
-  detail.innerHTML =
-    "<h4>" + t.name + "（被动度评级：" + t.grade + "）</h4>" +
-    "<p><b>被动度参考：</b>" + t.passivity + " · <b>启动门槛：</b>" + t.cap + "</p>" +
-    "<p><b>运作逻辑与建议：</b>" + t.how + "</p>";
+function setStatus(t) { $("c07-status").textContent = t; }
+function feedback(html, ok) {
+  var el = $("c07-feedback");
+  el.innerHTML = html;
+  el.className = "wb-feedback show " + (ok ? "ok" : "no");
+}
+function clearFeedback() { var el = $("c07-feedback"); el.innerHTML = ""; el.className = "wb-feedback"; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function money(v) {
+  if (A.money) return A.money(v);
+  return Number(v).toLocaleString("zh-CN") + " 元";
 }
 
-trees.forEach(function (t, i) {
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "c07-tree";
-  btn.innerHTML = '<span class="grade">' + t.grade + '</span><b>' + t.name + '</b><span>' + t.sub + '</span>';
-  btn.addEventListener("click", function () { select(i); });
-  wrap.appendChild(btn);
+function renderSkills() {
+  var html = "";
+  SKILLS.forEach(function (s) {
+    html += '<button class="chip" type="button" data-skill="' + s.k + '" aria-pressed="false">' + s.t + "</button>";
+  });
+  $("c07-skills").innerHTML = html;
+  document.querySelectorAll("[data-skill]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var k = btn.dataset.skill;
+      if (picked[k]) { delete picked[k]; btn.classList.remove("active"); btn.setAttribute("aria-pressed", "false"); }
+      else { picked[k] = 1; btn.classList.add("active"); btn.setAttribute("aria-pressed", "true"); }
+      paint();
+      clearFeedback();
+    });
+  });
+}
+function readParams() {
+  return {
+    capital: Number($("c07-capital").value),
+    hours: Number($("c07-hours").value),
+    cash: $("c07-cash").checked,
+    risk: risk,
+    skills: Object.keys(picked)
+  };
+}
+function scoreTree(t, p) {
+  var capFit = Math.min(1, p.capital / 200000);
+  var timeFit = Math.min(1, p.hours / 30);
+  var s = 0;
+  s += (1 - t.need / 10) * (1.7 - capFit) * 30;
+  s += (1 - t.hours / 10) * (1.5 - timeFit * 0.6) * 20;
+  s += (t.cash / 10) * (p.cash ? 1.2 : 0.5) * 18;
+  s += (t.scale / 10) * 12;
+  s += (t.control / 10) * 10;
+  var match = 0;
+  p.skills.forEach(function (k) { if (t.skills.indexOf(k) !== -1) match++; });
+  s += Math.min(2, match) * 9;
+  var riskFit = p.risk === "low" ? (t.control + t.cash) / 20 : p.risk === "high" ? t.scale / 10 : 0.55;
+  s += riskFit * 8;
+  return Math.round(s);
+}
+function why(t, p) {
+  var bits = [];
+  if (p.capital < 50000) bits.push("你的启动资金不多，这棵树对资金的要求是" + (t.need >= 7 ? "偏高的" : "可承受的"));
+  else if (p.capital > 150000) bits.push("你有一定本金，可以承担这棵树" + (t.need >= 7 ? "较重的资金占用" : "较轻的启动成本"));
+  if (p.hours <= 10) bits.push("你每周时间有限，它" + (t.hours >= 8 ? "需要较多持续投入，要想清楚是否扛得住" : "的时间弹性相对友好"));
+  else bits.push("你每周能投入 " + p.hours + " 小时，它" + (t.hours >= 8 ? "的高投入期要靠这段时间撑过去" : "不需要占满你的时间"));
+  if (p.cash) bits.push(t.cash >= 7 ? "它回款相对快，符合你对现金流的要求" : "它前期回报慢，和你的现金流需求有冲突");
+  if (p.skills.length) {
+    var m = p.skills.filter(function (k) { return t.skills.indexOf(k) !== -1; });
+    bits.push(m.length ? "你的技能里「" + m.map(function (k) { var s = SKILLS.filter(function (x) { return x.k === k; })[0]; return s ? s.t : k; }).join("、") + "」能直接用上" : "它需要的能力和你现在选的技能不太重合");
+  }
+  return bits.join("；") + "。";
+}
+function paint() {
+  var p = readParams();
+  var scored = TREES.map(function (t) { return { t: t, score: scoreTree(t, p) }; }).sort(function (a, b) { return b.score - a.score; });
+  $("c07-capital-v").textContent = money(p.capital);
+  $("c07-hours-v").textContent = p.hours + " 小时";
+  var html = "";
+  scored.forEach(function (row, i) {
+    var t = row.t;
+    html += '<div class="c07-tree' + (i === 0 ? " top" : "") + '">';
+    html += '<div class="c07-tree-head"><span class="c07-rk">NO.' + (i + 1) + '</span><h4>' + t.name + " · " + t.en + '</h4><span class="c07-sc">' + row.score + "</span></div>";
+    html += "<p>" + t.desc + "</p>";
+    html += '<p class="c07-why">' + why(t, p) + "</p>";
+    html += '<p class="c07-first"><b>第一步：</b>' + t.first + "</p>";
+    html += "</div>";
+  });
+  $("c07-rank").innerHTML = html;
+  var opts = "";
+  TREES.forEach(function (t) { opts += '<option value="' + t.k + '">' + t.name + "</option>"; });
+  var sel = $("c07-which");
+  var cur = sel.value;
+  sel.innerHTML = opts;
+  if (cur) sel.value = cur;
+  setStatus("已排序 · 首选：" + scored[0].t.name + "（" + scored[0].score + " 分）");
+  return scored;
+}
+
+function genPlan() {
+  var p = readParams();
+  var scored = paint();
+  var which = $("c07-which").value;
+  var tree = TREES.filter(function (t) { return t.k === which; })[0] || TREES[0];
+  var first = $("c07-first").value.trim();
+  var customer = $("c07-customer").value.trim();
+  var cost = $("c07-cost").value.trim();
+  if (!first || !customer || !cost) {
+    feedback("树苗计划还缺内容：90 天的第一个可交付物、第一个客户从哪里来、以及你的止损线。三样都写，计划才算能执行。", false);
+    return;
+  }
+  var text = "【第 07 课 · 树苗计划】选树：" + tree.name + "（匹配分 " + (scored.filter(function (r) { return r.t.k === which; })[0] || scored[0]).score + "）。90 天可交付物：" + first + "。第一个客户来源：" + customer + "。止损线：" + cost + "。";
+  var box = $("c07-conclusion");
+  box.innerHTML = "<h4>你的树苗计划</h4><p><b>选树：</b>" + tree.name + "。匹配分不是推荐，你愿意浇水的树才是你的树。</p><p><b>90 天可交付物：</b>" + esc(first) + "</p><p><b>第一个客户来源：</b>" + esc(customer) + "</p><p><b>止损线：</b>" + esc(cost) + "</p><p style=\"font-family:var(--kai);font-size:11.5px;color:var(--muted)\">已写入驾驶日志。接下来：把「第一个可交付物」拆成这周能完成的最小一步。</p>";
+  box.classList.add("show");
+  if (A.saveBlock) A.saveBlock("ch07-note", "【第 07 课 · 树苗计划】", text);
+  feedback("树苗计划已生成并存入驾驶日志。最后提醒一句：树苗期最需要的不是激情，是止损线——它保护你不至于在一棵长不活的树上耗三年。", true);
+}
+
+function submitAll() {
+  var scored = paint();
+  var p = readParams();
+  var which = $("c07-which").value;
+  var row = scored.filter(function (r) { return r.t.k === which; })[0] || scored[0];
+  var skillNames = p.skills.map(function (k) { var s = SKILLS.filter(function (x) { return x.k === k; })[0]; return s ? s.t : k; }).join("、") || "未选";
+  var text = "【第 07 课 · 匹配结果】资金 " + money(p.capital) + "、每周 " + p.hours + " 小时、技能：" + skillNames + (p.cash ? "、需要 6 个月内现金流" : "") + "。首选 " + scored[0].t.name + "（" + scored[0].score + " 分），我选的是 " + row.t.name + "（" + row.score + " 分）。";
+  if (A.saveBlock) A.saveBlock("ch07-note", "【第 07 课 · 匹配结果】", text);
+  feedback("匹配结果已写入驾驶日志。别忘了：分数高不代表适合你，愿意长期浇水才是。", true);
+}
+
+function resetAll() {
+  $("c07-capital").value = 20000;
+  $("c07-hours").value = 10;
+  $("c07-cash").checked = false;
+  risk = "mid";
+  picked = {};
+  document.querySelectorAll("[data-skill]").forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+  document.querySelectorAll("[data-risk]").forEach(function (b) { b.classList.toggle("active", b.dataset.risk === "mid"); });
+  $("c07-first").value = "";
+  $("c07-customer").value = "";
+  $("c07-cost").value = "";
+  var box = $("c07-conclusion");
+  box.classList.remove("show");
+  box.innerHTML = "";
+  paint();
+  clearFeedback();
+  setStatus("第一步：填四个条件");
+  if (!A.reduced) $("c07-wb").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+renderSkills();
+["c07-capital", "c07-hours"].forEach(function (id) {
+  $(id).addEventListener("input", function () { paint(); clearFeedback(); });
 });
-select(1);
+$("c07-cash").addEventListener("change", function () { paint(); clearFeedback(); });
+document.querySelectorAll("[data-risk]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    risk = btn.dataset.risk;
+    document.querySelectorAll("[data-risk]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    paint();
+    clearFeedback();
+  });
+});
+$("c07-gen").addEventListener("click", genPlan);
+$("c07-submit").addEventListener("click", submitAll);
+$("c07-reset").addEventListener("click", resetAll);
+paint();
 })();</script>
 </body>
 </html>
