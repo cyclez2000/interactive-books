@@ -1,6 +1,6 @@
 # Interactive Books · 交互式书房
 
-把 **30 本经典书籍** 改造成可以亲手操作的交互式教程（实验台 / 工作台 / 推演站 / 随堂测验）。
+把 **31 本经典书籍** 改造成可以亲手操作的交互式教程（实验台 / 工作台 / 推演站 / 随堂测验）。
 
 - **在线直接阅读**：https://cyclez2000.github.io/interactive-books/
 - **纯静态零依赖**：全部由原生 HTML / CSS / JavaScript 构建，下载后直接双击根目录 `index.html` 即可离线使用。
@@ -26,9 +26,9 @@ python -m http.server 8000
 # 然后访问 http://localhost:8000
 ```
 
-## 全套书目（共 30 本）
+## 全套书目（共 31 本）
 
-### 商业与投资（7 本）
+### 商业与投资（8 本）
 
 | 书名 | 交互主题 | 简介 |
 | :--- | :--- | :--- |
@@ -39,6 +39,7 @@ python -m http.server 8000
 | [《漫步华尔街》](https://cyclez2000.github.io/interactive-books/books/%E6%BC%AB%E6%AD%A5%E5%8D%8E%E5%B0%94%E8%A1%97-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 九站交互式教程 | 把伯顿·马尔基尔《漫步华尔街》的核心命题拆成九站可以动手的教程：随机漫步、泡沫、技术分析、估值、有效市场、行为偏差、分散、成本与生命周期。不荐股，不承诺收益。 |
 | [《聪明的投资者》](https://cyclez2000.github.io/interactive-books/books/%E8%81%AA%E6%98%8E%E7%9A%84%E6%8A%95%E8%B5%84%E8%80%85-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 九课交互式教程 | 把本杰明·格雷厄姆《聪明的投资者》里的九组判断做成九张可以亲手拨动的台面：投资与投机、市场先生、安全边际、长期回报、25–75 配置、费用、每股收益、两张清单与投资政策。不背金句，每课动手。 |
 | [《财富的代数》](https://cyclez2000.github.io/interactive-books/books/%E8%B4%A2%E5%AF%8C%E7%9A%84%E4%BB%A3%E6%95%B0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八堂把收入变成财富的动手课 | 把加洛韦《The Algebra of Wealth》拆成八张可以动手的观测台：财富代数、欲望通胀、天赋罗盘、复利时间、配置拼图、支出审计、费用行为、人生压力测试。不背概念，每课动手。 |
+| [《百万富翁快车道》](https://cyclez2000.github.io/interactive-books/books/%E7%99%BE%E4%B8%87%E5%AF%8C%E7%BF%81%E5%BF%AB%E8%BD%A6%E9%81%93-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八堂把时间与收入解耦的动手课 | 把 MJ·德马科《百万富翁快车道》拆成八张可以动手的观测台：三条路线图、3F 财富观、慢车道极限、快车道方程、生产者视角、CENTS 五大戒律、五大摇钱树、WADM 决策矩阵。不背金句，每课动手。 |
 
 ### 概率与复杂系统（5 本）
 
@@ -93,7 +94,7 @@ python -m http.server 8000
 ```text
 interactive-books/
 ├── index.html          # 统一书架总入口（搜索 / 分类筛选 / 夜间模式 / 随机抽书）
-├── books/              # 30 本独立交互式教程（每本均可单独离线打开）
+├── books/              # 31 本独立交互式教程（每本均可单独离线打开）
 ├── README.md
 └── LICENSE
 ```

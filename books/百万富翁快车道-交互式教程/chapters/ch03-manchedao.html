@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课 · 慢车道方程的数学极限 — 《百万富翁快车道》快车道驾驶舱</title>
+<meta name="description" content="用慢车道极限模拟器亲手拨动年薪、储蓄率、收益率与年限，直观看到 ULL 不可控有限杠杆的天花板。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.tb-back { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; }
+.c03-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.c03-box { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-2) 50%, var(--card)); padding: 11px 13px; }
+.c03-box label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+.c03-box label b { font-family: var(--mono); color: var(--qing-2); }
+.c03-box input[type="range"] { width: 100%; accent-color: var(--jin); }
+.c03-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.c03-kpi { border: 1px solid var(--line-strong); background: var(--card); padding: 12px; }
+.c03-kpi span { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-bottom: 4px; }
+.c03-kpi b { font-family: var(--serif); font-size: 20px; color: var(--ink); }
+.c03-kpi.warn b { color: var(--zhu); }
+.c03-summary { padding: 12px 14px; border-left: 3px solid var(--jin); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+@media (max-width: 720px) { .c03-grid, .c03-kpis { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-chapter="ch03">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">⚡</span><span><span class="bt">百万富翁快车道</span> <span class="bs">快车道驾驶舱</span></span></a>
+<span class="tb-spacer"></span>
+<a class="tb-back" href="../../../index.html">← 书房</a>
+<span class="tb-mid">LESSON 03 / 08 · PART II</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 03 · THE SLOWLANE EQUATION</p>
+<p class="chapno">第 <b>03</b> / 08 课 · PART II · 财富方程 · <span class="coords">约 25 分钟</span></p>
+<h1>慢车道方程：<br>为什么靠工资很难年轻变富</h1>
+<p class="lede">慢车道的方程写出来只有两项：<b>财富 = 主业收入（工时 × 时薪）+ 市场投资复利</b>。德马科给它贴了一个标签：<b>ULL（不可控有限杠杆）</b>——因为一天最多 24 小时，而股市年化收益率和通胀都不听你指挥。</p>
+<p class="bookmap">原书对应：<b>第 4 篇（大意）</b> · 慢车道方程 · 不可控有限杠杆（ULL） · 5 换 2 交易</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+  <span class="station-no">实验台 03</span>
+  <h2>慢车道极限模拟器</h2>
+  <span class="station-sub">SLOWLANE CEILING SIMULATOR</span>
+</div>
+<div class="station-body">
+  <div class="workbench">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">拨动你的年薪、储蓄率与投资参数，看清攒够 500 万需要多少年</span>
+      <span class="wb-status">目标：500 万净资产</span>
+    </div>
+    <div class="wb-body">
+      <div class="c03-grid">
+        <div class="c03-box">
+          <label for="c03-age">当前年龄 <b id="c03-vage">28 岁</b></label>
+          <input id="c03-age" type="range" min="20" max="50" value="28">
+        </div>
+        <div class="c03-box">
+          <label for="c03-inc">税后年薪 <b id="c03-vinc">24 万</b></label>
+          <input id="c03-inc" type="range" min="6" max="120" step="2" value="24">
+        </div>
+        <div class="c03-box">
+          <label for="c03-save">年储蓄率 <b id="c03-vsave">30%</b></label>
+          <input id="c03-save" type="range" min="5" max="70" step="5" value="30">
+        </div>
+        <div class="c03-box">
+          <label for="c03-rate">扣除通胀后的真实年化收益 <b id="c03-vrate">5%</b></label>
+          <input id="c03-rate" type="range" min="1" max="12" step="0.5" value="5">
+        </div>
+      </div>
+
+      <div class="c03-kpis">
+        <div class="c03-kpi"><span>10 年后净资产</span><b id="c03-y10">-</b></div>
+        <div class="c03-kpi"><span>20 年后净资产</span><b id="c03-y20">-</b></div>
+        <div class="c03-kpi warn"><span>攒够 500 万时的年龄</span><b id="c03-target">-</b></div>
+      </div>
+      <div class="c03-summary" id="c03-sum" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="prose">
+  <h2>慢车道真正的软肋：控制权不在你手里</h2>
+  <p>慢车道并非毫无价值——作为兜底和资产保值工具（把快车道赚来的钱放进稳健投资），它非常好用。但如果你把它当成**唯一**的致富引擎，就会撞上三堵墙：</p>
+  <ul>
+    <li><b>时间墙：</b>主业收入受限于 24 小时/天，你不可能把自己复制成 10 份去上班。</li>
+    <li><b>控制墙：</b>老板决定你涨不涨薪，市场决定基金涨不涨，裁员潮一来现金流直接归零。</li>
+    <li><b>折旧墙：</b>复利真正的爆发期在 25–40 年之后，等你等到那一天，青春与体能已经不可逆地折旧了。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="quiz" data-answer="a">
+    <p class="q"><b>随堂测 01.</b> 德马科用「ULL（不可控有限杠杆）」形容慢车道，主要是因为？</p>
+    <div class="opts">
+      <button class="opt" type="button" data-k="a">A. 工时上限写死（有限），且薪资涨幅与市场收益率无法由个人直接控制（不可控）</button>
+      <button class="opt" type="button" data-k="b">B. 因为慢车道完全不允许投资股票</button>
+      <button class="opt" type="button" data-k="c">C. 因为慢车道不需要储蓄</button>
+    </div>
+    <p class="mark"></p>
+    <p class="explain">解析：即使你拼命提高储蓄率，时间上限和外部市场波动依然牢牢锁住了慢车道的增速。</p>
+  </div>
+</section>
+
+<section class="notebox" data-note="ch03-slowlane">
+  <h4>驾驶日志 · 第 03 课</h4>
+  <p class="small">用上面的模拟器输入你自己的真实数字后，最让你震撼的数字是什么？</p>
+  <textarea placeholder="写下你测算出的到达目标资产的年龄，以及你对「时间成本」的新看法……"></textarea>
+  <p class="small" data-note-status>自动保存在本机浏览器</p>
+</section>
+
+<div class="markwrap"><button class="btn solid" type="button" data-markdone>标记本课完成</button></div>
+
+<nav class="pager" aria-label="翻页">
+  <a href="ch02-zaofu.html"><span class="dir">← 第 02 课</span><span class="t">事件 vs 过程与 3F 财富观</span></a>
+  <a class="next" href="ch04-kuaichedao.html"><span class="dir">第 04 课 →</span><span class="t">快车道方程：净利润 + 资产估值</span></a>
+</nav>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var ageEl = document.getElementById("c03-age"), incEl = document.getElementById("c03-inc"), saveEl = document.getElementById("c03-save"), rateEl = document.getElementById("c03-rate");
+var vAge = document.getElementById("c03-vage"), vInc = document.getElementById("c03-vinc"), vSave = document.getElementById("c03-vsave"), vRate = document.getElementById("c03-vrate");
+var y10El = document.getElementById("c03-y10"), y20El = document.getElementById("c03-y20"), tgtEl = document.getElementById("c03-target"), sumEl = document.getElementById("c03-sum");
+
+function fv(annualSave, r, years) {
+  if (r === 0) return annualSave * years;
+  return annualSave * ((Math.pow(1 + r, years) - 1) / r);
+}
+
+function render() {
+  var age = +ageEl.value, inc = +incEl.value * 10000, savePct = +saveEl.value / 100, rate = +rateEl.value / 100;
+  vAge.textContent = age + " 岁";
+  vInc.textContent = (+incEl.value) + " 万";
+  vSave.textContent = (+saveEl.value) + "%";
+  vRate.textContent = (+rateEl.value) + "%";
+
+  var annualSave = inc * savePct;
+  var a10 = fv(annualSave, rate, 10);
+  var a20 = fv(annualSave, rate, 20);
+  y10El.textContent = window.FASTLANE.fmtMoney(a10);
+  y20El.textContent = window.FASTLANE.fmtMoney(a20);
+
+  var yearsNeeded = 0;
+  var bal = 0;
+  while (bal < 5000000 && yearsNeeded < 80) {
+    bal = (bal + annualSave) * (1 + rate);
+    yearsNeeded++;
+  }
+  if (yearsNeeded >= 80) {
+    tgtEl.textContent = "80+ 年";
+    sumEl.innerHTML = "按每年存下 <b>" + window.FASTLANE.fmtMoney(annualSave) + "</b> 计算，仅靠慢车道复利在有生之年几乎无法达到 500 万真实购买力。";
+  } else {
+    var reachAge = age + yearsNeeded;
+    tgtEl.textContent = reachAge + " 岁（需 " + yearsNeeded + " 年）";
+    sumEl.innerHTML = "你每年存下 <b>" + window.FASTLANE.fmtMoney(annualSave) + "</b>，需要连续坚持 <b>" + yearsNeeded + " 年</b> 才能攒到 500 万，届时你已经 <b>" + reachAge + " 岁</b>——前提还是期间不失业、不生大病、市场不长期低迷。这就是慢车道的「时间税」。";
+  }
+}
+[ageEl, incEl, saveEl, rateEl].forEach(function (el) { el.addEventListener("input", render); });
+render();
+})();</script>
+</body>
+</html>

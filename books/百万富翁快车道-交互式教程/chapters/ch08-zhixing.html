@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 课 · 执行与 WADM 决策矩阵 — 《百万富翁快车道》快车道驾驶舱</title>
+<meta name="description" content="用 WADM 加权平均决策矩阵对比两个关键选项，并生成可执行的 90 天快车道启动卡。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.tb-back { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; }
+.c08-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.c08-names input { width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font-size: 13.5px; }
+.c08-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--card); border: 1px solid var(--line-strong); margin-bottom: 12px; }
+.c08-tbl th, .c08-tbl td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: left; }
+.c08-tbl thead th { border-top: 0; background: var(--paper-2); font-family: var(--mono); font-size: 10px; color: var(--jin-2); }
+.c08-tbl input[type="number"] { width: 62px; padding: 4px 6px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font-family: var(--mono); }
+.c08-res { padding: 14px 16px; border-left: 4px solid var(--dian); background: color-mix(in srgb, var(--dian-soft) 28%, var(--card)); font-size: 13.5px; line-height: 1.85; }
+.c08-res b { color: var(--ink); }
+@media (max-width: 680px) { .c08-names { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-chapter="ch08">
+
+<nav class="topbar">
+<a class="brand" href="../index.html"><span class="mark" aria-hidden="true">⚡</span><span><span class="bt">百万富翁快车道</span> <span class="bs">快车道驾驶舱</span></span></a>
+<span class="tb-spacer"></span>
+<a class="tb-back" href="../../../index.html">← 书房</a>
+<span class="tb-mid">LESSON 08 / 08 · PART IV</span>
+<button class="tb-theme" data-theme-toggle type="button">☾ 夜读</button>
+</nav>
+
+<main class="wrap">
+<header class="opener">
+<p class="kicker">LESSON 08 · EXECUTION &amp; WADM</p>
+<p class="chapno">第 <b>08</b> / 08 课 · PART IV · 落地与系统 · <span class="coords">约 25 分钟</span></p>
+<h1>执行与决策：<br>把点子变成资产</h1>
+<p class="lede">德马科有一句名言：<b>「好点子是免费的，执行才是无价的。」</b> 同样一个点子，99% 的人卡在犹豫、完美主义或选错方向上。这一课用书里的 **WADM（加权平均决策矩阵）** 帮你把情绪剥离，选出最值得押注的 90 天行动。</p>
+<p class="bookmap">原书对应：<b>第 8 篇（大意）</b> · WADM 加权决策矩阵 · 最坏结果分析（WCCA） · 执行胜过点子</p>
+</header>
+
+<section class="station">
+<div class="station-head">
+  <span class="station-no">实验台 08</span>
+  <h2>WADM 加权决策矩阵台</h2>
+  <span class="station-sub">WEIGHTED AVERAGE DECISION MATRIX</span>
+</div>
+<div class="station-body">
+  <div class="workbench">
+    <div class="wb-head">
+      <span class="wb-label">WORKBENCH</span>
+      <span class="wb-title">输入两个纠结的选项，调整权重（1–10）与评分（1–10），自动算清胜者</span>
+      <span class="wb-status">结构化决策</span>
+    </div>
+    <div class="wb-body">
+      <div class="c08-names">
+        <input id="c08-na" type="text" value="选项 A：业余做垂直效率小工具（SaaS）">
+        <input id="c08-nb" type="text" value="选项 B：业余接设计/开发外包私单">
+      </div>
+      <table class="c08-tbl">
+        <thead>
+          <tr>
+            <th>评估维度</th>
+            <th>权重 (1-10)</th>
+            <th>选项 A 得分</th>
+            <th>选项 B 得分</th>
+          </tr>
+        </thead>
+        <tbody id="c08-rows"></tbody>
+      </table>
+      <div id="c08-res" class="c08-res" aria-live="polite"></div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button id="c08-save" class="btn solid small" type="button">保存决策结果到驾驶日志</button>
+        <span id="c08-st" class="small"></span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="prose">
+  <h2>防踩坑的最后一道闸门：WCCA（最坏结果分析）</h2>
+  <p>在按下启动键之前，做一次 3 分钟的 **WCCA（Worst-Case Consequence Analysis）**：</p>
+  <ol>
+    <li>这件事最坏的结果是什么？（比如损失 3 个月业余时间 + 500 元服务器费）</li>
+    <li>这个最坏结果发生的概率有多大？</li>
+    <li>我能承受吗？——如果答案是「完全能承受，不会毁掉生活底盘」，那就立刻动手，别再用「还没准备好」拖延一年。</li>
+  </ol>
+</section>
+
+<section class="sec">
+  <div class="quiz" data-answer="a">
+    <p class="q"><b>随堂测 01.</b> 为什么德马科说「好点子其实不值钱」？</p>
+    <div class="opts">
+      <button class="opt" type="button" data-k="a">A. 因为点子只是起点（乘数为 0），只有落地执行、客户反馈与持续迭代才能把点子变成资产</button>
+      <button class="opt" type="button" data-k="b">B. 因为所有好点子都已经被申请专利了</button>
+      <button class="opt" type="button" data-k="c">C. 因为快车道不需要任何商业点子</button>
+    </div>
+    <p class="mark"></p>
+    <p class="explain">解析：好点子没有执行等于零；哪怕是已有的成熟需求，只要你执行得更省心、更专注、客服更好，一样能切走大块市场。</p>
+  </div>
+</section>
+
+<section class="notebox" data-note="ch08-90day">
+  <h4>驾驶日志 · 第 08 课（我的 90 天启动卡）</h4>
+  <p class="small">写下你接下来 90 天只专注的一件事：目标客户是谁？最小可交付版本（MVP）是什么？第 14 天要验证的指标是什么？</p>
+  <textarea placeholder="目标人群：&#10;解决的痛点：&#10;14 天最小验证动作：&#10;WCCA 最坏结果："></textarea>
+  <p class="small" data-note-status>自动保存在本机浏览器</p>
+</section>
+
+<div class="markwrap"><button class="btn solid" type="button" data-markdone>标记本课完成</button></div>
+
+<nav class="pager" aria-label="翻页">
+  <a href="ch07-yaoqianshu.html"><span class="dir">← 第 07 课</span><span class="t">五大摇钱树</span></a>
+  <a class="next" href="../glossary.html"><span class="dir">收束 →</span><span class="t">快车道词典、十题总测验与日志导出</span></a>
+</nav>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>(function () {
+"use strict";
+var criteria = [
+  { name: "时间解耦潜力（不手停口停）", w: 9, a: 9, b: 2 },
+  { name: "规模与资产估值潜力", w: 8, a: 8, b: 3 },
+  { name: "短期现金流见效速度", w: 6, a: 4, b: 9 },
+  { name: "启动风险可控度（WCCA）", w: 8, a: 8, b: 9 },
+  { name: "长期壁垒与护城河", w: 7, a: 8, b: 4 }
+];
+var tbody = document.getElementById("c08-rows");
+var na = document.getElementById("c08-na"), nb = document.getElementById("c08-nb");
+var res = document.getElementById("c08-res"), saveBtn = document.getElementById("c08-save"), st = document.getElementById("c08-st");
+
+function render() {
+  var sumA = 0, sumB = 0, wSum = 0;
+  criteria.forEach(function (c) {
+    sumA += c.w * c.a;
+    sumB += c.w * c.b;
+    wSum += c.w;
+  });
+  var avgA = (sumA / Math.max(1, wSum)).toFixed(2);
+  var avgB = (sumB / Math.max(1, wSum)).toFixed(2);
+  var winner = sumA === sumB ? "平局" : (sumA > sumB ? na.value : nb.value);
+  res.innerHTML =
+    "<b>加权总分：</b>选项 A = <b>" + sumA + "</b>（均分 " + avgA + "） · 选项 B = <b>" + sumB + "</b>（均分 " + avgB + "）<br>" +
+    "<b>WADM 推荐胜出：</b>" + winner.replace(/</g, "&lt;");
+}
+
+criteria.forEach(function (c, i) {
+  var tr = document.createElement("tr");
+  tr.innerHTML =
+    "<td>" + c.name + "</td>" +
+    '<td><input type="number" min="1" max="10" value="' + c.w + '" data-f="w" data-i="' + i + '"></td>' +
+    '<td><input type="number" min="1" max="10" value="' + c.a + '" data-f="a" data-i="' + i + '"></td>' +
+    '<td><input type="number" min="1" max="10" value="' + c.b + '" data-f="b" data-i="' + i + '"></td>';
+  tbody.appendChild(tr);
+});
+
+tbody.addEventListener("input", function (e) {
+  var t = e.target;
+  if (!t || !t.dataset.f) return;
+  var idx = +t.dataset.i;
+  criteria[idx][t.dataset.f] = window.FASTLANE.clamp(+t.value || 1, 1, 10);
+  render();
+});
+na.addEventListener("input", render);
+nb.addEventListener("input", render);
+render();
+
+saveBtn.addEventListener("click", function () {
+  var sumA = 0, sumB = 0;
+  criteria.forEach(function (c) { sumA += c.w * c.a; sumB += c.w * c.b; });
+  var text = "WADM 决策对比：\n- " + na.value + "：加权总分 " + sumA + "\n- " + nb.value + "：加权总分 " + sumB;
+  window.FASTLANE.saveNote("ch08-wadm", text);
+  st.textContent = "✓ 已保存到驾驶日志";
+});
+})();</script>
+</body>
+</html>
