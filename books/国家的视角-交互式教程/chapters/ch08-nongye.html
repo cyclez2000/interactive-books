@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 图幅 · 驯服自然：可读的单一农业 · 国家的视角</title>
+<meta name="description" content="从单一栽培、杂交种与 1970 年玉米叶枯病出发，用「田块试验」亲手种六季：看整齐的田如何在旱年与虫害年变脆，也看轮作、间作与地方品种的稳定从哪里来。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script>(function(){try{var t=localStorage.getItem('legibility-theme');if(t!=='field'&&t!=='night'){var g=localStorage.getItem('ib-theme');if(g==='dark')t='night';else if(g==='light')t='field';else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='night';}if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* ===== 第 08 图幅私有样式，全部以 c08- 开头 ===== */
+.c08-console { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.c08-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.c08-console-k { font: 500 9px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.c08-presets .chip { font-size: 11px; padding: 6px 9px; }
+.c08-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.c08-ctrl { min-width: 0; display: flex; flex-direction: column; }
+.c08-ctrl-k { display: block; font: 500 9px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.c08-ctrl .seg { display: flex; width: 100%; }
+.c08-ctrl .seg-btn { flex: 1 1 0; padding: 8px 5px; font-size: 11.5px; text-align: center; white-space: nowrap; }
+.c08-switch { height: 100%; align-items: center; padding: 8px 10px; }
+.c08-switch .switch-title { font-size: 12px; }
+.c08-switch .switch-desc { font-size: 10px; line-height: 1.55; }
+.c08-hintbar { font-size: 10.5px; line-height: 1.7; color: var(--muted); margin: 0; }
+.c08-hintbar b { color: var(--ink-2); font-weight: 500; }
+
+.c08-stage { border: 1px solid var(--line); border-radius: var(--R); background: color-mix(in srgb, var(--sheet) 55%, transparent); padding: 10px 11px 11px; }
+.c08-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; font: 500 9px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.c08-stage-head b { color: var(--ink-2); font-weight: 500; }
+.c08-field { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.c08-tile { position: relative; min-height: 62px; padding: 6px; border: 1px solid rgba(238, 243, 233, .18); border-radius: 1px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: #355f45; }
+.c08-tile.crop-a { background: #355f45; }
+.c08-tile.crop-b { background: #53633a; }
+.c08-tile.crop-c { background: #6a5a2e; }
+.c08-tile.crop-d { background: #2c5663; }
+.c08-tile.is-tree { box-shadow: inset 0 0 0 1px rgba(226, 197, 102, .55); }
+.c08-tile::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.c08-field.is-mono .c08-tile::before { background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(10, 20, 15, .34) 7px 8px); }
+.c08-field.is-rot .c08-tile::before { background: repeating-linear-gradient(0deg, transparent 0 12px, rgba(10, 20, 15, .2) 12px 13px); }
+.c08-field.is-inter .c08-tile::before { background: radial-gradient(circle at 20% 30%, rgba(238, 243, 233, .17) 0 2px, transparent 2.5px), radial-gradient(circle at 70% 65%, rgba(238, 243, 233, .13) 0 2px, transparent 2.5px); background-size: 18px 18px, 23px 23px; }
+.c08-tile-no { position: relative; align-self: flex-end; font: 500 8px/1 var(--mono); letter-spacing: .04em; color: rgba(238, 243, 233, .58); }
+.c08-tile-crop { position: relative; font-size: 11px; line-height: 1.3; font-weight: 600; color: #f2f6ef; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.c08-legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 10px; line-height: 1.6; color: var(--muted); }
+.c08-legend-row span { display: inline-flex; align-items: center; gap: 5px; }
+.c08-legend-row i { display: inline-block; width: 10px; height: 10px; border: 1px solid rgba(238, 243, 233, .25); }
+.c08-legend-row .sw-a { background: #355f45; }
+.c08-legend-row .sw-b { background: #53633a; }
+.c08-legend-row .sw-c { background: #6a5a2e; }
+.c08-legend-row .sw-d { background: #2c5663; }
+
+.c08-chart { margin-top: 10px; border: 1px solid var(--line); border-radius: var(--R); background: color-mix(in srgb, var(--sheet) 55%, transparent); padding: 9px 10px 8px; }
+.c08-chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 10px; margin-bottom: 7px; font: 500 9px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.c08-chart-head b { color: var(--ink-2); font-weight: 500; }
+.c08-bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.c08-season { display: flex; flex-direction: column; gap: 3px; align-items: stretch; border: 1px solid transparent; border-radius: var(--R); background: transparent; color: var(--ink-2); padding: 4px 2px 3px; text-align: center; transition: border-color .15s ease, background .15s ease; }
+.c08-season:hover { border-color: var(--line-strong); background: var(--red-wash); }
+.c08-season[aria-pressed="true"] { border-color: var(--red); background: var(--red-wash); }
+.c08-season:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.c08-val { font: 500 9.5px/1.2 var(--mono); color: var(--ink-2); }
+.c08-track { height: 86px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--line-strong); }
+.c08-bar { display: block; width: 64%; min-height: 2px; background: var(--moss); transition: height .25s ease; }
+.c08-bar.w-drought { background: var(--gold); }
+.c08-bar.w-pest { background: var(--red); }
+.c08-season-k { font: 500 9px/1.3 var(--mono); letter-spacing: .02em; color: var(--ink-2); }
+.c08-wx { font: 500 8.5px/1.4 var(--mono); letter-spacing: .02em; color: var(--muted); }
+.c08-wx.w-drought { color: var(--gold); }
+.c08-wx.w-pest { color: var(--red-deep); }
+.c08-fert { height: 4px; margin-top: 1px; background: color-mix(in srgb, var(--line) 70%, transparent); }
+.c08-fert i { display: block; height: 100%; background: var(--blue); }
+.c08-chart-foot { margin: 7px 0 0; font-size: 10px; line-height: 1.65; color: var(--muted); }
+.c08-chart-foot b { color: var(--ink-2); font-weight: 500; }
+
+.c08-event { margin-top: 10px; border-left: 3px solid var(--red); border-radius: 0 var(--R) var(--R) 0; background: color-mix(in srgb, var(--red-soft) 45%, transparent); padding: 9px 11px 10px; }
+.c08-event.w-drought { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 55%, transparent); }
+.c08-event-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 10px; }
+.c08-event-k { font: 500 9px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--red-deep); }
+.c08-event.w-drought .c08-event-k { color: var(--gold); }
+.c08-event-tag { font: 500 8.5px/1.4 var(--mono); letter-spacing: .05em; color: var(--muted); }
+.c08-event-title { margin: 4px 0 4px; font-size: 14.5px; line-height: 1.45; font-weight: 700; color: var(--ink); }
+.c08-event-body { margin: 0; font-size: 11.5px; line-height: 1.8; color: var(--ink-2); }
+.c08-event-body b { color: var(--ink); }
+.c08-event-stats { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed var(--line); font: 500 9px/1.6 var(--mono); letter-spacing: .02em; color: var(--muted); }
+
+.c08-side { gap: 10px; }
+.c08-ledger { min-width: 0; border: 1px solid var(--line); border-radius: var(--R); background: color-mix(in srgb, var(--sheet) 68%, transparent); padding: 9px 10px 10px; }
+.c08-ledger-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 8px; margin-bottom: 7px; }
+.c08-ledger-k { font: 500 9px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.c08-ledger-tag { font: 500 8.5px/1.4 var(--mono); letter-spacing: .04em; color: var(--red-deep); }
+.c08-ledger-b .c08-ledger-tag { color: var(--moss); }
+.c08-ledger .readout { padding: 8px 9px; background: transparent; }
+.c08-ledger .readout-v { font-size: 23px; }
+.c08-ledger .readout-v small { font-size: 10px; margin-left: 3px; }
+.c08-ledger .readout-k { font-size: 8px; letter-spacing: .07em; }
+.c08-ledger .readout-note { margin-top: 7px; font-size: 10px; line-height: 1.65; }
+.c08-ledger .readout-note b { color: var(--ink); font-weight: 600; }
+.c08-verdict { border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--R); background: color-mix(in srgb, var(--sheet) 65%, transparent); padding: 9px 11px; font-size: 11px; line-height: 1.8; color: var(--ink-2); }
+.c08-verdict b { color: var(--ink); }
+.c08-v-k { display: block; margin-bottom: 3px; font: 500 8.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+
+@media (max-width: 1040px) {
+  .c08-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .c08-verdict { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .c08-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .c08-side { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .c08-field { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .c08-tile { min-height: 48px; padding: 5px; }
+  .c08-tile-crop { font-size: 10px; }
+  .c08-controls { grid-template-columns: 1fr; }
+  .c08-track { height: 68px; }
+  .c08-season { padding: 3px 1px 2px; }
+  .c08-val { font-size: 9px; }
+  .c08-season-k { font-size: 8.5px; }
+  .c08-wx { font-size: 8px; }
+  .c08-chart { padding: 8px 7px 7px; }
+  .c08-bars { gap: 2px; }
+  .c08-event-title { font-size: 14px; }
+  .c08-verdict { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c08-bar, .c08-season, .c08-tile { transition: none; }
+}
+</style>
+</head>
+<body data-page="chapter" data-chapter="ch08">
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<nav class="topbar" aria-label="全站导航">
+  <a class="brand" href="../index.html">
+    <img src="../favicon.svg" class="brand-mark" alt="">
+    <span class="brand-text">
+      <span class="brand-title">国家的视角</span>
+      <span class="brand-sub">清晰性测绘室 · Seeing Like a State</span>
+    </span>
+  </a>
+  <span class="tb-spacer"></span>
+  <a class="tb-back" href="../../../index.html">← 书房</a>
+  <span class="tb-mid">图幅 08 / 10 · PART III</span>
+  <span class="tb-title">驯服自然</span>
+  <button class="tb-theme" data-theme-toggle type="button">夜测</button>
+</nav>
+
+<main class="wrap" id="main">
+
+<header class="opener">
+  <div class="opener-top">
+    <span class="sheet-no">图幅 08 / 10</span>
+    <span class="part">PART III · 乡野的重组</span>
+    <span class="readtime">约 28 分钟 · 1 个现场实验</span>
+  </div>
+  <div class="opener-grid">
+    <div class="opener-num" aria-hidden="true">08</div>
+    <div class="opener-main">
+      <h1>驯服自然：<br>可读的单一农业</h1>
+      <p class="opener-en">TAMING NATURE · A FIELD OF ONE CROP</p>
+      <p class="lede">站在田埂上，一块地可以读成很多东西：能打多少粮的田、要交多少租的账、养活几口人的饭桌，也是一套活着的土壤、昆虫与水分关系。二十世纪的农业现代化，把这块地读成了第一种：某一种作物、某一季的产量。它带来了真实的丰收，也把另一些东西移出了视野。这一张图幅先让你亲手种六季，再看这种读法从哪里来、删掉了什么，又为什么在某些年份如此脆弱。</p>
+      <p class="bookmap">原书对应：<b>第 8 章「驯服自然」（大意）</b> · 单一栽培 · 杂交种 · 地方品种 · 绿色革命（补充背景）</p>
+    </div>
+  </div>
+  <div class="opener-meta">
+    <div class="meta"><span class="k">原书</span><span class="v">第 8 章 · Taming Nature</span></div>
+    <div class="meta"><span class="k">现场实验</span><span class="v"><b>田块试验</b> · 一块地的两本账</span></div>
+    <div class="meta"><span class="k">关键词</span><span class="v">单一栽培 · 地方品种 · 生态简化</span></div>
+  </div>
+</header>
+
+<!-- ================= 现场实验 ================= -->
+<section class="lab" aria-labelledby="c08-lab-title">
+  <header class="lab-head">
+    <div class="lab-head-main">
+      <p class="lab-kicker">现场实验 08 · FIELD PLOT TRIAL</p>
+      <h2 class="lab-title" id="c08-lab-title">田块试验</h2>
+      <p class="lab-intro">你有 12 亩地、12 个田块，要连着种 6 季。天气是固定的：好年、好年、旱年、虫害年、好年、旱年。你可以选单一种植、轮作或间作，选投入、灌溉与市场方向，然后同时看<b>两本账</b>：国家和市场看得见的可售产量，以及家庭餐桌、地力、用工与风险。<b>先动手，再读正文</b>：试试「高投入单一」，再换成「轮作综合」「多样有机」与「经济作物」。</p>
+    </div>
+    <span class="lab-status" id="c08-status" aria-live="polite">单一种植 · 高投入 · 有灌溉 · 主粮 · 均产 505 kg/亩</span>
+  </header>
+
+  <div class="lab-body">
+    <div class="c08-console">
+      <div class="c08-presets" role="group" aria-label="预设方案">
+        <span class="c08-console-k">预设</span>
+        <button class="chip" type="button" data-c08-preset="baseline" aria-pressed="true">高投入单一</button>
+        <button class="chip" type="button" data-c08-preset="rotation" aria-pressed="false">轮作综合</button>
+        <button class="chip" type="button" data-c08-preset="organic" aria-pressed="false">多样有机</button>
+        <button class="chip" type="button" data-c08-preset="cash" aria-pressed="false">经济作物</button>
+      </div>
+      <div class="c08-controls">
+        <div class="c08-ctrl">
+          <span class="c08-ctrl-k" id="c08-k-system">种植制度</span>
+          <div class="seg" role="group" aria-labelledby="c08-k-system">
+            <button class="seg-btn" type="button" data-c08-system="mono" aria-pressed="true">单一种植</button>
+            <button class="seg-btn" type="button" data-c08-system="rotation" aria-pressed="false">轮作</button>
+            <button class="seg-btn" type="button" data-c08-system="inter" aria-pressed="false">间作·混作</button>
+          </div>
+        </div>
+        <div class="c08-ctrl">
+          <span class="c08-ctrl-k" id="c08-k-input">投入</span>
+          <div class="seg" role="group" aria-labelledby="c08-k-input">
+            <button class="seg-btn" type="button" data-c08-input="high" aria-pressed="true">高投入</button>
+            <button class="seg-btn" type="button" data-c08-input="integrated" aria-pressed="false">综合管理</button>
+            <button class="seg-btn" type="button" data-c08-input="organic" aria-pressed="false">有机</button>
+          </div>
+        </div>
+        <div class="c08-ctrl">
+          <span class="c08-ctrl-k" id="c08-k-market">市场导向</span>
+          <div class="seg" role="group" aria-labelledby="c08-k-market">
+            <button class="seg-btn" type="button" data-c08-market="staple" aria-pressed="true">主粮优先</button>
+            <button class="seg-btn" type="button" data-c08-market="cash" aria-pressed="false">经济作物</button>
+          </div>
+        </div>
+        <label class="switch c08-switch" for="c08-irrigation">
+          <input type="checkbox" id="c08-irrigation" checked>
+          <span class="sw" aria-hidden="true"></span>
+          <span class="switch-body">
+            <span class="switch-title">有灌溉</span>
+            <span class="switch-desc">关掉：按雨养算，旱年更难过。</span>
+          </span>
+        </label>
+      </div>
+      <p class="c08-hintbar"><b>怎么读：</b>高投入 = 高化肥农药与良种；综合管理 = 减量用药加生态措施；有机 = 不施化肥农药。间作·混作包含农林复合。天气序列与全部参数固定，相当于固定种子，每次运行结果相同。</p>
+    </div>
+
+    <div class="lab-grid">
+      <div class="lab-block">
+        <div class="c08-stage">
+          <div class="c08-stage-head"><span><b>田块示意</b> · 12 亩 · 每块田的作物随制度变化</span><span id="c08-field-cap">单一种植 · 整齐单色</span></div>
+          <div class="c08-field is-mono" id="c08-field" role="img" aria-label="12 块田的示意"></div>
+          <div class="c08-legend-row" aria-label="田块图例">
+            <span><i class="sw-a"></i>主粮 / 瓜菜</span>
+            <span><i class="sw-b"></i>豆类</span>
+            <span><i class="sw-c"></i>麦薯 / 绿肥</span>
+            <span><i class="sw-d"></i>树与混作</span>
+            <span>金框：含树</span>
+          </div>
+        </div>
+
+        <div class="c08-chart">
+          <div class="c08-chart-head"><span><b>六个季节的产量与地力</b></span><span>柱：单产 kg/亩（固定刻度 0–1000） · 底部细条：季末地力</span></div>
+          <div class="c08-bars" id="c08-bars" role="group" aria-label="选择季节查看当年的天气与事件"></div>
+          <p class="c08-chart-foot"><b>固定天气序列：</b>第 1 季 好年 · 第 2 季 好年 · 第 3 季 旱年 · 第 4 季 虫害年 · 第 5 季 好年 · 第 6 季 旱年。点任意一季，查看当年的产量、地力变化与事件。</p>
+        </div>
+
+        <div class="c08-event" id="c08-event">
+          <div class="c08-event-top"><span class="c08-event-k" id="c08-event-k">第 1 季 · 好年</span><span class="c08-event-tag">天气事件 · 固定序列</span></div>
+          <h3 class="c08-event-title" id="c08-event-title">好年：把产量推向高点</h3>
+          <p class="c08-event-body" id="c08-event-body"></p>
+          <p class="c08-event-stats" id="c08-event-stats"></p>
+        </div>
+      </div>
+
+      <aside class="lab-side c08-side" aria-label="两本账读数">
+        <div class="c08-ledger c08-ledger-a">
+          <div class="c08-ledger-head"><span class="c08-ledger-k">账本 A · 市场与国家看得见</span><span class="c08-ledger-tag">可售产量</span></div>
+          <div class="readout-grid">
+            <div class="readout readout-red">
+              <span class="readout-k">市场可售产量</span>
+              <span class="readout-v"><span id="c08-tons">36.4</span><small>吨</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-k">六年平均单产</span>
+              <span class="readout-v"><span id="c08-avgy">505</span><small>kg/亩</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-k">最差年 / 平均</span>
+              <span class="readout-v"><span id="c08-stab">57</span><small>%</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-k">六年净现金</span>
+              <span class="readout-v"><span id="c08-netcash">3.92</span><small>万元</small></span>
+            </div>
+          </div>
+          <p class="readout-note">现金成本 <b id="c08-cost">5.54</b> 万元（12 亩 · 六年）；未扣自家工。</p>
+        </div>
+
+        <div class="c08-ledger c08-ledger-b">
+          <div class="c08-ledger-head"><span class="c08-ledger-k">账本 B · 家庭与田地的账</span><span class="c08-ledger-tag">饭桌 · 地力 · 工时</span></div>
+          <div class="readout-grid">
+            <div class="readout readout-moss">
+              <span class="readout-k">家庭食物保障</span>
+              <span class="readout-v"><span id="c08-food">61</span><small>/100</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-k">地力期末</span>
+              <span class="readout-v"><span id="c08-fert">24</span><small>/100</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-k">用工</span>
+              <span class="readout-v"><span id="c08-labor">2.0</span><small>工日/亩·季</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-k">六年净收益</span>
+              <span class="readout-v"><span id="c08-netfull">2.48</span><small>万元</small></span>
+            </div>
+          </div>
+          <p class="readout-note">已扣自家工 <b id="c08-labordays">144</b> 工日，按 100 元/工日折算；地力开局 60。</p>
+        </div>
+
+        <div class="c08-verdict" id="c08-verdict">
+          <span class="c08-v-k">两本账怎么读</span>
+          <span id="c08-verdict-text"></span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="lab-foot">
+    <button class="btn btn-ghost btn-small" type="button" id="c08-reset">重置为高投入单一</button>
+    <span class="hint">操作提示：先切换预设看两本账的分叉，再逐项改动；点季节柱查看虫害年与旱年发生了什么。两本账很少同时变好，你要选的是哪一本优先。</span>
+  </footer>
+  <p class="lab-note"><b>边界提示：</b>田块、天气序列与全部参数都是教学示意，不是真实田间试验或历史数据；「固定种子」指结果可复现。模型没有模拟价格波动、销售不畅、病虫害抗药性的全部机制与地区差异；「有机」「轮作」「间作」在现实中差异极大，这里只抽取少数变量。高投入农业的产量收益是真实的，传统农业的劳动力负担与风险也是真实的。</p>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">8.1</span>把一块地，读成一行产量</h2>
+      <p>农业本身就是一种简化。开荒、选种、除草、引水、施肥，每一步都在把一片杂乱的植被改造成人能读、能收的田。Scott 关心的不是「农业有简化」，而是二十世纪的高度现代主义农业把这种简化推到了新高度：单一栽培、机械化、杂交种、化肥农药、灌溉与资本密集，让一块地逐渐被读成「某一种作物的产量」。这个读法很有力量：它可以被称重、被比较、被征税、被收购、被写进报表。</p>
+      <p>国家和市场都偏好这种可读性。国家要估产、征购、发放补贴与贷款；市场要分级、定价、装船；加工厂要均一的原料；机器要一样的株高、一样的成熟期。一块种着几十种作物的地，对生态也许更稳，对国家和收购站却是一团难以汇总的乱麻。Scott 提醒，可读性本身是一种真实的能力，它让庞大的组织得以运转。问题出在下一步：当这种读法被当成土地唯一合法的写法，田里那些算不进产量的东西，就容易被当成噪音。</p>
+      <p>Scott 用「虚构的农民」来形容科学农业里那个只追求产量最大化、成本最小化的标准种植者。真实的农户要算的远不止产量：家里有几个劳力、要不要外出打工、秸秆能不能喂牲口、明年这块地种什么、口粮够不够、亲戚邻居怎么换工。每一块地、每一户人家，都是这些目标暂时妥协的结果。把农户压成只关心产量的行动者，实验与推广就更容易得出干净结论，也更容易在真实的田里落空。</p>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 实验田与真实田</span>
+        Scott 引 Wendell Berry 的话说，好农民像艺术家、四分卫与政治家：必须掌握许多可能的解法，在压力下选出一种，并在对的时机、对的地方用对。实验田能比较品种，却很难把「对的时机」与「这一块地」一起装进设计。
+      </div>
+
+      <h2><span class="h2no">8.2</span>整齐的代价：两次脆弱的教训</h2>
+      <p>单一栽培最直接的收益是效率，最直接的代价是脆弱。遗传上高度一致的作物像一支穿着同样盔甲的军队：对付一种病原体或害虫，要么守住，要么整片倒下。Scott 说，农药并非从外面加进来的一次技术突破，它内在于这套逻辑：因为杂交种如此整齐、如此容易染病，才需要近乎「无菌病房」式地控制环境；而长期、大面积的用药又会筛选出抗药性，逼着人加大剂量或换新药。</p>
+      <div class="case">
+        <div class="case-meta"><span>案例档案 · 遗传单一</span><span class="case-id">CASE 08 / 美国，1970 年</span></div>
+        <h3 class="case-title">六个杂交种，一种细胞质：1970 年南方玉米叶枯病</h3>
+        <p>1970 年，美国南方玉米叶枯病暴发。Scott 引述调查：发病前，美国玉米面积的 <b>71%</b> 只种了 <b>6 个杂交种</b>；其中多数是用「T 细胞质」（Texas 细胞质）雄性不育系配出来的。病原菌 <em>Helminthosporium maydis</em>（现称 <em>Bipolaris maydis</em>）对 T 细胞质品系打击最重，不含 T 细胞质的杂交种几乎没事。</p>
+        <p>美国国家研究理事会随后召集委员会。Scott 引其结论：单一栽培与遗传一致「招来流行病」，只要有一种能利用这种脆弱性的寄生物出现，整齐的寄主就是它的机会。报告称「一致性」是关键；补充书目显示这份报告是 1972 年的《主要作物的遗传脆弱性》。据补充资料，玉米带约减产 15%、损失约 10 亿美元（1970 年美元），这两个数字不是 Scott 原文给出的。</p>
+        <p>更值得注意的是后续：育种者从一份墨西哥地方品种中找到了抗病种质，才育出更抗叶枯病的新杂交种。Scott 用这个细节说明，现代简化农业并非自给自足，它依赖一个被它看轻的「黑暗双生子」：地方品种、农民选种与非正式经验。</p>
+      </div>
+      <p>爱尔兰马铃薯饥荒是另一个常被引用的教训，但需要更小心的讲述。Scott 只用一句话带过，把它放进单一栽培的名单；他原文把年份写作 1850，通行断代是 <b>1845 至 1852 年</b>（最重为 1847 年）。马铃薯晚疫病反复侵袭，死亡人数估计约 77.5 万至 150 万，外迁超过 100 万。单一作物依赖是重要背景，却不是唯一原因：租佃制度、缺席地主、贫苦农户对马铃薯的生存依赖，以及 1840 年代英国救济政策的取向，共同把一场病害放大成灾难。</p>
+      <p>两个例子放在一起，Scott 想说明的并不是「多样一定高产」，而是：养活了人的农业系统，往往同时依赖产量之外的缓冲。天敌、授粉者、土壤有机质、作物多样性、错开的播期与收获期、地方品种里的抗性基因，这些东西在好年景里看不出价格；到了病害、旱年或价格波动时，它们就是账单上的差额。</p>
+
+      <h2><span class="h2no">8.3</span>从种子到收割机：标准怎样重排权力</h2>
+      <p>单一化不只是在田里发生的技术选择，它还把权力从种植者手里挪到了定义标准的人手里。杂交玉米是一个清楚的例子。Scott 写到，早在 1920 年，Henry Wallace 就与一家收割设备制造商合作，培育硬秆、果穗连接牢固的玉米品种。杂交种由两个自交系杂交而成，后代整齐一致，适合机械化；但留种再种无法保持上一季的整齐与产量，农民只能每年向种子公司买种。Wallace 后来参与创办 Pioneer Hi-Bred（1926 年），这一条是背景补充。</p>
+      <p>超市番茄是另一个细节更充分的例子。加州大学戴维斯的 G. C. (Jack) Hanna 在 1940 年代末到 1950 年代培育出适合机械收获的番茄：植株矮生、成熟一致、果实大小相近、皮厚肉硬、不易裂；为了不被机器夹伤，果实青着摘下，运输途中再用乙烯催熟。Scott 说，口味与营养在育种目标里排在机器兼容之后。两位推广者说得更直白：不是机器来适应作物，而是作物要被设计成适合机器收割。</p>
+      <p>机器的要求就这样变成了作物的标准：田要平、行要直、株高要齐、成熟要一致、灌溉与养分要均匀、病虫要压住。Scott 说，农业科学在这里从「理解每一块地」转向「把每一块地改造成适合某个理想基因型的环境」。这套逻辑确实能提高产量，也确实让农业更像工业；只是当它成为唯一允许的农业，那些靠地块、微气候与经验做出的选择，就会先被读成落后，再被读成需要被改造的障碍。</p>
+      <p>把这一点推到底，就是 Scott 说的「去技能化」：如果环境能被简化到规则足以解释一切，制定规则的人就掌握了指导权，按规则操作的人则失去了判断权。杂交种、标准化农机、配方施肥与合同收购，把种植者一点一点变成按说明种地的人。这不一定是坏事：它也让许多农民从繁重劳动中脱身，让更多人吃上便宜稳定的食物。Scott 要我们看清的是代价落在哪里，不是把每一项技术都判成恶。</p>
+      <div class="callout">
+        <span class="tag-line">常见误读</span>
+        <p>Scott 并不反对化肥、农药或杂交种。他明确说，现代农业知识「连最传统的农民也在用」；他反对的是把某一种知识变成唯一合法知识的帝国式态度，以及为了可读性而删掉缓冲、再把代价推给别人的制度。化肥与农药有真实的增产收益；问题在于谁来承担地下水、抗药性、地力与债务的成本。</p>
+      </div>
+
+      <h2><span class="h2no">8.4</span>田里的米提斯：两套农业逻辑</h2>
+      <p>如果单一化是一种简化，那么被它删掉的多样性是什么样子？Scott 用「两套农业逻辑」来对照。科学农业从理想基因型出发，先设计出想要的品种，再努力把田改造成适合它的环境；地方手艺从地块、土壤与微气候出发，先看这块地能长什么，再从大量品种里挑选、试验、交换，慢慢养出适合这里的组合。</p>
+      <p>在安第斯山区，van der Ploeg 记录的马铃薯种植让 Scott 很受启发：一户人家往往同时种 12 到 15 块条件各异的地，每块地种 2 到 10 个品种；一个新品种从出现到被大量采用，通常要五六年；外来推广的新基因型，常常三四年内就失败。农民在每一季重新下注，把上一季的产量、病害、价格与地块变化一起算进去；他们不只是生产作物，也在生产会选种、会判断、会交换的农民与社区。</p>
+      <p>Scott 还引用了几组更早的观察：西非的复合种植一度约占农田的八成；Conklin 在菲律宾轮歇地里记录到一季 40 到 60 个品种；Anderson 在危地马拉看到一座看似「乱糟糟」的园子，里面有果树、玉米、豆类、藤蔓、药草、堆肥与蜂箱，土壤几乎全年被覆盖，同一个物种被其他植物隔开，病虫害不容易传开。对不熟悉这套逻辑的外来者，它像荒地；对种它的人，这是一套把风险、地力、食物与现金分散开来的安排。</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>地点 / 研究者</th><th>做法</th><th>Scott 用它说明什么</th></tr></thead>
+          <tbody>
+            <tr><td><b>西非与热带轮歇地</b></td><td>复合种植、少耕、烧荒轮歇</td><td>在热带土壤与降雨条件下保土、分散风险，也常被误读为「刀耕火种」</td></tr>
+            <tr><td><b>菲律宾（Conklin）</b></td><td>新开轮歇地一季 40 至 60 个品种</td><td>看似混乱，实为高度复杂的品种组合；对地籍与推广体系极难读取</td></tr>
+            <tr><td><b>危地马拉（Anderson）</b></td><td>果树、玉米、豆类、藤蔓、药草、堆肥与蜂箱混种</td><td>覆盖土壤、隔离病虫、循环养分；「乱」背后有工作秩序</td></tr>
+            <tr><td><b>安第斯马铃薯（van der Ploeg）</b></td><td>一户 12 至 15 块地，每块 2 至 10 个品种</td><td>从地块出发选种；新基因型常三四年失败，地方体系却更稳</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Scott 自己并没有把复合种植封为更高产的方案。他明说，答案取决于目标、作物与微环境；多物种系统的强项是稳、可持续、能吸收冲击，不一定在短期单产上赢。他还指出地方知识的局限：它没有对照实验，看不到微观过程，未必能推广到其他地区；它也可能保守、排他，甚至维护压迫。把米提斯当成乡土智慧一定好，和把它当成落后，是同一种偷懒。</p>
+      <div class="pullquote">
+        “好农民像艺术家、四分卫与政治家：他必须掌握许多可能的解法，在压力下选出一种，并在对的时机、对的地方用对。”
+        <span class="src">Scott 引 Wendell Berry · 大意</span>
+      </div>
+      <p>这套地方知识在 Scott 那里叫米提斯（mētis）：从长期实践中长出来的、情境化的判断力。它可以被部分写成规则，却很难被完整写进手册；它的传递靠学徒、模仿、讲述、重复与失败。下一张图幅会专门拆这件事。这里先记住：轮作、间作与地方品种既是生态安排，也是知识安排；它们值得被认真研究，但不必被浪漫化成唯一正确的农业。</p>
+
+      <h2><span class="h2no">8.5</span>绿色革命：两本账（补充背景，不是 Scott 原文）</h2>
+      <p>谈单一农业，很难绕开绿色革命。这里先把边界说清楚：Scott 在第 8 章没有使用「绿色革命」一词，也没有提到诺曼·博洛格或 CIMMYT；他讨论的是高产品种以及与之配套的氮肥、水、农药与机械化。下面的两本账是补充背景，用来检验 Scott 的机制在后来经验里是否站得住，不是 Scott 的案例。</p>
+      <p>正面的一本账是真实的：二十世纪后半叶，小麦、水稻、玉米的高产品种配合灌溉、化肥与植保，让亚洲多地的单产大幅上升，饥荒风险下降，贫困与婴儿死亡率也随之改善。对许多刚脱离饥饿的社会，这是不可轻视的成就。说传统农业更好之前，得先回答一个问题：如果不用这些技术，多出来的人口吃什么？</p>
+      <p>另一本账也同样真实：在印度旁遮普等地，常年高强度的水肥投入带来了地下水超采、土壤退化、化肥农药污染与区域不平等；单一化与遗传一致让病虫害风险更集中；种子、农药与化肥的集中供应，让农民在投入与债务上更依赖外部市场。据研究，旁遮普的化肥用量一度约为每公顷 223 公斤，全国平均约为 90 公斤；这些代价不会出现在当年的产量报表里。</p>
+      <p>把两本账放在一起，和 Scott 的论点是什么关系？Scott 说，失败常常不在技术本身，而在四个层面的简化：把温带经验当成普适假设、机构自身的利益、系统性的短视、以及实验方法对复杂互动的简化。绿色革命的经验说明，这套机制不是传统对现代的道德剧，而是「哪一种产量、为谁、在什么时间尺度上算数」的问题。</p>
+      <div class="callout callout-blue">
+        <span class="tag-line">边界 · 不要把补充背景安到 Scott 头上</span>
+        <p>Scott 第 8 章没有写绿色革命、博洛格或 CIMMYT；他写的是高产品种与氮肥、水、农药、机械化的配套。本页把绿色革命独立成节并标明补充背景，是为了避免把后来的概念算成原书内容。数字也要分清：1970 年玉米叶枯病的 71% 面积只种 6 个杂交种、T 细胞质，是 Scott 原文；约 15% 减产、约 10 亿美元，是补充数据。</p>
+      </div>
+
+      <h2><span class="h2no">8.6</span>边界与未竟的问题</h2>
+      <p>读完这一章，最容易走偏的方向有两个：把 Scott 读成反科学、反化肥、反机械化的乡土主义者；或者把传统农业读成天然正确、天然民主的乌托邦。Scott 自己把这两条都堵住了。他说得很清楚，现代农业知识连最传统的农民也在用；他反对的不是技术知识，而是把某一种知识当成唯一合法知识的帝国式态度。他也承认地方知识会错、会保守、会排他。</p>
+      <p>那么，一个不把单一化当唯一答案的农业，会是什么样？Scott 没有给出一套替代方案，但他指了几个方向：长期、多变量、跨季节的试验，而不是只看一两季的平均产量；把地力、用水、家庭食物、劳动与风险一起放进评估；让农民参与试验设计，而不是只做推广的接受者；保留地方品种与种子交换的公共空间；把外部性写进成本。它们都不是万灵药，也未必能养活所有人；但它们让两本账同时出现在桌面上。</p>
+      <p>Scott 的论点是认识论与生态上的：单一化让世界更可读，也让世界更脆；它把一些维持韧性的东西删到了账外。农业技术会继续变，杂交、化肥、农药、灌溉与机械化不会因为一本书而退场；真正可以改变的是我们如何记这笔账：谁来定义产量，哪些代价要被算进去，以及当田里的证据与纸上的预测不一致时，规则还愿不愿意改。下一张图幅会从田转向手册：当知识被写成规则，哪些东西会被写进去，哪些只能留在做中学，哪些需要被写回规则。</p>
+    </div>
+
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 原书对照</span>
+        Scott 第 8 章讨论的是高产品种与氮肥、水、农药、机械化的整套配套，没有使用「绿色革命」一词，也没有提到博洛格或 CIMMYT。本页把绿色革命放在 8.5 并单独标明，是补充背景，不是原书案例。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 一条史实校正</span>
+        Scott 原文把爱尔兰大饥荒的年份写作 1850 年；通行断代是 1845 至 1852 年，最重为 1847 年。本页用修正后的年代；他的论点不依赖这个年份，但饥荒的多重原因值得写全。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 可查的出处</span>
+        安第斯、菲律宾、危地马拉与西非的材料出自 Scott 对 van der Ploeg、Conklin、Anderson 等人的转述；1970 年玉米叶枯病与 NRC 报告见原书第 8 章；杂交玉米与超市番茄见原书第 8 章；Pioneer Hi-Bred 1926 年、15% 减产与 10 亿美元为背景核对。具体书目与页码请对照原著。
+      </div>
+      <div class="keyline">
+        <span class="keyline-k">本图幅带走</span>
+        <p>单一化用可读性换走了缓冲。判断一种农业，不只看它好年能打多少，还要看它在坏年、长期和家庭账本上留下什么。</p>
+      </div>
+      <div class="keyline">
+        <span class="keyline-k">读图时多问一句</span>
+        <p>这张产量表里，哪些成本被写进了价格，哪些被留给了地下水、地力、工时与下一季？</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= 小测 ================= -->
+<section class="prose" id="quiz">
+  <h2><span class="h2no">8.Q</span>小测：把机制钉牢</h2>
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">为什么大面积单一种植更容易被一场病害击穿？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为单一种植的产量总是低于轮作与间作</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为遗传一致与连片种植让专食性病原体或害虫能迅速扩散，而农药只是这套逻辑的内部配套</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为单一种植完全不用化肥与农药</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为杂交种不能机械化收割，只能靠人工</span></button>
+    <p class="explain"><b>解析：</b>B 正确。Scott 用 1970 年美国玉米叶枯病说明：71% 的玉米面积只种 6 个杂交种，多数带 T 细胞质，病原菌一旦利用这种一致性，整片寄主都会受害；农药是维持这套整齐系统的内部配套，而不是外挂的保险。A 与 Scott 的判断相反：单一种植在好年景和高投入下可能更高产；C、D 与史实相反。</p>
+  </div>
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">关于轮作、间作与地方品种，下列哪一句最接近 Scott 的立场？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>多样系统在任何条件下都比单一种植高产，应该全面取代现代农业</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>地方知识没有对照实验，所以没有研究价值</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>多样系统的强项是稳定、韧性与地力，未必短期最高产；地方知识也有局限，不能浪漫化</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要保留地方品种，就不需要任何农业科学</span></button>
+    <p class="explain"><b>解析：</b>C 正确。Scott 明说，复合种植是否更好取决于目标、作物与微环境；它更长于稳定、可持续与吸收冲击，未必短期单产最高。他同时指出地方知识没有对照实验、看不到微观过程、未必能推广，也可能保守排他。A、D 把米提斯浪漫化；B 忽略了 Scott 对地方知识价值的论证。</p>
+  </div>
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">把 1970 年玉米叶枯病与绿色革命放在一起读，哪一种判断最稳？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>绿色革命是 Scott 第 8 章的核心案例，用来证明高产品种必然失败</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>玉米叶枯病说明遗传单一的风险；绿色革命作为补充背景有增产与代价两本账，Scott 批评的是简化与帝国式知识观，不是一切技术</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>爱尔兰饥荒只由单一作物造成，与租佃制度、救济政策无关</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要把杂交种换成地方品种，就不需要担心病害与饥荒</span></button>
+    <p class="explain"><b>解析：</b>B 正确。Scott 第 8 章没有写绿色革命、博洛格或 CIMMYT；绿色革命的两本账是补充背景。玉米叶枯病是 Scott 原文案例，说明遗传单一的脆弱；Scott 反对的是把某一种知识当成唯一合法知识的帝国式态度，不是反对一切农业技术。A 张冠李戴；C 把多重原因单因化；D 把地方品种当成万能药。</p>
+  </div>
+</section>
+
+<!-- ================= 外业记录 ================= -->
+<section class="field-notes" data-note="ch08-note">
+  <div class="field-notes-head">
+    <div>
+      <span class="field-notes-kicker">外业记录 · FIELD NOTES</span>
+      <h2 class="field-notes-title">第 08 图幅 · 我餐桌上的一次「单一化」</h2>
+    </div>
+    <span class="field-notes-status" data-note-status>自动保存在本机</span>
+  </div>
+  <div class="field-notes-body">
+    <p>挑一样你常吃的食物，或一块你熟悉的田：它由多少个品种、多少户人家、多少道环节支撑？为了整齐、好卖或好管，哪些东西被换成了「一种」？谁因此省了事，谁又承担了被藏起来的成本（地力、用水、工时、口味、风险）？也可以反过来写：你在哪里见过「多样」并不浪漫，甚至更费劳力、更难卖？写具体的一件事就行。</p>
+    <textarea class="memo" rows="6" aria-label="第 08 图幅外业记录" placeholder="例如：小区门口的水果店，一年四季都卖同样大小、同样颜色的番茄；我想起外婆家以前种三四样番茄，样子不好看，但熟得各有先后……"></textarea>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer class="pagefoot">
+  <div class="pagefoot-top">
+    <button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+    <span class="small muted">进度只保存在你的浏览器里。</span>
+  </div>
+  <p class="pagefoot-note">声明：本页为教学转述与原创互动设计，不含原书正文；第 8 章的材料与数字据 James C. Scott《国家的视角》及其引用研究，转述为大意；绿色革命、旁遮普化肥用量、1970 年玉米叶枯病约 15% 减产与约 10 亿美元损失、Pioneer Hi-Bred 1926 年等为补充背景或书目核对，已在正文标明，不属于 Scott 原文；爱尔兰大饥荒采用通行断代 1845 至 1852 年并列出多重原因。田块试验为教学模型，参数为示意，不是历史预测、真实田间数据或专业农艺建议。</p>
+  <nav class="pager" data-pager aria-label="翻页"></nav>
+  <div class="foot-mark">
+    <span>SEEING LIKE A STATE · SHEET 08 / 10</span>
+    <span>清晰性测绘室 · 离线可读</span>
+  </div>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  var SEASONS = [
+    { w: "good", label: "好年" }, { w: "good", label: "好年" }, { w: "drought", label: "旱年" },
+    { w: "pest", label: "虫害年" }, { w: "good", label: "好年" }, { w: "drought", label: "旱年" }
+  ];
+  var SYSTEM = {
+    mono: { base: { staple: 580, cash: 880 }, stress: { good: 1.0, drought: 0.76, pest: 0.48 }, labor: 2.0, food: { staple: 66, cash: 32 }, fert: { high: -6, integrated: -4, organic: -2 } },
+    rotation: { base: { staple: 495, cash: 750 }, stress: { good: 1.0, drought: 0.94, pest: 0.84 }, labor: 2.8, food: { staple: 82, cash: 56 }, fert: { high: 0, integrated: 2, organic: 3 } },
+    inter: { base: { staple: 460, cash: 710 }, stress: { good: 1.0, drought: 0.97, pest: 0.88 }, labor: 4.0, food: { staple: 92, cash: 64 }, fert: { high: 1, integrated: 3, organic: 4 } }
+  };
+  var INPUT = {
+    high: { cost: { staple: 620, cash: 1000 }, yield: { good: 1.12, drought: 1.02, pest: 1.10 }, labor: 0.85 },
+    integrated: { cost: { staple: 390, cash: 680 }, yield: { good: 1.00, drought: 0.96, pest: 0.94 }, labor: 1.00 },
+    organic: { cost: { staple: 230, cash: 420 }, yield: { good: 0.88, drought: 0.92, pest: 0.86 }, labor: 1.35 }
+  };
+  var IRR = { cost: { staple: 150, cash: 180 } };
+  var PRICE = 2.6, LABOR_PRICE = 100, START_FERT = 60, MU = 12, Y_MAX = 1000;
+  var FERT = function (f) { return 0.80 + f * 0.0035; };
+  var MOIST = { good: { irr: 1.0, rain: 0.92 }, drought: { irr: 1.0, rain: 0.58 }, pest: { irr: 1.0, rain: 0.94 } };
+  var PRESETS = {
+    baseline: { system: "mono", input: "high", irrigation: true, market: "staple" },
+    rotation: { system: "rotation", input: "integrated", irrigation: true, market: "staple" },
+    organic: { system: "inter", input: "organic", irrigation: false, market: "staple" },
+    cash: { system: "mono", input: "high", irrigation: true, market: "cash" }
+  };
+  var SYS_LABEL = { mono: "单一种植", rotation: "轮作", inter: "间作·混作" };
+  var IN_LABEL = { high: "高投入", integrated: "综合管理", organic: "有机" };
+  var MKT_LABEL = { staple: "主粮", cash: "经济作物" };
+  var state = { system: "mono", input: "high", irrigation: true, market: "staple", season: 0 };
+  var BASE = null;
+
+  function bonus(s, i) { return (s === "rotation" ? 0.06 : s === "inter" ? 0.08 : 0) + (i === "organic" ? 0.05 : 0); }
+
+  function compute(s) {
+    var fert = START_FERT;
+    var rows = [];
+    var goodYield = SYSTEM[s.system].base[s.market] * INPUT[s.input].yield.good * FERT(START_FERT);
+    for (var k = 0; k < SEASONS.length; k++) {
+      var w = SEASONS[k].w;
+      var mo = s.irrigation ? MOIST[w].irr : MOIST[w].rain;
+      if (!s.irrigation && w === "drought") mo = Math.min(0.85, mo + bonus(s.system, s.input));
+      var y = SYSTEM[s.system].base[s.market] * INPUT[s.input].yield[w] * SYSTEM[s.system].stress[w] * FERT(fert) * mo;
+      var cashCost = INPUT[s.input].cost[s.market] + (s.irrigation ? IRR.cost[s.market] : 0);
+      var labor = SYSTEM[s.system].labor * (s.market === "cash" ? 1.25 : 1) * INPUT[s.input].labor + (s.irrigation ? 0.3 : 0);
+      var revenue = y * PRICE;
+      var food = SYSTEM[s.system].food[s.market] * (0.70 + 0.30 * Math.min(1.1, y / goodYield));
+      var fertBefore = fert;
+      fert = Math.max(0, Math.min(100, fert + SYSTEM[s.system].fert[s.input]));
+      rows.push({ w: w, y: y, cashCost: cashCost, labor: labor, revenue: revenue, netCash: revenue - cashCost, netFull: revenue - cashCost - labor * LABOR_PRICE, food: food, fertBefore: fertBefore, fertAfter: fert });
+    }
+    function sum(key) { return rows.reduce(function (a, r) { return a + r[key]; }, 0); }
+    var avgY = sum("y") / 6;
+    var minY = Math.min.apply(null, rows.map(function (r) { return r.y; }));
+    var maxY = Math.max.apply(null, rows.map(function (r) { return r.y; }));
+    return {
+      rows: rows,
+      avgY: avgY,
+      minY: minY,
+      maxY: maxY,
+      stability: minY / avgY * 100,
+      tons: sum("y") * MU / 1000,
+      netCashWan: sum("netCash") * MU / 10000,
+      netFullWan: sum("netFull") * MU / 10000,
+      costWan: sum("cashCost") * MU / 10000,
+      laborDays: sum("labor") * MU,
+      avgLabor: sum("labor") / 6,
+      food: sum("food") / 6,
+      fertEnd: fert
+    };
+  }
+
+  function r0(x) { return Math.round(x); }
+  function f1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+  function f2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  function fieldPlan() {
+    var cash = state.market === "cash";
+    var tiles = [];
+    var i, c, r, b, p;
+    if (state.system === "mono") {
+      var label = cash ? "瓜菜" : "玉米";
+      for (i = 0; i < 12; i++) tiles.push({ label: label, cls: "crop-a", tree: false });
+      return { mode: "mono", tiles: tiles, cap: "单一种植 · 整齐单色", aria: "单一种植：12 块田都种" + label + "，整齐单色。" };
+    }
+    if (state.system === "rotation") {
+      var bands = cash ? ["瓜菜", "豆类", "绿肥"] : ["玉米", "豆类", "麦薯"];
+      var bcls = ["crop-a", "crop-b", "crop-c"];
+      for (r = 0; r < 2; r++) for (c = 0; c < 6; c++) {
+        b = Math.floor(c / 2);
+        tiles.push({ label: bands[b], cls: bcls[b], tree: false });
+      }
+      return { mode: "rot", tiles: tiles, cap: "轮作 · 三色条带", aria: "轮作：12 块田分成三条种植带，分别是" + bands.join("、") + "。" };
+    }
+    var interLabels = cash ? ["瓜菜+豆", "薯+菜", "树+豆", "瓜菜+菜"] : ["玉米+豆", "薯+菜", "树+豆", "玉米+菜"];
+    var pattern = [0, 1, 2, 3, 0, 1, 1, 2, 3, 0, 1, 2];
+    var icls = ["crop-a", "crop-b", "crop-c", "crop-d"];
+    for (i = 0; i < 12; i++) {
+      p = pattern[i];
+      tiles.push({ label: interLabels[p], cls: icls[p], tree: p === 2 });
+    }
+    return { mode: "inter", tiles: tiles, cap: "间作·混作 · 混合斑块", aria: "间作混作：12 块田里混种玉米、豆类、薯菜与树，形成混合斑块。" };
+  }
+
+  function renderField() {
+    var plan = fieldPlan();
+    var field = $("c08-field");
+    field.className = "c08-field is-" + plan.mode;
+    field.setAttribute("aria-label", plan.aria);
+    field.innerHTML = plan.tiles.map(function (t, i) {
+      return '<div class="c08-tile ' + t.cls + (t.tree ? " is-tree" : "") + '"><span class="c08-tile-no">' + pad2(i + 1) + '</span><span class="c08-tile-crop">' + t.label + "</span></div>";
+    }).join("");
+    $("c08-field-cap").textContent = plan.cap;
+  }
+
+  function renderBars(calc) {
+    var html = "";
+    for (var i = 0; i < calc.rows.length; i++) {
+      var r = calc.rows[i];
+      var wl = SEASONS[i].label;
+      var h = Math.max(2, Math.round(r.y / Y_MAX * 100));
+      var fw = Math.max(0, Math.min(100, Math.round(r.fertAfter)));
+      var on = i === state.season;
+      html += '<button class="c08-season" type="button" data-c08-season="' + i + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="第 ' + (i + 1) + " 季，" + wl + "，单产 " + r0(r.y) + " 公斤每亩，季末地力 " + r0(r.fertAfter) + '">' +
+        '<span class="c08-val">' + r0(r.y) + "</span>" +
+        '<span class="c08-track"><i class="c08-bar w-' + r.w + '" style="height:' + h + '%"></i></span>' +
+        '<span class="c08-season-k">第 ' + (i + 1) + " 季</span>" +
+        '<span class="c08-wx w-' + r.w + '">' + wl + "</span>" +
+        '<span class="c08-fert" aria-hidden="true"><i style="width:' + fw + '%"></i></span>' +
+        "</button>";
+    }
+    $("c08-bars").innerHTML = html;
+  }
+
+  function eventCopy(calc, idx) {
+    var r = calc.rows[idx];
+    var w = r.w;
+    var good = calc.rows[0].y;
+    var share = Math.round(r.y / calc.avgY * 100);
+    var goodShare = Math.round(r.y / good * 100);
+    var sys = state.system;
+    var irr = state.irrigation;
+    var title = "";
+    var body = "";
+    if (w === "good") {
+      title = sys === "mono" ? "好年：把产量推向高点" : "好年：稳，也是一种结果";
+      body = "雨水与温度接近常年。本季单产 <b>" + r0(r.y) + "</b> 公斤/亩，为六年平均的 " + share + "%。";
+      if (sys === "mono") body += "单一种植在充足投入下能把产量推向高点；但这一季的高产，也会让地力与下一季的投入账继续分化。";
+      else if (sys === "rotation") body += "轮作没有冲上最高产，却把地力、投入与风险稳在一个更平的区间。";
+      else body += "间作把玉米、豆类、薯菜与树错开；产量不算高，家庭食物与地力却在积累。";
+    } else if (w === "drought") {
+      title = "旱年：水与覆盖一起决定损失";
+      body = "本季单产 <b>" + r0(r.y) + "</b> 公斤/亩，为六年平均的 " + share + "%。";
+      if (irr) {
+        body += "有灌溉托底，水不再是这一季的瓶颈，产量为好年（第 1 季）的 " + goodShare + "%；";
+        if (sys === "mono") body += "但单一种植的地力一路下滑，到了第 3 季已比开局低了一截。灌溉挡得住旱，挡不住地力透支。";
+        else if (sys === "rotation") body += "轮作把地力养了回来，部分抵消了旱年的压力；代价是水费与工时。";
+        else body += "间作把水分与地力一起托住，但用工与灌溉成本也记在另一本账上。";
+      } else {
+        body += "没有灌溉，旱年考验的是保水：本季只有好年（第 1 季）的 " + goodShare + "%。";
+        if (sys === "mono") body += "单一种植的裸土失水更快，产量从 " + r0(good) + " 掉到 " + r0(r.y) + "。";
+        else if (sys === "rotation") body += "轮作靠覆盖与根系略缓，但替不了水。";
+        else body += "间作与树荫保住了部分水分，损失最小；可它的产量本来就不高。";
+      }
+    } else {
+      title = "虫害年：连片同一种，虫子最省事";
+      body = "专食性害虫暴发。本季单产 <b>" + r0(r.y) + "</b> 公斤/亩，为六年平均的 " + share + "%。";
+      if (sys === "mono") body += "连片的同一种作物给害虫提供了最短的传播路径；农药能压住一部分，却也在推高成本与抗药性。";
+      else if (sys === "rotation") body += "轮作打断了虫源与寄主，损失比单一种植小；但轮作不是免疫，只是让爆发更难铺开。";
+      else body += "间作与树篱给天敌留了栖息地，也把寄主隔开；有机投入的损失仍比单一种植温和。";
+    }
+    body += " 季末地力从 " + r0(r.fertBefore) + " 变为 " + r0(r.fertAfter) + "。";
+    return { title: title, body: body, cls: w === "drought" ? "w-drought" : "w-good" };
+  }
+
+  function renderEvent(calc) {
+    var idx = state.season;
+    var r = calc.rows[idx];
+    var copy = eventCopy(calc, idx);
+    var ev = $("c08-event");
+    ev.className = "c08-event " + copy.cls;
+    $("c08-event-k").textContent = "第 " + (idx + 1) + " 季 · " + SEASONS[idx].label;
+    $("c08-event-title").textContent = copy.title;
+    $("c08-event-body").innerHTML = copy.body;
+    $("c08-event-stats").textContent = "单季用工 " + f1(r.labor) + " 工日/亩 · 单季现金成本 " + r0(r.cashCost) + " 元/亩 · 季末地力 " + r0(r.fertAfter) + "/100";
+  }
+
+  function renderReadouts(calc) {
+    $("c08-tons").textContent = f1(calc.tons);
+    $("c08-avgy").textContent = String(r0(calc.avgY));
+    $("c08-stab").textContent = String(r0(calc.stability));
+    $("c08-netcash").textContent = f2(calc.netCashWan);
+    $("c08-food").textContent = String(r0(calc.food));
+    $("c08-fert").textContent = String(r0(calc.fertEnd));
+    $("c08-labor").textContent = f1(calc.avgLabor);
+    $("c08-netfull").textContent = f2(calc.netFullWan);
+    $("c08-cost").textContent = f2(calc.costWan);
+    $("c08-labordays").textContent = String(r0(calc.laborDays));
+  }
+
+  function verdictCopy(calc) {
+    var pm = presetMatch();
+    if (pm === "baseline") {
+      return "<b>高投入单一：</b>平均单产 " + r0(calc.avgY) + " 公斤/亩，是四个预设里最高的一档；最差一季只有平均的 " + r0(calc.stability) + "%，季末地力从 60 掉到 " + r0(calc.fertEnd) + "，现金成本 " + f2(calc.costWan) + " 万元。可售产量好看，家庭的另一本账要同时看食物、地力与用工。";
+    }
+    if (pm === "rotation") {
+      return "<b>轮作综合：</b>平均单产比高投入单一低 " + Math.abs(Math.round((calc.avgY / BASE.avgY - 1) * 100)) + "%，但最差年/平均高 " + Math.round(calc.stability - BASE.stability) + " 个百分点，季末地力 " + r0(calc.fertEnd) + "，家庭食物保障 " + r0(calc.food) + "，六年净收益 " + f2(calc.netFullWan) + " 万元。代价是用工从 " + f1(BASE.avgLabor) + " 升到 " + f1(calc.avgLabor) + " 工日/亩·季。";
+    }
+    if (pm === "organic") {
+      return "<b>多样有机：</b>平均单产低 " + Math.abs(Math.round((calc.avgY / BASE.avgY - 1) * 100)) + "%，但稳定性最高（" + r0(calc.stability) + "%）、季末地力 " + r0(calc.fertEnd) + "、家庭食物 " + r0(calc.food) + "，现金成本只有 " + f2(calc.costWan) + " 万元；代价是用工 " + f1(calc.avgLabor) + " 工日/亩·季，按 100 元/工日折算后，六年净收益只有 " + f2(calc.netFullWan) + " 万元。多样性不是免费的。";
+    }
+    if (pm === "cash") {
+      return "<b>经济作物：</b>按同一价格折算，平均单产 " + r0(calc.avgY) + " 公斤/亩、六年净收益 " + f2(calc.netFullWan) + " 万元，现金账最好看；但家庭食物保障只有 " + r0(calc.food) + "/100，季末地力 " + r0(calc.fertEnd) + "，现金成本 " + f2(calc.costWan) + " 万元。它把风险从田里挪到了市场上；本模型没有模拟价格下跌与销售不畅。";
+    }
+    var pct = Math.round((calc.avgY / BASE.avgY - 1) * 100);
+    var yd = calc.avgY - BASE.avgY;
+    var st = calc.stability - BASE.stability;
+    var fd = calc.fertEnd - BASE.fertEnd;
+    var fo = calc.food - BASE.food;
+    var nf = calc.netFullWan - BASE.netFullWan;
+    var lb = calc.avgLabor - BASE.avgLabor;
+    function chg(v, unit, digits) {
+      var a = Math.abs(v);
+      var txt = digits ? f2(a) : (digits === 0 ? String(r0(a)) : f1(a));
+      return (v >= 0 ? "多 " : "少 ") + txt + unit;
+    }
+    var parts = [];
+    parts.push("平均单产" + (pct === 0 ? "持平" : (pct > 0 ? "高 " + Math.abs(pct) + "%" : "低 " + Math.abs(pct) + "%")));
+    parts.push("最差年/平均" + (Math.abs(st) < 0.5 ? "持平" : (st > 0 ? "高 " : "低 ") + Math.abs(Math.round(st)) + " 个百分点"));
+    parts.push("季末地力" + (Math.abs(fd) < 0.5 ? "持平" : (fd > 0 ? "高 " : "低 ") + Math.abs(r0(fd))));
+    parts.push("家庭食物" + (Math.abs(fo) < 0.5 ? "持平" : (fo > 0 ? "高 " : "低 ") + Math.abs(r0(fo))));
+    parts.push("六年净收益" + (Math.abs(nf) < 0.005 ? "持平" : (nf > 0 ? "高 " : "低 ") + f2(Math.abs(nf)) + " 万元"));
+    parts.push("用工" + (Math.abs(lb) < 0.05 ? "持平" : (lb > 0 ? "多 " : "少 ") + f1(Math.abs(lb)) + " 工日/亩·季"));
+    return "<b>与高投入单一相比：</b>" + parts.join("；") + "。两本账很少同时变好：平均单产、稳定性、地力、食物、净收益与用工，你在选哪一本账优先。";
+  }
+
+  function presetMatch() {
+    for (var k in PRESETS) {
+      if (!Object.prototype.hasOwnProperty.call(PRESETS, k)) continue;
+      var p = PRESETS[k];
+      if (p.system === state.system && p.input === state.input && p.irrigation === state.irrigation && p.market === state.market) return k;
+    }
+    return "";
+  }
+
+  function syncControls() {
+    var i;
+    var sysBtns = document.querySelectorAll("[data-c08-system]");
+    for (i = 0; i < sysBtns.length; i++) sysBtns[i].setAttribute("aria-pressed", sysBtns[i].dataset.c08System === state.system ? "true" : "false");
+    var inBtns = document.querySelectorAll("[data-c08-input]");
+    for (i = 0; i < inBtns.length; i++) inBtns[i].setAttribute("aria-pressed", inBtns[i].dataset.c08Input === state.input ? "true" : "false");
+    var mktBtns = document.querySelectorAll("[data-c08-market]");
+    for (i = 0; i < mktBtns.length; i++) mktBtns[i].setAttribute("aria-pressed", mktBtns[i].dataset.c08Market === state.market ? "true" : "false");
+    $("c08-irrigation").checked = state.irrigation;
+    var pm = presetMatch();
+    var preBtns = document.querySelectorAll("[data-c08-preset]");
+    for (i = 0; i < preBtns.length; i++) {
+      var on = preBtns[i].dataset.c08Preset === pm;
+      preBtns[i].classList.toggle("on", on);
+      preBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    var calc = compute(state);
+    renderField();
+    renderBars(calc);
+    renderEvent(calc);
+    renderReadouts(calc);
+    $("c08-verdict-text").innerHTML = verdictCopy(calc);
+    $("c08-status").textContent = SYS_LABEL[state.system] + " · " + IN_LABEL[state.input] + " · " + (state.irrigation ? "有灌溉" : "雨养") + " · " + MKT_LABEL[state.market] + " · 均产 " + r0(calc.avgY) + " kg/亩";
+    syncControls();
+    if (opts.focusSeason) {
+      var sel = $("c08-bars").querySelector('[data-c08-season="' + state.season + '"]');
+      if (sel) sel.focus();
+    }
+  }
+
+  function setState(p) {
+    state.system = p.system;
+    state.input = p.input;
+    state.irrigation = p.irrigation;
+    state.market = p.market;
+  }
+
+  // 绑定控件
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c08-system]"), function (b) {
+    b.addEventListener("click", function () { state.system = b.dataset.c08System; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c08-input]"), function (b) {
+    b.addEventListener("click", function () { state.input = b.dataset.c08Input; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c08-market]"), function (b) {
+    b.addEventListener("click", function () { state.market = b.dataset.c08Market; render(); });
+  });
+  $("c08-irrigation").addEventListener("change", function () { state.irrigation = $("c08-irrigation").checked; render(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c08-preset]"), function (b) {
+    b.addEventListener("click", function () {
+      var p = PRESETS[b.dataset.c08Preset];
+      if (!p) return;
+      setState(p);
+      render();
+    });
+  });
+  $("c08-bars").addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.dataset && t.dataset.c08Season !== undefined)) t = t.parentNode;
+    if (!t || t === this || !t.dataset || t.dataset.c08Season === undefined) return;
+    state.season = Number(t.dataset.c08Season);
+    render({ focusSeason: true });
+  });
+  $("c08-reset").addEventListener("click", function () {
+    setState(PRESETS.baseline);
+    state.season = 0;
+    render();
+  });
+
+  BASE = compute(PRESETS.baseline);
+  render();
+})();
+</script>
+</body>
+</html>

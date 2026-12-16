@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 图幅 · 自然与空间：把土地画薄 · 国家的视角</title>
+<meta name="description" content="从地籍测绘与科学林业出发，用「测绘取景框」亲手检查清晰化的代价：同一片坡地，哪些用途被写进国家的地图，哪些留在图外。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script>(function(){try{var t=localStorage.getItem('legibility-theme');if(t!=='field'&&t!=='night'){var g=localStorage.getItem('ib-theme');if(g==='dark')t='night';else if(g==='light')t='field';else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='night';}if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* ===== 第 01 图幅私有样式 c01- ===== */
+.c01-stage { border: 1px solid var(--line); background: var(--dark); overflow: hidden; position: relative; }
+.c01-map { display: block; width: 100%; height: auto; }
+.c01-map text { pointer-events: none; }
+.c01-map [data-feature] { cursor: pointer; }
+.c01-map .reg-line { opacity: 0; transition: opacity .24s ease; }
+.c01-map .is-reg .reg-line { opacity: 1; }
+.c01-map .c01-tag { opacity: 0; transition: opacity .18s ease; }
+.c01-map .is-reg .c01-tag,
+.c01-map .c01-tag.always { opacity: 1; }
+.c01-map [data-feature].is-focus { filter: drop-shadow(0 0 8px rgba(238, 243, 233, 0.5)); }
+.c01-map [data-feature].is-focus .base-shape { stroke: var(--dark-ink); stroke-opacity: .95; stroke-width: 2.2; }
+
+.c01-lbl { font-family: var(--hand); font-size: 15px; fill: #eef3e9; paint-order: stroke; stroke: rgba(13, 23, 18, 0.8); stroke-width: 3.2px; stroke-linejoin: round; }
+.c01-lbl-sm { font-family: var(--hand); font-size: 12px; fill: #d8e2d8; paint-order: stroke; stroke: rgba(13, 23, 18, 0.78); stroke-width: 2.8px; stroke-linejoin: round; }
+.c01-mono { font-family: var(--mono); font-size: 8px; fill: #a5b7a9; letter-spacing: .08em; paint-order: stroke; stroke: rgba(13, 23, 18, .6); stroke-width: 2px; }
+.c01-tag rect { fill: #d9472c; }
+.c01-tag text { font-family: var(--mono); font-size: 10px; font-weight: 600; fill: #fff9f4; letter-spacing: .03em; }
+.c01-tag.water rect { fill: #2b5f75; }
+.c01-tag.water text { font-size: 8.5px; fill: #eaf4f7; }
+.c01-mapcap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 14px; margin: 0 0 7px; font: 500 9px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.c01-mapcap b { color: var(--ink-2); font-weight: 500; }
+
+.c01-side { display: flex !important; flex-direction: column; gap: 12px; }
+.c01-rulebar { margin-bottom: 14px; }
+.c01-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.c01-rule { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; border: 1px solid var(--line); background: transparent; color: var(--ink-2); padding: 7px 10px; border-radius: var(--R); transition: border-color .15s ease, background .15s ease; }
+.c01-rule:hover { border-color: var(--line-strong); }
+.c01-rule b { font-size: 12.5px; line-height: 1.5; color: var(--ink); font-weight: 600; }
+.c01-rule span { font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+.c01-rule.on { border-color: var(--red); background: var(--red-wash); }
+.c01-rule.on b { color: var(--red-deep); }
+.c01-rule:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.c01-verdict { margin-top: 7px; padding: 8px 10px; border-left: 3px solid var(--red); background: var(--red-wash); font-size: 11.5px; line-height: 1.75; color: var(--ink-2); }
+.c01-verdict b { color: var(--ink); }
+
+.c01-readout-v-txt { font-family: var(--sans) !important; font-size: 20px !important; font-weight: 700; letter-spacing: 0 !important; }
+.c01-readout-v-txt.risk-mid { color: var(--dark-gold) !important; }
+.c01-readout-v-txt.risk-high { color: var(--dark-red) !important; }
+
+.c01-feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.c01-feat { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); padding: 5px 7px; border-radius: var(--R); font-size: 11px; line-height: 1.5; text-align: left; transition: border-color .14s ease, background .14s ease; }
+.c01-feat:hover { border-color: var(--line-strong); color: var(--ink); }
+.c01-feat.on { border-color: var(--red); background: var(--red-wash); color: var(--ink); }
+.c01-feat .st { font: 500 8px/1.4 var(--mono); letter-spacing: .03em; color: var(--muted); white-space: nowrap; }
+.c01-feat.is-reg .st { color: var(--moss); }
+.c01-feat.is-out .st { color: var(--gold); }
+.c01-feat:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.c01-detail { border: 1px solid var(--line); background: color-mix(in srgb, var(--sheet) 78%, transparent); padding: 11px 12px 12px; border-radius: var(--R); }
+.c01-detail-k { display: block; font: 500 8.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.c01-detail h3 { font-size: 16px; line-height: 1.4; margin: 0 0 3px; color: var(--ink); }
+.c01-d-state { display: inline-block; margin: 0 0 8px; font: 500 9px/1.5 var(--mono); letter-spacing: .05em; padding: 2px 6px; border: 1px solid var(--line-strong); color: var(--muted); border-radius: var(--R); }
+.c01-d-state.is-reg { border-color: var(--moss); color: var(--moss); background: var(--moss-soft); }
+.c01-d-state.is-out { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.c01-d-rows { margin: 0 0 7px; }
+.c01-d-rows div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px dashed var(--line); }
+.c01-d-rows dt { font: 500 9px/1.7 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.c01-d-rows dd { margin: 0; font-size: 11.5px; line-height: 1.72; color: var(--ink-2); }
+.c01-d-note { margin: 0; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 11.5px; line-height: 1.75; color: var(--ink-3); }
+.c01-d-note b { color: var(--red-deep); font-weight: 600; }
+.c01-feat-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 2px 0 5px; font: 500 9px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.c01-feat-label b { color: var(--ink-2); font-weight: 500; }
+@media (max-width: 620px) {
+  .c01-hide-sm { display: none; }
+  .c01-lbl { font-size: 20px; }
+  .c01-lbl-sm { font-size: 15px; }
+  .c01-feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c01-d-rows div { grid-template-columns: 56px minmax(0, 1fr); gap: 6px; }
+}
+@media (max-width: 800px) {
+  .c01-rules { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="chapter" data-chapter="ch01">
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<nav class="topbar" aria-label="全站导航">
+  <a class="brand" href="../index.html">
+    <img src="../favicon.svg" class="brand-mark" alt="">
+    <span class="brand-text">
+      <span class="brand-title">国家的视角</span>
+      <span class="brand-sub">清晰性测绘室 · Seeing Like a State</span>
+    </span>
+  </a>
+  <span class="tb-spacer"></span>
+  <a class="tb-back" href="../../../index.html">← 书房</a>
+  <span class="tb-mid">图幅 01 / 10 · PART I</span>
+  <span class="tb-title">自然与空间</span>
+  <button class="tb-theme" data-theme-toggle type="button">夜测</button>
+</nav>
+
+<main class="wrap" id="main">
+
+<header class="opener">
+  <div class="opener-top">
+    <span class="sheet-no">图幅 01 / 10</span>
+    <span class="part">PART I · 可读的世界</span>
+    <span class="readtime">约 28 分钟 · 1 个现场实验</span>
+  </div>
+  <div class="opener-grid">
+    <div class="opener-num" aria-hidden="true">01</div>
+    <div class="opener-main">
+      <h1>自然与空间：<br>把土地画薄</h1>
+      <p class="opener-en">NATURE AND SPACE · A FIELD INSTRUMENT</p>
+      <p class="lede">国家要征税、征兵、修路、发证，先得把地面读成一张表。可一片坡地从来不只一种用法：有人种玉米，有人轮歇，有人拾柴、采菌、放牧，有人在田埂上种豆，有人靠换工把农忙撑过去。这一张图幅先不评判地图的好坏，只做一件事：看清测绘这一刀，切在哪里，又删掉了什么。</p>
+      <p class="bookmap">原书对应：<b>第 1 章「自然与空间」（大意）</b> · 地籍测绘 · 土地权属简化 · 科学林业</p>
+    </div>
+  </div>
+  <div class="opener-meta">
+    <div class="meta"><span class="k">原书</span><span class="v">第 1 章 · Nature and Space</span></div>
+    <div class="meta"><span class="k">现场实验</span><span class="v"><b>测绘取景框</b> · 三种登记口径下的同一片坡地</span></div>
+    <div class="meta"><span class="k">关键词</span><span class="v">清晰性 · 地籍 · 正常林 · 简化</span></div>
+  </div>
+</header>
+
+<!-- ================= 现场实验 ================= -->
+<section class="lab" aria-labelledby="c01-lab-title">
+  <header class="lab-head">
+    <div class="lab-head-main">
+      <p class="lab-kicker">现场实验 01 · FIELD INSTRUMENT</p>
+      <h2 class="lab-title" id="c01-lab-title">测绘取景框</h2>
+      <p class="lab-intro">你被派去给上坡村清丈。县里给你一张底图、一把尺和三种登记口径。村里人说，这块地养着玉米、梯田、果园、轮歇、柴薪、共牧，还有一棵不能动的大树；表上却只有「耕地」和「其他」。<b>先别读正文</b>：选一种口径，再看图外还剩下什么。</p>
+    </div>
+    <span class="lab-status" id="c01-status" aria-live="polite">窄口径 · 2 宗登记 · 7 项图外</span>
+  </header>
+
+  <div class="lab-body">
+    <div class="c01-rulebar">
+      <div class="c01-rules" role="group" aria-label="登记口径">
+        <button class="c01-rule on" type="button" data-c01-rule="1" aria-pressed="true"><b>窄口径 · 只登连片耕地</b><span>税基最清楚；林、牧、轮歇与道路都留在图外。</span></button>
+        <button class="c01-rule" type="button" data-c01-rule="2" aria-pressed="false"><b>中口径 · 加登果园</b><span>园地进入档案；林下采集、放牧与轮歇仍不可见。</span></button>
+        <button class="c01-rule" type="button" data-c01-rule="3" aria-pressed="false"><b>宽口径 · 农林牧全登</b><span>更多用途被承认；共牧与林地会被切成有主地块。</span></button>
+      </div>
+      <div class="c01-verdict" id="c01-verdict" aria-live="polite"><b>窄口径：</b>地籍图最干净，税基最清楚；但共牧、柴薪、轮歇与牧道都在图外。</div>
+    </div>
+    <div class="lab-grid">
+      <div class="lab-block">
+        <div class="c01-mapcap"><span><b>上坡村 · 清丈底图</b> / 点击图面或右侧清单查看单项</span><span>教学示意</span></div>
+        <div class="c01-stage">
+          <svg class="c01-map" viewBox="0 0 600 440" role="img" aria-label="上坡村坡地底图：包含玉米地、梯田、果园、轮歇地、柴薪林、共牧地、溪水、神树、牧道和换工关系。红色边界表示按当前口径登记的地块，金色虚线表示仍留在图外的用途。">
+            <defs>
+              <pattern id="c01Hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#D8C27A" stroke-opacity=".42" stroke-width="1"/>
+              </pattern>
+            </defs>
+
+            <!-- 等高线 -->
+            <g fill="none" stroke="#9EB4A5" stroke-opacity=".2" stroke-width="1">
+              <path d="M-20 70 C 90 28, 210 34, 300 90 S 485 152, 620 108"/>
+              <path d="M-20 122 C 100 76, 220 84, 320 138 S 510 200, 630 158"/>
+              <path d="M-20 178 C 90 138, 220 142, 330 196 S 515 254, 630 214"/>
+              <path d="M-20 238 C 95 200, 220 200, 340 254 S 520 310, 630 272"/>
+              <path d="M-20 300 C 90 262, 230 266, 345 316 S 525 368, 630 334"/>
+              <path d="M-20 362 C 100 326, 235 332, 350 378 S 530 416, 630 392"/>
+              <path d="M-20 422 C 100 390, 235 394, 350 430 S 530 452, 630 440"/>
+            </g>
+
+            <!-- 溪流 -->
+            <path d="M 500 -10 C 476 56 512 92 490 146 C 468 200 424 216 432 268 C 440 320 478 344 454 392 C 438 426 398 438 380 456" fill="none" stroke="#7FB6CC" stroke-opacity=".42" stroke-width="9" stroke-linecap="round"/>
+            <path d="M 500 -10 C 476 56 512 92 490 146 C 468 200 424 216 432 268 C 440 320 478 344 454 392 C 438 426 398 438 380 456" fill="none" stroke="#A8D3E0" stroke-opacity=".82" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- 柴薪林 -->
+            <g data-feature="wood">
+              <path class="base-shape" d="M 22 26 C 70 8 140 14 168 38 C 186 68 174 112 144 136 C 104 150 50 144 28 124 C 8 92 6 56 22 26 Z" fill="#35634A" fill-opacity=".46" stroke="#D8C27A" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="4 5"/>
+              <g fill="#8CB89D" fill-opacity=".62">
+                <circle cx="52" cy="58" r="6"/><circle cx="78" cy="80" r="7"/><circle cx="110" cy="52" r="6"/><circle cx="136" cy="80" r="7"/><circle cx="96" cy="104" r="5"/><circle cx="52" cy="112" r="6"/>
+              </g>
+              <g stroke="#D8C27A" stroke-opacity=".7" stroke-width="1.6">
+                <path d="M52 64v8M78 87v8M110 58v8M136 87v8M96 109v8M52 118v8"/>
+              </g>
+              <path class="reg-line" d="M 22 26 C 70 8 140 14 168 38 C 186 68 174 112 144 136 C 104 150 50 144 28 124 C 8 92 6 56 22 26 Z" fill="#D9472C" fill-opacity=".06" stroke="#FF7757" stroke-width="2"/>
+              <g class="c01-tag"><rect x="148" y="22" width="26" height="18"/><text x="161" y="35" text-anchor="middle">05</text></g>
+              <text class="c01-lbl" x="42" y="104">柴薪林</text>
+            </g>
+
+            <!-- 共牧地 -->
+            <g data-feature="graze">
+              <path class="base-shape" d="M 350 38 C 448 22 548 58 578 126 L 546 186 C 484 200 410 186 364 158 Z" fill="url(#c01Hatch)" stroke="#D8C27A" stroke-opacity=".62" stroke-width="1.3" stroke-dasharray="4 5"/>
+              <path d="M 372 154 C 414 172 474 184 540 178" fill="none" stroke="#D8C27A" stroke-opacity=".35" stroke-width="1"/>
+              <path class="reg-line" d="M 350 38 C 448 22 548 58 578 126 L 546 186 C 484 200 410 186 364 158 Z" fill="#D9472C" fill-opacity=".06" stroke="#FF7757" stroke-width="2"/>
+              <g class="c01-tag"><rect x="552" y="48" width="26" height="18"/><text x="565" y="61" text-anchor="middle">06</text></g>
+              <text class="c01-lbl" x="410" y="118">共牧地 · 拾柴</text>
+            </g>
+
+            <!-- 轮歇地 -->
+            <g data-feature="fallow">
+              <path class="base-shape" d="M 46 170 C 84 146 146 146 176 170 L 170 210 C 130 224 82 218 44 202 Z" fill="#D8C27A" fill-opacity=".12" stroke="#D8C27A" stroke-opacity=".68" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <path class="reg-line" d="M 46 170 C 84 146 146 146 176 170 L 170 210 C 130 224 82 218 44 202 Z" fill="#D9472C" fill-opacity=".06" stroke="#FF7757" stroke-width="2"/>
+              <g class="c01-tag"><rect x="154" y="160" width="26" height="18"/><text x="167" y="173" text-anchor="middle">04</text></g>
+              <text class="c01-lbl" x="76" y="192">轮歇地</text>
+            </g>
+
+            <!-- 玉米地 -->
+            <g data-feature="maize">
+              <path class="base-shape" d="M 200 168 C 246 150 290 162 304 190 L 292 228 C 254 242 214 234 194 214 Z" fill="#8CB89D" fill-opacity=".2" stroke="#8CB89D" stroke-opacity=".72" stroke-width="1.3"/>
+              <g stroke="#8CB89D" stroke-opacity=".42" stroke-width="1">
+                <path d="M212 180l8 38M230 173l8 46M248 171l8 50M266 173l8 48M284 180l6 42"/>
+              </g>
+              <path class="reg-line" d="M 200 168 C 246 150 290 162 304 190 L 292 228 C 254 242 214 234 194 214 Z" fill="#D9472C" fill-opacity=".06" stroke="#FF7757" stroke-width="2"/>
+              <g class="c01-tag"><rect x="292" y="156" width="26" height="18"/><text x="305" y="169" text-anchor="middle">01</text></g>
+              <text class="c01-lbl" x="214" y="205">玉米</text>
+            </g>
+
+            <!-- 梯田 -->
+            <g data-feature="terrace">
+              <path class="base-shape" d="M 28 292 C 72 280 126 286 162 304 L 154 394 C 110 406 60 402 28 388 Z" fill="#D8C27A" fill-opacity=".07" stroke="#D8C27A" stroke-opacity=".58" stroke-width="1.3" stroke-dasharray="4 5"/>
+              <g fill="none" stroke="#D8C27A" stroke-opacity=".52" stroke-width="1.2">
+                <path d="M 34 312 C 72 300 118 304 150 320"/>
+                <path d="M 32 332 C 72 320 122 324 154 340"/>
+                <path d="M 30 352 C 74 340 126 344 156 360"/>
+                <path d="M 28 372 C 76 360 128 364 154 380"/>
+              </g>
+              <path class="reg-line" d="M 28 292 C 72 280 126 286 162 304 L 154 394 C 110 406 60 402 28 388 Z" fill="#D9472C" fill-opacity=".06" stroke="#FF7757" stroke-width="2"/>
+              <g class="c01-tag"><rect x="144" y="286" width="26" height="18"/><text x="157" y="299" text-anchor="middle">02</text></g>
+              <text class="c01-lbl" x="62" y="352">梯田</text>
+            </g>
+
+            <!-- 果园 -->
+            <g data-feature="orchard">
+              <path class="base-shape" d="M 250 278 C 292 260 336 268 356 296 L 346 346 C 310 364 274 354 250 330 Z" fill="#8CB89D" fill-opacity=".18" stroke="#8CB89D" stroke-opacity=".62" stroke-width="1.3"/>
+              <g fill="#E2C566" fill-opacity=".82">
+                <circle cx="280" cy="298" r="4"/><circle cx="306" cy="308" r="4"/><circle cx="330" cy="326" r="4"/><circle cx="288" cy="330" r="4"/><circle cx="312" cy="340" r="4"/>
+              </g>
+              <path class="reg-line" d="M 250 278 C 292 260 336 268 356 296 L 346 346 C 310 364 274 354 250 330 Z" fill="#D9472C" fill-opacity=".06" stroke="#FF7757" stroke-width="2"/>
+              <g class="c01-tag"><rect x="344" y="266" width="26" height="18"/><text x="357" y="279" text-anchor="middle">03</text></g>
+              <text class="c01-lbl" x="288" y="320">果园</text>
+            </g>
+
+            <!-- 牧道 -->
+            <g data-feature="path">
+              <path class="base-shape" d="M 190 320 C 260 312 318 266 368 218 C 416 174 466 144 520 120" fill="none" stroke="#D8C27A" stroke-opacity=".8" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+              <text class="c01-lbl-sm c01-hide-sm" x="372" y="204">牧道</text>
+            </g>
+
+            <!-- 换工：家户之间的时间契约 -->
+            <g data-feature="labor">
+              <path class="base-shape" d="M 182 270 C 194 282 206 290 220 294 M 204 276 C 214 268 226 262 240 258 M 196 314 C 208 318 220 312 228 302" fill="none" stroke="#EEF3E9" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="2 3"/>
+              <text class="c01-lbl-sm c01-hide-sm" x="190" y="346">换工</text>
+            </g>
+
+            <!-- 村舍 -->
+            <g>
+              <g transform="translate(166 248)">
+                <path d="M 0 10 L 9 0 L 18 10" fill="none" stroke="#E2C566" stroke-width="2"/>
+                <rect x="3" y="10" width="12" height="9" fill="#D8C27A" fill-opacity=".85"/>
+              </g>
+              <g transform="translate(206 266)">
+                <path d="M 0 10 L 9 0 L 18 10" fill="none" stroke="#E2C566" stroke-width="2"/>
+                <rect x="3" y="10" width="12" height="9" fill="#D8C27A" fill-opacity=".82"/>
+              </g>
+              <g transform="translate(244 240)">
+                <path d="M 0 10 L 9 0 L 18 10" fill="none" stroke="#E2C566" stroke-width="2"/>
+                <rect x="3" y="10" width="12" height="9" fill="#D8C27A" fill-opacity=".82"/>
+              </g>
+              <g transform="translate(182 300)">
+                <path d="M 0 10 L 9 0 L 18 10" fill="none" stroke="#E2C566" stroke-width="2"/>
+                <rect x="3" y="10" width="12" height="9" fill="#D8C27A" fill-opacity=".82"/>
+              </g>
+              <g transform="translate(226 306)">
+                <path d="M 0 10 L 9 0 L 18 10" fill="none" stroke="#E2C566" stroke-width="2"/>
+                <rect x="3" y="10" width="12" height="9" fill="#D8C27A" fill-opacity=".82"/>
+              </g>
+              <text class="c01-lbl-sm c01-hide-sm" x="148" y="274">阿禾家</text>
+            </g>
+
+            <!-- 溪水灌田：水渠登记 -->
+            <g data-feature="water">
+              <g class="c01-tag water always"><rect x="462" y="300" width="38" height="18"/><text x="481" y="313" text-anchor="middle">水渠</text></g>
+              <text class="c01-lbl-sm c01-hide-sm" x="448" y="246" transform="rotate(76 448 246)">溪水灌田</text>
+            </g>
+
+            <!-- 神树 -->
+            <g data-feature="tree">
+              <g transform="translate(286 374)">
+                <path d="M 0 26 L 0 12" stroke="#D8C27A" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="0" cy="2" r="17" fill="#35634A" fill-opacity=".72" stroke="#D8C27A" stroke-opacity=".82" stroke-width="1.3"/>
+                <circle cx="-9" cy="8" r="10" fill="#35634A" fill-opacity=".66" stroke="#D8C27A" stroke-opacity=".55" stroke-width="1"/>
+                <circle cx="9" cy="8" r="10" fill="#35634A" fill-opacity=".66" stroke="#D8C27A" stroke-opacity=".55" stroke-width="1"/>
+                <circle cx="0" cy="-2" r="2.4" fill="#E2C566"/>
+              </g>
+              <text class="c01-lbl-sm" x="306" y="408">神树</text>
+            </g>
+
+            <!-- 指北与比例 -->
+            <g transform="translate(24 392)">
+              <path d="M 0 20 L 0 0 M 0 0 L -4 7 M 0 0 L 4 7" stroke="#EEF3E9" stroke-opacity=".7" stroke-width="1.4" fill="none"/>
+              <text x="9" y="8" class="c01-mono">N</text>
+              <path d="M 0 32 H 44" stroke="#EEF3E9" stroke-opacity=".55" stroke-width="1.4"/>
+              <path d="M 0 28 V 36 M 22 29 V 35 M 44 28 V 36" stroke="#EEF3E9" stroke-opacity=".55" stroke-width="1.2"/>
+              <text x="50" y="36" class="c01-mono">约 50 米</text>
+            </g>
+          </svg>
+        </div>
+        <div class="legend" aria-label="图例">
+          <span class="l-red"><i></i>红框：按当前口径登记</span>
+          <span class="l-gold"><i></i>金色虚线：图外用途</span>
+          <span class="l-blue"><i></i>溪水 / 水渠</span>
+          <span class="l-dash"><i></i>手写：地方称呼</span>
+        </div>
+        <p class="lab-note"><b>怎么读：</b>底图上的边界是地方用途，不是法律地块。切换右侧口径，红框与编号会出现在被登记的项目上；金色虚线项目仍留在图外。点击任一用途，查看它在两本账里的写法。</p>
+      </div>
+
+      <aside class="lab-side c01-side">
+        <div class="readout-grid" aria-label="当前口径读数">
+          <div class="readout readout-red">
+            <span class="readout-k">可登记地块</span>
+            <span class="readout-v" id="c01-parcels">2<small>宗</small></span>
+          </div>
+          <div class="readout readout-moss">
+            <span class="readout-k">被承认的用途与关系</span>
+            <span class="readout-v" id="c01-recognized">3<small>/10</small></span>
+          </div>
+          <div class="readout readout-blue">
+            <span class="readout-k">仍留在图外</span>
+            <span class="readout-v" id="c01-outside">7<small>/10</small></span>
+          </div>
+          <div class="readout">
+            <span class="readout-k">登记冲突风险</span>
+            <span class="readout-v c01-readout-v-txt risk-mid" id="c01-conflict">中</span>
+          </div>
+        </div>
+
+        <div class="lab-block">
+          <div class="c01-feat-label"><span>图上的十项</span><b id="c01-feat-count">3 项已登记</b></div>
+          <div class="c01-feat-grid" id="c01-features" role="group" aria-label="选择一项用途查看详情"></div>
+        </div>
+
+        <div class="c01-detail" id="c01-detail" aria-live="polite">
+          <span class="c01-detail-k">已选用途</span>
+          <h3 id="c01-d-name">轮歇地</h3>
+          <span class="c01-d-state is-out" id="c01-d-state">图外 · 未登记</span>
+          <div class="c01-d-rows">
+            <div><dt>地方怎么用</dt><dd id="c01-d-local"></dd></div>
+            <div><dt>图上怎么记</dt><dd id="c01-d-map"></dd></div>
+          </div>
+          <p class="c01-d-note" id="c01-d-note"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="lab-foot">
+    <button class="btn btn-ghost btn-small" type="button" id="c01-reset">重置为窄口径</button>
+    <span class="hint">操作提示：切换登记口径，再点选任意用途。没有一张图能同时做到税基最清楚、用途全见、冲突最低；你正在选择的是哪一种取舍。</span>
+  </footer>
+  <p class="lab-note"><b>边界提示：</b>上坡村与十项用途是教学合成案例，灵感来自 Scott 对习惯地权与地籍测绘的分析，不是对某个真实村庄的记录。真实地籍测绘会因国家、时代与地方权力关系而不同，也可能保护小农产权；这里展示的是「简化如何发生」，不是「测绘必然作恶」。</p>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">1.1</span>清晰性：国家为什么必须「看薄」</h2>
+      <p>Scott 在导论开篇写下一句很克制的话：<b>“某些形式的知识与控制，要求收窄视野。”</b>这不是说国家愚蠢。恰恰相反，收窄视野是一种能力：把一片复杂到无法处理的现实，压缩成几个能比较、能汇总、能计算的变量。收窄之后，国家才看得见人口、土地、收成与商路，才谈得上征税、征兵、修路、救灾与发证。</p>
+      <p>在近代以前，这种能力相当有限。税吏不知道谁家有多少地、地里种了什么、收成如何；地方度量衡五花八门，连一袋粮食到底有多少都说不清。Scott 举过许多例子：在马来西亚，问一个村子有多远，答案可能是「三顿饭的工夫」；在埃塞俄比亚，问一道菜要放多少盐，答案可能是「煮一只鸡的一半」；在爱尔兰，小农场常被叫作「一头牛的田」或「两头牛的田」。这些量法对当地人是精确的，因为它们回答的是「要走多久」「够不够吃」「养不养得起」；但对一个要从中央比较全国收成的机构来说，它们几乎无法汇总。</p>
+      <div class="compare" aria-label="地方量法与国家标准对比">
+        <div>
+          <h4><span class="dot"></span>地方量法：嵌在活动里</h4>
+          <ul>
+            <li>「三顿饭的工夫」：量的是步行时间，不是英里。</li>
+            <li>「一天能犁完的地」：量的是劳力与坡度，不是面积。</li>
+            <li>「一头牛的田」：量的是能不能养活一家人。</li>
+          </ul>
+          <p>它精确、情境化，也随地形、作物、工具与季节变化；它服务于生活，而不是服务于汇总。</p>
+        </div>
+        <div>
+          <h4><span class="dot blue"></span>国家标准：从情境里抽出来</h4>
+          <ul>
+            <li>米、公顷、标准亩：可在全国比较、登记、征税。</li>
+            <li>可换算、可汇总、可写进法典与地籍册。</li>
+            <li>代价是：一块地的坡度、水源、轮歇节奏与用途被压成同一个数字。</li>
+          </ul>
+          <p>它让中央第一次能「看见」整个国家，也让地方第一次发现，自己熟悉的那把尺不算数了。</p>
+        </div>
+      </div>
+      <p>法国大革命与拿破仑时期的改革，把米制与地籍测绘推成了国家工程。标准度量衡不只是行政便利，它被寄望于统一市场、统一税制，甚至塑造「同一个法国」的公民。可是新单位并没有立刻取代旧习惯：直到 1828 年，米制在法国更多属于「法定之国」，而不是「日常之国」。人们仍用旧单位，甚至把旧刻度刻在新米尺上。国家可以规定单位，却无法一夜之间规定生活。</p>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 别急着站队</span>
+        地方量法并不天然平等。Scott 提醒，度量衡本身也是权力：领主可以借「大斗进、小斗出」收租，可以在篮筐的编织、谷物的堆尖与刮平上做文章。清晰化的问题不是「国家 vs 地方」的道德剧，而是<b>谁有权定义什么算数</b>。
+      </div>
+      <p>所以，清晰化从一开始就带着双重性：它既可能让征税更公平、让市场更统一、让权利更可主张；也可能把不符合官方尺度的用法，直接判成不存在。Scott 关心的正是这个「被判成不存在」的过程。</p>
+
+      <h2><span class="h2no">1.2</span>把一束权利，压成一个名字</h2>
+      <p>在地籍图出现以前，土地上的权利很少是「一块地、一个主人」这么简单。Scott 用一个人造的东南亚村落例子来说明：耕地按家庭人口与劳力定期重分，收完主季作物后，所有耕地开放给邻里拾穗、放鸡、种一季短熟作物；牧场共有，但按户限制牲畜数量；谁家没空放牧，可以把放牧权让给邻居，却不能给外人；枯枝归拾者，风倒木的树干归树主、枝条归近邻、梢头归任何来捡的穷人；寡妇与征召者的家属有专门的份地；饥荒时，村社会重新分配食物，甚至决定哪些刚嫁进来、还没生育的妇女要回娘家。</p>
+      <p>这是一个被 Scott 明确标注为「假想但不算不真实」的例子。它很复杂，却并非不可理解：当地人知道每一条规矩、每一次例外、每一个可以商量的缝隙。问题在于，这套权利是一束<b>重叠、季节性与可协商的关系</b>，而国家需要的是<b>单一、稳定、能与纳税人一一对应的地块</b>。</p>
+      <div class="pullquote">
+        “这一强力简化的顶点，就是地籍图。”
+        <span class="src">原书第 1 章 · 大意</span>
+      </div>
+      <p>地籍图把土地划成编号清楚的地块，每个地块对应一个登记的所有者，也就是纳税义务人。边界要能被测量、面积要能被计算、权属要能被法院执行。Scott 把这种制度称为「自由保有产权」（freehold tenure）：土地归一个法律上的个人所有，可以继承、出售、抵押，由国家的法院与警察体系保障。它比习惯地权简单得多，也更容易被中央读懂。</p>
+      <p>但简化不是中性的描摹。Scott 说，这些「国家虚构」在被记录、法院与强制力支持之后，会<b>反过来改造它们所描述的现实</b>。习惯地权里那些没有写进图的权利，并不会因为图上看不见就自动消失；它们会先变成「无主」「闲置」「侵占」，再在确权、开垦、拍卖或修路时被清掉。反过来，拿到地契的小农也可能获得以前没有的保障：可以用土地抵押、可以在法庭上对抗侵占、可以在被征地时主张补偿。地图既能夺走，也能赋予。</p>
+      <div class="callout">
+        <span class="tag-line">常见误读</span>
+        <p>把「清晰化」读成「国家单纯在使坏」，会漏掉一半故事。Scott 反复说明，习惯地权同样充满不平等：性别、辈分、宗族与贫富都会决定谁有资格说话，谁在饥荒时被送回娘家。他并不主张回到「纯朴的旧制度」，而是指出：<b>任何制度都要把复杂关系压成规则；问题在于，谁有权压、压掉什么、还能不能改。</b></p>
+      </div>
+
+      <h2><span class="h2no">1.3</span>森林：正常林与一棵树的账</h2>
+      <p>如果说地籍图把土地画薄，那么科学林业把整片森林画成了「一棵标准树」。18 世纪末，普鲁士与萨克森的林业官员面对一个真实的危机：老林被过度砍伐，木材供应下降，而国家对木材、税收与燃料的需求在上升。他们发展出一套被称为「科学林业」的技术，核心是把森林从复杂的生态与生计系统，重写成一份可以计算年生长量的木材账。</p>
+      <div class="case">
+        <div class="case-meta"><span>案例档案 · 科学林业</span><span class="case-id">CASE 01 / 普鲁士与萨克森，约 1765–1800</span></div>
+        <h3 class="case-title">正常林：把整片森林变成一台「单一商品机器」</h3>
+        <p>林学家先抽样清点，按树径与树龄把树分成若干等级，再推算出「标准树」（Normalbaum）的材积。接着，他们用生长量、轮伐期与年龄结构，设想出一片年产出稳定的理想森林；森林经营学后来常把这种理想状态概括为「正常林」（normal forest），而 Scott 原文使用的术语是「标准树」Normalbaum。Scott 引述当时的口号：<b>最小多样性、收支平衡、永续产量</b>。</p>
+        <p>为了让现实配得上账本，他们清掉林下灌木与倒木，拔除「杂树」，把树种减少到一两种，在同一片地上同时种下、成行成列地管理。云杉与松树成了主力：它们长得快、材质好、适合大规模采伐。第一轮轮伐的利润好得惊人，德国模式随后被法国、英国、美国与殖民地林业学校广泛复制。</p>
+        <p>问题在第二轮之后才慢慢显形。Scott 引用研究指出，纯云杉林在第二代、第三代出现明显的生长衰退，立地等级下降一到两级，产量损失可达 20% 至 30%；风倒、虫害、土壤养分循环失调接踵而来。林下植被、枯枝落叶、菌根、昆虫与鸟兽被清掉后，森林失去了维持地力的那套「杂乱的」关系。林学家后来发明「森林卫生」：挂鸟箱、放蚂蚁、重新引入蜘蛛，试图在单一云杉林里拼回一个虚拟生态。</p>
+      </div>
+      <p>这个案例的力量在于：科学林业并不是「不科学」。它精确、可计算、能推广，也确实在短期内提高了木材产量。它的问题在于，<b>把账本上算不进去的东西，当成了不存在</b>。林下采菌、拾柴、放牧、挖药、枯枝落叶、土壤有机质、风倒与虫害的长期风险，全都在「最小多样性」的刀下被删掉。第一轮云杉的丰收，在某种意义上是在吃老林积攒下来的土壤资本；资本吃完了，账本才开始露底。</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>「正常林」账本上有的</th><th>账本外被删掉的</th><th>后来发生了什么</th></tr></thead>
+          <tbody>
+            <tr><td><b>目标树种的年生长量</b></td><td>林下灌木、草本、枯枝落叶与土壤有机质</td><td>地力下降，第二代起生长衰退</td></tr>
+            <tr><td><b>轮伐期与年龄结构</b></td><td>混交林对风倒、虫害、干旱的缓冲</td><td>同齡纯林更易被风倒与专食性害虫击穿</td></tr>
+            <tr><td><b>可销售的木材材积</b></td><td>拾柴、采菌、放牧、药用植物等地方生计</td><td>邻近村民失去林下资源，冲突与偷砍持续</td></tr>
+            <tr><td><b>森林作为「木材工厂」</b></td><td>森林作为水源、栖息地与生态过程</td><td>需要昂贵的「森林卫生」来修补，效果有限</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 先别急着反科学</span>
+        科学林业的失败，不是「算得不够精确」，而是「只算它打算算的」。Scott 说，真正的问题在于把一套为特定目的设计的简化，当成了森林的全部。今天谈碳汇、生物多样性或水源涵养时，同样的诱惑还在：只要一个指标足够好算，它就容易变成唯一的「森林」。
+      </div>
+
+      <h2><span class="h2no">1.4</span>一张地图的两面</h2>
+      <p>把地籍图与科学林业放在一起，Scott 想说的不是「国家在撒谎」，而是：<b>现代国家的权力，恰恰来自这种能够把复杂现实压成可计算图式的本领。</b>无法读懂的领地，无法有效治理；能够读懂，才谈得上公共健康、基础设施、产权保护与灾害应对。问题出在下一步：当国家、资本与专家开始相信，这张图就是现实本身，并且按图去清除「图外」的东西时，清晰化就从工具变成了暴力。</p>
+      <p>Scott 把这种信念称为「高度现代主义」的温床：对科学、技术与理性设计的强烈自信，对秩序之美与统一性的迷恋。它不是某一党的专利，也不只属于威权国家。真正让灾难成形的，是几个条件的叠加：清晰化的能力、以科学为名的设计信念、把抵抗压下去的国家力量，以及一个无法有效质疑与纠错的公民社会。这些条件会在第 3、4、5 章逐一展开；而它们的地基，就埋在「把土地画薄」「把森林画成标准树」这样的日常技术里。</p>
+      <p>这也解释了为什么「地方知识」在 Scott 那里不是怀旧，而是一种<b>认识论上的提醒</b>：任何计划都只是对现实的一次简化；如果它不给自己留下被现实纠正的接口，它就会越来越像一张漂亮但无法走通的地图。地籍图可以是赋权的工具，也可以是驱逐的工具；科学林业可以毁掉森林，也可以被重新设计成混交、近自然经营。区别不在「要不要地图」，而在<b>地图之外，还有没有地方可以被看见、被记录、被争论</b>。</p>
+      <div class="keyline">
+        <span class="keyline-k">本图幅带走</span>
+        <p>清晰化让国家能行动，也让国家看不见自己删掉了什么。判断一张图的好坏，不只看它画得多准，更要看它把哪些用途写成了「不存在」，以及还有没有人能改这张图。</p>
+      </div>
+
+      <h2><span class="h2no">1.5</span>把地图翻过来：厚图不是回到过去</h2>
+      <p>如果一张薄地图不够，下一步是不是画一张「什么都画」的厚地图？没有这么简单。Scott 自己的答案更谨慎：习惯地权有它自己的压迫，地图也永远只能是简化。真正的改进不是取消地图，而是让地图承认自己的界限，并给它留出修正的接口。</p>
+      <p>一些具体的做法由此变得可以想象：在地籍图之外登记次级的放牧权、拾柴权与通行权；在林地规划中保留林下采集与水源涵养图层；在项目开工前，让受影响的住户参与画图与定界；把「未登记」从「无主」改写成「待核实」；保留一段可以撤回、可以调整的试点期。这些做法不会消灭冲突，但会把「谁被删掉」从技术问题重新变成政治问题。</p>
+      <p>Scott 并没有给出万能药方。他要的是一种更谦逊的规划姿态：把地图当作工具，而不是神谕；把地方知识当作需要被检验的证词，而不是需要被清除的障碍；把「还可以改」写进制度，而不是等灾难来证明计划错了。下一张图幅会把这把刀从土地移到人身上：国家怎样把一个人、一口家、一种语言，编进可读的表格。</p>
+    </div>
+
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 未登记不等于无用</span>
+        图上的空白，常常是生活最密集的地方。轮歇、共牧、拾柴、采菌、换工与神树，很难折成一个税收数字，却维持着生计与韧性。把它们读成「闲置」，是清晰化最昂贵的误读。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 原书对照</span>
+        Scott 把科学林业放在第 1 章开头，作为全书隐喻：森林、城市、农场与村庄，都是被同一种「收窄视野」重新组织的对象。之后每一章，都可以回看这片云杉林。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 可查的出处</span>
+        科学林业的材料主要来自 Scott 对 Henry Lowood 等人研究的转述；法国地籍与习惯地权见原书第 1 章；近代早期度量衡的政治见 Witold Kula 的研究（Scott 引用）。本页为教学转述，具体页码与引文请对照原著。
+      </div>
+      <div class="keyline">
+        <span class="keyline-k">读图时多问一句</span>
+        <p>这张图把什么画成了「其他」？谁有资格被写进「其他」？如果写不进去，他们还能怎么被看见？</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= 小测 ================= -->
+<section class="prose" id="quiz">
+  <h2><span class="h2no">1.Q</span>小测：把机制钉牢</h2>
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">为什么说地籍图不只是「描摹现实」？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为它画得比地方习惯更精确，所以更接近自然事实</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为它把复杂权属压成单一产权，并在记录、法院与强制力支持下改变现实</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为它取消了土地税，让所有农民都成为地主</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为它只画地形，不画任何权利关系</span></button>
+    <p class="explain"><b>解析：</b>B 正确。Scott 强调，地籍图是一种「国家虚构」：它把多重、季节性的习惯权利简化为单一边界与单一所有者，再通过登记、司法与强制力把这种简化变成现实。A 把技术精确等同于社会真实；C 与史实不符；D 恰好说反了，地籍图的核心就是权利登记。</p>
+  </div>
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">「正常林」模型最关键的盲区是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它没有计算木材的市场价格，所以无法盈利</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它坚持混交林，导致采伐过于困难</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它只算目标树种的生长量与轮伐期，把林下生态、土壤过程与地方使用放在账外</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它拒绝使用任何测量工具，完全凭经验管理</span></button>
+    <p class="explain"><b>解析：</b>C 正确。科学林业把森林化简成可计算的木材产出，清掉林下植被与倒木、减少树种、成行种植；第一轮产量可观，但第二代起土壤养分、风倒与虫害问题显现。A、B、D 都与史实相反：它恰恰非常会算、推动单一纯林、并高度依赖测量。</p>
+  </div>
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">下列哪一句最接近 Scott 对清晰化的态度？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>清晰化是治理的必要工具，危险在于把它当成完整现实并拒绝修正</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>清晰化必然导致灾难，国家不应进行任何测绘与登记</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>地方知识总是优于科学知识，应该用习惯法取代国家法</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只要测绘技术足够精确，规划就不会失败</span></button>
+    <p class="explain"><b>解析：</b>A 正确。Scott 明确说，国家简化「本身是现代的常规工具」，既支撑福利与自由，也可能支撑暴政；他反对的是把某一种知识变成唯一合法知识的「帝国主义」，而不是反对一切规划、测绘或科学。B、C 把批评推向反国家或乡土浪漫主义；D 正是他批评的技术乐观主义。</p>
+  </div>
+</section>
+
+<!-- ================= 外业记录 ================= -->
+<section class="field-notes" data-note="ch01-note">
+  <div class="field-notes-head">
+    <div>
+      <span class="field-notes-kicker">外业记录 · FIELD NOTES</span>
+      <h2 class="field-notes-title">第 01 图幅 · 我身边的一块「图外之地」</h2>
+    </div>
+    <span class="field-notes-status" data-note-status>自动保存在本机</span>
+  </div>
+  <div class="field-notes-body">
+    <p>写下你见过的一块「图外之地」或一笔「表外之账」：谁在实际使用它？在登记、统计、导航地图或规划文件里，它被写成了什么（绿地、空地、待开发、其他、未登记）？如果把它补进图里，会改变谁的便利或利益？</p>
+    <textarea class="memo" rows="6" aria-label="第 01 图幅外业记录" placeholder="例如：小区围墙外那块空地，地图上写的是「待建用地」，但附近老人每天在那里种菜、下棋、晒被子，孩子们放学后走的那条近路也穿过它……"></textarea>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer class="pagefoot">
+  <div class="pagefoot-top">
+    <button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+    <span class="small muted">进度只保存在你的浏览器里。</span>
+  </div>
+  <p class="pagefoot-note">声明：本页为教学转述与原创互动设计，不含原书正文；历史案例与数字据 James C. Scott《国家的视角》第 1 章及其引用研究，转述为大意；「上坡村」与十项用途为教学合成案例，不是真实村庄记录。实验模型仅用于说明机制，不是历史预测或专业评估。</p>
+  <nav class="pager" data-pager aria-label="翻页"></nav>
+  <div class="foot-mark">
+    <span>SEEING LIKE A STATE · SHEET 01 / 10</span>
+    <span>清晰性测绘室 · 离线可读</span>
+  </div>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var RULE_TEXT = {
+    1: { name: "窄口径", verdict: "<b>窄口径：</b>地籍图最干净，税基最清楚；但共牧、柴薪、轮歇与牧道都在图外。", conflict: "中", risk: "mid", riskNote: "图外共有地最容易在后续确权中被当成无主地。" },
+    2: { name: "中口径", verdict: "<b>中口径：</b>果园进入登记，税基扩大；林下采集、放牧与轮歇仍不可见。", conflict: "中", risk: "mid", riskNote: "林地与牧地仍无凭证，冲突会在下一次开发时出现。" },
+    3: { name: "宽口径", verdict: "<b>宽口径：</b>更多用途被承认，但共牧地与林地会被切成有主地块，登记本身会成为新的争夺。", conflict: "高", risk: "high", riskNote: "登记越细，边界与使用权争议越多；村庄内部的分配权也开始进入档案。" }
+  };
+
+  // minLevel: 1 = 窄口径起登记；2 = 中口径起；3 = 宽口径起；0 = 始终登记（水渠）；99 = 从不登记。
+  var FEATURES = [
+    {
+      key: "maize", name: "玉米地", minLevel: 1,
+      local: "雨季种玉米，收后地块向邻里开放，拾穗、放鸡。",
+      mapFor: function () { return "耕地 · 地块 01（计税 0.6 ha）"; },
+      note: function () { return "边界被拉直，田埂与水口并入邻宗；<b>拾穗权</b>没有登记栏。"; }
+    },
+    {
+      key: "terrace", name: "梯田", minLevel: 1,
+      local: "坡上梯田，靠溪水与田埂渗水；田埂上种豆、护坡草。",
+      mapFor: function () { return "耕地 · 地块 02（计税 0.5 ha）"; },
+      note: function () { return "坡度与灌溉条件被压成面积；田埂上的豆与护坡草不在地籍账上。"; }
+    },
+    {
+      key: "orchard", name: "果园", minLevel: 2,
+      local: "果树下套种南瓜；落果归拾者，剪下的枝条分给邻里。",
+      mapFor: function (level) { return level >= 2 ? "园地 · 地块 03" : "未登记（可能归入「其他」或林地）"; },
+      note: function (level) {
+        return level >= 2
+          ? "果树被承认了，但<b>落果</b>与林下套种仍不在地籍图里。"
+          : "落果、剪枝与套种都没有凭证；果树被当成无主林木的风险上升。";
+      }
+    },
+    {
+      key: "fallow", name: "轮歇地", minLevel: 3,
+      local: "每三四年轮歇一季；休耕时放牧、拾柴，让地力恢复。",
+      mapFor: function (level) { return level >= 3 ? "耕地（轮歇）· 地块 04" : "未登记（易被当成「撂荒地」）"; },
+      note: function (level) {
+        return level >= 3
+          ? "轮歇被压成静态地块；休耕期仍按耕地计税，地方可能<b>不敢再休耕</b>。"
+          : "轮歇被读成闲置；下一轮开垦权没有凭证，可能被重新分配或划为无主地。";
+      }
+    },
+    {
+      key: "wood", name: "柴薪林", minLevel: 3,
+      local: "拾柴、采菌、挖药；枯枝归拾者，活树归村社。",
+      mapFor: function (level) { return level >= 3 ? "林地 · 地块 05" : "未登记（可能被划为国有林或拍卖）"; },
+      note: function (level) {
+        return level >= 3
+          ? "林地有了主人，但采菌、拾柴与枯枝归属仍没有写进图。"
+          : "林下采集没有独立凭证；封山或林权拍卖后，拾柴采菌的人最先失去入口。";
+      }
+    },
+    {
+      key: "graze", name: "共牧地", minLevel: 3,
+      local: "旱季共牧，按户限牲畜数量；无牲畜的人可把放牧权让给邻里。",
+      mapFor: function (level) { return level >= 3 ? "草地 · 地块 06（村集体）" : "未登记（最容易被视为无主荒地）"; },
+      note: function (level) {
+        return level >= 3
+          ? "「集体所有」写得下，但谁放牧、放多少、怎么轮牧，仍可能在登记后被少数人把持。"
+          : "共牧地被读成荒地，最容易被开垦、出租或划给外来经营者。";
+      }
+    },
+    {
+      key: "water", name: "溪水灌田", minLevel: 0,
+      local: "溪水沿坡而下，分水口按田块轮灌；上下游有约定。",
+      mapFor: function () { return "水渠（水利设施）"; },
+      note: function () { return "水被登记为设施，但分水顺序与维护义务没有登记；上游一改道，下游的凭证就不管用。"; }
+    },
+    {
+      key: "tree", name: "神树", minLevel: 99,
+      local: "村口神树，是地界、聚会与禁忌的标记；没人把它当木材。",
+      mapFor: function () { return "未登记（图上只是空白）"; },
+      note: function () { return "没有税收价值，就没有登记栏；在图上它是空白，在村里它是一处<b>不能动的坐标</b>。"; }
+    },
+    {
+      key: "path", name: "牧道", minLevel: 99,
+      local: "赶牛、运肥、送葬都走这条线，穿过田块与林地。",
+      mapFor: function () { return "未登记（成为地块之间的缝）"; },
+      note: function () { return "地块一旦合并或围栏，路就断了；图上没有「通行权」这一栏。"; }
+    },
+    {
+      key: "labor", name: "换工", minLevel: 99,
+      local: "农忙时换工：今天你家帮我插秧，明天我帮你收谷。",
+      mapFor: function () { return "未登记（不落在任何地块上）"; },
+      note: function () { return "换工是家户之间的时间契约；地籍图只记地，不记<b>谁欠谁一天工</b>。"; }
+    }
+  ];
+
+  var state = { rule: 1, selected: "fallow" };
+  var featureByKey = {};
+  FEATURES.forEach(function (f) { featureByKey[f.key] = f; });
+
+  function isRecognized(f, level) { return f.minLevel <= level; }
+  function statusText(f, level) {
+    if (f.key === "water") return "水渠";
+    return isRecognized(f, level) ? "已登记" : "图外";
+  }
+  function registeredParcels(level) {
+    return FEATURES.filter(function (f) { return f.minLevel >= 1 && f.minLevel < 99 && f.minLevel <= level; }).length;
+  }
+  function recognizedCount(level) {
+    return FEATURES.filter(function (f) { return isRecognized(f, level); }).length;
+  }
+
+  var featuresEl = $("c01-features");
+  function buildFeatureButtons() {
+    featuresEl.innerHTML = "";
+    FEATURES.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "c01-feat";
+      b.dataset.key = f.key;
+      b.innerHTML = '<span class="c01-feat-name">' + f.name + '</span><span class="st"></span>';
+      b.addEventListener("click", function () { selectFeature(f.key); });
+      featuresEl.appendChild(b);
+    });
+  }
+
+  function paintMetrics() {
+    var level = state.rule;
+    var rec = recognizedCount(level);
+    var outside = FEATURES.length - rec;
+    $("c01-parcels").innerHTML = registeredParcels(level) + "<small>宗</small>";
+    $("c01-recognized").innerHTML = rec + "<small>/10</small>";
+    $("c01-outside").innerHTML = outside + "<small>/10</small>";
+    var r = RULE_TEXT[level];
+    var c = $("c01-conflict");
+    c.textContent = r.conflict;
+    c.className = "readout-v c01-readout-v-txt " + (r.risk === "high" ? "risk-high" : "risk-mid");
+    $("c01-status").textContent = r.name + " · " + registeredParcels(level) + " 宗登记 · " + outside + " 项图外";
+    $("c01-verdict").innerHTML = r.verdict + ' <span style="color:var(--muted)">风险提示：' + r.riskNote + "</span>";
+    $("c01-feat-count").textContent = rec + " 项已登记";
+  }
+
+  function paintFeatures() {
+    var level = state.rule;
+    Array.prototype.forEach.call(featuresEl.children, function (b) {
+      var f = featureByKey[b.dataset.key];
+      var reg = isRecognized(f, level);
+      b.classList.toggle("is-reg", reg);
+      b.classList.toggle("is-out", !reg);
+      b.classList.toggle("on", f.key === state.selected);
+      b.setAttribute("aria-pressed", f.key === state.selected ? "true" : "false");
+      b.querySelector(".st").textContent = statusText(f, level);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".c01-map [data-feature]"), function (g) {
+      var f = featureByKey[g.dataset.feature];
+      if (!f) return;
+      g.classList.toggle("is-reg", isRecognized(f, level));
+      g.classList.toggle("is-focus", g.dataset.feature === state.selected);
+    });
+  }
+
+  function paintDetail() {
+    var f = featureByKey[state.selected];
+    var level = state.rule;
+    var reg = isRecognized(f, level);
+    $("c01-d-name").textContent = f.name;
+    var stateEl = $("c01-d-state");
+    if (f.key === "water") {
+      stateEl.textContent = "已登记 · 水渠（水利设施）";
+      stateEl.className = "c01-d-state is-reg";
+    } else if (reg) {
+      stateEl.textContent = "已登记 · " + f.mapFor(level).split("·")[0].trim();
+      stateEl.className = "c01-d-state is-reg";
+    } else {
+      stateEl.textContent = "图外 · 未登记";
+      stateEl.className = "c01-d-state is-out";
+    }
+    $("c01-d-local").textContent = f.local;
+    $("c01-d-map").textContent = f.mapFor(level);
+    $("c01-d-note").innerHTML = f.note(level);
+  }
+
+  function setRule(level) {
+    state.rule = Number(level);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-c01-rule]"), function (b) {
+      var on = Number(b.dataset.c01Rule) === state.rule;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    paintMetrics();
+    paintFeatures();
+    paintDetail();
+  }
+
+  function selectFeature(key) {
+    if (!featureByKey[key]) return;
+    state.selected = key;
+    paintFeatures();
+    paintDetail();
+  }
+
+  // 图面点击：直接选用途（键盘用户使用右侧清单按钮）
+  Array.prototype.forEach.call(document.querySelectorAll(".c01-map [data-feature]"), function (g) {
+    g.addEventListener("click", function () {
+      if (g.dataset.feature) selectFeature(g.dataset.feature);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c01-rule]"), function (b) {
+    b.addEventListener("click", function () { setRule(b.dataset.c01Rule); });
+  });
+  $("c01-reset").addEventListener("click", function () {
+    state.selected = "fallow";
+    setRule(1);
+  });
+
+  buildFeatureButtons();
+  paintFeatures();
+  paintMetrics();
+  paintDetail();
+  setRule(1);
+})();
+</script>
+</body>
+</html>

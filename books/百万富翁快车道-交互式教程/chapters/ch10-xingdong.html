@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 课 · 决策与启动：下注、止损与边界 · 百万富翁快车道</title>
+<meta name="description" content="用 WADM 加权矩阵与 WCCA 最坏后果分析检查选择，再把下一步缩成 90 天可验证、可停止的动作，并把这本书的边界写进去。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script>(function(){try{var t=localStorage.getItem('fastlane-v2-theme');if(t!=='road'&&t!=='night'){var g=localStorage.getItem('ib-theme');if(g==='dark')t='night';else if(g==='light')t='road';else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='night';}if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* ===== 第 10 课私有样式 c10- ===== */
+.c10-matrix-wrap { border: 1px solid var(--line); background: color-mix(in srgb, var(--sheet) 55%, transparent); padding: 12px 13px 13px; overflow-x: auto; }
+.c10-matrix { width: 100%; border-collapse: collapse; min-width: 760px; }
+.c10-matrix th, .c10-matrix td { border-bottom: 1px solid var(--line); padding: 8px 7px; vertical-align: middle; text-align: left; }
+.c10-matrix thead th { font: 500 9px/1.4 var(--mono); letter-spacing: .04em; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line-strong); }
+.c10-matrix tbody th { width: 110px; font-size: 11px; line-height: 1.5; font-weight: 600; color: var(--ink); }
+.c10-matrix td.c10-wcell { width: 110px; }
+.c10-matrix td.c10-scell { width: 130px; }
+.c10-matrix input[type="range"] { width: 100%; min-width: 80px; }
+.c10-matrix .c10-val { display: block; margin-top: 2px; font: 500 9px/1.4 var(--mono); color: var(--ink-3); }
+.c10-matrix input[type="text"] { width: 100%; min-width: 100px; border: 1px solid var(--line); background: var(--field); color: var(--ink); padding: 5px 6px; font-size: 11px; line-height: 1.4; border-radius: var(--R); }
+.c10-results { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); gap: clamp(16px, 2.4vw, 26px); margin-top: 14px; align-items: start; }
+.c10-rank { border: 1px solid var(--line); background: var(--sheet); padding: 12px 13px; }
+.c10-rank h4, .c10-wcca h4 { margin: 0 0 7px; font-size: 13px; line-height: 1.4; color: var(--ink); }
+.c10-rank .c10-rrow { display: grid; grid-template-columns: 26px minmax(0, 1fr) 84px; gap: 7px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--line); }
+.c10-rank .c10-rrow:first-of-type { border-top: 0; }
+.c10-rank .c10-rk { font: 500 9px/1.5 var(--mono); color: var(--red-deep); }
+.c10-rank .c10-rn { font-size: 11.5px; line-height: 1.5; color: var(--ink-2); font-weight: 600; }
+.c10-rank .c10-rt { height: 17px; border: 1px solid var(--line); background: var(--field); overflow: hidden; margin-top: 3px; }
+.c10-rank .c10-rt i { display: block; height: 100%; width: 0; background: var(--blue); }
+.c10-rank .c10-rrow:first-of-type .c10-rt i { background: var(--gold); }
+.c10-rank .c10-rs { text-align: right; font: 600 10px/1.4 var(--mono); color: var(--ink); }
+.c10-sens { margin: 9px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+.c10-sens b { color: var(--ink); }
+.c10-wcca { border: 1px solid var(--line); background: var(--sheet); padding: 12px 13px; }
+.c10-wcca .c10-target { display: block; margin-bottom: 8px; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+.c10-wcca .c10-target b { color: var(--red-deep); }
+.c10-wcca .control { margin-bottom: 9px; }
+.c10-wcca .control:last-of-type { margin-bottom: 0; }
+.c10-wcca input[type="text"] { width: 100%; border: 1px solid var(--line-strong); background: var(--field); color: var(--ink); padding: 7px 8px; font-size: 11.5px; line-height: 1.5; border-radius: var(--R); }
+.c10-verdict { margin-top: 10px; padding: 9px 10px; border-left: 3px solid var(--line-strong); background: color-mix(in srgb, var(--field) 60%, transparent); font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+.c10-verdict b { color: var(--ink); }
+.c10-verdict.is-bad { border-left-color: var(--red); }
+.c10-verdict.is-ok { border-left-color: var(--moss); }
+.c10-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.7; color: var(--muted); }
+.c10-legend { margin: 8px 0 0; font-size: 10px; line-height: 1.6; color: var(--muted); }
+@media (max-width: 840px) {
+  .c10-results { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .c10-matrix-wrap { padding: 10px; }
+}
+</style>
+</head>
+<body data-page="chapter" data-chapter="ch10">
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<nav class="topbar" aria-label="全站导航">
+  <a class="brand" href="../index.html">
+    <img src="../favicon.svg" class="brand-mark" alt="">
+    <span class="brand-text">
+      <span class="brand-title">百万富翁快车道</span>
+      <span class="brand-sub">快车道试验场 · The Millionaire Fastlane</span>
+    </span>
+  </a>
+  <span class="tb-spacer"></span>
+  <a class="tb-back" href="../../../index.html">← 书房</a>
+  <span class="tb-mid">第 10 课 / 10 · PART IV</span>
+  <span class="tb-title">决策与启动</span>
+  <button class="tb-theme" data-theme-toggle type="button">夜间</button>
+</nav>
+
+<main class="wrap" id="main">
+
+<header class="opener">
+  <div class="opener-top">
+    <span class="sheet-no">第 10 课 / 10</span>
+    <span class="part">PART IV · 载体与行动</span>
+    <span class="readtime">约 34 分钟 · 1 个测试台</span>
+  </div>
+  <div class="opener-grid">
+    <div class="opener-num" aria-hidden="true">10</div>
+    <div class="opener-main">
+      <h1>决策与启动：<br>下注、止损与边界</h1>
+      <p class="opener-en">DECISION AND START · WADM · WCCA</p>
+      <p class="lede">选哪条路、哪棵树，最后都要落到一个选择：现在做什么、不做什么、做到什么时候停。原书给了两个工具：WADM 把选项与标准加权，WCCA 逼你看最坏后果。这一课把两个工具合在一起，再用 90 天把决策缩成可验证、可停止的动作，同时把这本书的边界写进去。</p>
+      <p class="bookmap">原书对应：<b>第 22–28、38–45 章（大意）</b> · 决策工具 · 速度与执行 · 贴近客户 · 品牌与聚焦</p>
+    </div>
+  </div>
+  <div class="opener-meta">
+    <div class="meta"><span class="k">原书</span><span class="v">Ch 24, 28, 38–45 · Decide &amp; Execute</span></div>
+    <div class="meta"><span class="k">测试台</span><span class="v"><b>决策下注台</b> · 加权矩阵与最坏后果</span></div>
+    <div class="meta"><span class="k">关键词</span><span class="v">WADM · WCCA · 90 天 · 止损</span></div>
+  </div>
+</header>
+
+<!-- ================= 测试台 ================= -->
+<section class="lab" aria-labelledby="c10-lab-title">
+  <header class="lab-head">
+    <div class="lab-head-main">
+      <p class="lab-kicker">测试台 10 · ROAD TEST</p>
+      <h2 class="lab-title" id="c10-lab-title">决策下注台</h2>
+      <p class="lab-intro">先拿三个真实候选（可以改名字），给四个标准设权重，再给每个选项打分。矩阵会给出排名，也会告诉你哪个权重最可能改变结论。最后，对第一名做一次 WCCA：最坏的后果是什么、概率多大、你承受得起吗。</p>
+    </div>
+    <span class="lab-status" id="c10-status" aria-live="polite">等待选项与评分</span>
+  </header>
+
+  <div class="lab-body">
+    <div class="c10-matrix-wrap">
+      <table class="c10-matrix">
+        <caption class="sr-only">WADM 加权平均决策矩阵：四个标准、三个选项，权重与得分均为 1 到 10 分。</caption>
+        <thead>
+          <tr>
+            <th scope="col">标准</th>
+            <th scope="col">权重</th>
+            <th scope="col"><input type="text" id="c10-opt-0" value="继续打工 + 周末副业" aria-label="选项 1 名称"></th>
+            <th scope="col"><input type="text" id="c10-opt-1" value="全职咨询" aria-label="选项 2 名称"></th>
+            <th scope="col"><input type="text" id="c10-opt-2" value="做订阅软件" aria-label="选项 3 名称"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">需求证据</th>
+            <td class="c10-wcell"><input type="range" id="c10-w-0" min="1" max="10" value="7" step="1" aria-label="需求证据权重"><span class="c10-val" id="c10-w-0-val">7</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-0-0" min="1" max="10" value="6" step="1" aria-label="需求证据，选项 1 得分"><span class="c10-val" id="c10-s-0-0-val">6</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-1-0" min="1" max="10" value="7" step="1" aria-label="需求证据，选项 2 得分"><span class="c10-val" id="c10-s-1-0-val">7</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-2-0" min="1" max="10" value="4" step="1" aria-label="需求证据，选项 3 得分"><span class="c10-val" id="c10-s-2-0-val">4</span></td>
+          </tr>
+          <tr>
+            <th scope="row">现金回报</th>
+            <td class="c10-wcell"><input type="range" id="c10-w-1" min="1" max="10" value="6" step="1" aria-label="现金回报权重"><span class="c10-val" id="c10-w-1-val">6</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-0-1" min="1" max="10" value="6" step="1" aria-label="现金回报，选项 1 得分"><span class="c10-val" id="c10-s-0-1-val">6</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-1-1" min="1" max="10" value="8" step="1" aria-label="现金回报，选项 2 得分"><span class="c10-val" id="c10-s-1-1-val">8</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-2-1" min="1" max="10" value="3" step="1" aria-label="现金回报，选项 3 得分"><span class="c10-val" id="c10-s-2-1-val">3</span></td>
+          </tr>
+          <tr>
+            <th scope="row">时间自由</th>
+            <td class="c10-wcell"><input type="range" id="c10-w-2" min="1" max="10" value="8" step="1" aria-label="时间自由权重"><span class="c10-val" id="c10-w-2-val">8</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-0-2" min="1" max="10" value="4" step="1" aria-label="时间自由，选项 1 得分"><span class="c10-val" id="c10-s-0-2-val">4</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-1-2" min="1" max="10" value="4" step="1" aria-label="时间自由，选项 2 得分"><span class="c10-val" id="c10-s-1-2-val">4</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-2-2" min="1" max="10" value="9" step="1" aria-label="时间自由，选项 3 得分"><span class="c10-val" id="c10-s-2-2-val">9</span></td>
+          </tr>
+          <tr>
+            <th scope="row">控制与风险</th>
+            <td class="c10-wcell"><input type="range" id="c10-w-3" min="1" max="10" value="7" step="1" aria-label="控制与风险权重"><span class="c10-val" id="c10-w-3-val">7</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-0-3" min="1" max="10" value="7" step="1" aria-label="控制与风险，选项 1 得分"><span class="c10-val" id="c10-s-0-3-val">7</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-1-3" min="1" max="10" value="6" step="1" aria-label="控制与风险，选项 2 得分"><span class="c10-val" id="c10-s-1-3-val">6</span></td>
+            <td class="c10-scell"><input type="range" id="c10-s-2-3" min="1" max="10" value="8" step="1" aria-label="控制与风险，选项 3 得分"><span class="c10-val" id="c10-s-2-3-val">8</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="c10-legend">权重与得分均为 1 到 10 分；权重表示「我有多在意」，得分表示「这个选项在该标准上有多好」。分数是你自己的判断，不是客观数据。</p>
+    </div>
+
+    <div class="c10-results">
+      <div class="c10-rank">
+        <h4>加权结果</h4>
+        <div id="c10-rank"></div>
+        <p class="c10-sens" id="c10-sens"></p>
+      </div>
+      <div class="c10-wcca">
+        <h4>WCCA：对第一名看最坏后果</h4>
+        <span class="c10-target">当前第一名：<b id="c10-target">等待计算</b></span>
+        <div class="control">
+          <label class="control-label" for="c10-worst"><b>最坏后果是什么</b></label>
+          <input type="text" id="c10-worst" value="六个月没有收入，存款降到无法承受的水平" aria-label="最坏后果">
+        </div>
+        <div class="control">
+          <label class="control-label" for="c10-loss"><b>最坏损失</b><span class="val" id="c10-loss-val">8 万</span></label>
+          <input class="range" id="c10-loss" type="range" min="0" max="100" value="8" step="1" aria-label="最坏损失金额，单位万元">
+        </div>
+        <div class="control">
+          <label class="control-label" for="c10-prob"><b>它发生的概率</b><span class="val" id="c10-prob-val">30%</span></label>
+          <input class="range" id="c10-prob" type="range" min="0" max="100" value="30" step="5" aria-label="最坏后果发生概率">
+        </div>
+        <div class="control">
+          <label class="control-label" for="c10-afford"><b>你能承受的损失上限</b><span class="val" id="c10-afford-val">5 万</span></label>
+          <input class="range" id="c10-afford" type="range" min="0" max="100" value="5" step="1" aria-label="可承受损失上限，单位万元">
+        </div>
+        <div class="c10-verdict" id="c10-verdict" aria-live="polite">等待填写。</div>
+        <p class="c10-note">WCCA 不替你决定，它只把「最坏会怎样」摆到桌面上。若最坏损失超过承受上限，先降低下注规模或换一个可逆的小实验。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="lab-foot">
+    <button class="btn btn-ghost btn-small" type="button" id="c10-reset">重置</button>
+    <span class="hint">预设用于看权重如何改变排名。WADM 与 WCCA 来自原书第 24 章附近（大意），此处为教学改写。</span>
+    <span class="chips" style="margin-left:auto" role="group" aria-label="权重预设">
+      <button class="chip" type="button" data-c10-preset="stable">求稳</button>
+      <button class="chip" type="button" data-c10-preset="free">求自由</button>
+      <button class="chip" type="button" data-c10-preset="cash">求现金流</button>
+    </span>
+  </footer>
+  <p class="lab-note"><b>边界：</b>WADM 的结果取决于你选的标准、权重与评分；它不能处理时机、运气、家庭状态与人的意愿。WCCA 也不能预测最坏后果，只是迫使你先写下来。分数高不等于值得做，分数低也不等于一定失败。</p>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">10.1</span>从「想做」到「怎么选」</h2>
+      <p>前九课给了你很多框架：路线、方程、时间杠杆、需求证据、CENTS、摇钱树。但真实决策不会等你把所有框架都算完。你手上通常有两三个方向，每个都有道理，每个都让你心动。这时候，你需要一个方法把「感觉」变成「可比较的记录」。</p>
+      <p>原书第 24 章附近给了两个工具：WADM（加权平均决策矩阵）与 WCCA（最坏后果分析，大意）。WADM 把标准和权重写下来，给每个选项打分；WCCA 则逼你先看最坏会怎样、概率多大、能不能承受。它们不能替你决定，但能让你知道自己是在按什么在做决定。</p>
+      <p>这一课把两个工具合在一起：先用矩阵排优先级，再用 WCCA 对第一名做压力测试，最后用 90 天把动作缩小到可验证、可停止的范围。</p>
+    </div>
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note"><span class="mn-k">旁注 · 原书位置</span>WADM 与 WCCA 在原书第 24 章附近（大意）。教程把评分压缩成四问，便于动手；完整版可以根据自己的项目增加标准。</div>
+      <div class="margin-note"><span class="mn-k">旁注 · 先写下来</span>矩阵最大的作用不是算出一个数字，而是把「我到底在意什么」从脑子里拿出来。写下来之后，很多争论会变得清楚。</div>
+    </aside>
+  </div>
+</section>
+
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">10.2</span>WADM：把权重与评分分开</h2>
+      <p>WADM 的用法分两步：先给标准设权重，再给每个选项在每个标准上打分。权重回答「我有多在意」，得分回答「这个选项有多好」。不要把两者混在一起：一个你非常在意的标准，哪怕某选项得分不高，也可能影响最终选择；一个你不太在意的标准，得分再高也不该左右决定。</p>
+      <p>矩阵的结论要对权重敏感。你可以做一次简单的敏感性检查：把某个标准的权重调低或调高，看排名会不会变。如果排名对某个权重非常敏感，说明你的决定其实卡在「我更在意什么」上，而不是卡在数据上。这时候，先想清楚价值观，比继续算更重要。</p>
+      <p>还要警惕「分数精确性」的幻觉。1 到 10 分是你的主观判断，不是测量。矩阵适合把讨论聚焦，不适合把不确定性伪装成精确。排名接近时，选你更愿意长期做、更愿意承担后果的那个。</p>
+    </div>
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note"><span class="mn-k">旁注 · 四个标准</span>教程默认用需求证据、现金回报、时间自由、控制与风险，你可以把它们换成自己的 CENTS 五项，或加上「家庭影响」等标准。</div>
+      <div class="margin-note"><span class="mn-k">旁注 · 权重不是借口</span>不要为了让某个选项赢而反复调权重。如果你需要不断改权重才能让它赢，那说明你真正想选的不是它。</div>
+    </aside>
+  </div>
+</section>
+
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">10.3</span>WCCA：先看最坏，再决定下注</h2>
+      <p>WCCA 用三个问题检查一个风险：最坏的后果是什么？它发生的概率多大？这个风险可以接受吗？这不是悲观，而是把「最坏」提前写下来，避免在情绪上来时才发现自己没有退路。</p>
+      <p>最坏后果不仅是亏钱。它还包括：半年没有收入、失去一段关系、健康受损、错过另一个机会、欠下债务、被平台或监管处罚。写下来时，要具体到「我会失去什么、持续多久、谁能帮我」。概率不必精确，但要有依据；承受能力则要诚实，不要把「我应该能扛」当成「我扛得住」。</p>
+      <p>如果最坏损失超过你的承受上限，先降低下注规模：少投钱、少投时间、保留本职工作、先做可逆的小实验。如果最坏损失在承受范围内，也不等于值得做；还要看收益是否足够大、你是否真的想做、有没有更好的选择。</p>
+
+      <div class="callout">
+        <span class="tag-line">常见误读</span>
+        <p>WCCA 不是让你只挑「最安全」的选项。完全避免风险，通常也意味着没有回报。它的作用是：让你区分「可承受的下注」与「会把人生掀翻的赌局」。前者是创业，后者是赌博。</p>
+      </div>
+    </div>
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note"><span class="mn-k">旁注 · 可逆性</span>能退、能停、能恢复的损失，比「一旦失败就下桌」的损失更值得尝试。先做可逆的小实验。</div>
+      <div class="margin-note"><span class="mn-k">旁注 · 家庭责任</span>有家庭责任的人，风险承受上限不只是「我能接受」，还包括「他们能不能接受」。把最坏情况与家人说清楚，是计划的一部分。</div>
+    </aside>
+  </div>
+</section>
+
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">10.4</span>执行：速度、贴近客户与聚焦</h2>
+      <p>原书最后一部分讲速度、执行、贴近客户、品牌、专注与整合（第 38 到 45 章，大意）。把这几章压成一句话：<b>点子是免费的，速度、执行与持续的客户接触才稀缺。</b>你不需要一个完美的商业计划，你需要一个能在一周内被验证的动作。</p>
+      <p>90 天可以这样分：前 30 天验证需求和付费证据；中间 30 天做最小交付；最后 30 天看复购、留存或退款。每一段都要写清楚成功标准、投入上限与停止条件。没有停止条件的计划，不是计划，是愿望。</p>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>阶段</th><th>动作</th><th>成功信号</th><th>停止信号</th></tr></thead>
+          <tbody>
+            <tr><td><b>第 1–30 天</b></td><td>找 10 个目标客户，问过去的行为与预算</td><td>至少 3 人愿付定金</td><td>没人愿意留资或付钱</td></tr>
+            <tr><td><b>第 31–60 天</b></td><td>手工交付 3 单，记录问题与成本</td><td>交付完成，客户愿意续费或推荐</td><td>交付成本远超价格，或客户不买单</td></tr>
+            <tr><td><b>第 61–90 天</b></td><td>决定是否继续、换方向或停止</td><td>有复购、留存或可复用的流程</td><td>投入超过上限，仍无重复信号</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>原书还强调「只做一件事」与「做品牌，不只做生意」。多线并行会稀释注意力；品牌则是别人记住你、信任你、愿意把问题交给你的原因。但品牌不是 Logo，它来自一次次交付后留下的结果。</p>
+    </div>
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note"><span class="mn-k">旁注 · 速度不等于仓促</span>速度是更快地获得反馈，不是更快地把所有积蓄押进去。小步、可停、可复盘，才是快。</div>
+      <div class="margin-note"><span class="mn-k">旁注 · 一夫一妻</span>原书用「一夫一妻」比喻聚焦：一次只把一件事做深。不是永远不做第二个方向，而是在一个验证周期里别同时开五条战线。</div>
+    </aside>
+  </div>
+</section>
+
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">10.5</span>边界：这本书没告诉你的</h2>
+      <p>《百万富翁快车道》是一本有洞见的创业者经验书，但它不是一本被验证过的成功学。作者是成功样本，书里的案例多为自述，缺少失败基准与失败成本的对照；它批评慢车道时，有时把储蓄与雇员生活写得太轻蔑；它也没有告诉你行业周期、流量成本、家庭责任与机会成本。</p>
+      <p>所以，读它的正确方式不是「照做就能成」，而是把它当成一面镜子：检查你的收入结构、时间结构、需求证据与风险承受力。框架有用，但框架不能替你承担风险，也不能保证结果。</p>
+      <p>慢车道不是失败。对很多人来说，稳定工作、储蓄、保险与低成本的长期投资，是重要的底盘。你可以在保住底盘的同时，用可承受损失做小实验；也可以选择不做，把时间给家庭、健康或别的事。这不是认输，是选择。</p>
+      <p>如果你发现自己越读越焦虑，甚至出现持续失眠、情绪低落，先停下来，找专业的人谈谈。财务问题是生活的一部分，不是生活的全部。</p>
+    </div>
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note"><span class="mn-k">旁注 · 不裸辞</span>不要为了「像快车道」而裸辞、借钱或押上应急金。先保留底盘，再开一条可承受的支路；等它长到能覆盖部分生活成本，再考虑全职。</div>
+      <div class="margin-note"><span class="mn-k">旁注 · 不是唯一的路</span>有人适合创业，有人适合在公司里造产品，有人适合把工作做得更好、把生活过好。快车道是一种收入结构，不是人生的唯一答案。</div>
+      <div class="keyline"><span class="keyline-k">本课带走</span><p>把选择写下来，把最坏写下来，把下一步缩到 90 天。然后做一次小到可以失败的实验。</p></div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= 小测 ================= -->
+<section class="prose" id="quiz">
+  <h2><span class="h2no">10.Q</span>小测：把机制钉牢</h2>
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">WADM 的结果对权重非常敏感，换一个权重排名就变。最合理的下一步是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>选分数最高的那个，不再想</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>先想清楚自己真正在意什么，再解释这个敏感点</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>继续调权重，直到某个选项赢</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>说明矩阵完全没用</span></button>
+    <p class="explain"><b>解析：</b>B 正确。排名敏感往往说明决策卡在价值观与优先级上，而不是数据上。A 回避了问题；C 是操纵结果；D 把工具的局限当成了全盘否定。</p>
+  </div>
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">WCCA 的三个问题不包括下面哪一项？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>最坏的后果是什么</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它发生的概率多大</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>这个选择能让我在三个月内买什么</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>这个风险可以接受吗</span></button>
+    <p class="explain"><b>解析：</b>C 正确，它是本题要找的「不包括」。WCCA 问最坏后果、概率与可接受性，不问短期消费愿望。A/B/D 都是 WCCA 的三问。</p>
+  </div>
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">为什么 90 天计划需要「停止条件」？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>防止沉没成本让你在错误方向上无限加注</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为所有创业都会在 90 天失败</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为停止条件可以保证成功</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为原书规定必须写</span></button>
+    <p class="explain"><b>解析：</b>A 正确。止损线保护你在情绪与沉没成本影响下不做无限投入。B、C 是绝对化；D 把工具当成规定，忽略了它的实际用途。</p>
+  </div>
+</section>
+
+<!-- ================= 路试记录 ================= -->
+<section class="field-notes" data-note="ch10-note">
+  <div class="field-notes-head">
+    <div>
+      <span class="field-notes-kicker">路试记录 · ROAD LOG</span>
+      <h2 class="field-notes-title">第 10 课 · 我的 90 天启动卡与止损线</h2>
+    </div>
+    <span class="field-notes-status" data-note-status>自动保存在本机</span>
+  </div>
+  <div class="field-notes-body">
+    <p>写下：目标客户、未来 30 天要做的验证、成功标准、最多投入多少钱与时间、停止条件、复查日期。最后写一句：如果最坏发生，我的底盘会怎样。</p>
+    <textarea class="memo" rows="7" aria-label="第 10 课路试记录" placeholder="例如：目标客户是 5 人以下本地装修队。未来 30 天找 10 家聊报价痛点，目标是 3 家愿意付 300 元定金做试用。预算上限 1 万元、每周 8 小时。停止条件：30 天内不足 2 家付定金，或交付成本超过客单价的 70%。复查日：第 30 天。最坏情况：损失 1 万元和时间，工作与储蓄不受影响。"></textarea>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer class="pagefoot">
+  <div class="pagefoot-top">
+    <button class="markdone" type="button" data-markdone>标记本课完成</button>
+    <span class="small muted">进度只保存在你的浏览器里。</span>
+  </div>
+  <p class="pagefoot-note">声明：本页为教学转述与原创互动设计，不含原书正文；WADM、WCCA、评分、概率与启动卡均为教学口径，不是投资、创业、法律、税务或医疗建议。创业失败率高，请用可承受损失做小实验；必要时咨询持牌专业人士。</p>
+  <nav class="pager" data-pager aria-label="翻页"></nav>
+  <div class="foot-mark">
+    <span>THE MILLIONAIRE FASTLANE · LESSON 10 / 10</span>
+    <span>快车道试验场 · 离线可读</span>
+  </div>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var FL = window.FASTLANE;
+  var WEIGHTS = [7, 6, 8, 7];
+  var SCORES = [[6, 6, 4, 7], [7, 8, 4, 6], [4, 3, 9, 8]];
+  var NAMES = ["继续打工 + 周末副业", "全职咨询", "做订阅软件"];
+  var PRESETS = {
+    stable: { w: [8, 8, 4, 6], s: [[7, 7, 3, 7], [8, 9, 3, 6], [4, 4, 8, 8]] },
+    free: { w: [5, 6, 10, 8], s: [[5, 5, 4, 7], [6, 8, 3, 6], [4, 3, 10, 8]] },
+    cash: { w: [6, 10, 5, 7], s: [[6, 6, 4, 7], [7, 9, 3, 6], [4, 2, 9, 8]] }
+  };
+  var DEFAULTS = { w: [7, 6, 8, 7], s: [[6, 6, 4, 7], [7, 8, 4, 6], [4, 3, 9, 8]] };
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function names() {
+    return [0, 1, 2].map(function (i) {
+      var v = $("c10-opt-" + i).value.trim();
+      return v || ("选项 " + (i + 1));
+    });
+  }
+  function read() {
+    var weights = [0, 1, 2, 3].map(function (j) { return Number($("c10-w-" + j).value); });
+    var scores = [0, 1, 2].map(function (i) {
+      return [0, 1, 2, 3].map(function (j) { return Number($("c10-s-" + i + "-" + j).value); });
+    });
+    return { weights: weights, scores: scores };
+  }
+  function totals(w, s) {
+    return [0, 1, 2].map(function (i) {
+      var t = 0;
+      for (var j = 0; j < 4; j++) t += w[j] * s[i][j];
+      return t;
+    });
+  }
+  function rankOf(tt) {
+    var idx = [0, 1, 2].sort(function (a, b) { return tt[b] - tt[a]; });
+    return idx;
+  }
+  function updateLabels() {
+    for (var j = 0; j < 4; j++) {
+      $("c10-w-" + j + "-val").textContent = $("c10-w-" + j).value;
+      for (var i = 0; i < 3; i++) $("c10-s-" + i + "-" + j + "-val").textContent = $("c10-s-" + i + "-" + j).value;
+    }
+  }
+  function render() {
+    updateLabels();
+    var p = read();
+    var tt = totals(p.weights, p.scores);
+    var order = rankOf(tt);
+    var max = Math.max.apply(null, tt) || 1;
+    var full = p.weights.reduce(function (a, b) { return a + b; }, 0) * 10;
+    var nm = names();
+    var html = "";
+    order.forEach(function (i, pos) {
+      html += '<div class="c10-rrow">' +
+        '<span class="c10-rk">' + (pos + 1) + '</span>' +
+        '<div><div class="c10-rn">' + FL.escapeHTML(nm[i]) + '</div><div class="c10-rt"><i style="width:' + clamp(tt[i] / full * 100, 0, 100) + '%"></i></div></div>' +
+        '<span class="c10-rs">' + tt[i].toFixed(1) + ' / ' + full + '</span>' +
+      '</div>';
+    });
+    $("c10-rank").innerHTML = html;
+    var top = order[0];
+    $("c10-target").textContent = nm[top];
+    // 敏感性：把每个权重临时降到 1，看第一名是否改变
+    var sensitive = [];
+    for (var j = 0; j < 4; j++) {
+      var w2 = p.weights.slice();
+      w2[j] = 1;
+      var t2 = rankOf(totals(w2, p.scores));
+      if (t2[0] !== order[0]) sensitive.push(j);
+    }
+    var labels = ["需求证据", "现金回报", "时间自由", "控制与风险"];
+    var sensText = "";
+    if (sensitive.length) {
+      sensText = "对权重最敏感的标准：" + sensitive.map(function (j) { return labels[j]; }).join("、") + "。把它的权重降到 1，第一名会改变。先想清楚你真正在意什么。";
+    } else {
+      sensText = "当前权重下排名稳定；但评分本身是主观判断，别把小数当成精确。";
+    }
+    $("c10-sens").textContent = sensText;
+    $("c10-status").textContent = "第一名：" + nm[top] + " · " + tt[top].toFixed(1) + " / " + full;
+    renderWcca(nm[top]);
+  }
+  function renderWcca(topName) {
+    var loss = Number($("c10-loss").value);
+    var prob = Number($("c10-prob").value);
+    var afford = Number($("c10-afford").value);
+    $("c10-loss-val").textContent = loss + " 万";
+    $("c10-prob-val").textContent = prob + "%";
+    $("c10-afford-val").textContent = afford + " 万";
+    var worst = $("c10-worst").value.trim();
+    var box = $("c10-verdict");
+    box.classList.remove("is-bad", "is-ok");
+    var html = "";
+    if (loss > afford) {
+      box.classList.add("is-bad");
+      html = "<b>超出承受上限。</b>最坏损失约 " + loss + " 万元，你的上限是 " + afford + " 万元。先降低下注规模：少投钱、保留本职工作、先做可逆的小实验。";
+    } else if (prob >= 50 && loss >= afford * 0.5) {
+      box.classList.add("is-bad");
+      html = "<b>接近上限，且概率不低。</b>最坏损失 " + loss + " 万元在你的上限内，但发生概率约 " + prob + "%。先问自己：如果它真的发生，我的现金流、家庭与健康撑得住吗？";
+    } else {
+      box.classList.add("is-ok");
+      html = "<b>在可承受范围内。</b>最坏损失约 " + loss + " 万元，低于或等于你的上限 " + afford + " 万元。可承受不等于值得做，还要看收益、概率与是否愿意承担。";
+    }
+    if (worst) html += " 你写下的最坏后果是：「" + FL.escapeHTML(worst) + "」。";
+    box.innerHTML = html;
+  }
+  function applyValues(w, s) {
+    for (var j = 0; j < 4; j++) $("c10-w-" + j).value = w[j];
+    for (var i = 0; i < 3; i++) for (var k = 0; k < 4; k++) $("c10-s-" + i + "-" + k).value = s[i][k];
+    render();
+  }
+  function applyPreset(key) {
+    var p = PRESETS[key];
+    if (!p) return;
+    applyValues(p.w, p.s);
+    document.querySelectorAll("[data-c10-preset]").forEach(function (b) {
+      var on = b.dataset.c10Preset === key;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function reset() {
+    applyValues(DEFAULTS.w, DEFAULTS.s);
+    $("c10-worst").value = "六个月没有收入，存款降到无法承受的水平";
+    $("c10-loss").value = 8;
+    $("c10-prob").value = 30;
+    $("c10-afford").value = 5;
+    document.querySelectorAll("[data-c10-preset]").forEach(function (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+    render();
+  }
+  document.querySelectorAll("input[type=range]").forEach(function (el) {
+    el.addEventListener("input", function () {
+      document.querySelectorAll("[data-c10-preset]").forEach(function (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+      render();
+    });
+  });
+  ["c10-opt-0", "c10-opt-1", "c10-opt-2"].forEach(function (id) {
+    $(id).addEventListener("input", render);
+  });
+  ["c10-worst", "c10-loss", "c10-prob", "c10-afford"].forEach(function (id) {
+    $(id).addEventListener("input", function () { renderWcca($("c10-target").textContent); });
+  });
+  document.querySelectorAll("[data-c10-preset]").forEach(function (b) {
+    b.addEventListener("click", function () { applyPreset(b.dataset.c10Preset); });
+  });
+  var resetBtn = $("c10-reset");
+  if (resetBtn) resetBtn.addEventListener("click", reset);
+  render();
+})();
+</script>
+</body>
+</html>

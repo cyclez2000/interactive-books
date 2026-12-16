@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 图幅 · 高度现代主义的城市：从空中看，还是从街上看 · 国家的视角</title>
+<meta name="description" content="用「高度之眼」在 0 米街面与 500 米规划图之间切换：奥斯曼巴黎、勒·柯布西耶、昌迪加尔、巴西利亚与 Jane Jacobs 的城市之争。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script>(function(){try{var t=localStorage.getItem('legibility-theme');if(t!=='field'&&t!=='night'){var g=localStorage.getItem('ib-theme');if(g==='dark')t='night';else if(g==='light')t='field';else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='night';}if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* ===== 第 04 图幅私有样式 c04- ===== */
+.c04-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 7px; font: 500 9px/1.5 var(--mono); letter-spacing: .07em; color: var(--muted); text-transform: uppercase; }
+.c04-viewbar b { color: var(--ink-2); font-weight: 500; }
+.c04-stage { position: relative; border: 1px solid var(--line); background: var(--dark); overflow: hidden; }
+.c04-map { display: block; width: 100%; height: auto; }
+.c04-map text { pointer-events: none; }
+.c04-map .c04-aerial { opacity: 0; }
+.c04-map .c04-cleared { opacity: 0; transition: opacity .3s ease; }
+.c04-map .c04-roadband { opacity: 0; transition: opacity .3s ease; }
+.c04-map .c04-old, .c04-map .c04-mixed, .c04-map .c04-stalls, .c04-map .c04-people { transition: opacity .3s ease; }
+.c04-map .only-road, .c04-map .only-zoning, .c04-map .only-clear { opacity: 0; transition: opacity .25s ease; }
+.c04-map.is-road .only-road, .c04-map.is-zoning .only-zoning, .c04-map.is-clear .only-clear { opacity: 1; }
+.c04-map.is-clear .c04-old { opacity: .13; }
+.c04-map.is-clear .c04-cleared { opacity: 1; }
+.c04-map.is-clear .only-old { opacity: 0; }
+.c04-map.is-road .c04-stalls { opacity: .14; }
+.c04-map.is-road .c04-people { opacity: .38; }
+.c04-map.is-road .c04-roadband { opacity: 1; }
+.c04-map.is-zoning .c04-mixed { opacity: .14; }
+.c04-map.is-zoning .c04-stalls { opacity: .12; }
+.c04-map .c04-aerial-old, .c04-map .c04-aerial-new, .c04-map .c04-zones, .c04-map .c04-road { transition: opacity .3s ease; }
+.c04-map .c04-aerial-new, .c04-map .c04-zones, .c04-map .c04-road { opacity: 0; }
+.c04-map.is-clear .c04-aerial-old { opacity: .16; }
+.c04-map.is-clear .c04-aerial-new { opacity: 1; }
+.c04-map.is-zoning .c04-zones { opacity: 1; }
+.c04-map.is-road .c04-road { opacity: 1; }
+
+.c04-slbl { font-family: var(--hand); font-size: 15px; fill: #eef3e9; paint-order: stroke; stroke: rgba(13,23,18,.82); stroke-width: 3px; stroke-linejoin: round; }
+.c04-slbl-sm { font-family: var(--hand); font-size: 12px; fill: #d8e2d8; paint-order: stroke; stroke: rgba(13,23,18,.8); stroke-width: 2.8px; stroke-linejoin: round; }
+.c04-plbl { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; fill: #eef3e9; paint-order: stroke; stroke: rgba(13,23,18,.8); stroke-width: 2.2px; }
+.c04-plbl-sm { font-family: var(--mono); font-size: 8px; letter-spacing: .06em; fill: #a5b7a9; paint-order: stroke; stroke: rgba(13,23,18,.8); stroke-width: 2px; }
+.c04-map .sign { font-family: var(--hand); font-size: 12px; fill: #f2e3b3; font-weight: 400; }
+
+.c04-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(292px, .8fr); gap: 18px; align-items: start; }
+.c04-side { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+.c04-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.c04-presets .lbl { font: 500 8.5px/1.5 var(--mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin-right: 1px; }
+.c04-presets .chip { font-size: 10.5px; padding: 6px 8px; }
+.c04-controls { border: 1px solid var(--line); background: color-mix(in srgb, var(--sheet) 72%, transparent); padding: 11px 12px 12px; border-radius: var(--R); }
+.c04-ctrl-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-2); margin-bottom: 5px; }
+.c04-ctrl-label b { color: var(--ink); font-weight: 600; }
+.c04-ctrl-label .val { font: 500 10px/1.5 var(--mono); color: var(--red-deep); white-space: nowrap; }
+.c04-controls .range { height: 22px; }
+.c04-viewchips { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 10px; }
+.c04-viewchips .chip { font-size: 10px; padding: 5px 8px; }
+.c04-toggles { display: grid; gap: 5px; border-top: 1px dashed var(--line); padding-top: 9px; }
+.c04-toggles .switch { padding: 7px 8px; gap: 8px; }
+.c04-toggles .switch-title { font-size: 11.5px; }
+.c04-toggles .switch-desc { font-size: 10px; }
+.c04-vtext { margin: 0; padding: 8px 10px; border-left: 3px solid var(--red); background: var(--red-wash); font-size: 11.5px; line-height: 1.75; color: var(--ink-2); }
+.c04-vtext b { color: var(--ink); }
+.c04-viewtext { margin: 0; font-size: 11.5px; line-height: 1.75; color: var(--muted); }
+.c04-viewtext b { color: var(--ink-2); }
+.c04-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.c04-actions .hint { font-size: 10.5px; line-height: 1.7; color: var(--muted); }
+
+/* 正文中的两座城 */
+.c04-city-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 20px 0; }
+.c04-city { background: var(--sheet); padding: 14px 15px 13px; }
+.c04-city-k { font: 500 8.5px/1.4 var(--mono); letter-spacing: .1em; color: var(--red-deep); text-transform: uppercase; }
+.c04-city h4 { margin: 4px 0 5px; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.c04-city p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+.c04-city p:last-child { margin-bottom: 0; }
+.c04-city b { color: var(--ink); }
+
+@media (max-width: 1040px) {
+  .c04-layout { grid-template-columns: 1fr; }
+  .c04-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .c04-side > .c04-presets, .c04-side > .c04-controls, .c04-side > .c04-vtext, .c04-side > .c04-viewtext, .c04-side > .c04-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .c04-side { display: flex; }
+  .c04-city-grid { grid-template-columns: 1fr; }
+  .c04-hide-sm { display: none; }
+  .c04-slbl { font-size: 19px; }
+  .c04-slbl-sm { font-size: 15px; }
+}
+@media (max-width: 520px) {
+  .c04-controls { padding: 9px 9px 10px; }
+  .c04-toggles .switch { padding: 6px 7px; }
+  .c04-viewbar { font-size: 8px; }
+}
+</style>
+</head>
+<body data-page="chapter" data-chapter="ch04">
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<nav class="topbar" aria-label="全站导航">
+  <a class="brand" href="../index.html">
+    <img src="../favicon.svg" class="brand-mark" alt="">
+    <span class="brand-text">
+      <span class="brand-title">国家的视角</span>
+      <span class="brand-sub">清晰性测绘室 · Seeing Like a State</span>
+    </span>
+  </a>
+  <span class="tb-spacer"></span>
+  <a class="tb-back" href="../../../index.html">← 书房</a>
+  <span class="tb-mid">图幅 04 / 10 · PART II</span>
+  <span class="tb-title">高度现代主义的城市</span>
+  <button class="tb-theme" data-theme-toggle type="button">夜测</button>
+</nav>
+
+<main class="wrap" id="main">
+
+<header class="opener">
+  <div class="opener-top">
+    <span class="sheet-no">图幅 04 / 10</span>
+    <span class="part">PART II · 改造的愿景</span>
+    <span class="readtime">约 30 分钟 · 1 个现场实验</span>
+  </div>
+  <div class="opener-grid">
+    <div class="opener-num" aria-hidden="true">04</div>
+    <div class="opener-main">
+      <h1>高度现代主义的城市：<br>从空中看，还是从街上看</h1>
+      <p class="opener-en">THE HIGH-MODERNIST CITY · A FIELD INSTRUMENT</p>
+      <p class="lede">同一条街，站在这头看，是摊位、树荫、熟人、孩子与混合用途；升到五百米看，它变成流线、地块、分区与待改造的「杂乱」。这一张图幅让你亲手拖动高度：先看规划者看见了什么，再看街面的人失去了什么。</p>
+      <p class="bookmap">原书对应：<b>第 4 章「高度现代主义的城市」（大意）</b> · 奥斯曼巴黎 · 勒·柯布西耶 · 昌迪加尔 · 巴西利亚 · Jane Jacobs</p>
+    </div>
+  </div>
+  <div class="opener-meta">
+    <div class="meta"><span class="k">原书</span><span class="v">第 4 章 · The High-Modernist City</span></div>
+    <div class="meta"><span class="k">现场实验</span><span class="v"><b>高度之眼</b> · 0–500 米视角与三个改造决策</span></div>
+    <div class="meta"><span class="k">关键词</span><span class="v">空中秩序 · 街道之眼 · 功能分离 · 计划外城市</span></div>
+  </div>
+</header>
+
+<!-- ================= 现场实验 ================= -->
+<section class="lab" aria-labelledby="c04-lab-title">
+  <header class="lab-head">
+    <div class="lab-head-main">
+      <p class="lab-kicker">现场实验 04 · FIELD INSTRUMENT</p>
+      <h2 class="lab-title" id="c04-lab-title">高度之眼</h2>
+      <p class="lab-intro">你站在一条老街的街口，手里有一支可以升降的「规划之眼」。先把它放在 0 米，看看街上有什么；再升到 500 米，看看规划图把什么变成了色块。然后打开几个改造开关，比较「空中秩序」与「街面活力」的交换。切到规划图时，改造效果最清楚；滑回街面，再检查你失去了什么。</p>
+    </div>
+    <span class="lab-status" id="c04-status" aria-live="polite">0 m · 街面视角 · 尚未改造</span>
+  </header>
+
+  <div class="lab-body">
+    <div class="lab-layout c04-layout">
+      <div class="lab-block">
+        <div class="c04-viewbar"><span><b id="c04-viewcap">0 m · 街面</b> / 拖着高度往上看</span><span>教学示意</span></div>
+        <div class="c04-stage">
+          <svg class="c04-map" id="c04-map" viewBox="0 0 620 420" role="img" aria-label="一条老街的街面与空中规划对照：街面有骑楼、店铺、摊位、树、行人与混合用途；空中规划图把它们变成流线、地块、功能分区与塔楼。">
+            <defs>
+              <linearGradient id="c04Sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#14251b"/><stop offset="1" stop-color="#0d1712"/>
+              </linearGradient>
+              <pattern id="c04Grid" width="26" height="26" patternUnits="userSpaceOnUse">
+                <path d="M26 0H0V26" fill="none" stroke="#EEF3E9" stroke-opacity=".06"/>
+              </pattern>
+            </defs>
+
+            <!-- ================= 街面 ================= -->
+            <g id="c04Street">
+              <rect width="620" height="420" fill="url(#c04Sky)"/>
+              <ellipse cx="310" cy="150" rx="330" ry="160" fill="#264333" opacity=".45"/>
+              <g fill="#15261d">
+                <rect x="0" y="152" width="80" height="150"/><rect x="66" y="130" width="70" height="172"/><rect x="470" y="128" width="84" height="174"/><rect x="546" y="148" width="80" height="154"/>
+              </g>
+              <g class="c04-old">
+                <!-- 左侧骑楼 -->
+                <rect x="14" y="92" width="206" height="230" fill="#22392c" stroke="#3e5948" stroke-width="1.4"/>
+                <path d="M14 128 H220 M14 166 H220 M14 206 H220 M14 246 H220" stroke="#3e5948" stroke-width="1" opacity=".7"/>
+                <g fill="#D8C27A" opacity=".55">
+                  <rect x="34" y="104" width="14" height="14"/><rect x="66" y="104" width="14" height="14"/><rect x="98" y="104" width="14" height="14"/><rect x="130" y="104" width="14" height="14"/><rect x="162" y="104" width="14" height="14"/><rect x="190" y="104" width="14" height="14"/>
+                  <rect x="34" y="142" width="14" height="14"/><rect x="66" y="142" width="14" height="14"/><rect x="98" y="142" width="14" height="14"/><rect x="130" y="142" width="14" height="14"/><rect x="162" y="142" width="14" height="14"/><rect x="190" y="142" width="14" height="14"/>
+                  <rect x="34" y="182" width="14" height="14"/><rect x="66" y="182" width="14" height="14"/><rect x="98" y="182" width="14" height="14"/><rect x="130" y="182" width="14" height="14"/><rect x="162" y="182" width="14" height="14"/><rect x="190" y="182" width="14" height="14"/>
+                </g>
+                <!-- 店招与雨棚 -->
+                <g class="c04-mixed">
+                  <rect x="26" y="220" width="44" height="20" fill="#0e1712" stroke="#D8C27A" stroke-opacity=".7"/><text class="sign" x="48" y="235" text-anchor="middle">茶</text>
+                  <rect x="80" y="218" width="50" height="22" fill="#0e1712" stroke="#D8C27A" stroke-opacity=".7"/><text class="sign" x="105" y="234" text-anchor="middle">面</text>
+                  <rect x="140" y="222" width="56" height="18" fill="#0e1712" stroke="#D8C27A" stroke-opacity=".7"/><text class="sign" x="168" y="236" text-anchor="middle">修鞋</text>
+                  <path d="M24 252 H74 L68 268 H30 Z" fill="#C93E26" opacity=".85"/><path d="M82 252 H132 L126 268 H88 Z" fill="#35634A" opacity=".9"/><path d="M140 252 H204 L196 268 H148 Z" fill="#D8C27A" opacity=".8"/>
+                  <path d="M28 268 H70 V308 H28 Z" fill="#17251d"/><path d="M86 268 H128 V308 H86 Z" fill="#17251d"/><path d="M148 268 H198 V308 H148 Z" fill="#17251d"/>
+                  <g fill="#F2E3B3" opacity=".8"><circle cx="42" cy="288" r="3"/><circle cx="56" cy="294" r="2.4"/><circle cx="100" cy="288" r="3"/><circle cx="114" cy="294" r="2.4"/><circle cx="164" cy="290" r="3"/><circle cx="182" cy="286" r="2.4"/></g>
+                </g>
+                <!-- 右侧骑楼 -->
+                <rect x="400" y="82" width="206" height="240" fill="#243b2e" stroke="#3e5948" stroke-width="1.4"/>
+                <path d="M400 120 H606 M400 160 H606 M400 200 H606 M400 242 H606" stroke="#3e5948" stroke-width="1" opacity=".7"/>
+                <g fill="#D8C27A" opacity=".5">
+                  <rect x="420" y="94" width="14" height="14"/><rect x="452" y="94" width="14" height="14"/><rect x="484" y="94" width="14" height="14"/><rect x="516" y="94" width="14" height="14"/><rect x="548" y="94" width="14" height="14"/><rect x="580" y="94" width="14" height="14"/>
+                  <rect x="420" y="134" width="14" height="14"/><rect x="452" y="134" width="14" height="14"/><rect x="484" y="134" width="14" height="14"/><rect x="516" y="134" width="14" height="14"/><rect x="548" y="134" width="14" height="14"/><rect x="580" y="134" width="14" height="14"/>
+                  <rect x="420" y="174" width="14" height="14"/><rect x="452" y="174" width="14" height="14"/><rect x="484" y="174" width="14" height="14"/><rect x="516" y="174" width="14" height="14"/><rect x="548" y="174" width="14" height="14"/><rect x="580" y="174" width="14" height="14"/>
+                </g>
+                <!-- 晾衣绳与阳台 -->
+                <g class="c04-mixed">
+                  <path d="M406 208 C 450 224 520 222 600 204" fill="none" stroke="#EEF3E9" stroke-opacity=".55" stroke-width="1.2"/>
+                  <rect x="434" y="214" width="12" height="16" fill="#D9472C"/><rect x="458" y="218" width="10" height="14" fill="#EEF3E9"/><rect x="482" y="220" width="13" height="17" fill="#D8C27A"/><rect x="512" y="219" width="10" height="14" fill="#8DB9C9"/><rect x="540" y="214" width="12" height="16" fill="#C93E26"/>
+                  <rect x="420" y="246" width="44" height="20" fill="#0e1712" stroke="#D8C27A" stroke-opacity=".7"/><text class="sign" x="442" y="261" text-anchor="middle">米</text>
+                  <rect x="476" y="246" width="48" height="20" fill="#0e1712" stroke="#D8C27A" stroke-opacity=".7"/><text class="sign" x="500" y="261" text-anchor="middle">药</text>
+                  <rect x="536" y="246" width="56" height="20" fill="#0e1712" stroke="#D8C27A" stroke-opacity=".7"/><text class="sign" x="564" y="261" text-anchor="middle">裁缝</text>
+                  <path d="M414 270 H470 L464 288 H420 Z" fill="#35634A" opacity=".9"/><path d="M478 270 H532 L526 288 H484 Z" fill="#C93E26" opacity=".85"/><path d="M540 270 H602 L596 288 H546 Z" fill="#D8C27A" opacity=".8"/>
+                  <path d="M420 288 H464 V314 H420 Z" fill="#17251d"/><path d="M484 288 H526 V314 H484 Z" fill="#17251d"/><path d="M546 288 H596 V314 H546 Z" fill="#17251d"/>
+                </g>
+                <!-- 树 -->
+                <g transform="translate(222 282)">
+                  <path d="M0 38 V 10" stroke="#7b5b33" stroke-width="4"/>
+                  <circle cx="0" cy="0" r="18" fill="#35634A" stroke="#8CB89D" stroke-opacity=".6"/>
+                  <circle cx="-12" cy="10" r="12" fill="#2c5440" stroke="#8CB89D" stroke-opacity=".5"/>
+                  <circle cx="12" cy="9" r="13" fill="#2c5440" stroke="#8CB89D" stroke-opacity=".5"/>
+                </g>
+                <g transform="translate(398 278)">
+                  <path d="M0 42 V 12" stroke="#7b5b33" stroke-width="4"/>
+                  <circle cx="0" cy="0" r="20" fill="#35634A" stroke="#8CB89D" stroke-opacity=".6"/>
+                  <circle cx="-14" cy="11" r="13" fill="#2c5440" stroke="#8CB89D" stroke-opacity=".5"/>
+                  <circle cx="14" cy="10" r="14" fill="#2c5440" stroke="#8CB89D" stroke-opacity=".5"/>
+                </g>
+                <!-- 摊位 -->
+                <g class="c04-stalls">
+                  <rect x="252" y="330" width="56" height="34" fill="#17251d" stroke="#D8C27A" stroke-opacity=".6"/>
+                  <path d="M246 330 L314 330 L306 310 L254 310 Z" fill="#C93E26"/>
+                  <path d="M260 330 L272 330 L268 310 L256 310 Z M284 330 L296 330 L292 310 L280 310 Z" fill="#F2E3B3" opacity=".75"/>
+                  <rect x="322" y="338" width="54" height="28" fill="#17251d" stroke="#D8C27A" stroke-opacity=".6"/>
+                  <path d="M316 338 L382 338 L374 320 L324 320 Z" fill="#D8C27A"/>
+                  <path d="M332 338 L344 338 L340 320 L328 320 Z M356 338 L368 338 L364 320 L352 320 Z" fill="#35634A" opacity=".7"/>
+                  <text class="c04-slbl-sm c04-hide-sm" x="280" y="358">菜摊</text>
+                  <text class="c04-slbl-sm c04-hide-sm" x="348" y="360">面摊</text>
+                </g>
+                <!-- 行人 -->
+                <g class="c04-people">
+                  <g transform="translate(228 360)"><circle cx="0" cy="0" r="5" fill="#F2E3B3"/><rect x="-4" y="5" width="8" height="16" fill="#C93E26"/><path d="M-4 21 V 31 M4 21 V 31" stroke="#F2E3B3" stroke-width="2.5"/></g>
+                  <g transform="translate(250 382)"><circle cx="0" cy="0" r="4.5" fill="#D8C27A"/><rect x="-4" y="5" width="8" height="14" fill="#35634A"/><path d="M-4 19 V 27 M4 19 V 27" stroke="#D8C27A" stroke-width="2.2"/></g>
+                  <g transform="translate(310 376)"><circle cx="0" cy="0" r="5" fill="#F2E3B3"/><rect x="-4" y="5" width="8" height="15" fill="#2B5F75"/><path d="M-4 20 V 30 M4 20 V 30" stroke="#F2E3B3" stroke-width="2.4"/></g>
+                  <g transform="translate(338 394)"><circle cx="0" cy="0" r="4" fill="#F2E3B3"/><rect x="-3.5" y="4" width="7" height="12" fill="#D8C27A"/><path d="M-3.5 16 V 24 M3.5 16 V 24" stroke="#F2E3B3" stroke-width="2"/></g>
+                  <g transform="translate(372 374)"><circle cx="0" cy="0" r="5" fill="#D8C27A"/><rect x="-4" y="5" width="8" height="16" fill="#C93E26"/><path d="M-4 21 V 31 M4 21 V 31" stroke="#D8C27A" stroke-width="2.4"/></g>
+                  <g transform="translate(412 386)"><circle cx="0" cy="0" r="4" fill="#F2E3B3"/><rect x="-3.5" y="4" width="7" height="12" fill="#8CB89D"/><path d="M-3.5 16 V 24 M3.5 16 V 24" stroke="#F2E3B3" stroke-width="2"/></g>
+                  <g transform="translate(288 398)"><circle cx="0" cy="0" r="3.2" fill="#F2E3B3"/><rect x="-3" y="3.5" width="6" height="9" fill="#D8C27A"/><path d="M-3 12.5 V 18 M3 12.5 V 18" stroke="#F2E3B3" stroke-width="1.8"/></g>
+                  <g transform="translate(352 400)"><circle cx="0" cy="0" r="3.2" fill="#F2E3B3"/><rect x="-3" y="3.5" width="6" height="9" fill="#C93E26"/><path d="M-3 12.5 V 18 M3 12.5 V 18" stroke="#F2E3B3" stroke-width="1.8"/></g>
+                  <path d="M270 366 C 290 372 300 388 306 402" fill="none" stroke="#EEF3E9" stroke-opacity=".35" stroke-width="1.2"/>
+                </g>
+                <text class="c04-slbl" x="252" y="412">老街 · 摊位、树荫与混合用途</text>
+                <text class="c04-slbl-sm c04-hide-sm" x="36" y="330">骑楼与店招</text>
+              </g>
+
+              <!-- 街道改造叠加 -->
+              <g class="c04-roadband">
+                <path d="M0 348 L620 344 L620 404 L0 412 Z" fill="#2c3a31" stroke="#D8C27A" stroke-opacity=".5"/>
+                <path d="M20 380 L600 366" stroke="#F2E3B3" stroke-opacity=".55" stroke-width="2" stroke-dasharray="12 10"/>
+                <path d="M0 348 L620 344 M0 412 L620 404" stroke="#F2E3B3" stroke-opacity=".45" stroke-width="2"/>
+                <text class="c04-slbl" x="236" y="430">拓宽的主干道</text>
+              </g>
+              <g class="c04-cleared">
+                <rect x="14" y="96" width="592" height="226" fill="#0e1712" opacity=".72"/>
+                <g fill="#1d3327" stroke="#4f6d59" stroke-width="1.2">
+                  <rect x="56" y="70" width="70" height="250"/><rect x="150" y="44" width="80" height="276"/><rect x="254" y="84" width="60" height="236"/><rect x="336" y="56" width="84" height="264"/><rect x="444" y="88" width="68" height="232"/><rect x="530" y="62" width="52" height="258"/>
+                </g>
+                <g fill="#D8C27A" opacity=".45">
+                  <rect x="68" y="86" width="8" height="8"/><rect x="86" y="86" width="8" height="8"/><rect x="104" y="86" width="8" height="8"/>
+                  <rect x="164" y="62" width="8" height="8"/><rect x="184" y="62" width="8" height="8"/><rect x="204" y="62" width="8" height="8"/>
+                  <rect x="350" y="74" width="8" height="8"/><rect x="372" y="74" width="8" height="8"/><rect x="394" y="74" width="8" height="8"/>
+                  <rect x="456" y="104" width="8" height="8"/><rect x="478" y="104" width="8" height="8"/>
+                </g>
+                <path d="M0 322 H620" stroke="#D8C27A" stroke-opacity=".55" stroke-width="28"/>
+                <path d="M0 322 H620" stroke="#0e1712" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="12 10"/>
+                <g fill="#35634A" opacity=".7"><circle cx="100" cy="340" r="16"/><circle cx="200" cy="348" r="13"/><circle cx="420" cy="342" r="16"/><circle cx="520" cy="350" r="13"/></g>
+                <text class="c04-slbl" x="236" y="304">旧街拆除，塔楼与绿地</text>
+              </g>
+            </g>
+
+            <!-- ================= 空中规划图 ================= -->
+            <g class="c04-aerial" id="c04Aerial">
+              <rect width="620" height="420" fill="#0D1712"/>
+              <rect width="620" height="420" fill="url(#c04Grid)"/>
+              <g fill="none" stroke="#9EB4A5" stroke-opacity=".16" stroke-width="1">
+                <path d="M-20 70 C 100 34 220 44 320 92 S 510 152 640 112"/>
+                <path d="M-20 190 C 110 148 240 160 350 208 S 520 262 640 228"/>
+                <path d="M-20 330 C 120 286 250 300 360 346 S 530 392 640 366"/>
+              </g>
+
+              <!-- 旧街肌理 -->
+              <g class="c04-aerial-old">
+                <g fill="#243a2d" stroke="#5d7a66" stroke-width="1">
+                  <rect x="26" y="28" width="152" height="118"/><rect x="40" y="42" width="52" height="42"/><rect x="102" y="42" width="60" height="42"/><rect x="40" y="94" width="70" height="38"/><rect x="120" y="94" width="42" height="38"/>
+                  <rect x="26" y="164" width="152" height="98"/><rect x="40" y="178" width="54" height="32"/><rect x="104" y="178" width="58" height="32"/><rect x="40" y="220" width="122" height="28"/>
+                  <rect x="26" y="282" width="152" height="114"/><rect x="40" y="296" width="60" height="40"/><rect x="110" y="296" width="52" height="40"/><rect x="40" y="346" width="122" height="36"/>
+                  <rect x="454" y="28" width="140" height="118"/><rect x="468" y="42" width="54" height="42"/><rect x="532" y="42" width="48" height="42"/><rect x="468" y="94" width="112" height="38"/>
+                  <rect x="454" y="164" width="140" height="98"/><rect x="468" y="178" width="60" height="32"/><rect x="538" y="178" width="42" height="32"/><rect x="468" y="220" width="112" height="28"/>
+                </g>
+                <text class="c04-plbl-sm only-old" x="40" y="400">旧街：窄巷、混合用途、细碎地块</text>
+              </g>
+
+              <!-- 新塔楼 -->
+              <g class="c04-aerial-new">
+                <g fill="#1b3327" stroke="#D8C27A" stroke-opacity=".55" stroke-width="1.2">
+                  <rect x="60" y="58" width="54" height="112"/><rect x="176" y="42" width="58" height="128"/><rect x="474" y="52" width="52" height="118"/><rect x="564" y="70" width="44" height="100"/>
+                  <rect x="92" y="250" width="62" height="110"/><rect x="456" y="248" width="54" height="112"/>
+                </g>
+                <g fill="#F2E3B3" opacity=".55">
+                  <rect x="72" y="72" width="7" height="7"/><rect x="88" y="72" width="7" height="7"/><rect x="72" y="92" width="7" height="7"/><rect x="88" y="92" width="7" height="7"/>
+                  <rect x="190" y="58" width="7" height="7"/><rect x="208" y="58" width="7" height="7"/><rect x="190" y="78" width="7" height="7"/><rect x="208" y="78" width="7" height="7"/>
+                  <rect x="486" y="68" width="7" height="7"/><rect x="502" y="68" width="7" height="7"/><rect x="486" y="88" width="7" height="7"/><rect x="502" y="88" width="7" height="7"/>
+                </g>
+                <path d="M30 360 C 120 330 190 366 250 394 C 320 426 420 366 590 344" fill="none" stroke="#35634A" stroke-width="22" opacity=".55"/>
+                <text class="c04-plbl only-clear" x="430" y="402">塔楼与绿地</text>
+              </g>
+
+              <!-- 功能分区 -->
+              <g class="c04-zones">
+                <rect x="24" y="24" width="176" height="150" fill="#35634A" fill-opacity=".38" stroke="#8CB89D" stroke-width="1.2"/>
+                <rect x="24" y="190" width="176" height="110" fill="#35634A" fill-opacity=".24" stroke="#8CB89D" stroke-width="1"/>
+                <rect x="420" y="24" width="176" height="150" fill="#D8C27A" fill-opacity=".3" stroke="#D8C27A" stroke-width="1.2"/>
+                <rect x="420" y="190" width="176" height="106" fill="#2B5F75" fill-opacity=".42" stroke="#8DB9C9" stroke-width="1.2"/>
+                <rect x="24" y="320" width="266" height="74" fill="#D9472C" fill-opacity=".22" stroke="#FF7757" stroke-width="1.2"/>
+                <text class="c04-plbl only-zoning" x="42" y="54">住宅区</text>
+                <text class="c04-plbl only-zoning" x="438" y="54">办公 / 商业区</text>
+                <text class="c04-plbl only-zoning" x="438" y="236">公园 / 绿地</text>
+                <text class="c04-plbl only-zoning" x="42" y="360">行政 / 纪念区</text>
+              </g>
+
+              <!-- 主干道 / 轴线 -->
+              <g class="c04-road">
+                <path d="M 278 0 H 342 V 420 H 278 Z" fill="#2c3a31" stroke="#D8C27A" stroke-width="1.4"/>
+                <path d="M 310 0 V 420" stroke="#F2E3B3" stroke-opacity=".55" stroke-width="2" stroke-dasharray="12 10"/>
+                <path d="M 0 280 H 620 V 320 H 0 Z" fill="#2c3a31" stroke="#D8C27A" stroke-width="1.4"/>
+                <path d="M 0 300 H 620" stroke="#F2E3B3" stroke-opacity=".55" stroke-width="2" stroke-dasharray="12 10"/>
+                <text class="c04-plbl only-road" x="356" y="26">纪念轴线 / 主干道</text>
+                <circle cx="310" cy="300" r="17" fill="#0d1712" stroke="#D8C27A" stroke-width="2"/>
+                <circle cx="310" cy="300" r="6" fill="#D8C27A"/>
+              </g>
+              <text class="c04-plbl" x="24" y="410">规划图：流线、地块、功能分区 · 人口？生活？</text>
+            </g>
+          </svg>
+        </div>
+        <p class="c04-viewtext" id="c04-viewtext"><b>0 m · 街面：</b>你看见摊位、树荫、熟人、孩子与混合用途。站在这里，很难把这条街叫作「混乱」。</p>
+      </div>
+
+      <aside class="c04-side">
+        <div class="c04-presets" role="group" aria-label="方案预设">
+          <span class="lbl">方案</span>
+          <button class="chip" type="button" data-c04-preset="haussmann">奥斯曼式林荫大道</button>
+          <button class="chip" type="button" data-c04-preset="corbusier">柯布西耶式塔楼公园</button>
+          <button class="chip on" type="button" data-c04-preset="incremental">渐进更新</button>
+        </div>
+
+        <div class="c04-controls">
+          <div class="c04-ctrl-label"><b>高度：看城市的眼睛</b><span class="val" id="c04-alt-val">0 m · 街面</span></div>
+          <input class="range" id="c04-alt" type="range" min="0" max="500" step="10" value="0" aria-label="视角高度：0 米为街面，500 米为规划图">
+          <div class="c04-viewchips" role="group" aria-label="视角预设">
+            <button class="chip on" type="button" data-c04-view="0">行人 0 m</button>
+            <button class="chip" type="button" data-c04-view="250">对照 250 m</button>
+            <button class="chip" type="button" data-c04-view="500">规划师 500 m</button>
+          </div>
+          <div class="c04-toggles">
+            <label class="switch"><input type="checkbox" data-c04-tog="road"><span class="sw" aria-hidden="true"></span><span class="switch-body"><span class="switch-title">拓宽主干道</span><span class="switch-desc">流线更顺、通行更快；沿街摊位与窄巷让位。</span></span></label>
+            <label class="switch"><input type="checkbox" data-c04-tog="zoning"><span class="sw" aria-hidden="true"></span><span class="switch-body"><span class="switch-title">单一功能分区</span><span class="switch-desc">居住、办公、商业、绿地分开；混合用途消失。</span></span></label>
+            <label class="switch"><input type="checkbox" data-c04-tog="clear"><span class="sw" aria-hidden="true"></span><span class="switch-body"><span class="switch-title">拆除旧街，建塔楼与绿地</span><span class="switch-desc">整齐、采光、绿化增加；原有街面与邻里搬走。</span></span></label>
+          </div>
+        </div>
+
+        <div class="readout-grid" aria-label="改造读数">
+          <div class="readout"><span class="readout-k">空中秩序</span><span class="readout-v" id="c04-order">30<small>/100</small></span></div>
+          <div class="readout readout-moss"><span class="readout-k">街面活力</span><span class="readout-v" id="c04-vitality">90<small>/100</small></span></div>
+          <div class="readout readout-blue"><span class="readout-k">步行便利</span><span class="readout-v" id="c04-walk">88<small>/100</small></span></div>
+          <div class="readout readout-red"><span class="readout-k">搬迁成本</span><span class="readout-v" id="c04-displace">0<small>/100</small></span></div>
+        </div>
+
+        <p class="c04-vtext" id="c04-verdict" aria-live="polite"><b>渐进更新：</b>街面是活的，但空中秩序很低。交通、卫生与住房问题不会自动消失；从规划图看，这里拥挤、杂乱、难以管理。</p>
+
+        <div class="c04-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="c04-reset">重置为渐进更新</button>
+          <span class="hint">开关会自动切到 500 m 规划图；再滑回 0 m，看看街面少了什么。</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="lab-foot">
+    <button class="btn btn-primary btn-small" type="button" id="c04-compare-btn">看两张视角的对照</button>
+    <span class="hint">没有一种改造是「纯技术」的：拓宽、分区、拆除都在分配空间、成本与生活方式。读数只是教学示意，不是城市评估。</span>
+  </footer>
+  <p class="lab-note"><b>边界提示：</b>这是教学示意街区，不对应某座真实城市。奥斯曼巴黎、昌迪加尔与巴西利亚都有真实的卫生、住房、交通与公共空间改善；它们的代价与受益者也并不相同。旧城同样可能拥挤、危险、不平等，不能浪漫化。</p>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">4.1</span>从空中看城市：一种可以画在纸上的秩序</h2>
+      <p>城市一直是国家最想「读懂」的对象之一。中世纪与早期的城市对居民是清晰的：哪条巷子通向哪里、哪家店认识谁、哪块地方不能走，居民心里有数；但对一个从中央来的官员或军队来说，它常常是一座迷宫。Scott 说，这种「不可读」并不只是技术问题：它也是地方自治的资源。狭窄、曲折、充满死角的街道，让外来权力难以进入，也让居民有地方躲藏、聚集与抵抗。</p>
+      <p>奥斯曼男爵在 1853–1870 年间改造巴黎，是「让城市可读」的经典工程。他拆掉大批旧街区，开出笔直宽阔的林荫大道，把供水、下水道、市场、公园与火车站连成网络；巴黎的卫生、交通与市容因此得到真实改善。但同一套大道也服务于军事控制：笔直的视线便于军队调动，宽阔的路面让街垒更难封锁（尽管 1871 年公社起义时街垒仍然出现）。拆迁把大量工人与穷人挤到城市外围，地产与租金收益成为改造的动力之一；1860 年巴黎吞并周边市镇，人口从约 120 万增至约 160 万。Scott 引述当时的话：公共秩序与公共健康，都要求尽快在「街垒区」切出一条宽道。</p>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 巴黎不是「纯审美」</span>
+        奥斯曼改造常被当成「把城市变漂亮」，但 Scott 强调它混合了卫生、交通、军事、地产与阶级重组。它也留下了一个反讽：被挤到外围的工人区（如 Belleville）后来成了更难被国家读懂的「叛乱温床」。
+      </div>
+      <p>奥斯曼改造早于「高度现代主义」这个词，却已经拥有那种气质：把城市当成一张可以在纸上重新安排的总图；用轴线、视线、几何与功能分区，把「秩序」变成看得见的证据。Scott 说，到了二十世纪，这种冲动被现代主义建筑与规划理论推到了极致。</p>
+
+      <h2><span class="h2no">4.2</span>勒·柯布西耶与「街道之死」</h2>
+      <p>勒·柯布西耶是高度现代主义城市的教科书式人物。他把城市当作一张白纸上的总体计划：几何、直线、功能分离、等级与大片绿地。1925 年的「瓦赞计划」（Plan Voisin）要在巴黎中心建起成排的高层塔楼；1930 年代出版的《光辉城市》（The Radiant City）描绘了一个由塔楼、绿地与高速路组成的城市。他写过一句常被引用的话：「计划就是独裁者。」（The Plan: Dictator）在 Scott 看来，这句话几乎就是高度现代主义城市观的自我表白。</p>
+      <p>柯布西耶与 CIAM（国际现代建筑协会）推动「功能分离」：把居住、工作、交通与游憩分开，让人车分流、快慢分流，让住宅变成「居住的机器」。这有真实的理由：十九世纪城市拥挤、肮脏、缺光、流行病肆虐，规划者真诚地想让工人住得更健康、更安全。但代价是：混合用途消失，街面变得空旷，步行尺度被车行尺度压倒，街道上那些「没有效率」的相遇、停留与照看也随之消失。Scott 引述他的说法，把这种设计称为「街道之死」。</p>
+      <div class="compare" aria-label="空中视角与街面视角">
+        <div>
+          <h4><span class="dot"></span>规划者的目光：从空中看</h4>
+          <ul>
+            <li>街道是流线，建筑是体量，土地是功能色块。</li>
+            <li>问题是：交通堵不堵、采光够不够、卫生达不达标、分区清不清楚。</li>
+            <li>秩序是可测量的：宽马路、整齐立面、成片绿地、塔楼间距。</li>
+          </ul>
+          <p>这些问题是真实的；但在这个视角里，摊位、熟人、树荫下的闲坐，很难被算作「功能」。</p>
+        </div>
+        <div>
+          <h4><span class="dot blue"></span>行人的目光：从街面看</h4>
+          <ul>
+            <li>街道是相遇、交易、照看与玩耍的地方。</li>
+            <li>问题是：有没有树荫、能不能坐下、孩子能不能自己走、小店能不能活下去。</li>
+            <li>活力来自混合：住宅、商铺、摊位、学校、老人、孩子与陌生人共处一条街。</li>
+          </ul>
+          <p>这些「低效」的东西，恰恰是安全、信任与日常生活的来源。</p>
+        </div>
+      </div>
+      <div class="pullquote">
+        “计划就是独裁者。”
+        <span class="src">Le Corbusier, The Radiant City；Scott 在第 4 章引用（大意）</span>
+      </div>
+
+      <h2><span class="h2no">4.3</span>两座城：昌迪加尔与巴西利亚</h2>
+      <p>如果要把高度现代主义城市从图纸变成现实，最好的土壤往往是新建的「行政首都」：那里没有拥挤的旧街、没有需要搬走的居民、没有太多历史包袱。Scott 列出的名单包括巴西利亚、堪培拉、伊斯兰堡、昌迪加尔、阿布贾、多多马等。印度旁遮普在 1947 年分治后需要新首府，昌迪加尔在 1950 年代由勒·柯布西耶团队接手规划；巴西则在 1956–1960 年间，由 Lúcio Costa 的「飞机形」总平面与 Oscar Niemeyer 的公共建筑，建成了全新的首都巴西利亚。</p>
+      <div class="c04-city-grid">
+        <div class="c04-city">
+          <span class="c04-city-k">CASE 04-A · 昌迪加尔</span>
+          <h4>一座为行政而生的「扇区」城市</h4>
+          <p>昌迪加尔以网格状「扇区」组织生活，宽阔道路、巨大绿地与纪念性的行政中心（Capitol Complex）构成强烈轴线。它改善了住房、卫生与行政效率，却让步行、街边小贩与非正式经济很难立足；2011 年人口约 105.5 万，1971 年已有约 11%–15% 的居民住在非法聚落。</p>
+          <p><b>注意：</b>印度不是威权政体；昌迪加尔不是「威权的高度现代主义」，但它同样体现了国家主导、专家中心与参与不足。</p>
+        </div>
+        <div class="c04-city">
+          <span class="c04-city-k">CASE 04-B · 巴西利亚</span>
+          <h4>一架落在高原上的「飞机」</h4>
+          <p>巴西利亚于 1960 年落成，Plano Piloto 规划约 50 万人口；今天联邦区已超过 280 万，而规划区本身约 21 万，多数人住在卫星城与周边。它有「没有街角」的超级街区、分离的功能与宏伟轴线；Scott 说，它像一座从空中被设计出来的城市。</p>
+          <p><b>注意：</b>它由 Lúcio Costa 与 Oscar Niemeyer 设计，<b>不是</b>勒·柯布西耶；巴西当时也不是威权政体。</p>
+        </div>
+      </div>
+      <p>这两座城市不是「完全失败」。昌迪加尔与巴西利亚都提供了真实的住房、行政能力、公共空间与象征意义；巴西利亚甚至在「脱离旧巴西城市」的意义上相当成功。但如果以「改造居民生活、让他们爱上新城市」为标准，Scott 说成功就小得多。规划出的城市需要被「计划外的城市」供养：卫星城、非正式聚落、摊贩、家政工、通勤者与各种未被写进总图的实践。正如 Scott 所说：<b>「计划中的巴西利亚，在无数方面是被非计划的巴西利亚供养的。」</b></p>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 柯布西耶没有设计巴西利亚</span>
+        这是一个常见错误。巴西利亚的总平面由 Lúcio Costa 设计，主要公共建筑由 Oscar Niemeyer 设计；勒·柯布西耶的直接实践在昌迪加尔。Scott 把柯布西耶与巴西利亚放在一起，是因为 CIAM 的功能城市教义与柯布西耶在昌迪加尔的实践，而不是因为他是巴西利亚的设计者。
+      </div>
+      <div class="callout">
+        <span class="tag-line">常见误读</span>
+        <p>把巴西利亚与昌迪加尔说成「威权工程」，或把高度现代主义城市等同于「极权城市」，都不准确。它们产生于非威权政体；真正的问题是<b>国家主导、专家中心、参与不足与功能分离</b>，而不是「只有独裁者才会建新城」。反过来，也不能因为它们是民主国家建的，就忽略被迁走、被排除、被边缘化的人。</p>
+      </div>
+
+      <h2><span class="h2no">4.4</span>街面：Jane Jacobs 的反驳</h2>
+      <p>在 Scott 的叙述里，Jane Jacobs 是勒·柯布西耶的「批评者」：不是反规划的自由放任主义者，而是一位从街面观察城市的记者与活动家。她在 1961 年的《美国大城市的死与生》里提出：城市的活力来自<b>混合用途</b>、<b>短街区</b>、<b>老建筑</b>与<b>足够密的街道</b>；来自店主、行人与居民彼此看见的「街道之眼」。安全不是靠警察或围墙，而是靠日常的、非正式的相互照看。</p>
+      <p>Jacobs 批评规划者把城市当成一件从空中欣赏的艺术品：他们看到的是构图、绿地率与交通流线，看不到街角的杂货店、放学后的孩子、在门口修鞋的老人。Scott 说，这种规划把城市做成了「标本」：看起来整齐、固定、可控，却失去了让城市活着的复杂关系。</p>
+      <p>Jacobs 也有她的局限：她有时被批评为忽视资本、开发商与结构性不平等的作用；她并不是说「老城市的一切都好」。Scott 也没有把她当成万能药方。她的价值在于提供了一种<b>观看位置</b>：从街面看，城市不是一张总图，而是无数条互相依赖的日常路线；第一张地图如果压过第二张地图，城市就会变得「整齐但不厚」。</p>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 不是「老街更好」</span>
+        Scott 并不浪漫化旧城：老街也可能拥挤、肮脏、危险、充满剥削。他强调的是，高度现代主义规划用一张薄地图替代了复杂的城市生活，并把这种替代当成进步本身。
+      </div>
+      <div class="keyline">
+        <span class="keyline-k">本图幅带走</span>
+        <p>空中视角能看见流线、卫生与秩序，却看不见摊位、树荫与照看；街面视角能看见生活，却容易忽略交通、污染与住房危机。好的城市治理，需要让两种视角同时在场，而不是让其中一张地图独占现实。</p>
+      </div>
+
+      <h2><span class="h2no">4.5</span>成就、代价与今天的城市</h2>
+      <p>Scott 对高度现代主义城市的评价是双面的：它给城市带来了真实的公共品，也删掉了真实的城市生活。巴西利亚与昌迪加尔的公共建筑、住房、卫生与行政能力不应被否认；巴黎的供水、下水道、公园与交通改善也是真实的。问题在于，这些成就的代价是否被公平分配，以及城市是否还有空间让居民去修改、补充与重新使用。</p>
+      <p>今天的故事换了布景，逻辑却相似：新城、智慧城市、城市更新、形象工程、功能分区与「脏乱差」整治。它们常常带着真实的改善愿望：更安全的街道、更干净的空气、更好的住房。判断它们是否重演高度现代主义的错误，可以回到几个老问题：谁被迁走？谁的非正式生活被当成「杂乱」？规划图里的「效率」是谁的效率？居民有没有真正参与定义问题，还是只在方案公布后被通知？</p>
+      <p>Scott 给的并不是「不要规划」：城市需要供水、排水、交通、消防与公共卫生；问题在于规划是否愿意承认自己是一张简化图，是否给街面留下位置、给居民留下修改权。下一张图幅会走向另一种「计划者」：不是建筑师，而是自称掌握历史规律与科学诊断的革命政党。</p>
+    </div>
+
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 奥斯曼的年份</span>
+        Haussmann 改造通常断代为 1853–1870 年；Scott 有时写作 1853–1869。巴黎霍乱为 1832 年（约 1.8–2 万人死亡），不是 1831 年。本教程采用通行史实。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 高度现代主义 ≠ 威权</span>
+        巴西利亚与昌迪加尔是国家主导、专家中心的高度现代主义城市，但都不是威权政体。把「规划失败」全部归因于威权，会让我们看不清民主国家里同样存在的参与不足与专家傲慢。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 行政首都效应</span>
+        Scott 注意到，高度现代主义城市最容易在新建的行政首都实现：没有旧街、没有大量原有居民、没有历史包袱。巴西利亚、昌迪加尔、堪培拉、伊斯兰堡、阿布贾、多多马都在这个名单上。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 两张地图</span>
+        Scott 在结论里把城市经验提炼成「两张活动地图」：规划师的流线图，与人们实际移动、停留、交往的轨迹。第 10 图幅会再回到它。
+      </div>
+      <div class="keyline">
+        <span class="keyline-k">回看实验</span>
+        <p>把三个改造开关全打开，再滑回 0 米：你看到了什么？如果只能保留一个开关，你会保留哪一个？谁为这个选择买单？</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= 小测 ================= -->
+<section class="prose" id="quiz">
+  <h2><span class="h2no">4.Q</span>小测：把两种视角分开</h2>
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">关于奥斯曼的巴黎改造，哪一项更准确？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它只是审美工程，没有改善卫生与交通</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它只是军事工程，与地产和阶级无关</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它带来卫生、供水、交通与市容改善，也伴随拆迁、地产投机、军事控制与穷人外迁</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它完全消除了巴黎的街垒与起义</span></button>
+    <p class="explain"><b>解析：</b>C 正确。奥斯曼改造是卫生、交通、市容、军事、地产与阶级重组的混合体：既带来真实的公共改善，也把大量工人与穷人挤到外围。A、B 各执一端；D 与史实不符（1871 年公社起义仍有街垒，最后退到 Belleville）。</p>
+  </div>
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">关于巴西利亚与昌迪加尔，哪一项更准确？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它们都是威权政体的工程，证明高度现代主义必然导向威权</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它们产生于非威权政体，是国家主导、专家中心的高度现代主义城市，有成就也有参与不足</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它们都由勒·柯布西耶设计</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它们完全失败，没有任何公共价值</span></button>
+    <p class="explain"><b>解析：</b>B 正确。巴西利亚由 Lúcio Costa 与 Oscar Niemeyer 设计，昌迪加尔由勒·柯布西耶团队接手；两座城市都产生于非威权政体。它们有真实的住房、行政与公共空间成就，也有功能分离、参与不足与「计划外城市」的问题。A 把组合条件误读成必然规律；C、D 与史实不符。</p>
+  </div>
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">Jane Jacobs 对高度现代主义城市的批评，核心最接近哪一项？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>城市活力来自混合用途、短街区、老建筑与街道之眼，而规划者从空中把城市当成艺术品</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>城市根本不需要任何规划</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>老街永远比新城好，应该冻结一切改造</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>城市应该完全交给市场，政府不应介入</span></button>
+    <p class="explain"><b>解析：</b>A 正确。Jacobs 的核心是街面视角：混合用途、短街区、老建筑、密度与「街道之眼」共同维持安全与活力；她批评把城市当艺术品、标本化的规划。她不是自由放任主义者，也不反对一切规划；B、C、D 都把她的立场推成了极端。</p>
+  </div>
+</section>
+
+<!-- ================= 外业记录 ================= -->
+<section class="field-notes" data-note="ch04-note">
+  <div class="field-notes-head">
+    <div>
+      <span class="field-notes-kicker">外业记录 · FIELD NOTES</span>
+      <h2 class="field-notes-title">第 04 图幅 · 一条街的两种视角</h2>
+    </div>
+    <span class="field-notes-status" data-note-status>自动保存在本机</span>
+  </div>
+  <div class="field-notes-body">
+    <p>选一条你熟悉的街或一个街区，分别写下「空中看」与「街面看」：规划图或导航地图会把它画成什么？走在这条街上，你又看见哪些地图上不存在的用途、关系与时间？最近一次改造，删掉了什么，又补上了什么？</p>
+    <textarea class="memo" rows="6" aria-label="第 04 图幅外业记录" placeholder="例如：地图上那条街是「城市支路」，但下午四点半以后，它其实是附近小学的接送区、菜摊和老人的棋牌角……"></textarea>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer class="pagefoot">
+  <div class="pagefoot-top">
+    <button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+    <span class="small muted">进度只保存在你的浏览器里。</span>
+  </div>
+  <p class="pagefoot-note">声明：本页为教学转述与原创互动设计，不含原书正文；历史案例据 James C. Scott《国家的视角》第 4 章及其引用研究，转述为大意。实验街区与读数均为教学示意，不是对任何真实城市的评估。巴西利亚与昌迪加尔不是威权政体；奥斯曼改造为 1853–1870 年；勒·柯布西耶没有设计巴西利亚。</p>
+  <nav class="pager" data-pager aria-label="翻页"></nav>
+  <div class="foot-mark">
+    <span>SEEING LIKE A STATE · SHEET 04 / 10</span>
+    <span>清晰性测绘室 · 离线可读</span>
+  </div>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var map = $("c04-map");
+  var alt = $("c04-alt");
+  var PRESETS = {
+    haussmann: {
+      road: true, zoning: false, clear: true, alt: 500,
+      label: "奥斯曼式林荫大道",
+      note: "林荫大道、拆除旧街与地产重组：交通、卫生与市容改善，同时把沿街生活与穷人挤到外围。"
+    },
+    corbusier: {
+      road: true, zoning: true, clear: true, alt: 500,
+      label: "柯布西耶式塔楼公园",
+      note: "塔楼、绿地与功能分离：采光、卫生与秩序提升，街道之死、步行尺度与混合用途大幅消失。"
+    },
+    incremental: {
+      road: false, zoning: false, clear: false, alt: 0,
+      label: "渐进更新",
+      note: "保留混合用途与小街巷，小步改善：街面是活的，但交通、卫生与住房问题不会自动消失。"
+    }
+  };
+  var state = { road: false, zoning: false, clear: false, alt: 0, preset: "incremental" };
+  var viewNames = ["街面", "街面", "街面", "屋顶", "鸟瞰", "规划图"];
+
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+  function viewInfo(a) {
+    if (a < 80) return { name: "街面", text: "<b>0 m · 街面：</b>你看见摊位、树荫、熟人、孩子与混合用途。站在这里，很难把这条街叫作「混乱」。" };
+    if (a < 220) return { name: "屋顶", text: "<b>约 100–200 m · 屋顶：</b>院落、巷口与街面经济开始糊成斑块。你还能看见树与人，但已经听不见他们说什么。" };
+    if (a < 380) return { name: "鸟瞰", text: "<b>约 250–350 m · 鸟瞰：</b>街道变成流线，店铺变成屋顶，摊位变成小点。规划图的语言开始接管。" };
+    return { name: "规划图", text: "<b>500 m · 规划图：</b>生活变成图例，秩序变成可计算的形状。你看见的是效率、分区与可改造性；看不见的是谁在这里吃饭、等孩子与谋生。" };
+  }
+
+  function calc() {
+    var order = 30, vitality = 90, walk = 88, disp = 0;
+    if (state.road) { order += 18; vitality -= 14; walk -= 12; disp += 12; }
+    if (state.zoning) { order += 16; vitality -= 22; walk -= 8; disp += 6; }
+    if (state.clear) { order += 26; vitality -= 28; walk -= 12; disp += 38; }
+    return { order: clamp(order, 0, 100), vitality: clamp(vitality, 0, 100), walk: clamp(walk, 0, 100), disp: clamp(disp, 0, 100) };
+  }
+
+  function paint() {
+    var a = Number(state.alt);
+    var t = a / 500;
+    var street = document.getElementById("c04Street");
+    var aerial = $("c04Aerial");
+    if (street) street.style.opacity = String(1 - 0.75 * t);
+    if (aerial) aerial.style.opacity = String(t);
+    map.classList.toggle("is-road", state.road);
+    map.classList.toggle("is-zoning", state.zoning);
+    map.classList.toggle("is-clear", state.clear);
+    alt.value = a;
+    alt.setAttribute("aria-valuetext", a + " 米，" + viewInfo(a).name);
+    $("c04-alt-val").textContent = a + " m · " + viewInfo(a).name;
+    $("c04-viewcap").textContent = a + " m · " + viewInfo(a).name;
+    $("c04-viewtext").innerHTML = viewInfo(a).text;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-c04-view]"), function (b) {
+      var on = Number(b.dataset.c04View) === a;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-c04-preset]"), function (b) {
+      var on = state.preset === b.dataset.c04Preset;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-c04-tog]"), function (cb) {
+      cb.checked = !!state[cb.dataset.c04Tog];
+    });
+    var m = calc();
+    $("c04-order").innerHTML = m.order + "<small>/100</small>";
+    $("c04-vitality").innerHTML = m.vitality + "<small>/100</small>";
+    $("c04-walk").innerHTML = m.walk + "<small>/100</small>";
+    $("c04-displace").innerHTML = m.disp + "<small>/100</small>";
+    var on = [];
+    if (state.road) on.push("拓宽主干道");
+    if (state.zoning) on.push("功能分区");
+    if (state.clear) on.push("拆除旧街建塔楼");
+    var verdict;
+    if (!on.length) {
+      verdict = "<b>渐进更新：</b>街面是活的，但空中秩序很低。交通、卫生与住房问题不会自动消失；从规划图看，这里拥挤、杂乱、难以管理。";
+    } else if (m.order >= 75) {
+      verdict = "<b>" + on.join(" + ") + "：</b>空中秩序提到 " + m.order + "，流线、分区与地块一目了然。但街面活力降到 " + m.vitality + "，步行便利 " + m.walk + "，搬迁成本 " + m.disp + "。规划图漂亮，生活的账要另算。";
+    } else {
+      verdict = "<b>" + on.join(" + ") + "：</b>秩序与活力开始交换：空中秩序 " + m.order + "，街面活力 " + m.vitality + "，步行便利 " + m.walk + "，搬迁成本 " + m.disp + "。没有免费的选择，问题是谁有权决定哪本账更重要。";
+    }
+    $("c04-verdict").innerHTML = verdict;
+    var label = state.preset ? PRESETS[state.preset].label : "自定义改造";
+    $("c04-status").textContent = a + " m · " + viewInfo(a).name + " · " + label;
+  }
+
+  function setPreset(key) {
+    var p = PRESETS[key];
+    if (!p) return;
+    state = { road: p.road, zoning: p.zoning, clear: p.clear, alt: p.alt, preset: key };
+    paint();
+  }
+  function setCustom() {
+    state.preset = null;
+    paint();
+  }
+
+  alt.addEventListener("input", function () {
+    state.alt = Number(alt.value);
+    state.preset = null;
+    paint();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c04-view]"), function (b) {
+    b.addEventListener("click", function () {
+      state.alt = Number(b.dataset.c04View);
+      state.preset = null;
+      paint();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c04-preset]"), function (b) {
+    b.addEventListener("click", function () { setPreset(b.dataset.c04Preset); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c04-tog]"), function (cb) {
+    cb.addEventListener("change", function () {
+      state[cb.dataset.c04Tog] = cb.checked;
+      state.preset = null;
+      state.alt = 500;
+      paint();
+    });
+  });
+  $("c04-reset").addEventListener("click", function () { setPreset("incremental"); });
+  $("c04-compare-btn").addEventListener("click", function () {
+    state.alt = 0;
+    state.preset = null;
+    paint();
+    var stage = document.querySelector(".c04-stage");
+    if (stage) stage.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  });
+
+  setPreset("incremental");
+})();
+</script>
+</body>
+</html>

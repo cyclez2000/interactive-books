@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 图幅 · 城市、人与语言：把公民编进表格 · 国家的视角</title>
+<meta name="description" content="用「一户口普查表」把一户五口人填进官方分类：固定姓氏、catasto、语言标准化与可读城市如何塑造「被看见」与「被遗漏」。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script>(function(){try{var t=localStorage.getItem('legibility-theme');if(t!=='field'&&t!=='night'){var g=localStorage.getItem('ib-theme');if(g==='dark')t='night';else if(g==='light')t='field';else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='night';}if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* ===== 第 02 图幅私有样式 c02- ===== */
+.c02-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 18px; align-items: start; }
+.c02-left, .c02-right { min-width: 0; }
+.c02-people { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+.c02-person-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); padding: 6px 9px; border-radius: var(--R); font: 500 11px/1.4 var(--sans); }
+.c02-person-btn .dot { width: 6px; height: 6px; background: var(--line-strong); display: inline-block; }
+.c02-person-btn.done .dot { background: var(--moss); }
+.c02-person-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.c02-person-btn.on { border-color: var(--red); background: var(--red-wash); color: var(--ink); }
+.c02-person-btn.on .dot { background: var(--red); }
+
+.c02-card { border: 1px solid var(--line); background: color-mix(in srgb, var(--sheet) 76%, transparent); padding: 12px 13px 12px; border-radius: var(--R); }
+.c02-card-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 4px; }
+.c02-card-top h3 { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ink); }
+.c02-card-top span { font: 500 8.5px/1.5 var(--mono); letter-spacing: .06em; color: var(--muted); }
+.c02-local { margin: 0 0 11px; padding: 7px 9px; border-left: 2px solid var(--gold); background: var(--gold-soft); font-family: var(--hand); font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.c02-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.c02-field label { display: block; font: 500 8.5px/1.5 var(--mono); letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+.c02-select { width: 100%; border: 1px solid var(--line-strong); background: var(--dark-2); color: var(--ink); padding: 7px 8px; border-radius: var(--R); font-size: 12px; line-height: 1.5; }
+.c02-select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px var(--red-wash); }
+.c02-supp { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 11.5px; line-height: 1.7; color: var(--ink-2); cursor: pointer; }
+.c02-supp input { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--red); flex: none; }
+.c02-supp b { color: var(--ink); font-weight: 600; }
+.c02-supp span { display: block; color: var(--muted); font-size: 10.5px; margin-top: 1px; }
+.c02-person-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.c02-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+.c02-metrics .readout { padding: 9px 10px; }
+.c02-metrics .readout-v { font-size: 23px; }
+.c02-summary { border: 1px solid var(--line); background: color-mix(in srgb, var(--sheet) 76%, transparent); border-radius: var(--R); padding: 10px 11px; }
+.c02-summary h4 { margin: 0 0 7px; font-size: 12.5px; line-height: 1.5; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.c02-summary h4 span { font: 500 8.5px/1.5 var(--mono); color: var(--muted); font-weight: 400; }
+.c02-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.c02-table th { text-align: left; padding: 5px 6px; font: 500 8px/1.4 var(--mono); letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); text-transform: uppercase; }
+.c02-table td { padding: 6px 6px; border-bottom: 1px dashed var(--line); color: var(--ink-2); line-height: 1.55; vertical-align: top; }
+.c02-table tr:last-child td { border-bottom: 0; }
+.c02-table td.nm { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.c02-table td.empty { color: var(--gold); font-family: var(--hand); }
+.c02-table .supp-mark { font: 500 8px/1.5 var(--mono); color: var(--moss); }
+.c02-conseq { margin: 10px 0 0; padding: 9px 10px; border-left: 3px solid var(--red); background: var(--red-wash); font-size: 11.5px; line-height: 1.78; color: var(--ink-2); }
+.c02-conseq ul { margin: 0; padding-left: 1.1em; }
+.c02-conseq li { margin: 0 0 4px; }
+.c02-conseq li:last-child { margin-bottom: 0; }
+.c02-conseq li::marker { color: var(--red-deep); }
+.c02-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.c02-foot .hint { font-size: 10.5px; line-height: 1.7; color: var(--muted); margin-left: auto; }
+
+.c02-namefold { margin: 20px 0; border: 1px solid var(--line); background: var(--sheet); padding: 14px 15px 13px; }
+.c02-namefold-k { font: 500 8.5px/1.4 var(--mono); letter-spacing: .12em; color: var(--red-deep); text-transform: uppercase; margin: 0 0 5px; }
+.c02-namefold h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.c02-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0; font-family: var(--hand); font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.c02-chain span { border: 1px dashed var(--line-strong); padding: 2px 6px; }
+.c02-chain b { font-family: var(--mono); font-size: 10px; color: var(--red-deep); font-weight: 500; }
+.c02-namefold p { margin: 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+
+@media (max-width: 1040px) {
+  .c02-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .c02-fields { grid-template-columns: 1fr; gap: 6px; }
+  .c02-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c02-metrics .readout-v { font-size: 20px; }
+  .c02-foot .hint { margin-left: 0; width: 100%; }
+  .c02-table th:nth-child(4), .c02-table td:nth-child(4) { display: none; }
+}
+</style>
+</head>
+<body data-page="chapter" data-chapter="ch02">
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<nav class="topbar" aria-label="全站导航">
+  <a class="brand" href="../index.html">
+    <img src="../favicon.svg" class="brand-mark" alt="">
+    <span class="brand-text">
+      <span class="brand-title">国家的视角</span>
+      <span class="brand-sub">清晰性测绘室 · Seeing Like a State</span>
+    </span>
+  </a>
+  <span class="tb-spacer"></span>
+  <a class="tb-back" href="../../../index.html">← 书房</a>
+  <span class="tb-mid">图幅 02 / 10 · PART I</span>
+  <span class="tb-title">城市、人与语言</span>
+  <button class="tb-theme" data-theme-toggle type="button">夜测</button>
+</nav>
+
+<main class="wrap" id="main">
+
+<header class="opener">
+  <div class="opener-top">
+    <span class="sheet-no">图幅 02 / 10</span>
+    <span class="part">PART I · 可读的世界</span>
+    <span class="readtime">约 26 分钟 · 1 个现场实验</span>
+  </div>
+  <div class="opener-grid">
+    <div class="opener-num" aria-hidden="true">02</div>
+    <div class="opener-main">
+      <h1>城市、人与语言：<br>把公民编进表格</h1>
+      <p class="opener-en">CITIES, PEOPLE, AND LANGUAGE · A FIELD INSTRUMENT</p>
+      <p class="lede">国家要征税、征兵、发证、配给、办学校，先得知道「谁是谁」。于是，父名链被折成固定姓，一户人家的多重生计被压进「主要职业」一栏，地方语言被要求在学校与法院里换成官方语言。这一张图幅让你亲手填一张普查表：看看什么被写进格子，什么只能留在表外。</p>
+      <p class="bookmap">原书对应：<b>第 2 章「城市、人与语言」（大意）</b> · 固定姓氏 · 普查与 catasto · 语言标准化 · 可读的城市 · 官方身份</p>
+    </div>
+  </div>
+  <div class="opener-meta">
+    <div class="meta"><span class="k">原书</span><span class="v">第 2 章 · Cities, People, and Language</span></div>
+    <div class="meta"><span class="k">现场实验</span><span class="v"><b>一户口普查表</b> · 五口之家 · 标准表与补充栏</span></div>
+    <div class="meta"><span class="k">关键词</span><span class="v">固定姓氏 · 人口登记 · 官方身份 · 内部殖民</span></div>
+  </div>
+</header>
+
+<!-- ================= 现场实验 ================= -->
+<section class="lab" aria-labelledby="c02-lab-title">
+  <header class="lab-head">
+    <div class="lab-head-main">
+      <p class="lab-kicker">现场实验 02 · FIELD INSTRUMENT</p>
+      <h2 class="lab-title" id="c02-lab-title">一户口普查表</h2>
+      <p class="lab-intro">你是镇上的普查员，要给王阿禾一家五口填一张表。表上每格只能选一个答案；可这家人种田、做木工、赶集卖菜、照护老人、在城里做装修、借住帮工、读职校。先按「标准填法」把表填完，看看它记下了什么、漏掉了什么；再勾选「补充栏」，或者自己改选项，看看这张表会怎样被使用。</p>
+    </div>
+    <span class="lab-status" id="c02-status" aria-live="polite">尚未填写 · 请选择家庭成员</span>
+  </header>
+
+  <div class="lab-body">
+    <div class="c02-layout">
+      <div class="c02-left">
+        <div class="c02-people" id="c02-people" role="group" aria-label="选择家庭成员"></div>
+        <div class="c02-card" id="c02-card">
+          <div class="c02-card-top"><h3 id="c02-name">王阿禾</h3><span id="c02-role">户主 · 52 岁</span></div>
+          <p class="c02-local" id="c02-local"></p>
+          <div class="c02-fields">
+            <div class="c02-field">
+              <label for="c02-rel">与户主关系</label>
+              <select class="c02-select" id="c02-rel"></select>
+            </div>
+            <div class="c02-field">
+              <label for="c02-job">主要生计</label>
+              <select class="c02-select" id="c02-job"></select>
+            </div>
+            <div class="c02-field">
+              <label for="c02-res">常住地</label>
+              <select class="c02-select" id="c02-res"></select>
+            </div>
+          </div>
+          <label class="c02-supp"><input type="checkbox" id="c02-supp"><span><b>补充栏：登记表外事实</b><span id="c02-supp-text">把这位成员的第二职业、照护、借住或往返情况补进记录。</span></span></label>
+          <div class="c02-person-actions">
+            <button class="btn btn-ghost btn-small" type="button" id="c02-prev">← 上一位</button>
+            <button class="btn btn-ghost btn-small" type="button" id="c02-next">下一位 →</button>
+          </div>
+        </div>
+        <div class="c02-foot">
+          <button class="btn btn-primary btn-small" type="button" id="c02-standard">按标准填法</button>
+          <button class="btn btn-ghost btn-small" type="button" id="c02-revised">改一版表：补录表外事实</button>
+          <button class="btn btn-ghost btn-small" type="button" id="c02-reset">清空重填</button>
+          <span class="hint">操作提示：切换家庭成员，逐项选择；任何改动都会立刻更新右侧读数。</span>
+        </div>
+      </div>
+
+      <aside class="c02-right" aria-label="表格读数">
+        <div class="c02-metrics">
+          <div class="readout"><span class="readout-k">可读性</span><span class="readout-v" id="c02-readable">0<small>%</small></span></div>
+          <div class="readout readout-red"><span class="readout-k">表外事实</span><span class="readout-v" id="c02-outside">10<small>项</small></span></div>
+          <div class="readout readout-moss"><span class="readout-k">已登记人数</span><span class="readout-v" id="c02-count">0<small>/5</small></span></div>
+        </div>
+        <div class="c02-summary">
+          <h4>官方表格会这样记 <span>教学示意</span></h4>
+          <table class="c02-table" aria-label="普查表汇总">
+            <thead><tr><th>成员</th><th>与户主</th><th>主要生计</th><th>常住地</th></tr></thead>
+            <tbody id="c02-tbody"></tbody>
+          </table>
+          <div class="c02-conseq" id="c02-conseq" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="lab-foot">
+    <button class="btn btn-ghost btn-small" type="button" id="c02-compare">标准表 / 补充栏 对比</button>
+    <span class="hint">同一户人，两种填法：可读性几乎不变，但「表外事实」从 10 项变成 0 项。被看见，也是一种权力。</span>
+  </footer>
+  <p class="lab-note"><b>边界提示：</b>王阿禾一家是教学合成的虚构家庭，不对应真实个人；普查与分类的后果因国家、时代与政策而不同。普查也可以保护权利（如学籍、医保、养老、语言服务、反歧视统计），不只是控制。Scott 原书没有独立成节的「人口普查」；本实验综合了他在第 2 章讨论的 catasto、永久姓氏、语言与城市可读性。</p>
+</section>
+
+<!-- ================= 正文 ================= -->
+<section class="prose">
+  <div class="prose-grid">
+    <div class="prose-main">
+      <h2><span class="h2no">2.1</span>国家为什么要给「人」编索引</h2>
+      <p>把土地画成地籍图之后，国家还要回答另一个问题：这块地是谁的？谁该交税、谁该服兵役、谁有资格投票、谁可以领救济、谁的孩子该上学？在前现代国家，这些问题往往是通过地方共同体来回答的：税由村社或领主代收，征兵靠地方头人，纠纷靠习惯与长老。国家并不直接「看见」每一个个人；它看见的是村落、家族、等级与地方权力。</p>
+      <p>现代国家要直接面对个人。它需要一套能跨地区、跨世代追踪的索引：固定姓氏、人口登记、身份证件、普查表、地址与门牌。Scott 把这称为「官方身份」的制造：它让一个人从地方关系网里被抽出来，变成国家可以识别、比较、征税、动员与服务的单位。这既是治理能力的飞跃，也是身份的简化。</p>
+      <p>这套索引有真实的解放性。固定姓氏与登记让普通人能在法庭上主张财产、继承与契约；普查让边缘群体第一次被计入资源配置；身份证件让流动人口可以在陌生城市开户、租房、就医。没有这些「可读性」，现代公民权几乎无法运作。但同一套工具也可以被用来隔离、征召、驱逐与监控。关键不在「要不要登记」，而在<b>登记什么、由谁定义、能否修改</b>。</p>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 从「户」到「个人」</span>
+        传统税册常以「户」或「村社」为单位，国家看不清户内的分配；现代普查与身份证把每个人变成可单独识别的单位。这也改变了家庭内部的关系：谁被算作「户主」、谁被算作「 dependents」，本身就会影响资源与权力。
+      </div>
+
+      <h2><span class="h2no">2.2</span>从父名链到固定姓</h2>
+      <p>在固定姓氏普及以前，许多欧洲人使用父名链：我是谁的儿子，我父亲是谁的儿子，一路往上。Scott 引用了威尔士的一个例子：一位男子在法庭上报出长长的父名链，<i>Thomas Ap William, Ap Thomas, Ap Richard, Ap Hoel, Ap Evan Vaughan</i>；在村里，这串名字足以说明他是谁、属于哪一支；但法庭既不知道 Thomas，也不知道 William，根本无法把他和别的「Thomas 之子」区分开。法官于是要求他「放弃旧的方式」，改用一个固定姓；他后来以自己主要居所的地名，改称 <b>Moston</b>。</p>
+      <p>这不是一个孤立的趣闻。国家需要把「谁是谁」变成可以从中央检索的索引：收税、征兵、登记财产、审理继承、组织选举、发放福利。佛罗伦萨 1427 年的 <b>catasto</b> 是一次试图清点家庭、财富与人口的著名普查；Scott 说，当时约三分之一的佛罗伦萨家庭有第二个名称，次级城镇约五分之一，乡村约十分之一；直到 17 世纪，最偏远的地区才普遍采用固定姓。菲律宾在 1849 年由总督 Clavería 下令推行西式姓氏目录（catalogo），按字母分配给各市镇；教师、神父与官员负责推行，国家预期税收会增加，但 1872 年的普查仍然失败，1896 年革命前又试过一次，直到 20 世纪多数人才使用官方姓。</p>
+      <div class="c02-namefold">
+        <p class="c02-namefold-k">NAME FOLD · 教学简化</p>
+        <h4>把一串父名，折成一个可检索的姓</h4>
+        <div class="c02-chain"><span>Thomas</span><b>ap</b><span>William</span><b>ap</b><span>Thomas</span><b>ap</b><span>Richard</span><b>ap</b><span>Hoel</span><b>ap</b><span>Evan Vaughan</span><b>→</b><span>Moston</span></div>
+        <p>口令：把「我是谁的儿子」折成「我属于哪个可检索的名字」。对法庭与税吏，这解决了识别问题；对村里人，它可能抹掉了家族、辈分与地方关系的细节。Scott 在注 51 中记录了这个威尔士案例；本图用简化方式呈现，不对应完整的姓名史。</p>
+      </div>
+      <p>固定姓氏不是一蹴而就的「自然进化」，而是国家、教会、地主与普通人之间的长期博弈。它有时伴随强制，有时被地方主动采用；它制造了「官方姓名」与「地方称呼」长期并存的局面。Scott 说，国家用姓氏把人口变成可识别的个人，但这一过程也留下了抵抗、改写与双重身份的空间：同一个人可以在税册上叫一个名字，在村里叫另一个名字。</p>
+      <div class="callout">
+        <span class="tag-line">常见误读</span>
+        <p>把固定姓氏与人口登记只当成「税收工具」，会漏掉它们更广的政治意义：它们同时是公民身份、征兵、财产、选举、福利与治安的装置，也塑造了「谁是本地人、谁算一家人」的日常想象。反过来，把它们只当成「压迫」也不准确：权利的主张、反歧视统计与公共服务，同样依赖被看见。</p>
+      </div>
+
+      <h2><span class="h2no">2.3</span>普查与分类：格子里的社会</h2>
+      <p>普查的核心不是「数人头」，而是<b>分类</b>：谁算一户？谁算劳动力？谁算就业、失业、照护、学生、外来人口？这些范畴不是从社会里自然长出来的，而是国家为了比较与治理而制定的。Scott 在讨论国家简化时，概括出几个特征：它是有利益的（服务于税收、军力或安全）、书面的、静态的、聚合的、标准化的。它通过统一编码、归类计数、再聚合成新的「事实」，把复杂的地方生活变成可比较的统计。</p>
+      <div class="compare" aria-label="地方生活中的身份与官方分类">
+        <div>
+          <h4><span class="dot"></span>生活里的身份：多重、流动、情境化</h4>
+          <ul>
+            <li>种田，也做木工、赶集卖菜；哪一项算「主要职业」？</li>
+            <li>在城里做装修，农忙与过节回家；常住地是哪里？</li>
+            <li>借住在舅舅家、帮忙照护、在职校读书；算「子女」「其他亲属」还是「学生」？</li>
+          </ul>
+        </div>
+        <div>
+          <h4><span class="dot blue"></span>表格里的身份：单一、稳定、可比较</h4>
+          <ul>
+            <li>一个「主要职业」，只能选一个。</li>
+            <li>一个「常住地」，只能填一个。</li>
+            <li>一个「与户主关系」，决定谁被算进家庭。</li>
+          </ul>
+          <p>分类让资源可以分配、政策可以评估，也让一些人和一些劳动在统计里消失。</p>
+        </div>
+      </div>
+      <p>分类会反过来塑造现实。Scott 说，国家的范畴一旦成为「权威的曲调」，人们就会跟着它起舞：为了让子女入学，家庭会调整户口与居住登记；为了拿到低保或补贴，人们会强调某一项身份；为了进入正规经济，摊贩会注册成「个体工商户」。这不一定是被动服从，很多是策略性的使用：人们会在国家给的格子里，为自己争取资源与承认。</p>
+      <div class="case">
+        <div class="case-meta"><span>案例档案 · 清晰性的两面</span><span class="case-id">CASE 02 / 阿姆斯特丹，1941</span></div>
+        <h3 class="case-title">一张人口地图，可以救命，也可以杀人</h3>
+        <p>Scott 在讨论城市可读性时，举了纳粹占领下阿姆斯特丹的例子：1941 年 5 月，市统计局制作了一张「本市犹太人分布图」，用点标出犹太居民集中的街区，每个点代表一定数量的人。这张图依赖既有的居民登记、商业登记与自我申报；占领当局随后利用这些信息，最终将约 65,000 名犹太人驱逐、杀害。</p>
+        <p>同一套清晰化技术，在公共卫生、消防、灾害救援与福利分配中也能救命：知道谁住在哪里、谁需要什么，是提供帮助的前提。Scott 的论点不是「登记必然作恶」，而是：<b>可读性本身是中性的能力，它服务谁、被谁掌握、有没有制衡，决定它成为什么。</b></p>
+      </div>
+      <p>这也是为什么分类总会引发争夺：谁有权定义「族群」「残障」「失业」「农村人口」？被分类的人能不能修改、申诉、拒绝？分类可以成为承认与资源的入口，也可以变成刻板印象与监控的标签。Scott 提醒我们，国家范畴一旦被制度化，就会成为人们必须回应的「权威曲调」；而人们也会反过来利用、改写与抵抗这些范畴。</p>
+
+      <h2><span class="h2no">2.4</span>语言、城市与「被看见」的代价</h2>
+      <p>把人群编进表格之外，国家还要让他们彼此可沟通、可管理。语言标准化是另一把关键工具：通过学校、法院、行政文书与媒体，推行一种官方语言，把其它语言变成「方言」「口音」或「土话」。Scott 借 Eugen Weber 的《农民变成法国人》讨论「内部殖民」：在法国，标准法语与以巴黎为中心的学校、道路、铁路与行政网络，把边缘地区逐渐纳入中央；这扩大了公民机会与国家整合，也把地方语言与文化降格为「落后」。</p>
+      <p>城市则把这种可读性推到空间里：街道被命名、编号，门牌号让每个地址可以被找到；网格与大道让交通、治安与税收更易管理。Scott 在第 2 章里也讨论了奥斯曼的巴黎改造：大道、卫生与视线控制，把城市变成从中央可读的对象；第 4 图幅会把它作为「高度现代主义城市」展开。这里只需记住一个机制：<b>让城市可读，同时也是在重新分配谁可以出现在哪里、谁的生活方式会被当作需要清理的杂乱。</b></p>
+      <p>不过，标准化并不总是单向的压迫。官方语言可以让陌生人彼此沟通，让公民能在法院与学校主张权利，让边缘群体通过统一的身份类别获得承认与资源。问题在于，谁有资格定义「标准」，谁的语言被当作「方言」，谁在填表时被迫选择一个不属于自己的选项。Scott 没有给出「保留一切差异」的浪漫答案；他要求我们注意，清晰化在给某些人打开门的同时，也在给另一些人关上窗。</p>
+      <p>回到王阿禾一家：填完那张表，你会看到同一户人可以被记成「一户五口、两个劳动力、一个学生」，也可以被记成「五个有各自生计与照护责任的人」。两种记法都会影响他们能申请什么、被如何对待。下一张图幅会把这种「为了你好」的清晰化推向更大的尺度：当国家不仅画图、填表，还想按一张总图重新设计整个社会时，会发生什么？</p>
+      <div class="keyline">
+        <span class="keyline-k">本图幅带走</span>
+        <p>分类不是中性的描摹，而是选择：它决定谁被看见、谁被算作一家人、谁有资格获得资源。好的登记要能容纳多重生计、流动与照护，也要允许被登记的人参与定义与修改。</p>
+      </div>
+    </div>
+
+    <aside class="prose-aside" aria-label="旁注与延伸">
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 原书没有独立普查节</span>
+        Scott 在第 2 章没有单设「人口普查」一节，但讨论了佛罗伦萨 catasto、菲律宾姓氏法令、威尔士父名链、阿姆斯特丹 1941 年地图、语言标准化与城市可读性。本图把分散的线索组织成「填表」实验，是教学重构，不是原书章节标题。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 被看见的权利</span>
+        普查可以成为保护工具：语言权、残障认定、反歧视统计、医保与养老资格，都依赖被计入。问题不是「要不要看见」，而是「看见之后如何使用、由谁使用、能否拒绝与更正」。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 威尔士名字的出处</span>
+        Thomas Ap William 后改称 Moston 的记载在 Scott 第 2 章注 51。它不是「John, ap Thomas ap William」或「以村名为姓」的简化版本；本图采用原注的姓名顺序，并标明这是教学简化。
+      </div>
+      <div class="margin-note">
+        <span class="mn-k">旁注 · 内部殖民</span>
+        这不是说法国「殖民」了法国，而是借殖民研究的视角：中央语言、学校、道路与行政网络，如何在国家内部制造中心与边缘的等级。它既扩大机会，也压低地方语言与文化的地位。
+      </div>
+      <div class="keyline">
+        <span class="keyline-k">回看实验</span>
+        <p>在「标准填法」和「补充栏」之间，可读性几乎一样；变的是表外事实。想一想：如果你来设计这张表，你会增加哪一栏，又可能漏掉谁？</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= 小测 ================= -->
+<section class="prose" id="quiz">
+  <h2><span class="h2no">2.Q</span>小测：把分类的账算清</h2>
+  <div class="quiz" data-answer="c">
+    <span class="qno">第 1 题</span>
+    <p class="q-text">国家推动固定姓氏与人口普查，最直接的目的不包括哪一项？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>追踪税收、征兵与财产</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>为选举、福利与行政识别提供基础</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>让地方身份变得更丰富、更混杂</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>把人口变成可比较、可管理的单位</span></button>
+    <p class="explain"><b>解析：</b>C 正确（不包括）。固定姓氏与普查的驱动力是识别、追踪与治理；它们把复杂的身份压进可比较的官方分类，通常不是为了让身份更丰富。A、B、D 都是国家推动登记的直接动力；但要注意，这些工具也可能被边缘群体反过来用来主张权利与资源。</p>
+  </div>
+  <div class="quiz" data-answer="b">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">Scott 在讨论国家简化时，认为普查与登记这类工具有哪些特征？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>完全中立、只反映自然事实</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>有利益的、书面的、静态的、聚合的、标准化的</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>只服务于科学，不服务于税收或军事</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只存在于威权国家</span></button>
+    <p class="explain"><b>解析：</b>B 正确。Scott 概括国家简化的特征：它服务于特定利益（税收、军力、安全等），以书面形式固定下来，把流动的现实变成静态类别，再聚合成可比较的统计；它离不开标准化。A、C 忽略了利益与权力；D 与史实不符，民主国家同样依赖普查与登记。</p>
+  </div>
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">关于语言标准化与分类，哪一项最接近 Scott 的立场？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>它既扩大公民机会与平等，也制造文化等级与官方身份；分类会被争夺与改写</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>它纯粹是进步，没有任何代价</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它纯粹是压迫，应该完全取消官方语言与统计</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它只影响语言，不影响资源与权力</span></button>
+    <p class="explain"><b>解析：</b>A 正确。Scott 同时看到两面：标准语言与统一分类让公民能跨地区沟通、主张权利、获得服务；也把地方语言与文化降格，并把复杂身份压进官方范畴。人们会策略性地使用、改写与抵抗这些范畴。B、C 各执一端；D 忽略了分类与语言背后的资源分配和权力关系。</p>
+  </div>
+</section>
+
+<!-- ================= 外业记录 ================= -->
+<section class="field-notes" data-note="ch02-note">
+  <div class="field-notes-head">
+    <div>
+      <span class="field-notes-kicker">外业记录 · FIELD NOTES</span>
+      <h2 class="field-notes-title">第 02 图幅 · 一张表外的一个人</h2>
+    </div>
+    <span class="field-notes-status" data-note-status>自动保存在本机</span>
+  </div>
+  <div class="field-notes-body">
+    <p>想一个你填过的表，或一个你认识的人：哪一项真实的生活，比如第二职业、照护、借住、往返、语言，在表格里没有位置？如果让你加一栏，你会加什么？加进去之后，谁会更方便，谁又可能被更多地看见与归类？</p>
+    <textarea class="memo" rows="6" aria-label="第 02 图幅外业记录" placeholder="例如：我妈的「主要职业」一直填「退休」，但她每天照看两个孙子、给邻居带孩子、还在小区团购群里做团长……"></textarea>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer class="pagefoot">
+  <div class="pagefoot-top">
+    <button class="markdone" type="button" data-markdone>标记本图幅完成</button>
+    <span class="small muted">进度只保存在你的浏览器里。</span>
+  </div>
+  <p class="pagefoot-note">声明：本页为教学转述与原创互动设计，不含原书正文；历史案例据 James C. Scott《国家的视角》第 2 章及其引用研究，转述为大意。王阿禾一家为教学虚构家庭，普查后果因国家、时代与政策而异；分类也可能保护权利。Scott 原书没有独立成节的「人口普查」；本实验为教学重构。</p>
+  <nav class="pager" data-pager aria-label="翻页"></nav>
+  <div class="foot-mark">
+    <span>SEEING LIKE A STATE · SHEET 02 / 10</span>
+    <span>清晰性测绘室 · 离线可读</span>
+  </div>
+</footer>
+
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var OPT = {
+    rel: ["", "户主", "配偶", "子女", "父母", "其他亲属", "表上没有"],
+    job: ["", "农业", "外出务工", "个体经营", "家务与照护", "学生", "表上没有"],
+    res: ["", "本村", "本镇", "本市", "外地", "表上没有"]
+  };
+  var PEOPLE = [
+    { id: "wang", name: "王阿禾", role: "户主 · 52 岁", local: "种田之外，农闲做木工、赶集卖菜；家里的地、工与集市是一起转的。", hidden: ["农闲木工", "赶集卖菜"] },
+    { id: "li", name: "李阿妹", role: "妻子 · 48 岁", local: "种田、照护婆婆、养鸡卖蛋；她的劳动没有工资，却是家里现金流的一部分。", hidden: ["照护婆婆", "养鸡卖蛋"] },
+    { id: "chen", name: "陈氏", role: "母亲 · 76 岁", local: "编竹篮、照看孙辈；在村里是劳动，在表上常被写成「无业 / 家务」。", hidden: ["编竹篮", "照看孙辈"] },
+    { id: "xiao", name: "王小军", role: "儿子 · 24 岁", local: "在城里做装修工，农忙与过节回来；他的生活在两地之间。", hidden: ["跨市务工居住", "季节性往返"] },
+    { id: "zhen", name: "阿珍", role: "外甥女 · 17 岁", local: "借住在舅舅家，帮忙照护与农活，在镇上读职校；她既不是「子女」，也不只是「学生」。", hidden: ["借住与帮工", "职校学生"] }
+  ];
+  var state = { cur: 0, data: {} };
+  PEOPLE.forEach(function (p) { state.data[p.id] = { rel: "", job: "", res: "", supp: false }; });
+
+  function fillSelect(sel, opts) {
+    sel.innerHTML = opts.map(function (o, i) {
+      return '<option value="' + (o === "" ? "" : o) + '"' + (i === 0 ? " selected" : "") + '>' + (o === "" ? "请选择…" : o) + '</option>';
+    }).join("");
+  }
+  fillSelect($("c02-rel"), OPT.rel);
+  fillSelect($("c02-job"), OPT.job);
+  fillSelect($("c02-res"), OPT.res);
+
+  function paintPeople() {
+    $("c02-people").innerHTML = PEOPLE.map(function (p, i) {
+      var d = state.data[p.id];
+      var done = d.rel && d.job && d.res;
+      return '<button class="c02-person-btn' + (i === state.cur ? " on" : "") + (done ? " done" : "") + '" type="button" data-i="' + i + '" aria-pressed="' + (i === state.cur ? "true" : "false") + '"><span class="dot" aria-hidden="true"></span>' + p.name + '</button>';
+    }).join("");
+  }
+
+  function paintForm() {
+    var p = PEOPLE[state.cur];
+    var d = state.data[p.id];
+    $("c02-name").textContent = p.name;
+    $("c02-role").textContent = p.role;
+    $("c02-local").textContent = p.local;
+    $("c02-rel").value = d.rel;
+    $("c02-job").value = d.job;
+    $("c02-res").value = d.res;
+    $("c02-supp").checked = !!d.supp;
+    $("c02-supp-text").textContent = d.supp
+      ? "已补录：" + p.hidden.join("、") + "（会进入记录，也会进入分类与监控）。"
+      : "未补录：" + p.hidden.join("、") + " 目前不在表里。";
+    paintPeople();
+  }
+
+  function isFilled(d) { return d.rel && d.job && d.res; }
+  function outsideCount() {
+    var n = 0;
+    PEOPLE.forEach(function (p) {
+      var d = state.data[p.id];
+      if (!d.supp) n += p.hidden.length;
+    });
+    return n;
+  }
+  function paintResult() {
+    var fields = 0, peopleDone = 0, outside = outsideCount();
+    PEOPLE.forEach(function (p) {
+      var d = state.data[p.id];
+      [d.rel, d.job, d.res].forEach(function (v) { if (v) fields++; });
+      if (isFilled(d)) peopleDone++;
+    });
+    var readable = Math.round(fields / 15 * 100);
+    $("c02-readable").innerHTML = readable + "<small>%</small>";
+    $("c02-outside").innerHTML = outside + "<small>项</small>";
+    $("c02-count").innerHTML = peopleDone + "<small>/5</small>";
+
+    var html = "";
+    PEOPLE.forEach(function (p) {
+      var d = state.data[p.id];
+      function cell(v) { return v ? '<td>' + v + '</td>' : '<td class="empty">未填</td>'; }
+      html += '<tr><td class="nm">' + p.name + (d.supp ? ' <span class="supp-mark">＋补</span>' : '') + '</td>' + cell(d.rel) + cell(d.job) + cell(d.res) + '</tr>';
+    });
+    $("c02-tbody").innerHTML = html;
+
+    var notes = [];
+    var filled = peopleDone;
+    var wang = state.data.wang, li = state.data.li, chen = state.data.chen, xiao = state.data.xiao, zhen = state.data.zhen;
+    var household = 0, labor = 0, students = 0;
+    PEOPLE.forEach(function (p) {
+      var d = state.data[p.id];
+      if (d.rel && d.rel !== "表上没有") household++;
+      if (["农业", "外出务工", "个体经营"].indexOf(d.job) !== -1) labor++;
+      if (d.job === "学生") students++;
+    });
+    if (filled === 0) {
+      notes.push("表格还空着。每选一项，官方就会多一条关于这个家庭的「事实」。");
+    } else {
+      notes.push("按当前填写，表格会把这一家记成 <b>" + household + " 人</b>，其中劳动力 " + labor + " 人、学生 " + students + " 人。");
+    }
+    if (filled < 5) notes.push("还有 " + (5 - filled) + " 位成员未填完；在统计里，他们可能被记成空白、遗漏，或由别人代填。");
+    if (zhen.rel === "表上没有") notes.push("阿珍被写成「表上没有」：她可能不被算作家庭成员，难以随迁、申请学籍或补助。");
+    else if (zhen.rel === "其他亲属" && !zhen.supp) notes.push("阿珍以「其他亲属」登记：她进入了家庭，但借住、帮工与职校生活的细节仍在表外。");
+    if (xiao.res === "本村") notes.push("王小军被记为本村常住：跨市务工的社保、居住与子女教育登记容易被漏掉。");
+    if (li.job === "农业") notes.push("李阿妹被记为农业：照护与卖蛋收入不进入劳动统计，她的双重负担在表上看不见。");
+    if (chen.job === "家务与照护") notes.push("陈氏的照护被记为家务：看得见角色，看不见劳动与经济贡献。");
+    if (wang.job === "农业" && !wang.supp) notes.push("王阿禾的木工与集市卖菜，被折叠进「农业」一项。");
+    if (outside > 0) notes.push("还有 <b>" + outside + " 项表外事实</b>没有进入记录；它们在申请政策时不会自动存在。");
+    if (outside === 0 && filled === 5) notes.push("补充栏把表外事实写进了记录。但请记住：被看见也是一把双刃剑：登记会带来资源，也会带来分类、监控与标签。");
+    if (notes.length > 4) notes = notes.slice(0, 4);
+    $("c02-conseq").innerHTML = "<ul>" + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>";
+
+    var status;
+    if (filled === 0) status = "尚未填写 · 请选择家庭成员";
+    else status = "可读性 " + readable + "% · 表外 " + outside + " 项 · " + peopleDone + " / 5 人已填";
+    $("c02-status").textContent = status;
+  }
+
+  function paintAll() { paintForm(); paintResult(); }
+
+  $("c02-people").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".c02-person-btn") : null;
+    if (!b) return;
+    state.cur = Number(b.dataset.i);
+    paintAll();
+  });
+  ["c02-rel", "c02-job", "c02-res"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      var p = PEOPLE[state.cur];
+      var key = id.replace("c02-", "");
+      state.data[p.id][key] = $(id).value;
+      paintForm();
+      paintResult();
+    });
+  });
+  $("c02-supp").addEventListener("change", function () {
+    var p = PEOPLE[state.cur];
+    state.data[p.id].supp = $("c02-supp").checked;
+    paintForm();
+    paintResult();
+  });
+  $("c02-prev").addEventListener("click", function () {
+    state.cur = (state.cur + PEOPLE.length - 1) % PEOPLE.length;
+    paintAll();
+  });
+  $("c02-next").addEventListener("click", function () {
+    state.cur = (state.cur + 1) % PEOPLE.length;
+    paintAll();
+  });
+  function preset(revised) {
+    var map = {
+      wang: { rel: "户主", job: "农业", res: "本村" },
+      li: { rel: "配偶", job: "农业", res: "本村" },
+      chen: { rel: "父母", job: "家务与照护", res: "本村" },
+      xiao: { rel: "子女", job: "外出务工", res: "外地" },
+      zhen: { rel: "其他亲属", job: "学生", res: "本村" }
+    };
+    PEOPLE.forEach(function (p) {
+      state.data[p.id] = { rel: map[p.id].rel, job: map[p.id].job, res: map[p.id].res, supp: !!revised };
+    });
+    state.cur = 0;
+    $("c02-action-note") && ($("c02-action-note").textContent = "");
+    paintAll();
+  }
+  $("c02-standard").addEventListener("click", function () { preset(false); });
+  $("c02-revised").addEventListener("click", function () { preset(true); });
+  $("c02-reset").addEventListener("click", function () {
+    PEOPLE.forEach(function (p) { state.data[p.id] = { rel: "", job: "", res: "", supp: false }; });
+    state.cur = 0;
+    paintAll();
+  });
+  $("c02-compare").addEventListener("click", function () {
+    if (outsideCount() === 0) preset(false);
+    else preset(true);
+  });
+
+  paintAll();
+})();
+</script>
+</body>
+</html>

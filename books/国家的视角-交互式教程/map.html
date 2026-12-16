@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全书论证图 · 《国家的视角》清晰性测绘室</title>
+<meta name="description" content="把《国家的视角》十章摊成一张论证地图：十章节点、四个条件、清晰化与高度现代主义的分界、米提斯的位置，以及可点击的章节导览。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script>(function(){try{var t=localStorage.getItem('legibility-theme');if(t!=='field'&&t!=='night'){var g=localStorage.getItem('ib-theme');if(g==='dark')t='night';else if(g==='light')t='field';else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='night';}if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* ===== 论证图私有样式 mp- ===== */
+.mp-hero { padding: clamp(26px, 4vw, 54px) 0 clamp(22px, 3vw, 34px); }
+.mp-hero-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr); gap: 24px 48px; align-items: end; }
+.mp-hero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(40px, 5.8vw, 74px); line-height: 1.04; letter-spacing: .01em; margin: 0 0 14px; color: var(--ink); }
+.mp-hero h1 .red { color: var(--red-strong); }
+.mp-hero .lede { max-width: 66ch; }
+.mp-hero-side { border-left: 2px solid var(--red); padding-left: 16px; }
+.mp-hero-side .k { display: block; font: 500 9px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--red-deep); margin-bottom: 6px; }
+.mp-hero-side p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.82; color: var(--ink-3); }
+.mp-hero-side p:last-child { margin-bottom: 0; }
+.mp-hero-side b { color: var(--ink); }
+.mp-hero-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; font: 500 10px/1.6 var(--mono); letter-spacing: .05em; color: var(--muted); }
+.mp-hero-meta span { display: inline-flex; align-items: baseline; gap: 6px; padding-right: 18px; border-right: 1px solid var(--line); }
+.mp-hero-meta span:last-child { border-right: 0; }
+.mp-hero-meta b { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--ink); }
+
+/* 论证图舞台 */
+.mp-atlas { margin-top: 6px; padding: clamp(16px, 2.4vw, 26px); }
+.mp-atlas-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; margin-bottom: 12px; }
+.mp-atlas-head h2 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3vw, 36px); line-height: 1.1; margin: 3px 0 0; color: var(--dark-ink); }
+.mp-atlas-hint { font: 500 9px/1.6 var(--mono); letter-spacing: .07em; color: var(--dark-muted); text-transform: uppercase; }
+.mp-stage { position: relative; height: clamp(430px, 48vw, 600px); border: 1px solid var(--dark-line); background-color: var(--dark); background-image: linear-gradient(var(--dark-grid) 1px, transparent 1px), linear-gradient(90deg, var(--dark-grid) 1px, transparent 1px); background-size: 24px 24px; overflow: hidden; }
+.mp-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.mp-map .contour { fill: none; stroke: #9eb4a5; stroke-opacity: .16; stroke-width: 1; }
+.mp-map .zone { fill: none; stroke: #8cb89d; stroke-opacity: .22; stroke-width: 1; stroke-dasharray: 4 7; }
+.mp-map .route { fill: none; stroke: #ff7757; stroke-opacity: .7; stroke-width: 1.6; stroke-dasharray: 3 7; stroke-linecap: round; }
+.mp-map .route-bg { fill: none; stroke: #0d1712; stroke-opacity: .8; stroke-width: 5; }
+.mp-map .part-label { font-family: var(--mono); font-size: 9px; letter-spacing: .13em; fill: #9fb2a4; text-transform: uppercase; }
+.mp-map .part-label strong { fill: #eef3e9; font-weight: 500; }
+.mp-map .mark { fill: #ff7757; }
+.mp-map .tiny { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; fill: #9fb2a4; }
+.mp-nodes { position: absolute; inset: 0; z-index: 2; }
+.mp-node {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--dark-line-strong); background: rgba(13, 23, 18, .86);
+  color: var(--dark-ink); padding: 6px 9px; border-radius: var(--R);
+  font-size: 11.5px; line-height: 1.3; font-weight: 600; white-space: nowrap;
+  backdrop-filter: blur(6px); transition: border-color .15s ease, background .15s ease, color .15s ease, transform .15s ease;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .8);
+}
+.mp-node:hover { border-color: var(--dark-red); transform: translate(-50%, -50%) translateY(-1px); }
+.mp-node .no { font: 500 10px/1 var(--mono); color: var(--dark-red); letter-spacing: .04em; }
+.mp-node[aria-pressed="true"] { background: var(--dark-red); border-color: var(--dark-red); color: #1b0e0a; }
+.mp-node[aria-pressed="true"] .no { color: #1b0e0a; }
+.mp-node.done:not([aria-pressed="true"]) { border-color: #58715f; }
+.mp-node.done:not([aria-pressed="true"]) .no::after { content: " ✓"; color: var(--dark-moss); font-size: 9px; }
+.mp-node:focus-visible { outline: 2px solid var(--dark-ink); outline-offset: 3px; }
+
+.mp-detail { display: grid; grid-template-columns: 86px minmax(0, 1fr) minmax(190px, 230px); gap: 10px 20px; align-items: center; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--dark-line); background: color-mix(in srgb, var(--dark-2) 88%, transparent); border-radius: var(--R); }
+.mp-detail-no { font-family: var(--display); font-size: 42px; line-height: .85; color: var(--dark-red); }
+.mp-detail-en { margin: 0 0 3px; font: 500 8px/1.5 var(--mono); letter-spacing: .12em; color: var(--dark-muted); text-transform: uppercase; }
+.mp-detail h2 { margin: 0 0 4px; font-size: 17px; line-height: 1.4; color: var(--dark-ink); }
+.mp-detail p { margin: 0; font-size: 11.5px; line-height: 1.75; color: var(--dark-muted); }
+.mp-detail p b { color: var(--dark-ink-2); font-weight: 600; }
+.mp-detail-side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mp-detail-lab { font-size: 11px; line-height: 1.6; color: var(--dark-muted); }
+.mp-detail-lab span { display: block; font: 500 8px/1.4 var(--mono); letter-spacing: .1em; color: var(--dark-muted); text-transform: uppercase; margin-bottom: 2px; }
+.mp-detail-lab b { color: var(--dark-ink); font-weight: 600; }
+.mp-detail-side .btn { min-height: 32px; padding: 6px 10px; font-size: 11.5px; white-space: nowrap; }
+
+/* 四条件 */
+.mp-cnd { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 16px; border-top: 2px solid var(--ink); }
+.mp-cnd-panel { padding: 18px 0 4px; }
+.mp-cnd-panel + .mp-cnd-panel { border-left: 1px solid var(--line); padding-left: 24px; }
+.mp-cnd-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.mp-cnd-presets .lbl { font: 500 9px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 3px; }
+.mp-cnd-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px 36px; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.mp-cnd-row:last-of-type { border-bottom: 0; }
+.mp-cnd-label b { display: block; font-size: 13px; line-height: 1.5; color: var(--ink); }
+.mp-cnd-label span { display: block; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.mp-cnd-row .range { height: 22px; }
+.mp-cnd-val { text-align: right; font: 600 11px/1.5 var(--mono); color: var(--red-deep); white-space: nowrap; }
+.mp-cnd-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mp-cnd-foot .hint { font-size: 11px; line-height: 1.7; color: var(--muted); margin-left: auto; }
+.mp-cnd-result { margin: 18px 0 4px; border: 1px solid var(--line-strong); background: var(--sheet); border-radius: var(--R); padding: 14px 15px; }
+.mp-cnd-result-k { margin: 0 0 6px; font: 500 8.5px/1.4 var(--mono); letter-spacing: .12em; color: var(--red-deep); text-transform: uppercase; }
+.mp-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; margin-bottom: 7px; }
+.mp-verdict b { font-size: 16px; line-height: 1.4; color: var(--ink); }
+.mp-risk { display: inline-flex; align-items: center; gap: 4px; font: 600 9px/1.4 var(--mono); letter-spacing: .05em; padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: var(--R); white-space: nowrap; }
+.mp-risk.high { border-color: var(--red); background: var(--red-soft); color: var(--red-deep); }
+.mp-risk.mid { border-color: var(--gold); background: var(--gold-soft); color: #7b621a; }
+.mp-risk.low { border-color: var(--moss); background: var(--moss-soft); color: var(--moss); }
+.mp-verdict-text { margin: 0 0 11px; font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+.mp-stack { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.mp-layer { display: grid; grid-template-columns: 78px minmax(0, 1fr) 34px; gap: 8px; align-items: center; font-size: 11px; line-height: 1.5; color: var(--ink-2); }
+.mp-layer-name { white-space: nowrap; }
+.mp-layer-blocks { display: flex; gap: 3px; }
+.mp-layer-blocks i { flex: 1; height: 9px; border: 1px solid var(--line); background: transparent; }
+.mp-layer-blocks i.on { background: var(--red); border-color: var(--red); }
+.mp-layer:nth-child(2) .mp-layer-blocks i.on { background: var(--gold); border-color: var(--gold); }
+.mp-layer:nth-child(3) .mp-layer-blocks i.on { background: var(--ink); border-color: var(--ink); }
+.mp-layer:nth-child(4) .mp-layer-blocks i.on { background: var(--moss); border-color: var(--moss); }
+.mp-layer-tag { text-align: right; font: 500 9.5px/1.5 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.mp-cnd-note { margin: 9px 0 0; font-size: 10.5px; line-height: 1.75; color: var(--muted); }
+.mp-cnd-note b { color: var(--ink-2); }
+
+/* 概念分界 */
+.mp-dist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.mp-dist-item { background: var(--sheet); padding: 16px 17px 14px; }
+.mp-dist-no { font: 500 9px/1.4 var(--mono); letter-spacing: .1em; color: var(--red-deep); }
+.mp-dist-item h3 { margin: 5px 0 6px; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.mp-dist-item h3 .neq { color: var(--red-strong); font-family: var(--mono); font-weight: 500; margin: 0 4px; }
+.mp-dist-item p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.82; color: var(--ink-2); }
+.mp-dist-item .to { font: 500 9px/1.5 var(--mono); letter-spacing: .06em; color: var(--muted); }
+.mp-dist-item .to a { color: var(--ink-3); text-decoration: none; border-bottom: 1px solid var(--line-strong); margin-right: 8px; }
+.mp-dist-item .to a:hover { color: var(--red-deep); border-color: var(--red); }
+
+.mp-quote { margin: 32px 0 0; padding: 22px 24px 20px; border-left: 4px solid var(--red); background: color-mix(in srgb, var(--sheet) 76%, transparent); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.mp-quote p { margin: 0; font-family: var(--hand); font-size: clamp(19px, 2.2vw, 24px); line-height: 1.72; color: var(--ink); max-width: 60ch; }
+.mp-quote .src { display: block; margin-top: 9px; font: 500 9.5px/1.6 var(--mono); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+
+.mp-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 26px; }
+.mp-next a { display: flex; flex-direction: column; gap: 6px; background: var(--sheet); padding: 16px 17px 15px; text-decoration: none; color: var(--ink); transition: background .15s ease; }
+.mp-next a:hover { background: var(--field-2); color: var(--ink); }
+.mp-next .k { font: 500 8.5px/1.4 var(--mono); letter-spacing: .1em; color: var(--red-deep); text-transform: uppercase; }
+.mp-next .t { font-size: 15px; font-weight: 700; line-height: 1.45; }
+.mp-next .d { font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.mp-next .go { margin-top: auto; padding-top: 6px; font: 500 9.5px/1.5 var(--mono); color: var(--ink-3); }
+.mp-next a:hover .go { color: var(--red-deep); }
+
+.mp-foot { margin-top: clamp(36px, 5vw, 60px); padding: 20px 0 44px; border-top: 4px solid var(--ink); }
+.mp-foot p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.85; color: var(--muted); max-width: 90ch; }
+.mp-foot .foot-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font: 500 9px/1.7 var(--mono); letter-spacing: .06em; color: var(--muted); }
+
+@media (max-width: 980px) {
+  .mp-hero-top { grid-template-columns: 1fr; gap: 16px; }
+  .mp-hero-side { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 12px; }
+  .mp-stage { height: auto; min-height: 0; padding: 12px; background-image: none; }
+  .mp-map { display: none; }
+  .mp-nodes { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mp-node { position: static; transform: none; justify-content: flex-start; white-space: normal; width: 100%; padding: 9px 10px; }
+  .mp-node:hover { transform: none; }
+  .mp-detail { grid-template-columns: 54px minmax(0, 1fr); }
+  .mp-detail-no { font-size: 34px; }
+  .mp-detail-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .mp-cnd { grid-template-columns: 1fr; gap: 0; }
+  .mp-cnd-panel + .mp-cnd-panel { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .mp-cnd-result { margin-top: 12px; }
+}
+@media (max-width: 720px) {
+  .mp-dist { grid-template-columns: 1fr; }
+  .mp-next { grid-template-columns: 1fr; }
+  .mp-hero h1 { font-size: clamp(38px, 11vw, 52px); }
+  .mp-atlas { margin-left: -6px; margin-right: -6px; padding: 12px 10px; }
+  .mp-cnd-row { grid-template-columns: minmax(0, 1fr) 120px 32px; gap: 6px 8px; }
+  .mp-cnd-panel { padding-top: 14px; }
+  .mp-quote { padding: 16px 15px; }
+}
+@media (max-width: 480px) {
+  .mp-nodes { grid-template-columns: 1fr; }
+  .mp-detail { grid-template-columns: 44px minmax(0, 1fr); padding: 10px; }
+  .mp-cnd-row { grid-template-columns: 1fr 32px; }
+  .mp-cnd-row .range { grid-column: 1 / -1; grid-row: 2; }
+  .mp-cnd-val { grid-column: 2; grid-row: 1; }
+  .mp-cnd-foot .hint { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body data-page="map">
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<nav class="topbar" aria-label="全站导航">
+  <a class="brand" href="index.html">
+    <img src="favicon.svg" class="brand-mark" alt="">
+    <span class="brand-text">
+      <span class="brand-title">国家的视角</span>
+      <span class="brand-sub">清晰性测绘室 · Seeing Like a State</span>
+    </span>
+  </a>
+  <span class="tb-spacer"></span>
+  <div class="tb-nav">
+    <a class="tb-link" href="index.html#toc">图幅</a>
+    <a class="tb-link" href="map.html" aria-current="page">论证图</a>
+    <a class="tb-link" href="toolkit.html">工具舱</a>
+    <a class="tb-link" href="glossary.html">术语馆</a>
+  </div>
+  <a class="tb-back" href="../../index.html">← 书房</a>
+  <button class="tb-theme" data-theme-toggle type="button">夜测</button>
+</nav>
+
+<main class="wrap" id="main">
+
+<header class="mp-hero">
+  <div class="mp-hero-top">
+    <div>
+      <p class="eyebrow">THE ARGUMENT ATLAS · 全书论证图</p>
+      <h1>把整本书，<br>摊成一张<span class="red">图</span>。</h1>
+      <p class="lede">十章不是十个彼此无关的失败故事，而是一条论证链：清晰化提供能力，高度现代主义提供愿望，强制提供执行，失语的公民社会提供平地；被删掉的米提斯，则是这条链上一直缺席、却始终在起作用的一环。点击图上的任一节点，看它在整条链上负责哪一块。</p>
+      <div class="mp-hero-meta">
+        <span><b>10</b> 个章节节点</span>
+        <span><b>4</b> 个条件</span>
+        <span><b>4</b> 编</span>
+        <span><b>1</b> 个被删掉的问题</span>
+      </div>
+    </div>
+    <aside class="mp-hero-side" aria-label="如何使用这张图">
+      <span class="k">读图说明</span>
+      <p><b>先看节点：</b>红色虚线从 01 走到 10，对应原书的四编顺序；点节点留在本页看它的论证位置，详情栏的按钮可跳进对应图幅。</p>
+      <p><b>再看四条件：</b>往下滚，把四个条件拨到不同强度，看看「高度现代主义」在什么组合里才会变成「威权的高度现代主义」。</p>
+    </aside>
+  </div>
+</header>
+
+<!-- ================= 论证图 ================= -->
+<section class="lab mp-atlas" aria-labelledby="atlas-title">
+  <div class="mp-atlas-head">
+    <div>
+      <p class="lab-kicker">SURVEY ROUTE · 4 PARTS / 10 NODES</p>
+      <h2 id="atlas-title">一条从「看见」到「被删掉的一环」的路线</h2>
+    </div>
+    <span class="mp-atlas-hint">点击节点 · 查看论证位置</span>
+  </div>
+
+  <div class="mp-stage" id="atlasStage">
+    <svg class="mp-map" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="mpGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M 28 0 H 0 V 28" fill="none" stroke="#EEF3E9" stroke-opacity=".045" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="1000" height="620" fill="url(#mpGrid)"/>
+      <g class="contour">
+        <path d="M-20 80 C 140 30 260 60 380 110 S 640 200 780 140 S 940 110 1030 140"/>
+        <path d="M-20 150 C 150 98 280 126 400 180 S 660 270 800 210 S 950 185 1030 215"/>
+        <path d="M-20 235 C 160 178 290 205 420 265 S 670 350 820 290 S 960 268 1030 300"/>
+        <path d="M-20 330 C 160 270 300 300 440 360 S 690 440 840 382 S 970 365 1030 398"/>
+        <path d="M-20 430 C 160 370 310 400 460 455 S 710 530 860 475 S 980 460 1030 492"/>
+        <path d="M-20 530 C 170 470 320 500 480 552 S 730 610 880 570 S 990 560 1030 582"/>
+      </g>
+      <g class="zone">
+        <ellipse cx="170" cy="215" rx="150" ry="140"/>
+        <ellipse cx="610" cy="185" rx="260" ry="150"/>
+        <ellipse cx="540" cy="410" rx="270" ry="125"/>
+        <ellipse cx="730" cy="530" rx="190" ry="90"/>
+      </g>
+      <text class="part-label" x="34" y="48"><tspan fill="#eef3e9">PART I</tspan> · 可读的世界</text>
+      <text class="part-label" x="520" y="46"><tspan fill="#eef3e9">PART II</tspan> · 改造的愿景</text>
+      <text class="part-label" x="300" y="318"><tspan fill="#eef3e9">PART III</tspan> · 乡野的重组</text>
+      <text class="part-label" x="742" y="600"><tspan fill="#eef3e9">PART IV</tspan> · 被删掉的一环</text>
+
+      <path class="route-bg" d="M110 143 C 160 190 205 226 250 267 C 305 312 360 178 420 112 C 470 78 530 138 580 167 C 630 185 688 200 730 229 C 742 280 620 340 540 380 C 500 400 420 358 360 384 C 400 430 480 462 540 446 C 600 432 660 380 720 391 C 780 400 822 438 860 471 C 842 518 700 548 590 552"/>
+      <path class="route" d="M110 143 C 160 190 205 226 250 267 C 305 312 360 178 420 112 C 470 78 530 138 580 167 C 630 185 688 200 730 229 C 742 280 620 340 540 380 C 500 400 420 358 360 384 C 400 430 480 462 540 446 C 600 432 660 380 720 391 C 780 400 822 438 860 471 C 842 518 700 548 590 552"/>
+      <g class="mark">
+        <circle cx="110" cy="143" r="3"/><circle cx="250" cy="267" r="3"/><circle cx="420" cy="112" r="3"/><circle cx="580" cy="167" r="3"/><circle cx="730" cy="229" r="3"/><circle cx="360" cy="384" r="3"/><circle cx="540" cy="446" r="3"/><circle cx="720" cy="391" r="3"/><circle cx="860" cy="471" r="3"/><circle cx="590" cy="552" r="3"/>
+      </g>
+      <text class="tiny" x="34" y="586">SHEET INDEX · SEEING LIKE A STATE</text>
+      <g transform="translate(936 580)" opacity=".65">
+        <path d="M0 14 L0 0 M0 0 L-4 6 M0 0 L4 6" stroke="#EEF3E9" stroke-width="1.3" fill="none"/>
+        <text class="tiny" x="8" y="9">N</text>
+      </g>
+    </svg>
+
+    <div class="mp-nodes" role="group" aria-label="十章节点">
+      <button class="mp-node" type="button" data-ch="ch01" style="--x:11%;--y:23%;" aria-pressed="true"><span class="no">01</span><span>土地</span></button>
+      <button class="mp-node" type="button" data-ch="ch02" style="--x:25%;--y:43%;" aria-pressed="false"><span class="no">02</span><span>公民</span></button>
+      <button class="mp-node" type="button" data-ch="ch03" style="--x:42%;--y:18%;" aria-pressed="false"><span class="no">03</span><span>四条件</span></button>
+      <button class="mp-node" type="button" data-ch="ch04" style="--x:58%;--y:27%;" aria-pressed="false"><span class="no">04</span><span>城市</span></button>
+      <button class="mp-node" type="button" data-ch="ch05" style="--x:73%;--y:37%;" aria-pressed="false"><span class="no">05</span><span>政党</span></button>
+      <button class="mp-node" type="button" data-ch="ch06" style="--x:36%;--y:62%;" aria-pressed="false"><span class="no">06</span><span>苏联</span></button>
+      <button class="mp-node" type="button" data-ch="ch07" style="--x:54%;--y:72%;" aria-pressed="false"><span class="no">07</span><span>村庄</span></button>
+      <button class="mp-node" type="button" data-ch="ch08" style="--x:72%;--y:63%;" aria-pressed="false"><span class="no">08</span><span>农业</span></button>
+      <button class="mp-node" type="button" data-ch="ch09" style="--x:86%;--y:76%;" aria-pressed="false"><span class="no">09</span><span>米提斯</span></button>
+      <button class="mp-node" type="button" data-ch="ch10" style="--x:59%;--y:89%;" aria-pressed="false"><span class="no">10</span><span>结论</span></button>
+    </div>
+  </div>
+
+  <div class="mp-detail" id="atlasDetail" aria-live="polite">
+    <div class="mp-detail-no" id="ad-no">01</div>
+    <div>
+      <p class="mp-detail-en" id="ad-en">NATURE AND SPACE · PART I</p>
+      <h2 id="ad-title">自然与空间：把土地画薄</h2>
+      <p id="ad-core">地籍测绘、标准度量衡与科学林业，展示国家如何把复杂土地与森林压成可计算的地图与账本。</p>
+    </div>
+    <div class="mp-detail-side">
+      <p class="mp-detail-lab"><span>现场实验</span><b id="ad-lab">测绘取景框</b></p>
+      <a class="btn btn-primary btn-small" id="ad-link" href="chapters/ch01-tudi.html">进入图幅 01 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 四条件 ================= -->
+<section class="section" id="conditions">
+  <div class="section-head">
+    <span class="section-no">THE SYNDROME · 4 CONDITIONS</span>
+    <h2>四个条件，不是一张清单</h2>
+    <span class="hint">把它们想成四层叠加的滤镜：叠得越满，计划越听不见纠错。拨动滑杆，或点选案例。</span>
+  </div>
+
+  <div class="mp-cnd">
+    <div class="mp-cnd-panel">
+      <div class="mp-cnd-presets" role="group" aria-label="案例预设">
+        <span class="lbl">案例</span>
+        <button class="chip" type="button" data-mp-preset="soviet">苏联集体化</button>
+        <button class="chip" type="button" data-mp-preset="tanzania">坦桑尼亚村庄化</button>
+        <button class="chip" type="button" data-mp-preset="cities">巴西利亚 / 昌迪加尔</button>
+        <button class="chip" type="button" data-mp-preset="community">社区参与式改造</button>
+      </div>
+
+      <div class="mp-cnd-row">
+        <div class="mp-cnd-label"><b>清晰化工程</b><span>把土地、人口与生产变成可读的图与表</span></div>
+        <input class="range" type="range" min="0" max="2" step="1" value="2" data-cnd="legibility" aria-label="清晰化工程强度">
+        <span class="mp-cnd-val" data-cnd-val="legibility">强</span>
+      </div>
+      <div class="mp-cnd-row">
+        <div class="mp-cnd-label"><b>高度现代主义</b><span>相信理性设计可以重新安排社会与自然</span></div>
+        <input class="range" type="range" min="0" max="2" step="1" value="2" data-cnd="modernism" aria-label="高度现代主义强度">
+        <span class="mp-cnd-val" data-cnd-val="modernism">强</span>
+      </div>
+      <div class="mp-cnd-row">
+        <div class="mp-cnd-label"><b>强制能力</b><span>国家有意志，也有力量压平抵抗</span></div>
+        <input class="range" type="range" min="0" max="2" step="1" value="2" data-cnd="coercion" aria-label="强制能力强度">
+        <span class="mp-cnd-val" data-cnd-val="coercion">强</span>
+      </div>
+      <div class="mp-cnd-row">
+        <div class="mp-cnd-label"><b>公民社会失语</b><span>地方组织、媒体与专业共同体能否有效质疑</span></div>
+        <input class="range" type="range" min="0" max="2" step="1" value="2" data-cnd="civil" aria-label="公民社会失语程度">
+        <span class="mp-cnd-val" data-cnd-val="civil">失语</span>
+      </div>
+
+      <div class="mp-cnd-foot">
+        <button class="btn btn-ghost btn-small" type="button" id="mp-cnd-reset">重置为中间值</button>
+        <span class="hint">四条件是 Scott 提出的组合条件，不是精确因果公式；每个案例的具体强度是教学示意。</span>
+      </div>
+    </div>
+
+    <div class="mp-cnd-panel">
+      <div class="mp-cnd-result">
+        <p class="mp-cnd-result-k">RISK READOUT · 教学判读</p>
+        <div class="mp-verdict">
+          <b id="mp-verdict-title">四条件叠满</b>
+          <span class="mp-risk high" id="mp-risk">高风险</span>
+        </div>
+        <p class="mp-verdict-text" id="mp-verdict-text"></p>
+        <div class="mp-stack" id="mp-stack" aria-label="四个条件的强度"></div>
+        <p class="mp-cnd-note" id="mp-cnd-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 概念分界 ================= -->
+<section class="section" id="distinctions">
+  <div class="section-head">
+    <span class="section-no">FOUR IDEAS · DO NOT MERGE</span>
+    <h2>四个概念，别混在一起</h2>
+    <span class="hint">把这几组分界记住，读原书与评论时就不容易被口号带走。</span>
+  </div>
+  <div class="mp-dist">
+    <div class="mp-dist-item">
+      <span class="mp-dist-no">01 / LEGIBILITY</span>
+      <h3>清晰化 <span class="neq">≠</span> 高度现代主义</h3>
+      <p>清晰化是让复杂现实变得可读、可算、可登记的技术与制度。它本身不是价值判断：既能支撑税收、福利、产权与救灾，也能支撑驱逐、监控与控制。Scott 说，它是现代治理的常规工具。</p>
+      <span class="to">相关图幅：<a href="chapters/ch01-tudi.html">01 把土地画薄</a><a href="chapters/ch02-renkou.html">02 把公民编进表格</a></span>
+    </div>
+    <div class="mp-dist-item">
+      <span class="mp-dist-no">02 / HIGH MODERNISM</span>
+      <h3>高度现代主义 <span class="neq">≠</span> 科学</h3>
+      <p>它是一种把科学和技术当作合法性来源的<b>信念</b>，相信理性设计可以全面安排社会与自然，并把「整齐」当成「正确」的证据。它可以是左翼的，也可以是右翼的；可以出现在民主国家，也可以出现在威权国家。</p>
+      <span class="to">相关图幅：<a href="chapters/ch03-gaodu.html">03 四条件</a><a href="chapters/ch04-chengshi.html">04 城市</a><a href="chapters/ch05-zhengdang.html">05 政党</a></span>
+    </div>
+    <div class="mp-dist-item">
+      <span class="mp-dist-no">03 / COERCION</span>
+      <h3>威权 <span class="neq">≠</span> 高度现代主义</h3>
+      <p>强制能力是把计划变成现实的力量。没有它，高度现代主义可能只是图纸、争论与改革实验；当它与清晰化、高度现代主义、失语的公民社会叠在一起，才更接近「威权的高度现代主义」。苏联、坦桑尼亚、巴西利亚与昌迪加尔的组合并不相同。</p>
+      <span class="to">相关图幅：<a href="chapters/ch03-gaodu.html">03 四条件</a><a href="chapters/ch06-sulian.html">06 苏联</a><a href="chapters/ch07-tansangniya.html">07 坦桑尼亚</a></span>
+    </div>
+    <div class="mp-dist-item">
+      <span class="mp-dist-no">04 / MĒTIS</span>
+      <h3>米提斯 <span class="neq">≠</span> 乡土浪漫</h3>
+      <p>米提斯是情境化的实践知识，靠经验、模仿、失败与反馈习得。它不是反科学，也不保证正确：地方知识会过时、排他、压迫弱者。Scott 要的是它与技术知识互相校准，而不是谁取代谁。</p>
+      <span class="to">相关图幅：<a href="chapters/ch09-mitisi.html">09 薄简化与米提斯</a><a href="chapters/ch10-jielun.html">10 把米提斯放回方案</a></span>
+    </div>
+  </div>
+
+  <blockquote class="mp-quote">
+    <p>“一个人若把想象的地图当成真实的地图，他可能比没有地图的人更糟；因为他不会再去询问、观察，不会用全部感官与全部智力去寻找该往哪里走的迹象。”</p>
+    <span class="src">E. F. Schumacher, Small Is Beautiful；Scott 在结论开篇引用</span>
+  </blockquote>
+</section>
+
+<!-- ================= 下一步 ================= -->
+<section class="section" aria-label="下一步">
+  <div class="section-head">
+    <span class="section-no">NEXT MOVE · 带上一把尺子</span>
+    <h2>图看完了，下一步是去量一量</h2>
+  </div>
+  <div class="mp-next">
+    <a href="chapters/ch01-tudi.html">
+      <span class="k">START READING · 从头开始</span>
+      <span class="t">图幅 01 · 把土地画薄</span>
+      <span class="d">从地籍图与正常林开始，亲手切换三种登记口径。</span>
+      <span class="go">进入图幅 01 →</span>
+    </a>
+    <a href="toolkit.html">
+      <span class="k">FIELD KIT · 动手工具</span>
+      <span class="t">外业工具箱</span>
+      <span class="d">清晰性审计表、米提斯清单、方案体检卡与可打印速查。</span>
+      <span class="go">打开工具箱 →</span>
+    </a>
+    <a href="glossary.html">
+      <span class="k">ARCHIVE · 术语与自测</span>
+      <span class="t">术语馆</span>
+      <span class="d">35 条术语、10 组误读、12 道总测验与外业记录归档。</span>
+      <span class="go">翻阅术语馆 →</span>
+    </a>
+  </div>
+</section>
+
+<footer class="mp-foot">
+  <p><b>关于这张图：</b>本页为 James C. Scott《国家的视角：那些试图改善人类状况的项目是如何失败的》（Yale University Press, 1998）的教学转述与原创设计，不含原书正文。四条件的表述依据原书导论 pp.4–5；第 3 章对要素数量的表述有所变化，教程采用导论的完整四条件，并把它作为「组合条件 / 综合征」而非精确公式。</p>
+  <p>案例强度与风险判读为教学示意，不是对历史事件的量化评估。巴西利亚与昌迪加尔不是威权政体；坦桑尼亚村庄化的强制程度与国家能力也不同于苏联。Scott 本人的批评与局限见首页「边界与争议」与第 10 图幅。</p>
+  <div class="foot-line">
+    <span>SEEING LIKE A STATE · ARGUMENT ATLAS</span>
+    <span>清晰性测绘室 · 离线可读 · <a href="index.html">返回首页</a></span>
+  </div>
+</footer>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var SURVEY = window.SURVEY || {};
+  var CHAPTERS = SURVEY.CHAPTERS || [];
+
+  var CORE = {
+    ch01: "地籍测绘、标准度量衡与科学林业，展示国家如何把复杂土地与森林压成可计算的地图与账本。",
+    ch02: "永久姓氏、普查分类与语言标准化，把「人」编进可比较、可管理的表格。",
+    ch03: "提出「高度现代主义」与四个条件，解释为什么真诚的善意也会变成灾难性的计划。",
+    ch04: "从奥斯曼巴黎到柯布西耶、昌迪加尔与巴西利亚，看空中视角如何重画城市、删掉街面。",
+    ch05: "先锋队党把革命理论变成对社会的「诊断」与计划；诊断一旦封闭，地方证据就被排除。",
+    ch06: "苏联集体化把农业变成征购指标与报表；报表与实收的裂缝，最终以饥荒收场。",
+    ch07: "坦桑尼亚的强制村庄化把散居农舍排成可服务的网格；秩序的美学重算了取水、走路与烧柴的账。",
+    ch08: "单一农业把生态简化为可计算的产出；整齐的田块在虫害、旱年与地力衰退前更脆弱。",
+    ch09: "米提斯是情境化的实践知识；薄简化把它删掉，而它总在正式制度的缝里回来。",
+    ch10: "结论：抽象公民、两张活动地图、四条小规则与米提斯友好型制度，把批评收成一把尺子。"
+  };
+
+  var nodes = Array.prototype.slice.call(document.querySelectorAll(".mp-node"));
+  var progress = SURVEY.getProgress ? SURVEY.getProgress() : {};
+  nodes.forEach(function (n) {
+    if (progress[n.dataset.ch]) n.classList.add("done");
+  });
+
+  function selectChapter(id) {
+    var ch = null;
+    for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].id === id) ch = CHAPTERS[i];
+    if (!ch) return;
+    nodes.forEach(function (n) {
+      var on = n.dataset.ch === id;
+      n.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var partShort = ch.part.split("·")[0].trim();
+    $("ad-no").textContent = ch.num;
+    $("ad-en").textContent = ch.en + " · " + partShort;
+    $("ad-title").textContent = ch.title;
+    $("ad-core").textContent = CORE[ch.id] || "";
+    $("ad-lab").textContent = ch.lab;
+    var link = $("ad-link");
+    link.href = "chapters/" + ch.file;
+    link.innerHTML = "进入图幅 " + ch.num + " →";
+    $("ad-link").setAttribute("aria-label", "进入图幅 " + ch.num + "：" + ch.title);
+  }
+  nodes.forEach(function (n) {
+    n.addEventListener("click", function () { selectChapter(n.dataset.ch); });
+  });
+  // 方向键在节点间移动（左/右按顺序）
+  nodes.forEach(function (n, idx) {
+    n.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      var next = idx + (e.key === "ArrowRight" ? 1 : -1);
+      if (next < 0) next = nodes.length - 1;
+      if (next >= nodes.length) next = 0;
+      nodes[next].focus();
+      selectChapter(nodes[next].dataset.ch);
+    });
+  });
+  selectChapter("ch01");
+
+  // ===== 四条件 =====
+  var CND = {
+    legibility: { vals: ["无", "局部", "强"], label: "清晰化工程" },
+    modernism: { vals: ["弱", "有", "强"], label: "高度现代主义" },
+    coercion: { vals: ["低", "中", "高"], label: "强制能力" },
+    civil: { vals: ["能纠错", "受压", "失语"], label: "公民社会" }
+  };
+  var PRESETS = {
+    soviet: {
+      v: { legibility: 2, modernism: 2, coercion: 2, civil: 2 },
+      note: "苏联集体化：清晰化、高度现代主义、强制与失语叠满。Scott 把它视为最极端的诊断案例之一。",
+      title: "四条件叠满：威权的高度现代主义"
+    },
+    tanzania: {
+      v: { legibility: 2, modernism: 2, coercion: 1, civil: 2 },
+      note: "坦桑尼亚村庄化：同为高度现代主义的乡村改造，国家能力与强制程度不同于苏联，但强制与失语仍在。",
+      title: "高度现代主义 + 强制 + 失语"
+    },
+    cities: {
+      v: { legibility: 2, modernism: 2, coercion: 0, civil: 1 },
+      note: "巴西利亚 / 昌迪加尔：高度现代主义城市，但不是威权政体；缺乏强制推行与弱公民社会，因此结局不同于苏联或坦桑尼亚。",
+      title: "高度现代主义，但强制有限"
+    },
+    community: {
+      v: { legibility: 1, modernism: 1, coercion: 0, civil: 0 },
+      note: "社区参与式改造（教学假设）：有规划与设计，但强制低、公民社会能纠错；方案仍会冲突，却保留修改空间。",
+      title: "有设计，也有纠错"
+    }
+  };
+  var cndState = { legibility: 2, modernism: 2, coercion: 2, civil: 2 };
+  var activePreset = null;
+
+  function cndRead(v) {
+    var l = v.legibility, m = v.modernism, c = v.coercion, w = v.civil;
+    if (m >= 2 && c >= 2 && w >= 2 && l >= 2) {
+      return { level: "high", tag: "高风险", title: "四条件叠满：威权的高度现代主义", text: "清晰化提供能力，高度现代主义提供愿望，强制提供执行，失语的公民社会提供平地。四层叠满时，计划几乎失去被现实纠正的通道。" };
+    }
+    if (m >= 2 && c >= 2 && w >= 2) {
+      return { level: "high", tag: "高风险", title: "高度现代主义 + 强制 + 失语", text: "即使清晰化不是全面的，只要设计信念、强制能力与失语同时在场，计划也容易走向不可逆的强制执行。" };
+    }
+    if (m >= 2 && c <= 1 && w <= 1) {
+      return { level: "mid", tag: "中风险", title: "高度现代主义，但有纠错", text: "高度现代主义仍然可能带来昂贵试错，但强制有限、社会能发声，计划更可能被谈判、修改或否决。" };
+    }
+    if (m >= 2 && w >= 2 && c <= 1) {
+      return { level: "mid", tag: "中风险", title: "有设计冲动，缺少强制推行", text: "设计信念与失语的公民社会并存，但国家缺少强制能力：可能出现僵局、搁置或局部强制，不等于全面灾难。" };
+    }
+    if (c >= 2 && m <= 1 && w >= 2) {
+      return { level: "mid", tag: "中风险", title: "强强制，但缺少改造一切的计划", text: "这更接近威权统治或强制动员，而不是典型的高度现代主义社会工程；仍可能造成伤害，但机制不同。" };
+    }
+    if (m <= 1 && c <= 1 && w <= 1) {
+      return { level: "low", tag: "低风险组合", title: "条件不全：更像普通规划争议", text: "缺少强制与设计信念的叠加，计划更可能停留在辩论、试点与调整之中。仍要问：谁被排除在辩论之外？" };
+    }
+    return { level: "mid", tag: "中风险", title: "条件部分叠加", text: "某些条件在场，某些不在场。风险取决于强制与失语是否同时出现，以及计划是否还留有修改空间。" };
+  }
+
+  function paintCnd() {
+    var v = cndState;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cnd]"), function (el) {
+      el.value = v[el.dataset.cnd];
+    });
+    Object.keys(CND).forEach(function (k) {
+      var el = document.querySelector('[data-cnd-val="' + k + '"]');
+      if (el) el.textContent = CND[k].vals[v[k]];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mp-preset]"), function (b) {
+      var on = activePreset === b.dataset.mpPreset;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var r = cndRead(v);
+    var preset = activePreset && PRESETS[activePreset];
+    $("mp-verdict-title").textContent = preset ? preset.title : r.title;
+    $("mp-verdict-text").textContent = preset ? preset.note : r.text;
+    var risk = $("mp-risk");
+    risk.textContent = r.tag;
+    risk.className = "mp-risk " + r.level;
+    $("mp-cnd-note").innerHTML = "<b>注意：</b>风险判读是教学示意，不是对历史事件的精确测量。四条件是 Scott 的组合条件；高度现代主义本身不等于威权主义；巴西利亚与昌迪加尔并非威权政体，坦桑尼亚的强制程度也不同于苏联。";
+
+    var stack = "";
+    ["legibility", "modernism", "coercion", "civil"].forEach(function (k) {
+      var val = v[k];
+      stack += '<div class="mp-layer"><span class="mp-layer-name">' + CND[k].label + '</span><span class="mp-layer-blocks"><i class="' + (val >= 1 ? "on" : "") + '"></i><i class="' + (val >= 2 ? "on" : "") + '"></i></span><span class="mp-layer-tag">' + CND[k].vals[val] + '</span></div>';
+    });
+    $("mp-stack").innerHTML = stack;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cnd]"), function (el) {
+    el.addEventListener("input", function () {
+      cndState[el.dataset.cnd] = Number(el.value);
+      activePreset = null;
+      paintCnd();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mp-preset]"), function (b) {
+    b.addEventListener("click", function () {
+      var p = PRESETS[b.dataset.mpPreset];
+      if (!p) return;
+      cndState = { legibility: p.v.legibility, modernism: p.v.modernism, coercion: p.v.coercion, civil: p.v.civil };
+      activePreset = b.dataset.mpPreset;
+      paintCnd();
+    });
+  });
+  $("mp-cnd-reset").addEventListener("click", function () {
+    cndState = { legibility: 1, modernism: 1, coercion: 1, civil: 1 };
+    activePreset = null;
+    paintCnd();
+  });
+  // 初始显示苏联预设
+  cndState = { legibility: PRESETS.soviet.v.legibility, modernism: PRESETS.soviet.v.modernism, coercion: PRESETS.soviet.v.coercion, civil: PRESETS.soviet.v.civil };
+  activePreset = "soviet";
+  paintCnd();
+})();
+</script>
+</body>
+</html>
