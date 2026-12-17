@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《大问题》· 苏格拉底思辨剧场 — 交互式哲学教学</title>
+  <meta name="description" content="围绕罗伯特·所罗门《大问题：简明哲学导论》构建的交互式哲学思辨剧场：十台原创思想实验装置、动态苏格拉底反诘对话、跨问题自洽性张力检测与个人世界观罗盘。纯静态离线可用。">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("bq-theme") || localStorage.getItem("ib-theme");
+        if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainApp">跳至主要内容</a>
+
+  <header class="studio-bar" role="banner">
+    <div class="studio-bar-inner">
+      <div class="bar-left">
+        <a class="back-shelf" href="../../index.html" title="返回交互式书房总书架">
+          <span aria-hidden="true">←</span>
+          <span>书房</span>
+        </a>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <button class="brand-btn" type="button" id="brandHomeBtn" aria-label="返回十问星图主页">
+          <span class="brand-sigil" aria-hidden="true">?</span>
+          <span class="brand-text">
+            <strong>大问题</strong>
+            <small>苏格拉底思辨剧场</small>
+          </span>
+        </button>
+      </div>
+
+      <nav class="bar-nav" aria-label="视图切换">
+        <button class="nav-pill active" type="button" data-view="agora" id="navAgora">
+          <span class="nav-dot" aria-hidden="true"></span>十问星图
+        </button>
+        <button class="nav-pill" type="button" data-view="stage" id="navStage">
+          思辨剧场
+        </button>
+        <button class="nav-pill" type="button" data-view="dossier" id="navDossier">
+          世界观档案
+          <span class="nav-badge" id="tensionBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="bar-right">
+        <button class="tool-btn" type="button" id="openLexiconBtn" aria-haspopup="dialog">
+          <span aria-hidden="true">§</span> 概念辞典
+        </button>
+        <button class="tool-btn" type="button" id="themeToggleBtn" aria-label="切换昼夜模式">
+          ☾ 夜思
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainApp" class="studio-main">
+    <!-- ==================== VIEW 1: AGORA CONSTELLATION ==================== -->
+    <section id="view-agora" class="view active" aria-labelledby="agoraTitle">
+      <div class="agora-grid">
+        <div class="agora-editorial">
+          <div class="eyebrow">
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span>罗伯特·所罗门 《大问题：简明哲学导论》</span>
+          </div>
+          <h1 id="agoraTitle" class="agora-headline">
+            哲学不是背诵答案，<br>
+            而是把你的直觉<em>逼入墙角</em>。
+          </h1>
+          <p class="agora-lead">
+            这里没有标准答案，也没有“正确选项”。你将亲手操控十台哲学思想实验装置，在<strong>意义、上帝、实在、真理、自我、自由、道德、正义与美</strong>之间亮出立场——然后接受历史哲学家的苏格拉底式追问，并实时侦测你不同立场之间的<strong>逻辑张力</strong>。
+          </p>
+
+          <div class="agora-actions">
+            <button class="btn-primary" type="button" id="startJourneyBtn">
+              开始第一问：做哲学 →
+            </button>
+            <button class="btn-ghost" type="button" id="openDossierFromHomeBtn">
+              查看我的世界观罗盘
+            </button>
+          </div>
+
+          <div class="agora-telemetry" aria-label="当前探索状态">
+            <div class="tele-item">
+              <span class="tele-label">已探索大问题</span>
+              <strong class="tele-value"><span id="homeDoneCount">0</span> <small>/ 10</small></strong>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">已立下哲学立场</span>
+              <strong class="tele-value"><span id="homeStanceCount">0</span> <small>处</small></strong>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">侦测到的思想张力</span>
+              <strong class="tele-value tension-num"><span id="homeTensionCount">0</span> <small>条</small></strong>
+            </div>
+          </div>
+
+          <div class="agora-preview-card" id="agoraPreviewCard" aria-live="polite">
+            <div class="preview-meta">
+              <span class="preview-num" id="previewNum">I · 第 1 问</span>
+              <span class="preview-status" id="previewStatus">未探索</span>
+            </div>
+            <h2 class="preview-title" id="previewTitle">什么是好的哲学论证？</h2>
+            <p class="preview-question" id="previewQuestion">如果一个论证推理完全无懈可击，它的结论就一定为真吗？</p>
+            <p class="preview-lab" id="previewLab">实验装置：论证解剖台与反例炮击器</p>
+            <div class="preview-foot">
+              <button class="btn-inline" type="button" id="previewEnterBtn">进入此问剧场 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agora-astrolabe-wrap">
+          <div class="astrolabe-frame">
+            <div class="astrolabe-caption">
+              <span>点击星环节点进入思辨 · 金色虚弧代表跨问题逻辑张力</span>
+            </div>
+            <svg id="constellationSvg" class="constellation-svg" viewBox="0 0 640 640" role="img" aria-label="十个大问题交互式星图"></svg>
+            <div class="astrolabe-legend" aria-hidden="true">
+              <span><i class="lg-dot idle"></i>未探索</span>
+              <span><i class="lg-dot staked"></i>已立立场</span>
+              <span><i class="lg-dot done"></i>已完成三幕</span>
+              <span><i class="lg-arc"></i>立场张力弧</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="agora-index-strip" aria-label="十个大问题快速索引">
+        <div class="strip-head">
+          <h2>十问目录 · 任意顺序进入</h2>
+          <p>哲学问题彼此勾连：你可以从头推演，也可以直奔此刻最困扰你的那一问。</p>
+        </div>
+        <div class="question-tiles" id="questionTiles"></div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: THREE-ACT INQUIRY STAGE ==================== -->
+    <section id="view-stage" class="view" aria-live="polite">
+      <div class="stage-rail-wrap">
+        <div class="stage-rail" id="stageRail" role="tablist" aria-label="切换十个大问题"></div>
+      </div>
+
+      <div class="stage-header">
+        <div class="stage-header-main">
+          <div class="stage-kicker">
+            <span id="stageRoman">I</span>
+            <span class="kicker-dot" aria-hidden="true">·</span>
+            <span id="stageTopic">做哲学与论证</span>
+            <span class="kicker-dot" aria-hidden="true">·</span>
+            <span id="stageChapterRef">原著导言 & 第1章</span>
+          </div>
+          <h1 id="stageBigQuestion" class="stage-title">如果推理无懈可击，结论就一定为真吗？</h1>
+          <p id="stageSubtitle" class="stage-subtitle"></p>
+        </div>
+
+        <div class="stage-stance-pill" id="stageStancePill">
+          <span class="stance-pill-label">你的当前立场</span>
+          <strong id="stageStanceText">尚未表态 · 请先在第一幕动手实验</strong>
+        </div>
+      </div>
+
+      <div class="act-tabs" role="tablist" aria-label="三幕思辨流程">
+        <button class="act-tab active" type="button" data-act="1" id="actTab1" role="tab" aria-selected="true">
+          <span class="act-num">第一幕</span>
+          <span class="act-name">思想实验台</span>
+          <span class="act-check" id="actCheck1" aria-hidden="true"></span>
+        </button>
+        <button class="act-tab" type="button" data-act="2" id="actTab2" role="tab" aria-selected="false">
+          <span class="act-num">第二幕</span>
+          <span class="act-name">苏格拉底反诘</span>
+          <span class="act-check" id="actCheck2" aria-hidden="true"></span>
+        </button>
+        <button class="act-tab" type="button" data-act="3" id="actTab3" role="tab" aria-selected="false">
+          <span class="act-num">第三幕</span>
+          <span class="act-name">思想谱系与反思</span>
+          <span class="act-check" id="actCheck3" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div id="stageTensionAlert" class="tension-banner" hidden></div>
+
+      <!-- ACT 1 -->
+      <div class="act-panel active" id="actPanel1" role="tabpanel" aria-labelledby="actTab1">
+        <div class="lab-shell">
+          <div class="lab-intro-bar">
+            <div>
+              <span class="lab-badge" id="labBadge">思想实验装置</span>
+              <h2 class="lab-title" id="labTitle"></h2>
+            </div>
+            <p class="lab-instruction" id="labInstruction"></p>
+          </div>
+          <div id="labMount" class="lab-mount"></div>
+        </div>
+
+        <div class="stance-dock" id="stanceDock">
+          <div class="stance-dock-head">
+            <h3>经过实验，你目前更倾向哪一种哲学立场？</h3>
+            <p>不必追求“正确”，选出最接近你真实直觉的判断——下一幕将由哲学史上的大师针对你的选择发起追问。</p>
+          </div>
+          <div class="stance-options" id="stanceOptions"></div>
+          <div class="act-footer">
+            <span class="act-hint" id="act1Hint">选择一个立场后即可进入第二幕「苏格拉底反诘」</span>
+            <button class="btn-primary" type="button" id="toAct2Btn">进入第二幕：接受苏格拉底追问 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 2 -->
+      <div class="act-panel" id="actPanel2" role="tabpanel" aria-labelledby="actTab2">
+        <div class="socratic-stage">
+          <div class="socratic-header">
+            <div class="gadfly-avatar" id="gadflyAvatar" aria-hidden="true">Σ</div>
+            <div>
+              <span class="lab-badge">苏格拉底牛虻 · 针对性反诘</span>
+              <h2 id="socraticChallenger">苏格拉底正在审视你的前提</h2>
+            </div>
+          </div>
+          <div id="socraticThread" class="socratic-thread"></div>
+          <div id="socraticChoices" class="socratic-choices"></div>
+          <div class="act-footer">
+            <button class="btn-ghost" type="button" id="resetDialogueBtn">重新展开此轮反诘</button>
+            <button class="btn-primary" type="button" id="toAct3Btn">进入第三幕：思想谱系与反思 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3 -->
+      <div class="act-panel" id="actPanel3" role="tabpanel" aria-labelledby="actTab3">
+        <div class="act3-grid">
+          <div class="spectrum-card">
+            <div class="card-head">
+              <span class="lab-badge">原著脉络 · 思想光谱</span>
+              <h2>哲学家们如何回答这一问？</h2>
+              <p>点击下方任意哲学家，查看他在《大问题》中的核心论证、致命软肋与关键术语。</p>
+            </div>
+            <div class="thinker-tabs" id="thinkerTabs" role="tablist"></div>
+            <div class="thinker-detail" id="thinkerDetail"></div>
+
+            <div class="solomon-takeaway" id="solomonTakeaway"></div>
+          </div>
+
+          <aside class="reflection-card">
+            <div class="card-head">
+              <span class="lab-badge">自测与哲学札记</span>
+              <h2>用你自己的话写下此刻的判断</h2>
+            </div>
+            <div class="mini-check" id="miniCheckBox"></div>
+
+            <label class="journal-label" for="journalInput" id="journalPrompt"></label>
+            <textarea id="journalInput" class="journal-textarea" rows="5" placeholder="写下你的怀疑、新发现的区分，或者一个你暂时还无法解决的悖论……（自动保存在本地浏览器）"></textarea>
+            <div class="journal-meta">
+              <span id="journalSavedHint">本地自动保存</span>
+              <button class="btn-complete" type="button" id="toggleCompleteBtn">标记本问已完成</button>
+            </div>
+
+            <div class="stage-next-nav">
+              <button class="btn-ghost" type="button" id="prevQuestionBtn">← 上一问</button>
+              <button class="btn-primary" type="button" id="nextQuestionBtn">下一问 →</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: WORLDVIEW DOSSIER ==================== -->
+    <section id="view-dossier" class="view" aria-labelledby="dossierTitle">
+      <div class="dossier-hero">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span>动态生成 · 你的个人世界观体检</span>
+          </div>
+          <h1 id="dossierTitle" class="dossier-title">个人哲学档案与思想张力室</h1>
+          <p class="dossier-lead">
+            罗伯特·所罗门说：每个人其实早已活在一套未经检视的哲学之中。下面这张五轴罗盘与张力清单，完全根据你在十个大问题中的实际选择动态推演而成。
+          </p>
+        </div>
+        <div class="dossier-actions">
+          <button class="btn-primary" type="button" id="exportManifestoBtn">⬇ 导出哲学档案 (.md)</button>
+          <button class="btn-ghost" type="button" id="copyManifestoBtn">复制摘要</button>
+          <button class="btn-danger-ghost" type="button" id="resetAllBtn">重置全部进度</button>
+        </div>
+      </div>
+
+      <div class="dossier-grid">
+        <div class="dossier-card radar-card">
+          <h2>五轴哲学罗盘</h2>
+          <p class="card-desc">你在十问中的表态，在五组经典哲学张力轴上的即时重心分布。</p>
+          <svg id="radarSvg" class="radar-svg" viewBox="0 0 460 400" role="img" aria-label="五轴哲学倾向雷达图"></svg>
+          <div id="axisBreakdown" class="axis-breakdown"></div>
+        </div>
+
+        <div class="dossier-card thinkers-match-card">
+          <h2>与你最共鸣 / 最针锋相对的哲学家</h2>
+          <p class="card-desc">基于你已立下的立场，计算与哲学史上十位思想家的思想距离。</p>
+          <div id="thinkerMatches" class="thinker-matches"></div>
+        </div>
+      </div>
+
+      <div class="dossier-card tensions-card">
+        <div class="tensions-head">
+          <div>
+            <h2>跨问题思想张力检视（自洽性审计）</h2>
+            <p class="card-desc">哲学进步最常发生在“发现自己同时相信了两件互相打架的事”的瞬间。</p>
+          </div>
+          <span class="tension-count-pill" id="dossierTensionPill">0 条活跃张力</span>
+        </div>
+        <div id="tensionList" class="tension-list"></div>
+      </div>
+
+      <div class="dossier-card ledger-card">
+        <h2>十问立场与札记总览</h2>
+        <div id="stanceLedger" class="stance-ledger"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LEXICON SLIDE-OVER DRAWER ==================== -->
+  <div class="drawer-backdrop" id="lexiconBackdrop" hidden></div>
+  <aside class="lexicon-drawer" id="lexiconDrawer" role="dialog" aria-modal="true" aria-labelledby="lexiconHeading" hidden>
+    <div class="drawer-head">
+      <div>
+        <span class="lab-badge">《大问题》核心术语</span>
+        <h2 id="lexiconHeading">哲学概念辞典</h2>
+      </div>
+      <button class="icon-close" type="button" id="closeLexiconBtn" aria-label="关闭概念辞典">✕</button>
+    </div>
+    <div class="drawer-controls">
+      <input type="search" id="lexiconSearch" class="lexicon-search" placeholder="搜索概念、英文原词或哲学家（如：定言令式、休谟、无知之幕）…" autocomplete="off">
+      <div class="lexicon-filters" id="lexiconFilters"></div>
+    </div>
+    <div class="lexicon-list" id="lexiconList"></div>
+  </aside>
+
+  <!-- ==================== TENSION MODAL ==================== -->
+  <div class="modal-backdrop" id="tensionModalBackdrop" hidden>
+    <div class="tension-modal" role="dialog" aria-modal="true" aria-labelledby="tensionModalTitle">
+      <div class="modal-head">
+        <span class="lab-badge tension-badge">跨问题逻辑张力</span>
+        <button class="icon-close" type="button" id="closeTensionModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <h2 id="tensionModalTitle"></h2>
+      <div id="tensionModalBody" class="tension-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./assets/data-lexicon.js"></script>
+  <script src="./assets/data-questions.js"></script>
+  <script src="./assets/labs.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
