@@ -67,7 +67,7 @@ python -m http.server 8000
 | [《对伪心理学说不》](https://cyclez2000.github.io/interactive-books/books/%E5%AF%B9%E4%BC%AA%E5%BF%83%E7%90%86%E5%AD%A6%E8%AF%B4%E4%B8%8D-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 12 个检验站 | 把斯坦诺维奇《对「伪心理学」说不》做成 12 个可以动手的证据检验站：可证伪性、操作定义、个案见证、相关与因果、实验控制、聚合证据、概率推理、偶然性与发表偏倚。 |
 | [《心理学与生活》](https://cyclez2000.github.io/interactive-books/books/%E5%BF%83%E7%90%86%E5%AD%A6%E4%B8%8E%E7%94%9F%E6%B4%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 把这本书变成 16 间实验室 | Gerrig《心理学与生活》（第 20 版，全四册）的交互式学习指南：神经元、错觉、记忆、从众……每一章都配一台可以亲手操作、亲自被试的实验装置。 |
 | [《成瘾》](https://cyclez2000.github.io/interactive-books/books/%E6%88%90%E7%98%BE-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八课交互式教程 | 把《成瘾》的快乐-疼痛天平拆成八台可以动手的实验台：快感与痛感、多巴胺、耐受与戒断、数字产品、归因、自缚、诚实与疼痛、30 天校准。不背概念，每课动手。 |
-| [《非暴力沟通》](https://cyclez2000.github.io/interactive-books/books/%E9%9D%9E%E6%9A%B4%E5%8A%9B%E6%B2%9F%E9%80%9A-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 交互式教程 | 围绕马歇尔·卢森堡《非暴力沟通》制作的交互式练习教程：观察、感受、需要、请求四要素，八间可以动手的工作台，练习把指责翻译成连接。纯静态，无需联网。 |
+| [《非暴力沟通》](https://cyclez2000.github.io/interactive-books/books/%E9%9D%9E%E6%9A%B4%E5%8A%9B%E6%B2%9F%E9%80%9A-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 四耳调频室 · 八站练习与三场对话 | 把马歇尔·卢森堡《非暴力沟通》重做成八站可动手的调频练习与三场对话彩排：观察、感受、需要、请求、去噪音、回声、拆弹、显影；附随身手册、词库与只属于你的练习册。先动手，再拆解，把刺耳的话调回人的频率。 |
 
 ### 习惯、成长与健康（6 本）
 
