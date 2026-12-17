@@ -13,7 +13,7 @@
       title: "三条路线图：人行道、慢车道与快车道", short: "三条路线图",
       en: "THREE ROADMAPS",
       lab: "三岔路口",
-      blurb: "同一个收入，三种去向：当下花掉、存起来等复利，或者造一台能脱离出勤的机器。先看你实际站在哪条路上。",
+      blurb: "同一笔月薪有三种流向：换当下的账单、存进退休账户，或投向能脱离出勤的系统。先看你的现金流实际走在哪条路上。",
       minutes: 28
     },
     {
@@ -22,7 +22,7 @@
       title: "财富方程：净利润与资产估值", short: "财富方程",
       en: "THE WEALTH EQUATION",
       lab: "资产双引擎",
-      blurb: "同一笔利润会进两次：一次是今年的现金流，一次是别人愿意为未来利润付的价。",
+      blurb: "可持续利润同时喂养两台引擎：当年的现金流，以及买家为未来利润开出的收购价。老板离场会掉多少利润，直接决定折价幅度。",
       minutes: 30
     },
     {
@@ -31,7 +31,7 @@
       title: "慢车道算术：四十年与三个变量", short: "慢车道算术",
       en: "THE SLOWLANE MATH",
       lab: "四十年模拟器",
-      blurb: "工资、回报、时间。慢车道不是骗局，但它把自由押在三个你控制不了多少的变量上。",
+      blurb: "储蓄率归你管，市场回报与职业寿命却不在你手里。算清这条底盘路线需要多久达标，以及一次失业或十年横盘会把终点推迟几年。",
       minutes: 32
     },
     {
@@ -40,7 +40,7 @@
       title: "事件与过程：把概率放回自己手里", short: "事件与过程",
       en: "EVENT OR PROCESS",
       lab: "概率发射台",
-      blurb: "暴富是一个事件，财富是一个过程。多试几次、控制单次成本、把影响放大，才有资格谈概率。",
+      blurb: "新闻只拍一夜套现的瞬间，账本只认压低单次损耗、留在牌桌上的连续试错。对比孤注一掷与小步试探在三千条路径下的真实结局。",
       minutes: 30
     },
     {
@@ -49,7 +49,7 @@
       title: "时间杠杆：把一份时间卖很多次", short: "时间杠杆",
       en: "TIME LEVERAGE",
       lab: "时间杠杆台",
-      blurb: "时薪有一个物理上限：你只有那么多小时。换一种交付方式，收入才可能不再跟着出勤走。",
+      blurb: "按小时接单锁死了交付上限。压缩单客工时、引入团队或转向产品化，观察容量放大的同时成本与管理摩擦如何变化。",
       minutes: 28
     },
     {
@@ -58,7 +58,7 @@
       title: "需求证据：先找到付钱的人", short: "需求证据",
       en: "PAID EVIDENCE",
       lab: "付费证据台",
-      blurb: "朋友说「不错」不值钱。有人愿意留下联系方式、付定金、续费，才是市场在说话。",
+      blurb: "点赞零成本，留资有顾虑，真金白银付定金才算有效信号。把口头好评与预付行为放进同一条漏斗，筛出值得开工的真实痛点。",
       minutes: 28
     },
     {
@@ -67,7 +67,7 @@
       title: "控制与门槛：规则与城墙", short: "控制与门槛",
       en: "CONTROL AND ENTRY",
       lab: "控制权压力测试",
-      blurb: "谁拥有规则，谁就能改你的生意；别人复制你要多久，决定你的利润能留多久。",
+      blurb: "平台限流或涨佣会抽走多少净收入？对手砸钱照抄要追几个月？把规则主导权与竞争护城河拆成两道独立防线逐一加压。",
       minutes: 30
     },
     {
@@ -76,7 +76,7 @@
       title: "CENTS 体检：最弱的一环", short: "CENTS 体检",
       en: "THE CENTS SCREEN",
       lab: "五维体检台",
-      blurb: "控制、门槛、需求、时间、规模：五项的平均分很好看，最弱的那项却会决定你能不能上路。",
+      blurb: "控制、门槛、需求、时间、规模构成五道串联闸门。平均分漂亮救不了单点归零，先找到卡死上限的那块短板。",
       minutes: 30
     },
     {
@@ -85,7 +85,7 @@
       title: "五棵摇钱树：选一台能积累的机器", short: "五棵摇钱树",
       en: "FIVE MONEY TREES",
       lab: "摇钱树选型台",
-      blurb: "租赁、软件、内容、分销、人力，五种系统各有启动成本、现金节奏与维护代价。",
+      blurb: "租赁重本金、软件重获客、内容慢启动、分销让渡毛利、人力考验管理。输入你的资金与工时约束，匹配最能熬过树苗期的载体。",
       minutes: 32
     },
     {
@@ -94,7 +94,7 @@
       title: "决策与启动：下注、止损与边界", short: "决策与启动",
       en: "DECISION AND START",
       lab: "决策下注台",
-      blurb: "用 WADM 排优先级，用 WCCA 看最坏后果，再把 90 天写成可验证、可停止的动作。也把这本书的边界写进去。",
+      blurb: "用 WADM 矩阵拆解权重敏感度，用 WCCA 摊开最坏亏损，再把大念头压进一张带硬性止损线的 90 天行动卡。",
       minutes: 34
     }
   ];
@@ -204,26 +204,128 @@
     update();
   }
 
-  /* ---------- 小测 ---------- */
+  /* ---------- 小测（支持首错提示与二次重思） ---------- */
   function initQuizzes() {
     $all(".quiz").forEach(function (q) {
       var answer = q.dataset.answer;
+      var hintText = q.dataset.hint || "先别急着看答案——回想刚才测试台里的临界变化，排除这一项后再选一次。";
+      var tries = 0;
+      var hintBox = $(".quiz-retry-hint", q);
+      if (!hintBox) {
+        hintBox = document.createElement("p");
+        hintBox.className = "quiz-retry-hint";
+        hintBox.setAttribute("aria-live", "polite");
+        hintBox.hidden = true;
+        var explainEl = $(".explain", q);
+        if (explainEl) q.insertBefore(hintBox, explainEl);
+        else q.appendChild(hintBox);
+      }
       $all(".opt", q).forEach(function (btn) {
         btn.addEventListener("click", function () {
-          if (q.classList.contains("answered")) return;
-          q.classList.add("answered");
+          if (q.classList.contains("answered") || btn.disabled) return;
           var picked = btn.dataset.k;
+          var mark = $(".mark", q);
+          tries++;
+          if (picked !== answer && tries === 1) {
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            q.classList.add("retrying");
+            if (mark) mark.textContent = "× 再推演一次";
+            hintBox.innerHTML = "<b>提示：</b>" + escapeHTML(btn.dataset.whyWrong || hintText);
+            hintBox.hidden = false;
+            return;
+          }
+          q.classList.remove("retrying");
+          q.classList.add("answered");
+          hintBox.hidden = true;
           $all(".opt", q).forEach(function (b) {
             b.disabled = true;
             if (b.dataset.k === answer) b.classList.add("right");
           });
           if (picked !== answer) btn.classList.add("wrong");
-          var mark = $(".mark", q);
-          if (mark) mark.textContent = picked === answer ? "✓ 答对" : "× 看解析";
+          if (mark) {
+            mark.textContent = picked === answer
+              ? (tries === 1 ? "✓ 一次命中" : "✓ 二次修正命中")
+              : "× 对照解析";
+          }
           var explain = $(".explain", q);
           if (explain) explain.setAttribute("tabindex", "-1");
         });
       });
+    });
+  }
+
+  /* ---------- 实验台「先猜后验」预测条 ---------- */
+  function initLabPredicts() {
+    $all("[data-predict]").forEach(function (box) {
+      var ans = box.dataset.predict;
+      var verdict = $("[data-predict-verdict]", box);
+      $all("[data-predict-opt]", box).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (box.classList.contains("done")) return;
+          box.classList.add("done");
+          var picked = btn.dataset.predictOpt;
+          $all("[data-predict-opt]", box).forEach(function (b) {
+            b.disabled = true;
+            if (b.dataset.predictOpt === ans) b.classList.add("right");
+          });
+          if (picked !== ans) btn.classList.add("wrong");
+          if (verdict) {
+            var msg = btn.dataset.reply || box.dataset.verdict || "";
+            verdict.innerHTML = (picked === ans ? "<b>直觉很准：</b>" : "<b>直觉反差：</b>") + msg;
+            verdict.hidden = false;
+          }
+        });
+      });
+    });
+  }
+
+  /* ---------- 跨课路试记录回显 & 自检清单 ---------- */
+  function initNoteScaffolds() {
+    var curId = document.body.dataset.chapter;
+    var curIdx = chapterIndex(curId);
+    if (curIdx > 0) {
+      var notes = getNotes();
+      var prevEntries = [];
+      for (var i = 0; i < curIdx; i++) {
+        var cid = CHAPTERS[i].id;
+        var val = notes[cid + "-note"];
+        if (val && String(val).trim()) {
+          prevEntries.push({ num: CHAPTERS[i].num, short: CHAPTERS[i].short, text: String(val).trim() });
+        }
+      }
+      if (prevEntries.length) {
+        var fnBody = $(".field-notes-body");
+        if (fnBody && !$(".fn-prior-echo", fnBody)) {
+          var latest = prevEntries[prevEntries.length - 1];
+          var first = prevEntries[0];
+          var echo = document.createElement("div");
+          echo.className = "fn-prior-echo";
+          var inner = '<span class="fn-echo-k">前课样本回显 · 接着同一件事往下拆</span>' +
+            '<p><b>第 ' + escapeHTML(latest.num) + ' 课（' + escapeHTML(latest.short) + '）：</b>' + escapeHTML(latest.text) + '</p>';
+          if (prevEntries.length > 1 && first.num !== latest.num) {
+            inner += '<p class="fn-echo-sub"><b>第 ' + escapeHTML(first.num) + ' 课起点：</b>' + escapeHTML(first.text) + '</p>';
+          }
+          echo.innerHTML = inner;
+          fnBody.insertBefore(echo, fnBody.firstChild);
+        }
+      }
+    }
+
+    $all(".fn-checks").forEach(function (wrap) {
+      var boxes = $all('input[type="checkbox"]', wrap);
+      var counter = $("[data-fn-check-status]", wrap);
+      function upd() {
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        if (counter) {
+          counter.textContent = n === boxes.length
+            ? "✓ " + n + "/" + boxes.length + " 项自检通过，记录已具备可执行性"
+            : "自检进度 " + n + " / " + boxes.length;
+          counter.classList.toggle("is-pass", n === boxes.length);
+        }
+      }
+      boxes.forEach(function (b) { b.addEventListener("change", upd); });
+      upd();
     });
   }
 
@@ -507,8 +609,10 @@
     initTheme();
     initScrollLine();
     initQuizzes();
+    initLabPredicts();
     initMarkDone();
     initNotes();
+    initNoteScaffolds();
     initReveals();
     initTabs();
     initToc();
