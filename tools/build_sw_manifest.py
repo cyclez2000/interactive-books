@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "sw-manifest.js"
 BOOK_ROOT = ROOT / "books"
 ASSET_ROOT = ROOT / "assets"
+TEXT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".md", ".webmanifest", ".xml"}
 
 SHELL = [
     "./index.html",
@@ -59,7 +60,11 @@ def build_manifest() -> dict:
         p = ROOT / r[2:]
         digest.update(r.encode("utf-8"))
         if p.exists():
-            digest.update(hashlib.sha256(p.read_bytes()).digest())
+            data = p.read_bytes()
+            # 让版本哈希跨 Windows / Linux 的换行差异保持稳定。
+            if p.suffix.lower() in TEXT_SUFFIXES:
+                data = data.replace(b"\r\n", b"\n")
+            digest.update(hashlib.sha256(data).digest())
     return {
         "version": digest.hexdigest()[:16],
         "books": book_count(),

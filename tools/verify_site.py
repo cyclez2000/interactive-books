@@ -90,12 +90,16 @@ def check_links() -> list[str]:
                 # ignore template strings inserted by JS
                 if "${" in raw or "{{" in raw:
                     continue
+                parsed = urlparse(raw.strip())
+                if parsed.scheme in ("http", "https", "mailto", "tel", "data", "javascript"):
+                    continue
+                if unquote(parsed.path).startswith(("/", "\\")):
+                    errs.append(f"ABS_LINK {f.relative_to(ROOT)} -> {raw}")
+                    continue
                 t = local_target(f, raw)
                 if t is None:
                     continue
-                if str(t).startswith(("/", "\\")):
-                    errs.append(f"ABS_LINK {f.relative_to(ROOT)} -> {raw}")
-                elif not t.exists():
+                if not t.exists():
                     errs.append(f"MISSING {f.relative_to(ROOT)} -> {raw} (resolved {t})")
     return errs
 
