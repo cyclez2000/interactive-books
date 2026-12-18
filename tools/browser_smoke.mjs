@@ -28,6 +28,7 @@ const MIME = {
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -42,6 +43,9 @@ const MIME = {
 const server = http.createServer(async (req, res) => {
   try {
     let p = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    // 模拟 GitHub Pages 项目子路径：/interactive-books/...
+    if (p === "/interactive-books") p = "/interactive-books/";
+    if (p.startsWith("/interactive-books/")) p = p.slice("/interactive-books".length);
     if (p.endsWith("/")) p += "index.html";
     const fp = path.normalize(path.join(ROOT, p));
     if (!fp.startsWith(ROOT)) {
@@ -62,6 +66,17 @@ const server = http.createServer(async (req, res) => {
 
 function startServer() {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server.address().port)));
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = http.createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const port = probe.address().port;
+      probe.close(() => resolve(port));
+    });
+  });
 }
 
 async function waitJson(url, tries = 80) {
@@ -85,8 +100,8 @@ async function main() {
   if (!fs.existsSync(EDGE)) throw new Error("未找到 Edge：" + EDGE);
   const port = await startServer();
   const base = `http://127.0.0.1:${port}`;
-  const dbgPort = 9300 + (process.pid % 400);
-  const profile = path.join(os.tmpdir(), `ib-browser-qa-${process.pid}`);
+  const dbgPort = await freePort();
+  const profile = path.join(os.tmpdir(), `ib-browser-qa-${process.pid}-${Date.now()}`);
   wipeDir(profile);
   const browser = spawn(
     EDGE,
@@ -169,7 +184,8 @@ async function main() {
         setTimeout(finish, ms);
       });
     const navigate = async (url, settle = 900) => {
-      pendingErrors = [];
+      const before = pendingErrors.splice(0);
+      if (before.length) errors.push(...before.map((e) => `interaction before ${url}: ${e}`));
       const p = waitLoad();
       await send("Page.navigate", { url });
       await p;
@@ -181,8 +197,8 @@ async function main() {
         quizzes: document.querySelectorAll('.quiz').length,
         cards: document.querySelectorAll('.book-card, .card, [data-book], .toc-card').length
       }))()`);
-      const errs = pendingErrors.slice();
-      pendingErrors = [];
+      const errs = pendingErrors.splice(0);
+      if (errs.length) errors.push(...errs.map((e) => `${url}: ${e}`));
       return { ...info, errs };
     };
     const check = (name, ok, detail = "") => {
@@ -246,6 +262,21 @@ async function main() {
           };
         })()`);
         check("小测点击与解析显示", r.answered && r.right && r.explainDisplay !== "none", JSON.stringify(r));
+        await sleep(160);
+        const retry = await evalJs(`(() => {
+          const q = document.querySelector('.quiz');
+          const b = q && q.querySelector('.ib-quiz-retry');
+          if (!b) return {present: false};
+          b.click();
+          return {
+            present: true,
+            answered: q.classList.contains('answered'),
+            disabled: [...q.querySelectorAll('.opt')].some(x => x.disabled),
+            rightWrong: [...q.querySelectorAll('.opt')].some(x => x.classList.contains('right') || x.classList.contains('wrong')),
+            remaining: !!q.querySelector('.ib-quiz-retry')
+          };
+        })()`);
+        check("测验「重做本题」清除作答状态", retry.present && !retry.answered && !retry.disabled && !retry.rightWrong && !retry.remaining, JSON.stringify(retry));
       }
 
       // 手记保存与刷新恢复：随机漫步第 1 章（改造后新增 data-refit-note）
@@ -283,8 +314,400 @@ async function main() {
         check("大问题 · 首页加载", r3.errs.length === 0 && r3.textLen > 500, `len=${r3.textLen} errors=${r3.errs.length}`);
         if (r3.errs.length) errors.push(...r3.errs.map((e) => "大问题: " + e));
       }
+
+      /* ================= 全站体验升级专项回归 ================= */
+      const drainErrors = (label) => {
+        const errs = pendingErrors.splice(0);
+        if (errs.length) errors.push(...errs.map((e) => label + ": " + e));
+        return errs;
+      };
+      const setViewport = async (width, height, mobile) => {
+        await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: !!mobile });
+        await send("Emulation.setTouchEmulationEnabled", { enabled: !!mobile, maxTouchPoints: 1 });
+        await sleep(180);
+      };
+
+      // 全新状态：书架检索 / 夜读同步 / 导航闭环
+      await navigate(`${base}/index.html`, 900);
+      await evalJs(`localStorage.clear(); true`);
+      await navigate(`${base}/index.html`, 900);
+
+      const runSearch = (term) => evalJs(`(() => {
+        const el = document.getElementById('searchInput');
+        el.value = ${JSON.stringify(term)};
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        return {
+          names: [...document.querySelectorAll('#bookGrid .card h2')].map(x => x.textContent.trim()),
+          authors: [...document.querySelectorAll('#bookGrid .card-author')].map(x => x.textContent.trim())
+        };
+      })()`);
+      for (const [term, expected] of [["黄仁宇", "《万历十五年》"], ["彼得·蒂尔", "《从0到1》"], ["拉姆·查兰", "《财富的代数》"]]) {
+        const rr = await runSearch(term);
+        check(`作者/别名检索：${term}`, rr.names.includes(expected), `结果=${rr.names.slice(0, 4).join("、")}`);
+      }
+      await runSearch("");
+
+      await evalJs(`(() => {
+        if (document.documentElement.getAttribute('data-theme') !== 'dark') document.getElementById('themeBtn').click();
+        return true;
+      })()`);
+      await sleep(150);
+      const rootNight = await evalJs(`({ theme: document.documentElement.getAttribute('data-theme'), token: localStorage.getItem('ib-theme') })`);
+      check("总书架切换夜读", rootNight.theme === "dark" && rootNight.token === "dark", JSON.stringify(rootNight));
+
+      const fromZero = "从0到1-交互式教程";
+      let rr = await navigate(`${base}/books/${encodeURIComponent(fromZero)}/chapters/ch01-fangxiang.html`, 900);
+      const stdNight = await evalJs(`(() => {
+        const raw = localStorage.getItem('zero-theme');
+        let local = raw; try { local = JSON.parse(raw); } catch (_) {}
+        return { theme: document.documentElement.getAttribute('data-theme'), ib: document.documentElement.getAttribute('data-ib-theme'), token: localStorage.getItem('ib-theme'), local };
+      })()`);
+      check("夜读同步：标准分章书无闪白", rr.errs.length === 0 && stdNight.theme === "night" && stdNight.ib === "dark" && stdNight.token === "dark" && stdNight.local === "night", JSON.stringify(stdNight));
+
+      for (const [name, hash] of [["统计学习方法-交互式教程", "#/ch/1"], ["非暴力沟通-交互式教程", "#lab/1"], ["大问题-交互式教程", ""]]) {
+        const sr = await navigate(`${base}/books/${encodeURIComponent(name)}/index.html${hash}`, 1500);
+        const info = await evalJs(`({ theme: document.documentElement.getAttribute('data-theme'), ib: document.documentElement.getAttribute('data-ib-theme'), token: localStorage.getItem('ib-theme') })`);
+        check(`夜读同步：${name}`, sr.errs.length === 0 && info.theme === "dark" && info.ib === "dark" && info.token === "dark", JSON.stringify(info));
+      }
+
+      await navigate(`${base}/books/${encodeURIComponent(fromZero)}/chapters/ch01-fangxiang.html`, 900);
+      await evalJs(`document.querySelector('[data-theme-toggle]').click(); true`);
+      await sleep(180);
+      const toggled = await evalJs(`({ theme: document.documentElement.getAttribute('data-theme'), token: localStorage.getItem('ib-theme') })`);
+      await navigate(`${base}/index.html`, 900);
+      const backLight = await evalJs(`({ theme: document.documentElement.getAttribute('data-theme'), token: localStorage.getItem('ib-theme') })`);
+      check("书内切换日间回传总书架", toggled.theme === "paper" && toggled.token === "light" && backLight.theme === "light" && backLight.token === "light", `${JSON.stringify(toggled)} -> ${JSON.stringify(backLight)}`);
+
+      // 章节级继续阅读：SPA Hash 深链也需精准回到具体章节
+      await navigate(`${base}/books/${encodeURIComponent("统计学习方法-交互式教程")}/index.html#/ch/1`, 1500);
+      await navigate(`${base}/index.html`, 900);
+      const continueInfo = await evalJs(`(() => {
+        const a = document.getElementById('continueBtn');
+        return { text: a.textContent, href: a.getAttribute('href') || '', shown: getComputedStyle(a).display !== 'none' };
+      })()`);
+      check("继续阅读直达具体章节（含单页 Hash 应用）", continueInfo.shown && continueInfo.text.includes("统计学习方法") && continueInfo.text.includes("第 01 章") && continueInfo.href.endsWith("#/ch/1"), JSON.stringify(continueInfo));
+
+      // 390×844 移动端：全库目录 + 首章（含快车道）：返回入口与横向溢出
+      await setViewport(390, 844, true);
+      const allBookDirs = (await fsp.readdir(path.join(ROOT, "books"), { withFileTypes: true }))
+        .filter((d) => d.isDirectory()).map((d) => d.name).sort();
+      const overflowPages = [];
+      const missingShelf = [];
+      const wrongShelf = [];
+      let mobilePagesChecked = 0;
+      for (const dir of allBookDirs) {
+        const rels = ["index.html"];
+        const cdir = path.join(ROOT, "books", dir, "chapters");
+        if (fs.existsSync(cdir)) {
+          const first = fs.readdirSync(cdir).filter((f) => f.endsWith(".html")).sort()[0];
+          if (first) rels.push("chapters/" + first);
+        }
+        for (const rel of rels) {
+          const url = `${base}/books/${encodeURIComponent(dir)}/${rel.split("/").map(encodeURIComponent).join("/")}`;
+          const nr = await navigate(url, 430);
+          if (nr.errs.length) errors.push(...nr.errs.map((e) => `mobile ${dir}/${rel}: ${e}`));
+          const info = await evalJs(`(() => {
+            const a = document.querySelector('[data-ib-shelf-link]');
+            return {
+              overflow: document.documentElement.scrollWidth - window.innerWidth,
+              shelf: !!a,
+              href: a ? new URL(a.getAttribute('href'), location.href).href : ''
+            };
+          })()`);
+          mobilePagesChecked++;
+          if (info.overflow > 0) overflowPages.push(`${dir}/${rel} (+${info.overflow}px)`);
+          if (!info.shelf) missingShelf.push(`${dir}/${rel}`);
+          else if (info.href.split("#")[0] !== `${base}/index.html`) wrongShelf.push(`${dir}/${rel} -> ${info.href}`);
+        }
+      }
+      check("390px 视口全库目录与首章无横向溢出", overflowPages.length === 0, overflowPages.length ? overflowPages.slice(0, 8).join("; ") : `checked ${mobilePagesChecked} pages`);
+      check("33 本书目录与章节均有返回总书架入口", missingShelf.length === 0 && wrongShelf.length === 0, `missing=${missingShelf.slice(0, 4).join(",")} wrong=${wrongShelf.slice(0, 2).join(",")}`);
+
+      await navigate(`${base}/books/${encodeURIComponent(fromZero)}/chapters/ch01-fangxiang.html`, 800);
+      const mobileStyle = await evalJs(`(() => {
+        const range = document.querySelector('input[type="range"]');
+        const ta = document.querySelector('textarea');
+        const opt = [...document.querySelectorAll('.opt')].find(e => e.getBoundingClientRect().height > 0);
+        const pager = [...document.querySelectorAll('.pager a')].find(e => e.getBoundingClientRect().height > 0);
+        return {
+          rangeHeight: range ? Math.round(range.getBoundingClientRect().height) : 0,
+          rangeTouchAction: range ? getComputedStyle(range).touchAction : '',
+          textareaFont: ta ? parseFloat(getComputedStyle(ta).fontSize) : 0,
+          optHeight: opt ? Math.round(opt.getBoundingClientRect().height) : 0,
+          pagerHeight: pager ? Math.round(pager.getBoundingClientRect().height) : 0
+        };
+      })()`);
+      check("移动端滑杆热区 / 输入字号 / 44px 触控目标", mobileStyle.rangeHeight >= 38 && mobileStyle.rangeTouchAction.includes("pan-y") && mobileStyle.textareaFont >= 16 && (!mobileStyle.optHeight || mobileStyle.optHeight >= 44) && (!mobileStyle.pagerHeight || mobileStyle.pagerHeight >= 44), JSON.stringify(mobileStyle));
+
+      // 画布专项：涌现 CGP 与生命进化的跃升时间轴在触屏下可点选且不撑破 390px
+      await navigate(`${base}/books/${encodeURIComponent("涌现-交互式教程")}/chapters/ch06-cgp.html`, 900);
+      const cgpMobile = await evalJs(`(() => {
+        const cv = document.querySelector('canvas');
+        if (!cv) return { found: false };
+        const r = cv.getBoundingClientRect();
+        const p = { bubbles: true, pointerType: 'touch', clientX: r.left + r.width * 0.5, clientY: r.top + r.height * 0.45 };
+        cv.dispatchEvent(new PointerEvent('pointerdown', p));
+        cv.dispatchEvent(new PointerEvent('pointermove', p));
+        cv.dispatchEvent(new MouseEvent('click', p));
+        return { found: true, touch: getComputedStyle(cv).touchAction, overflow: document.documentElement.scrollWidth - window.innerWidth, width: Math.round(r.width) };
+      })()`);
+      check("涌现 CGP 画布触屏点选与窄屏适配", cgpMobile.found && cgpMobile.touch.includes("pan-y") && cgpMobile.overflow <= 0 && cgpMobile.width <= 390, JSON.stringify(cgpMobile));
+
+      await navigate(`${base}/books/${encodeURIComponent("生命进化的跃升-交互式教程")}/index.html`, 900);
+      const lifeMobile = await evalJs(`(() => {
+        const cv = document.getElementById('coreSample');
+        const now = document.getElementById('coreNow');
+        if (!cv) return { found: false };
+        const r = cv.getBoundingClientRect();
+        const p = { bubbles: true, pointerType: 'touch', clientX: r.left + r.width * 0.5, clientY: r.top + r.height * 0.5 };
+        cv.dispatchEvent(new PointerEvent('pointerdown', p));
+        return { found: true, touch: getComputedStyle(cv).touchAction, overflow: document.documentElement.scrollWidth - window.innerWidth, now: now ? now.textContent : '', width: Math.round(r.width) };
+      })()`);
+      check("生命进化的跃升时间轴触屏高亮与读数", lifeMobile.found && lifeMobile.touch.includes("pan-y") && lifeMobile.overflow <= 0 && lifeMobile.now.includes("● 第") && lifeMobile.width <= 390, JSON.stringify(lifeMobile));
+
+      // voice-notes：不同 URL 前缀同键、旧键迁移、self-check 刷新恢复
+      await setViewport(1366, 920, false);
+      await navigate(`${base}/index.html`, 800);
+      await evalJs(`localStorage.clear(); true`);
+      const noteToken = "前缀同步手记 " + Date.now();
+      const rwDir = "随机漫步的傻瓜-交互式教程";
+      const rel = "chapters/ch01-rich.html";
+      const encDir = encodeURIComponent(rwDir);
+      let nr = await navigate(`${base}/books/${encDir}/${rel}`, 900);
+      await evalJs(`(() => {
+        const ta = document.querySelector('textarea[data-refit-note]');
+        ta.value = ${JSON.stringify(noteToken)};
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()`);
+      await sleep(800);
+      const noteA = await evalJs(`(() => {
+        const ta = document.querySelector('textarea[data-refit-note]');
+        const key = VoiceNotes.keyOf(ta);
+        return { key, logical: VoiceNotes.logicalPath(), stored: localStorage.getItem(key) };
+      })()`);
+      check("voice-notes 使用规范化 books 相对路径键", nr.errs.length === 0 && noteA.key.startsWith(`voice-refit-note:books/${rwDir}/${rel}:`) && noteA.logical === `books/${rwDir}/${rel}` && noteA.stored === noteToken, noteA.key);
+
+      nr = await navigate(`${base}/interactive-books/books/${encDir}/${rel}`, 900);
+      const noteB = await evalJs(`(() => {
+        const ta = document.querySelector('textarea[data-refit-note]');
+        return { key: VoiceNotes.keyOf(ta), value: ta.value, logical: VoiceNotes.logicalPath() };
+      })()`);
+      check("不同 URL 路径前缀下手记键一致且内容恢复", nr.errs.length === 0 && noteB.key === noteA.key && noteB.value === noteToken && noteB.logical === `books/${rwDir}/${rel}`, `keySame=${noteB.key === noteA.key}, restored=${noteB.value === noteToken}`);
+
+      await evalJs(`(() => {
+        const ta = document.querySelector('textarea[data-refit-note]');
+        const id = ta.getAttribute('data-refit-note') || ta.id;
+        localStorage.removeItem(VoiceNotes.keyOf(ta));
+        const legacy = 'voice-refit-note:' + location.pathname + ':' + id;
+        localStorage.setItem(legacy, '旧版兼容手记');
+        return legacy;
+      })()`);
+      await send("Page.reload", { ignoreCache: true });
+      await sleep(1300);
+      const legacyNote = await evalJs(`(() => {
+        const ta = document.querySelector('textarea[data-refit-note]');
+        const key = VoiceNotes.keyOf(ta);
+        const legacy = 'voice-refit-note:' + location.pathname + ':' + (ta.getAttribute('data-refit-note') || ta.id);
+        return { value: ta.value, newVal: localStorage.getItem(key), legacyStill: localStorage.getItem(legacy) };
+      })()`);
+      check("旧版 location.pathname 键自动迁移", legacyNote.value === "旧版兼容手记" && legacyNote.newVal === "旧版兼容手记" && legacyNote.legacyStill === "旧版兼容手记", JSON.stringify(legacyNote));
+
+      // 自检复选框位于 8 本商业/社科书的 72 个章节中，改用含复选框的章节验证。
+      await navigate(`${base}/books/${encodeURIComponent(fromZero)}/chapters/ch01-fangxiang.html`, 900);
+      const selfBefore = await evalJs(`(() => {
+        const box = document.querySelector('.self-check input[type="checkbox"]');
+        if (!box) return { found: false };
+        box.click();
+        const idx = [...document.querySelectorAll('.self-check input[type="checkbox"]')].indexOf(box);
+        const key = VoiceNotes.selfCheckKey(idx);
+        return { found: true, checked: box.checked, idx, key, val: localStorage.getItem(key) };
+      })()`);
+      await send("Page.reload", { ignoreCache: true });
+      await sleep(1300);
+      const selfAfter = await evalJs(`(() => {
+        const box = document.querySelector('.self-check input[type="checkbox"]');
+        if (!box) return { found: false };
+        const idx = [...document.querySelectorAll('.self-check input[type="checkbox"]')].indexOf(box);
+        const key = VoiceNotes.selfCheckKey(idx);
+        return { found: true, checked: box.checked, key, val: localStorage.getItem(key) };
+      })()`);
+      check("章末 .self-check 按页码与序号持久化并刷新恢复", selfBefore.found && selfBefore.checked && selfAfter.found && selfAfter.checked && selfAfter.val === "1" && selfBefore.key === selfAfter.key, `${selfBefore.key || ""} -> ${selfAfter.val || ""}`);
+
+      // 白名单备份 / 恢复模式 / 跨设备口令 / QR / 手记聚合 Markdown / 离线缓存
+      await navigate(`${base}/index.html`, 900);
+      await evalJs(`localStorage.clear(); true`);
+      const seedDir = fromZero;
+      const refitKey = `voice-refit-note:books/${seedDir}/chapters/ch01-fangxiang.html:ch01-note`;
+      const seed = {
+        "ib-theme": "light",
+        "ib-last-book": seedDir,
+        "ib-last-read": JSON.stringify({ dir: seedDir, bookName: "从0到1", chapterTitle: "第 01 课", relativeHref: `books/${seedDir}/chapters/ch01-fangxiang.html`, updatedAt: new Date().toISOString() }),
+        "zero-progress": JSON.stringify({ ch01: 1, ch02: 1 }),
+        [refitKey]: "冒烟手记 Alpha",
+        "wanli-notes": JSON.stringify({ "ch01-note": "旧版手记 Beta" }),
+        "nvc-v2-state": JSON.stringify({ version: 2, note: "NVC 冒烟手记 Gamma", cards: [{ id: "card-1", title: "测试卡", tag: "练习", text: "对话卡片 Epsilon", source: "第 1 站" }] }),
+        "bq-studio-state": JSON.stringify({ notes: { q1: "哲学手记 Delta" } }),
+        [`voice-selfcheck:books/${seedDir}/chapters/ch01-fangxiang.html:0`]: "1",
+        "other-app-secret": "must-not-export",
+        "unrelated-token": "keep-me",
+        "not-ib-data": "keep-me-too"
+      };
+      const seedKeys = Object.keys(seed).filter((k) => !["other-app-secret", "unrelated-token", "not-ib-data"].includes(k));
+      await evalJs(`(() => { const d = ${JSON.stringify(seed)}; Object.keys(d).forEach(k => localStorage.setItem(k, d[k])); return true; })()`);
+      await navigate(`${base}/index.html`, 900);
+
+      const exportRes = await evalJs(`(async () => {
+        let blob = null;
+        const orig = URL.createObjectURL;
+        URL.createObjectURL = function (b) { blob = b; return orig.call(URL, b); };
+        document.getElementById('exportBtn').click();
+        await new Promise(r => setTimeout(r, 80));
+        URL.createObjectURL = orig;
+        if (!blob) return null;
+        const payload = JSON.parse(await blob.text());
+        return {
+          keys: Object.keys(payload.data),
+          allAllowed: Object.keys(payload.data).every(k => IBExperiment.isAllowedKey(k)),
+          hasForeign: Object.keys(payload.data).some(k => ['other-app-secret', 'unrelated-token', 'not-ib-data'].includes(k)),
+          allExpected: ${JSON.stringify(seedKeys)}.every(k => Object.prototype.hasOwnProperty.call(payload.data, k))
+        };
+      })()`);
+      check("备份导出仅包含白名单键", exportRes && exportRes.allAllowed && !exportRes.hasForeign && exportRes.allExpected, exportRes ? `keys=${exportRes.keys.length}` : "no blob");
+
+      const modePreview = await evalJs(`(() => {
+        const imp = { 'ib-last-read': '{"dir":"x"}', 'voice-refit-note:new': 'new', 'other-app-secret': 'z' };
+        const exp = IBExperiment;
+        return { merge: exp.previewImport(imp, 'merge'), overwrite: exp.previewImport(imp, 'overwrite') };
+      })()`);
+      check("合并 / 覆盖恢复预览记录数准确", modePreview.merge.keys.length === 2 && modePreview.merge.removed === 0 && modePreview.overwrite.keys.length === 2 && modePreview.overwrite.removed > 0 && modePreview.overwrite.affected >= modePreview.overwrite.keys.length, `merge=${modePreview.merge.affected}, overwrite=${modePreview.overwrite.affected}`);
+
+      const syncRes = await evalJs(`(async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        document.getElementById('backupBtn').click();
+        await wait(80);
+        document.getElementById('syncExportBtn').click();
+        for (let i = 0; i < 40 && !document.getElementById('syncText').value; i++) await wait(50);
+        const token = document.getElementById('syncText').value;
+        const decoded = await IBExperiment.decodeSyncToken(token);
+        const origZero = localStorage.getItem('zero-progress');
+        const origNote = localStorage.getItem(${JSON.stringify(refitKey)});
+        localStorage.removeItem('zero-progress');
+        localStorage.setItem(${JSON.stringify(refitKey)}, 'changed');
+        document.getElementById('syncRestoreBtn').click();
+        await wait(240);
+        return {
+          token, decodedKeys: Object.keys(decoded.data || {}).length,
+          hasForeign: decoded.data && Object.prototype.hasOwnProperty.call(decoded.data, 'other-app-secret'),
+          restoredZero: localStorage.getItem('zero-progress') === origZero,
+          restoredNote: localStorage.getItem(${JSON.stringify(refitKey)}) === origNote,
+          foreignKept: localStorage.getItem('other-app-secret') === 'must-not-export',
+          status: document.getElementById('backupStatus').textContent
+        };
+      })()`);
+      check("跨设备接力同步口令（gzip）生成与合并恢复", syncRes.token.startsWith("IB1.") && syncRes.decodedKeys >= 8 && !syncRes.hasForeign && syncRes.restoredZero && syncRes.restoredNote && syncRes.foreignKept, syncRes.status);
+
+      const plainToken = await evalJs(`(async () => {
+        const exp = IBExperiment;
+        const token = await exp.encodeSyncToken({ app: 'interactive-books', version: 2, kind: 'test', data: { 'ib-theme': 'dark' } }, false);
+        const parsed = await exp.decodeSyncToken(token);
+        return { token, prefix: token.slice(0, 4), ok: parsed.data && parsed.data['ib-theme'] === 'dark' };
+      })()`);
+      check("不支持 gzip 时降级 UTF-8 Base64 口令", plainToken.prefix === "IB0." && plainToken.ok, plainToken.prefix);
+
+      const qrRes = await evalJs(`(async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        document.getElementById('backupBtn').click();
+        await wait(80);
+        document.getElementById('syncText').value = '';
+        document.getElementById('progressQrBtn').click();
+        for (let i = 0; i < 80 && !document.querySelector('#qrWrap svg'); i++) await wait(50);
+        return {
+          hasSvg: !!document.querySelector('#qrWrap svg'),
+          token: document.getElementById('syncText').value,
+          status: document.getElementById('backupStatus').textContent
+        };
+      })()`);
+      check("仅阅读进度生成离线 SVG 二维码", qrRes.hasSvg && qrRes.token.startsWith("IB1.") && qrRes.status.includes("进度"), qrRes.status);
+
+      await navigate(`${base}/index.html#sync=${encodeURIComponent(qrRes.token)}`, 1300);
+      const hashPrompt = await evalJs(`({ open: document.getElementById('backupDialog').open, status: document.getElementById('backupStatus').textContent, hash: location.hash })`);
+      check("扫码 #sync 打开即提示是否合并进度", hashPrompt.open && hashPrompt.status.includes("跨设备") && hashPrompt.hash.startsWith("#sync="), hashPrompt.status.slice(0, 70));
+      await evalJs(`document.getElementById('syncRestoreBtn').click(); true`);
+      await sleep(350);
+      const afterHash = await evalJs(`({ hash: location.hash, zero: !!localStorage.getItem('zero-progress'), progressToken: localStorage.getItem('ib-theme'), foreign: localStorage.getItem('other-app-secret') })`);
+      check("从 #sync 导入后立即清除 URL hash", afterHash.hash === "" && afterHash.zero && afterHash.foreign === "must-not-export", JSON.stringify(afterHash));
+
+      await navigate(`${base}/index.html`, 900);
+      const notesRes = await evalJs(`(async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        document.getElementById('notesBtn').click();
+        for (let i = 0; i < 50 && document.getElementById('notesBody').textContent.includes('正在汇总'); i++) await wait(80);
+        await wait(300);
+        const body = document.getElementById('notesBody');
+        return {
+          open: document.getElementById('notesDrawer').classList.contains('open'),
+          badge: document.getElementById('notesCount').textContent,
+          text: body.textContent,
+          links: [...body.querySelectorAll('.note-entry-open')].map(a => a.getAttribute('href') || '')
+        };
+      })()`);
+      const noteTexts = ["冒烟手记 Alpha", "旧版手记 Beta", "NVC 冒烟手记 Gamma", "对话卡片 Epsilon", "哲学手记 Delta"];
+      check("「我的手记」聚合多书多来源并直达原章节", notesRes.open && notesRes.badge !== "0" && noteTexts.every((t) => notesRes.text.includes(t)) && notesRes.links.some((h) => h.includes("chapters/ch01-fangxiang.html")), `badge=${notesRes.badge}, links=${notesRes.links.length}`);
+
+      const mdRes = await evalJs(`(async () => {
+        let blob = null;
+        const orig = URL.createObjectURL;
+        URL.createObjectURL = function (b) { blob = b; return orig.call(URL, b); };
+        document.getElementById('exportNotesBtn').click();
+        for (let i = 0; i < 80 && !blob; i++) await new Promise(r => setTimeout(r, 80));
+        URL.createObjectURL = orig;
+        return blob ? await blob.text() : '';
+      })()`);
+      check("手记 Markdown 导出按书名→章节→内容排版", mdRes.includes("# 交互式书房 · 我的手记") && mdRes.includes("## 《从0到1》") && mdRes.includes("## 《万历十五年》") && mdRes.includes("## 《非暴力沟通》") && mdRes.includes("## 《大问题》") && mdRes.includes("冒烟手记 Alpha") && !mdRes.includes("other-app-secret"), `length=${mdRes.length}`);
+
+      // 轻量 PWA：SW 注册 + 一键离线缓存全库
+      await navigate(`${base}/index.html`, 900);
+      const swInfo = await evalJs(`(async () => {
+        if (!('serviceWorker' in navigator)) return { supported: false };
+        const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 6000))]);
+        for (let i = 0; i < 40 && (document.getElementById('offlineBtn').disabled || document.getElementById('offlineBtn').hidden); i++) await new Promise(r => setTimeout(r, 100));
+        return {
+          supported: true,
+          ready: !!reg,
+          scope: reg ? reg.scope : '',
+          sectionHidden: document.getElementById('offlineSection').hidden,
+          btnHidden: document.getElementById('offlineBtn').hidden,
+          btnDisabled: document.getElementById('offlineBtn').disabled
+        };
+      })()`);
+      check("PWA Service Worker 注册与离线入口可用", swInfo.supported && swInfo.ready && !swInfo.sectionHidden && !swInfo.btnHidden && !swInfo.btnDisabled, JSON.stringify(swInfo));
+      if (swInfo.ready && !swInfo.btnDisabled) {
+        await evalJs(`document.getElementById('offlineBtn').click(); true`);
+        let offlineFinal = "";
+        for (let i = 0; i < 180; i++) {
+          await sleep(500);
+          offlineFinal = await evalJs(`document.getElementById('offlineStatus').textContent`);
+          if (offlineFinal.includes("✓ 全库") || offlineFinal.includes("失败")) break;
+        }
+        check("一键离线缓存全库并报告真实进度", offlineFinal.includes("✓ 全库 33 本"), offlineFinal);
+        if (offlineFinal.includes("✓ 全库 33 本")) {
+          await send("Network.enable");
+          await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+          const offlineNav = await navigate(`${base}/books/${encodeURIComponent("百万富翁快车道-交互式教程")}/index.html`, 1100);
+          const offlineRead = await evalJs(`({ bridge: !!window.IBBridge, textLen: (document.body.innerText || '').length, title: document.title })`);
+          await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+          check("断网后仍可从缓存打开全库书籍", offlineNav.errs.length === 0 && offlineRead.bridge && offlineRead.textLen > 200, JSON.stringify(offlineRead));
+        }
+      }
+      const tailErrs = drainErrors("advanced-tail");
+      if (tailErrs.length) errors.push(...tailErrs);
     }
   } finally {
+    try {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ id: 9999999, method: "Browser.close" }));
+    } catch {}
+    await sleep(350);
     try { ws?.close(); } catch {}
     try { spawnSync("taskkill", ["/pid", String(browser.pid), "/T", "/F"], { stdio: "ignore" }); } catch {}
     try { server.close(); } catch {}
@@ -292,6 +715,8 @@ async function main() {
     wipeDir(profile);
   }
 
+  const finalLeftover = pendingErrors.splice(0);
+  if (finalLeftover.length) errors.push(...finalLeftover.map((e) => "final: " + e));
   const failed = results.filter((r) => !r.ok);
   console.log(`\n=== 浏览器冒烟：${results.length - failed.length}/${results.length} 通过；捕获错误 ${errors.length} ===`);
   if (errors.length) {

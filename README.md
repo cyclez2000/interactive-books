@@ -115,5 +115,5 @@ interactive-books/
 
 - 本项目为 AI 辅助生成的交互式学习实验与读书笔记工具，**不包含任何原书正文内容**，强烈建议搭配原著阅读。
 - 2026 年 12 月，除《百万富翁快车道》外的 32 本书完成了一轮文字改造：按书定制修辞声纹，压低二元金句与合规括号噪音，为每章补上实验回指、灰区案例、先猜后拉、三段式解析与折叠手记范例。改写规范见 [`VOICE-REFIT.md`](./VOICE-REFIT.md)，验收工具见 [`tools/voice_audit.py`](./tools/voice_audit.py)，改造结果与数据见 [`VOICE-REFIT-REPORT.md`](./VOICE-REFIT-REPORT.md)。
-- 2026 年 12 月，除《百万富翁快车道》外的 32 本书完成了一轮文字改造：按书定制修辞声纹，压低二元金句与合规括号噪音，为每章补上实验回指、灰区案例、先猜后拉、三段式解析与折叠手记范例。改写规范见 [`VOICE-REFIT.md`](./VOICE-REFIT.md)，验收工具见 [`tools/voice_audit.py`](./tools/voice_audit.py)。
+- 全站已接入统一夜读、继续阅读、章末自检持久化、跨设备同步口令、手记聚合导出与移动端触屏补丁；根目录提供可安装的轻量 PWA（[`manifest.webmanifest`](./manifest.webmanifest)、[`sw.js`](./sw.js)），支持一键离线缓存全库。共享脚本与样式由 [`tools/sync_experience.py`](./tools/sync_experience.py) 幂等同步到全部 33 本书（含《百万富翁快车道》；[`tools/verify_site.py`](./tools/verify_site.py) 已取消其未改动豁免，改为统一校验）。
 - 代码与页面采用 [MIT License](./LICENSE) 开源。

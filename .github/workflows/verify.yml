@@ -1,0 +1,34 @@
+name: Verify Interactive Books
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install verification dependency
+        run: python -m pip install lxml
+
+      - name: Voice Refit audit
+        run: python tools/voice_audit.py
+
+      - name: Site integrity, shared assets, and PWA manifest
+        run: python tools/verify_site.py

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""站点完整性检查：本地链接、资源引用、JS 语法、首页 BOOKS 数据。
+"""站点完整性检查：本地链接、JS 语法、首页 BOOKS 数据、共享资源与 PWA 清单。
 
 只读。用法：
     python tools/verify_site.py
@@ -8,17 +8,44 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import struct
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from lxml import html as LH
 
 ROOT = Path(__file__).resolve().parent.parent
-EXCLUDED = "百万富翁快车道-交互式教程"
+BOOKS_DIR = ROOT / "books"
+MASTER_ASSETS = {
+    "voice-notes.js": ROOT / "tools" / "voice-notes.js",
+    "ib-bridge.js": ROOT / "tools" / "ib-bridge.js",
+    "ib-experience.css": ROOT / "tools" / "ib-experience.css",
+}
+
+
+def find_node() -> str | None:
+    """优先 NODE_BIN / PATH，最后检查常见 Node 安装位置，不再硬编码个人目录。"""
+    candidates = [os.environ.get("NODE_BIN"), shutil.which("node"), shutil.which("nodejs")]
+    for c in candidates:
+        if c and Path(c).exists():
+            return str(c)
+    home = Path.home()
+    common = [
+        home / ".dsh" / "dsh-runtimes" / "dsh-primary-runtime" / "dependencies" / "node" / "bin" / "node.exe",
+        Path(r"C:\Program Files\nodejs\node.exe"),
+        Path(r"C:\Program Files (x86)\nodejs\node.exe"),
+        Path("/usr/local/bin/node"),
+        Path("/opt/homebrew/bin/node"),
+    ]
+    for p in common:
+        if p.exists():
+            return str(p)
+    return None
 
 
 def local_target(base_file: Path, raw: str) -> Path | None:
@@ -40,11 +67,15 @@ def local_target(base_file: Path, raw: str) -> Path | None:
     return target
 
 
+def book_html_files() -> list[Path]:
+    # 快车道已接入统一书房体验，不再作豁免；全部 33 本纳入完整校验。
+    return sorted(BOOKS_DIR.rglob("*.html"))
+
+
 def check_links() -> list[str]:
     errs: list[str] = []
-    html_files = sorted(p for p in (ROOT / "books").rglob("*.html") if EXCLUDED not in p.parts)
+    html_files = book_html_files()
     html_files.append(ROOT / "index.html")
-    attr_re = re.compile(r"^(?:href|src)$", re.I)
     for f in html_files:
         try:
             tree = LH.fromstring(f.read_text(encoding="utf-8"))
@@ -70,22 +101,31 @@ def check_links() -> list[str]:
 
 
 def check_js() -> list[str]:
-    node = r"C:\Users\99366\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
+    node = find_node()
+    if not node:
+        return ["NODE_NOT_FOUND: 未找到 Node.js，请设置 NODE_BIN 或安装 node"]
     errs: list[str] = []
-    js_files = []
-    for p in sorted((ROOT / "books").rglob("*.js")):
-        s = str(p.relative_to(ROOT)).replace("\\", "/")
-        if "/vendor/" in s or "/fonts/" in s:
-            continue
-        js_files.append(p)
-    # inline scripts in modified HTML are checked separately by extracting classic scripts (not JSON-LD)
-    for p in js_files:
-        r = subprocess.run([node, "--check", str(p)], capture_output=True, text=True, encoding="utf-8", errors="ignore")
+
+    def run_check(path: Path, label: str) -> None:
+        r = subprocess.run([node, "--check", str(path)], capture_output=True, text=True, encoding="utf-8", errors="ignore")
         if r.returncode != 0:
-            errs.append(f"JS {p.relative_to(ROOT)}: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else 'syntax error'}")
+            last = r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "syntax error"
+            errs.append(f"JS {label}: {last}")
+
+    js_files: list[Path] = []
+    for p in sorted(BOOKS_DIR.rglob("*.js")):
+        js_files.append(p)
+    for rel in ("sw.js", "sw-manifest.js", "assets/ib-qr.js", "assets/ib-note-index.js", "tools/voice-notes.js", "tools/ib-bridge.js"):
+        p = ROOT / rel
+        if p.exists():
+            js_files.append(p)
+    for p in js_files:
+        run_check(p, str(p.relative_to(ROOT)))
+
     # 内联脚本（首页 BOOKS、各章实验脚本）也做语法检查
-    html_files = sorted(p for p in (ROOT / "books").rglob("*.html") if EXCLUDED not in p.parts)
+    html_files = book_html_files()
     html_files.append(ROOT / "index.html")
+    import tempfile
     with tempfile.TemporaryDirectory(prefix="ib-inline-") as td:
         for f in html_files:
             try:
@@ -104,7 +144,8 @@ def check_js() -> list[str]:
                 tp.write_text(code, encoding="utf-8")
                 r = subprocess.run([node, "--check", str(tp)], capture_output=True, text=True, encoding="utf-8", errors="ignore")
                 if r.returncode != 0:
-                    errs.append(f"INLINE JS {f.relative_to(ROOT)} script#{i}: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else 'syntax error'}")
+                    last = r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "syntax error"
+                    errs.append(f"INLINE JS {f.relative_to(ROOT)} script#{i}: {last}")
     return errs
 
 
@@ -114,6 +155,8 @@ def check_bookshelf() -> list[str]:
     rows = re.findall(r'^\s*(\{"dir".*\}),?\s*$', s, re.M)
     if len(rows) != 33:
         errs.append(f"BOOKS entries = {len(rows)} (expected 33)")
+    required_terms = ["黄仁宇", "彼得·蒂尔", "克里斯坦森", "詹姆斯·克利尔", "彼得·阿提亚", "拉姆·查兰", "马尔基尔", "格雷厄姆", "李航", "尼克·莱恩"]
+    combined: list[str] = []
     for r in rows:
         try:
             o = json.loads(r)
@@ -125,35 +168,98 @@ def check_bookshelf() -> list[str]:
             p = (ROOT / unquote(href[2:])).resolve()
             if not p.exists():
                 errs.append(f"BOOKS href missing: {o.get('dir')} -> {href}")
-        for k in ("dir", "name", "desc", "category", "chapters"):
+        for k in ("dir", "name", "desc", "category", "chapters", "author", "authorEn", "alias"):
             if not o.get(k):
                 errs.append(f"BOOKS missing {k}: {o.get('dir')}")
-    return errs
-
-
-def check_fastlane_untouched() -> list[str]:
-    errs: list[str] = []
-    r = subprocess.run(["git", "status", "--porcelain", "--", f"books/{EXCLUDED}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="ignore")
-    if r.stdout.strip():
-        errs.append(f"Fastlane has working-tree changes:\n{r.stdout.strip()}")
+        combined.append(" ".join(str(o.get(k, "")) for k in ("name", "author", "authorEn", "alias", "title", "desc")))
+    for term in required_terms:
+        if not any(term in text for text in combined):
+            errs.append(f"BOOKS search metadata misses required author/alias: {term}")
     return errs
 
 
 def check_refit_assets() -> list[str]:
     errs: list[str] = []
-    for book in sorted((ROOT / "books").iterdir()):
-        if not book.is_dir() or book.name == EXCLUDED:
-            continue
-        css_candidates = [book / "assets" / "styles.css", book / "assets" / "css" / "style.css"]
-        css = next((p for p in css_candidates if p.exists()), None)
-        if css is None:
-            errs.append(f"{book.name}: 找不到样式表")
-        else:
-            txt = css.read_text(encoding="utf-8", errors="ignore")
-            if "VOICE REFIT SHARED · START" not in txt:
-                errs.append(f"{book.name}: 样式表缺少共享 VOICE REFIT 块")
-        if not (book / "assets" / "voice-notes.js").exists():
-            errs.append(f"{book.name}: 缺少 assets/voice-notes.js")
+    books = sorted(p for p in BOOKS_DIR.iterdir() if p.is_dir())
+    if len(books) != 33:
+        errs.append(f"book directories = {len(books)} (expected 33)")
+    masters = {name: path.read_text(encoding="utf-8") for name, path in MASTER_ASSETS.items()}
+    html_count = 0
+    for book in books:
+        for name, master in masters.items():
+            dest = book / "assets" / name
+            if not dest.exists():
+                errs.append(f"{book.name}: 缺少 assets/{name}")
+            elif dest.read_text(encoding="utf-8", errors="ignore") != master:
+                errs.append(f"{book.name}: assets/{name} 与 tools/ 主本不一致")
+        for page in sorted(book.rglob("*.html")):
+            html_count += 1
+            text = page.read_text(encoding="utf-8", errors="ignore")
+            depth = len(page.relative_to(book).parts) - 1
+            prefix = "../" * depth + "assets/"
+            if f'{prefix}ib-bridge.js' not in text:
+                errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-bridge.js 注入")
+            if f'{prefix}ib-experience.css' not in text:
+                errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-experience.css 注入")
+            if f'{prefix}voice-notes.js' not in text:
+                errs.append(f"{page.relative_to(ROOT)}: 缺少 voice-notes.js 注入")
+    if html_count != 365:
+        errs.append(f"book HTML count = {html_count} (expected 365)")
+    note_index = ROOT / "assets" / "ib-note-index.js"
+    if not note_index.exists() or note_index.stat().st_size < 1000:
+        errs.append("assets/ib-note-index.js 缺失或为空")
+    return errs
+
+
+def png_size(path: Path) -> tuple[int, int] | None:
+    try:
+        head = path.read_bytes()[:24]
+        if head[:8] != b"\x89PNG\r\n\x1a\n":
+            return None
+        return struct.unpack(">II", head[16:24])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check_pwa() -> list[str]:
+    errs: list[str] = []
+    manifest_path = ROOT / "manifest.webmanifest"
+    if not manifest_path.exists():
+        return ["缺少 manifest.webmanifest"]
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return [f"manifest JSON 无效: {exc}"]
+    if manifest.get("display") != "standalone":
+        errs.append("manifest display 不是 standalone")
+    for k in ("start_url", "scope"):
+        if not str(manifest.get(k, "")).startswith("./"):
+            errs.append(f"manifest {k} 不是相对 ./ 路径")
+    for icon in manifest.get("icons", []):
+        src = str(icon.get("src", ""))
+        if not src.startswith("./"):
+            errs.append(f"manifest icon 路径不相对: {src}")
+        elif not (ROOT / src[2:]).exists():
+            errs.append(f"manifest icon 缺失: {src}")
+    icon_dir = ROOT / "assets" / "icons"
+    for name, expected in (("icon-192.png", (192, 192)), ("icon-512.png", (512, 512)), ("apple-touch-icon.png", (180, 180))):
+        p = icon_dir / name
+        if not p.exists():
+            errs.append(f"缺少图标 assets/icons/{name}")
+        elif png_size(p) != expected:
+            errs.append(f"图标尺寸不符: assets/icons/{name} -> {png_size(p)}")
+    if not (icon_dir / "icon.svg").exists():
+        errs.append("缺少矢量图标 assets/icons/icon.svg")
+    for rel in ("sw.js", "sw-manifest.js"):
+        if not (ROOT / rel).exists():
+            errs.append(f"缺少 {rel}")
+    root_html = (ROOT / "index.html").read_text(encoding="utf-8", errors="ignore")
+    for needle in ('rel="manifest"', 'assets/icons/icon.svg', 'apple-touch-icon.png', 'assets/ib-qr.js', 'assets/ib-note-index.js'):
+        if needle not in root_html:
+            errs.append(f"index.html 缺少 PWA/增强引用: {needle}")
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "build_sw_manifest.py"), "--check"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="ignore")
+    if r.returncode != 0:
+        errs.append("sw-manifest.js 与当前站点资源不一致：" + (r.stdout.strip() or r.stderr.strip()))
     return errs
 
 
@@ -161,14 +267,14 @@ def main() -> int:
     groups = [
         ("本地链接与资源", check_links()),
         ("JavaScript 语法", check_js()),
-        ("首页 BOOKS 数据", check_bookshelf()),
-        ("共享改造资源", check_refit_assets()),
-        ("《百万富翁快车道》未改动", check_fastlane_untouched()),
+        ("首页 BOOKS 数据与检索索引", check_bookshelf()),
+        ("共享体验资源（全部 33 本，含快车道）", check_refit_assets()),
+        ("PWA 资产与离线清单", check_pwa()),
     ]
     total = 0
     for name, errs in groups:
         print(f"== {name}: {'OK' if not errs else str(len(errs)) + ' 个问题'}")
-        for e in errs[:80]:
+        for e in errs[:100]:
             print("  -", e)
         total += len(errs)
     print(f"\nTOTAL ISSUES: {total}")

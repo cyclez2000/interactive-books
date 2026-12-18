@@ -7,6 +7,9 @@
 <meta name="description" content="尼克·莱恩《生命进化的跃升》的交互式学习指南：从热泉电池、DNA 错误阈值到眼睛演化与意识点火，十个发明各配一台可以动手的实验仪器。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307110f'/%3E%3Cpath d='M14 18h36v7H14zm0 11h36v7H14zm0 11h36v7H14z' fill='%23e6a24a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css">
+
+<script src="assets/ib-bridge.js"></script>
+<link rel="stylesheet" href="assets/ib-experience.css">
 </head>
 <body>
 
@@ -147,6 +150,8 @@
 
   let current = CT.getReader() - 1;
   let hover = -1;
+  let touchSelected = -1;
+  let touchArmed = false;
   let t = 0;
 
   const nowEl = document.getElementById("coreNow");
@@ -342,6 +347,41 @@
     return -1;
   }
 
+  function previewNow(i) {
+    if (!nowEl) return;
+    if (i < 0) { paintNow(); return; }
+    const c = CT.CHAPTERS[i];
+    nowEl.textContent = "● 第 " + c.num + " 章 · " + c.title + "——" + c.sub;
+  }
+
+  cv.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse") {
+      touchSelected = -1;
+      touchArmed = false;
+      return;
+    }
+    const i = hit(e);
+    if (i < 0) {
+      touchSelected = -1;
+      touchArmed = false;
+      hover = -1;
+      cv.style.cursor = "default";
+      draw();
+      previewNow(-1);
+      return;
+    }
+    if (touchSelected === i) {
+      touchArmed = true;
+    } else {
+      touchSelected = i;
+      touchArmed = false;
+      hover = i;
+      draw();
+      previewNow(i);
+    }
+  });
+  cv.style.touchAction = "pan-y";
+
   cv.addEventListener("mousemove", function (e) {
     const i = hit(e);
     if (i !== hover) {
@@ -351,10 +391,16 @@
     }
   });
   cv.addEventListener("mouseleave", function () {
-    if (hover !== -1) { hover = -1; cv.style.cursor = "default"; draw(); }
+    if (hover !== -1) { hover = -1; cv.style.cursor = "default"; draw(); previewNow(-1); }
   });
   cv.addEventListener("click", function (e) {
     const i = hit(e);
+    if (touchSelected >= 0) {
+      if (i === touchSelected && touchArmed) {
+        window.location.href = "chapters/" + CT.CHAPTERS[i].file;
+      }
+      return;
+    }
     if (i >= 0) window.location.href = "chapters/" + CT.CHAPTERS[i].file;
   });
   cv.addEventListener("keydown", function (e) {
@@ -372,5 +418,7 @@
   paintNow();
 })();
 </script>
+
+<script src="assets/voice-notes.js"></script>
 </body>
 </html>

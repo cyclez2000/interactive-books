@@ -9,7 +9,14 @@
   <meta property="og:title" content="交互式书房 · Interactive Books — 33 本经典书籍可动手教程">
   <meta property="og:description" content="先猜后拉，再读机制——把 33 本经典好书拆成 8–16 个可交互实验台、推演仪器与诊断练习。纯静态离线可用。">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c5282'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-size='34' font-weight='700'%3E%E4%B9%A6%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#2c5282">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="交互式书房">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
   <script>
     (function () {
       try {
@@ -474,6 +481,257 @@
       text-decoration: none;
     }
     footer a:hover { text-decoration: underline; }
+
+    .notes-badge {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .card-author {
+      margin: -3px 0 9px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    dialog.backup-dialog {
+      max-width: 590px;
+      max-height: min(90vh, 920px);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .backup-section {
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+      padding-top: 14px;
+    }
+    .backup-section[hidden] { display: none; }
+    .backup-section h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+    .dialog-hint {
+      margin: 6px 0 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .restore-modes {
+      display: grid;
+      gap: 6px;
+      margin: 4px 0 10px;
+    }
+    .restore-modes label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .restore-modes input { margin-top: 3px; accent-color: var(--accent); }
+    .sync-textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px !important;
+      line-height: 1.55;
+      word-break: break-all;
+      margin: 4px 0 8px;
+    }
+    .qr-wrap {
+      margin: 10px 0 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .qr-wrap svg {
+      width: min(230px, 100%);
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .qr-wrap .qr-tip {
+      flex: 1;
+      min-width: 170px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .qr-wrap .qr-tip code {
+      word-break: break-all;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .offline-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .offline-progress[hidden] { display: none; }
+    .offline-progress progress {
+      flex: 1;
+      min-width: 160px;
+      height: 10px;
+      accent-color: var(--ok);
+    }
+    .offline-progress span {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .notes-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(12, 16, 22, 0.42);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .notes-backdrop.open { opacity: 1; pointer-events: auto; }
+    .notes-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 60;
+      width: min(470px, 100vw);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      color: var(--ink);
+      border-left: 1px solid var(--line);
+      box-shadow: -10px 0 36px rgba(10, 16, 24, 0.22);
+      transform: translateX(102%);
+      visibility: hidden;
+      transition: transform 0.24s ease, visibility 0.24s ease;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .notes-drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px 8px;
+    }
+    .notes-head h3 { margin: 0; font-size: 18px; }
+    .notes-sub {
+      margin: 0;
+      padding: 0 18px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-bottom: 1px solid var(--line);
+    }
+    .notes-body {
+      flex: 1;
+      overflow: auto;
+      padding: 12px 18px 18px;
+      overscroll-behavior: contain;
+    }
+    .notes-empty {
+      padding: 34px 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+    .note-group {
+      margin-bottom: 18px;
+    }
+    .note-group h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .note-entry {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px 9px;
+      margin: 0 0 9px;
+      background: var(--bg);
+    }
+    .note-entry-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .note-entry-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .note-entry-open {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .note-entry-open:hover { text-decoration: underline; }
+    .note-entry-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--ink);
+    }
+    .note-entry-meta {
+      margin: 7px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .notes-foot {
+      padding: 12px 18px 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notes-foot .btn { justify-content: center; }
+    .notes-foot .dialog-status { min-height: 18px; }
+    body.notes-open { overflow: hidden; }
+    @media (max-width: 768px) {
+      .search-input,
+      .sync-textarea { font-size: 16px !important; }
+      .btn { min-height: 44px; }
+      .restore-modes label { min-height: 44px; }
+      .topbar-inner { padding-left: 14px; padding-right: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -485,6 +743,7 @@
       </a>
       <div class="top-actions">
         <button class="btn" id="randomBtn" type="button" title="随机打开一本教程">🎲 随机一本</button>
+        <button class="btn" id="notesBtn" type="button" title="汇总全部书籍的手记与档案">📓 手记 <span class="notes-badge" id="notesCount">0</span></button>
         <button class="btn" id="backupBtn" type="button" title="导出或恢复全部书籍的本地进度与笔记">💾 备份</button>
         <button class="btn" id="themeBtn" type="button">☾ 夜读</button>
         <a class="btn" href="https://github.com/cyclez2000/interactive-books" target="_blank" rel="noopener">GitHub</a>
@@ -534,55 +793,103 @@
       <h3 id="backupTitle">学习进度与笔记备份</h3>
       <button class="btn" id="closeDialogBtn" type="button" aria-label="关闭">✕</button>
     </div>
-    <p class="dialog-desc">所有书籍的完成进度与本地笔记均保存在浏览器 <code>localStorage</code> 中。你可以在换设备或清理缓存前导出 JSON 备份，之后随时一键恢复。</p>
-    <div class="dialog-actions">
-      <button class="btn primary" id="exportBtn" type="button">⬇ 导出 JSON 备份</button>
-      <button class="btn" id="importBtn" type="button">⬆ 从 JSON 恢复</button>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-    </div>
+    <p class="dialog-desc">所有书籍的进度与手记只保存在本机浏览器。备份仅包含「交互式书房」白名单内的数据，不会导出或清除同一域名下其他项目的本地记录。</p>
+    <section class="backup-section">
+      <h4>文件备份与恢复</h4>
+      <div class="dialog-actions">
+        <button class="btn primary" id="exportBtn" type="button">⬇ 导出 JSON 备份</button>
+        <button class="btn" id="importBtn" type="button">⬆ 从 JSON 恢复</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="restore-modes" role="radiogroup" aria-label="恢复模式">
+        <label><input type="radio" name="restoreMode" value="merge" checked><span><b>合并恢复</b>（推荐，不清空备份中未出现的本机记录）</span></label>
+        <label><input type="radio" name="restoreMode" value="overwrite"><span><b>覆盖恢复</b>（用备份替换白名单内的本机数据，其他项目不受影响）</span></label>
+      </div>
+      <p class="dialog-hint" id="importImpact">选择 JSON 文件后可预览将影响的记录条数。</p>
+      <button class="btn primary" id="confirmImportBtn" type="button" hidden>确认恢复</button>
+    </section>
+    <section class="backup-section">
+      <h4>📱 跨设备接力同步</h4>
+      <p class="dialog-hint">无需传文件：把学习进度与手记压成一段同步口令，在另一台设备粘贴并合并恢复。优先使用浏览器原生 gzip，不支持时自动降级为 UTF-8 Base64。</p>
+      <div class="dialog-actions">
+        <button class="btn primary" id="syncExportBtn" type="button">生成同步口令</button>
+        <button class="btn" id="syncCopyBtn" type="button">复制口令</button>
+        <button class="btn" id="progressQrBtn" type="button">仅进度二维码</button>
+      </div>
+      <textarea class="sync-textarea" id="syncText" rows="3" spellcheck="false" autocomplete="off" placeholder="点击“生成同步口令”后在此复制；或在另一台设备把口令粘贴到这里。"></textarea>
+      <div class="dialog-actions">
+        <button class="btn" id="syncRestoreBtn" type="button">合并恢复口令</button>
+      </div>
+      <div class="qr-wrap" id="qrWrap" hidden></div>
+    </section>
+    <section class="backup-section" id="offlineSection" hidden>
+      <h4>📥 离线书房</h4>
+      <p class="dialog-hint">把全库 33 本书缓存到本机，断网也能打开。仅支持 http(s) 环境；本地直接双击文件时自动跳过并隐藏此区域。</p>
+      <button class="btn" id="offlineBtn" type="button" hidden>📥 离线缓存全库（约 6MB）</button>
+      <div class="offline-progress" id="offlineProgressWrap" hidden>
+        <progress id="offlineProgress" value="0" max="1"></progress>
+        <span id="offlineStatus" aria-live="polite"></span>
+      </div>
+    </section>
     <p class="dialog-status" id="backupStatus" aria-live="polite"></p>
   </dialog>
+
+  <div class="notes-backdrop" id="notesBackdrop"></div>
+  <aside class="notes-drawer" id="notesDrawer" role="dialog" aria-modal="true" aria-labelledby="notesTitle" aria-hidden="true">
+    <div class="notes-head">
+      <h3 id="notesTitle">📓 我的手记本</h3>
+      <button class="btn" id="closeNotesBtn" type="button" aria-label="关闭手记本">✕</button>
+    </div>
+    <p class="notes-sub" id="notesSummary">自动汇总本机全部书籍的手记、练习档案与对话卡片；只在本机处理，不上传任何内容。</p>
+    <div class="notes-body" id="notesBody"></div>
+    <div class="notes-foot">
+      <button class="btn primary" id="exportNotesBtn" type="button">⬇ 导出为 Markdown (.md)</button>
+      <p class="dialog-status" id="notesStatus" aria-live="polite"></p>
+    </div>
+  </aside>
 
   <footer>
     <span>由 <a href="https://github.com/cyclez2000" target="_blank" rel="noopener">cyclez2000</a> 开源整理 · MIT License</span>
     <span>仅供学习与交互式教学实验，不含原书正文，建议搭配原著阅读。</span>
   </footer>
 
+  <script src="./assets/ib-note-index.js"></script>
+  <script src="./assets/ib-qr.js"></script>
   <script>
     const BOOKS = [
-      {"dir": "从0到1-交互式教程", "name": "从0到1", "title": "《从0到1》· 零点工坊 — 九课交互式教程", "subtitle": "九课交互式教程", "desc": "把《从0到1》的判断拆成九个可动手的工位：进步方向、七问、垄断、护城河、幂次法则、秘密、股权、分销、人机分工。每个工位先猜后拉，再把判断带回自己的项目。", "category": "商业与投资", "chapters": 9, "progressKey": "zero-progress", "href": "./books/%E4%BB%8E0%E5%88%B01-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "创新者的窘境-交互式教程", "name": "创新者的窘境", "title": "《创新者的窘境》· 窘境诊断室 — 九个病例的交互式教程", "subtitle": "九个病例的交互式教程", "desc": "把《创新者的窘境》拆成九个病例诊断台：两条曲线、硬盘五代、价值网络、资源—流程—价值观、小市场、独立机构。先看资源与动机如何把好公司推向失败，再判断例外。", "category": "商业与投资", "chapters": 9, "progressKey": "dilemma-progress", "href": "./books/%E5%88%9B%E6%96%B0%E8%80%85%E7%9A%84%E7%AA%98%E5%A2%83-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "商业冒险-交互式教程", "name": "商业冒险", "title": "《商业冒险》· 档案室 — 九卷交互式教程", "subtitle": "九卷交互式教程", "desc": "把约翰·布鲁克斯笔下的九个旧案摆上台面：1962 年暴跌、1923 年逼空、Edsel、施乐、沙拉油丑闻、英镑危机。档案细节与时点选择，比成功学更能解释结局。", "category": "商业与投资", "chapters": 9, "progressKey": "ba-progress", "href": "./books/%E5%95%86%E4%B8%9A%E5%86%92%E9%99%A9-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "商业的本质-交互式教程", "name": "商业的本质", "title": "《商业的本质》· 实验工场 — 九个实验，把一门生意拆到骨头", "subtitle": "九个实验，把一门生意拆到骨头", "desc": "九个可亲手拨动的经营实验：客、账、护、势、人。先算一笔具体的账，再看需求、护城河与组织如何互相拖累；不给万能公式。", "category": "商业与投资", "chapters": 9, "progressKey": "nb-progress", "href": "./books/%E5%95%86%E4%B8%9A%E7%9A%84%E6%9C%AC%E8%B4%A8-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "漫步华尔街-交互式教程", "name": "漫步华尔街", "title": "《漫步华尔街》· 漫步者手册 — 九站交互式教程", "subtitle": "九站交互式教程", "desc": "把马尔基尔的九站命题做成可动手的台面：随机漫步、泡沫、技术分析、估值、有效市场、行为偏差、分散、成本与生命周期。不荐股，只拆收益承诺背后的算术。", "category": "商业与投资", "chapters": 9, "progressKey": "rw-progress", "href": "./books/%E6%BC%AB%E6%AD%A5%E5%8D%8E%E5%B0%94%E8%A1%97-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "聪明的投资者-交互式教程", "name": "聪明的投资者", "title": "《聪明的投资者》· 天平室 — 九课交互式教程", "subtitle": "九课交互式教程", "desc": "把格雷厄姆的九组判断做成可拨动的天平：投资与投机、市场先生、安全边际、25–75 配置、费用、两张清单与投资政策。老派审慎，不报点位。", "category": "商业与投资", "chapters": 9, "progressKey": "ii-progress", "href": "./books/%E8%81%AA%E6%98%8E%E7%9A%84%E6%8A%95%E8%B5%84%E8%80%85-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "财富的代数-交互式教程", "name": "财富的代数", "title": "《财富的代数》· 财富工坊 — 八堂把收入变成财富的动手课", "subtitle": "八堂把收入变成财富的动手课", "desc": "把加洛韦的财富算式拆成八张观测台：收入不等于财富，时间、配置、欲望与费用都在改写结果。先算数，再谈选择；直白，少修饰。", "category": "商业与投资", "chapters": 8, "progressKey": "algebra-progress", "href": "./books/%E8%B4%A2%E5%AF%8C%E7%9A%84%E4%BB%A3%E6%95%B0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "百万富翁快车道-交互式教程", "name": "百万富翁快车道", "alias": "The Millionaire Fastlane MJ 德马科 CENTS 财富方程 摇钱树", "title": "《百万富翁快车道》· 快车道试验场 — 十课把一份时间卖成一台机器", "subtitle": "十课把一份时间卖成一台机器", "desc": "把 MJ·德马科《百万富翁快车道》重做成十课可以动手的测试：三条路线图、财富方程、慢车道算术、事件与过程、时间杠杆、付费证据、控制与门槛、CENTS 体检、五棵摇钱树、WADM 与 WCCA。附全书线路图、试车工具箱与 50 条术语馆；先动手，再读讲解，也把幸存者偏差写进边界。", "category": "商业与投资", "chapters": 10, "progressKey": "fastlane-v2-progress", "href": "./books/%E7%99%BE%E4%B8%87%E5%AF%8C%E7%BF%81%E5%BF%AB%E8%BD%A6%E9%81%93-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "复杂-交互式教程", "name": "复杂", "title": "《复杂》交互式教程 — 把这本书变成 11 台实验仪器", "subtitle": "把这本书变成 11 台实验仪器", "desc": "梅拉妮·米歇尔的十一个概念，各配一台实验仪器：混沌、元胞自动机、遗传算法、网络科学。先猜参数变化，再读机制；比喻只作脚手架。", "category": "概率与复杂系统", "chapters": 11, "progressKey": "complexity-tour-progress", "href": "./books/%E5%A4%8D%E6%9D%82-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "涌现-交互式教程", "name": "涌现", "title": "《涌现：从混沌到秩序》交互式教程 — 把这本书变成 10 台实验仪器", "subtitle": "把这本书变成 10 台实验仪器", "desc": "约翰·霍兰的十个模型各配一台实验台：约束生成程序、跳棋学习机、霍普菲尔德网络、生命游戏与层次约简。从微观规则看宏观秩序如何长出来。", "category": "概率与复杂系统", "chapters": 10, "progressKey": "emergence-tour-progress", "href": "./books/%E6%B6%8C%E7%8E%B0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "统计学习方法-交互式教程", "name": "统计学习方法", "title": "统计学习方法 · 交互式教程", "subtitle": "交互式教程", "desc": "李航《统计学习方法》第 2 版的十二堂课：模型、策略、算法与边界，配可拖动的实验和自测。先看公式在什么条件下成立，再用图验证它何时失效。", "category": "概率与复杂系统", "chapters": 12, "progressKey": "sl-progress-v2", "href": "./books/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "随机漫步的傻瓜-交互式教程", "name": "随机漫步的傻瓜", "title": "《随机漫步的傻瓜》交互式教程 — 把这本书变成 12 台概率仪器", "subtitle": "把这本书变成 12 台概率仪器", "desc": "塔勒布的十二台概率仪器：基金经理年鉴、俄罗斯轮盘账本、叙事制造机、火鸡日历、波动率磨盘、三扇门。先让随机数跑一遍，再回头拆那些头头是道的解释。", "category": "概率与复杂系统", "chapters": 12, "progressKey": "fbr-tour-progress", "href": "./books/%E9%9A%8F%E6%9C%BA%E6%BC%AB%E6%AD%A5%E7%9A%84%E5%82%BB%E7%93%9C-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "非对称风险-交互式教程", "name": "非对称风险", "title": "《非对称风险》交互式教程 — 把这本书变成 10 台判决台", "subtitle": "把这本书变成 10 台判决台", "desc": "十台判决台追问同一件事：谁承担后果？鲁宾式爆仓、汉谟拉比建筑公司、少数派主导、林迪、遍历性赌局——切肤之痛放在收益之前。", "category": "概率与复杂系统", "chapters": 10, "progressKey": "sitg-tour-progress", "href": "./books/%E9%9D%9E%E5%AF%B9%E7%A7%B0%E9%A3%8E%E9%99%A9-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "心智的10大模型-交互式教程", "name": "心智的10大模型", "title": "《心智的10大模型》· 心智模型实验室 — 用物理、工程与数学拆解大脑", "subtitle": "用物理、工程与数学拆解大脑", "desc": "格蕾丝·林赛的十台计算神经科学实验台：从脉冲神经元到贝叶斯推断与多巴胺强化学习。先读图预备、再拨参数，让机制而非比喻解释大脑。", "category": "思维与表达", "chapters": 10, "progressKey": "mm-progress", "href": "./books/%E5%BF%83%E6%99%BA%E7%9A%8410%E5%A4%A7%E6%A8%A1%E5%9E%8B-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "文心-交互式教程", "name": "文心", "title": "《文心》· 国文教室 — 八堂可以动手的读写课", "subtitle": "八堂可以动手的读写课", "desc": "把夏丏尊、叶圣陶的读写功夫拆成八张工作台：触发、选词、题目、排序、病文诊断、语调、笔记与鉴赏。逐字比较病文与好句，少谈术语，多改一行。", "category": "思维与表达", "chapters": 8, "progressKey": "wenxin-progress", "href": "./books/%E6%96%87%E5%BF%83-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "重新理解批判性思维-交互式教程", "name": "重新理解批判性思维", "title": "《重新理解批判性思维》交互式训练场 — 10 个判断力训练站", "subtitle": "10 个判断力训练站", "desc": "十个判断力训练站：拆论证、评质量、提问、精读、写作、识别偏见，最后交一份决策备忘录。像审讯员一样追问证据，不喊口号。", "category": "思维与表达", "chapters": 10, "progressKey": "ct-tour-progress", "href": "./books/%E9%87%8D%E6%96%B0%E7%90%86%E8%A7%A3%E6%89%B9%E5%88%A4%E6%80%A7%E6%80%9D%E7%BB%B4-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "金字塔原理-交互式教程", "name": "金字塔原理", "title": "《金字塔原理》· 表达工坊 — 八堂把话说清楚的练习课", "subtitle": "八堂把话说清楚的练习课", "desc": "把明托的写作逻辑拆成八张编辑台：电梯测试、疑问接线、序言拼装、MECE 分拣、顺序诊断、问题界定与金字塔搭建。像主编改稿一样，先删冗句，再立结构。", "category": "思维与表达", "chapters": 8, "progressKey": "pyramid-progress", "href": "./books/%E9%87%91%E5%AD%97%E5%A1%94%E5%8E%9F%E7%90%86-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "对伪心理学说不-交互式教程", "name": "对伪心理学说不", "title": "《对「伪心理学」说不》· 证据实验室 — 12 个检验站", "subtitle": "12 个检验站", "desc": "斯坦诺维奇的十二个证据检验站：可证伪性、操作定义、个案见证、相关与因果、实验控制、聚合证据、概率推理与发表偏倚。拆的是论证，不嘲讽人。", "category": "心理学与沟通", "chapters": 12, "progressKey": "psi-lab-progress", "href": "./books/%E5%AF%B9%E4%BC%AA%E5%BF%83%E7%90%86%E5%AD%A6%E8%AF%B4%E4%B8%8D-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "心理学与生活-交互式教程", "name": "心理学与生活", "title": "《心理学与生活》交互式教程 — 把这本书变成 16 间实验室", "subtitle": "把这本书变成 16 间实验室", "desc": "Gerrig《心理学与生活》（第 20 版）的十六间实验室：神经元、错觉、记忆、从众……先做一次被试，再看实验设计、效应与边界。", "category": "心理学与沟通", "chapters": 16, "progressKey": "psych-tour-progress", "href": "./books/%E5%BF%83%E7%90%86%E5%AD%A6%E4%B8%8E%E7%94%9F%E6%B4%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "成瘾-交互式教程", "name": "成瘾", "title": "《成瘾》· 平衡台 — 八课交互式教程", "subtitle": "八课交互式教程", "desc": "把伦布克的快乐—疼痛天平拆成八台实验台：快感、耐受、戒断、数字产品、归因、自缚与诚实。像临床诊室一样冷静，不把成瘾道德化。", "category": "心理学与沟通", "chapters": 8, "progressKey": "balance-progress", "href": "./books/%E6%88%90%E7%98%BE-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "非暴力沟通-交互式教程", "name": "非暴力沟通", "alias": "Nonviolent Communication NVC 马歇尔·卢森堡 卢森堡 四耳调频室 观察 感受 需要 请求 共情 倾听 长颈鹿 豺狗 对话练习", "title": "《非暴力沟通》· 四耳调频室 — 把刺耳的话，调回人的频率", "subtitle": "四耳调频室 · 八站练习与三场对话", "desc": "八站可动手的调频练习与三场对话彩排：观察、感受、需要、请求、去噪音、回声、拆弹、显影。附随身手册、词库与只属于你的练习册。把刺耳的话，调回人的频率。", "category": "心理学与沟通", "chapters": 8, "progressKey": "nvc-v2-progress", "href": "./books/%E9%9D%9E%E6%9A%B4%E5%8A%9B%E6%B2%9F%E9%80%9A-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "原子习惯-交互式教程", "name": "原子习惯", "alias": "掌控习惯 Atomic Habits", "title": "《原子习惯》· 习惯实验室 — 交互式教程", "subtitle": "又译《掌控习惯》 · Atomic Habits", "desc": "八张习惯实验台：亲手算复利、改系统、投身份票、设计提示与阻力。把「我要改变」拆成明天就能执行、也能放弃的最小动作。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "atom-progress", "href": "./books/%E5%8E%9F%E5%AD%90%E4%B9%A0%E6%83%AF-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "慢生产力-交互式教程", "name": "慢生产力", "title": "《慢生产力》· 慢工房 — 八堂把工作调回人类节奏的练习课", "subtitle": "八堂把工作调回人类节奏的练习课", "desc": "把纽波特的三条原则拆成八张节律仪：活动审计、WIP 上限、请求分流、年度节律、深工日课表、质量复利与慢周卡。给表演性忙碌做减法，给慢工留证据。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "slow-progress", "href": "./books/%E6%85%A2%E7%94%9F%E4%BA%A7%E5%8A%9B-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "超越百岁-交互式教程", "name": "超越百岁", "title": "《超越百岁》· 长寿工坊 — 八课交互式教程", "subtitle": "八课交互式教程", "desc": "八张长寿记录盘：寿命与健康跨度、医学 3.0、四骑士、运动、营养、睡眠、情绪。讲剂量、证据强弱与个体差异，不卖长寿秘诀。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "outlive-progress", "href": "./books/%E8%B6%85%E8%B6%8A%E7%99%BE%E5%B2%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "远见-交互式教程", "name": "远见", "title": "《远见》· 长航线 — 八堂用 45 年看今天的职业规划课", "subtitle": "八堂用 45 年看今天的职业规划课", "desc": "把费瑟斯通豪的长期职业思维拆成八张观测台：45 年定位、阶段分拣、燃料盘点、职场数学、100 小时账本与年度策略。像一次不绕弯的办公室谈话。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "longview-progress", "href": "./books/%E8%BF%9C%E8%A7%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "随他们去-交互式教程", "name": "随他们去", "title": "《随他们去》交互式教程 — 10 个练习站，把两句话变成行动", "subtitle": "10 个练习站，把两句话变成行动", "desc": "十个练习站：控制审计、压力分流、评价拆弹、决定对齐、比较分类、友谊、影响与帮助、爱情与结束。用短句和可做动作，把「随他们去」落回自己的边界。", "category": "习惯、成长与健康", "chapters": 10, "progressKey": "let-them-tour-progress", "href": "./books/%E9%9A%8F%E4%BB%96%E4%BB%AC%E5%8E%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "隐藏的潜能-交互式教程", "name": "隐藏的潜能", "title": "《隐藏的潜能》· 潜能工坊 — 八堂把潜能变成距离的成长课", "subtitle": "八堂把潜能变成距离的成长课", "desc": "八张观测台：潜能距离、不适训练、吸收过滤、完美税、刻意游戏、螺旋进度、借力鹰架、机会设计。看证据，也看一个普通人怎样把距离缩短。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "potential-progress", "href": "./books/%E9%9A%90%E8%97%8F%E7%9A%84%E6%BD%9C%E8%83%BD-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "万历十五年-交互式教程", "name": "万历十五年", "title": "《万历十五年》· 大历史观测台 — 8 个交互式观测站", "subtitle": "8 个交互式观测站", "desc": "八个观测站：御前分拣、首辅平衡、改革悖论、礼仪日历、海瑞判词、鸳鸯阵、矛盾罗盘与 1587 诊断书。让奏疏、礼仪与财政自己说话，个人意愿放回制度里看。", "category": "历史与生命科学", "chapters": 8, "progressKey": "wanli-progress", "href": "./books/%E4%B8%87%E5%8E%86%E5%8D%81%E4%BA%94%E5%B9%B4-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "枪炮病菌与钢铁-交互式教程", "name": "枪炮病菌与钢铁", "title": "《枪炮、病菌与钢铁》· 终极因勘测局 — 8 个交互式勘测站", "subtitle": "8 个交互式勘测站", "desc": "把戴蒙德读成一份可检验的论证：13,000 年世界剖面、八个勘测站、五步读法。检验地理条件与偶然怎样合流，不把终极因说成宿命。", "category": "历史与生命科学", "chapters": 8, "progressKey": "ggs-progress", "href": "./books/%E6%9E%AA%E7%82%AE%E7%97%85%E8%8F%8C%E4%B8%8E%E9%92%A2%E9%93%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "生命进化的跃升-交互式教程", "name": "生命进化的跃升", "title": "《生命进化的跃升》交互式教程 — 四十亿年，十次跃升", "subtitle": "四十亿年，十次跃升", "desc": "尼克·莱恩的十次跃升各配一台实验仪器：热泉电池、DNA 错误阈值、眼睛演化与意识点火。先给机制与能量约束，再谈惊奇。", "category": "历史与生命科学", "chapters": 10, "progressKey": "life-ascending-tour-progress", "href": "./books/%E7%94%9F%E5%91%BD%E8%BF%9B%E5%8C%96%E7%9A%84%E8%B7%83%E5%8D%87-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "透过地理看历史-交互式教程", "name": "透过地理看历史", "title": "《透过地理看历史》· 舆图推演所 — 九幅可动手的图幅", "subtitle": "九幅可动手的图幅", "desc": "把中国历史放回地面：三级阶梯、两条大河、四塞关中、四战中原、江南粮仓、河西走廊、四百毫米线。九幅舆图，九台推演仪器，看粮道、关口与地形怎样逼出选择。", "category": "历史与生命科学", "chapters": 9, "progressKey": "yutu-progress", "href": "./books/%E9%80%8F%E8%BF%87%E5%9C%B0%E7%90%86%E7%9C%8B%E5%8E%86%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "国家的视角-交互式教程", "name": "国家的视角", "alias": "Seeing Like a State James C. Scott 斯科特 清晰性 米提斯 高度现代主义 地籍 苏联集体化 坦桑尼亚", "title": "《国家的视角》· 清晰性测绘室 — 十张图幅，一次对国家之眼的逆向勘测", "subtitle": "十张图幅，一次对国家之眼的逆向勘测", "desc": "十张可动手的图幅：测绘取景框、户口普查表、四条件叠图、村址选择、田块试验与方案审计。看国家之眼如何把复杂生活变清晰，再看清晰化要收什么代价。", "category": "社会与制度", "chapters": 10, "progressKey": "legibility-progress", "href": "./books/%E5%9B%BD%E5%AE%B6%E7%9A%84%E8%A7%86%E8%A7%92-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "大问题-交互式教程", "name": "大问题", "alias": "简明哲学导论 The Big Questions 罗伯特 所罗门 Solomon 哲学 苏格拉底 康德 休谟 尼采 萨特 罗尔斯", "title": "《大问题》· 苏格拉底思辨剧场 — 十问星图与世界观罗盘", "subtitle": "苏格拉底思辨剧场 · 十问星图与世界观罗盘", "desc": "单空间哲学思辨剧场：十台原创思想实验、动态苏格拉底反诘、跨问题逻辑张力与个人五轴档案。先选立场，再让追问把你带到不舒服的地方。", "category": "哲学与思辨", "chapters": 10, "progressKey": "big-questions-progress", "href": "./books/%E5%A4%A7%E9%97%AE%E9%A2%98-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"}
+      {"dir": "从0到1-交互式教程", "name": "从0到1", "author": "彼得·蒂尔、布莱克·马斯特斯", "authorEn": "Peter Thiel; Blake Masters", "alias": "从0到1 从0到1：开启商业与未来的秘密 零点工坊 Zero to One Zero to One: Notes on Startups, or How to Build the Future Peter Thiel Blake Masters 彼得·蒂尔 蒂尔 布莱克·马斯特斯 马斯特斯 垄断 创造性垄断 完全竞争 幂次法则 秘密 逆向思考 创业 初创企业 风险投资 股权 分销 护城河 七问 硅谷 PayPal", "title": "《从0到1》· 零点工坊 — 九课交互式教程", "subtitle": "九课交互式教程", "desc": "把《从0到1》的判断拆成九个可动手的工位：进步方向、七问、垄断、护城河、幂次法则、秘密、股权、分销、人机分工。每个工位先猜后拉，再把判断带回自己的项目。", "category": "商业与投资", "chapters": 9, "progressKey": "zero-progress", "href": "./books/%E4%BB%8E0%E5%88%B01-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "创新者的窘境-交互式教程", "name": "创新者的窘境", "author": "克莱顿·克里斯坦森", "authorEn": "Clayton M. Christensen", "alias": "创新者的窘境 创新者的窘境：大公司面对突破性技术时引发的失败 創新的兩難 创新的两难 The Innovator's Dilemma The Innovator's Dilemma: When New Technologies Cause Great Firms to Fail Clayton M. Christensen Clayton Christensen 克莱顿·克里斯坦森 克莱顿·克里斯滕森 克里斯坦森 克里斯滕森 破坏性创新 颠覆性创新 延续性创新 突破性技术 价值网络 资源-流程-价值观 硬盘 小市场 独立机构 创新管理", "title": "《创新者的窘境》· 窘境诊断室 — 九个病例的交互式教程", "subtitle": "九个病例的交互式教程", "desc": "把《创新者的窘境》拆成九个病例诊断台：两条曲线、硬盘五代、价值网络、资源—流程—价值观、小市场、独立机构。先看资源与动机如何把好公司推向失败，再判断例外。", "category": "商业与投资", "chapters": 9, "progressKey": "dilemma-progress", "href": "./books/%E5%88%9B%E6%96%B0%E8%80%85%E7%9A%84%E7%AA%98%E5%A2%83-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "商业冒险-交互式教程", "name": "商业冒险", "author": "约翰·布鲁克斯", "authorEn": "John Brooks", "alias": "商业冒险 商业冒险：华尔街的12个经典故事 华尔街的12个经典故事 Business Adventures Business Adventures: Twelve Classic Tales from the World of Wall Street John Brooks 约翰·布鲁克斯 布鲁克斯 华尔街 商业案例 1962年暴跌 1923年逼空 施乐 福特Edsel 沙拉油丑闻 英镑危机 内幕交易 电气设备价格同盟 股东大会 金融史", "title": "《商业冒险》· 档案室 — 九卷交互式教程", "subtitle": "九卷交互式教程", "desc": "把约翰·布鲁克斯笔下的九个旧案摆上台面：1962 年暴跌、1923 年逼空、Edsel、施乐、沙拉油丑闻、英镑危机。档案细节与时点选择，比成功学更能解释结局。", "category": "商业与投资", "chapters": 9, "progressKey": "ba-progress", "href": "./books/%E5%95%86%E4%B8%9A%E5%86%92%E9%99%A9-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "商业的本质-交互式教程", "name": "商业的本质", "author": "杰克·韦尔奇、苏茜·韦尔奇", "authorEn": "Jack Welch; Suzy Welch", "alias": "商业的本质 The Real-Life MBA The Real-Life MBA: Your No-BS Guide to Winning the Game, Building a Team, and Growing Your Career Jack Welch Suzy Welch 杰克·韦尔奇 苏茜·韦尔奇 韦尔奇 商业 管理 领导力 团队 职业发展 职业规划 增长 使命 坦诚 差异化 考核 战略 危机 组织", "title": "《商业的本质》· 实验工场 — 九个实验，把一门生意拆到骨头", "subtitle": "九个实验，把一门生意拆到骨头", "desc": "九个可亲手拨动的经营实验：客、账、护、势、人。先算一笔具体的账，再看需求、护城河与组织如何互相拖累；不给万能公式。", "category": "商业与投资", "chapters": 9, "progressKey": "nb-progress", "href": "./books/%E5%95%86%E4%B8%9A%E7%9A%84%E6%9C%AC%E8%B4%A8-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "漫步华尔街-交互式教程", "name": "漫步华尔街", "author": "伯顿·马尔基尔", "authorEn": "Burton G. Malkiel", "alias": "漫步华尔街 漫步华尔街：股市投资指南 A Random Walk Down Wall Street A Random Walk Down Wall Street: The Time-Tested Strategy for Successful Investing Burton G. Malkiel Burton Malkiel 伯顿·马尔基尔 伯顿·G·马尔基尔 马尔基尔 随机漫步 有效市场 有效市场假说 指数基金 指数投资 资产配置 分散投资 技术分析 基本面分析 泡沫 行为金融 生命周期投资 成本 长期投资 不荐股", "title": "《漫步华尔街》· 漫步者手册 — 九站交互式教程", "subtitle": "九站交互式教程", "desc": "把马尔基尔的九站命题做成可动手的台面：随机漫步、泡沫、技术分析、估值、有效市场、行为偏差、分散、成本与生命周期。不荐股，只拆收益承诺背后的算术。", "category": "商业与投资", "chapters": 9, "progressKey": "rw-progress", "href": "./books/%E6%BC%AB%E6%AD%A5%E5%8D%8E%E5%B0%94%E8%A1%97-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "聪明的投资者-交互式教程", "name": "聪明的投资者", "author": "本杰明·格雷厄姆", "authorEn": "Benjamin Graham", "alias": "聪明的投资者 聪明的投资者（第4版） 价值投资 The Intelligent Investor The Intelligent Investor: The Definitive Book on Value Investing Benjamin Graham 本杰明·格雷厄姆 格雷厄姆 市场先生 安全边际 内在价值 防御型投资者 积极型投资者 投资与投机 资产配置 25-75配置 再平衡 长期投资 巴菲特 杰森·茨威格", "title": "《聪明的投资者》· 天平室 — 九课交互式教程", "subtitle": "九课交互式教程", "desc": "把格雷厄姆的九组判断做成可拨动的天平：投资与投机、市场先生、安全边际、25–75 配置、费用、两张清单与投资政策。老派审慎，不报点位。", "category": "商业与投资", "chapters": 9, "progressKey": "ii-progress", "href": "./books/%E8%81%AA%E6%98%8E%E7%9A%84%E6%8A%95%E8%B5%84%E8%80%85-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "财富的代数-交互式教程", "name": "财富的代数", "author": "斯科特·加洛韦", "authorEn": "Scott Galloway", "alias": "财富的代数 财富工坊 The Algebra of Wealth The Algebra of Wealth: A Simple Formula for Financial Security Scott Galloway 斯科特·加洛韦 加洛韦 Prof G 财富 收入 储蓄率 储蓄 复利 斯多葛 专注 多元化 资产配置 指数基金 生活方式通胀 支出 应急金 财务自由 投资 拉姆·查兰 拉姆查兰 Ram Charan 常见误认 非本书作者", "title": "《财富的代数》· 财富工坊 — 八堂把收入变成财富的动手课", "subtitle": "八堂把收入变成财富的动手课", "desc": "把加洛韦的财富算式拆成八张观测台：收入不等于财富，时间、配置、欲望与费用都在改写结果。先算数，再谈选择；直白，少修饰。", "category": "商业与投资", "chapters": 8, "progressKey": "algebra-progress", "href": "./books/%E8%B4%A2%E5%AF%8C%E7%9A%84%E4%BB%A3%E6%95%B0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "百万富翁快车道-交互式教程", "name": "百万富翁快车道", "author": "MJ·德马科", "authorEn": "MJ DeMarco", "alias": "百万富翁快车道 The Millionaire Fastlane The Millionaire Fastlane: Crack the Code to Wealth and Live Rich for a Lifetime MJ DeMarco MJ·德马科 德马科 MJ 快车道 慢车道 人行道 三条路线 CENTS 财富方程 摇钱树 净利润 资产估值 时间杠杆 创业 被动收入 财务自由 幸存者偏差 商业资产", "title": "《百万富翁快车道》· 快车道试验场 — 十课把一份时间卖成一台机器", "subtitle": "十课把一份时间卖成一台机器", "desc": "把 MJ·德马科《百万富翁快车道》重做成十课可以动手的测试：三条路线图、财富方程、慢车道算术、事件与过程、时间杠杆、付费证据、控制与门槛、CENTS 体检、五棵摇钱树、WADM 与 WCCA。附全书线路图、试车工具箱与 50 条术语馆；先动手，再读讲解，也把幸存者偏差写进边界。", "category": "商业与投资", "chapters": 10, "progressKey": "fastlane-v2-progress", "href": "./books/%E7%99%BE%E4%B8%87%E5%AF%8C%E7%BF%81%E5%BF%AB%E8%BD%A6%E9%81%93-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "复杂-交互式教程", "name": "复杂", "author": "梅拉妮·米歇尔", "authorEn": "Melanie Mitchell", "alias": "复杂 複雜 复杂：一门新科学的诞生 复杂性 复杂性科学 Complexity Complexity: A Guided Tour Melanie Mitchell 梅拉妮·米歇尔 米歇尔 混沌 分形 元胞自动机 遗传算法 网络科学 涌现 复杂系统 自适应系统 信息论 计算 自组织 进化 标度律 幂律 六度分隔", "title": "《复杂》交互式教程 — 把这本书变成 11 台实验仪器", "subtitle": "把这本书变成 11 台实验仪器", "desc": "梅拉妮·米歇尔的十一个概念，各配一台实验仪器：混沌、元胞自动机、遗传算法、网络科学。先猜参数变化，再读机制；比喻只作脚手架。", "category": "概率与复杂系统", "chapters": 11, "progressKey": "complexity-tour-progress", "href": "./books/%E5%A4%8D%E6%9D%82-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "涌现-交互式教程", "name": "涌现", "author": "约翰·霍兰", "authorEn": "John H. Holland", "alias": "涌现 涌现：从混沌到秩序 涌现：从混沌到有序 Emergence Emergence: From Chaos to Order John H. Holland John Holland 约翰·霍兰 霍兰 涌现 复杂适应系统 博弈 约束生成 神经网络 自动机 层次 约简 少数规则 跳棋 遗传算法 复杂系统 自组织 秩序", "title": "《涌现：从混沌到秩序》交互式教程 — 把这本书变成 10 台实验仪器", "subtitle": "把这本书变成 10 台实验仪器", "desc": "约翰·霍兰的十个模型各配一台实验台：约束生成程序、跳棋学习机、霍普菲尔德网络、生命游戏与层次约简。从微观规则看宏观秩序如何长出来。", "category": "概率与复杂系统", "chapters": 10, "progressKey": "emergence-tour-progress", "href": "./books/%E6%B6%8C%E7%8E%B0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "统计学习方法-交互式教程", "name": "统计学习方法", "author": "李航", "authorEn": "Li Hang", "alias": "统计学习方法 统计学习方法（第2版） Statistical Learning Methods Statistical Learning Methods (2nd Edition) Li Hang 李航 监督学习 统计学习 统计学习三要素 模型 策略 算法 感知机 k近邻 朴素贝叶斯 决策树 逻辑斯谛回归 最大熵模型 支持向量机 提升方法 AdaBoost EM算法 隐马尔可夫模型 条件随机场 机器学习 泛化误差 过拟合 正则化", "title": "统计学习方法 · 交互式教程", "subtitle": "交互式教程", "desc": "李航《统计学习方法》第 2 版的十二堂课：模型、策略、算法与边界，配可拖动的实验和自测。先看公式在什么条件下成立，再用图验证它何时失效。", "category": "概率与复杂系统", "chapters": 12, "progressKey": "sl-progress-v2", "href": "./books/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "随机漫步的傻瓜-交互式教程", "name": "随机漫步的傻瓜", "author": "纳西姆·尼古拉斯·塔勒布", "authorEn": "Nassim Nicholas Taleb", "alias": "随机漫步的傻瓜 随机漫步的傻瓜：发现市场和人生中的隐藏机遇 Fooled by Randomness Fooled by Randomness: The Hidden Role of Chance in Life and in the Markets Nassim Nicholas Taleb Nassim Taleb 纳西姆·尼古拉斯·塔勒布 纳西姆·塔勒布 塔勒布 随机性 随机 运气 幸存者偏差 黑天鹅 不对称性 概率 叙事谬误 路径依赖 市场 风险 交易员 梭伦的警告 打字机前的猴子", "title": "《随机漫步的傻瓜》交互式教程 — 把这本书变成 12 台概率仪器", "subtitle": "把这本书变成 12 台概率仪器", "desc": "塔勒布的十二台概率仪器：基金经理年鉴、俄罗斯轮盘账本、叙事制造机、火鸡日历、波动率磨盘、三扇门。先让随机数跑一遍，再回头拆那些头头是道的解释。", "category": "概率与复杂系统", "chapters": 12, "progressKey": "fbr-tour-progress", "href": "./books/%E9%9A%8F%E6%9C%BA%E6%BC%AB%E6%AD%A5%E7%9A%84%E5%82%BB%E7%93%9C-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "非对称风险-交互式教程", "name": "非对称风险", "author": "纳西姆·尼古拉斯·塔勒布", "authorEn": "Nassim Nicholas Taleb", "alias": "非对称风险 非对称风险：风险共担，应对现实世界中的不确定性 风险共担 对称性 Skin in the Game Skin in the Game: Hidden Asymmetries in Daily Life Nassim Nicholas Taleb Nassim Taleb 纳西姆·尼古拉斯·塔勒布 纳西姆·塔勒布 塔勒布 风险共担 代理问题 林迪效应 少数派主导 遍历性 黑天鹅 不确定性 汉谟拉比 白银法则 伦理 风险 博弈", "title": "《非对称风险》交互式教程 — 把这本书变成 10 台判决台", "subtitle": "把这本书变成 10 台判决台", "desc": "十台判决台追问同一件事：谁承担后果？鲁宾式爆仓、汉谟拉比建筑公司、少数派主导、林迪、遍历性赌局——切肤之痛放在收益之前。", "category": "概率与复杂系统", "chapters": 10, "progressKey": "sitg-tour-progress", "href": "./books/%E9%9D%9E%E5%AF%B9%E7%A7%B0%E9%A3%8E%E9%99%A9-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "心智的10大模型-交互式教程", "name": "心智的10大模型", "author": "格蕾丝·林赛", "authorEn": "Grace Lindsay", "alias": "心智的10大模型 心智的10大模型：物理学、工程学和数学如何塑造我们对大脑的理解 心智十大模型 Models of the Mind Models of the Mind: How Physics, Engineering and Mathematics Have Shaped Our Understanding of the Brain Grace Lindsay 格蕾丝·林赛 林赛 计算神经科学 神经元 霍奇金-赫胥黎模型 感知机 贝叶斯推断 强化学习 预测编码 自由能原理 连接组 神经网络 大脑 计算 建模 球形奶牛 降维 决策", "title": "《心智的10大模型》· 心智模型实验室 — 用物理、工程与数学拆解大脑", "subtitle": "用物理、工程与数学拆解大脑", "desc": "格蕾丝·林赛的十台计算神经科学实验台：从脉冲神经元到贝叶斯推断与多巴胺强化学习。先读图预备、再拨参数，让机制而非比喻解释大脑。", "category": "思维与表达", "chapters": 10, "progressKey": "mm-progress", "href": "./books/%E5%BF%83%E6%99%BA%E7%9A%8410%E5%A4%A7%E6%A8%A1%E5%9E%8B-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "文心-交互式教程", "name": "文心", "author": "夏丏尊、叶圣陶", "authorEn": "Xia Mianzun; Ye Shengtao", "alias": "文心 夏丏尊 叶圣陶 夏丏尊、叶圣陶 夏丐尊 叶绍钧 Xia Mianzun Ye Shengtao Ye Shaojun Wen Xin 读写 写作 国文 语文 阅读 作文 文章 文章组织 文章病院 触发 语感 读书笔记 记叙文 说明文 修辞 鉴赏 风格 中学生 开明书店", "title": "《文心》· 国文教室 — 八堂可以动手的读写课", "subtitle": "八堂可以动手的读写课", "desc": "把夏丏尊、叶圣陶的读写功夫拆成八张工作台：触发、选词、题目、排序、病文诊断、语调、笔记与鉴赏。逐字比较病文与好句，少谈术语，多改一行。", "category": "思维与表达", "chapters": 8, "progressKey": "wenxin-progress", "href": "./books/%E6%96%87%E5%BF%83-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "重新理解批判性思维-交互式教程", "name": "重新理解批判性思维", "author": "理查德·保罗、琳达·埃尔德", "authorEn": "Richard Paul; Linda Elder", "alias": "重新理解批判性思维 重新理解批判性思维：AI时代学习与思考的关键 批判性思维 Critical Thinking Critical Thinking: Learn the Tools the Best Thinkers Use Richard Paul Linda Elder 理查德·保罗 琳达·埃尔德 保罗 埃尔德 思维八要素 思维九标准 智力美德 智力品格 强弱批判性思维 思维发展阶段 苏格拉底式提问 论证 逻辑谬误 批判性思维框架 Paul-Elder AI时代 思考", "title": "《重新理解批判性思维》交互式训练场 — 10 个判断力训练站", "subtitle": "10 个判断力训练站", "desc": "十个判断力训练站：拆论证、评质量、提问、精读、写作、识别偏见，最后交一份决策备忘录。像审讯员一样追问证据，不喊口号。", "category": "思维与表达", "chapters": 10, "progressKey": "ct-tour-progress", "href": "./books/%E9%87%8D%E6%96%B0%E7%90%86%E8%A7%A3%E6%89%B9%E5%88%A4%E6%80%A7%E6%80%9D%E7%BB%B4-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "金字塔原理-交互式教程", "name": "金字塔原理", "author": "芭芭拉·明托", "authorEn": "Barbara Minto", "alias": "金字塔原理 金字塔原理：思考、表达和解决问题的逻辑 The Minto Pyramid Principle The Minto Pyramid Principle: Logic in Writing, Thinking, and Problem Solving The Pyramid Principle Barbara Minto 芭芭拉·明托 明托 结构化思维 金字塔结构 MECE 结论先行 以上统下 归类分组 逻辑递进 SCQA 写作 表达 汇报 演示 思考 解决问题 咨询 电梯测试 序言", "title": "《金字塔原理》· 表达工坊 — 八堂把话说清楚的练习课", "subtitle": "八堂把话说清楚的练习课", "desc": "把明托的写作逻辑拆成八张编辑台：电梯测试、疑问接线、序言拼装、MECE 分拣、顺序诊断、问题界定与金字塔搭建。像主编改稿一样，先删冗句，再立结构。", "category": "思维与表达", "chapters": 8, "progressKey": "pyramid-progress", "href": "./books/%E9%87%91%E5%AD%97%E5%A1%94%E5%8E%9F%E7%90%86-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "对伪心理学说不-交互式教程", "name": "对伪心理学说不", "author": "基思·斯坦诺维奇", "authorEn": "Keith E. Stanovich", "alias": "对伪心理学说不 对伪心理学说不：看穿伪科学的批判性思维 对「伪心理学」说不 How to Think Straight About Psychology Keith E. Stanovich Keith Stanovich 基思·斯坦诺维奇 斯坦诺维奇 可证伪性 操作定义 个案证据 相关与因果 实验控制 聚合证据 概率推理 偶然性 发表偏倚 伪心理学 伪科学 科学思维 批判性思维 心理学 方法论 安慰剂效应 见证叙述 相关不等于因果", "title": "《对「伪心理学」说不》· 证据实验室 — 12 个检验站", "subtitle": "12 个检验站", "desc": "斯坦诺维奇的十二个证据检验站：可证伪性、操作定义、个案见证、相关与因果、实验控制、聚合证据、概率推理与发表偏倚。拆的是论证，不嘲讽人。", "category": "心理学与沟通", "chapters": 12, "progressKey": "psi-lab-progress", "href": "./books/%E5%AF%B9%E4%BC%AA%E5%BF%83%E7%90%86%E5%AD%A6%E8%AF%B4%E4%B8%8D-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "心理学与生活-交互式教程", "name": "心理学与生活", "author": "理查德·格里格", "authorEn": "Richard J. Gerrig", "alias": "心理学与生活 心理学与生活（第20版） Psychology and Life Psychology and Life (20th Edition) Richard J. Gerrig Richard Gerrig 理查德·格里格 格里格 菲利普·津巴多 Philip Zimbardo Philip G. Zimbardo 津巴多 心理学 心理学导论 行为的生物学基础 感知觉 学习 记忆 认知 发展 人格 社会心理学 心理障碍 治疗 动机 情绪 意识 经典实验 实验心理学", "title": "《心理学与生活》交互式教程 — 把这本书变成 16 间实验室", "subtitle": "把这本书变成 16 间实验室", "desc": "Gerrig《心理学与生活》（第 20 版）的十六间实验室：神经元、错觉、记忆、从众……先做一次被试，再看实验设计、效应与边界。", "category": "心理学与沟通", "chapters": 16, "progressKey": "psych-tour-progress", "href": "./books/%E5%BF%83%E7%90%86%E5%AD%A6%E4%B8%8E%E7%94%9F%E6%B4%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "成瘾-交互式教程", "name": "成瘾", "author": "安娜·伦布克", "authorEn": "Anna Lembke", "alias": "成瘾 成瘾：在放纵中寻找平衡 多巴胺国度 多巴胺國度 Dopamine Nation Dopamine Nation: Finding Balance in the Age of Indulgence Anna Lembke 安娜·伦布克 伦布克 多巴胺 快乐-疼痛天平 快乐疼痛天平 成瘾 奖励预测 耐受 戒断 数字成瘾 信息流 自缚 渴求冲浪 神经科学 恢复 节制 快感 疼痛 行为成瘾 手机成瘾", "title": "《成瘾》· 平衡台 — 八课交互式教程", "subtitle": "八课交互式教程", "desc": "把伦布克的快乐—疼痛天平拆成八台实验台：快感、耐受、戒断、数字产品、归因、自缚与诚实。像临床诊室一样冷静，不把成瘾道德化。", "category": "心理学与沟通", "chapters": 8, "progressKey": "balance-progress", "href": "./books/%E6%88%90%E7%98%BE-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "非暴力沟通-交互式教程", "name": "非暴力沟通", "author": "马歇尔·卢森堡", "authorEn": "Marshall B. Rosenberg", "alias": "非暴力沟通 非暴力沟通：一种生命的语言 非暴力沟通（修订版） Nonviolent Communication Nonviolent Communication: A Language of Life NVC Marshall B. Rosenberg Marshall Rosenberg 马歇尔·卢森堡 卢森堡 观察 感受 需要 请求 四要素 非暴力沟通四要素 共情 倾听 长颈鹿 豺狗 异化沟通 自我同理 表达愤怒 表达感激 四耳调频室 对话练习", "title": "《非暴力沟通》· 四耳调频室 — 把刺耳的话，调回人的频率", "subtitle": "四耳调频室 · 八站练习与三场对话", "desc": "八站可动手的调频练习与三场对话彩排：观察、感受、需要、请求、去噪音、回声、拆弹、显影。附随身手册、词库与只属于你的练习册。把刺耳的话，调回人的频率。", "category": "心理学与沟通", "chapters": 8, "progressKey": "nvc-v2-progress", "href": "./books/%E9%9D%9E%E6%9A%B4%E5%8A%9B%E6%B2%9F%E9%80%9A-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "原子习惯-交互式教程", "name": "原子习惯", "author": "詹姆斯·克利尔", "authorEn": "James Clear", "alias": "原子习惯 原子習慣 掌控习惯 原子习惯：细微改变带来巨大成就的实证法则 原子習慣：細微改變帶來巨大成就的實證法則 掌控习惯：如何养成好习惯并戒除坏习惯 Atomic Habits Atomic Habits: An Easy & Proven Way to Build Good Habits & Break Bad Ones James Clear 詹姆斯·克利尔 詹姆斯·克莱尔 克利尔 微习惯 1%复利 习惯四定律 提示 渴望 反应 奖励 身份认同 习惯追踪 两分钟法则 环境设计 习惯叠加 复利 系统 行为改变", "title": "《原子习惯》· 习惯实验室 — 交互式教程", "subtitle": "又译《掌控习惯》 · Atomic Habits", "desc": "八张习惯实验台：亲手算复利、改系统、投身份票、设计提示与阻力。把「我要改变」拆成明天就能执行、也能放弃的最小动作。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "atom-progress", "href": "./books/%E5%8E%9F%E5%AD%90%E4%B9%A0%E6%83%AF-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "慢生产力-交互式教程", "name": "慢生产力", "author": "卡尔·纽波特", "authorEn": "Cal Newport", "alias": "慢生产力 Slow Productivity Slow Productivity: The Lost Art of Accomplishment Without Burnout Cal Newport 卡尔·纽波特 纽波特 知识工作 伪生产力 活动审计 WIP上限 在制品 节奏 质量 倦怠 少做多成 长期主义 效率 工作方法 慢周 年度节律", "title": "《慢生产力》· 慢工房 — 八堂把工作调回人类节奏的练习课", "subtitle": "八堂把工作调回人类节奏的练习课", "desc": "把纽波特的三条原则拆成八张节律仪：活动审计、WIP 上限、请求分流、年度节律、深工日课表、质量复利与慢周卡。给表演性忙碌做减法，给慢工留证据。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "slow-progress", "href": "./books/%E6%85%A2%E7%94%9F%E4%BA%A7%E5%8A%9B-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "超越百岁-交互式教程", "name": "超越百岁", "author": "彼得·阿提亚、比尔·吉福德", "authorEn": "Peter Attia; Bill Gifford", "alias": "超越百岁 超越百岁：长寿的科学与艺术 Outlive Outlive: The Art and Science of Longevity Peter Attia Bill Gifford 彼得·阿提亚 阿提亚 比尔·吉福德 吉福德 长寿 健康寿命 医学3.0 四骑士 心血管疾病 癌症 神经退行性疾病 代谢病 运动 力量训练 Zone 2 有氧 营养 睡眠 情绪健康 预防医学 长寿科学 百岁", "title": "《超越百岁》· 长寿工坊 — 八课交互式教程", "subtitle": "八课交互式教程", "desc": "八张长寿记录盘：寿命与健康跨度、医学 3.0、四骑士、运动、营养、睡眠、情绪。讲剂量、证据强弱与个体差异，不卖长寿秘诀。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "outlive-progress", "href": "./books/%E8%B6%85%E8%B6%8A%E7%99%BE%E5%B2%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "远见-交互式教程", "name": "远见", "author": "布赖恩·费瑟斯通豪", "authorEn": "Brian Fetherstonhaugh", "alias": "远见 远见：如何规划职业生涯3大阶段 远见：如何规划职业生涯三大阶段 The Long View The Long View: Career Strategies to Start Strong, Reach High, and Go Far Brian Fetherstonhaugh 布赖恩·费瑟斯通豪 费瑟斯通豪 职业生涯 职业规划 45年职业生涯 三大阶段 职业资本 可迁移技能 有意义的经验 持久的关系 长期主义 职业发展 人脉 技能 职业策略", "title": "《远见》· 长航线 — 八堂用 45 年看今天的职业规划课", "subtitle": "八堂用 45 年看今天的职业规划课", "desc": "把费瑟斯通豪的长期职业思维拆成八张观测台：45 年定位、阶段分拣、燃料盘点、职场数学、100 小时账本与年度策略。像一次不绕弯的办公室谈话。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "longview-progress", "href": "./books/%E8%BF%9C%E8%A7%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "随他们去-交互式教程", "name": "随他们去", "author": "梅尔·罗宾斯、索耶·罗宾斯", "authorEn": "Mel Robbins; Sawyer Robbins", "alias": "随他们去 隨他們去 The Let Them Theory The Let Them Theory: A Life-Changing Tool That Millions of People Can't Stop Talking About Mel Robbins Sawyer Robbins 梅尔·罗宾斯 索耶·罗宾斯 罗宾斯 Let Them Let Me 控制错觉 控制感 压力 评价 情绪 比较 友谊 影响 ABC影响循环 边界 自我掌控 人际关系 放下 课题分离", "title": "《随他们去》交互式教程 — 10 个练习站，把两句话变成行动", "subtitle": "10 个练习站，把两句话变成行动", "desc": "十个练习站：控制审计、压力分流、评价拆弹、决定对齐、比较分类、友谊、影响与帮助、爱情与结束。用短句和可做动作，把「随他们去」落回自己的边界。", "category": "习惯、成长与健康", "chapters": 10, "progressKey": "let-them-tour-progress", "href": "./books/%E9%9A%8F%E4%BB%96%E4%BB%AC%E5%8E%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "隐藏的潜能-交互式教程", "name": "隐藏的潜能", "author": "亚当·格兰特", "authorEn": "Adam Grant", "alias": "隐藏的潜能 隐藏的潜能：实现更大成就的科学 Hidden Potential Hidden Potential: The Science of Achieving Greater Things Adam Grant 亚当·格兰特 格兰特 潜能 品格技能 动力结构 机会体系 成长 舒适区 不完美 学习 刻意练习 导师 海绵 绕路 借力 机会 成就 成长型思维 反完美主义", "title": "《隐藏的潜能》· 潜能工坊 — 八堂把潜能变成距离的成长课", "subtitle": "八堂把潜能变成距离的成长课", "desc": "八张观测台：潜能距离、不适训练、吸收过滤、完美税、刻意游戏、螺旋进度、借力鹰架、机会设计。看证据，也看一个普通人怎样把距离缩短。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "potential-progress", "href": "./books/%E9%9A%90%E8%97%8F%E7%9A%84%E6%BD%9C%E8%83%BD-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "万历十五年-交互式教程", "name": "万历十五年", "author": "黄仁宇", "authorEn": "Ray Huang", "alias": "万历十五年 萬曆十五年 1587, a Year of No Significance 1587, a Year of No Significance: The Ming Dynasty in Decline 1587 a Year of No Significance Ray Huang 黄仁宇 大历史观 大历史 明代 明朝 万历皇帝 张居正 申时行 海瑞 戚继光 李贽 文官集团 制度 阴阳 数目字管理 1587 中华书局", "title": "《万历十五年》· 大历史观测台 — 8 个交互式观测站", "subtitle": "8 个交互式观测站", "desc": "八个观测站：御前分拣、首辅平衡、改革悖论、礼仪日历、海瑞判词、鸳鸯阵、矛盾罗盘与 1587 诊断书。让奏疏、礼仪与财政自己说话，个人意愿放回制度里看。", "category": "历史与生命科学", "chapters": 8, "progressKey": "wanli-progress", "href": "./books/%E4%B8%87%E5%8E%86%E5%8D%81%E4%BA%94%E5%B9%B4-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "枪炮病菌与钢铁-交互式教程", "name": "枪炮病菌与钢铁", "author": "贾雷德·戴蒙德", "authorEn": "Jared Diamond", "alias": "枪炮病菌与钢铁 枪炮、病菌与钢铁 枪炮、病菌与钢铁：人类社会的命运 槍炮、病菌與鋼鐵 Guns, Germs, and Steel Guns, Germs, and Steel: The Fates of Human Societies Jared Diamond 贾雷德·戴蒙德 杰拉德·戴蒙德 戴蒙德 地理决定论 大陆轴线 粮食生产 农业 动植物驯化 病菌 流行病 文字 技术 国家 人类历史 环境决定论 演化 新几内亚 雅利 卡哈马卡 大陆与岛屿 自然实验 人类学", "title": "《枪炮、病菌与钢铁》· 终极因勘测局 — 8 个交互式勘测站", "subtitle": "8 个交互式勘测站", "desc": "把戴蒙德读成一份可检验的论证：13,000 年世界剖面、八个勘测站、五步读法。检验地理条件与偶然怎样合流，不把终极因说成宿命。", "category": "历史与生命科学", "chapters": 8, "progressKey": "ggs-progress", "href": "./books/%E6%9E%AA%E7%82%AE%E7%97%85%E8%8F%8C%E4%B8%8E%E9%92%A2%E9%93%81-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "生命进化的跃升-交互式教程", "name": "生命进化的跃升", "author": "尼克·莱恩", "authorEn": "Nick Lane", "alias": "生命进化的跃升 生命进化的跃升：40亿年生命史上10个决定性突变 生命的跃升 生命的跃升：40亿年演化史上的十大发明 Life Ascending Life Ascending: The Ten Great Inventions of Evolution Nick Lane 尼克·莱恩 莱恩 生命起源 进化 热泉 质子梯度 DNA 复制 光合作用 复杂细胞 线粒体 有性生殖 性 运动 视觉 热血 意识 死亡 生命科学 演化生物学", "title": "《生命进化的跃升》交互式教程 — 四十亿年，十次跃升", "subtitle": "四十亿年，十次跃升", "desc": "尼克·莱恩的十次跃升各配一台实验仪器：热泉电池、DNA 错误阈值、眼睛演化与意识点火。先给机制与能量约束，再谈惊奇。", "category": "历史与生命科学", "chapters": 10, "progressKey": "life-ascending-tour-progress", "href": "./books/%E7%94%9F%E5%91%BD%E8%BF%9B%E5%8C%96%E7%9A%84%E8%B7%83%E5%8D%87-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "透过地理看历史-交互式教程", "name": "透过地理看历史", "author": "李不白", "authorEn": "Li Bubai", "alias": "透过地理看历史 透過地理看歷史 舆图推演所 李不白 Li Bubai Touguo Dili Kan Lishi 地理 历史地理 中国历史 中国历史地理 地形 水系 关隘 粮道 气候 400mm等降水量线 长城 九边 农牧交错 关中 中原 江南 长江 黄河 潼关 函谷关 地理决定论 舆图 历史", "title": "《透过地理看历史》· 舆图推演所 — 九幅可动手的图幅", "subtitle": "九幅可动手的图幅", "desc": "把中国历史放回地面：三级阶梯、两条大河、四塞关中、四战中原、江南粮仓、河西走廊、四百毫米线。九幅舆图，九台推演仪器，看粮道、关口与地形怎样逼出选择。", "category": "历史与生命科学", "chapters": 9, "progressKey": "yutu-progress", "href": "./books/%E9%80%8F%E8%BF%87%E5%9C%B0%E7%90%86%E7%9C%8B%E5%8E%86%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "国家的视角-交互式教程", "name": "国家的视角", "author": "詹姆斯·C·斯科特", "authorEn": "James C. Scott", "alias": "国家的视角 国家的视角：那些试图改善人类状况的项目是如何失败的 Seeing Like a State Seeing Like a State: How Certain Schemes to Improve the Human Condition Have Failed James C. Scott James Scott 詹姆斯·C·斯科特 詹姆斯·斯科特 斯科特 清晰性 清晰化 国家的清晰化 米提斯 地方知识 高度现代主义 地籍 人口普查 苏联集体化 坦桑尼亚 村庄化 巴西利亚 昌迪加尔 计划 国家治理 无政府主义 现代性 复杂社会", "title": "《国家的视角》· 清晰性测绘室 — 十张图幅，一次对国家之眼的逆向勘测", "subtitle": "十张图幅，一次对国家之眼的逆向勘测", "desc": "十张可动手的图幅：测绘取景框、户口普查表、四条件叠图、村址选择、田块试验与方案审计。看国家之眼如何把复杂生活变清晰，再看清晰化要收什么代价。", "category": "社会与制度", "chapters": 10, "progressKey": "legibility-progress", "href": "./books/%E5%9B%BD%E5%AE%B6%E7%9A%84%E8%A7%86%E8%A7%92-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "大问题-交互式教程", "name": "大问题", "author": "罗伯特·所罗门、凯瑟琳·希金斯", "authorEn": "Robert C. Solomon; Kathleen M. Higgins", "alias": "大问题 大问题：简明哲学导论 简明哲学导论 The Big Questions The Big Questions: A Short Introduction to Philosophy Robert C. Solomon Robert Solomon Kathleen M. Higgins Kathleen Higgins 罗伯特·所罗门 所罗门 凯瑟琳·希金斯 希金斯 哲学 哲学导论 哲学问题 生命意义 上帝 实在 真理 自我 自由 道德 正义 美 苏格拉底 康德 休谟 尼采 萨特 罗尔斯 思想实验 世界观", "title": "《大问题》· 苏格拉底思辨剧场 — 十问星图与世界观罗盘", "subtitle": "苏格拉底思辨剧场 · 十问星图与世界观罗盘", "desc": "单空间哲学思辨剧场：十台原创思想实验、动态苏格拉底反诘、跨问题逻辑张力与个人五轴档案。先选立场，再让追问把你带到不舒服的地方。", "category": "哲学与思辨", "chapters": 10, "progressKey": "big-questions-progress", "href": "./books/%E5%A4%A7%E9%97%AE%E9%A2%98-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
     ];
     const CATEGORIES = ["全部", ...Array.from(new Set(BOOKS.map(b => b.category)))];
 
@@ -653,8 +960,11 @@
         else if (done > 0) readingBooks++;
       });
 
-      let lastDir = null;
-      try { lastDir = localStorage.getItem("ib-last-book"); } catch (_) {}
+      const lastRead = readLastRead();
+      let lastDir = lastRead ? lastRead.dir : null;
+      if (!lastDir) {
+        try { lastDir = localStorage.getItem("ib-last-book"); } catch (_) {}
+      }
       const lastBook = lastDir ? BOOKS.find(b => b.dir === lastDir) : null;
 
       if (totalDone > 0 || lastBook) {
@@ -666,8 +976,12 @@
         statFinishedEl.textContent = String(finishedBooks);
         if (lastBook) {
           continueBtn.style.display = "inline-flex";
-          continueBtn.href = lastBook.href;
-          continueBtn.textContent = `继续阅读《${lastBook.name}》 →`;
+          const recHref = lastRead && lastRead.dir === lastBook.dir ? safeRelativeHref(lastRead.relativeHref) : "";
+          continueBtn.href = recHref || lastBook.href;
+          const chapter = lastRead && lastRead.dir === lastBook.dir ? String(lastRead.chapterTitle || "").trim() : "";
+          continueBtn.textContent = chapter
+            ? `继续阅读《${lastBook.name}》· ${chapter} →`
+            : `继续阅读《${lastBook.name}》 →`;
         } else {
           continueBtn.style.display = "none";
         }
@@ -705,6 +1019,8 @@
         return (
           b.name.toLowerCase().includes(q) ||
           (b.alias && b.alias.toLowerCase().includes(q)) ||
+          (b.author && b.author.toLowerCase().includes(q)) ||
+          (b.authorEn && b.authorEn.toLowerCase().includes(q)) ||
           b.title.toLowerCase().includes(q) ||
           b.desc.toLowerCase().includes(q) ||
           b.category.toLowerCase().includes(q)
@@ -744,6 +1060,7 @@
             <span class="ch-count${complete ? " done" : ""}">${countLabel}</span>
           </div>
           <h2>《${b.name}》</h2>
+          ${b.author ? `<p class="card-author">${b.author}</p>` : ""}
           <p class="card-sub">${b.subtitle}</p>
           <p class="card-desc">${b.desc}</p>
           ${progBar}
@@ -797,6 +1114,9 @@
 
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-ib-theme", theme);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#14171c" : "#2c5282");
       themeBtn.textContent = theme === "dark" ? "☀ 日间" : "☾ 夜读";
       try { localStorage.setItem("ib-theme", theme); } catch (_) {}
     }
@@ -811,52 +1131,309 @@
       applyTheme(cur === "dark" ? "light" : "dark");
     });
 
-    /* ---------- 备份导出 / 恢复 ---------- */
+    /* ---------- 继续阅读与学习记录 ---------- */
+    function readLastRead() {
+      try {
+        const raw = localStorage.getItem("ib-last-read");
+        if (!raw) return null;
+        const rec = JSON.parse(raw);
+        if (!rec || typeof rec !== "object" || typeof rec.dir !== "string") return null;
+        return rec;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeRelativeHref(href) {
+      if (typeof href !== "string") return "";
+      const s = href.trim();
+      if (!s.startsWith("books/")) return "";
+      if (s.includes("..") || s.includes("\\") || /^[a-z][a-z0-9+.-]*:/i.test(s)) return "";
+      return s;
+    }
+
+    /* ---------- 白名单备份 / 恢复 ---------- */
+    const LEGAL_PREFIXES = [
+      "ib-", "voice-refit-note:", "voice-selfcheck:", "bq-", "nvc-v2-", "sl-", "fastlane-v2-",
+      "zero-", "dilemma-", "ba-", "nb-", "rw-", "ii-", "algebra-", "complexity-tour-",
+      "emergence-tour-", "fbr-tour-", "sitg-tour-", "mm-", "wenxin-", "ct-tour-", "pyramid-",
+      "psi-lab-", "psych-tour-", "balance-", "slow-", "outlive-", "longview-", "let-them-tour-",
+      "potential-", "wanli-", "ggs-", "life-ascending-", "yutu-", "legibility-", "big-questions-", "atom-"
+    ];
+    const LEGAL_EXACT = new Set([
+      "ch01-balance", "ch02-prediction", "ch03-tolerance", "ch04-scroll", "ch06-binding",
+      "ch07-urge", "ch08-plan", "ch04-tax", "ch05-play", "ch06-route", "ch07-script",
+      "ch08-gate", "ch06-time", "ch07-tracker", "ch08-week", "ch08-report", "ch04-decathlon",
+      "ch07-sleep", "ch04-math", "ch05-score", "ch08-build"
+    ]);
+
+    function isAllowedKey(key) {
+      if (typeof key !== "string" || !key) return false;
+      if (LEGAL_EXACT.has(key)) return true;
+      return LEGAL_PREFIXES.some(p => key.startsWith(p));
+    }
+
+    function collectAllowedData() {
+      const out = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isAllowedKey(k)) {
+            const v = localStorage.getItem(k);
+            if (typeof v === "string") out[k] = v;
+          }
+        }
+      } catch (_) {}
+      return out;
+    }
+
+    function sanitizeBackupData(raw) {
+      const clean = {};
+      let ignored = 0;
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { clean, ignored };
+      Object.keys(raw).forEach(k => {
+        if (isAllowedKey(k) && typeof raw[k] === "string") clean[k] = raw[k];
+        else ignored++;
+      });
+      return { clean, ignored };
+    }
+
+    function previewImport(raw, mode) {
+      const { clean, ignored } = sanitizeBackupData(raw);
+      const keys = Object.keys(clean);
+      const existing = Object.keys(collectAllowedData());
+      const existingSet = new Set(existing);
+      const backupSet = new Set(keys);
+      const overwritten = keys.filter(k => existingSet.has(k)).length;
+      const added = keys.length - overwritten;
+      const removed = mode === "overwrite" ? existing.filter(k => !backupSet.has(k)).length : 0;
+      const affected = mode === "overwrite" ? new Set([...existing, ...keys]).size : keys.length;
+      return { clean, keys, ignored, overwritten, added, removed, affected };
+    }
+
+    function applyImportData(raw, mode) {
+      const plan = previewImport(raw, mode);
+      if (!plan.keys.length) throw new Error("没有可恢复的书房记录");
+      let removed = 0;
+      if (mode === "overwrite") {
+        const keep = new Set(plan.keys);
+        Object.keys(collectAllowedData()).forEach(k => {
+          if (!keep.has(k)) {
+            localStorage.removeItem(k);
+            removed++;
+          }
+        });
+      }
+      plan.keys.forEach(k => localStorage.setItem(k, plan.clean[k]));
+      return { written: plan.keys.length, removed, affected: plan.affected };
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    /* ---------- 跨设备同步口令（gzip / UTF-8 Base64 降级） ---------- */
+    function bytesToBase64Url(bytes) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function base64UrlToBytes(text) {
+      const b64 = String(text).replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - String(text).length % 4) % 4);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function encodeSyncToken(payload, compress = true) {
+      const json = JSON.stringify(payload);
+      if (compress && typeof CompressionStream === "function") {
+        try {
+          const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+          const buf = await new Response(stream).arrayBuffer();
+          return "IB1." + bytesToBase64Url(new Uint8Array(buf));
+        } catch (_) { /* 降级 UTF-8 Base64 */ }
+      }
+      return "IB0." + bytesToBase64Url(new TextEncoder().encode(json));
+    }
+
+    async function decodeSyncToken(token) {
+      const s = String(token || "").replace(/\s+/g, "");
+      if (!s) throw new Error("empty token");
+      if (s.startsWith("IB1.")) {
+        if (typeof DecompressionStream !== "function") throw new Error("当前浏览器不支持 gzip 解压");
+        const bytes = base64UrlToBytes(s.slice(4));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+        return JSON.parse(await new Response(stream).text());
+      }
+      if (s.startsWith("IB0.")) {
+        const bytes = base64UrlToBytes(s.slice(4));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      return JSON.parse(s);
+    }
+
+    function makeSyncPayload(kind, data) {
+      return {
+        app: "interactive-books",
+        version: 2,
+        kind,
+        exportedAt: new Date().toISOString(),
+        keys: Object.keys(data).length,
+        data
+      };
+    }
+
+    function extractSyncData(parsed) {
+      if (!parsed || typeof parsed !== "object") throw new Error("invalid token");
+      if (parsed.app && parsed.app !== "interactive-books") throw new Error("other app");
+      const data = parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data) ? parsed.data : null;
+      if (!data) throw new Error("missing data");
+      const { clean } = sanitizeBackupData(data);
+      if (!Object.keys(clean).length) throw new Error("no valid records");
+      return clean;
+    }
+
+    function buildProgressData() {
+      const all = collectAllowedData();
+      const out = {};
+      Object.keys(all).forEach(k => {
+        if (k === "ib-last-read" || k === "ib-last-book" || k === "sl-progress-v2" || k.endsWith("-progress")) {
+          out[k] = all[k];
+        }
+      });
+      return out;
+    }
+
+    async function copyToClipboard(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await Promise.race([
+            navigator.clipboard.writeText(text),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("clipboard timeout")), 700))
+          ]);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.getElementById("syncText");
+        ta.focus();
+        ta.select();
+        return document.execCommand("copy");
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function clearSyncHash() {
+      if (!pendingHashSync) return;
+      pendingHashSync = false;
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+    }
+
+    /* ---------- 弹窗 DOM ---------- */
     const backupBtn = document.getElementById("backupBtn");
     const backupDialog = document.getElementById("backupDialog");
     const closeDialogBtn = document.getElementById("closeDialogBtn");
     const exportBtn = document.getElementById("exportBtn");
     const importBtn = document.getElementById("importBtn");
     const importFile = document.getElementById("importFile");
+    const confirmImportBtn = document.getElementById("confirmImportBtn");
+    const importImpact = document.getElementById("importImpact");
+    const restoreModeInputs = Array.from(document.querySelectorAll('input[name="restoreMode"]'));
+    const syncExportBtn = document.getElementById("syncExportBtn");
+    const syncCopyBtn = document.getElementById("syncCopyBtn");
+    const progressQrBtn = document.getElementById("progressQrBtn");
+    const syncText = document.getElementById("syncText");
+    const syncRestoreBtn = document.getElementById("syncRestoreBtn");
+    const qrWrap = document.getElementById("qrWrap");
+    const offlineSection = document.getElementById("offlineSection");
+    const offlineBtn = document.getElementById("offlineBtn");
+    const offlineProgressWrap = document.getElementById("offlineProgressWrap");
+    const offlineProgress = document.getElementById("offlineProgress");
+    const offlineStatus = document.getElementById("offlineStatus");
     const backupStatus = document.getElementById("backupStatus");
+    let pendingImportData = null;
+    let pendingHashSync = false;
+    let swBusy = false;
+
+    function currentRestoreMode() {
+      const checked = restoreModeInputs.find(r => r.checked);
+      return checked ? checked.value : "merge";
+    }
+
+    function openBackupDialog() {
+      if (!backupDialog.open) {
+        if (typeof backupDialog.showModal === "function") backupDialog.showModal();
+        else backupDialog.setAttribute("open", "");
+      }
+      updateImportPreview();
+    }
+
+    function closeBackupDialog() {
+      if (typeof backupDialog.close === "function") backupDialog.close();
+      else backupDialog.removeAttribute("open");
+      clearSyncHash();
+    }
+
+    function updateImportPreview() {
+      if (!pendingImportData) {
+        confirmImportBtn.hidden = true;
+        importImpact.textContent = "选择 JSON 文件后可预览将影响的记录条数。";
+        return;
+      }
+      const mode = currentRestoreMode();
+      const plan = previewImport(pendingImportData, mode);
+      if (!plan.keys.length) {
+        confirmImportBtn.hidden = true;
+        importImpact.textContent = "这份 JSON 中没有可恢复的书房记录。";
+        return;
+      }
+      confirmImportBtn.hidden = false;
+      if (mode === "overwrite") {
+        importImpact.textContent = `覆盖恢复：将写入 ${plan.keys.length} 条（更新 ${plan.overwritten}、新增 ${plan.added}），并清除白名单内另外 ${plan.removed} 条本机记录，共影响 ${plan.affected} 条。`;
+      } else {
+        importImpact.textContent = `合并恢复：将写入/更新 ${plan.keys.length} 条（更新 ${plan.overwritten}、新增 ${plan.added}），保留本机其余白名单记录；不影响其他项目。`;
+      }
+      if (plan.ignored) importImpact.textContent += ` 已忽略 ${plan.ignored} 个不在白名单内的键。`;
+    }
 
     backupBtn.addEventListener("click", () => {
       backupStatus.textContent = "";
-      if (typeof backupDialog.showModal === "function") backupDialog.showModal();
-      else backupDialog.setAttribute("open", "");
+      openBackupDialog();
     });
-    closeDialogBtn.addEventListener("click", () => {
-      if (typeof backupDialog.close === "function") backupDialog.close();
-      else backupDialog.removeAttribute("open");
-    });
+    closeDialogBtn.addEventListener("click", closeBackupDialog);
     backupDialog.addEventListener("click", e => {
-      if (e.target === backupDialog && typeof backupDialog.close === "function") backupDialog.close();
+      if (e.target === backupDialog) closeBackupDialog();
     });
+    backupDialog.addEventListener("close", clearSyncHash);
 
     exportBtn.addEventListener("click", () => {
       try {
-        const dump = {};
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          dump[k] = localStorage.getItem(k);
-        }
+        const dump = collectAllowedData();
         const payload = {
           app: "interactive-books",
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           keys: Object.keys(dump).length,
           data: dump
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-        const a = document.createElement("a");
         const dateStr = new Date().toISOString().slice(0, 10);
-        a.href = URL.createObjectURL(blob);
-        a.download = `interactive-books-backup-${dateStr}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        backupStatus.textContent = `✓ 已导出 ${payload.keys} 条本地记录`;
+        downloadBlob(blob, `interactive-books-backup-${dateStr}.json`);
+        backupStatus.textContent = `✓ 已导出 ${payload.keys} 条书房记录（已按白名单过滤）`;
       } catch (err) {
         backupStatus.textContent = "导出失败：当前环境不支持读取本地存储。";
       }
@@ -871,33 +1448,530 @@
         try {
           const parsed = JSON.parse(String(reader.result || ""));
           const data = parsed && typeof parsed.data === "object" ? parsed.data : parsed;
-          if (!data || typeof data !== "object") throw new Error("invalid");
-          let count = 0;
-          Object.keys(data).forEach(k => {
-            if (typeof data[k] === "string") {
-              localStorage.setItem(k, data[k]);
-              count++;
-            }
-          });
-          backupStatus.textContent = `✓ 已恢复 ${count} 条记录，书架进度已刷新`;
-          renderOverview();
-          renderGrid();
+          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid");
+          pendingImportData = data;
+          updateImportPreview();
+          backupStatus.textContent = "已读取备份文件，请确认恢复模式后点击“确认恢复”。";
         } catch (_) {
+          pendingImportData = null;
+          updateImportPreview();
           backupStatus.textContent = "恢复失败：请选择有效的 JSON 备份文件。";
         }
         importFile.value = "";
       };
       reader.readAsText(file);
     });
+    restoreModeInputs.forEach(r => r.addEventListener("change", updateImportPreview));
+    confirmImportBtn.addEventListener("click", () => {
+      if (!pendingImportData) return;
+      try {
+        const result = applyImportData(pendingImportData, currentRestoreMode());
+        backupStatus.textContent = `✓ 已恢复 ${result.written} 条记录${result.removed ? `，清除 ${result.removed} 条本机记录` : ""}，书架与手记已刷新`;
+        pendingImportData = null;
+        updateImportPreview();
+        renderOverview();
+        renderGrid();
+        updateNotesBadge();
+      } catch (err) {
+        backupStatus.textContent = "恢复失败：没有可用的书房记录。";
+      }
+    });
+
+    syncExportBtn.addEventListener("click", async () => {
+      try {
+        const data = collectAllowedData();
+        const token = await encodeSyncToken(makeSyncPayload("sync", data), true);
+        syncText.value = token;
+        qrWrap.hidden = true;
+        const copied = await copyToClipboard(token);
+        backupStatus.textContent = `✓ 已生成同步口令（${Object.keys(data).length} 条记录，${token.length} 字符）${copied ? "，已复制" : "，请从文本框手动复制"}`;
+      } catch (err) {
+        backupStatus.textContent = "生成同步口令失败：当前浏览器不支持本地编码。";
+      }
+    });
+
+    syncCopyBtn.addEventListener("click", async () => {
+      const token = syncText.value.trim();
+      if (!token) {
+        backupStatus.textContent = "文本框中还没有同步口令，请先生成或粘贴口令。";
+        return;
+      }
+      const copied = await copyToClipboard(token);
+      backupStatus.textContent = copied ? "✓ 同步口令已复制" : "当前浏览器未允许自动复制，请手动全选文本框内容。";
+    });
+
+    syncRestoreBtn.addEventListener("click", async () => {
+      const token = syncText.value;
+      if (!token.trim()) {
+        backupStatus.textContent = "请先粘贴一段同步口令。";
+        return;
+      }
+      try {
+        const parsed = await decodeSyncToken(token);
+        const clean = extractSyncData(parsed);
+        const result = applyImportData(clean, "merge");
+        backupStatus.textContent = `✓ 已合并恢复 ${result.written} 条记录，书架与手记已刷新`;
+        clearSyncHash();
+        renderOverview();
+        renderGrid();
+        updateNotesBadge();
+      } catch (err) {
+        backupStatus.textContent = "同步口令无效或已损坏，请确认两端都是完整的口令文本。";
+      }
+    });
+
+    progressQrBtn.addEventListener("click", async () => {
+      try {
+        const data = buildProgressData();
+        const token = await encodeSyncToken(makeSyncPayload("reading", data), true);
+        syncText.value = token;
+        const url = location.href.split("#")[0] + "#sync=" + encodeURIComponent(token);
+        if (window.IBQR && typeof window.IBQR.toSvg === "function") {
+          const svg = window.IBQR.toSvg(url, { ecc: "L", dark: "#1e242b", light: "#ffffff", margin: 4 });
+          qrWrap.innerHTML = svg + '<div class="qr-tip"><b>手机扫码接力阅读进度</b><br>仅包含继续阅读位置与各书进度（' + Object.keys(data).length + ' 条）。扫码打开后会提示是否合并；' + (url.length > 1000 ? "链接较长，若扫码困难请改用同步口令。" : "导入后自动清除地址中的同步参数。") + '<br><code>' + url.length + ' 字符</code></div>';
+        } else {
+          qrWrap.innerHTML = '<div class="qr-tip">二维码组件未加载，请复制文本框里的同步口令到另一台设备。</div>';
+        }
+        qrWrap.hidden = false;
+        backupStatus.textContent = `✓ 已生成仅阅读进度的二维码口令（${Object.keys(data).length} 条记录）`;
+      } catch (err) {
+        qrWrap.hidden = true;
+        backupStatus.textContent = "生成进度二维码失败，请改用上方完整同步口令。";
+      }
+    });
+
+    async function handleHashSync() {
+      const m = (location.hash || "").match(/^#sync=(.+)$/);
+      if (!m) return;
+      pendingHashSync = true;
+      let token = m[1];
+      try { token = decodeURIComponent(token); } catch (_) {}
+      syncText.value = token;
+      backupStatus.textContent = "";
+      openBackupDialog();
+      try {
+        const parsed = await decodeSyncToken(token);
+        const clean = extractSyncData(parsed);
+        const kind = parsed.kind === "reading" ? "阅读进度" : "书房记录";
+        backupStatus.textContent = `收到跨设备的${kind}（${Object.keys(clean).length} 条记录）。请确认后点击“合并恢复口令”。`;
+      } catch (_) {
+        backupStatus.textContent = "收到同步链接，但口令无法解析；请让另一台设备重新生成。";
+      }
+    }
+
+    /* ---------- 离线全库（Service Worker） ---------- */
+    function setOfflineReadyLabel() {
+      const base = "📥 离线缓存全库（约 6MB）";
+      if (!swBusy) offlineBtn.textContent = base;
+    }
+
+    function initOffline() {
+      if (!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
+      offlineSection.hidden = false;
+      offlineBtn.hidden = false;
+      offlineBtn.disabled = true;
+      navigator.serviceWorker.addEventListener("message", event => {
+        const d = event.data || {};
+        if (d.type === "IB_CACHE_PROGRESS") {
+          offlineProgressWrap.hidden = false;
+          offlineProgress.max = d.total || 1;
+          offlineProgress.value = d.done || 0;
+          offlineStatus.textContent = `已缓存 ${d.done} / ${d.total} 个文件${d.failed ? `（失败 ${d.failed}）` : ""}`;
+        } else if (d.type === "IB_CACHE_DONE") {
+          offlineProgressWrap.hidden = false;
+          offlineProgress.max = d.total || 1;
+          offlineProgress.value = d.done || 0;
+          swBusy = false;
+          offlineBtn.disabled = false;
+          setOfflineReadyLabel();
+          if (d.ok) {
+            offlineStatus.textContent = `✓ 全库 ${d.books || 33} 本已可完全离线阅读`;
+          } else {
+            offlineStatus.textContent = `已缓存 ${Math.max(0, d.done - d.failed)} / ${d.total} 个文件，${d.failed} 个失败；可稍后重试`;
+          }
+        } else if (d.type === "IB_CACHE_INFO") {
+          // 保留状态信息供扩展使用
+          offlineStatus.dataset.version = d.version || "";
+        }
+      });
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(() => {
+        offlineBtn.disabled = false;
+        setOfflineReadyLabel();
+      }).catch(() => {
+        offlineSection.hidden = true;
+        offlineBtn.hidden = true;
+      });
+    }
+
+    offlineBtn.addEventListener("click", async () => {
+      if (swBusy || offlineBtn.disabled) return;
+      swBusy = true;
+      offlineBtn.disabled = true;
+      offlineBtn.textContent = "正在离线缓存…";
+      offlineProgressWrap.hidden = false;
+      offlineProgress.max = 1;
+      offlineProgress.value = 0;
+      offlineStatus.textContent = "正在准备离线缓存…";
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const worker = reg.active || navigator.serviceWorker.controller || reg.waiting;
+        if (!worker) throw new Error("no active worker");
+        worker.postMessage({ type: "IB_CACHE_ALL" });
+      } catch (_) {
+        swBusy = false;
+        offlineBtn.disabled = false;
+        setOfflineReadyLabel();
+        offlineStatus.textContent = "当前浏览器暂时无法启动离线缓存，请稍后重试。";
+      }
+    });
+
+    /* ---------- 我的手记本：聚合与 Markdown 导出 ---------- */
+    const notesBtn = document.getElementById("notesBtn");
+    const notesCountEl = document.getElementById("notesCount");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const notesBackdrop = document.getElementById("notesBackdrop");
+    const closeNotesBtn = document.getElementById("closeNotesBtn");
+    const notesBody = document.getElementById("notesBody");
+    const notesSummary = document.getElementById("notesSummary");
+    const exportNotesBtn = document.getElementById("exportNotesBtn");
+    const notesStatus = document.getElementById("notesStatus");
+    const pageTitleCache = new Map();
+    let notesEntries = [];
+    let notesLoading = false;
+
+    function parseStoredJSON(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function noteBook(dir) {
+      return BOOKS.find(b => b.dir === dir) || { dir, name: dir, href: "./books/" + dir + "/index.html" };
+    }
+
+    function entryText(v) {
+      if (typeof v === "string") return v.trim();
+      if (v && typeof v === "object") {
+        if (typeof v.text === "string") return v.text.trim();
+        if (typeof v.note === "string") return v.note.trim();
+      }
+      return "";
+    }
+
+    function collectNotesSync() {
+      const entries = [];
+      const seen = new Set();
+      const add = entry => {
+        if (!entry || !entry.text || !entry.dir) return;
+        const dedupe = entry.sourceKey + "|" + entry.id;
+        if (seen.has(dedupe)) return;
+        seen.add(dedupe);
+        entries.push(entry);
+      };
+
+      let allKeys = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k) allKeys.push(k);
+        }
+      } catch (_) {}
+
+      // 1) Voice Refit 手记：voice-refit-note:books/<dir>/<page>:<id>
+      allKeys.filter(k => k.startsWith("voice-refit-note:")).sort().forEach(k => {
+        const logical = k.slice("voice-refit-note:".length);
+        const split = logical.lastIndexOf(":");
+        if (split < 0) return;
+        const pageRel = logical.slice(0, split);
+        const id = logical.slice(split + 1);
+        const parts = pageRel.split("/");
+        if (parts[0] !== "books" || parts.length < 3) return;
+        const dir = parts[1];
+        const text = entryText(localStorage.getItem(k));
+        if (!text) return;
+        add({
+          dir,
+          bookName: noteBook(dir).name,
+          chapterTitle: "",
+          pageHref: pageRel,
+          pageRel,
+          id,
+          text,
+          sourceKey: k,
+          sourceLabel: "Voice Refit 手记 · " + id
+        });
+      });
+
+      // 2) 各书原有手记 / 档案（键结构：{ noteId: text }）
+      const noteIndex = window.IB_NOTE_INDEX || {};
+      Object.keys(noteIndex).forEach(storeKey => {
+        const obj = parseStoredJSON(storeKey);
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+        Object.keys(obj).forEach(id => {
+          const text = entryText(obj[id]);
+          const page = noteIndex[storeKey] && noteIndex[storeKey][id];
+          if (!text || !page) return;
+          const parts = page.split("/");
+          if (parts[0] !== "books" || parts.length < 3) return;
+          const dir = parts[1];
+          add({
+            dir,
+            bookName: noteBook(dir).name,
+            chapterTitle: "",
+            pageHref: page,
+            pageRel: page,
+            id,
+            text,
+            sourceKey: storeKey,
+            sourceLabel: (storeKey.endsWith("-portfolio") ? "练习档案" : "原始手记") + " · " + id
+          });
+        });
+      });
+
+      // 3) 《非暴力沟通》nvc-v2-state：自由手记 + 保存的翻译卡
+      const nvc = parseStoredJSON("nvc-v2-state");
+      if (nvc && typeof nvc === "object") {
+        const dir = "非暴力沟通-交互式教程";
+        const noteText = entryText(nvc.note);
+        if (noteText) {
+          add({
+            dir, bookName: noteBook(dir).name, chapterTitle: "我的练习册 · 留给下一次对话",
+            pageHref: "books/" + dir + "/index.html#notebook", pageRel: "books/" + dir + "/index.html",
+            id: "free-note", text: noteText, sourceKey: "nvc-v2-state", sourceLabel: "非暴力沟通 · 自由手记"
+          });
+        }
+        if (Array.isArray(nvc.cards)) {
+          nvc.cards.forEach(card => {
+            const text = entryText(card && card.text);
+            if (!text) return;
+            add({
+              dir, bookName: noteBook(dir).name, chapterTitle: "翻译卡 · " + (card.title || card.tag || "练习"),
+              pageHref: "books/" + dir + "/index.html#notebook", pageRel: "books/" + dir + "/index.html",
+              id: "card-" + (card.id || text.slice(0, 16)), text,
+              sourceKey: "nvc-v2-state", sourceLabel: "非暴力沟通 · 保存的卡片" + (card.source ? " · " + card.source : "")
+            });
+          });
+        }
+      }
+
+      // 4) 《大问题》bq-studio-state.notes
+      const bq = parseStoredJSON("bq-studio-state");
+      if (bq && bq.notes && typeof bq.notes === "object") {
+        const dir = "大问题-交互式教程";
+        Object.keys(bq.notes).forEach(qid => {
+          const text = entryText(bq.notes[qid]);
+          if (!text) return;
+          const m = qid.match(/^q(\d+)$/i);
+          const chapterTitle = m ? `第 ${String(m[1]).padStart(2, "0")} 问 · 手记` : "思辨手记";
+          add({
+            dir, bookName: noteBook(dir).name, chapterTitle,
+            pageHref: "books/" + dir + "/index.html", pageRel: "books/" + dir + "/index.html",
+            id: qid, text, sourceKey: "bq-studio-state", sourceLabel: "大问题 · 哲学手记"
+          });
+        });
+      }
+
+      return entries;
+    }
+
+    function updateNotesBadge() {
+      const n = collectNotesSync().length;
+      notesCountEl.textContent = n > 99 ? "99+" : String(n);
+    }
+
+    async function resolvePageTitle(pageRel) {
+      if (!pageRel) return "";
+      if (pageTitleCache.has(pageRel)) return pageTitleCache.get(pageRel);
+      let title = "";
+      try {
+        const res = await fetch(pageRel, { cache: "force-cache" });
+        if (!res.ok) throw new Error("fetch failed");
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const nodes = [".tb-title", ".opener h1", "main h1", "h1"];
+        for (const sel of nodes) {
+          const el = doc.querySelector(sel);
+          const t = el && (el.textContent || "").replace(/\s+/g, " ").trim();
+          if (t) { title = t; break; }
+        }
+        if (!title) title = (doc.title || "").replace(/\s+/g, " ").trim();
+      } catch (_) {}
+      if (!title) title = pageRel.split("/").pop().replace(/\.html$/i, "");
+      pageTitleCache.set(pageRel, title);
+      return title;
+    }
+
+    async function prepareNotesEntries(entries) {
+      await Promise.all(entries.map(async entry => {
+        if (!entry.chapterTitle) entry.chapterTitle = await resolvePageTitle(entry.pageRel);
+      }));
+      const order = new Map(BOOKS.map((b, i) => [b.dir, i]));
+      entries.sort((a, b) => {
+        const ai = order.has(a.dir) ? order.get(a.dir) : 999;
+        const bi = order.has(b.dir) ? order.get(b.dir) : 999;
+        if (ai !== bi) return ai - bi;
+        if (a.pageRel !== b.pageRel) return a.pageRel.localeCompare(b.pageRel);
+        return String(a.chapterTitle).localeCompare(String(b.chapterTitle));
+      });
+      return entries;
+    }
+
+    function renderNotes(entries) {
+      notesEntries = entries;
+      notesBody.innerHTML = "";
+      if (!entries.length) {
+        notesBody.innerHTML = '<div class="notes-empty">还没有手记。进入任意一本书，在章节末尾写下第一条手记；它会自动汇总到这里，也可以一键导出为 Markdown。</div>';
+        notesSummary.textContent = "自动汇总本机全部书籍的手记、练习档案与对话卡片；只在本机处理，不上传任何内容。";
+        return;
+      }
+      const groups = new Map();
+      entries.forEach(entry => {
+        if (!groups.has(entry.dir)) groups.set(entry.dir, []);
+        groups.get(entry.dir).push(entry);
+      });
+      notesSummary.textContent = `共 ${entries.length} 条手记，来自 ${groups.size} 本书；点击“打开原章节修改”可直达原文补写或修订。`;
+      groups.forEach((items, dir) => {
+        const section = document.createElement("section");
+        section.className = "note-group";
+        const h4 = document.createElement("h4");
+        h4.textContent = `《${noteBook(dir).name}》 · ${items.length} 条`;
+        section.appendChild(h4);
+        items.forEach(entry => {
+          const article = document.createElement("article");
+          article.className = "note-entry";
+          const top = document.createElement("div");
+          top.className = "note-entry-top";
+          const title = document.createElement("span");
+          title.className = "note-entry-title";
+          title.textContent = entry.chapterTitle || entry.id;
+          top.appendChild(title);
+          if (safeRelativeHref(entry.pageHref)) {
+            const link = document.createElement("a");
+            link.className = "note-entry-open";
+            link.href = entry.pageHref;
+            link.textContent = "打开原章节修改 →";
+            top.appendChild(link);
+          }
+          article.appendChild(top);
+          const p = document.createElement("p");
+          p.className = "note-entry-text";
+          p.textContent = entry.text;
+          article.appendChild(p);
+          const meta = document.createElement("p");
+          meta.className = "note-entry-meta";
+          meta.textContent = entry.sourceLabel || "手记";
+          article.appendChild(meta);
+          section.appendChild(article);
+        });
+        notesBody.appendChild(section);
+      });
+    }
+
+    async function loadNotes() {
+      if (notesLoading) return;
+      notesLoading = true;
+      const entries = await prepareNotesEntries(collectNotesSync());
+      renderNotes(entries);
+      notesLoading = false;
+    }
+
+    function openNotes() {
+      notesBody.innerHTML = '<div class="notes-empty">正在汇总本机手记…</div>';
+      notesDrawer.classList.add("open");
+      notesBackdrop.classList.add("open");
+      notesDrawer.setAttribute("aria-hidden", "false");
+      document.body.classList.add("notes-open");
+      notesStatus.textContent = "";
+      loadNotes();
+      setTimeout(() => closeNotesBtn.focus(), 50);
+    }
+
+    function closeNotes() {
+      notesDrawer.classList.remove("open");
+      notesBackdrop.classList.remove("open");
+      notesDrawer.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("notes-open");
+      notesBtn.focus();
+    }
+
+    notesBtn.addEventListener("click", openNotes);
+    closeNotesBtn.addEventListener("click", closeNotes);
+    notesBackdrop.addEventListener("click", closeNotes);
+
+    function buildNotesMarkdown(entries) {
+      const lines = ["# 交互式书房 · 我的手记", "", `> 导出时间：${new Date().toLocaleString("zh-CN")} · 共 ${entries.length} 条`, ""];
+      const groups = new Map();
+      entries.forEach(entry => {
+        if (!groups.has(entry.dir)) groups.set(entry.dir, []);
+        groups.get(entry.dir).push(entry);
+      });
+      groups.forEach((items, dir) => {
+        lines.push(`## 《${noteBook(dir).name}》`, "");
+        items.forEach(entry => {
+          lines.push(`### ${entry.chapterTitle || entry.id}`, "");
+          lines.push(`*${entry.sourceLabel || "手记"}*`, "");
+          lines.push(entry.text.trim(), "");
+        });
+      });
+      return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+    }
+
+    exportNotesBtn.addEventListener("click", async () => {
+      try {
+        const entries = await prepareNotesEntries(collectNotesSync());
+        if (!entries.length) {
+          notesStatus.textContent = "还没有手记可导出。";
+          return;
+        }
+        renderNotes(entries);
+        const md = buildNotesMarkdown(entries);
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        downloadBlob(blob, `interactive-books-notes-${new Date().toISOString().slice(0, 10)}.md`);
+        notesStatus.textContent = `✓ 已导出 ${entries.length} 条手记为 Markdown`;
+      } catch (_) {
+        notesStatus.textContent = "导出失败：当前环境不支持下载文件。";
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && notesDrawer.classList.contains("open")) {
+        e.preventDefault();
+        closeNotes();
+      }
+    });
+
+    window.addEventListener("storage", e => {
+      if (e.key === "ib-theme" && (e.newValue === "dark" || e.newValue === "light")) {
+        applyTheme(e.newValue);
+      }
+      if (!e.key || e.key === "ib-last-read" || e.key === "ib-last-book" || isAllowedKey(e.key)) {
+        renderOverview();
+        renderGrid();
+        updateNotesBadge();
+      }
+    });
 
     window.addEventListener("pageshow", () => {
       renderOverview();
       renderGrid();
+      updateNotesBadge();
     });
 
     renderOverview();
     renderTabs();
     renderGrid();
+    updateNotesBadge();
+    initOffline();
+    handleHashSync();
+    window.addEventListener("hashchange", handleHashSync);
+    window.IBExperiment = {
+      isAllowedKey, collectAllowedData, previewImport, applyImportData,
+      encodeSyncToken, decodeSyncToken, buildProgressData,
+      collectNotesSync, prepareNotesEntries, buildNotesMarkdown
+    };
   </script>
 </body>
 </html>
