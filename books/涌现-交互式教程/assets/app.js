@@ -9,16 +9,16 @@
 
   /* —— 章节总表：唯一的章节数据源 —— */
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-before.html",     num: "01", part: "PART I · 从一到多",   title: "出发之前：涌现是什么",     demo: "涌现探测器",         blurb: "整体为何会多出一点东西？先亲手把「多出来的那一点」拧出来，再谈它的条件。" },
-    { id: "ch02", file: "ch02-games.html",      num: "02", part: "PART I · 从一到多",   title: "游戏与数字：一代表多",     demo: "组合爆炸计算器",      blurb: "数字与棋子都只做一件事——用少数记号代表无数具体情况。这正是模型的起点。" },
-    { id: "ch03", file: "ch03-maps.html",       num: "03", part: "PART I · 从一到多",   title: "地图与模型：约束生成世界", demo: "约束生成台",          blurb: "一条规则约束可能世界，另一条只做筛选；把两者叠起来，世界自己长出来。" },
-    { id: "ch04", file: "ch04-checkers.html",   num: "04", part: "PART II · 实验室",   title: "跳棋：会自己变强的机器",   demo: "自举学习机",          blurb: "塞缪尔的跳棋程序怎么在没有人教的情况下越下越好——涌现的第一间实验室。" },
-    { id: "ch05", file: "ch05-neuralnets.html", num: "05", part: "PART II · 实验室",   title: "神经网络：从噪声里长出的记忆", demo: "霍普菲尔德记忆网",   blurb: "把一堆神经元连起来，塞进噪声，它自己收敛成一张图片。约束满足的肉身版。" },
-    { id: "ch06", file: "ch06-cgp.html",        num: "06", part: "PART II · 实验室",   title: "约束生成程序：涌现的骨架",  demo: "cgp 构造台",         blurb: "霍兰的形式化：几个小状态机接在一起，就能生成整片可能性空间。" },
-    { id: "ch07", file: "ch07-life.html",       num: "07", part: "PART III · 层次",     title: "生命游戏：滑翔机与持久模式", demo: "生命游戏 · 滑翔机",   blurb: "当一群细胞的行为可以被当成「一个东西」时，一个新的层次就出现了。" },
-    { id: "ch08", file: "ch08-levels.html",     num: "08", part: "PART III · 层次",     title: "层次：为什么更多是不同的",  demo: "层次电梯",           blurb: "同一个系统，三种描述：微观状态、持久模式、约简动力学。哪一层在解释？" },
-    { id: "ch09", file: "ch09-models.html",     num: "09", part: "PART III · 层次",     title: "什么样的模型才算好",       demo: "模型评分台",         blurb: "地图不是领土。简单到能算、复杂到能生成——建模的两难怎么权衡？" },
-    { id: "ch10", file: "ch10-conclusion.html", num: "10", part: "PART IV · 结语",      title: "结语：几乎必要、几乎充分",  demo: "涌现条件清单",       blurb: "把全书的条件摆成一张清单，逐条打开，看一个系统什么时候才会「多出东西来」。" },
+    { id: "ch01", file: "ch01-before.html",     num: "01", part: "PART I · 从一到多",   title: "出发之前：涌现是什么",     demo: "涌现探测器",         blurb: "整体比零件多出的那一点怎么量？拧噪声，看大同盟占比与描述长度此消彼长。" },
+    { id: "ch02", file: "ch02-games.html",      num: "02", part: "PART I · 从一到多",   title: "游戏与数字：一代表多",     demo: "组合爆炸计算器",      blurb: "数字和棋子都把无数情形压成一个记号；局面数却按 b 的 d 次方爆炸。" },
+    { id: "ch03", file: "ch03-maps.html",       num: "03", part: "PART I · 从一到多",   title: "地图与模型：约束生成世界", demo: "约束生成台",          blurb: "每加一道约束，4,096 个候选世界就掉一截；省略与筛选本就是建模的手艺。" },
+    { id: "ch04", file: "ch04-checkers.html",   num: "04", part: "PART II · 实验室",   title: "跳棋：会自己变强的机器",   demo: "自举学习机",          blurb: "塞缪尔让跳棋机拿自己的对局结果改权重；关掉学习，两条曲线立刻躺平。" },
+    { id: "ch05", file: "ch05-neuralnets.html", num: "05", part: "PART II · 实验室",   title: "神经网络：从噪声里长出的记忆", demo: "霍普菲尔德记忆网",   blurb: "霍普菲尔德网络的权重里存着几张图；噪声之下，它会滚回最近的那个谷底。" },
+    { id: "ch06", file: "ch06-cgp.html",        num: "06", part: "PART II · 实验室",   title: "约束生成程序：涌现的骨架",  demo: "cgp 构造台",         blurb: "状态机接成环、接成加法器，再让接线本身进入状态空间：cgp 与 cgp-v。" },
+    { id: "ch07", file: "ch07-life.html",       num: "07", part: "PART III · 层次",     title: "生命游戏：滑翔机与持久模式", demo: "生命游戏 · 滑翔机",   blurb: "5 个活细胞每 4 代斜挪一格；给它一个框，滑翔机才成为上层对象。" },
+    { id: "ch08", file: "ch08-levels.html",     num: "08", part: "PART III · 层次",     title: "层次：为什么更多是不同的",  demo: "层次电梯",           blurb: "同一块 110 图案，微观、模式、约简三层各写一句，长度能差两个数量级。" },
+    { id: "ch09", file: "ch09-models.html",     num: "09", part: "PART III · 层次",     title: "什么样的模型才算好",       demo: "模型评分台",         blurb: "训练误差一路降，测试误差先降后升；好模型住在两个坏极端之间的窄带里。" },
+    { id: "ch10", file: "ch10-conclusion.html", num: "10", part: "PART IV · 结语",      title: "结语：几乎必要、几乎充分",  demo: "涌现条件清单",       blurb: "五个开关逐条点亮，再看扰动如何把它们拆散；涌现的清单只承诺「几乎」。" },
   ];
 
   const KEY_PROGRESS = "emergence-tour-progress";

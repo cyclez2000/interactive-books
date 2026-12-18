@@ -14,8 +14,8 @@
     { id: "ch06", file: "ch06-coding.html", num: "06", part: "PART III · 编码、流形与连接组", title: "降本增效的信号：神经编码与信息论", en: "NEURAL CODING & INFORMATION THEORY", tool: "神经信道与高效编码台", blurb: "用有限的脉冲带宽传递最多信息：调谐曲线如何匹配环境统计。" },
     { id: "ch07", file: "ch07-dynamics.html", num: "07", part: "PART III · 编码、流形与连接组", title: "在乱糟糟中合并同类项：动力学与低维流形", en: "DYNAMICS & DIMENSIONALITY REDUCTION", tool: "神经群体降维台", blurb: "上亿神经元看似杂乱，合奏时却沿着低维几何轨道平稳旋转。" },
     { id: "ch08", file: "ch08-connectome.html", num: "08", part: "PART III · 编码、流形与连接组", title: "简单线条的秘密：图论与网络神经科学", en: "GRAPH THEORY & CONNECTOME", tool: "小世界重构实验台", blurb: "既要局部扎堆又要全局速通：大脑如何在布线成本下折中出小世界。" },
-    { id: "ch09", file: "ch09-bayes.html", num: "09", part: "PART IV · 推断、奖励与决策", title: "所知所见定策略：概率论与贝叶斯大脑", en: "BAYESIAN BRAIN", tool: "贝叶斯感知融合台", blurb: "感知不是照相机，而是用先验经验对嘈杂感官证据做加权推断。" },
-    { id: "ch10", file: "ch10-rl.html", num: "10", part: "PART IV · 推断、奖励与决策", title: "用当下的惊喜修正预期：时间差分与强化学习", en: "TEMPORAL DIFFERENCE & RL", tool: "多巴胺 TD 误差实验台", blurb: "多巴胺编码的不是奖励本身，而是「比预期好多少」的预测误差。" }
+    { id: "ch09", file: "ch09-bayes.html", num: "09", part: "PART IV · 推断、奖励与决策", title: "所知所见定策略：概率论与贝叶斯大脑", en: "BAYESIAN BRAIN", tool: "贝叶斯感知融合台", blurb: "感知靠先验经验对嘈杂感官证据做精度加权，而非被动照相。" },
+    { id: "ch10", file: "ch10-rl.html", num: "10", part: "PART IV · 推断、奖励与决策", title: "用当下的惊喜修正预期：时间差分与强化学习", en: "TEMPORAL DIFFERENCE & RL", tool: "多巴胺 TD 误差实验台", blurb: "多巴胺编码「比预期好多少」的预测误差，而非奖励绝对值。" }
   ];
 
   var STORE = "mm";
@@ -341,7 +341,7 @@
     }
     function markdown() {
       var list = entries();
-      var md = "# 《心智的10大模型》实验日志\n\n> 由心智模型实验室导出。记录的是读者的推演判断与练习笔记，页面里的模拟数值均为教学示意模型。\n\n";
+      var md = "# 《心智的10大模型》实验日志\n\n> 由心智模型实验室导出。记录的是读者的推演判断与练习笔记，页面里的模拟数值均为简化演示模型。\n\n";
       var last = "";
       list.forEach(function (e) {
         if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }

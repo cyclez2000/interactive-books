@@ -9,17 +9,17 @@
 
   /* —— 章节总表：唯一的章节数据源 —— */
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-intro.html",      num: "01", part: "PART I · 背景",     title: "什么是复杂系统？",        demo: "鸟群模拟",            blurb: "先放一群鸟，再谈涌现、自组织与复杂系统共享的特征。" },
-    { id: "ch02", file: "ch02-chaos.html",      num: "02", part: "PART I · 背景",     title: "混沌：确定却不可预测",    demo: "逻辑斯谛映射",        blurb: "一条最简单的迭代规则，如何长出倍周期、分岔与蝴蝶效应。" },
-    { id: "ch03", file: "ch03-info.html",       num: "03", part: "PART I · 背景",     title: "信息与计算",              demo: "熵 · 图灵机",         blurb: "香农用熵度量不确定性，图灵用一条纸带定义计算。" },
-    { id: "ch04", file: "ch04-ca.html",         num: "04", part: "PART II · 计算",    title: "元胞自动机",              demo: "初等 CA 探索器",      blurb: "256 条简单规则，四种行为世界，其中一条能通用计算。" },
-    { id: "ch05", file: "ch05-life.html",       num: "05", part: "PART II · 计算",    title: "生命游戏与人工生命",      demo: "生命游戏",            blurb: "滑翔机、造枪者与图灵完备：零玩家的世界能长出什么？" },
-    { id: "ch06", file: "ch06-evolution.html",  num: "06", part: "PART II · 计算",    title: "进化与遗传算法",          demo: "数字进化实验室",      blurb: "让一句话在几十代内“进化”出来，顺便理解自然选择的算法。" },
-    { id: "ch07", file: "ch07-networks.html",   num: "07", part: "PART III · 网络",   title: "网络：六度与枢纽",        demo: "网络探索器",          blurb: "随机、小世界、无标度：三种网络模型，三种命运。" },
-    { id: "ch08", file: "ch08-scaling.html",    num: "08", part: "PART III · 网络",   title: "幂律与标度",              demo: "幂律 · Kleiber 定律", blurb: "从城市规模到大象与老鼠的代谢率，同一条直线跨过生命尺度。" },
-    { id: "ch09", file: "ch09-ants.html",       num: "09", part: "PART III · 网络",   title: "蚁群与群体智能",          demo: "蚁群觅食",            blurb: "没有指挥的蚂蚁，如何用信息素找到更快的路。" },
-    { id: "ch10", file: "ch10-realworld.html",  num: "10", part: "PART IV · 应用",    title: "复杂系统的现实应用",      demo: "网络疫情模拟",        blurb: "超级传播者、群体免疫与精准接种，一次跑给你看。" },
-    { id: "ch11", file: "ch11-future.html",     num: "11", part: "PART IV · 应用",    title: "尾声：复杂性的边界",      demo: "术语表 · 总测验",     blurb: "开放问题、术语表、延伸阅读，以及全教程的最后一考。" },
+    { id: "ch01", file: "ch01-intro.html",      num: "01", part: "PART I · 背景",     title: "什么是复杂系统？",        demo: "鸟群模拟",            blurb: "130 只鸟只守三条局部规则；把对齐推高，看极化度怎么越过 0.75。" },
+    { id: "ch02", file: "ch02-chaos.html",      num: "02", part: "PART I · 背景",     title: "混沌：确定却不可预测",    demo: "逻辑斯谛映射",        blurb: "一条 x→rx(1−x) 的迭代：r 推过 3.57，周期轨道碎成混沌，λ 转正。" },
+    { id: "ch03", file: "ch03-info.html",       num: "03", part: "PART I · 背景",     title: "信息与计算",              demo: "熵 · 图灵机",         blurb: "转熵的旋钮看压缩下限；拉图灵机的纸带，看六行规则怎么进位。" },
+    { id: "ch04", file: "ch04-ca.html",         num: "04", part: "PART II · 计算",    title: "元胞自动机",              demo: "初等 CA 探索器",      blurb: "改 8 位查表，看 256 条规则各自落入死寂、周期、混沌还是复杂。" },
+    { id: "ch05", file: "ch05-life.html",       num: "05", part: "PART II · 计算",    title: "生命游戏与人工生命",      demo: "生命游戏",            blurb: "B3/S23 两条规则：画一个 R-五连，看滑翔机、脉冲星与造枪者自行运转。" },
+    { id: "ch06", file: "ch06-evolution.html",  num: "06", part: "PART II · 计算",    title: "进化与遗传算法",          demo: "数字进化实验室",      blurb: "调突变率、交叉开关与种群大小，看一句乱码用多少代拼到目标句。" },
+    { id: "ch07", file: "ch07-networks.html",   num: "07", part: "PART III · 网络",   title: "网络：六度与枢纽",        demo: "网络探索器",          blurb: "同是 90 个节点，均匀、小世界、无标度三种连法；点一个节点看几跳能铺满。" },
+    { id: "ch08", file: "ch08-scaling.html",    num: "08", part: "PART III · 网络",   title: "幂律与标度",              demo: "幂律 · Kleiber 定律", blurb: "调 α 看肥尾；再点开 Kleiber 定律，看老鼠到大象贴着多陡的斜率。" },
+    { id: "ch09", file: "ch09-ants.html",       num: "09", part: "PART III · 网络",   title: "蚁群与群体智能",          demo: "蚁群觅食",            blurb: "拉高挥发、关掉随机探索：看信息素正反馈什么时候锁死在远路上。" },
+    { id: "ch10", file: "ch10-realworld.html",  num: "10", part: "PART IV · 应用",    title: "复杂系统的现实应用",      demo: "网络疫情模拟",        blurb: "把零号病人换成度数最高的节点，再给 25% 的枢纽接种，对比 R₀ 与峰值。" },
+    { id: "ch11", file: "ch11-future.html",     num: "11", part: "PART IV · 应用",    title: "尾声：复杂性的边界",      demo: "术语表 · 总测验",     blurb: "把十件工具摆回桌面，核对五个未决问题，再做五道跨章总测验。" },
   ];
 
   const KEY_PROGRESS = "complexity-tour-progress";

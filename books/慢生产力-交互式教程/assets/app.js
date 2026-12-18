@@ -13,7 +13,7 @@
     { id: "ch05", file: "ch05-jiezou.html", num: "05", part: "PART III · 原则二：按自然的节奏", title: "日节奏：一天只做几小时深工", en: "THE DAILY PACE", tool: "深工日课表", blurb: "十二小时不等于十二小时产出：把一天排成深工、浅工、会议与恢复的节奏。" },
     { id: "ch06", file: "ch06-zhiliang.html", num: "06", part: "PART IV · 原则三：对质量着迷", title: "质量罗盘：让质量决定取舍", en: "OBSESS OVER QUALITY", tool: "质量复利模拟器", blurb: "数量是短期噪音，质量是长期复利：用五年尺度看「多而浅」与「少而深」。" },
     { id: "ch07", file: "ch07-damo.html", num: "07", part: "PART IV · 原则三：对质量着迷", title: "打磨：把一件作品磨到能拿出手", en: "THE CRAFT", tool: "打磨工序台", blurb: "质量是工序不是灵感：结构、内容、细节、发布前，每一阶段都有停手点。" },
-    { id: "ch08", file: "ch08-manzhou.html", num: "08", part: "PART V · 落地：装进一周", title: "慢周：把三条原则装进一周", en: "SLOW PRODUCTIVITY IN PRACTICE", tool: "慢周装配台", blurb: "八课收束：用一张慢周卡，把 WIP、深工、请求、质量与恢复装进同一周。" }
+    { id: "ch08", file: "ch08-manzhou.html", num: "08", part: "PART V · 落地：装进一周", title: "慢周：把三条原则装进一周", en: "SLOW PRODUCTIVITY IN PRACTICE", tool: "慢周装配台", blurb: "八课合拢：用一张慢周卡，把 WIP、深工、请求、质量与恢复装进同一周。" }
   ];
 
   const STORE = "slow";

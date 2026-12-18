@@ -23,7 +23,7 @@
     <p class="kicker">第十章 · LOSER TAKES ALL</p>
     <span class="opener-num" aria-hidden="true">10</span>
     <h1>输家通吃</h1>
-    <p class="lede">涨 50% 再跌 50%，你剩下 75%，不是 100%。这不是算术错误，而是<strong>复利的非线性</strong>：收益按更大的基数计算，损失却按已经缩小的基数继续削减。一次大损失，会永久改变你回本所需的涨幅。塔勒布说，市场不是“平均分配”的，它更像“输家通吃”——谁先出局，谁就失去后面所有机会。</p>
+    <p class="lede">涨 50% 再跌 50%，你以为回到原点，账上只剩 75%。把 r 从 10% 拖到 50%，每对涨跌都从复利里咬掉一口，而且越咬越深。亏掉一半后要涨多少才回本？那个数字，会替你决定还能不能留在赌桌上。</p>
     <p class="bookmap">原书对应：<b>第二部《打字机前的猴子》</b>第 10 章「输家通吃」——非线性、路径依赖、波动率拖累、回本的不对称</p>
   </header>
 
@@ -35,7 +35,12 @@
     </header>
     <div class="panel-screen">
       <canvas id="volMill" aria-label="左侧是交替涨跌的净值曲线，整体向下；右侧是不同损失幅度下回本所需涨幅的柱状图，损失越深，所需涨幅增长得越快"></canvas>
-      <p class="figcap">左图：每一期先涨 <b>r%</b>，再跌 <b>r%</b>，如此重复。算术平均是 0，但净值一路向下——因为 <b>(1+r)(1−r)=1−r²</b>，每一对涨跌都会留下一个 <b>r²</b> 的缺口。波动越大，缺口越大，这就是“波动率拖累”。右图：亏损越深，回本所需的涨幅越不成比例——亏 50% 需要涨 100%，亏 80% 需要涨 400%。<b>大损失不是“少赚”，而是把复利的起点永久改低。</b></p>
+      <p class="figcap">左图：每一期先涨 <b>r%</b>，再跌 <b>r%</b>，如此重复。算术平均是 0，但净值一路向下——因为 <b>(1+r)(1−r)=1−r²</b>，每一对涨跌都会留下一个 <b>r²</b> 的缺口。波动越大，缺口越大，这就是“波动率拖累”。右图：亏损越深，回本所需的涨幅越不成比例——亏 50% 需要涨 100%，亏 80% 需要涨 400%。<b>大损失哪里是“少赚”，它把复利的起点永久改低。</b></p>
+    </div>
+    <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先默认 r=30%、60 对涨跌。拉之前猜：期末净值会剩多少？「每期算术收益」写着 0，「每期几何收益」会是正还是负？</p>
+      <p>再把 r 从 10% 拖到 50%，猜「波动拖累」是跟着线性变，还是按平方加速；最后把期数拉到 100，看净值往哪里去。</p>
     </div>
     <footer class="panel-foot col">
       <div class="row">
@@ -53,76 +58,102 @@
       <span class="stat">波动拖累<b class="cyan" id="vmDrag">—</b></span>
       <span class="stat">最大回撤<b id="vmDD">—</b></span>
     </div>
-    <p class="panel-note">玩法：把 r 从 10% 拖到 50%，看期末净值如何加速下跌——<b>拖累大致按 r² 增长</b>，不是线性的。再把期数拉长：每多一对涨跌，就多削一层。然后看右图，找到 50% 那根柱子：亏一半需要涨一倍才回本。这就是为什么塔勒布说“先避免大损失”，而不是“先追求高收益”——<b>你可以承受很多次小亏，但承受不起一次归零</b>。</p>
+    <p class="panel-note coach">把「每期算术收益」和「每期几何收益」并排看：一个写着 0，另一个为什么是负的？再把 r 从 10% 推到 50%，盯「波动拖累」涨得多快；然后想想，亏 50% 后要涨几倍才回本——你还觉得「先别亏大」只是保守吗？</p>
   </section>
 
   <!-- ============ 正文 ============ -->
-  <section class="prose">
-    <h2><span class="h2no">10.1</span>涨跌不对称</h2>
-    <p>大多数人直觉上把“跌 50%”和“涨 50%”当成对称的两件事。它们不是。<strong>跌 50% 后，你需要涨 100% 才回到原点</strong>；跌 80% 后，你需要涨 400%。亏损越深，回本所需的涨幅越接近无穷——这就是“输家通吃”的数学基础。</p>
-    <p>塔勒布用这个简单的不对称，反驳了很多“平均收益”的叙事：一个策略可以“平均”很漂亮，但只要你经历过一次足够深的回撤，你的资本基数就永久变小了，后面的复利都要从这个更小的基数开始。</p>
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">每对涨跌都咬掉 r²；波动越大，咬得越狠。</p>
+  </div>
 
-    <h2><span class="h2no">10.2</span>波动率拖累</h2>
-    <p>即使没有一次性的崩盘，单纯的波动也会吃掉收益。假设你每一期先涨 r%、再跌 r%，长期下来，你的几何收益是负的，尽管算术平均是 0。原因就是 <strong>(1+r)(1−r)=1−r²</strong>：每一对涨跌都留下一个缺口，波动越大，缺口越大。</p>
-    <p>这不是“运气不好”，而是<em>乘法过程的结构</em>。在加法世界里，+10 和 −10 抵消；在乘法世界里，×1.1 和 ×0.9 不抵消，而是 ×0.99。金融收益是乘法过程，所以波动本身就是一种成本。</p>
+<section class="prose">
+    <h2><span class="h2no">10.1</span>涨回来，和回本，是两回事</h2>
+    <p>回看实验 10A：每期先涨 r%、再跌 r%，「每期算术收益」写着 0，净值却一路向下。r=30% 时，一对涨跌之后只剩 0.91 倍；拖到 60 对，期末净值几乎贴着零。把 r 从 10% 拖到 50%，「波动拖累」不是慢慢涨，是按平方加速。</p>
+    <p>原因就一行算术：(1+r)(1−r)=1−r²。加法世界里，+10 与 −10 抵消；乘法世界里，×1.1 与 ×0.9 留下一道 0.99 的缺口。金融收益是乘法过程，所以波动本身就是成本——不靠手续费，不靠谁骗你，单靠一上一下就能收走。</p>
+    <p>亏损的不对称更扎心：跌 50% 之后要涨 100% 才回本，跌 80% 之后要涨 400%。亏得越深，回本所需的涨幅越不成比例；本金基数被永久改低，后面的复利都得从这个更小的数起步。</p>
 
-    <h2><span class="h2no">10.3</span>路径依赖与吸收壁</h2>
-    <p>如果两次下跌之间你有收入、可以补仓，路径会不同；如果你加了杠杆、被迫平仓，路径也会不同。塔勒布关心的不是“平均路径”，而是<strong>你的路径</strong>：你有没有在最低点被迫离场？你有没有在回撤中失去继续参与的能力？</p>
-    <p>一旦存在“吸收壁”（破产、清盘、失去信誉），路径就变得不可逆。你不能说“长期来看会涨回来”，因为<em>你可能等不到长期</em>。这就是为什么他反复强调生存第一：先保证不出局，再谈期望值。</p>
-
-    <h2><span class="h2no">10.4</span>先避免大损失，再谈收益</h2>
-    <p>塔勒布的策略不是“预测下一次涨跌”，而是<strong>构造一个不会因一次错误而出局的结构</strong>：限制单次损失、保留现金、避免高杠杆、用正偏态的方式参与上行。它听起来保守，但它解决的是“输家通吃”的问题——只要你还在场上，就还有下一次；一旦出局，后面所有的机会都与你无关。</p>
-    <p>这也是全书反复出现的主题：<em>不是最大化期望，而是最大化“活到兑现”的概率</em>。在乘法世界里，生存本身就是收益的一部分。</p>
-    <div class="quote">
-      “先活下来，再谈收益。”
-      <cite>对“输家通吃”的实践概括 · 原书第 10 章</cite>
+    <h2><span class="h2no">10.2</span>路径、杠杆，与一道吸收壁</h2>
+    <p>塔勒布用这个不对称，反驳了不少「平均收益」的叙事：一个策略可以「平均」很漂亮，只要你挨过一次足够深的回撤，资本基数就永久缩小。若中间还有杠杆、赎回或强制平仓，故事会更早结束。</p>
+    <p>所以他反复强调生存第一：先保证不出局，再谈期望值。构造一个不会因一次错误而出局的结构——限制单次损失、保留现金、避开高杠杆、用正偏态方式参与上行。听起来不刺激，但它解决的是「输家通吃」：只要你还在场上，就还有下一次；一旦出局，后面所有机会都与你无关。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>乘法世界里，一次归零会把后面所有复利都划掉；先别出局，再谈赢。</p>
     </div>
-    <div class="note tip">
-      <span class="note-t">关于本章的实验</span>
-      <p>实验用的是<b>确定性的交替涨跌</b>，不是随机市场；它把“波动拖累”从噪声里隔离出来，让你看清乘法结构。真实收益还有漂移、尾部事件、相关性与杠杆，但方向相同：<b>波动越大、损失越深，复利越难恢复</b>。</p>
+    <p class="provenance"><b>出处说明：</b>对应原书第二部第 10 章「输家通吃」中非线性、路径依赖、波动率拖累与回本不对称等论述；中文为教程转述，非逐字引文。实验 10A 用确定性的交替涨跌把「波动拖累」从噪声里隔离出来，不含漂移与尾部跳跃。</p>
+
+    <h2><span class="h2no">10.3</span>纳斯达克：跌 78% 之后，「长期」是多久</h2>
+    <p>这也是为什么「先避免大损失」排在「先追求高收益」前面。你可以扛住许多次小亏，却未必扛得住一次归零；而时间，不总是站在你这边。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 纳斯达克 2000–2015：回本是等到了，谁等到了</span>
+      <p><b>情形：</b>纳斯达克综合指数在 2000 年 3 月见顶 5048 点，2002 年 10 月跌到 1114 点附近，跌幅约 78%；直到 2015 年 4 月，才重新收在 5000 点上方。从 1114 点回到 5048 点，需要涨约 353%。</p>
+      <p><b>难点：</b>指数最终是涨回来了，「长期持有」看似赢了；可 2000 年高点入场、又带着杠杆或被迫赎回的人，未必等得到 2015。到底该说这个策略成功，还是说活下来的人替所有人领了奖？</p>
+      <p><b>判准怎么拉扯：</b>按终值记账，持有者赢；按路径记账，中途出局者被从样本里划掉；再按资金性质问一句：谁的钱能等十五年、还能不加杠杆？偷懒是拿「长期一定会涨回来」当自动兑现的承诺；不偷懒，是先查自己的资金期限、杠杆与现金流，能不能撑过最深的那道回撤。</p>
     </div>
-    <p>下一章进入“概率盲”：为什么我们明知道这些数学，还是会在三扇门、连续正面、下一次一定反转面前，做出错误的直觉判断？</p>
+    <p>下一章进入「概率盲」：明知道这些算术，为什么我们还在三扇门、连续正面和「下一次一定反转」面前，一再把直觉当结论？</p>
+
   </section>
 
   <hr class="rule">
 
   <section class="prose">
-    <h2><span class="h2no">10.5</span>小测：检查一下</h2>
+    <h2><span class="h2no">10.4</span>复核三题 · 回本要求与出局线</h2>
   </section>
 
   <div class="quiz" data-answer="c">
     <span class="qno">第 1 题</span>
     <p class="q-text">亏掉 50% 后，回本需要上涨多少？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>50%</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>75%</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>100%</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>150%</span></button>
-    <p class="explain">从 1 跌到 0.5，要回到 1，需要 <b>0.5 × (1+x)=1</b>，所以 x=100%。这个不对称随损失加深而迅速变大：亏 80% 需要涨 400%。C 正确。</p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要再涨 50%，就能回到原来的本金了</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>只要再涨 75%，就能回到原来的本金了</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>需要再涨 100%，才能回到原来的本金</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>需要再涨 150%，才能回到原来的本金</span></button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「跌一半」和「涨一半」当成对称，是最常见的直觉；加法里的抵消，在乘法里不成立。</span>
+      <span class="ex-step"><b>判准｜</b>判准是乘法回本：从 0.5 回到 1，要乘 2，也就是涨 100%；亏得越深，所需涨幅越夸张。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 10A：把 r 拖到 50%，读「期末净值」和「每期几何收益」；再联想亏 80% 后要涨 400%，那道吸收壁就立在那里。</span>
+    </p>
   </div>
 
   <div class="quiz" data-answer="b">
     <span class="qno">第 2 题</span>
-    <p class="q-text">“波动率拖累”指的是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>波动越大，平均收益一定越高</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>在乘法收益过程中，波动会让几何收益低于算术平均；波动越大，缺口越大</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>波动只影响心理，不影响净值</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>波动可以被完全分散掉</span></button>
-    <p class="explain">因为收益是相乘的，<b>(1+r)(1−r)=1−r²</b>，每一对涨跌都留下缺口；几何收益因此低于算术平均。B 正确。A 方向反了；C 忽视复利；D 过度承诺——分散能降低部分风险，但不能消除乘法结构。</p>
+    <p class="q-text">「波动率拖累」指的是什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>波动越大，平均收益一定越高，风险也越大</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>在乘法收益里，波动让几何收益低于算术平均</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>波动只影响持股心情，对最终净值无影响</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>波动可以被完全分散掉，所以不必管它</span></button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>以为波动能提高平均收益、只伤心情或可被完全分散，都把它看轻了；它是乘法过程自带的一笔成本。</span>
+      <span class="ex-step"><b>判准｜</b>判准在算术与几何的裂口：每对 +r 与 −r 留下 r² 的缺口，波动越大、期数越多，拖累越重。</span>
+      <span class="ex-step"><b>回看｜</b>就在实验 10A：默认 r=30% 时对照「每期算术收益」与「每期几何收益」，再把 r 推到 50%，看「波动拖累」怎样按平方放大。</span>
+    </p>
   </div>
 
   <div class="quiz" data-answer="a">
     <span class="qno">第 3 题</span>
-    <p class="q-text">为什么塔勒布把“避免大损失”放在“追求高收益”之前？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为大损失会永久降低资本基数，且可能触发吸收壁，让你失去后续参与的机会</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为收益完全不重要</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为市场永远不会上涨</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为亏损可以完全避免</span></button>
-    <p class="explain">关键在<b>不可逆性</b>：大损失改变复利起点，吸收壁则直接终止游戏。A 正确。B、C 是极端化；D 不现实——塔勒布说的是“限制”，不是“消灭”。</p>
+    <p class="q-text">为什么塔勒布把「避免大损失」排在「追求高收益」之前？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>大损失会永久压低本金，还可能触发吸收壁</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为收益高低对长期结果其实一点都不重要</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为市场长期一定下跌，越早离场越好</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为亏损可以完全避免，只要足够谨慎小心</span></button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>说「收益不重要」或「亏损能全免」，都是把主张推向极端；塔勒布讲的是优先级与结构。</span>
+      <span class="ex-step"><b>判准｜</b>判准在不可逆：大损失改掉复利起点，吸收壁直接终止游戏；小亏可以重来，归零不能。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 10A：把「每次涨跌幅度 r」从 10% 拉到 50%，看「期末净值」如何加速跌破 1；再想想被迫平仓会在哪一步发生。</span>
+    </p>
   </div>
 
-  <div class="note tip">
-    <span class="note-t">带着这些继续</span>
-    <p>数学已经很清楚，但人脑并不按数学运行。下一章看“概率盲”：为什么我们会在三扇门、连续正面和“下一次一定反转”面前，反复掉进同一个坑？</p>
+  <div class="note voice-note">
+    <span class="note-t">手记 · 先算回本，再算收益</span>
+    <p>挑一笔你持有或想买的波动资产（个股、加密、自己开的店）。写下：若它从今天跌 50%，要涨多少才回本？你会在哪一步被强制离场？</p>
+    <textarea class="memo" data-refit-note="ch10" rows="5" aria-label="第 10 章手记" placeholder="① 我在拿的这项资产：&#10;② 亏一半要涨回多少：&#10;③ 我在哪会被迫出局："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>我持有某只波动很大的个股。今天收盘价若腰斩，要涨 100% 才回本；若我用了两倍杠杆，券商可能在跌 50% 前就强平。下周一查两融维持担保比例，把杠杆降到零；再设一条 -25% 的复核线。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>长期持有一定能回本，波动只是暂时的，要有耐心。</p><p class="ne-why">病在哪：把「长期」当兑现承诺；既没算回本涨幅，也没写何时会被迫卖出。</p></div>
+      </div>
+    </details>
+    <p class="vn-status"><span data-refit-note-status>自动保存在本机</span></p>
   </div>
 
   <footer class="pagefoot">
@@ -135,6 +166,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================

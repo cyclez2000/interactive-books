@@ -35,6 +35,27 @@
     ]
   };
 
+  var COACH = {
+    near: [
+      "别急着点下一回合。先看：这句里哪一层（观察、感受、需要、请求）最让对方松下来？下一回合试着只保留它。",
+      "对方松口后先别加码。你猜 TA 此刻最需要你先听见哪一层？",
+      "把这句话里的请求读出来：它具体到对方能说「行」或「不行」吗？",
+      "修复不是认输。回看这一回合：你接住了对方的哪一步，又守住了自己的什么？"
+    ],
+    partly: [
+      "很多人会选这句，因为它能先保住场面。问问自己：对方听完，会更想靠近，还是更想解释？",
+      "这句不算错，却把真正的需要藏在了话外。换一个说法，你愿意先露出哪一句？",
+      "你是在提需求，还是在等对方猜？把「你以后……」改成一件今天能做的小事试试。",
+      "对方示好时，很多人会忍不住再刺一句。回看：你更想要赢这一句，还是下一次还愿意谈？"
+    ],
+    far: [
+      "被刺到的那一刻，先保护自己最省力。看看这句里哪几个字最像判决？删掉它，会变成什么？",
+      "对方也只剩防御了。如果重来，你会先接住他的哪一句，再提你的委屈？",
+      "威胁能换来短期服从。问自己：你想要的是这会儿听我的，还是下一次他还愿意说真话？",
+      "这一句把门推远了。若把「算了 / 指望不上」换成具体请求，你会怎么说？"
+    ]
+  };
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -154,7 +175,7 @@
               '<div class="theater-hero-copy">' +
                 '<p class="eyebrow light"><span class="eyebrow-dash"></span>THE REHEARSAL ROOM · 对话剧场</p>' +
                 '<h1 class="theater-h1">道理听懂以后，<br><em>最难的是下一句。</em></h1>' +
-                '<p class="theater-lede">这里没有标准答案。三场对话，每场四个瞬间；你替主角说出每一句话，对方会回应，空气会变冷或松动。彩排不是考试——它只是让你在真正开口之前，先多看见一条路。</p>' +
+                '<p class="theater-lede">这里没有标准答案。三场对话，每场四个瞬间；先猜你的第一句会带来松口还是防备，再替主角开口。对方会回应，空气会变冷或松动。彩排不是考试——它只是让你在真正开口之前，先多看见一条路。</p>' +
                 '<div class="theater-hero-meta">' +
                   '<span><b>3</b> 场对话</span><span><b>4</b> 个回合 / 场</span><span><b>约 6</b> 分钟 / 场</span>' +
                 '</div>' +
@@ -174,7 +195,7 @@
             '</div>' +
             '<div class="scene-grid">' + cards + '</div>' +
             '<div class="theater-how">' +
-              '<div class="how-item"><span class="how-no">01</span><div><h3>你只管接下一句</h3><p>每回合给三个选项。别选「最像好学生」的，选你真会脱口而出的那句。</p></div></div>' +
+              '<div class="how-item"><span class="how-no">01</span><div><h3>你只管接下一句</h3><p>每回合给三个选项。先猜哪句会让空气松动或变冷，再选你真会脱口而出的；别挑「最像好学生」的。</p></div></div>' +
               '<div class="how-item"><span class="how-no">02</span><div><h3>对方不是 NPC</h3><p>反馈只是常见的可能，不是预测。真实的 TA 可能不按剧本来——这很正常。</p></div></div>' +
               '<div class="how-item"><span class="how-no">03</span><div><h3>没有及格线</h3><p>「连接」不是分数。它只帮你看清，哪句话把门留了一条缝，哪句话把门关上了。</p></div></div>' +
             '</div>' +
@@ -235,7 +256,7 @@
           '</div>' +
         '</div>' +
         '<div class="stage-choices-wrap">' +
-          '<p class="stage-prompt-label">' + icon("note", 16) + ' 轮到你接话。你会说哪一句？</p>' +
+          '<p class="stage-prompt-label">' + icon("note", 16) + ' 轮到你接话。先猜：这句说出口，TA 会先松一点，还是更防备？再选你真会说的。</p>' +
           '<div class="stage-choices" role="group" aria-label="选择你的回应">' +
             order.map(function (ci, displayIndex) {
               var c = round.choices[ci];
@@ -252,6 +273,9 @@
     var chosen = choiceByQuality(round, pickedQuality);
     var quality = QUALITY[chosen.quality];
     var subtext = SUBTEXT[chosen.quality][roundIndex % SUBTEXT[chosen.quality].length];
+    var nearChoice = choiceByQuality(round, "near");
+    var move = nearChoice && nearChoice.move;
+    var coach = COACH[chosen.quality][roundIndex % COACH[chosen.quality].length];
     var isLast = roundIndex === scene.rounds.length - 1;
     return (
       '<div class="stage-reply">' +
@@ -266,11 +290,13 @@
         '</div>' +
         '<div class="stage-feedback quality-' + quality.cls + '" tabindex="-1" aria-live="polite">' +
           '<div class="feedback-head"><span class="feedback-verdict">' + icon(chosen.quality === "near" ? "ear" : chosen.quality === "partly" ? "noise" : "spark", 16) + ' ' + quality.label + '</span></div>' +
-          '<p class="feedback-note">' + esc(chosen.note) + '</p>' +
+          '<p class="feedback-note"><b>' + (chosen.quality === "near" ? "这句话为什么更靠近：" : "为什么很多人会这样回：") + '</b>' + esc(chosen.note) + '</p>' +
+          (chosen.quality !== "near" && move ? '<p class="feedback-alt"><b>更靠近的替代：</b>' + esc(move) + '</p>' : '') +
+          '<p class="feedback-coach"><b>教练追问｜</b>' + esc(coach) + '</p>' +
           '<div class="subtext"><span class="subtext-label">字幕 · TA 可能在心里说</span><p>“' + esc(subtext) + '”</p></div>' +
         '</div>' +
         '<div class="stage-next-row">' +
-          '<span class="stage-next-hint">' + (isLast ? "这一场马上收束。看看你把对话带到了哪里。" : "这不是考试，只是看看下一句会落在哪里。") + '</span>' +
+          '<span class="stage-next-hint">' + (isLast ? "这一场马上到结尾。看看你把对话带到了哪里。" : "这不是考试，只是看看下一句会落在哪里。") + '</span>' +
           '<button class="btn amber" type="button" id="stage-next">' + (isLast ? "看这一场的结果 →" : "下一回合 →") + '</button>' +
         '</div>' +
       '</div>'

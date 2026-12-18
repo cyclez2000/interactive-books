@@ -93,7 +93,7 @@
 <p class="kicker">PART II · 记忆、平衡与层级视觉 · MODEL 05</p>
 <p class="chapno">第 <b>05</b> 章 · NEOCOGNITRON &amp; CNN · <span class="coords">SCALE 02 · 回路与层级计算</span></p>
 <h1>层层堆叠的视野：<br>新认知机与卷积神经网络</h1>
-<p class="lede">光落在视网膜上时，最初只是几百万个互相独立的亮暗像素点。哪怕同一只茶杯向右侧移开一寸，视网膜上被照亮的感光细胞也会全盘换掉一批。大脑究竟如何用局部小视窗一层层拼出稳定不移的物体？答案藏在猫视觉皮层的两类细胞、一套滑动小矩阵，以及一次意料之外的人工智能与脑科学会师之中。</p>
+  <p class="lede">在 8×8 画布上画两条竖线，选垂直边缘滤波器：6×6 简单细胞图亮起一道竖柱，3×3 池化图把它压成三个亮点。点一下「输入向右平移 1 格」：6×6 响应几乎全部移位，3×3 却纹丝不动。为什么大脑要先用卷积挑朝向，再用池化换位置宽容？两步法在哪里露馅？</p>
 <p class="bookmap">对应原书：<b>第 5 章《层层堆叠的视野》（新认知机、休伯尔-威塞尔实验与卷积神经网络）</b></p>
 </header>
 
@@ -106,7 +106,7 @@
 <div class="station-body">
   <div class="toolcard" data-label="工具卡">
     <h3>把「简单细胞」和「复杂细胞」拆成两块透明玻璃板</h3>
-    <p class="mini">下方是一台<b>教学示意模型</b>：左侧 8×8 像素画布模拟视网膜输入，你可以直接点击方格绘图，或选用预设图案；再挑一个 3×3 卷积核充当 V1 区<b>简单细胞</b>的局部感受野。中间 6×6 热力图展示卷积与 ReLU 阈值截断后的响应，右侧 3×3 图则用 2×2 区域取最大值（最大池化）模拟<b>复杂细胞</b>。按下「输入向右平移 1 格」，观察谁在跟着像素跑、谁依然纹丝不动。</p>
+    <p class="mini">下方是一台<b>简化演示模型</b>：左侧 8×8 像素画布模拟视网膜输入，你可以直接点击方格绘图，或选用预设图案；再挑一个 3×3 卷积核充当 V1 区<b>简单细胞</b>的局部感受野。中间 6×6 热力图展示卷积与 ReLU 阈值截断后的响应，右侧 3×3 图则用 2×2 区域取最大值（最大池化）模拟<b>复杂细胞</b>。按下「输入向右平移 1 格」，观察谁在跟着像素跑、谁依然纹丝不动。</p>
   </div>
 
   <div class="case">
@@ -115,10 +115,15 @@
       <span>HUBEL &amp; WIESEL · V1 CORTEX</span>
     </div>
     <p class="quote">“我们朝猫的屏幕投射亮暗圆点，整整几个小时神经元都保持沉默；直到换幻灯片时，玻璃片边缘在视野里斜着划过，扬声器突然爆发出一阵急促的噼啪声。”</p>
-    <p>初级视觉皮层关心的不是孤立的像素点亮度，而是局部的<b>明暗对比边与朝向</b>；更高一级的神经元则把相邻位置的同类边缘合并起来，换取对微小位移的容忍度。</p>
+    <p>初级视觉皮层很少对孤立的像素点亮度有反应；它盯住的是局部的<b>明暗对比边与朝向</b>。更高一级的神经元则把相邻位置的同类边缘合并起来，换取对微小位移的容忍度。</p>
   </div>
 
-  <div class="workbench" id="c05-wb">
+  <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先保持默认「双竖条 + 垂直边缘滤波器」，记下 6×6 激活简单细胞数与 3×3 激活复杂细胞数。先猜：点一次「输入向右平移 1 格」，6×6 热力图会跟着右挪，还是留在原地？3×3 池化图与原地重合的比例，会比 6×6 更高、一样，还是更低？再把滤波器换成「水平边缘」或「对角线」，猜哪些图案会让它几乎零响应？</p>
+    </div>
+
+    <div class="workbench" id="c05-wb">
     <div class="wb-head">
       <span class="wb-label">WORKBENCH</span>
       <span class="wb-title">8×8 视网膜 → 6×6 简单细胞卷积 → 3×3 复杂细胞池化</span>
@@ -202,16 +207,18 @@
     </div>
   </div>
 
-  <div class="c-conclusion">
-    <h4>收束 · 两步动作造就的视觉稳健性</h4>
-    <p>在上方工作台里，<b>卷积层</b>只回答一个局部问题：「这个 3×3 小窗口里有没有符合我偏好的线条？」因此输入图案哪怕右移一格，6×6 简单细胞热力图里的亮斑就必须跟着整体右挪一格。而<b>最大池化层</b>做的事情极其朴素——在每个 2×2 邻域里只问「有没有」，不再死磕「精确在第几格」。正是这种逐级抽象，让视野在空间上既敏锐又宽容。</p>
-  </div>
+  <div class="wb-conclusion">
+      <span class="wc-label">观察结论</span>
+      <p class="wc-text">卷积挑朝向、池化换位移宽容：6×6 跟着跑，3×3 原地稳住。</p>
+    </div>
   <p class="station-note"><b>关键区分：</b>「卷积」与「池化」在神经网络里常常打包出现，但分工截然不同——卷积负责<b>选择性</b>（挑出特定朝向或对比度特征），池化负责<b>不变性</b>（容忍微小平移与位置抖动）；没有前者，细胞什么都会响应；没有后者，物体稍微歪一点就认不出来。</p>
 </div>
 </section>
 
 <section class="prose">
 <h2><span class="h2no">5.1</span>休伯尔与威塞尔：暗室里那声意外的「咔嗒」</h2>
+<p>回到上方卷积台：保持默认「双竖条 + 垂直边缘滤波器」，6×6 简单细胞图里亮起两列竖柱，3×3 池化图把它们压成几个亮点；点一次「输入向右平移 1 格」，6×6 的亮柱整体右跳一格，与原地几乎不重合，3×3 池化图却基本留在原地，保留率远高于 6×6。把滤波器从垂直换成水平，原本明亮的竖条瞬间大片归零。</p>
+<p>同一张 8×8 画布，换一个卷积核就换一种选择性，加一层池化就换来一点位置宽容。这两个动作最早从哪里来？线索在猫的初级视觉皮层。</p>
 <p>如果你把一台照相机的传感器直接连上大脑皮层，会发生一件很尴尬的事：同一只苹果只是往左滚动了两厘米，视网膜上被点亮的感光细胞名单就几乎全部换血。神经系统如果死记硬背每一张原始像素矩阵，它很快就会在无穷无尽的位置变化里淹没。</p>
 <p>1958 年，大卫·休伯尔（David Hubel）与托尔斯滕·威塞尔（Torsten Wiesel）在巴尔的摩的实验室里，用微电极监听麻醉猫初级视觉皮层（V1 区）单个神经元的脉冲发放。在此之前，前人已经知道视网膜神经节细胞和外侧膝状体（LGN）偏爱微小圆点：中心受光兴奋、周围受光抑制，像一枚枚微小的「中心-周边拮抗」探针。可当休伯尔和威塞尔把圆点光斑投射到猫眼前的屏幕上时，V1 神经元却几乎毫无反应。</p>
 <p>转折发生在一次插片操作中。当玻璃幻灯片的直边划过投影仪光束、在屏幕上留下一道倾斜的明暗边界时，监听扬声器突然炸出连珠炮般的「咔嗒」声。经过数百次反复测试，他们发现 V1 皮层里的神经元至少分成两级。第一类被称为<strong>简单细胞（Simple Cell）</strong>：它对特定朝向（例如垂直、水平或斜 45°）的明暗边缘极其挑剔，视野里哪怕转偏十几度、或者横向平移出一两个视锥细胞的宽度，脉冲就会骤然熄火。另一类被称为<strong>复杂细胞（Complex Cell）</strong>：它同样挑剔线条的朝向，但只要朝向正确，线条在它稍大的感受野里左挪一点或右移一格，它依然稳健发放。</p>
@@ -221,34 +228,34 @@
   <p>在上方实验台选用默认预设<b>「双竖条」</b>与<b>「垂直边缘滤波器」</b>，再点击一次<b>「输入向右平移 1 格 →」</b>。你会看到：6×6 简单细胞图里的亮柱全部向右跳了一格（位置重合度跌至 0%），而 3×3 复杂细胞池化图依然保持 100% 相同激活。把局部位置敏感的多个简单细胞汇总给一个复杂细胞，就是大脑解决位置抖动的第一步。</p>
 </div>
 
-<h2><span class="h2no">5.2</span>从 V1 到 IT：逐层扩大的腹侧视觉通路</h2>
 <p>单靠 V1 区的一堆边缘探测器，显然还认不出咖啡杯或老朋友的脸。在灵长类动物大脑中，视觉信号离开 V1 后会分道扬镳，其中通往物体识别的主干道叫做<strong>腹侧视觉通路（Ventral Stream）</strong>，也被称作「是什么（What）」通路：信息依次穿过 <b>V1 → V2 → V4 → 下颞叶皮层（IT）</b>。</p>
 <p>沿着这条层级阶梯向上攀登，神经元的<strong>感受野（Receptive Field）</strong>面积逐级成倍扩张，偏爱的几何结构也越来越复杂。在 V1，一个神经元只盯着视野里不到 1 度的狭窄缝隙，看清一段短直边缘；到了 V2 与 V4，神经元开始把多段相邻边缘拼接起来，对拐角、圆弧曲率、条纹质感甚至局部表面轮廓产生稳定响应；等信号抵达链条顶端的 IT 皮层时，单个神经元的感受野常常能横跨几十度视角，其中有些细胞甚至只对特定物体（如手掌、果蔬或某张正面与侧面的人脸）亮起信号，而且几乎不管它出现在视野左上角还是右下角。</p>
 <p>把这种生物层级翻译成计算机可执行的算术，恰好只需要两个交替动作：用小权重矩阵滑动做局部匹配（卷积 + 非线性激活），再用局部取最大值抹去微小位移（池化）。</p>
 
 <div class="formula-box">
-  <span class="f-label">MATH · 离散二维卷积与最大池化（简化教学形式）</span>
+  <span class="f-label">MATH · 离散二维卷积与最大池化（简化离散形式）</span>
   S[i, j] = ReLU( ∑<sub>u=0..2</sub> ∑<sub>v=0..2</sub> K[u, v] · X[i+u, j+v] ) &nbsp;&nbsp;&nbsp;（其中 ReLU(z) = max(0, z)）<br>
   C[p, q] = max<sub>a,b ∈ {0,1}</sub> S[2p+a, 2q+b] &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（2×2 邻域最大池化，步长 = 2）
 </div>
 
-<h2><span class="h2no">5.3</span>1980 年新认知机：从猫脑里长出的神经网络雏形</h2>
+<h2><span class="h2no">5.2</span>1980 年新认知机：从猫脑里长出的神经网络雏形</h2>
 <p>把休伯尔和威塞尔的解剖学发现真正写成数学网络架构的，是日本工程师福岛邦彦（Kunihiko Fukushima）。1980 年，他发表了后来名垂青史的<strong>新认知机（Neocognitron）</strong>，专门用来解决手写阿拉伯数字在平移、缩放或轻微歪斜时的识别难题。</p>
 <p>新认知机的骨架与你今天在深度学习框架里见到的卷积神经网络（CNN）惊人相似。它把交替堆叠的细胞直接命名为 <b>S-细胞（模拟简单细胞）</b>和 <b>C-细胞（模拟复杂细胞）</b>：每一层 S-细胞群内部共享同一套局部连接权重，像拿着同一把小放大镜扫遍整张画布——这正是现代 CNN 中至关重要的<strong>权重共享（Weight Sharing）</strong>思想，它意味着网络不必在左上角学一遍「竖线」、再在右下角重学一遍「竖线」；紧随其后的 C-细胞群则把相邻几个 S-细胞的输出汇总起来，让局部微小位移在传递到下一层之前就被悄悄吸收。</p>
 
-<blockquote class="quote-block">
-  “如果把提取局部特征的 S-层与容忍位置偏移的 C-层交替串联，越往深处，单元的感受野就越大，对刺激精确位置的敏感度也越低；最终最高层的单元就能在字符发生平移或形变时依然正确认出它。”
-  <span class="src">—— 据福岛邦彦 1980 年《Neocognitron》论文核心设计动机转述（大意）</span>
-</blockquote>
+<div class="key-thesis">
+    <span class="kt-label">核心命题</span>
+    <p>把提取局部特征的 S-层与容忍位移的 C-层交替串联，越往深处，感受野越大，对刺激精确位置的敏感度越低。</p>
+  </div>
+  <p class="provenance"><b>出处与口径：</b>据福岛邦彦 1980 年《Neocognitron》论文的核心设计动机转述，非逐字引文；本页视觉卷积台为简化教学示意模型，用 8×8 输入、单个 3×3 卷积核与 2×2 最大池化演示选择性换位置宽容。</p>
 
 <p>不过，新认知机在当时有一个致命短板：福岛邦彦采用的是类似赫布学习的无监督自组织规则，依靠人工设计或局部竞争来更新突触权重，一旦层数变深，前面各层该如何配合最后一层认出猫狗，就变得极难微调。直到 1989 年至 1998 年，杨立昆（Yann LeCun）等人在 LeNet 架构中把<strong>反向传播（Backpropagation）</strong>算法接入这套「卷积 + 池化」骨架，让全局分类误差一路倒推回最浅层的滤波器，现代卷积神经网络才真正具备了从百万张原始像素中自动雕刻特征的能力。</p>
 
-<h2><span class="h2no">5.4</span>意外的会师：当工程算法撞上猕猴脑电图</h2>
+<h2><span class="h2no">5.3</span>意外的会师：当工程算法撞上猕猴脑电图</h2>
 <p>二十一世纪一零年代，随着 GPU 算力与 ImageNet 大规模图像数据集的成熟，深层 CNN 在图像识别准确率上突飞猛进。值得注意的是，工程团队在调参时几乎只关心一件事：把交叉熵分类损失降到最低，压根没有把猴子的大脑电生理数据放进训练目标里。</p>
 <p>然而，麻省理工学院的詹姆斯·迪卡洛（James DiCarlo）与丹尼尔·亚敏斯（Daniel Yamins）在 2014 年前后进行了一项引人注目的对照研究。他们把成千上万张自然物体的照片同时喂给训练好的深度 CNN 与清醒的猕猴，一边记录人工网络每一层的虚拟节点激活值，一边用微电极阵列采集猕猴 V4 区与 IT 区真实神经元的脉冲发放率，然后检验能否用 CNN 中间层的活动线性组合去预测猴子脑区对新照片的反应。</p>
 <p>结果令两个学科都为之侧目：未经任何脑数据监督的 CNN，第一层自发长出了类似 V1 的朝向边缘滤波器；中间层特征与猕猴 V4 神经元的反应高度匹配；最接近分类输出的那几层，甚至能够比当时任何手工设计的神经科学模型都更准确地解释 IT 皮层神经元的大部分方差。不仅如此，在图像分类任务上准确率越高的 CNN，它与灵长类 IT 区神经表征的拟合度也越高。这暗示着一种深刻的趋同演化：只要任务都是在复杂光照与视角变化下认清三维世界里的物体，硅基梯度下降与碳基自然选择竟摸索出了相近的层级几何表征。</p>
 
-<h2><span class="h2no">5.5</span>相似不等于相同：CNN 与真实视觉的本质分歧</h2>
+<h2><span class="h2no">5.4</span>相似不等于相同：CNN 与真实视觉的本质分歧</h2>
 <p>如果因为相关性得分很高就宣布「大脑就是一台深度卷积网络」，那便违背了计算建模最基本的审慎原则。在最近十年的深入检验中，神经科学家与机器学习研究者陆续发现了 CNN 与生物视觉系统之间几道绕不开的裂缝。</p>
 
 <div class="callout crit">
@@ -259,42 +266,50 @@
 </div>
 
 <p>回头再用全书的「球形奶牛」标尺衡量一遍：新认知机与 CNN 刻意扔掉了反馈回路、脉冲时间序列以及真实的生物突触学习规则，只保留了「局部感受野、权重共享与逐级空间汇聚」这三根支柱。恰恰因为这份果断的删减，我们才第一次看清，光是单向层层堆叠的几何滤波，就已经能把原始像素推演到多靠近高级物体识别的边界；而剩下的那段距离，正好为下一代带循环反馈与预测编码的视觉模型留出了精确的坐标。</p>
+
+
+<div class="grey-case">
+    <span class="gc-label">灰区案例 · R² 很高，就能说 V4 在做卷积吗</span>
+    <p><b>情形：</b>设想一名研究者用 ImageNet 预训练的 CNN 中间层，线性预测猕猴 V4 神经元对自然图片的发放，交叉验证 R² 做到 0.6，明显高过手工特征模型。资助方追问：这是否证明 V4 的朝向选择性就是一层卷积核？</p>
+    <p><b>难点：</b>高 R² 说明 CNN 中间表征与 V4 对同一批刺激的表征共享某种几何结构，却没有说明两者用同一种回路算出这个表征。CNN 是前馈的、以分类误差训练；V4 有反馈、侧向抑制与注意调制。剩下的 40% 方差也可能来自刺激噪声、记录漂移或 CNN 没捕捉到的回路。</p>
+    <p><b>判准怎么拉扯：</b>把表征相似、预测充分与机制等价分开。若 CNN 的预测力随分类准确率一起上升，这支持「任务约束塑造相近表征」；要再进一步说机制相同，就得看扰动响应：微刺激或局部消融 V4 后，CNN 的预测是否同步失效？时间动力学与前馈阻断后的变化是否对得上？怎样才不偷懒：先报告重复试次的噪声上限，再把 CNN 当作可证伪的假设生成器，不用一个高相关系数替代因果检验。</p>
+  </div>
 </section>
 
 <hr class="rule">
 
 <section class="prose">
-<h2><span class="h2no">5.Q</span>小测：把直觉钉牢</h2>
+<h2><span class="h2no">5.Q</span>滤波台复核：选择性、位置宽容与反馈缺口</h2>
 </section>
 
 <div class="quiz" data-answer="b">
   <span class="qno">QUIZ 01 · 简单细胞与复杂细胞</span>
-  <p class="q-text">在休伯尔与威塞尔的猫 V1 视觉皮层记录及「卷积 + 池化」对应模型中，下面哪一项最准确地刻画了复杂细胞（以及最大池化层）的核心贡献？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span class="t">把图像的 RGB 颜色通道拆开，专门负责分辨红绿波长对比</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span class="t">在保留特征朝向选择性的同时，容忍刺激在局部感受野内的微小平移（位置不变性）</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span class="t">只对纯白均匀亮面发放最高频脉冲，而对明暗交界边缘保持静默</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span class="t">把所有输入像素直接全局相加，彻底抹掉图像的空间结构信息</span></button>
-  <div class="explain"><b>解析：</b>简单细胞（对应卷积核 + ReLU）对特定朝向和精确位置的边缘敏感；复杂细胞（对应空间池化）则汇总邻域内多个同朝向简单细胞的输出，在保持「这是什么方向」的同时，对局部微小平移具有稳健性。</div>
+  <p class="q-text">在休伯尔与威塞尔的猫 V1 记录及「卷积 + 池化」对应模型中，下面哪一项最准确地刻画了复杂细胞（以及最大池化层）的核心贡献？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>把图像的 RGB 颜色通道拆开，专门编码红绿波长对比</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>在保留特征朝向选择性的同时，容忍刺激在局部感受野内的微小平移</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>只对纯白均匀亮面发放最高频脉冲，而对明暗交界边缘保持静默</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>把所有输入像素全局相加，彻底抹掉图像的空间结构信息</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把复杂细胞当成「更高级的朝向分类器」，或者反过来以为池化只是把图缩小、顺便把信息全丢掉。</span><span class="ex-step"><b>判准｜</b>简单细胞（卷积 + ReLU）对特定朝向和精确位置敏感；复杂细胞（池化）汇总邻域内多个同朝向简单细胞的输出，在保留朝向选择性的同时容忍局部平移。取最大值留下「有没有这种特征」，丢掉的是「精确落在哪一格」。</span><span class="ex-step"><b>回看｜</b>在卷积台用「双竖条 + 垂直边缘」点「输入向右平移 1 格」：6×6 亮柱整体右移，原地保留率很低；3×3 池化图保留率大幅更高。再把核换成水平，竖条的响应急剧减少，朝向选择性仍在。</span></div>
 </div>
 
 <div class="quiz" data-answer="c">
   <span class="qno">QUIZ 02 · 新认知机与深度 CNN</span>
   <p class="q-text">对比福岛邦彦 1980 年的新认知机与现代在 ImageNet 上训练的深度 CNN，两者之间最核心的联系与差异是什么？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span class="t">新认知机已经用上了 GPU 端到端反向传播，而现代 CNN 退回到了纯手工调权重</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span class="t">现代 CNN 彻底抛弃了局部感受野与权重共享，改用单层感知机直接分类</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span class="t">现代 CNN 继承了「局部卷积 + 空间池化」层级骨架，并用端到端反向传播替代了早期的局部无监督自组织规则</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span class="t">现代 CNN 必须把猕猴 IT 区脑电图作为训练标签，否则中间层不会出现类似生物视觉的特征</span></button>
-  <div class="explain"><b>解析：</b>新认知机奠定了 S-细胞（卷积+权重共享）与 C-细胞（池化）的交替层级架构；现代 CNN 保留了这套生物启发骨架，同时用反向传播解决深层权重联合优化难题，并在纯图像分类任务下自发长出了与灵长类 V4/IT 高度相关的表征。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>新认知机当年已用上 GPU 端到端反向传播，现代 CNN 反而退回了纯手工调权重</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>现代 CNN 彻底抛弃了局部感受野与权重共享，改用单层感知机直接分类</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>现代 CNN 沿用「卷积 + 池化」层级骨架，并用端到端反向传播替代早期局部自组织规则</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>现代 CNN 必须把猕猴 IT 区脑电当作训练标签，否则中间层不会长出类似视觉的特征</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把新认知机当成「没有层级的小网络」，或以为现代 CNN 的生物相似性来自用脑数据监督训练。</span><span class="ex-step"><b>判准｜</b>新认知机已经提出 S-层（局部卷积、权重共享）与 C-层（位置容忍池化）的交替层级，但权重靠无监督自组织规则调整；现代 CNN 保留这套骨架，改用反向传播端到端联合优化。它的中间层与 V4/IT 的拟合度是在纯图像分类训练之后对照出来的，并非训练时喂了脑数据。</span><span class="ex-step"><b>回看｜</b>上方滤波台把「卷积挑朝向、池化换宽容」拆成两步；对照 5.2 节的新认知机时间线，架构几乎相同，缺的正是把分类误差一路传回最浅层卷积核的算法。</span></div>
 </div>
 
 <div class="quiz" data-answer="a">
   <span class="qno">QUIZ 03 · 模型边界与分歧</span>
   <p class="q-text">研究者发现，加入极其微小的对抗噪点就能让高准确率 CNN 把熊猫误判成完全不相干的物种。结合生物视觉皮层结构，以下哪项诊断指出了经典前馈 CNN 的关键缺陷？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span class="t">经典 CNN 缺乏灵长类皮层中大量自上而下的反馈与侧向循环连接，容易被局部高频表面纹理误导</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span class="t">因为生物视网膜像素比数码相机少得多，所以人类天生看不见高频噪点</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span class="t">因为 CNN 的池化层把图像尺寸放大了，导致感受野逐层缩小</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span class="t">因为生物神经元之间只靠反向传播的精确权重转置来消除噪声</span></button>
-  <div class="explain"><b>解析：</b>经典 CNN 依赖单向逐层前馈提取统计特征，对高频微扰高度敏感；而真实视觉皮层拥有丰富的前馈-反馈双向回路，能结合先验知识与整体结构约束去抑制局部异常扰动。此外，反向传播所需的「权重传输」在生物学上也尚未证实。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>经典 CNN 缺少灵长类皮层大量自上而下的反馈与侧向循环连接，易被局部高频纹理误导</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>生物视网膜的感光细胞数量远少于数码相机，所以人眼天生看不见这类高频噪点</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>CNN 的池化层会把特征图尺寸逐层放大，导致深层神经元的感受野反而缩小</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>生物神经元只靠反向传播的精确权重转置来消除噪声，因此天生不受对抗干扰</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>以为对抗样本只说明 CNN「训练数据不够多」，或以为人眼看不见高频噪点是因为视网膜像素太少。</span><span class="ex-step"><b>判准｜</b>经典前馈 CNN 的信息流单向，依赖局部纹理统计；真实视觉皮层有大量从 IT、V4 回投 V1 甚至 LGN 的自上而下反馈，以及层内横向侧向连接。当高频扰动破坏局部纹理却不改变物体整体结构时，人类靠反馈与全局先验稳住知觉，前馈 CNN 则容易被骗。反向传播所需的对称权重传输在生物上也尚未证实。</span><span class="ex-step"><b>回看｜</b>在滤波台把核换成水平或对角，原本高响应的竖条图案瞬时大片归零：只看 3×3 窗口的简单细胞会「一叶障目」，要靠更大感受野与上下文才能判断整体，而前馈 CNN 缺的正是把上下文送回来的那条路。</span></div>
 </div>
 
 <div class="workbench" style="margin-top:26px;">
@@ -305,7 +320,15 @@
   </div>
   <div class="wb-body">
     <label for="ch05-note-area" class="small" style="display:block;margin-bottom:8px;">试着在 8×8 画布上自己画一个「T」字或斜角，再用 4 个滤波器分别扫一遍。记下你观察到的位置不变性边界（例如连续右移两格会发生什么？），它会同步归档到词典页。</label>
-    <textarea class="memo" id="ch05-note-area" data-note="ch05-note" rows="5" placeholder="写下你的实验观察：例如哪些线条对垂直滤波器完全隐身？池化图在连续平移几格之后才开始改变？"></textarea>
+    <textarea class="memo" id="ch05-note-area" data-note="ch05-note" rows="5" placeholder="① 我卡住的读数：&#10;② 下一步回拉：&#10;③ 何时回看："></textarea>
+<details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>默认双竖条 + 垂直边缘：6×6 亮起两列竖柱，3×3 压成几个亮点；点一次右移 1 格，6×6 亮柱整体右跳、原地保留率很低，3×3 基本不动。换成水平边缘后竖条几乎全暗。下一步手动画一个 T 字，用对角核扫一遍看哪一段被漏掉；明晚回看。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>卷积负责提取特征，池化负责平移不变性，CNN 比全连接更适合图像。</p><p class="ne-why">病在哪：只有口诀，没有写你点了哪个预设、看到哪张热力图怎么变，也没有下一步与回看时间。</p></div>
+      </div>
+    </details>
+
     <div style="margin-top:10px;display:flex;justify-content:flex-end;">
       <button class="btn ghost small" type="button" data-note-clear="ch05-note">清空本页批注</button>
     </div>

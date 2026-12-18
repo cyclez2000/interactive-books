@@ -124,12 +124,12 @@
 
   /* ---------- 实验笔记：自动保存 ---------- */
   function initNotes() {
-    const fields = document.querySelectorAll("[data-note]");
+    const fields = document.querySelectorAll("[data-note], [data-cap-note]");
     if (!fields.length) return;
     const status = document.querySelector("[data-note-status]");
 
     fields.forEach(function (el) {
-      const key = el.dataset.note;
+      const key = el.dataset.note || el.dataset.capNote;
       const saved = getNotes()[key];
       if (saved && !el.value) el.value = saved;
       let timer = null;
@@ -155,7 +155,7 @@
         const p = getNotes();
         delete p[key];
         setNotes(p);
-        fields.forEach(function (el) { if (el.dataset.note === key) el.value = ""; });
+        fields.forEach(function (el) { if ((el.dataset.note || el.dataset.capNote) === key) el.value = ""; });
         if (status) status.textContent = "已清空该条记录";
       });
     });
@@ -205,7 +205,7 @@
     const p = document.createElement("p");
     p.className = "small";
     p.style.marginTop = "20px";
-    p.textContent = "本案「脑纹天赋测评」为虚构教学合成案例；案例中的数据、对话与研究均为示意，不对应任何真实产品或真实研究。";
+    p.textContent = "本案「脑纹天赋测评」为虚构教学案例；人物、数据、对话与研究均为合成，不对应任何真实产品或真实研究。";
     const foot = main.querySelector(".pagefoot");
     if (foot) main.insertBefore(p, foot); else main.appendChild(p);
   }

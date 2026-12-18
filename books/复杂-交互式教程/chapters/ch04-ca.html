@@ -6,6 +6,7 @@
 <title>第四章 · 元胞自动机 — 《复杂》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch04">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第四章 · CELLULAR AUTOMATA</p>
     <span class="opener-num" aria-hidden="true">04</span>
     <h1>元胞自动机：256 条简单的规则</h1>
-    <p class="lede">想象无穷多格电灯泡排成一行。每只灯泡只看自己与左右邻居的亮灭，按一张八行的查表决定下一代亮不亮——然后时间开始流动。这台仪器让你亲手拧这张表。</p>
+    <p class="lede">同一张 8 行查表，规则号换一个数字，画面就从噪点变成分形、粒子或堵车波。把 Rule 30 与 Rule 90 并排切几遍：明明规则只有 256 条，长期行为为什么会分家？先猜它属于哪一类，再揭晓手册。</p>
     <p class="bookmap">原书对应：<b>第 10 章 Cellular Automata, Life, and the Universe</b></p>
   </header>
 
   <!-- ============ 实验：初等 CA ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：切到 Rule 90 并按「单点」，它会熄灭、变成周期条纹，还是长出分形？再看 Rule 110：第 50 代之后还留下会移动的结构吗？把判断点进 I–IV，再按「揭晓 / 对照手册」；对不上就回看图案。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 04 · 初等元胞自动机探索器</h2>
@@ -79,31 +85,32 @@
       <span class="stat">规则<b class="amber" id="caName">Rule 30</b></span>
       <span class="stat">判断对照<b class="cyan" id="caGuessOut">先看图案，再揭晓</b></span>
     </div>
-    <p class="panel-note">试试经典的 <b>Rule 110</b>（能通用计算）、<b>Rule 90</b>（谢尔宾斯基三角形）、<b>Rule 184</b>（高速公路堵车模型）。分类答案是一张"手册表"，没收录的规则要靠你亲眼判断——这正是这门学科的真实处境。</p>
+    <p class="panel-note">先猜再看：切到 Rule 90 并按「单点」，它会熄灭、周期，还是长出分形？把判断点进 I–IV，再按「揭晓 / 对照手册」。遇到手册没收录的规则（比如 105），回看第 50 代后它是否还留下稳定结构，再决定给第几类。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">Rule 30 像噪声，Rule 110 留下会移动的粒子。</p>
+  </div>
+
   <section class="prose">
-    <h2><span class="h2no">4.1</span>冯·诺依曼的难题：机器如何复制自己</h2>
-    <p>1940 年代末，"计算机之父"冯·诺依曼（John von Neumann）追问了一个几乎像哲学的问题：<strong>一台机器要包含什么，才能把自己造出来？</strong>表面看这是循环论证——要造自己，就要先有自己。他在数学家乌拉姆的建议下把舞台换成"格点上的细胞"（可以看作二维元胞自动机），并给出了惊人优雅的答案：</p>
+    <h2><span class="h2no">4.1</span>先用 8 个格子，让一条规则自己演变</h2>
+    <p>实验 04 的查表只有 8 行：左、自己、右三个格子的亮灭组合（000 到 111），各自对应下一代的一个输出。把规则号从 30 换成 90，画面立刻从噪点变成谢尔宾斯基三角形；再换 110，混沌背景里浮出会移动的「粒子」。你只改了一个 0 到 255 之间的整数。</p>
+    <p>这条 8 位查表就是「初等元胞自动机」的全部。1940 年代末，冯·诺依曼（John von Neumann）先问了更根本的问题：<strong>一台机器要包含什么，才能把自己造出来？</strong>要造自己，看似得先有自己；他在数学家乌拉姆的建议下把舞台换成格点上的细胞，给出了三件套的答案：</p>
     <ul>
-      <li>一个<strong>通用构造器</strong>：读到任何"图纸"就照做一台机器；</li>
+      <li>一个<strong>通用构造器</strong>：读到任何图纸就照做一台机器；</li>
       <li>一份自己的<strong>图纸</strong>（描述）；</li>
       <li>一个<strong>复制器</strong>：把图纸也复制一份，装进新造出的机器里。</li>
     </ul>
-    <p>他把这套逻辑实现在一个有 29 个状态的二维元胞自动机里，证明了机器可以自我复制。<em>注意时间：这比 DNA 双螺旋结构被发现（1953 年）还早。</em>生命与计算同构，从这一刻起不再是比喻，而是可构造的事实——原书第 8 章讲的正是这个故事。</p>
+    <p>这套逻辑落在一个 29 状态的二维元胞自动机里，比 DNA 双螺旋结构被发现（1953 年）还早。三十多年后，物理学家出身的斯蒂芬·沃尔夫勒姆（Stephen Wolfram）把舞台压到一维：256 条规则逐一画出来，同一张 8 行查表下住着死寂、周期、混沌与复杂。Rule 30 的单点图左半边是规则条纹、右半边像噪声，后来被写进 Mathematica 当随机源；Rule 110 的「粒子」能在碰撞里传递信息，2004 年马修·库克（Matthew Cook）的证明确认它图灵完备；Rule 184 把单车道车流简化成「前面有车就等」，幽灵堵车波会自己出现再消散。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>局部规则只有 8 个输入、一个输出，但把邻域查表并排跑上几十代，就能分出死寂、周期、混沌与复杂四种长期行为；规则短，不等于结果短。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应米歇尔原书第 8 章关于冯·诺依曼自复制元胞自动机、沃尔夫勒姆 256 条初等规则与四类行为的论述；Rule 110 图灵完备性由 Matthew Cook 证明（2004 年发表）。中文为教程转述。</p>
 
-    <h2><span class="h2no">4.2</span>沃尔夫勒姆的 256 号宇宙</h2>
-    <p>三十多年后，物理学家出身的斯蒂芬·沃尔夫勒姆（Stephen Wolfram）把问题简化到不能再简：<strong>一维</strong>。一行格子，每个格子只看左右邻居——上面实验里那张八行的查表，就是全部。他把 256 条规则逐一画了出来，结果发现：这么贫瘠的空间里，居然同时住着秩序与混乱。</p>
-    <p>实验里的几个明星规则：</p>
-    <ul>
-      <li><strong>Rule 30</strong>：从随机初始条件出发也像噪声，但中心单点出发时左侧是规则条纹、右侧是混乱——沃尔夫勒姆把它写进 Mathematica 当随机数发生器。</li>
-      <li><strong>Rule 90</strong>：递归的自相似三角形——谢尔宾斯基分形，一个分形直接从离散规则里"长"出来。</li>
-      <li><strong>Rule 110</strong>：混沌的背景里漂浮着稳定的"粒子"，粒子相撞还能传递信息。2004 年，物理学家马修·库克（Matthew Cook）正式发表的证明显示 <strong>Rule 110 是图灵完备的</strong>——这条编号连 255 都不到的规则，能实现通用计算。</li>
-      <li><strong>Rule 184</strong>：汽车在单车道上的简化模型——车向右走，前面有车就等。你能看到"幽灵堵车"：红灯之后无端出现又消散的堵塞波。</li>
-    </ul>
-
-    <h2><span class="h2no">4.3</span>四种行为世界</h2>
+        <h2><span class="h2no">4.2</span>四种行为世界：死寂、周期、混沌、复杂</h2>
     <p>沃尔夫勒姆把所有规则按最终行为归成四类（注意：少数规则的归类至今仍有争议）：</p>
     <table>
       <tr><th>类别</th><th>长期行为</th><th>例子</th></tr>
@@ -112,9 +119,15 @@
       <tr><td>III</td><td>混沌：像是随机的点云，但本质确定</td><td>Rule 30、Rule 90</td></tr>
       <tr><td>IV</td><td>复杂：局部稳定结构 + 移动的"粒子"，位于秩序与混沌之间</td><td>Rule 110、Rule 54</td></tr>
     </table>
-    <p>《复杂》一书反复回到"<strong>混沌的边缘</strong>"这个意象：第 IV 类规则恰好骑在秩序与混乱的分界线上，能够同时具备稳定性（信息得以保存）与可变性（信息得以传输与修改）。生命与计算，都住在这种刀锋上。</p>
+    <p>《复杂》一书反复回到「<strong>混沌的边缘</strong>」这个说法：第 IV 类规则恰好骑在秩序与混乱的分界线上，同时具备稳定性（信息得以保存）与可变性（信息得以传输与修改）。生命与计算，都住在这种刀锋上。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · Rule 110 此刻在「计算」吗</span>
+      <p><b>情形：</b>实验里切到 Rule 110，你会看到稳定的粒子在背景里漂移、碰撞。库克的证明说：只要把特定的粒子排列编码成输入与输出，它就能模拟任何图灵机。可直接看屏幕，它只像一片有纹理的噪声。</p>
+      <p><b>难点：</b>「能通用计算」是存在性陈述：有人能设计一套编码与解码，让它做计算；它并不说明每一块图案此刻正在算什么。反过来，如果没人去编码，它还算不算「在计算」？</p>
+      <p><b>判准怎么拉扯：</b>把计算当成系统固有的物理过程，还是当成观察者对输入—输出关系的描述？判得不偷懒，得分开三件事：图灵完备性的数学证明、具体编码方案的开销、你此刻能否读出有意义的结果。Rule 110 的证明只保证第一件。</p>
+    </div>
 
-    <h2><span class="h2no">4.4</span>计算等价原理：一个大胆的猜想</h2>
+    <h2><span class="h2no">4.3</span>计算等价原理：一个难以证伪的猜想</h2>
     <p>沃尔夫勒姆从 256 号宇宙跳向了一个惊人的猜想，他称之为<strong>计算等价原理</strong>（Principle of Computational Equivalence）：<em>几乎所有"非平凡"的自然过程与计算过程，复杂程度都是等价的，达到最高等级</em>。换句话说，一个元胞自动机、一场暴风雨、一个大脑，原则上没有谁"更难算"——它们都能达到通用计算的门槛。</p>
     <p>米歇尔对这个猜想的态度很有代表性：她欣赏它的胆识，但指出它<strong>难以验证、几乎不可证伪</strong>，而且"通用计算"本身并不能告诉我们某个具体系统的有趣性质在哪里。与沃尔夫勒姆的宏大风格不同，她更愿意一张桌子一张桌子地收集具体结果。这两种风格之间的张力，也是复杂性科学至今的日常。</p>
     <div class="note warn">
@@ -122,44 +135,66 @@
       <p>沃尔夫勒姆提出的另一概念得到了更普遍的认可：<strong>计算不可约性</strong>——对许多复杂系统（包括 Rule 30、Rule 110 这类规则），你无法"抄近路"：想知道第 1000 代长什么样，最有效的办法就是老老实实演化 1000 步。宇宙不总是允许跳读。</p>
     </div>
 
-    <h2><span class="h2no">4.5</span>为什么 CA 值得当真</h2>
+    <h2><span class="h2no">4.4</span>把 CA 当真：局部规则能重建哪些模式</h2>
     <p>元胞自动机不只是玩具。它的方法论野心是：<strong>用"局部规则 + 并行更新"重建自然界的模式生成</strong>。树叶的分叉、贝壳的纹样、火在山林里的蔓延、城市沿路的生长……都已有了对应的 CA 或类似 CA 的模型。它把第 1 章的宣言落成了可运行的证据：全局的秩序，可以没有全局的设计者。</p>
   </section>
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">4.6</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">4.5</span>分类复核：Rule 30、90、110 各在哪一格</h2>
   </section>
-
   <div class="quiz" data-answer="c">
     <span class="qno">第 1 题</span>
-    <p class="q-text">Rule 110 被称为"能通用计算"，意思是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 它计算速度特别快</button>
-    <button class="opt" type="button" data-k="b">B. 它可以模拟天气</button>
-    <button class="opt" type="button" data-k="c">C. 它图灵完备——通过恰当编码，它能实现任何图灵机可完成的计算</button>
-    <button class="opt" type="button" data-k="d">D. 它内部有一台内嵌的电脑</button>
-    <p class="explain">Rule 110 里的"粒子"可以被编码为信息载体，粒子碰撞可视为逻辑门。2004 年 Cook 给出了完整证明：这条 200 多字的规则表，表达力与任何现代计算机等价。</p>
+    <p class="q-text">Rule 110 被称为「能通用计算」，最准确的解释是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 它的每一代演化都比别的规则耗时得多</button>
+    <button class="opt" type="button" data-k="b">B. 它能在屏幕上直接模拟出任意一台电脑</button>
+    <button class="opt" type="button" data-k="c">C. 通过恰当编码，它能模拟任何图灵机的计算</button>
+    <button class="opt" type="button" data-k="d">D. 它内置了一套现成的算术与逻辑指令集</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「图灵完备」听成速度更快、画面更像电脑，或者以为规则表里藏着一套现成指令；Rule 110 的规则表只有 8 个输出位。</span>
+      <span class="ex-step"><b>判准｜</b>关键在于编码：把粒子的排列读成输入与输出，粒子碰撞就等价于逻辑运算；存在一套这样的编码，能模拟任意图灵机。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 04：按「单点」切到 Rule 110，看第 30–60 代间漂移的粒子团；再切回 Rule 30，比较两者是否都留下能移动、能相撞的结构。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 2 题</span>
-    <p class="q-text">位于混沌边缘的第 IV 类规则，其"特殊之处"在于？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 最终会完全熄灭</button>
-    <button class="opt" type="button" data-k="b">B. 既产生稳定的局部结构，又能让这些结构移动、碰撞、传递信息——处于秩序与混沌之间</button>
-    <button class="opt" type="button" data-k="c">C. 行为完全是随机的</button>
-    <button class="opt" type="button" data-k="d">D. 每一代都可以用公式解析求出</button>
-    <p class="explain">纯秩序无法计算（没有变化），纯混沌无法存储信息（变化太快）。第 IV 类规则兼得二者：稳定的"粒子"是记忆，粒子的移动与碰撞是运算。这也是"生命住在混沌边缘"这一假说的重要动机。</p>
+    <p class="q-text">第 IV 类规则（如 Rule 110）的长期行为特殊在哪？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 所有细胞熄灭或冻结成同一种颜色</button>
+    <button class="opt" type="button" data-k="b">B. 留下稳定小块与移动粒子，能传递信息</button>
+    <button class="opt" type="button" data-k="c">C. 每一代都是完全随机的点云，毫无结构</button>
+    <button class="opt" type="button" data-k="d">D. 每四代整体平移一格，像滑翔机那样</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把第 IV 类混进第 I 类的死寂、第 III 类的混沌，或者只记住某个具体规则的图案；四种分类看的是「长期留下什么」。</span>
+      <span class="ex-step"><b>判准｜</b>关键在第 IV 类同时给了稳定与可变：稳定的局部结构保存信息，可移动、可碰撞的结构传递与修改信息，因此能承载计算。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 04：用 Rule 110 的单点初始跑到第 60 代，找一找背景里重复出现的粒子团；再换 Rule 30，看它是否只剩不断改口的碎点。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="d">
     <span class="qno">第 3 题</span>
-    <p class="q-text">"计算不可约性"告诉我们？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 所有系统都能找到快速公式预测未来</button>
-    <button class="opt" type="button" data-k="b">B. 计算机无法模拟复杂系统</button>
-    <button class="opt" type="button" data-k="c">C. 复杂系统的行为都是完全不可预测的</button>
-    <button class="opt" type="button" data-k="d">D. 对许多系统而言，没有比逐步演化更快的捷径——模拟本身就是最有效的"预测"方法</button>
-    <p class="explain">这正是"访问"复杂系统的方式：既然无法跳读，就必须陪着它把每一步走完。它也为"用计算机做实验"提供了理论基础——计算不只拟合数据，它有时是唯一能走到答案的路径。</p>
+    <p class="q-text">「计算不可约性」对模拟复杂系统意味着什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 所有系统都能找到快速公式，不必逐步跑</button>
+    <button class="opt" type="button" data-k="b">B. 计算机无法模拟复杂系统，只能做定性描述</button>
+    <button class="opt" type="button" data-k="c">C. 复杂系统的未来完全随机，预测没有意义</button>
+    <button class="opt" type="button" data-k="d">D. 许多系统没有比逐步演化更快的预测捷径</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把它听成「不能模拟」或「没有规律」；不可约说的是没有更短的捷径，逐步演化恰好就是最直接的模拟。</span>
+      <span class="ex-step"><b>判准｜</b>关键区分「原则上可算」与「能不能跳读」：规则明确、下一代唯一，但想知道第 N 代长什么样，往往只能陪着它走 N 步。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 04：以 Rule 30 的单点初始，把「速度」拉高看它走到第 60 代；再试试能不能不跑、只看第 30 代就说出第 60 代的样子。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 先下判断，再揭晓 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>挑一条你猜错的规则。写清你当时凭什么归类，以及第几代的什么特征把判断推翻了。</p>
+    <textarea class="memo" data-refit-note="ch04" rows="5" aria-label="第 04 章手记" placeholder="① 我猜的类别：&#10;② 哪代看走了眼：&#10;③ 改看哪条纹样："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>我把 Rule 184 当成第三类，因为随机初始时满屏都是碎块。回看第 60 代后发现碎块整体在向右挪、数量在减少，像车流而不是噪声；下次先调到单点，再看它是否留下周期结构。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>元胞自动机很神奇，简单规则也能产生复杂行为。</p><p class="ne-why">病在哪：没有规则号、没有代数与图案特征，下次仍会猜错。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
@@ -177,6 +212,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -314,7 +350,7 @@
     snapshot = { rows: rows.map(function (r) { return r.slice(0, COLS); }), rule: rule };
     const el = document.getElementById("caGuessOut");
     if (guess) reveal();
-    else if (el) el.textContent = "图案已画满——做出你的判断，再揭晓";
+    else if (el) el.textContent = "图案已画满：先选 I–IV，再揭晓";
   }
   function reveal() {
     const el = document.getElementById("caGuessOut");
@@ -322,13 +358,13 @@
     const truth = CLASS_TABLE[rule];
     if (guess && truth) {
       const ok = truth.indexOf(guess) === 0;
-      el.textContent = (ok ? "✓ " : "✗ ") + "你选了 " + guess + " 类；手册：Rule " + rule + " → " + truth;
+      el.textContent = (ok ? "✓ " : "✗ ") + "你选了 " + guess + " 类；手册：Rule " + rule + " → " + truth + "。回看第 50 代：哪条纹样让你认错？";
       el.className = ok ? "" : "red";
     } else if (truth) {
       el.textContent = "手册：Rule " + rule + " → " + truth;
       el.className = "cyan";
     } else {
-      el.textContent = "手册未收录 Rule " + rule + "——需要你亲眼判断（看看它熄灭、周期，还是介于秩序与混沌之间）";
+      el.textContent = "手册未收录 Rule " + rule + "：回看第 50 代后它是否留下稳定结构，再给类别";
       el.className = "plain";
     }
   }

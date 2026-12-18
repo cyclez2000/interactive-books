@@ -6,6 +6,7 @@
 <title>第六章 · 进化与遗传算法 — 《复杂》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch06">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第六章 · EVOLUTION &amp; GENETIC ALGORITHMS</p>
     <span class="opener-num" aria-hidden="true">06</span>
     <h1>进化与遗传算法</h1>
-    <p class="lede">达尔文的机器只需要三样东西：<em>会犯错地复制、择优繁殖、持续足够多代</em>。下面这台仪器上，你可以在几十秒内把这三个零件组装好，然后看着一句乱码"进化"成目标句子。</p>
+    <p class="lede">把目标句设成 METHINKS IT IS LIKE A WEASEL，种群 80、突变率 1.2%：第一代最佳适应度只有个位数，几十代后却对齐到 28/28。关掉交叉、再把突变率猛拉高，曲线会怎么变？</p>
     <p class="bookmap">原书对应：<b>第 5 章 Evolution</b> 与 <b>第 9 章 Genetic Algorithms</b></p>
   </header>
 
   <!-- ============ 实验：遗传算法 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：关掉「交叉」、只留变异与选择，完成同一目标会比开着交叉更快还是更慢？再猜：把突变率从 1.2% 推到 5% 以上，最佳适应度是继续爬，还是反复回落？写下两个判断，再动旋钮。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 06 · 数字进化实验室</h2>
@@ -61,29 +67,34 @@
       <span class="stat">平均适应度<b class="cyan" id="gaMean">0.0</b></span>
       <span class="stat">状态<b id="gaState">待机</b></span>
     </div>
-    <p class="panel-note">试试：关掉<b>交叉</b>（只剩变异+选择）完成同一目标——代数会变多，但依然能到。再把<b>突变率</b>猛拉高：短期探索变快，但已经拼对的位置会被反复打散。<b>突变率与选择压力的平衡，就是进化算法的"温度"。</b></p>
+    <p class="panel-note">先猜再拖：关掉<b>交叉</b>、只留变异与选择，完成同一目标会更快还是更慢？再把<b>突变率</b>从 1.2% 推到 5% 以上，盯「最佳适应度」——它是在爬坡，还是反复回落？曲线若卡住，先别怪代数，回看这一代打散了多少已对齐的绿格。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">交叉撞对片段、突变打散片段；比例决定曲线是爬还是抖。</p>
+  </div>
+
   <section class="prose">
-    <h2><span class="h2no">6.1</span>达尔文的算法</h2>
-    <p>1859 年，达尔文在《物种起源》里给出了一个没有设计者的设计原理。抽象成算法，只需要三个条件同时成立：</p>
-    <ul>
-      <li><strong>变异</strong>：复制时会出错，后代与父母不完全相同；</li>
-      <li><strong>遗传</strong>：后代会像父母，使每一代的差异得以累积；</li>
-      <li><strong>选择</strong>：携带有利差异的个体留下更多后代。</li>
-    </ul>
-    <p>就这三条。它没有目标、没有蓝图、没有总设计师——却能解释眼睛、翅膀与人类的出现。1975 年，约翰·霍兰德（John Holland）把这三条翻译成计算机可以跑的循环，命名为<strong>遗传算法</strong>（Genetic Algorithm）：</p>
+    <h2><span class="h2no">6.1</span>先看第一代乱码怎样爬到 28/28</h2>
+    <p>实验 06 开局时，第一代只是一排乱码，最佳适应度在个位数；几十代之后，绿色格子逐个亮起，最佳适应度爬到 28 / 28，状态栏跳出「第 N 代达成」。盯住曲线：它有时一次跳两格，有时好几代不动，偶尔还退半步——每一代只做四件事：评估、选优、交叉、变异。</p>
+    <p>把这四件事抽象出来，就是达尔文在 1859 年《物种起源》里给出的无设计师设计原理：<strong>变异</strong>（复制会出错）、<strong>遗传</strong>（后代会像父母）、<strong>选择</strong>（有利差异留下更多后代）。1975 年，约翰·霍兰德（John Holland）把它翻译成可跑的循环，命名为<strong>遗传算法</strong>（Genetic Algorithm）：</p>
     <ol>
-      <li>把一个候选解编码成"基因"（上面实验里是字符串）；</li>
-      <li>定义<strong>适应度函数</strong>（这里是"与目标句有几个字相同"）；</li>
+      <li>把一个候选解编码成「基因」——实验里是一句 28 个字符的字符串；</li>
+      <li>定义<strong>适应度函数</strong>——这里是「与目标句有几个位置相同」；</li>
       <li>按适应度选择父母；</li>
       <li>父母<strong>交叉</strong>交换片段、子代按概率<strong>变异</strong>；</li>
       <li>回到第 3 步。</li>
     </ol>
-    <p>屏幕上发生的一切，就是这段循环。你不妨盯住"最佳适应度"那行字——它偶尔前进一个大格（交叉撞对了组合），偶尔原地抖动（变异打散了碎片），偶尔还后退半步。</p>
+    <p>屏幕上发生的一切，就是这段循环。盯住「最佳适应度」那行字：它偶尔前进一大格（交叉撞对了组合），偶尔原地抖动（变异打散了碎片），偶尔还后退半步。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>遗传算法没有梯度也没有蓝图：适应度给出方向，选择放大有效片段，交叉与变异负责重组和试错；三者的比例决定它在爬山还是在原地打转。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应米歇尔原书第 9 章关于遗传算法与霍兰德图式理论的讨论，以及道金斯《盲眼钟表匠》（1986）的韦斯尔演示；Tierra（Thomas Ray, 1991）与科扎的遗传编程为通行科学史材料。中文为教程转述。</p>
 
-    <h2><span class="h2no">6.2</span>韦斯尔程序的争议：这算"真正"的选择吗？</h2>
+        <h2><span class="h2no">6.2</span>韦斯尔程序的争议：这算「真正」的选择吗</h2>
     <p>实验里英文目标句 "METHINKS IT IS LIKE A WEASEL" 来自理查德·道金斯 1986 年《盲眼钟表匠》中的著名演示。他用它对抗一种常见的反驳："靠随机拼出一句莎士比亚的台词，概率小得不可能。"道金斯的回答是：关键在<strong>累积选择</strong>——每一代都从"部分正确"的上一代继续走，而不是从零重新掷骰子。</p>
     <p>但批评者指出：韦斯尔程序每代都把当前最佳结果原样保留（精英保留），这有点像"爬山坡"，而非野外那种没有指定终点、彼此竞争、适应度标准还在不断变化的环境。米歇尔在书中也提示：这类程序<em>演示的是选择的力量，而不是进化的全部</em>。真实的进化还有漂变、性选择、物种协同演化——适应度景观在种群自己脚下不断变形。</p>
     <div class="note">
@@ -98,48 +109,76 @@
 
     <h2><span class="h2no">6.4</span>无免费午餐</h2>
     <p>进化算法也有一条清醒剂般的定理。1997 年，沃尔珀特与麦克雷迪证明了：<strong>在全部可能问题的平均意义上，没有任何搜索算法比瞎猜更好</strong>——这就是"没有免费的午餐"定理。遗传算法之所以在任何具体问题上好用，正因为它带着"假设"（好的解由好的片段拼成），而你的问题恰好符合这些假设。</p>
-    <p>这条定理的深意超出算法：<em>万能的优化器不存在</em>。要在一类问题上"免费"，就必须在另一类问题上"付费"——这几乎是复杂性科学对一切"终极方法"追问的标准答复。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 调度器学会了「钻空子」</span>
+      <p><b>情形：</b>设想一家物流公司让遗传算法排班，适应度只写「总工时最短、交接次数最少」。几十代后，方案把夜班连续压给同一批司机，交接确实少了，总工时降了 8%，直到疲劳投诉与离职率同时升高。</p>
+      <p><b>难点：</b>算法没有违规：每一代都按写下的适应度筛选，交叉与变异也只是在合法排班里换片段。问题出在人类把「好排班」压成了一个漏写的指标——它优化的是你写下的东西，不是你心里想要的东西。</p>
+      <p><b>判准怎么拉扯：</b>该改适应度、加约束，还是换算法？「无免费午餐」提醒的是：算法只对问题结构里的假设负责；若把疲劳、公平与合规塞进适应度，搜索空间与地形都会立刻变形，原先调好的突变率与种群大小也得重调。判得不偷懒，先核对「被优化的量」与「真正想要的量」差在哪几项。</p>
+    </div>
+    <p>这条定理的深意超出算法：<em>万能的优化器不存在</em>。要在一类问题上「免费」，就必须在另一类问题上「付费」——这几乎是复杂性科学对一切「终极方法」的标准答复。</p>
   </section>
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">6.5</span>调参复核：交叉、突变与选择在做什么</h2>
   </section>
-
   <div class="quiz" data-answer="c">
     <span class="qno">第 1 题</span>
-    <p class="q-text">遗传算法的最小组成部分是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 神经网络 + 大数据</button>
-    <button class="opt" type="button" data-k="b">B. 梯度 + 反向传播</button>
-    <button class="opt" type="button" data-k="c">C. 编码 + 适应度 + 选择 + 交叉/变异</button>
-    <button class="opt" type="button" data-k="d">D. 目标函数 + 穷举搜索</button>
-    <p class="explain">阅读本页实验的循环：评估适应度、按适应度选择父母、交叉与变异产生子代。没有梯度、没有穷举——只有变异、遗传与选择的循环。</p>
+    <p class="q-text">让遗传算法转起来，最小的一套部件是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 神经网络、梯度下降与大量标注数据</button>
+    <button class="opt" type="button" data-k="b">B. 目标函数、穷举搜索与一张哈希查找表</button>
+    <button class="opt" type="button" data-k="c">C. 编码、适应度、选择、交叉与变异</button>
+    <button class="opt" type="button" data-k="d">D. 线性方程、最小二乘与正态分布假设</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把遗传算法当成神经网络的一支，或者以为它靠梯度、穷举；看实验里的曲线，没有反向传播，也没有枚举，只有字符串群在代际间被重排。</span>
+      <span class="ex-step"><b>判准｜</b>关键部件就四类：编码、适应度、选择、交叉/变异；这四件套缺一，循环就转不起来。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06：关掉「交叉」，适应度还能涨，说明变异与选择仍在工作；再关掉「精英保留」，看最佳适应度是否开始回落。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 2 题</span>
-    <p class="q-text">把突变率调得过高会发生什么？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 进化必然更快，因为探索更充分</button>
-    <button class="opt" type="button" data-k="b">B. 已拼对的片段会被不断打散，最佳适应度停滞甚至倒退</button>
-    <button class="opt" type="button" data-k="c">C. 什么都不变</button>
-    <button class="opt" type="button" data-k="d">D. 程序会崩溃</button>
-    <p class="explain">变异是探索与破坏的双刃剑：太低，种群早熟收敛；太高，好不易积累的"记忆"（对的位置）不断被打碎。突变率与选择压力的平衡，是进化算法的核心调参。</p>
+    <p class="q-text">把突变率从 1.2% 猛拉到 5% 以上，最可能先看到什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 最佳适应度一路上冲，更快达到 28/28</button>
+    <button class="opt" type="button" data-k="b">B. 已拼对的片段被反复打散，曲线停滞或回落</button>
+    <button class="opt" type="button" data-k="c">C. 种群规模自动扩增，平均适应度跟着翻倍</button>
+    <button class="opt" type="button" data-k="d">D. 交叉停止工作，但最佳适应度保持原速上升</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>以为「探索越充分就越快」，把突变率当成越高越好的旋钮；突变同时是破坏，比例一高，已经对齐的位置就会被重新改错。</span>
+      <span class="ex-step"><b>判准｜</b>关键在突变率与选择压力的平衡：低突变收敛快但易早熟，高突变探索多却积累不住好片段。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06：把「突变率」从 1.2% 拖到 6%，盯最佳适应度与绿色格子——曲线开始反复回落；再退回 1.2%，看它重新爬坡。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="d">
     <span class="qno">第 3 题</span>
-    <p class="q-text">"没有免费的午餐"定理对进化算法的含义是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 遗传算法是万能优化器</button>
-    <button class="opt" type="button" data-k="b">B. 进化算法的成功来自其内部的高级智能</button>
-    <button class="opt" type="button" data-k="c">C. 随机搜索永远是最优策略</button>
-    <button class="opt" type="button" data-k="d">D. 任何算法都依赖对问题结构的假设——在平均意义上没有算法优于瞎猜，遗传算法的"免费"是以假设换来的</button>
-    <p class="explain">遗传算法赌的是"好解由好片段构成"。赌对了，它在你的问题上飞快；赌错了，它和瞎猜没有本质区别。理解你的问题结构，永远排在选择算法之前。</p>
+    <p class="q-text">「没有免费的午餐」定理对遗传算法意味着什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 它在任何问题上都只能与随机瞎猜打平</button>
+    <button class="opt" type="button" data-k="b">B. 它内置通用智能，只是需要跑更多代数</button>
+    <button class="opt" type="button" data-k="c">C. 它比随机搜索更快，所以不必挑问题</button>
+    <button class="opt" type="button" data-k="d">D. 优势来自假设，换到不匹配的问题就失效</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>要么把 GA 当万能优化器，要么因为定理就判定它「和瞎猜没差」；定理说的是全体问题上的平均，不是你的这一段。</span>
+      <span class="ex-step"><b>判准｜</b>关键在假设：GA 赌「好解由好片段拼成」，你的问题符合这个结构它才占便宜；换一种结构，它可能不如爬山或随机搜索。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06：用默认的 METHINKS 目标句记下达成代数，再点「物竞天择适者生存」预设，用同一突变率重跑，看两次爬升差了多少代。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 一次「调坏」的实验 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>记下你调过的一个参数、曲线当时的样子，以及你准备怎样把它救回来。别写「适者生存」式总结。</p>
+    <textarea class="memo" data-refit-note="ch06" rows="5" aria-label="第 06 章手记" placeholder="① 改动与代数：&#10;② 曲线怎么变：&#10;③ 下一步调回哪："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>把突变率从 1.2% 拉到 6% 后，最佳适应度到 20 就上不去了，之后十几代在 19 到 21 之间抖。我猜是突变打散了已对齐的绿格；下次把突变率调到 2.5%，并关掉交叉做一组对照。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>进化算法很强大，说明适者生存是自然界的普遍规律。</p><p class="ne-why">病在哪：没有参数、没有代数，也没有能从曲线上复查的判断。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
     <span class="note-t">带着这些继续</span>
-    <p>到目前为止，我们的系统都活在一块"黑板"上。下一章给它们接上网线：为什么世界上任意两个人只见六面？为什么有些网络像城市一样长着枢纽？这三种网络模型的差别，会决定病毒、财富和思想如何流动。</p>
+    <p>到目前为止，系统都活在一块「黑板」上。下一章给它们接上网线：为什么任意两个人之间只需几跳？为什么有些网络会长出枢纽？三种网络模型的差别，会决定病毒、财富与思想怎样流动。</p>
   </div>
 
   <footer class="pagefoot">
@@ -152,6 +191,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -366,7 +406,7 @@
     document.getElementById("gaMean").textContent = meanFit.toFixed(1);
     const st = document.getElementById("gaState");
     if (!solved) st.textContent = playing ? "进化中…" : (gen === 0 ? "待机" : "已暂停");
-    else st.textContent = "第 " + gen + " 代达成！";
+    else st.textContent = "第 " + gen + " 代达成！关掉交叉，会多几代？";
   }
 
   function reset(targetKey) {

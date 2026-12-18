@@ -342,7 +342,7 @@
     }
     function markdown() {
       var list = entries();
-      var md = "# 《创新者的窘境》会诊记录\n\n> 由《创新者的窘境》窘境诊断室导出。记录的是读者的判断与练习，不是标准答案；原书观点以「大意 / 教学概括」转述，具体版本信息见首页免责声明。\n\n";
+      var md = "# 《创新者的窘境》会诊记录\n\n> 由《创新者的窘境》窘境诊断室导出。记录的是读者的判断与练习，不是标准答案；原书观点为教程转述，具体版本信息见首页免责声明。\n\n";
       var last = "";
       list.forEach(function (e) {
         if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }

@@ -160,7 +160,7 @@
   <p class="kicker">PART I · 单神经元与脉冲计算</p>
   <p class="chapno">第 <b>02</b> 章 · 麦卡洛克-皮茨与感知机 · <span class="coords">MODEL 02 / 10</span></p>
   <h1>粉色逻辑机：<br>当神经元变成电路与直线</h1>
-  <p class="lede">如果把细胞膜上的钠钾离子通道统统删掉，只留下一句「输入够不够多，够了就发、不够就沉默」，一颗湿润柔软的生物神经元瞬间就变成了一枚干脆利落的逻辑开关。更奇妙的是，只要给开关的每条输入配上一枚可调旋钮，这颗神经元还能自己画出一刀切开世界的分界线——直到它撞上那个把整整一代人工智能学者拉入寒冬的小小反例：<b>异或（XOR）</b>。</p>
+  <p class="lede">把目标切到 XOR，任你拖权重、点学习，四条样本最多只能答对三条：两个 1 占着一条对角线，两个 0 占着另一条。一条直线为何切不开这张真值表？从 1943 年的逻辑开关到 1958 年会改权重的感知机，再到 1969 年那盆泼向连接主义的冰水。</p>
   <p class="bookmap">对应原书：<b>第 2 章《粉色逻辑机》</b> · 前承第 01 章全或无脉冲，后启第 03 章多神经元联想记忆</p>
 </header>
 
@@ -173,7 +173,7 @@
   <div class="station-body">
     <div class="toolcard" data-label="工具卡">
       <h3>把「激发还是沉默」画成二维平面上的一刀</h3>
-      <p class="mini">麦卡洛克-皮茨神经元与罗森布拉特感知机共享同一个判别核：只要加权和满足 <code>w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b ≥ 0</code> 就输出 <code>1</code>（激活），否则输出 <code>0</code>（抑制）。在二维平面上，<code>w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b = 0</code> 就是一条直线。选择四种布尔逻辑门，亲自拨动权重与偏置，或点击感知机自动学习，检验一条直线能切出哪些逻辑，又为何会在 <code>XOR</code> 处陷入死角。<strong>本实验台为教学示意模型。</strong></p>
+      <p class="mini">麦卡洛克-皮茨神经元与罗森布拉特感知机共享同一个判别核：只要加权和满足 <code>w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b ≥ 0</code> 就输出 <code>1</code>（激活），否则输出 <code>0</code>（抑制）。在二维平面上，<code>w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b = 0</code> 就是一条直线。选择四种布尔逻辑门，亲自拨动权重与偏置，或点击感知机自动学习，检验一条直线能切出哪些逻辑，又为何会在 <code>XOR</code> 处陷入死角。<strong>本实验台为简化演示模型。</strong></p>
     </div>
 
     <div class="case">
@@ -182,10 +182,15 @@
       <p>1958 年，弗兰克·罗森布拉特用电动机与电位器造出第一台能从错误中调整权重的硬件感知机 Mark I；1969 年，马文·明斯基与西摩·佩珀特在《感知机》中证明：任何单层线性边界都无法完成上述被称为「异或（XOR）」的任务。</p>
     </div>
 
+    <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先把目标切到 <b>AND</b>，记下初始正确数，再猜：点一次「单步感知机学习」，被误分的点会把直线往哪边推？大概几轮能到 4/4？接着切到 <b>XOR</b>，先别点学习：盯着四个角，猜一条直线最多能同时答对几个点？再点「自动寻找最优直线」，看正确数能不能越过 3/4。</p>
+    </div>
+
     <div class="workbench" id="c02-wb">
       <div class="wb-head">
         <span class="wb-label">WORKBENCH</span>
-        <span class="wb-title">感知机决策线台（教学示意模型）</span>
+        <span class="wb-title">感知机决策线台</span>
         <span class="wb-status" id="c02-status" aria-live="polite">目标：AND · 正确 2 / 4</span>
       </div>
       <div class="wb-body">
@@ -301,26 +306,27 @@
       </div>
     </div>
 
-    <div class="c-conclusion">
-      <h4>收束 · 一条直线的能力与边界</h4>
-      <p>在刚才的推演里，你已经亲眼看到了单层神经元与几何直线的等价性：<code>w<sub>1</sub></code> 与 <code>w<sub>2</sub></code> 决定直线的朝向和倾斜度，<code>b</code> 决定直线离原点的距离；只要四点可以被一刀切成两半（如 <code>AND</code>、<code>OR</code>、<code>NAND</code>），感知机纠错律就能靠「错一次挪一步」稳稳收敛到完美边界。而一旦遇到对角交叉的 <code>XOR</code>，任何单一超平面都会顾此失彼——要想越过这道门槛，网络必须从「单刀直入」升级为「多层折叠」。</p>
+    <div class="wb-conclusion">
+      <span class="wc-label">观察结论</span>
+      <p class="wc-text">直线能切开 AND、OR、NAND，却在 XOR 的对角线上最多答对三点。</p>
     </div>
-
     <p class="station-note"><b>关键区分：</b>麦卡洛克-皮茨神经元（1943）关心的是「怎样用固定门槛的开关组合出任意逻辑运算」；感知机（1958）则引入了可连续调节的权重和「根据误差自动改参」的学习规则。两者虽然分别站在理论逻辑与统计学习的起点，但在单层形态下受制于同一道几何天花板——只能划出一条线性边界。</p>
   </div>
 </section>
 
 <section class="prose">
   <h2><span class="h2no">2.1</span>粉色逻辑机：从湿润肉块到布尔开关</h2>
+  <p>回到上方的决策线台：切到 AND，随便点几下「单步感知机学习」，被误分的点会把直线往自己那侧推，直到四个角全落进正确半平面（4/4）。再把目标切到 XOR，把 w<sub>1</sub>、w<sub>2</sub> 拖遍整个滑块范围、b 从上拉到下，正确数最高也只到 3/4；点击「自动寻找最优直线」，权重仍会在几组边界之间来回震荡。</p>
+  <p>两幕现象指向同一个几何事实：这条决策线只是一条直线。要理解它为何既能学会 AND 又奈何不了 XOR，得先看 1943 年的麦卡洛克与皮茨怎样把湿润的神经元抽象成一枚布尔开关，再看罗森布拉特如何给开关装上会改参数的旋钮。</p>
   <p>第 01 章里，我们把神经元看作一只随电流充放电的漏电电容，细致描摹钠离子与钾离子如何在几毫秒内冲开膜门、点燃一记动作电位。但如果你想知道亿万颗细胞合在一起如何做推理、认面孔或下判断，紧盯每一条蛋白通道的微分方程反而会让你迷失在微秒级的细节泥潭里。格蕾丝·林赛将第 2 章命名为「粉色逻辑机」，正是为了突出计算神经科学史上最大胆的一次「球形奶牛」式简化：把大脑这团湿润、粉红、充满化学反应的肉块，抽象成一架由纯逻辑开关组成的推理机器。</p>
   <p>迈出这一步的，是两位气质迥异的合作者——年长的神经生理学家沃伦·麦卡洛克与年仅二十岁的数学奇才沃尔特·皮茨。1943 年，他们在《数学生物物理学通报》发表了划时代的论文《神经活动中内在思想的逻辑演算》。在他们的笔下，真实神经元的一切波形起伏与离子浓度统统被压缩成一句话：在每一个离散时间步，神经元要么安静（<code>0</code>），要么发放脉冲（<code>1</code>）。来自上游的兴奋性输入会累积票数，一旦总和达到或超过预设阈值 <code>θ</code>，神经元就向下游输出 <code>1</code>；而只要有一条强力的抑制性突触正在活动，哪怕兴奋输入再多，它也会被一票否决而保持沉默。</p>
-  <blockquote class="quote-block">
-    由于神经活动具有「全或无」的阶跃特性，神经事件及其彼此之间的关联，都可以作为命题逻辑中的真假命题来加以处理。
-    <span class="src">—— 沃伦·麦卡洛克、沃尔特·皮茨，《神经活动中内在思想的逻辑演算》（1943 年核心命题大意）</span>
-  </blockquote>
+  <div class="key-thesis">
+    <span class="kt-label">核心命题</span>
+    <p>把神经活动看成全或无的阶跃事件，神经事件及其彼此关联就能当作命题逻辑里的真假值来处理。</p>
+  </div>
+  <p class="provenance"><b>出处与口径：</b>据沃伦·麦卡洛克与沃尔特·皮茨《神经活动中内在思想的逻辑演算》（1943）的核心论点转述，非逐字引文；本页决策线台为简化教学示意模型，用于演示线性判别边界与 XOR 的几何限制。</p>
   <p>一旦把脉冲翻译成真假值，奇迹便顺理成章地发生了。调节阈值 <code>θ</code> 与连接方式，几个简陋的二值神经元立刻能拼出数字电路里的全部基本零件：把两个输入各自给 <code>1</code> 票、阈值设为 <code>2</code>，它就只在两路同时活跃时点火，这正是「与门」（<code>AND</code>）；把阈值降到 <code>1</code>，任一输入活跃就能过关，这就成了「或门」（<code>OR</code>）；再借助抑制性连接把高电平翻转为低电平，就得到了「非门」（<code>NOT</code>）。大脑的思考第一次在纸面上露出了可被精确演算的骨架。</p>
 
-  <h2><span class="h2no">2.2</span>图灵与冯·诺依曼：大脑与计算机的双向奔赴</h2>
   <p>麦卡洛克和皮茨并不满足于拼出几个孤立的逻辑门。皮茨深受数学家艾伦·图灵（Alan Turing）1936 年论文的影响：图灵证明，一台极其简单的纸带读写机器，只要配备足够长的纸带和状态转移表，就能模拟一切可被算法描述的计算过程。麦卡洛克与皮茨顺着这条思路继续推演，指出只要允许逻辑神经元之间形成循环记忆回路，由这些理想化神经元搭成的网络，其计算能力原则上等价于通用图灵机。</p>
   <p>更有意思的回响发生在工程界。两年后的 1945 年，数学家约翰·冯·诺依曼正在为美国早期电子计算机 EDVAC 起草架构方案。在著名的《EDVAC 报告书初稿》中，冯·诺依曼直接借用了麦卡洛克与皮茨的神经元符号来绘制真空管逻辑部件，并将运算器、控制器与存储器类比为生物神经系统的中枢与突触通路。换句话说，人们今天常说「大脑像一台计算机」，在历史源头上其实是「早期的电子计算机被特意设计成像简化版的大脑」。</p>
   <div class="callout tip">
@@ -328,7 +334,7 @@
     <p>麦卡洛克-皮茨模型最锋利的一刀，是把连续变化的膜电位与精确脉冲时刻全部扔掉，只保留「发与不发」的布尔逻辑。这让我们第一次看清生物组织与通用计算之间的桥梁，但也埋下了一笔隐形债务：在真实皮层里，脉冲频率、发放的先后毫秒差以及突触强度的连续渐变，往往承载着大量并非纯逻辑的信息。</p>
   </div>
 
-  <h2><span class="h2no">2.3</span>罗森布拉特的感知机：给电路装上可学习的权重</h2>
+  <h2><span class="h2no">2.2</span>罗森布拉特的感知机：给电路装上可学习的权重</h2>
   <p>麦卡洛克-皮茨网络虽然在理论上无所不能，却有一个让工程师抓狂的缺口：每条线路怎么连、阈值设多少，全得由人类科学家像焊电路板一样事先算好，网络自己不会从经验里学会任何新本领。到了 1957 年至 1958 年，康奈尔航空实验室的心理学家弗兰克·罗森布拉特（Frank Rosenblatt）决定把「学习」塞进这枚开关里，提出了至今仍回响在深度学习教科书开篇的<b>感知机（Perceptron）</b>。</p>
   <p>罗森布拉特做了一个看似微小的改动：不再要求所有兴奋突触贡献同等的一票，而是给每条输入通路分配一个可正可负、连续变化的权重 <code>w<sub>i</sub></code>，再用一个可调偏置项 <code>b</code>（等价于负阈值 <code>-θ</code>）控制整体松紧。随后，他甚至拉来电工与机械师，用四百个光电管模拟视网膜像素，配上由电动机驱动旋转的电位器来记录权重，造出了重达数吨的实体机器 Mark I。每当机器把一张字母卡片认错，电动机就嗡嗡转动，把连向错误像素的电位器拧低一点，把该亮的连线拧高一点。</p>
   <div class="formula-box">
@@ -338,12 +344,19 @@
   </div>
   <p>公式里的 <code>η</code> 是学习率，<code>y</code> 是标准答案，<code>ŷ</code> 是模型当前猜出的结果。注意它的精妙之处：如果猜对了，<code>y - ŷ = 0</code>，权重纹丝不动；如果本该输出 <code>1</code> 却猜了 <code>0</code>，所有处于活跃状态（<code>x<sub>i</sub> = 1</code>）的权重都会得到正奖励，把判别直线往提高分数的一侧拉近；反之则把权重调小。在几何上，这个过程就像在空间里不断轻推一块直尺，直到它把两类点干净利落地隔在两边。罗森布拉特随后证明了著名的「感知机收敛定理」：只要两类样本之间确实存在一条可分离的直线，这套笨拙而诚实的纠错规则就保证在有限步之内停在一条完美的分界线上。</p>
 
-  <h2><span class="h2no">2.4</span>异或死角与首次 AI 寒冬</h2>
+  <h2><span class="h2no">2.3</span>异或死角与首次 AI 寒冬</h2>
   <p>早期媒体对感知机报以近乎科幻的热情，甚至宣称机器很快就能像人一样行走、交谈与产生自我意识。然而，冷峻的数学很快给这场狂欢泼了一盆冰水。1969 年，麻省理工学院的人工智能先驱马文·明斯基（也是罗森布拉特高中时期的校友）与数学家西摩·佩珀特联手出版了专著《感知机》（<i>Perceptrons</i>）。他们没有去挑剔硬件故障或算力不足，而是像几何学家一样，用严格定理划出了单层感知机的绝对边界。</p>
   <p>他们指出，单层感知机能够胜任的，全部属于「线性可分」问题——在二维平面上，就是能被一刀切开的图形。然而，布尔逻辑里最常见的一个基本门却恰好落在这把直尺之外，那就是「异或门」（<code>XOR</code>）：两个输入不同时输出 <code>1</code>，相同时输出 <code>0</code>。只要把四个角落画在坐标纸上就会发现，两个期望输出 <code>1</code> 的点 <code>(0,1)</code> 与 <code>(1,0)</code> 占住了一条对角线，两个期望输出 <code>0</code> 的点 <code>(0,0)</code> 与 <code>(1,1)</code> 占住了另一条交叉的对角线。你可以把实验台上的直线转过三百六十度、上下平移任意距离，最多也只能答对三个点，第四个点永远被错划到对岸。</p>
   <p>更让生物视觉研究者感到刺痛的是，《感知机》还证明单层网络甚至连「图像里的线条是否连成一片」（连通性）这类极其朴素的整体几何性质都算不出来。这本书的出版像一纸判决书，军事资助方与科研基金迅速撤资，连接主义研究陷入沉寂，史称「第一次人工智能寒冬」。</p>
 
-  <h2><span class="h2no">2.5</span>跨过异或门槛，以及大脑为何不是同步时钟电路</h2>
+  <div class="grey-case">
+    <span class="gc-label">灰区案例 · 1969 年该不该撤掉这根线</span>
+    <p><b>情形：</b>设想你站在 1969 年的实验室走廊，手里拿着刚出版的《感知机》。资助人拦住你问：「既然连 XOR 都学不会，连接主义是不是该停掉？」</p>
+    <p><b>难点：</b>定理只证明了单层线性阈值网络在局部学习规则下的能力上限，它没有、也无法否定多层网络表达 XOR 的可能；可在 1969 年，怎样让隐藏层拿到可用的误差梯度仍是公开难题。悲观者说「理论已经判了死刑」，乐观者说「加一层就解决」，两边都只说了半句。</p>
+    <p><b>判准怎么拉扯：</b>一个否定结果只对它明文限定的模型类成立。把「单层线性边界切不开 XOR」外推成「任何神经网络都不行」，是偷换模型类；但拿「多层可表达」为当时的工程停滞辩护，也绕开了信用分配算法尚未出现的事实。怎样才不偷懒：复述结论时连同模型类、学习规则与时间表一起说清，再指出缺的那一块是隐藏层信用分配，而非激活函数或算力。</p>
+  </div>
+
+  <h2><span class="h2no">2.4</span>跨过异或门槛，以及大脑为何不是同步时钟电路</h2>
   <div class="callout crit">
     <span class="tag">正面拆解局限 · 多层网络如何把直线折成多边形</span>
     <p>明斯基与佩珀特的数学证明完全正确，但后世常被误读为「神经网络永远做不到 XOR」。事实上，只要在输入层与输出层之间加进一层<b>隐藏单元（构成多层感知机 MLP）</b>，异或死角立刻迎刃而解：第一个隐藏神经元学会 <code>OR</code> 门，划出一条直线保留 <code>(0,1),(1,0),(1,1)</code>；第二个隐藏神经元学会 <code>NAND</code> 门，划出另一条平行直线只挡掉 <code>(1,1)</code>；最后输出层的 <code>AND</code> 神经元把两者汇总，等于用两条直线在平面上折出一条狭长走廊，恰好把 <code>(0,1)</code> 和 <code>(1,0)</code> 夹在中间而将另外两点排除在外。</p>
@@ -385,7 +398,7 @@
         <circle cx="622" cy="54" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
       </svg>
     </div>
-    <figcaption class="fig-cap"><b>图 2-1 · 多层网络如何折出 XOR 带状走廊（教学示意）：</b>单个感知机只能画一条直线；两层网络先由两个隐藏元分别切去左下角 (0,0) 与右上角 (1,1)，再交由输出层做「与」汇总，从而稳稳圈住对角上的两个 1。</figcaption>
+    <figcaption class="fig-cap"><b>图 2-1 · 多层网络如何折出 XOR 带状走廊（几何构造）：</b>单个感知机只能画一条直线；两层网络先由两个隐藏元分别切去左下角 (0,0) 与右上角 (1,1)，再交由输出层做「与」汇总，从而稳稳圈住对角上的两个 1。</figcaption>
   </figure>
   <p>既然多层前馈网络能跨过异或门槛，那大脑里另一件同样基础的事又该如何解释——记忆究竟存在哪里？在没有外部硬盘的大脑皮层里，神经元之间不仅单向传递逻辑，还彼此织成错综复杂的双向回环。下一章，我们将离开前馈分类器，走进赫布学习与霍普菲尔德的能量谷。</p>
 </section>
@@ -393,37 +406,37 @@
 <hr class="rule">
 
 <section class="prose">
-  <h2><span class="h2no">2.Q</span>小测：把直觉钉牢</h2>
+  <h2><span class="h2no">2.Q</span>决策线复核：AND 与 XOR 之间隔着什么</h2>
 </section>
 
 <div class="quiz" data-answer="b">
   <span class="qno">QUIZ 01 · 模型演进</span>
   <p class="q-text">对比 1943 年麦卡洛克-皮茨神经元与 1958 年罗森布拉特感知机，两者最核心的架构差异在于什么？ <span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>麦卡洛克-皮茨模型输出连续电压曲线，感知机则退化为只输出 0 或 1 的开关</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>麦卡洛克-皮茨模型依赖人工事先写死连接与阈值，感知机引入了连续权重与根据错误自动改参的学习规则</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>麦卡洛克-皮茨模型原生就能解决 XOR 问题，感知机因为去掉了抑制输入而失去了该能力</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>感知机完整保留了钠钾离子通道微分方程，麦卡洛克-皮茨模型则忽略了离子通道</span></button>
-  <div class="explain"><b>解析：</b>两者都将输出简化为阶跃（<code>0/1</code>），也都没有保留离子通道微分方程。麦卡洛克-皮茨的重点是用固定逻辑元件证明神经元可做通用布尔计算；罗森布拉特的关键跃迁在于引入了可连续调节的突触权重 <code>w<sub>i</sub></code> 与纠错更新规则，让系统可以自己从样本中学会分界线。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>感知机保留了连续的膜电位波形，麦卡洛克-皮茨只保留 0 与 1 的发放状态</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>麦卡洛克-皮茨靠人工写死连接与阈值，感知机增加了连续权重与纠错学习规则</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>麦卡洛克-皮茨能解 XOR，感知机因为删掉了抑制性输入才丢掉这一能力</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>感知机把每个突触写成钠钾通道方程，麦卡洛克-皮茨只画了逻辑门符号</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>容易把「更晚出现的感知机」想成保留了连续膜电位，或者以为后者连抑制性连接都删了。</span><span class="ex-step"><b>判准｜</b>两者都把输出压成 0 或 1，也都没有保留离子通道微分方程。麦卡洛克-皮茨的贡献是用固定逻辑元件证明网络可做通用布尔计算；罗森布拉特的关键改动是给每条输入配上可正可负的连续权重，并规定「错一次就按误差改权重」。</span><span class="ex-step"><b>回看｜</b>在决策线台切到 AND，点「单步感知机学习」：每轮只把被误分点相关的 w<sub>1</sub>、w<sub>2</sub>、b 推一点，正确数从 2/4 爬到 4/4；固定阈值的逻辑开关没有这套自动改参规则。</span></div>
 </div>
 
 <div class="quiz" data-answer="d">
   <span class="qno">QUIZ 02 · 几何死角</span>
   <p class="q-text">在二维特征平面 <code>[0, 1] × [0, 1]</code> 上，为什么单层感知机永远无法学会完整的 XOR（异或）函数？ <span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为 XOR 的真值表包含 4 个输入点，超出了单层感知机最多处理 3 个样本的容量限制</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为感知机的学习率 η 必须设为固定常数，无法在二维平面上旋转直线的斜率</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为感知机缺少偏置项 b，所有决策直线都必须死死穿过坐标原点 (0,0)</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为输出为 1 的 (0,1)、(1,0) 与输出为 0 的 (0,0)、(1,1) 分别位于两条交叉的对角线上，不存在能把两类分开的单一直线</span></button>
-  <div class="explain"><b>解析：</b>单层感知机有偏置项 <code>b</code>（可自由平移直线），也能通过权重调整任意斜率；它的根本局限在于判别边界永远只是一条直线（线性超平面）。XOR 的正负两类在平面上形成交叉对角线，在几何上属于「线性不可分」，因此单层直线最多答对 3 个点。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>XOR 有四个输入点，超出了单层感知机最多只能处理三个样本的容量</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>学习率 η 只能取固定常数，因此决策直线的斜率无法在平面上旋转</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>感知机没有偏置项 b，所有决策直线都被迫穿过坐标原点 (0,0)</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>两类样本各占一条交叉对角线，平面上不存在能同时分开它们的单一直线</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把「学不会 XOR」怪到样本太少、学习率太死或少了偏置项上，这都是把几何限制误诊成调参问题。</span><span class="ex-step"><b>判准｜</b>单层感知机有偏置 b，也能通过调整 w<sub>1</sub>、w<sub>2</sub> 得到任意斜率；它的判别边界永远只是一条直线。XOR 的两个 1 在 (0,1)、(1,0)，两个 0 在 (0,0)、(1,1)，正负样本沿两条对角线交叉分布，任何直线都至少要错一个点。</span><span class="ex-step"><b>回看｜</b>在决策线台切到 XOR，把 w<sub>1</sub> 从 -2 拖到 +2、b 拖到两端：右上角的正确数始终卡在 3/4；点「自动寻找最优直线」，权重仍会在几组边界之间来回换，停不下来。</span></div>
 </div>
 
 <div class="quiz" data-answer="a">
   <span class="qno">QUIZ 03 · 科学边界</span>
-  <p class="q-text">尽管麦卡洛克-皮茨模型启发了现代电子计算机架构，但当我们用它反观真实生物大脑时，下列哪一项是最关键的失真之处？ <span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>真实大脑神经元异步并行活动、没有全局同步时钟，且树突整合与突触传递富含连续模拟与时间动力学细节</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>真实大脑完全不存在「兴奋」与「抑制」两类作用相反的突触连接</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>真实大脑只处理前馈信号，不可能形成任何包含记忆循环的反馈回路</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>单颗生物神经元的输出永远是随机噪音，根本没有任何阈值发放现象</span></button>
-  <div class="explain"><b>解析：</b>大脑当然有兴奋/抑制突触、阈值发放现象以及庞大的反馈回路；「粉色逻辑机」最大的抽象失真，是把大脑当成跟数字芯片一样靠统一时钟节拍同步翻转的离散布尔电路，抹去了异步时序、树突非线性与连续模拟调制。</div>
+  <p class="q-text">尽管麦卡洛克-皮茨模型启发了现代电子计算机架构，但用它反观真实生物大脑时，下列哪一项是最关键的失真？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>真实皮层异步工作、没有全局同步时钟，树突与突触保留连续时间动力学</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>真实神经元只做模拟电压求和，从不出现全或无式的阶跃式发放</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>真实大脑中抑制性中间神经元占比极低，无法形成有效的负反馈</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>真实神经元每次发放的峰值高低各不相同，因此不能当作二值逻辑门</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>常把「像电脑」读成「大脑靠同步时钟翻转」，或反过来用膜电位的连续性否认全或无脉冲。</span><span class="ex-step"><b>判准｜</b>真实皮层既有兴奋性也有抑制性突触，抑制性中间神经元约占两成，脉冲也确实是全或无；真正被逻辑开关图景抹掉的，是异步并行、无中央节拍的时间组织，以及树突局部非线性、突触延迟与神经调质对回路的连续改写。</span><span class="ex-step"><b>回看｜</b>在决策线台来回切换 AND、OR、NAND：静态真值表能被一条直线切开；但同一颗运动皮层神经元在真实伸手任务中会随准备、执行与方向改变发放时序，没有哪条固定的逻辑线能概括它。</span></div>
 </div>
 
 <div class="workbench" style="margin-top:26px;">
@@ -434,7 +447,15 @@
   </div>
   <div class="wb-body">
     <label for="ch02-memo" class="sr-only">第 02 章实验批注</label>
-    <textarea class="memo" id="ch02-memo" data-note="ch02-note" rows="5" placeholder="记下你在感知机实验台上的观察：比如切换到 XOR 时哪些点总是互相扯后腿，或者如果让你设计两个隐藏神经元，它们各自应该切掉哪个角落？"></textarea>
+    <textarea class="memo" id="ch02-memo" data-note="ch02-note" rows="5" placeholder="① 我卡住的读数：&#10;② 下一步回拉：&#10;③ 何时回看："></textarea>
+<details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>切到 XOR 后，把 w<sub>1</sub>、w<sub>2</sub> 各拖到 +2、b 拉到 -2.5，直线斜着切过，仍只对 3/4；单步学习 10 轮，权重来回换，正确数停在 3/4。下一步画两个隐藏元各切一个角，明早回看。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>XOR 线性不可分，单层感知机不行，加深网络就好了。</p><p class="ne-why">病在哪：只有结论，没有你拖过哪个参数、看到哪几个点被误分，也没有下一步动作与回看时间。</p></div>
+      </div>
+    </details>
+
   </div>
   <div class="wb-foot">
     <button class="btn ghost small" type="button" data-note-clear="ch02-note">清空本章批注</button>

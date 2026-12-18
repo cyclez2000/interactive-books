@@ -6,14 +6,14 @@
   "use strict";
 
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-emperor.html",  num: "01", part: "PART I · 紫禁城里的平衡", title: "皇帝与他的文官集团", en: "THE WANLI EMPEROR", tool: "御前分拣台", blurb: "十岁登极，二十四岁倦怠。皇帝不是想做什么就做什么的人，而是一个必须把私人愿望翻译成公共礼仪的制度符号。" },
-    { id: "ch02", file: "ch02-balance.html",  num: "02", part: "PART I · 紫禁城里的平衡", title: "首辅的平衡术",       en: "THE FIRST GRAND SECRETARY", tool: "首辅平衡术", blurb: "文官集团一半讲道德、一半讲利益。首辅的工作不是实现理想，而是让「阳」与「阴」勉强共存。" },
+    { id: "ch01", file: "ch01-emperor.html",  num: "01", part: "PART I · 紫禁城里的平衡", title: "皇帝与他的文官集团", en: "THE WANLI EMPEROR", tool: "御前分拣台", blurb: "十岁登极，二十四岁倦怠。皇帝想把私人愿望变成决定，得先把它翻译成公共礼仪；他是被这套符号供起来的制度角色。" },
+    { id: "ch02", file: "ch02-balance.html",  num: "02", part: "PART I · 紫禁城里的平衡", title: "首辅的平衡术",       en: "THE FIRST GRAND SECRETARY", tool: "首辅平衡术", blurb: "文官集团一半讲道德、一半讲利益。首辅的工作，是让「阳」与「阴」勉强共存，理想则要往后放。" },
     { id: "ch03", file: "ch03-reform.html",   num: "03", part: "PART I · 紫禁城里的平衡", title: "世间已无张居正",     en: "NO SECOND ZHANG JUFENG", tool: "改革悖论仪表盘", blurb: "考成、清丈、一条鞭：一场技术性的改革，靠个人权威运转，也在个人死后被系统反噬。" },
-    { id: "ch04", file: "ch04-ancestor.html", num: "04", part: "PART II · 祖宗的影子",   title: "活着的祖宗",         en: "THE LIVING ANCESTOR", tool: "礼仪日历", blurb: "「祖宗成法」不是一叠旧文件，而是可以否决皇帝的活权威。礼仪不是形式，是合法性的分配装置。" },
+    { id: "ch04", file: "ch04-ancestor.html", num: "04", part: "PART II · 祖宗的影子",   title: "活着的祖宗",         en: "THE LIVING ANCESTOR", tool: "礼仪日历", blurb: "「祖宗成法」是能对皇帝说不的活权威，远非一叠旧文件；礼仪则是合法性的分配装置，并非空排场。" },
     { id: "ch05", file: "ch05-magistrate.html", num: "05", part: "PART III · 三种失败的解法", title: "古怪的模范官僚", en: "THE MODEL OFFICIAL", tool: "海瑞判词台", blurb: "道德上无懈可击，行政上寸步难行。清官的正义越纯粹，越难被这套官僚系统容纳。" },
     { id: "ch06", file: "ch06-general.html",  num: "06", part: "PART III · 三种失败的解法", title: "孤独的将领",     en: "THE LONELY GENERAL", tool: "鸳鸯阵配置台", blurb: "募兵、编制、训练、火器——军事技术需要制度供养。靠山一倒，体系连同方法一起瓦解。" },
     { id: "ch07", file: "ch07-thinker.html",  num: "07", part: "PART III · 三种失败的解法", title: "自相冲突的哲学家", en: "THE CONTRADICTORY PHILOSOPHER", tool: "矛盾罗盘", blurb: "批评假道学，却依赖士绅供养；肯定个人欲望，却只能用儒家语言说话。他既是传统的叛徒，也是传统的产物。" },
-    { id: "ch08", file: "ch08-diagnosis.html", num: "08", part: "PART IV · 大历史观",      title: "大历史观与诊断书",   en: "MACRO-HISTORY", tool: "1587 诊断书", blurb: "把镜头拉远：七个人的失败不是道德问题，而是结构问题。最后一个工作台，把责任放回制度。" }
+    { id: "ch08", file: "ch08-diagnosis.html", num: "08", part: "PART IV · 大历史观",      title: "大历史观与诊断书",   en: "MACRO-HISTORY", tool: "1587 诊断书", blurb: "把镜头拉远：七个人的失败，根子在结构而非道德。最后一个工作台，把责任放回制度。" }
   ];
 
   const KEY_PROGRESS = "wanli-progress";

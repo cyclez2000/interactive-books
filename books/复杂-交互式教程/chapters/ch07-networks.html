@@ -6,6 +6,7 @@
 <title>第七章 · 网络：六度与枢纽 — 《复杂》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch07">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第七章 · THE SCIENCE OF NETWORKS</p>
     <span class="opener-num" aria-hidden="true">07</span>
     <h1>网络：六度与枢纽</h1>
-    <p class="lede">90 个节点的三种连法，命运截然不同：有的像均匀的渔网，有的"人人六步可达"，还有的长出了少数几座超级枢纽。切换一下模型，看"结构"如何决定一切。</p>
+    <p class="lede">同样 90 个节点：WS 小世界、ER 随机图、BA 无标度，分别点同一个位置的节点，3 跳内覆盖的比例、最远跳数与 σ 读数各不相同。枢纽从哪来、又为什么一碰就碎？先点一个普通节点，看色带铺开。</p>
     <p class="bookmap">原书对应：<b>第 15 章 The Science of Networks</b> 与 <b>第 16 章 Applying Network Science to Real-World Networks</b></p>
   </header>
 
   <!-- ============ 实验：网络探索器 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：在 WS 小世界（重连概率 β=0.12）点一个普通节点，3 跳内能覆盖多少百分比？切到 BA 无标度后，先点一个普通节点、再点枢纽，最远跳数会差多少？切换模型后等布局重排，再读数。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 07 · 网络探索器</h2>
@@ -76,16 +82,27 @@
       <span class="stat">小世界指标 σ<b class="cyan" id="netSigma">—</b></span>
       <span class="stat">最大连通分量<b class="plain" id="netBig">—</b></span>
     </div>
-    <p class="panel-note" id="netInfo">操作提示：点一个节点开始"扩散"；再点空白处取消。切换模型后布局会重新自组织，稍等一两秒。</p>
+    <p class="panel-note" id="netInfo">先猜：在 WS 小世界（β=0.12）点一个普通节点，3 跳内能覆盖多少百分比？切到 BA 后再点一个枢纽，最远跳数会降吗？切换模型后布局要重排，等一两秒再读数。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
-  <section class="prose">
-    <h2><span class="h2no">7.1</span>六度分隔：一个小实验，一个大概念</h2>
-    <p>1967 年，社会心理学家斯坦利·米尔格拉姆（Stanley Milgram）做了那个后来被无数次转述的实验：把信件交给内布拉斯加州的随机居民，请他们通过熟人链转交给波士顿的一位股票经纪人。到达的信件平均经过约 <strong>6 个中间人</strong>——"六度分隔"的说法由此而来。</p>
-    <p>这个实验在方法论上后来被反复挑刺（大部分信根本没送达，选择偏差严重），但结论方向被大规模数据反复证实：社交网络上的平均距离小得惊人。为什么？因为只要每个人认识大约一百来个彼此不重合的人，最优策略下的"可及范围"就以指数增长：100¹、100²、100³……五六跳就足以覆盖几十亿量级。<em>短路径不是巧合，是网络数学的必然后果。</em></p>
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">随机删很难删到枢纽，定向删却专打网络的承重墙。</p>
+  </div>
 
-    <h2><span class="h2no">7.2</span>三种网络模型，三种命运</h2>
+  <section class="prose">
+    <h2><span class="h2no">7.1</span>从一次点击开始：色带铺到第几跳</h2>
+    <p>在实验 07 点一个节点：它变红，1 跳邻居是琥珀色，2 跳绿色，3 跳青色。状态栏会报出「可达多少、其中百分之几在 3 跳以内、最远几跳」。先别管公式——盯住色带铺开的速度，再切到 BA 网络选枢纽点一次，比较两串读数。</p>
+    <p>「六度分隔」的经典版本来自 1967 年斯坦利·米尔格拉姆（Stanley Milgram）的信件实验：把信交给内布拉斯加州的随机居民，请他们通过熟人链转交给波士顿的一位股票经纪人；到达的信平均经过约 6 个中间人。这个实验后来因送达率低、选择偏差被反复挑刺，但结论方向被大规模数据反复证实：社交网络上的平均距离小得惊人。</p>
+    <p>原因并不神秘：只要每个人认识约一百个彼此不重合的人，可及范围就按 100¹、100²、100³ 增长，五六跳足以覆盖几十亿量级。短路径来自网络数学的指数增长，不该记在巧合账上。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>网络的集体命运由拓扑决定：聚类与短路径可以并存，枢纽既是随机容错的来源，也是定向打击的软肋。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应米歇尔原书第 16 章关于六度分隔、Watts–Strogatz 小世界模型、Barabási–Albert 无标度网络与「鲁棒但脆弱」的讨论；Milgram 实验的方法学争议见原书与所引文献。中文为教程转述。</p>
+
+        <h2><span class="h2no">7.2</span>三种网络模型：ER、WS、BA 的对照读数</h2>
     <p>把关系抽象成"点和线"，网络科学用三个基准模型给现实网络做比对照：</p>
     <ul>
       <li><strong>ER 随机图</strong>（Erdős–Rényi, 1959）：每对节点以固定概率连边。看似无结构，却藏着一条漂亮的相变：当平均度超过 1，一个"巨型连通分量"会突然涌现——连"随机连接"都能长出涌现。</li>
@@ -98,7 +115,7 @@
       <p>"无标度"曾经被宣布为"普适定律"，但后续研究用更严格的统计检验发现：许多真实网络的度分布<strong>并非纯幂律</strong>，更像是幂律与其他分布的混合。枢纽确实普遍存在，但"一切都服从幂律"的口号已被收回不少。米歇尔特别提醒读者：<em>面对漂亮的普适断言，先问统计检验做了什么假设。</em></p>
     </div>
 
-    <h2><span class="h2no">7.3</span>鲁棒，但也脆弱</h2>
+    <h2><span class="h2no">7.3</span>鲁棒但脆弱：随机删与定向删的两种结局</h2>
     <p>三种结构对"打击"的反应天差地别。2000 年，Albert、Jeong 与 Barabási 做了一组现在已成经典的模拟：</p>
     <ul>
       <li>在无标度网络上<strong>随机</strong>拿掉节点——网络几乎毫发无损。因为你很难碰巧打中那少数几个枢纽，随便断电断的也是普通节点。</li>
@@ -106,50 +123,78 @@
     </ul>
     <p>"<strong>鲁棒但脆弱</strong>"（robust yet fragile）成了网络思维的招牌警句：对随机故障的稳健，与对定向攻击的脆弱，是同一种结构的两面。互联网对随机路由器故障极其顽强，但针对几个关键交换中心——或电网中的几根关键高压线——的打击可以引发级联崩塌。</p>
 
-    <h2><span class="h2no">7.4</span>结构决定动力学</h2>
+    <h2><span class="h2no">7.4</span>结构决定动力学：同一套规则，换个网络</h2>
     <p>邓肯·瓦茨（Duncan Watts）在《六度》中把这门学科的核心论点讲得很清楚：<strong>同样的个体、同样的行为规则，放上不同形状的网络，集体命运可以完全不同</strong>。信息、病毒、恐慌、金融风险，都在网络上旅行，而网络的形状——均匀还是带枢纽、聚类还是长路径——决定了它们扩散的速度与规模。</p>
-    <p>这句话在下一章之后的疫情模拟里，将变成可以亲手验证的事。也正是在这个意义上，网络科学把第 1 章的"涌现"从隐喻变成了可以测量的结构：<em>群体的行为，是节点行为与网络拓扑的函数。</em></p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 谁算「枢纽」</span>
+      <p><b>情形：</b>设想某城只有一批疫苗，网络模型说按连接度排序、优先给枢纽接种最省。可数据里的「连接度」只记录了工作场所与通勤接触，没有算进养老院、慢性病房与社区志愿者的接触；照这个度排序，最先打上的可能是一群已经在家办公的中层。</p>
+      <p><b>难点：</b>数学结论依赖「度」的定义。模型里删掉一个枢纽能切断很多路径；现实里一个被算作枢纽的人，可能只是一个联系多、却不常接触易感者的节点。</p>
+      <p><b>判准怎么拉扯：</b>效率标准（单位疫苗减少多少传播）、公平标准（高风险与低接触者各得多少保护）与数据可用性互相拉扯。判得不偷懒，得先说明用的是哪张接触网络、漏掉了哪类边，再把「保护最脆弱者」写进目标函数重新排一次。</p>
+    </div>
+    <p>这些机制在下一章的疫情模拟里，会变成可以亲手验证的事。也正是在这个意义上，网络科学把第 1 章的「涌现」从隐喻变成了可以测量的结构：<em>群体的行为，是节点行为与网络拓扑的函数。</em></p>
   </section>
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">7.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">7.5</span>读图复核：色带、枢纽与两种删法</h2>
   </section>
-
   <div class="quiz" data-answer="c">
     <span class="qno">第 1 题</span>
-    <p class="q-text">小世界网络区别于纯随机网络的两个"签名"是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 平均度很高 + 直径很大</button>
-    <button class="opt" type="button" data-k="b">B. 节点极少 + 完全连通</button>
-    <button class="opt" type="button" data-k="c">C. 聚类系数高（局部像社区）+ 平均路径短（全局像六度）</button>
-    <button class="opt" type="button" data-k="d">D. 度分布一定是幂律</button>
-    <p class="explain">Watts–Strogatz 的核心发现：仅需少量随机重连，就能同时保留规则网络的高聚类、获得随机网络的短路径。实验里把 β 从 0 慢慢调大，你能看到路径长度先崩、聚类后崩。</p>
+    <p class="q-text">WS 小世界网络区别于纯随机网络的两个签名是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 平均度很高，同时网络的直径也很大</button>
+    <button class="opt" type="button" data-k="b">B. 节点很少，却彼此两两全部直接相连</button>
+    <button class="opt" type="button" data-k="c">C. 聚类系数高，平均路径长度却很短</button>
+    <button class="opt" type="button" data-k="d">D. 度分布一定是幂律，而且尾部很肥</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「小世界」听成「节点少、直径大」，或者以为它必然带幂律；真实网络的签名不在规模，而在高聚类与短路径能否同时出现。</span>
+      <span class="ex-step"><b>判准｜</b>关键看两个读数一起变：WS 从规则环少量重连后，平均路径长度先崩、聚类系数后崩，于是 σ 读数升高。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 07 选 WS，把「重连概率 β」从 0 推到 0.12：盯「平均路径长度」与「聚类系数」两行，看哪个先掉；再看「小世界指标 σ」是否大于 1。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 2 题</span>
-    <p class="q-text">BA 无标度网络中的枢纽是怎么长出来的？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 被设计师特别指定的</button>
-    <button class="opt" type="button" data-k="b">B. 网络生长时，新节点倾向于连接已经很"热门"的节点——优先连接，富者愈富</button>
-    <button class="opt" type="button" data-k="c">C. 纯属随机巧合，无法解释</button>
-    <button class="opt" type="button" data-k="d">D. 枢纽之间的边是后来才加上去的</button>
-    <p class="explain">生长 + 优先连接，两个简单机制就复现出真实网络的度分布长尾。你在实验里把 m 从 1 调到 3，会发现枢纽没那么极端——因为新节点的连边越多，"赢者通吃"就越弱。</p>
+    <p class="q-text">BA 无标度网络里的枢纽是怎么长出来的？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 由设计者预先指定，再补上连边</button>
+    <button class="opt" type="button" data-k="b">B. 新节点优先连已经很热门的节点</button>
+    <button class="opt" type="button" data-k="c">C. 所有节点随机连边，只是巧合</button>
+    <button class="opt" type="button" data-k="d">D. 枢纽之间的边在最后统一加上</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>以为枢纽是设计出来的或随机的；BA 里没有中心调度，只有「新节点更愿意连已经连得多的节点」。</span>
+      <span class="ex-step"><b>判准｜</b>关键在生长 + 优先连接：连接越多越容易被新边选中，正反馈把少数节点推成枢纽，度分布出现长尾。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 07 切到 BA，点最大的枢纽读它的度；再把「新节点连边数 m」从 1 改到 3，看度分布图上的尾巴是否变短。</span>
+    </p>
+  </div>
+  <div class="quiz" data-answer="a">
+    <span class="qno">第 3 题</span>
+    <p class="q-text">「鲁棒但脆弱」对无标度网络意味着什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 随机删影响很小，定向删枢纽会碎裂</button>
+    <button class="opt" type="button" data-k="b">B. 随机删和定向删造成的破坏差不多大</button>
+    <button class="opt" type="button" data-k="c">C. 节点越多，网络就越安全、越难拆</button>
+    <button class="opt" type="button" data-k="d">D. 均匀网络对定向攻击同样毫无防备</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「鲁棒」与「脆弱」当成矛盾，或者把随机删的稳健直接推广到定向攻击；同一种结构，两种删法的结局相反。</span>
+      <span class="ex-step"><b>判准｜</b>关键在度分布的异质性：随机删大概率打中普通节点，定向删专挑枢纽；枢纽一倒，大量路径同时断。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 07 切到 BA，先点一个普通节点扩散，再点一个度最大的枢纽，比较「可达」与「最远」两行读数；然后把 m 调到 1，看这套差别是否变弱。</span>
+    </p>
   </div>
 
-  <div class="quiz" data-answer="d">
-    <span class="qno">第 3 题</span>
-    <p class="q-text">"鲁棒但脆弱"的含义是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 网络对任何攻击都毫无防备</button>
-    <button class="opt" type="button" data-k="b">B. 节点越多越安全</button>
-    <button class="opt" type="button" data-k="c">C. 随机故障和定向攻击的杀伤力等价</button>
-    <button class="opt" type="button" data-k="d">D. 对随机故障极其稳健，但对定向打击枢纽极度脆弱——同一种结构的两面</button>
-    <p class="explain">均匀网络没有"死穴"但也毫无冗余之外的韧性；无标度网络靠枢纽获得惊人的随机容错，代价是枢纽一旦失守，连通性瞬间瓦解。理解这一点，是网络时代的安全、公卫、金融的必修课。</p>
+  <div class="note voice-note">
+    <span class="note-t">手记 · 一次点击的两个读数 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>写清你点的是哪个模型、哪个位置，再记两个读数；最后写一个你原先猜错的地方。</p>
+    <textarea class="memo" data-refit-note="ch07" rows="5" aria-label="第 07 章手记" placeholder="① 点的位置与度：&#10;② 关键读数：&#10;③ 与预期差在哪："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>我先在 WS（β=0.12）点普通节点，最远 4 跳、3 跳内过半；切到 BA 后点一个度很大的枢纽，最远降到 3 跳。下次把 β 拖到 0，看平均路径长度会不会立刻弹回一长串。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>网络很重要，枢纽很关键，结构决定命运。</p><p class="ne-why">病在哪：没有模型、没有读数，也没写清下一步拨哪个参数。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
     <span class="note-t">带着这些继续</span>
-    <p>BA 网络的"枢纽"从哪里冒出来的那句"富者愈富"，其实预告了一个更普遍的数学形状：<strong>幂律</strong>。下一章我们将拿起双对数坐标纸，看看它如何横跨城市、地震和老鼠与大象的新陈代谢。</p>
+    <p>BA 网络里「富者愈富」长出的长尾，预告了一个更普遍的数学形状：<strong>幂律</strong>。下一章换一张双对数坐标纸，看同一条长尾怎样横跨城市、地震与老鼠到大象的代谢率。</p>
   </div>
 
   <footer class="pagefoot">
@@ -162,6 +207,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -467,7 +513,7 @@
     const i = nearestNode(s.toLocal(e));
     if (i < 0) {
       highlight = null;
-      document.getElementById("netInfo").textContent = "已取消高亮。点一个节点重新开始扩散。";
+      document.getElementById("netInfo").textContent = "已取消高亮：再分别点 BA 的枢纽与普通节点，比一比 3 跳覆盖谁多？";
     } else {
       const dist = bfs(i);
       highlight = { src: i, dist: dist };
@@ -477,7 +523,7 @@
       }
       document.getElementById("netInfo").textContent =
         "从节点 " + i + "（度 " + deg[i] + "）出发：可达 " + reach + "/" + N +
-        "，其中 " + (within3 / reach * 100).toFixed(0) + "% 在 3 跳以内，最远 " + far + " 跳。";
+        "，其中 " + (within3 / reach * 100).toFixed(0) + "% 在 3 跳以内，最远 " + far + " 跳。再切到 ER 点同一位置，最远跳数会变大吗？";
     }
     draw();
   });

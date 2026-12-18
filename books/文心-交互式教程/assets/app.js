@@ -6,14 +6,14 @@
   "use strict";
 
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-chufa.html", num: "01", part: "PART I · 读与感", title: "触发：从生活到书", en: "THE ART OF TRIGGERING", tool: "触发分拣台", blurb: "读书贵有新得，作文贵有新味。真正的触发，是书里的一句话撞上了你生活里的一件事。" },
-    { id: "ch02", file: "ch02-yugan.html", num: "02", part: "PART I · 读与感", title: "语感：词句的分寸", en: "THE SENSE OF LANGUAGE", tool: "词语诊断台", blurb: "近义词并不相等。轻重、褒贬、搭配、声音差一点，意思就偏了。" },
-    { id: "ch03", file: "ch03-timu.html", num: "03", part: "PART II · 写与构", title: "题目与内容：写什么", en: "TOPIC AND CONTENT", tool: "题目配对台", blurb: "先有内容，后有题目。作文是生活的一部分，不是生活的点缀。" },
-    { id: "ch04", file: "ch04-zuzhi.html", num: "04", part: "PART II · 写与构", title: "文章的组织：骨架与接榫", en: "ORGANIZING THE ESSAY", tool: "段落排序台", blurb: "材料排对了顺序才有意义；段落之间要有接榫，让读者的脚一路踩得实。" },
-    { id: "ch05", file: "ch05-bingyuan.html", num: "05", part: "PART III · 改与声", title: "文章病院：诊断与修改", en: "THE ESSAY HOSPITAL", tool: "病文诊断台", blurb: "成分残缺、搭配不当、重复啰嗦、逻辑跳跃——好文章是改出来的。" },
-    { id: "ch06", file: "ch06-yudiao.html", num: "06", part: "PART III · 改与声", title: "语调与诗：声音的意义", en: "TONE AND VERSE", tool: "语调实验室", blurb: "同一句话，语气不同，意思就不同。诗要读出声，声音也是意思。" },
-    { id: "ch07", file: "ch07-biji.html", num: "07", part: "PART IV · 读与品", title: "读书笔记：读法决定收获", en: "READING NOTES", tool: "笔记归档台", blurb: "笔记不是抄书。带着问题读、按目的记，书才真正变成你的。" },
-    { id: "ch08", file: "ch08-jianshang.html", num: "08", part: "PART IV · 读与品", title: "鉴赏与风格：品出自己的话", en: "APPRECIATION AND STYLE", tool: "鉴赏座谈会", blurb: "说得出「哪里好、怎么好」，才算真的读懂。最后，写一份自己的读写计划。" }
+    { id: "ch01", file: "ch01-chufa.html", num: "01", part: "PART I · 读与感", title: "触发：从生活到书", en: "THE ART OF TRIGGERING", tool: "触发分拣台", blurb: "十条札记摊上桌：书里一句、生活一件、新得一点，三样都在才算触发。" },
+    { id: "ch02", file: "ch02-yugan.html", num: "02", part: "PART I · 读与感", title: "语感：词句的分寸", en: "THE SENSE OF LANGUAGE", tool: "词语诊断台", blurb: "三个近义词都说得通，只有一个和这一句配。轻重、褒贬、搭配、声音，逐把尺称。" },
+    { id: "ch03", file: "ch03-timu.html", num: "03", part: "PART II · 写与构", title: "题目与内容：写什么", en: "TOPIC AND CONTENT", tool: "题目配对台", blurb: "先有内容，后有题目；题目划定范围，内容从生活里来。" },
+    { id: "ch04", file: "ch04-zuzhi.html", num: "04", part: "PART II · 写与构", title: "文章的组织：骨架与接榫", en: "ORGANIZING THE ESSAY", tool: "段落排序台", blurb: "六段打乱的寄信短文：排好次序，还要找出段与段之间的接榫。" },
+    { id: "ch05", file: "ch05-bingyuan.html", num: "05", part: "PART III · 改与声", title: "文章病院：诊断与修改", en: "THE ESSAY HOSPITAL", tool: "病文诊断台", blurb: "八张病卡里有一张没病。先说出病名与病因，再动那一处。" },
+    { id: "ch06", file: "ch06-yudiao.html", num: "06", part: "PART III · 改与声", title: "语调与诗：声音的意义", en: "TONE AND VERSE", tool: "语调实验室", blurb: "同一句「你来了」，喊出来和低声说是两个意思。读出声，听语调。" },
+    { id: "ch07", file: "ch07-biji.html", num: "07", part: "PART IV · 读与品", title: "读书笔记：读法决定收获", en: "READING NOTES", tool: "笔记归档台", blurb: "六个阅读情境，六种笔记形式。合上书能用自己的话说一遍，才叫记下。" },
+    { id: "ch08", file: "ch08-jianshang.html", num: "08", part: "PART IV · 读与品", title: "鉴赏与风格：品出自己的话", en: "APPRECIATION AND STYLE", tool: "鉴赏座谈会", blurb: "四段短文辨风格，三条评语改具体。把「好」落到字句与效果上。" }
   ];
 
   const STORE = "wenxin";

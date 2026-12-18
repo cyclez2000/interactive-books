@@ -161,7 +161,7 @@
 <p class="kicker">PART IV · 推断、奖励与决策</p>
 <p class="chapno">第 <b>09</b> 章 · 概率论与贝叶斯大脑 · <span class="coords">模型尺度：规范目标层</span></p>
 <h1>所知所见定策略：<br>概率论与贝叶斯大脑</h1>
-<p class="lede">前面八章问的都是「大脑用什么电路和编码在工作」，这一章换一个更像哲学与统计学的角度：在感官信号充满噪声、外部世界又遮遮掩掩的条件下，<b>大脑究竟在解决什么数学问题？</b>「贝叶斯大脑假说」给出的回答简洁得惊人：知觉与判断不是对刺激的被动录像，而是用过去的经验（先验）与当下的模糊证据（似然）按各自精度加权融合，算出最合理的猜测（后验）。</p>
+  <p class="lede">把先验均值放在 -2、观测放在 +2，先验标准差 2.0、感官噪声 1.0：后验峰值落在 +1.2，偏向更准的感官，又没把先验丢干净；两条曲线一样宽时，后验均值才回到算术中点。融合后的峰总比任何输入都窄。大脑凭什么给不同线索分配不同话语权？</p>
 <p class="bookmap">对应原书：<b>第 9 章《所知所见定策略：概率论与贝叶斯大脑》</b> · 连接 <a href="ch08-connectome.html">08 图论连接组</a> 与 <a href="ch10-rl.html">10 强化学习</a></p>
 </header>
 
@@ -174,7 +174,7 @@
 <div class="station-body">
   <div class="toolcard" data-label="工具卡">
     <h3>为什么三条线索不能各打五十大板，而要「谁准听谁的」？</h3>
-    <p class="mini">假设你要判断前方路标或声源的真实位置 <i>x</i>：心里原有的预期是一条高斯分布（先验 Prior），眼睛或耳朵此刻抓到的噪声信号是另一条高斯分布（感官似然 Likelihood）。下方实验台实时计算两者的精确解析乘积——后验分布（Posterior）。本面板为一维高斯假设下的<b>教学示意模型</b>，用来直观观察「精度（方差倒数）加权」与「融合降噪」两个核心性质。</p>
+      <p class="mini">假设你要判断前方路标或声源的真实位置 <i>x</i>：心里原有的预期是一条高斯分布（先验 Prior），眼睛或耳朵此刻抓到的噪声信号是另一条高斯分布（感官似然 Likelihood）。下方实验台实时计算两者的精确解析乘积——后验分布（Posterior）。本面板为一维高斯假设下的<b>简化模型</b>，用来直观观察「精度（方差倒数）加权」与「融合降噪」两个核心性质。</p>
   </div>
 
   <div class="case">
@@ -186,7 +186,12 @@
     <p>先点选下方四个真实场景预设，观察三条曲线的相对宽窄与位置偏移；再拖动四根滑杆，亲手验证：后验均值何时偏离算术平均，以及为什么融合后的不确定度永远比单一线索更低。</p>
   </div>
 
-  <div class="workbench" id="c09-wb">
+  <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先点「晴天清晰看物（感官主导）」，记下先验权重与后验均值。先猜：切到「浓雾中辨认路标（先验接管）」，后验峰值会更靠近观测 x<sub>obs</sub>，还是更靠近先验均值 μ<sub>prior</sub>？先把 σ<sub>prior</sub> 与 σ<sub>like</sub> 都拖到 2.15 左右，猜后验均值是否等于算术中点、σ<sub>post</sub> 是否比 2.15 小？再点「腹语术」，猜视觉与听觉谁拿走更大权重。</p>
+    </div>
+
+    <div class="workbench" id="c09-wb">
     <div class="wb-head">
       <span class="wb-label">WORKBENCH</span>
       <span class="wb-title">调节先验经验与感官噪声，实时观测后验融合</span>
@@ -287,17 +292,18 @@
     </div>
   </div>
 
-  <div class="c-conclusion">
-    <h4>收束 · 精度决定话语权，融合必然降低不确定性</h4>
-    <p>刚才的曲线展示了一个反直觉却极为稳固的数学事实：两条存在分歧、各自带有噪声的高斯线索融合之后，后验峰值不仅会倒向方差更小（精度 τ = 1/σ² 更高）的那一侧，而且<b>后验的宽度 σ<sub>post</sub> 严格小于任何一条输入曲线的宽度</b>（即 1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²）。哪怕另一条线索很模糊，只要它携带一丝独立信息，融合后总能把不确定性再压低一点。</p>
-    <p>如果把「先验」看成过去积累的统计规律，把「似然」看成此时此刻的感觉采样，贝叶斯定理就为知觉、多模态整合乃至固执偏见提供了一套统一的规范语言：所谓合理推断，不过是在不确定性之间做最优权衡。</p>
-  </div>
+  <div class="wb-conclusion">
+      <span class="wc-label">观察结论</span>
+      <p class="wc-text">精度高的话语权大；两条线索一融合，后验峰总比输入更窄。</p>
+    </div>
   <p class="station-note"><b>关键区分：</b>「先验」并不等同于「盲目成见」。在稳定环境中，紧致的先验能帮你在感官退化时保命；只有当环境已经改头换面，先验的精度却依然高得不肯松动时，精确的贝叶斯更新才会退化为「听不进新证据」的固执偏见。</p>
 </div>
 </section>
 
 <section class="prose">
-  <h2><span class="h2no">9.1</span>逆概率的诞生：从台球桌到条件更新</h2>
+  <h2><span class="h2no">9.1</span>逆概率的诞生：从台球桌到无意识推断</h2>
+  <p>回到上方融合台：默认先验均值 -2.0、σ<sub>prior</sub> = 2.60，观测 x<sub>obs</sub> = +3.0、σ<sub>like</sub> = 0.60，读数给出先验权重约 5.1%、似然 94.9%，后验均值落在 +2.75，明显偏向更清晰的感官，却仍被先验往左拽了一点；后验标准差 0.58，比 0.60 还窄。把两条标准差拖到相等，后验均值回到算术中点，峰却比任何一条输入都窄。再点「固执偏见」：σ<sub>prior</sub> 压到 0.35，哪怕 x<sub>obs</sub> = +3.5、σ<sub>like</sub> = 1.20，后验仍死死贴着旧信念。</p>
+  <p>同一个乘法公式，三幕读数：谁更准听谁的、融合后更确定、先验过窄时听不进新证据。这套算法起初并非为大脑而写，它诞生于反推看不见的因果。</p>
   <p>十七世纪概率论兴起时，数学家算的多是「正向概率」：已知骰子均匀，连掷十次出现三次六点的机会有多大？这里因果方向很清楚——先有世界机制，再推演观测数据。然而大脑面对的困境恰好反过来：它看不见颅骨外的真实物体，只能接住视网膜与耳蜗传来的零碎脉冲，再去反推「外头究竟发生了什么」。</p>
   <p>十八世纪英国牧师兼数学家托马斯·贝叶斯（Thomas Bayes）用一个思想实验攻克了这种「逆概率」难题：他背对台球桌，请助手随机扔出第一颗白球并记下位置，再随机扔出许多颗红球，只告诉他红球停在白球左侧还是右侧。贝叶斯证明，仅凭红球左右的统计分布就能反推看不见的白球落点。该手稿于 1763 年由理查德·普莱斯整理发表，后经拉普拉斯完善为今天的贝叶斯定理。</p>
 
@@ -308,33 +314,33 @@
     μ<sub>post</sub> = (μ<sub>prior</sub> · τ<sub>p</sub> + x<sub>obs</sub> · τ<sub>l</sub>) / (τ<sub>p</sub> + τ<sub>l</sub>)　|　1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²
   </div>
 
-  <p>式子里的每一项都有非常直白的认知含义：<code>P(H)</code> 是你见到新证据之前的<strong>先验概率</strong>（Prior），代表过往经验赋予各种假设的权重；<code>P(D | H)</code> 是<strong>似然</strong>（Likelihood），衡量「假如世界真是状态 H，当前感官观测 D 有多容易出现」；分母 <code>P(D)</code> 则把所有可能假设下的证据概率加总归一化，确保得到的<strong>后验概率</strong> <code>P(H | D)</code> 总和为一。当先验与似然都近似服从高斯分布时，复杂的乘法瞬间化简成加权平均——权重既不是均分，也不是拍脑袋，而是各自方差的倒数，统计学里称作<strong>精度</strong>（Precision）。</p>
+  <p>式子里的每一项都有非常直白的认知含义：<code>P(H)</code> 是你见到新证据之前的<strong>先验概率</strong>（Prior），代表过往经验赋予各种假设的权重；<code>P(D | H)</code> 是<strong>似然</strong>（Likelihood），衡量「假如世界真是状态 H，当前感官观测 D 有多容易出现」；分母 <code>P(D)</code> 则把所有可能假设下的证据概率加总归一化，确保得到的<strong>后验概率</strong> <code>P(H | D)</code> 总和为一。当先验与似然都近似服从高斯分布时，复杂的乘法瞬间化简成加权平均——权重由各自方差的倒数决定，既不均分，也不靠拍脑袋，统计学里称作<strong>精度</strong>（Precision）。</p>
 
-  <h2><span class="h2no">9.2</span>亥姆霍兹与「无意识推断」：知觉不是被动照相</h2>
   <p>把概率更新搬进大脑的先驱，是十九世纪德国物理学家兼生理学家赫尔曼·冯·亥姆霍兹。他在研究人类视觉时发现了一个无法回避的几何难题：眼睛的视网膜只是一张二维曲面，而我们生活在三维世界里。同一块视网膜投影，既可能来自近处一只小巧的茶杯，也可能来自远处一座巨大的水塔；一块灰暗的色块，既可能是强光下的黑炭，也可能是阴影里的白纸。从结果反推原因在数学上是「不适定问题」，信息先天不够。</p>
 
-  <blockquote class="quote-block">
-    知觉的建立就像一种无意识的归纳推理：大脑根据以往经验中无数次重复出现过的感官联结，自动补全当下残缺的线索，把最符合过往规律的那种外部解释直接呈现为眼前的「所见之物」。
-    <span class="src">—— 赫尔曼·冯·亥姆霍兹《生理光学手册》核心思想（大意）</span>
-  </blockquote>
+  <div class="key-thesis">
+    <span class="kt-label">核心命题</span>
+    <p>知觉的建立像一种无意识的归纳推理：大脑依据过往经验中反复出现的感官联结，补全当下残缺的线索，把最符合规律的解释直接呈现为所见之物。</p>
+  </div>
+  <p class="provenance"><b>出处与口径：</b>据赫尔曼·冯·亥姆霍兹《生理光学手册》核心思想转述，非逐字引文；本页融合台为简化教学示意模型，用一维高斯先验与似然演示精度加权。</p>
 
   <p>亥姆霍兹把这个过程称为<strong>无意识推断</strong>（Unconscious Inference）。它之所以「无意识」，是因为你睁眼看到立体世界时根本不觉得自己在解微分方程或算条件概率，甚至哪怕理智上已经知道某张错觉图是平面画出来的，视觉系统依然固执地按照默认先验把它看成凸起或凹陷。用现代计算神经科学的语言翻译，大脑正是把「环境统计规律」写进了神经回路的先验分布里：比如光通常来自头顶上方、物体轮廓大多连续、远处的东西移动得更慢。这些先验帮大脑在信息残缺的瞬间迅速锁定唯一解。</p>
 
   <div class="callout tip">
     <span class="tag">直觉锚点 · 为什么融合总能降噪</span>
-    <p>从公式 <code>1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²</code> 可以一眼看出，两个正数相加，总精度一定大于其中任何一个加数。只要先验和当前线索各自提供独立的信息，哪怕其中一条线索噪声很大，把它按低权重纳入之后，后验分布的标准差 <code>σ<sub>post</sub></code> 也必然严格小于两条线索各自的标准差。知觉融合不是「在两个意见之间和稀泥」，而是在数学上榨干每一份可用信息。</p>
+    <p>从公式 <code>1/σ<sub>post</sub>² = 1/σ<sub>p</sub>² + 1/σ<sub>l</sub>²</code> 可以一眼看出，两个正数相加，总精度一定大于其中任何一个加数。只要先验和当前线索各自提供独立的信息，哪怕其中一条线索噪声很大，把它按低权重纳入之后，后验分布的标准差 <code>σ<sub>post</sub></code> 也必然严格小于两条线索各自的标准差。知觉融合并非「在两个意见之间和稀泥」；它在数学上把每一份可用信息都榨了出来。</p>
   </div>
 
-  <h2><span class="h2no">9.3</span>贝叶斯感知与多模态融合：腹语术与凹面错觉</h2>
+  <h2><span class="h2no">9.2</span>贝叶斯感知与多模态融合：腹语术与凹面错觉</h2>
   <p>「贝叶斯大脑」最硬核的实验室证据，来自心理物理学的多模态线索融合研究。2002 年，恩斯特与班克斯设计了一个经典的视觉—触觉实验：被试伸手去捏一个虚拟木块，同时通过立体眼镜看到它的视觉高度，两条通道分别被故意注入不同程度的模糊噪声。如果大脑真的按贝叶斯最优策略整合信息，被试判断木块厚度时，就应该自动把更高权重分给更清晰的那只感官，且双通道并用的辨别阈值应当低于单用视觉或单用触觉。实验结果与理论公式的预测曲线几乎重合。</p>
   <p>类似的精度竞争每天都在剧院和电影院里上演，最著名的例子就是<strong>腹语术效应</strong>（Ventriloquist Effect）。人类视觉对空间定位通常极其敏锐，而听觉对声源左右方位的分辨则粗糙得多。当木偶的嘴巴配合台词张合时，视觉似然极窄、听觉位置分布很宽，大脑的精度加权器便把绝大部分权重押在视觉位置上，令你真切听见声音从木偶嘴边发出。反过来，2004 年阿莱斯与伯尔做了一个巧妙的反转测试：他们把光斑严重模糊成一片宽阔的云雾，直到视觉的空间不确定度反超听觉——结果正如贝叶斯公式所料，这回轮到声音把光斑的感知位置「拽」了过去。</p>
   <p>如果说腹语术展示了高精度感官如何主导知觉，<strong>凹面错觉</strong>（Hollow-Face Illusion）则证明了极端窄小的先验有多霸道。凝视向内凹陷的空心人脸面具背面时，只要光线稍暗或单眼观看，大脑就会强行把它看成朝外凸出的正常人脸。因为在人一生的经验里，人脸几乎无一例外都是外凸的，由此塑成的极窄先验轻易压倒了微弱的阴影与视差线索。计算精神病学甚至推测，某些幻觉或许对应着先验与感官似然之间精度天平的异常倾斜——这仍是一个正在检验中的假说。</p>
 
-  <h2><span class="h2no">9.4</span>心理决策里的先验偏置与启发式</h2>
+  <h2><span class="h2no">9.3</span>心理决策里的先验偏置与启发式</h2>
   <p>既然感知系统算得如此精明，人类在做日常判断与高层次决策时，是否也是一台滴水不漏的贝叶斯机器？答案要复杂得多。卡尼曼与特沃斯基在二十世纪七十年代的著名研究揭示了大量「非贝叶斯」的思维捷径。其中最典型的是<strong>基率忽视</strong>（Base-Rate Neglect）：假设某座城市里只有千分之一的人携带某种罕见突变，而一项筛查测试的准确率是 95%、误报率是 5%。当被问到「一个检测呈阳性的人真正携带该突变的概率有多大」时，大多数人会脱口而出 95%，却忘了把千分之一这一极低的先验基率乘进去——按贝叶斯定理仔细一算，真阳性的后验概率其实还不到百分之二。</p>
   <p>反过来，人类有时又会表现出过度迷信先验的<strong>确认偏置</strong>：一旦心中形成了极窄的先验信念，就像实验台第四个预设那样，再多清晰的新证据也几乎推不动后验中心。同一个大脑为何在感知方位时像精密统计学家，在概率口算时却频频走样？因为感官融合是在数亿年演化中被物理规律打磨出的隐式计算，环境稳定且样本极多；而现代符号概率则是近几百年才出现的新任务，大脑只能临时动用<strong>启发式</strong>（Heuristics）快速应付，于是在罕见事件上频频失手。</p>
 
-  <h2><span class="h2no">9.5</span>贝叶斯大脑假说的困境：计算难关与可证伪性</h2>
+  <h2><span class="h2no">9.4</span>贝叶斯大脑假说的困境：计算难关与可证伪性</h2>
   <p>尽管贝叶斯框架统一解释了大量感知错觉与决策现象，并进一步催生了预测编码与自由能原理等宏大理论，但神经科学界对「大脑究竟是不是贝叶斯机器」一直存在尖锐争论。把一只一维高斯滑杆搬进真实世界，立刻会撞上两堵厚墙。</p>
 
   <div class="callout crit">
@@ -344,42 +350,50 @@
   </div>
 
   <p>因此，格蕾丝·林赛在书中所持的立场相当清醒：把贝叶斯定理当作<strong>规范层面的参照标尺</strong>（Normative Benchmark）极为有用——它告诉我们，在信息受限时「最理想能做到多好」，从而反衬出真实大脑在哪里接近最优、又在哪里受限于硬件与时间不得不妥协。至于大脑底层到底是如何用稀疏的脉冲和局部突触去近似实现这些推断的，仅仅写下概率公式还远远不够，那正是把贝叶斯规范目标和前几章动力学电路连接起来的未竟工程。</p>
+
+
+<div class="grey-case">
+    <span class="gc-label">灰区案例 · 同一份 95% 准确率，两个后验</span>
+    <p><b>情形：</b>设想一位 45 岁女性，无家族史，常规体检做了一项罕见病筛查，结果阳性。该病在一般人群中的患病率约千分之一，检测灵敏度 95%、特异度 95%。一位医生按一般人群基率算出后验约 2%；另一位医生知道她因轻微症状就诊，改把高危人群基率（例如 5%）当作先验，算出的后验接近 50%。</p>
+    <p><b>难点：</b>两位医生的数学都没错，分歧在「她属于哪一个参考类」：一般人群，还是因症状就诊的人群。先验并非凭空拍脑袋，它来自采样框架；同一个阳性结果，在不同就诊场景下的后验天然不同。把 2% 或 50% 说成唯一正确答案，都会掩盖基率选择这一层判断。</p>
+    <p><b>判准怎么拉扯：</b>先问样本从哪来、目标人群是谁、检测用于筛查还是确诊；再把相关临床信息写成明确的入组条件。怎样才不偷懒：同时报告不同合理先验下的后验范围，说明还需要什么信息（家族史、复查、确诊试验）才能收窄；不把「95% 准确」直接当「95% 患病」，也不拿一个基率包打所有场景。</p>
+  </div>
 </section>
 
 <hr class="rule">
 
 <section class="prose">
-  <h2><span class="h2no">9.Q</span>小测：把直觉钉牢</h2>
+  <h2><span class="h2no">9.Q</span>融合台复核：精度权重、先验接管与计算边界</h2>
 </section>
 
 <div class="quiz" data-answer="b">
   <span class="qno">QUIZ 09 · 01</span>
   <p class="q-text">在「贝叶斯感知融合台」中，先验均值 μ<sub>prior</sub> = -2.0（σ<sub>prior</sub> = 2.0），感官观测值 x<sub>obs</sub> = +2.0（σ<sub>like</sub> = 1.0）。关于融合后的后验分布，下列哪项判断正确？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>后验均值 μ<sub>post</sub> 正好等于算术平均 0.0，后验标准差 σ<sub>post</sub> 介于 1.0 和 2.0 之间</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>后验均值 μ<sub>post</sub> = +1.20（更靠近精度更高的感官线索），且 σ<sub>post</sub> ≈ 0.89（比两者都窄）</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>后验均值 μ<sub>post</sub> = -1.20（因为过去经验永远比当下感官更可靠）</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>由于两条线索存在严重分歧，融合后的后验标准差 σ<sub>post</sub> 会大于 2.0</span></button>
-  <div class="explain"><b>解析：</b>先验精度 τ<sub>p</sub> = 1/2² = 0.25，似然精度 τ<sub>l</sub> = 1/1² = 1.00。似然权重占 1.00 / 1.25 = 80%，因此后验均值 μ<sub>post</sub> = (-2.0 × 0.25 + 2.0 × 1.00) / 1.25 = +1.20；同时 1/σ<sub>post</sub>² = 1.25，故 σ<sub>post</sub> = √0.8 ≈ 0.89，严格小于 min(1.0, 2.0)。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>后验均值正好等于算术平均 0.0，后验标准差介于 1.0 和 2.0 之间</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>后验均值 μ<sub>post</sub> = +1.20，后验标准差约 0.89，比两条输入线索都窄</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>后验均值 μ<sub>post</sub> = -1.20，因为过去经验永远比当下的感官线索更可靠</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为两条线索分歧严重，融合后的后验标准差会大于 2.0 甚至发散</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把两条线索的分歧当成「谁更极端听谁的」，或以为两条高斯一平均，均值必落在算术中点、方差介于两者之间。</span><span class="ex-step"><b>判准｜</b>先验精度 τ<sub>p</sub> = 1/2² = 0.25，似然精度 τ<sub>l</sub> = 1/1² = 1.00，似然权重占 1.00/1.25 = 80%。μ<sub>post</sub> = (−2.0 × 0.25 + 2.0 × 1.00) / 1.25 = +1.20；同时 1/σ<sub>post</sub>² = 1.25，σ<sub>post</sub> = √0.8 ≈ 0.89，严格小于 min(1.0, 2.0)。精度加权让更准的线索说话更响，信息相加让融合后的不确定度反而更小。</span><span class="ex-step"><b>回看｜</b>回到融合台把先验均值拖到 -2、观测拖到 +2，把 σ<sub>prior</sub> 设为 2.0、σ<sub>like</sub> 设为 1.0：权重条与读数应接近「先验 20% / 似然 80%」，后验均值约 +1.2、σ<sub>post</sub> 约 0.89；再把两 σ 调成相等，均值落在中点，σ<sub>post</sub> 仍小于两者。</span></div>
 </div>
 
 <div class="quiz" data-answer="d">
   <span class="qno">QUIZ 09 · 02</span>
-  <p class="q-text">为什么正常人看凹面人脸面具（Hollow-Face Illusion）时往往还是觉得它在朝外凸，而在雾天看模糊路标时也会高度依赖记忆？这两种现象共同体现了什么机制？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>大脑在任何情况下都完全丢弃视觉通道的实时输入</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>后验分布只取决于感官刺激的物理亮度，与过往经验无关</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>腹语术效应证明听觉系统的空间精度总是高于视觉系统</span></button>
+  <p class="q-text">看凹面人脸面具时往往仍觉得它在朝外凸，雾天看模糊路标时也会高度依赖记忆里的路况。这两种现象共同体现了什么机制？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>大脑在任何情况下都会完全丢弃视觉通道的实时输入，只靠记忆做判断</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>后验分布只取决于感官刺激的物理亮度，与过往经验以及噪声完全无关</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>腹语术效应证明人类听觉系统的空间定位精度总是高于视觉系统</span></button>
   <button class="opt" type="button" data-k="d"><span class="k">D</span><span>当先验精度显著高于当前感官似然精度时，先验分布会主导最终知觉判断</span></button>
-  <div class="explain"><b>解析：</b>无论是长期演化与生活经验塑成的极窄先验（人脸总是凸出的），还是感官线索本身退化（浓雾中 σ<sub>like</sub> 极大），都会使先验权重在精度比拼中占据绝对优势，从而让知觉结果倒向先验预期。</div>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把凹面错觉和雾天开车读成「大脑放弃证据」或「视觉一定比听觉准」；或者把先验当成与生俱来、不受经验影响的固定癖好。</span><span class="ex-step"><b>判准｜</b>两种现象共享同一机制：贝叶斯精度加权。人脸总是外凸的生活统计塑成极窄先验（σ<sub>prior</sub> 很小），凹面面具的阴影与视差线索既弱又含混（σ<sub>like</sub> 大），先验精度压过似然，大脑便按先验补出凸脸；雾天路标同理，视觉似然变宽后，熟悉路况的先验接管。腹语术则是视觉定位精度远高于听觉，权重倒向视觉。</span><span class="ex-step"><b>回看｜</b>在融合台点「浓雾中辨认路标」与「固执偏见」，看先验权重条如何压过似然；再点「腹语术」：视觉 σ = 0.55 对听觉 σ = 1.80，后验被拉向木偶嘴唇；点「晴天清晰看物」则相反，σ<sub>like</sub> = 0.60 让后验几乎贴着观测。</span></div>
 </div>
 
 <div class="quiz" data-answer="a">
   <span class="qno">QUIZ 09 · 03</span>
   <p class="q-text">批评者对「贝叶斯大脑假说」最核心的两项质疑是什么？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>高维真实世界中的精确积分在计算上往往是 NP 难的，且研究者可以事后随意编造先验去拟合几乎任何行为</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>贝叶斯定理在数学上无法处理连续高斯分布，只能用于抛硬币</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>两个高斯分布相乘必然导致后验分布发散，无法收敛出单一均值</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>动物大脑里没有任何突触结构，因此不可能存储任何形式的经验统计</span></button>
-  <div class="explain"><b>解析：</b>一维高斯教学模型解析可解，但真实三维世界有海量隐变量，精确求解分母积分 P(D) 在计算上不可行；同时由于无法直接测量人脑隐含的先验，模型容易陷入「事后诸葛亮」式的过度拟合与难证伪风险。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>高维精确积分在计算上往往 NP 难，且研究者可事后编造先验去拟合几乎任何行为</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>贝叶斯定理在数学上无法处理连续分布，只能用于抛硬币这类离散概率问题</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>两个高斯分布相乘必然导致后验分布发散，无法收敛出单一的均值与方差</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>动物大脑里没有任何突触结构，因此不可能存储任何形式的过往经验统计</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把贝叶斯公式在一维高斯下的解析可解当成真实大脑的计算可行性，或者把「先验」当成实验者可以随便设的免费参数。</span><span class="ex-step"><b>判准｜</b>一维高斯模型能写成闭式解，但真实世界有海量隐变量与非线性关系，精确计算分母积分 P(D) 往往属 NP 难，大脑或许只能用采样、变分近似或启发式。更棘手的是，活体脑内的先验与代价函数无法直接读出，研究者若事后为任何行为构造一个先验，理论就有不可证伪的风险。贝叶斯框架更适合当规范基准：说明在信息限制下最优能做到多好，再与真实行为比较。</span><span class="ex-step"><b>回看｜</b>在融合台拖 σ<sub>prior</sub> 与 σ<sub>like</sub>：同一组观测，只要先验宽度换一档，后验均值就能从贴着感官滑到贴着先验；这说明先验设定本身会左右解释。模型只写了一维高斯乘积，而真实路标识别有材质、光照、遮挡等海量隐变量，读数再干净也不能自动推广到任意场景。</span></div>
 </div>
 
 <div class="workbench">
@@ -391,7 +405,15 @@
   <div class="wb-body">
     <p class="mini" style="margin-bottom:10px;">试着记下：你在生活中什么时候会像「浓雾看路标」一样让先验接管，又在什么时候觉察到自己的先验过窄、对新证据充耳不闻？笔记会自动汇总到 <a href="../glossary.html">概念词典与实验日志</a>。</p>
     <label for="c09-memo" class="sr-only">第09章实验笔记</label>
-    <textarea class="memo" id="c09-memo" data-note="ch09-note" rows="5" placeholder="写下你对精度加权、腹语术视听竞争或贝叶斯假说局限的思考……"></textarea>
+    <textarea class="memo" id="c09-memo" data-note="ch09-note" rows="5" placeholder="① 我卡住的读数：&#10;② 下一步回拉：&#10;③ 何时回看："></textarea>
+<details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>默认先验 -2.0、σ<sub>prior</sub> 2.60，观测 +3.0、σ<sub>like</sub> 0.60：先验权重 5.1%，后验均值 +2.75，σ<sub>post</sub> 0.58，比感官的 0.60 还窄。把两 σ 都调到 2.15 附近，均值回到算术中点，σ<sub>post</sub> 仍更小。点腹语术：视觉 0.55 对听觉 1.80，后验被拉向木偶嘴唇。下一步把 σ<sub>prior</sub> 拖到 0.35，看先验权重如何压过清晰观测；明晚回看。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>贝叶斯大脑靠先验和似然按精度加权，腹语术说明视觉比听觉准，先验不能太窄。</p><p class="ne-why">病在哪：结论都对，却没写你动过哪个预设、权重和后验读数是多少，也没有下一步与回看时间。</p></div>
+      </div>
+    </details>
+
   </div>
   <div class="wb-foot">
     <button class="btn ghost small" type="button" data-note-clear="ch09-note">清空本页笔记</button>
@@ -594,7 +616,7 @@
       "font-family": "var(--sans)",
       "font-size": "11",
       fill: "var(--ink-3)"
-    }, "估计状态 / 空间位置 x（教学示意尺度）"));
+    }, "估计状态 / 空间位置 x（模型标度）"));
 
     svg.appendChild(svgEl("text", {
       x: 13, y: PAD_T + PLOT_H / 2,

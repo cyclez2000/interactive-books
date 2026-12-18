@@ -67,7 +67,7 @@
 <p class="kicker">PART III · 编码、流形与连接组</p>
 <p class="chapno">第 <b>08</b> 章 · 图论与网络神经科学 · <span class="coords">SCALE 03 · 拓扑与连接组</span></p>
 <h1>简单线条的秘密：<br>图论与网络神经科学</h1>
-<p class="lede">大脑皮层皱褶重重，神经元树突分叉如树冠，但若想看清「全脑如何调度信息」，物理学家和神经科学家选择先扔掉细胞体积、弯曲角度和离子浓度，只留下最朴素的数学抽象：<b>节点</b>与<b>连线</b>。把一张复杂大脑压缩成一张图之后，一个反直觉的秘密浮出水面——既不用全脑直连，也不必慢吞吞邻里接力，只需掺入极少几条长程捷径，整个网络就能同时拥有高度的局部抱团与极短的全局通路。</p>
+<p class="lede">把重连概率 p 从 0 推到 0.10：16 节点圆环上只改接了几条近邻边，平均最短路径 L 立刻往下掉，聚类系数 C 却还守在规则晶格的高位；再推到 p = 1，路径更短，布线成本 W 翻了几倍，局部团也散架。大脑为什么恰好卡在中间这段窄窗？</p>
 <p class="bookmap">对应原书：<b>第 8 章《简单线条的秘密：图论与网络神经科学》</b> · 交互仪器：小世界重构实验台</p>
 </header>
 
@@ -80,7 +80,7 @@
 <div class="station-body">
   <div class="toolcard" data-label="工具卡">
     <h3>把大脑压缩成 16 个节点的圆环：你敢加多少条长途轴突？</h3>
-    <p class="mini">本实验台构建了一个 <strong>16 节点、平均度 k = 4</strong> 的 Watts-Strogatz（瓦茨-斯特罗加茨）小世界<strong>教学示意模型</strong>。默认状态下（<code>p = 0</code>），每个节点只连接左右各 2 个近邻，形成高度扎堆的规则环形晶格。向右拖动重连概率 <code>p</code>，部分近邻短边会被随机改接成跨越圆环的长程捷径。右侧脚本使用广度优先搜索（BFS）实时计算所有节点对的平均最短路径 <code>L(p)</code>、平均聚类系数 <code>C(p)</code> 以及圆周欧氏布线总长度比 <code>W(p)/W(0)</code>。</p>
+    <p class="mini">本实验台构建了一个 <strong>16 节点、平均度 k = 4</strong> 的 Watts-Strogatz（瓦茨-斯特罗加茨）小世界<strong>简化模型</strong>。默认状态下（<code>p = 0</code>），每个节点只连接左右各 2 个近邻，形成高度扎堆的规则环形晶格。向右拖动重连概率 <code>p</code>，部分近邻短边会被随机改接成跨越圆环的长程捷径。右侧脚本使用广度优先搜索（BFS）实时计算所有节点对的平均最短路径 <code>L(p)</code>、平均聚类系数 <code>C(p)</code> 以及圆周欧氏布线总长度比 <code>W(p)/W(0)</code>。</p>
   </div>
 
   <div class="case">
@@ -92,10 +92,15 @@
     <p>实验任务：先点击下方「规则晶格」和「纯随机网络」观察两个极端，再把滑杆调到 <code>p ≈ 0.08–0.14</code>，看看短短几条红色长程捷径如何在几乎不拉高布线账单的情况下，把全局平均路径拉下来。</p>
   </div>
 
-  <div class="workbench" id="c08-wb">
+  <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先把 p 定在 <b>0.00</b>，记下平均聚类 C、平均最短路径 L 与相对布线长 W/W<sub>0</sub>。先猜：把 p 推到 <b>0.10</b> 时，是 L 先明显下降，还是 C 先明显下降？W 会涨到几倍？再一口气推到 <b>1.00</b>：L 还能再降多少，W 会变成几倍？最后点开圆环上的某个节点，猜它在 p = 0.10 时最远几跳能到对侧？</p>
+    </div>
+
+    <div class="workbench" id="c08-wb">
     <div class="wb-head">
       <span class="wb-label">WORKBENCH</span>
-      <span class="wb-title">小世界重构实验台（N = 16, k = 4 教学示意模型）</span>
+      <span class="wb-title">小世界重构实验台（N = 16, k = 4 简化模型）</span>
       <span class="wb-status" id="c08-status" aria-live="polite">当前状态：大脑小世界区 · p = 0.10</span>
     </div>
     <div class="wb-body">
@@ -167,22 +172,22 @@
     </div>
   </div>
 
-  <div class="c-conclusion">
-    <h4>收束 · 为什么大脑卡在 p ≈ 0.05–0.15 的小世界甜蜜区</h4>
-    <p>演化在给大脑布线时，同时被两张账单夹击：一张是<b>时间账单</b>（信息经过太多突触接力会延迟、衰减且易出错），另一张是<b>物理与能量账单</b>（长途有髓鞘轴突既占颅腔体积，又消耗大量 ATP 维持离子泵）。纯规则晶格（<code>p = 0</code>）虽然省线、局部功能模块紧密，却把全局平均路径拉得过长；纯随机网络（<code>p = 1</code>）虽然任意两点几步就到，却彻底摧毁了局部模块，且把物理布线总长推高到近 2.7 倍，根本塞不进有限的头骨。</p>
-    <p>小世界网络的魔力在于<b>非对称的相变速度</b>：只需把约 5%–15% 的连线换成跨区捷径，平均最短路径 <code>L</code> 就已经跌去绝大部分，而局部聚类系数 <code>C</code> 依然保持在 85%–99% 的高位，物理轴突总长的增幅也控制在 15%–25% 左右。这正是从线虫到人类皮层都反复收敛出的折中方案。</p>
-  </div>
+  <div class="wb-conclusion">
+      <span class="wc-label">观察结论</span>
+      <p class="wc-text">几条长程捷径先拉低路径，聚类与布线账单还撑得住；再密就亏了。</p>
+    </div>
   <p class="station-note"><b>关键区分：</b>图论里的「短路径」按<b>跳数（突触步数）</b>计算，而物理世界里的「成本」按<b>微米/厘米级轴突长度</b>计算。长程捷径用一点点物理长度的增量，换来了拓扑步数的剧减。</p>
 </div>
 </section>
 
 <section class="prose">
   <h2><span class="h2no">8.1</span>柯尼斯堡的七座桥：从几何形状到连接关系</h2>
+  <p>回到上方的小世界台：把 p 拖到 0.00，16 个节点只连左右各 2 个近邻，圆环上没有一条红色长程边，平均聚类 C 约 0.50、平均最短路径 L 约 2.40，布线长比 W/W<sub>0</sub> 停在 1.00。把 p 推到 0.10，圆环上出现 4 条跨环红边，L 立刻降到 2.16 附近，C 却几乎没动（约 0.99×），W/W<sub>0</sub> 只温和涨到 1.16 左右。再推到 1.00，L 还能再低一点，C 却塌向随机网络，布线成本冲到数倍。</p>
+  <p>仅仅四条长程捷径，就削掉了约一成的全局路径，聚类几乎原封不动。要理解这段窄窗为何成了演化折中，先回到欧拉的七座桥。</p>
   <p>1736 年，数学家莱昂哈德·欧拉（Leonhard Euler）解决了一个在普鲁士柯尼斯堡流传已久的散步谜题：普雷格尔河把城市分成两岸与两座河心岛，七座桥将这四块陆地连在一起，市民们想知道，能不能找一条路线，每座桥恰好走过一次并最终回到起点？</p>
   <p>欧拉的破局之道，正是整本书反复强调的「球形奶牛」式抽象。他没有去丈量桥有多长、河道有多宽、岛屿形状是圆还是扁，而是把每块陆地缩成一个没有大小的<b>点（节点）</b>，把每座桥简化成一条没有粗细的<b>线（边）</b>。原本复杂的城市地图瞬间变成了一张只有 4 个节点、7 条边的抽象图形。欧拉一眼看出：除了起点和终点，每经过一座陆地都必须「从一座桥进、从另一座桥出」，因此中间节点的连接数必须是偶数；然而柯尼斯堡四块陆地的连桥数分别是 3、3、3、5——全都是奇数，谜题无解。</p>
   <p>欧拉由此创立了<b>图论（Graph Theory）</b>。两个多世纪后，神经科学家发现他们面临着极其相似的困境：神经元胞体大小不一，树突和轴突在脑组织里盘根错节，如果非要按真实几何空间去追踪每条曲线的弯折弧度，分析很快就会陷入泥淖。于是图论成了网络神经科学的核心语言——把脑区或单个神经元看作节点，把白质纤维束或突触看作边，只保留「谁和谁相连」的拓扑骨架，大脑的组织原则立刻清晰起来。</p>
 
-  <h2><span class="h2no">8.2</span>六度分隔与小世界：既要扎堆，又要速通</h2>
   <p>在真实大脑开始算账之前，社会学家先在人群里注意到了图结构的奇特性质。1967 年，斯坦利·米尔格拉姆（Stanley Milgram）做过一个著名实验：他请内布拉斯加州的志愿者寄出一批信件，目标收件人是波士顿的一位陌生股票经纪人，要求每位参与者只能把信转寄给一位「自己认识、且觉得更有可能接近目标」的熟人。结果令人惊讶——成功送达的信件平均只经过了大约五到六次转手，「六度分隔」由此流传开来。</p>
   <p>熟人网络之所以令人费解，是因为它同时具备两种看似矛盾的属性：一方面，你的朋友之间往往也彼此认识（<b>高聚类</b>）；另一方面，任意两个素昧平生的人之间只隔着寥寥几步（<b>短路径</b>）。在传统图论里，这两种性质似乎水火不容：规规矩矩的网格图虽然邻里抱团紧密，跨城通信却要一格一格慢慢爬；完全随机乱连的图虽然全球几步直达，局部却散沙一盘，根本形不成稳定的功能小组。</p>
   <p>1998 年，邓肯·瓦茨（Duncan Watts）与史蒂文·斯特罗加茨（Steven Strogatz）用一组极简模拟解开了这个悖论。他们从「每个节点只连左右近邻」的规则圆环出发，按概率 <code>p</code> 随机拆掉一部分本地短边、改接成跨环远边。实验台已经向你证明：<code>L(p)</code> 对长程捷径极其敏感，哪怕只有极少几条随机捷径，全局平均步数就立刻坍缩；而 <code>C(p)</code> 对删边却非常迟钝，绝大多数邻里三角形依然完好。这种兼具「高聚类、短路径」的折中结构，被称为<b>小世界网络（Small-World Network）</b>。</p>
@@ -194,14 +199,15 @@
     σ = ( C / C<sub>rand</sub> ) / ( L / L<sub>rand</sub> ) &nbsp;&nbsp;（当 σ &gt; 1 时，网络呈现典型小世界特征）
   </div>
 
-  <h2><span class="h2no">8.3</span>从三百零二个神经元到千亿线路：绘制连接组</h2>
+  <h2><span class="h2no">8.2</span>从三百零二个神经元到千亿线路：绘制连接组</h2>
   <p>如果图论真能读懂大脑，前提是我们得先拿到一张足够可信的「脑图」。这份囊括神经系统全部节点与连线的完整清单，被称为<b>连接组（Connectome）</b>。</p>
   <p>人类历史上第一份完整的动物连接组来自一种体长仅一毫米的线虫——<b>秀丽隐杆线虫（<i>C. elegans</i>）</b>。二十世纪七八十年代，悉尼·布伦纳（Sydney Brenner）和约翰·怀特（John White）带领团队，把线虫切成上万片几十纳米厚的超薄切片，在电子显微镜下逐张拍照、手工描摹并追踪每一根轴突和每一个突触。历时十余年，他们终于在 1986 年拼出这只小虫全部 <b>302 个神经元</b>与约 <b>7000 个突触</b>的完整接线图。即便在这么小的神经系统里，图论分析也立刻发现了小世界特征：感觉神经元在局部高效处理，少量跨区中间神经元充当快速通道，指挥肌肉协调游动。</p>
 
-  <blockquote class="quote-block">
-    （大意）拿到线虫的全部突触接线图并不是研究的终点，而是第一次让神经科学拥有了一份可以逐条对照的「物理电路底稿」：我们终于能追问，哪些环路反复出现、哪些关键节点承担了把感官连向运动的枢纽职责。
-    <span class="src">—— 改写自《心智的10大模型》第 8 章关于线虫连接组工程的讨论</span>
-  </blockquote>
+  <div class="key-thesis">
+    <span class="kt-label">核心命题</span>
+    <p>拿到线虫完整的突触接线图只是起点：有了这份物理电路底稿，才能追问哪些环路反复出现、哪些枢纽把感官连向运动。</p>
+  </div>
+  <p class="provenance"><b>出处与口径：</b>据《心智的10大模型》第 8 章关于线虫连接组工程的讨论改写，非逐字引文；本页小世界台为简化教学示意模型，N = 16、k = 4，用确定性重连演示拓扑相变。</p>
 
   <p>要把这种「电子显微镜切片重绘」直接搬到人类大脑上，工程难度立刻呈天文数字暴涨：人脑拥有约 860 亿个神经元和上百万亿个突触，全脑纳米级成像的数据量动辄以泽字节（ZB）计。因此，研究人脑通常切换观测焦距：借助扩散磁共振成像（dMRI）追踪水分子沿白质纤维束的扩散方向，绘制出由上百个皮层脑区作为节点、粗大纤维束作为边的<b>宏观连接组</b>（如人类连接组计划 HCP）；与此同时，微观电镜团队也正陆续攻克果蝇全脑与小鼠皮层立方毫米级组织块。</p>
 
@@ -210,12 +216,12 @@
     <p><b>微观连接组（Micro-connectome）</b>：节点是单个神经元，边是真实的化学突触或电突触，分辨率达纳米级，目前已完成秀丽隐杆线虫、果蝇全脑等物种。<br><b>宏观连接组（Macro-connectome）</b>：节点是整个脑区（含数百万神经元），边是磁共振追踪的白质纤维束或功能相关性，用于研究人类全脑大尺度信息路由。</p>
   </div>
 
-  <h2><span class="h2no">8.4</span>富人俱乐部与颅骨账单：布线成本的硬约束</h2>
+  <h2><span class="h2no">8.3</span>富人俱乐部与颅骨账单：布线成本的硬约束</h2>
   <p>为什么不论线虫还是人脑，宏观连接组都既不退化成纯粹的局部晶格，也不肯演变成全连接或纯随机网络？十九世纪末，神经解剖学大师拉蒙·伊·卡哈尔（Santiago Ramón y Cajal）就敏锐地提出过「节约布线材料」原则：神经元在演化中必须尽量省空间、省细胞质、省代谢时间。</p>
   <p>用现代网络神经科学的语言来说，大脑是在<b>最小化物理布线成本</b>与<b>最大化拓扑通信效率</b>之间做多目标优化。每一条跨越半球的胼胝体纤维都需要包裹厚厚的髓鞘以加速传导，这些「长途光缆」占用了惊人的颅骨容积，并让维持膜电位的钠钾泵昼夜不停地消耗葡萄糖与氧气。如果把随机重连率拉高到 <code>p = 1</code>，物理总长度膨胀数倍，生物体根本背不起这笔代谢账单。</p>
   <p>大脑给出的高明解法，是在小世界框架之上进一步演化出<b>枢纽节点（Hubs）</b>与<b>富人俱乐部（Rich-Club）</b>结构。图论分析表明，皮层里绝大多数脑区只负责和近邻打交道（度数较低），但少数核心联络区（如楔前叶、后扣带回、背外侧前额叶）拥有极高的连接度数。更耐人寻味的是，这些高连接度的「大人物」彼此之间也倾向于密集直连，构成一条全脑高速公路骨干网。局部信号先汇聚到最近的富人俱乐部枢纽，再沿着少数几条昂贵但高效的高速白质干线跨区直达，最后下沉到目标模块——既守住了颅骨预算，又打通了全局整合。</p>
 
-  <h2><span class="h2no">8.5</span>线路图不是运行程序：连接组的局限</h2>
+  <h2><span class="h2no">8.4</span>线路图不是运行程序：连接组的局限</h2>
   <p>连接组工程曾让许多学者产生过一种浪漫幻想：只要把大脑的每一根导线和每一个焊点都扫描清楚，把图存进超级计算机，心智的秘密就会自动水落石出。然而计算神经科学对这种乐观主义泼了一盆清醒的冷水。</p>
 
   <div class="callout crit">
@@ -225,42 +231,50 @@
   </div>
 
   <p>正因如此，连接组更像是一张约束可能性的「地质底图」，而不是可直接执行的「软件源代码」。图论告诉我们大脑如何用极省电的拓扑几何搭建舞台，但舞台上每毫秒究竟上演什么推演与决策，还要留给接下来两章的概率推断与奖赏学习去回答。</p>
+
+
+<div class="grey-case">
+    <span class="gc-label">灰区案例 · 枢纽度数低，就能归因给症状吗</span>
+    <p><b>情形：</b>设想一项研究用扩散磁共振追踪一位患者的脑白质，发现其富人俱乐部枢纽的度数低于健康对照；患者恰好在注意任务上变慢。新闻标题写成「枢纽受损导致注意障碍」。</p>
+    <p><b>难点：</b>dMRI 测的是水分子沿纤维束的扩散方向，并非突触计数；交叉纤维、部分容积效应与头动都可能让一条真实通路看起来变稀。度数偏低也可能来自长期少用、发育差异或邻近病灶的继发退化。另一方面，富人俱乐部确实承担跨区整合，度数下降与注意变慢在机制上完全说得通。</p>
+    <p><b>判准怎么拉扯：</b>把结构连接、功能相关与有效因果分开。要支持「枢纽损坏导致症状」，至少要有时间顺序（结构变化先于症状还是相反）、扰动证据（病灶、刺激或术后改变）以及排除成像伪影的稳健性检验。怎样才不偷懒：报告扫描不确定性与组间匹配，结论措辞由证据类型决定，不靠一张漂亮的网络图下因果判决。</p>
+  </div>
 </section>
 
 <hr class="rule">
 
 <section class="prose">
-  <h2><span class="h2no">8.Q</span>小测：把直觉钉牢</h2>
+  <h2><span class="h2no">8.Q</span>网络台复核：谁先下降，账单付在哪里</h2>
 </section>
 
 <div class="quiz" data-answer="b">
   <span class="qno">Q1 · WATTS-STROGATZ 相变</span>
   <p class="q-text">在 Watts-Strogatz 小世界模型中，当长程重连概率 <code>p</code> 从 <code>0</code> 微幅上升到 <code>0.10</code> 时，网络的平均聚类系数 <code>C(p)</code> 和平均最短路径 <code>L(p)</code> 会呈现出什么典型变化？ <span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span><code>C(p)</code> 立刻暴跌接近零，而 <code>L(p)</code> 几乎保持不变</span></button>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span><code>C(p)</code> 立刻暴跌接近零，而 <code>L(p)</code> 几乎保持在规则晶格的水平</span></button>
   <button class="opt" type="button" data-k="b"><span class="k">B</span><span><code>L(p)</code> 率先大幅下降，而 <code>C(p)</code> 仍保持接近规则晶格的高水平</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span><code>C(p)</code> 与 <code>L(p)</code> 同时成倍上升</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有当 <code>p &gt; 0.80</code> 时，<code>L(p)</code> 才会开始下降</span></button>
-  <div class="explain"><b>解析：</b>小世界相变的核心就是两条曲线的「非对称下降」。几条跨环捷径就能立刻打通远距离跳数，使 <code>L(p)</code> 迅速降低；与此同时，绝大多数局部三角形尚未被拆散，因此 <code>C(p)</code> 仍然很高。</div>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span><code>C(p)</code> 与 <code>L(p)</code> 同时成倍上升，局部晶格变成全连接图</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>只有当 <code>p &gt; 0.80</code> 以后，<code>L(p)</code> 才开始下降，<code>C(p)</code> 始终不变</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>凭直觉以为拆掉局部的边会让聚类先塌，或者以为路径变短必须把所有边都随机重连。</span><span class="ex-step"><b>判准｜</b>L 对长程捷径极度敏感：只要少数几条边跨过圆环，原本要绕半圈的两点立刻少走好几跳，L 率先大幅下降。C 只统计邻居之间是否也相连，少量重连拆掉的局部三角形有限，C 仍守在规则晶格附近。两个量以不同速度变化，正是小世界的来源。</span><span class="ex-step"><b>回看｜</b>在小世界台把 p 从 0.00 推到 0.10：读数显示 4/32 条边被重连，L 从 2.40 降到 2.16，C 与 C(0) 之比仍约 0.99×；继续推到 1.00，C 的比值才塌下去，L 仅再降到约 1.94。</span></div>
 </div>
 
 <div class="quiz" data-answer="d">
   <span class="qno">Q2 · 颅骨与能量预算</span>
-  <p class="q-text">既然纯随机网络（<code>p = 1.00</code>）的全局平均最短路径比小世界网络还要更短一点，为什么生物大脑却不采用 <code>p = 1.00</code> 的全随机布线？ <span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为纯随机网络在数学上无法存在环路</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为神经元轴突不能穿过脑白质区域</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为纯随机网络会彻底阻断动作电位的发放</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为满布长程白质纤维会大幅推高轴突体积与代谢能耗，同时摧毁局部功能模块化</span></button>
-  <div class="explain"><b>解析：</b>图论里的步数短不等于物理距离短。把大部分短边改成跨越大脑直径的长程轴突，会让白质体积与能量消耗成倍暴增（对应实验台中的 <code>W/W₀</code> 飙升），而且局部聚类 <code>C</code> 塌陷会导致脑区难以形成专门化的微环路。</div>
+  <p class="q-text">既然纯随机网络（<code>p = 1.00</code>）的全局平均最短路径比小世界网络还要短一点，为什么生物大脑不采用全随机布线？ <span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为纯随机网络在数学上无法形成任何闭合环路，信息只能单向传播</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为神经元轴突受解剖结构限制，不能穿过脑白质区域去连接远隔脑区</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为纯随机网络会彻底阻断动作电位的发放，让整个大脑失去神经活动</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为满布长程纤维会推高轴突体积与代谢能耗，并摧毁局部功能模块化</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把图论上的「最短路径更短」当成物理上更省，或者以为随机网络没有环路、不能工作。</span><span class="ex-step"><b>判准｜</b>图里一跳只算拓扑步数，不付空间成本。长程边在物理上对应跨脑区的长轴突，既占颅骨体积又要髓鞘与离子泵持续供能；p = 1 时布线总长成倍上升，聚类塌陷也让局部功能模块难以形成。大脑要同时压住时间账单与代谢账单，才停在小世界窄窗。</span><span class="ex-step"><b>回看｜</b>在小世界台把 p 从 0.10 拖到 1.00，盯住 W/W<sub>0</sub> 与 C：W 从 1.16× 涨到数倍，C 的读数塌向随机水平，而 L 只从 2.16 再挪到约 1.94；多付的成本换来极小的路径收益。</span></div>
 </div>
 
 <div class="quiz" data-answer="a">
   <span class="qno">Q3 · 连接组的边界</span>
   <p class="q-text">伊芙·马尔德对龙虾口胃神经节（STG）的研究，对「只要测出全部结构连接组就能完全理解大脑功能」这一观点提出了怎样的反例？ <span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>完全相同的解剖接线图，在不同的神经调质与通道状态调控下可以产生截然不同的节律输出</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>龙虾口胃神经节包含数十亿个神经元，目前技术根本无法画出其结构图</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>线虫和龙虾的神经连接里完全不存在任何长程捷径</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有生物神经突触都是双向对称的，因此无需区分兴奋与抑制</span></button>
-  <div class="explain"><b>解析：</b>龙虾 STG 只有约 30 个神经元且线路图早已明确，但它在不同神经调质作用下可以切换出多种完全不同的运动节律。这说明静态拓扑连接只是约束条件，不能替代电生理动力学、突触极性与调质状态的分析。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>完全相同的解剖接线图，在不同神经调质与通道状态下能产生截然不同的节律输出</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>龙虾口胃神经节包含数十亿个神经元，目前技术根本画不出它的结构图</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>线虫和龙虾的神经连接里完全不存在任何长程捷径或富俱乐部枢纽节点</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>所有生物神经突触都是双向对称的，因此无需区分兴奋性与抑制性连接</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把连接组当成大脑的「程序源码」，以为结构图测全，功能就能被推出来；或者反过来把反例夸张成「结构完全没用」。</span><span class="ex-step"><b>判准｜</b>Marder 团队研究龙虾口胃神经节数十年：约 30 个神经元、接线图早已明确，但同一张解剖结构在不同神经调质、离子通道电导与突触强度下能切换出完全不同的运动节律，甚至让图上存在的突触暂时静默。结构连接是可能性约束，功能还取决于调质、通道状态与时序。</span><span class="ex-step"><b>回看｜</b>回看小世界台：同一批节点和边数，只要改 p，L、C、W 就全变；拓扑决定可行范围，但「此刻怎么走」还取决于权重、延迟与调质。把图论放回实验台，能看到它能解释什么，也能看到它漏掉什么。</span></div>
 </div>
 
 <div class="workbench">
@@ -271,7 +285,15 @@
   </div>
   <div class="wb-body">
     <label class="sr-only" for="c08-memo">第 08 章实验批注</label>
-    <textarea class="memo" id="c08-memo" data-note="ch08-note" rows="5" placeholder="记下你在小世界实验台里的观察：例如当 p 从 0.00 升到 0.10 时，C/C0、L/L0 与物理布线长各自变了多少？为什么说仅有连接组还不足以预测龙虾 STG 的节律？"></textarea>
+    <textarea class="memo" id="c08-memo" data-note="ch08-note" rows="5" placeholder="① 我卡住的读数：&#10;② 下一步回拉：&#10;③ 何时回看："></textarea>
+<details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>p=0.00 时 16 节点环：C≈0.50、L≈2.40、W/W<sub>0</sub>=1.00。推到 0.10：重连 4/32 条，L 降到 2.16，C 仍约 0.99×，W 只到 1.16×。推到 1.00：L 仅再降到约 1.94，C 塌陷，W 涨到数倍。下一步把 p 放回 0.10，点一个节点看它最远几跳；明晚回看。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>小世界网络聚类高、路径短，大脑布线要平衡能耗，富人俱乐部很重要。</p><p class="ne-why">病在哪：全是名词与结论，没有你调过的 p、读到的 L/C/W，也没有下一步与回看时间。</p></div>
+      </div>
+    </details>
+
   </div>
   <div class="wb-foot">
     <button class="btn ghost small" type="button" data-note-clear="ch08-note">清空本页笔记</button>

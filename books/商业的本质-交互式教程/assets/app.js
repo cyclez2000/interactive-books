@@ -6,15 +6,15 @@
   "use strict";
 
   var CHAPTERS = [
-    { id: "ch01", file: "ch01-demand.html", num: "01", part: "PART I · 算账：客、单、钱", title: "需求：谁真的会掏钱", en: "DEMAND", tool: "需求筛", blurb: "抱怨不是需求。有人已经在为替代方案付钱，才是。" },
-    { id: "ch02", file: "ch02-unit.html", num: "02", part: "PART I · 算账：客、单、钱", title: "单位经济：一单生意赚不赚钱", en: "UNIT ECONOMICS", tool: "单笔账本", blurb: "把一笔订单拆到骨头，看它是赚钱还是放血。" },
-    { id: "ch03", file: "ch03-cash.html", num: "03", part: "PART I · 算账：客、单、钱", title: "现金流：利润为什么不等于现金", en: "CASH", tool: "现金周转台", blurb: "利润表说你赚了，银行账户说你没了。三个天数解释为什么。" },
-    { id: "ch04", file: "ch04-moat.html", num: "04", part: "PART II · 守利：护、势、舍", title: "护城河：利润能守多久", en: "THE MOAT", tool: "护城河压力台", blurb: "竞争会吃掉没有壁垒的利润。护城河保护的不是收入，是利润率。" },
-    { id: "ch05", file: "ch05-growth.html", num: "05", part: "PART II · 守利：护、势、舍", title: "增长：漏水的桶", en: "GROWTH", tool: "增长引擎", blurb: "增长不是把水倒进去，是先补桶底。流失率决定复利。" },
-    { id: "ch06", file: "ch06-strategy.html", num: "06", part: "PART II · 守利：护、势、舍", title: "战略：选择不做什么", en: "STRATEGY", tool: "取舍台", blurb: "战略不是把每件事都做好，是决定哪件事不做，并让所有活动彼此一致。" },
-    { id: "ch07", file: "ch07-people.html", num: "07", part: "PART III · 成事：人、急、本", title: "组织：你考核什么，就得到什么", en: "PEOPLE", tool: "激励设计台", blurb: "指标是行为的价格。你奖励什么，就会得到更多什么。" },
-    { id: "ch08", file: "ch08-crisis.html", num: "08", part: "PART III · 成事：人、急、本", title: "危机：坏消息的速度", en: "CRISIS", tool: "危机时钟", blurb: "危机里最贵的不是坏消息，是坏消息被拖延的时间。" },
-    { id: "ch09", file: "ch09-essence.html", num: "09", part: "PART III · 成事：人、急、本", title: "结业：商业的本质是重复", en: "THE ESSENCE", tool: "生意体检", blurb: "差额 × 可重复 × 可持续。三个条件缺一个，生意就不成立。" }
+    { id: "ch01", file: "ch01-demand.html", num: "01", part: "PART I · 算账：客、单、钱", title: "需求：谁真的会掏钱", en: "DEMAND", tool: "需求筛", blurb: "朋友说会用、问卷说会买，都不如有人已经为旧办法掏过钱。" },
+    { id: "ch02", file: "ch02-unit.html", num: "02", part: "PART I · 算账：客、单、钱", title: "单位经济：一单生意赚不赚钱", en: "UNIT ECONOMICS", tool: "单笔账本", blurb: "把一笔订单拆到骨头：贡献毛利、回本单数，还有先垫出去的那笔获客钱。" },
+    { id: "ch03", file: "ch03-cash.html", num: "03", part: "PART I · 算账：客、单、钱", title: "现金流：利润为什么不等于现金", en: "CASH", tool: "现金周转台", blurb: "利润表说你赚了，账上却没见钱。三个天数告诉你，钱压在哪个环节。" },
+    { id: "ch04", file: "ch04-moat.html", num: "04", part: "PART II · 守利：护、势、舍", title: "护城河：利润能守多久", en: "THE MOAT", tool: "护城河压力台", blurb: "利润高会招来对手；护城河护住的是利润率能维持多久。" },
+    { id: "ch05", file: "ch05-growth.html", num: "05", part: "PART II · 守利：护、势、舍", title: "增长：漏水的桶", en: "GROWTH", tool: "增长引擎", blurb: "增长先看桶底：月流失率不降，水倒得越快漏得越快。" },
+    { id: "ch06", file: "ch06-strategy.html", num: "06", part: "PART II · 守利：护、势、舍", title: "战略：选择不做什么", en: "STRATEGY", tool: "取舍台", blurb: "战略写在「不做什么」上：放弃哪类客户，砍掉哪条线，怎么让其余动作互相省成本。" },
+    { id: "ch07", file: "ch07-people.html", num: "07", part: "PART III · 成事：人、急、本", title: "组织：你考核什么，就得到什么", en: "PEOPLE", tool: "激励设计台", blurb: "指标是行为的价格。你奖励什么，员工就会把力气花在什么上。" },
+    { id: "ch08", file: "ch08-crisis.html", num: "08", part: "PART III · 成事：人、急、本", title: "危机：坏消息的速度", en: "CRISIS", tool: "危机时钟", blurb: "危机里最贵的是被拖掉的时间。先停、再赔、最后改，顺序别反。" },
+    { id: "ch09", file: "ch09-essence.html", num: "09", part: "PART III · 成事：人、急、本", title: "结业：商业的本质是重复", en: "THE ESSENCE", tool: "生意体检", blurb: "差额 × 可重复 × 可持续。三个条件缺一个，生意就站不住。" }
   ];
 
   var STORE = "nb";
@@ -340,7 +340,7 @@
     }
     function markdown() {
       var list = entries();
-      var md = "# 《商业的本质》实验记录\n\n> 由《商业的本质》实验工场导出。记录的是读者的判断与练习，不是标准答案；页面里的数字与评分都是教学示意，具体说明见首页免责声明。\n\n";
+      var md = "# 《商业的本质》实验记录\n\n> 由《商业的本质》实验工场导出。记录的是读者的判断与练习，不是标准答案；页面里的数字与评分都是简化演算，具体说明见首页免责声明。\n\n";
       var last = "";
       list.forEach(function (e) {
         if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }

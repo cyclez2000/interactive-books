@@ -7,16 +7,16 @@
   "use strict";
 
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-awake.html",      num: "01", part: "PART I · 看见思维",     title: "思维觉醒",        en: "THE MIND CAN DISCOVER ITSELF",        tool: "思维—情绪—欲望三角", blurb: "同一件事，为什么换个解释就换了情绪？先看见自己的想法在做什么。" },
-    { id: "ch02", file: "ch02-elements.html",   num: "02", part: "PART II · 拆解与评估", title: "拆解论证",        en: "THE PARTS OF THINKING",                tool: "论证解剖台",         blurb: "把一段看似完整的评论拆成八个零件，看看它到底靠什么站住。" },
-    { id: "ch03", file: "ch03-standards.html",  num: "03", part: "PART II · 拆解与评估", title: "评估质量",        en: "UNIVERSAL INTELLECTUAL STANDARDS",     tool: "标准探针",           blurb: "清晰、准确、相关、公正……九把尺子，专治“听起来很有道理”。" },
-    { id: "ch04", file: "ch04-learning.html",   num: "04", part: "PART III · 提问与学习", title: "重新定义学习",    en: "LEVELS OF THINKING AND LEARNING",      tool: "评分员眼镜",         blurb: "同样的答案，为什么得分不同？用思维水平而不是字数来评分。" },
-    { id: "ch05", file: "ch05-questions.html",  num: "05", part: "PART III · 提问与学习", title: "提问",            en: "ASK QUESTIONS THAT LEAD TO GOOD THINKING", tool: "问题分类器 + 追问梯", blurb: "事实、偏好、判断：先分清问题类型，再沿着苏格拉底阶梯往下追。" },
-    { id: "ch06", file: "ch06-disciplines.html",num: "06", part: "PART III · 提问与学习", title: "学科逻辑",        en: "THINK WITHIN THE LOGIC OF A DISCIPLINE", tool: "学科逻辑地图",      blurb: "历史、心理、生物各有各的提问方式；不会看地图，就只能背结论。" },
-    { id: "ch07", file: "ch07-reading.html",    num: "07", part: "PART III · 提问与学习", title: "精读与写作",      en: "CLOSE READING & SUBSTANTIVE WRITING",  tool: "精读工作台",         blurb: "读不是划重点，写不是堆观点：把作者的推理重建一遍，再写出自己的。" },
-    { id: "ch08", file: "ch08-fair.html",       num: "08", part: "PART IV · 公正与整合", title: "公正",            en: "BECOME A FAIRMINDED THINKER",          tool: "立场交换器",         blurb: "弱批判用来赢别人，强批判用来审判自己；先替对方说出最强版本。" },
-    { id: "ch09", file: "ch09-irrational.html", num: "09", part: "PART IV · 公正与整合", title: "非理性",          en: "DEAL WITH YOUR IRRATIONAL MIND",       tool: "回音室模拟",         blurb: "你的信息流不是世界的切片，而是你点击习惯的回声。" },
-    { id: "ch10", file: "ch10-stages.html",     num: "10", part: "PART IV · 公正与整合", title: "阶段与毕业",      en: "STAGES OF CRITICAL THINKING",          tool: "阶段自评 + 决策备忘录", blurb: "从“不反思”到“进阶”，最后用一份真实议题的备忘录交卷。" }
+    { id: "ch01", file: "ch01-awake.html",      num: "01", part: "PART I · 看见思维",     title: "思维觉醒",        en: "THE MIND CAN DISCOVER ITSELF",        tool: "思维—情绪—欲望三角", blurb: "方案发进群里半小时没人回：同一条沉默，怎样牵出你的情绪与动作？" },
+    { id: "ch02", file: "ch02-elements.html",   num: "02", part: "PART II · 拆解与评估", title: "拆解论证",        en: "THE PARTS OF THINKING",                tool: "论证解剖台",         blurb: "18% 的违纪下降，凭什么能推出“学生更专注”？把一段评论拆成八个零件。" },
+    { id: "ch03", file: "ch03-standards.html",  num: "03", part: "PART II · 拆解与评估", title: "评估质量",        en: "UNIVERSAL INTELLECTUAL STANDARDS",     tool: "标准探针",           blurb: "找不到样本、定义和“显著”的大小？九根探针，先扎最要命的那一根。" },
+    { id: "ch04", file: "ch04-learning.html",   num: "04", part: "PART III · 提问与学习", title: "重新定义学习",    en: "LEVELS OF THINKING AND LEARNING",      tool: "评分员眼镜",         blurb: "写满两页只得 C、五行却拿 A：分数到底在奖励哪一种思维？" },
+    { id: "ch05", file: "ch05-questions.html",  num: "05", part: "PART III · 提问与学习", title: "提问",            en: "ASK QUESTIONS THAT LEAD TO GOOD THINKING", tool: "问题分类器 + 追问梯", blurb: "谈工资的和谈潮流的吵了半小时：先分清事实、偏好与判断，再往下追问。" },
+    { id: "ch06", file: "ch06-disciplines.html",num: "06", part: "PART III · 提问与学习", title: "学科逻辑",        en: "THINK WITHIN THE LOGIC OF A DISCIPLINE", tool: "学科逻辑地图",      blurb: "心理学的实验，历史学的档案：同一句“有证据吗”，问的不是同一种东西。" },
+    { id: "ch07", file: "ch07-reading.html",    num: "07", part: "PART III · 提问与学习", title: "精读与写作",      en: "CLOSE READING & SUBSTANTIVE WRITING",  tool: "精读工作台",         blurb: "合上书说不清作者凭什么：把主张、理由、假设、让步重建一遍。" },
+    { id: "ch08", file: "ch08-fair.html",       num: "08", part: "PART IV · 公正与整合", title: "公正",            en: "BECOME A FAIRMINDED THINKER",          tool: "立场交换器",         blurb: "先选边，再替对方写出最强论证：你反对的是论证，还是稻草人？" },
+    { id: "ch09", file: "ch09-irrational.html", num: "09", part: "PART IV · 公正与整合", title: "非理性",          en: "DEAL WITH YOUR IRRATIONAL MIND",       tool: "回音室模拟",         blurb: "六次点击就能把信息流推歪：你看到的世界，有多少是自己的回声？" },
+    { id: "ch10", file: "ch10-stages.html",     num: "10", part: "PART IV · 公正与整合", title: "阶段与毕业",      en: "STAGES OF CRITICAL THINKING",          tool: "阶段自评 + 决策备忘录", blurb: "辩手也会在自己学院的事上失明：定个阶段，再交一份经得起检查的备忘录。" }
   ];
 
   const KEY_PROGRESS = "ct-tour-progress";

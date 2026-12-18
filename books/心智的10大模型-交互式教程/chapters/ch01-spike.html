@@ -88,7 +88,7 @@
   <p class="kicker">PART I · 单神经元与脉冲计算</p>
   <p class="chapno">第 <b>01</b> 章 · 生物电、离子通道与脉冲编码 · <span class="coords">MODEL 01 / 10</span></p>
   <h1>火树银花：<br>神经元如何发放脉冲</h1>
-  <p class="lede">大脑里每一毫秒都在上演微型烟火秀：几百亿个神经元用大小几乎一模一样的电脉冲互相传话。为什么神经细胞既不是连续播报电压的调频电台，也不是死气沉沉的铜线？本章从乌贼巨轴突的四维微分方程出发，看物理学家和神经科学家如何把它压扁成一颗「漏电水桶」——<b>带泄漏整合发放（LIF）模型</b>。</p>
+  <p class="lede">把 1.5 nA 的电流拧到 4.5 nA，示波器上的尖峰依旧只冲到 +40 mV，只是排得更密。为什么神经元宁可加密脉冲，也不把单颗脉冲喊得更响？把漏电阻、阈值与不应期轮流拉到头，看霍奇金-赫胥黎方程怎样被压成一只漏电水桶。</p>
   <p class="bookmap">对应原书：<b>第 1 章《火树银花》（电生理、霍奇金-赫胥黎模型与 LIF 简化）</b></p>
 </header>
 
@@ -101,7 +101,7 @@
   <div class="station-body">
     <div class="toolcard" data-label="工具卡">
       <h3>把细胞膜变成一条可调节的示波曲线</h3>
-      <p class="mini">下方示波器运行的是 <b>LIF 教学示意模型</b>（固定膜电容 C<sub>m</sub> = 1 nF，时间窗口 200 ms）。你注入的直流电流 <code>I</code> 会给细胞膜充电，而漏电阻（等效为膜时间常数 <code>τ<sub>m</sub></code>）会不断把电荷漏回胞外。一旦膜电位 <code>V(t)</code> 撞上阈值 <code>V<sub>th</sub></code>，神经元立刻发出一个标准「全或无」动作电位尖峰（+40 mV），随后重置回 -70 mV 并进入绝对不应期 <code>t<sub>ref</sub></code>。</p>
+      <p class="mini">下方示波器运行的是 <b>LIF 简化模型</b>（固定膜电容 C<sub>m</sub> = 1 nF，时间窗口 200 ms）。你注入的直流电流 <code>I</code> 会给细胞膜充电，而漏电阻（等效为膜时间常数 <code>τ<sub>m</sub></code>）会不断把电荷漏回胞外。一旦膜电位 <code>V(t)</code> 撞上阈值 <code>V<sub>th</sub></code>，神经元立刻发出一个标准「全或无」动作电位尖峰（+40 mV），随后重置回 -70 mV 并进入绝对不应期 <code>t<sub>ref</sub></code>。</p>
     </div>
 
     <div class="case">
@@ -109,14 +109,19 @@
         <span>实验室案卷 · 1952 PLYMOUTH</span>
         <span>现象：强电流并没有把脉冲「撑得更高」</span>
       </div>
-      <p class="quote">「把刺激电流从 1.5 纳安拧到 4.5 纳安时，示波器上的尖峰依然停在同样的高度——增加的从来不是单个烟花的亮度，而是烟花炸开的密集程度。」</p>
+      <p class="quote">「把刺激电流从 1.5 纳安拧到 4.5 纳安时，示波器上的尖峰依然停在同样的高度——单个烟花的亮度纹丝不动，增加的只是烟花炸开的密集程度。」</p>
       <p>先点一遍四个预设，再动手拉动滑杆，观察为什么神经元在阈值以下会「漏电」，在阈值以上却用频率编码，最后又如何撞上不应期天花板。</p>
+    </div>
+
+    <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先看默认读数：输入电流 <b>I = 1.5 nA</b>、膜时间常数 <b>τ<sub>m</sub> = 20 ms</b>、阈值 <b>-55 mV</b>，记下发放频率。先猜两件事：把 I 推到 <b>4.5 nA</b>，单个尖峰的峰值会跟着涨高，还是仍停在 +40 mV？把 τ<sub>m</sub> 从 20 ms 压到 <b>5 ms</b>，发放会变密，还是直接停火？写下猜测，再拖滑杆核对。</p>
     </div>
 
     <div class="workbench" id="c01-wb">
       <div class="wb-head">
         <span class="wb-label">WORKBENCH</span>
-        <span class="wb-title">实时膜电位示波器（教学示意模型）</span>
+        <span class="wb-title">实时膜电位示波器</span>
         <span class="wb-status" id="c01-status" aria-live="polite">状态：节律发放</span>
       </div>
       <div class="wb-body">
@@ -131,7 +136,7 @@
         <div class="c01-scope-wrap" aria-label="神经元膜电位实时示波器">
           <div class="c01-scope-top">
             <span>CHANNEL 1 · V<sub>m</sub>(t) TRACE &amp; SPIKE RASTER</span>
-            <span>时间跨度 <b>0 – 200 ms</b> · 教学示意模型</span>
+            <span>时间跨度 <b>0 – 200 ms</b> · 简化 LIF 数值积分</span>
           </div>
           <svg id="c01-svg" viewBox="0 0 760 300" role="img" aria-label="LIF 神经元膜电位随时间变化的示波器曲线"></svg>
           <div class="c01-legend">
@@ -192,17 +197,19 @@
       </div>
     </div>
 
-    <div class="c-conclusion">
-      <h4>收束 · 为什么需要两套模型看同一颗脉冲？</h4>
-      <p>霍奇金-赫胥黎模型像把显微镜推到分子门口，靠 4 个耦合微分方程解释单个动作电位是怎么由钠钾离子门控「自己推自己」炸出来的；而 LIF 模型故意删掉钠钾通道细节，直接规定「到阈值就发尖峰并重置」，换来了用一台笔记本模拟几万个神经元连接的计算速度。</p>
+    <div class="wb-conclusion">
+      <span class="wc-label">观察结论</span>
+      <p class="wc-text">尖峰高度不变，电流只把脉冲排得更密；漏电与不应期各管一头。</p>
     </div>
     <p class="station-note"><b>关键区分：</b>在示波器上，<b>电流大小</b>改写的是脉冲之间的「时间间隔」（频率编码），而不是单个尖峰的「电压高度」（全或无定律）；<b>漏电阻与阈值</b>决定门槛，<b>绝对不应期</b>决定极限转速。</p>
   </div>
 </section>
 
 <section class="prose">
-  <h2><span class="h2no">1.1</span>从蛙腿抽搐到乌贼巨轴突：把生物电拆成电路</h2>
-  <p>18 世纪末，意大利解剖学家路易吉·伽伐尼在实验室里注意到：当铜钩和铁架接触到解剖后的青蛙腿神经时，肌肉会猛然抽搐。那不是死后余魂，也不是古典医学里玄妙的「动物精气」，而是真真切切的电流。到了 19 世纪中叶，德国生理学家埃米尔·杜布瓦-雷蒙已经能在神经纤维上测出微弱的电信号变化——神经元果然是一台用电说话的机器。</p>
+  <h2><span class="h2no">1.1</span>从蛙腿抽搐到霍奇金-赫胥黎方程：把生物电拆成电路</h2>
+  <p>先回到上方的示波台：把输入电流 I 从 1.5 nA 推到 4.5 nA，顶部每一颗尖峰仍停在 +40 mV，变的只是红色刻度越来越密；再把 τ<sub>m</sub> 从 20 ms 压到 5 ms，漏电加快，曲线立刻趴在 -55 mV 阈值下方停火。决定神经元能否开口的，是充电与漏电的赛跑：输入电流把膜电位往上推，漏电阻同时把电荷放回胞外，只有先跨过阈值，才触发那颗固定的尖峰。</p>
+  <p>这台示波器把动作电位压成「撞线就发、随后重置」的一条规则，等于把钠钾通道暂时关进了黑箱。要把黑箱打开，得回到真实膜上的离子门控——故事从蛙腿开始。</p>
+  <p>18 世纪末，意大利解剖学家路易吉·伽伐尼在实验室里注意到：当铜钩和铁架接触到解剖后的青蛙腿神经时，肌肉会猛然抽搐。那与死后余魂无关，也无关古典医学里玄妙的「动物精气」；那是真真切切的电流。到了 19 世纪中叶，德国生理学家埃米尔·杜布瓦-雷蒙已经能在神经纤维上测出微弱的电信号变化——神经元果然是一台用电说话的机器。</p>
   <p>可知道「有电」还远远不够。电线靠自由电子在铜里奔跑，电流越往前漏得越快；而神经元浸泡在温热的盐水里，细胞膜本质上是一层绝缘的脂质双分子层，导电性能远不如铜丝。如果只靠被动导电，一段几厘米长的神经信号还没传到指尖就会衰减殆尽。显然，神经纤维沿途必须装有某种主动「翻新」信号的中继机制。</p>
   <p>真正把这套机制看穿的，是英国生物物理学家艾伦·霍奇金与安德鲁·赫胥黎。20 世纪 30 年代末到 50 年代初，他们在普利茅斯海洋生物实验室找到了一种堪称天赐的实验对象——<b>乌贼巨轴突</b>。哺乳动物大脑里的轴突通常细如游丝，直径只有一两微米，任何玻璃电极一插就碎；而乌贼用来驱动喷射逃逸的巨轴突直径可达 0.5 到 1 毫米，肉眼就能看见，足以把细银丝电极直接顺着轴突中心穿进去。</p>
 
@@ -211,7 +218,6 @@
     <p>光有粗轴突还不够，因为细胞膜电压变化会打开离子通道，而离子流动反过来又会改写膜电压，两者像咬住自己尾巴的蛇一样纠缠不清。霍奇金与赫胥黎引入的<b>电压钳技术</b>，用负反馈放大器强行把膜电压死死钉在预设台阶上，再测量维持这个电压需要注入多少电流。电压不再乱跑之后，钠电流和钾电流的时间曲线终于清晰地分了家。</p>
   </div>
 
-  <h2><span class="h2no">1.2</span>霍奇金-赫胥黎方程：四维世界里的钠钾二重奏</h2>
   <p>借助电压钳与离子替换实验，霍奇金和赫胥黎发现，细胞膜在电学上就像一个平行电路：脂质双分子层把膜内外的电荷隔开，扮演<b>电容器 C<sub>m</sub></b>；镶嵌在膜上的蛋白质通道则像受电压控制的开关电阻，分别允许钠离子（Na<sup>+</sup>）和钾离子（K<sup>+</sup>）跨膜流动，此外还有一条始终微微漏水的背景漏电通路。</p>
   <p>静息时，细胞内富含钾离子，细胞外富含钠离子，膜电位稳定在约 <b>-70 毫伏</b>。当外来的兴奋输入把膜电位抬高到临界值附近时，一场精确编排的接力赛开始了：首先，对电压敏感的钠通道激活门（用变量 <code>m</code> 描述）迅速打开，大量带正电的 Na<sup>+</sup> 顺着浓度差和电位差涌入胞内，使膜电位在不到 1 毫秒内飙升至 +30 到 +40 毫伏；几乎紧随其后，钠通道的失活门（变量 <code>h</code>）自动关上闸门阻止钠离子继续涌入，与此同时，动作慢半拍的钾通道门（变量 <code>n</code>）缓缓打开，带正电的 K<sup>+</sup> 向外涌出，把膜电位拽回甚至短暂压低到静息电位以下。</p>
   <p>为了精准拟合乌贼巨轴突的每一个弯曲弧度，霍奇金和赫胥黎在 1952 年写下了由 <b>4 个耦合非线性微分方程</b>组成的模型——一个追踪膜电位 <code>V</code>，另外三个分别追踪门控概率 <code>m</code>、<code>h</code>、<code>n</code> 的开合动力学。这套方程精准到令人惊叹，直到今天仍是单细胞生物物理模拟的黄金标准。</p>
@@ -222,22 +228,23 @@
     LIF 整合方程：τ<sub>m</sub> (dV/dt) = −(V − V<sub>rest</sub>) + R<sub>m</sub> I &nbsp;&nbsp;|&nbsp;&nbsp; 若 V ≥ V<sub>th</sub>：发放尖峰并重置 V ← V<sub>reset</sub>（持续 t<sub>ref</sub>）
   </div>
 
-  <h2><span class="h2no">1.3</span>球形奶牛的典范：把细胞抽象成漏电水桶</h2>
+  <h2><span class="h2no">1.2</span>球形奶牛的典范：把细胞抽象成漏电水桶</h2>
   <p>霍奇金-赫胥黎模型虽然精确，却有一个致命的工程代价：为了算清楚一颗神经元的 1 秒钟，计算机得反复求解四个相互耦合的非线性方程和十几个指数函数。如果我们想模拟大脑皮层里几万甚至上百万个互相连接的神经元，给每个细胞都配齐完整的钠钾门控方程，算力立刻会被细节淹没。</p>
   <p>于是，计算神经科学家拿出了物理学家的经典武器——把奶牛抽象成球体。在许多网络尺度的问题里，我们根本不关心动作电位上升沿究竟是 0.3 毫秒还是 0.4 毫秒，也不关心钠通道究竟有三个还是四个激活亚基；我们真正关心的只有两件事：<b>神经元什么时候发放脉冲，以及它一秒钟发几次</b>。</p>
   <p>顺着这个思路，科学家回到了法国生理学家路易·拉皮克早在 1907 年就提出过的简化直觉：把神经元看作一个只由电阻和电容并联而成的 <b>RC 电路</b>，这就是<b>带泄漏整合发放（Leaky Integrate-and-Fire, LIF）模型</b>。在上面的实验台里，你可以把它直接想象成一只底部打了小孔的木桶：输入电流 <code>I</code> 就像往桶里倒水，电容把水位（膜电位 <code>V</code>）存起来，而漏电阻 <code>R<sub>m</sub></code> 决定小孔漏水有多快。两者的乘积 <code>τ<sub>m</sub> = R<sub>m</sub> C<sub>m</sub></code> 叫作<b>膜时间常数</b>，它刻画了神经元「记性有多长」——时间常数越短，前脚刚攒的电荷后脚就漏光，微弱或零散的输入永远冲不到桶沿。</p>
 
-  <div class="quote-block">
-    模型并不是为了把真实世界一比一复刻到屏幕里，而是为了看清哪几个关键齿轮在真正推动系统运转；删掉钠钾通道的分子细节后，LIF 反而把「积分、漏电与阈值触发」这一核心计算逻辑暴露得清清楚楚。（大意）
-    <span class="src">—— 改写自《心智的10大模型》第 1 章关于建模抽象与 LIF 模型的讨论</span>
+  <div class="key-thesis">
+    <span class="kt-label">核心命题</span>
+    <p>模型的价值在于看清哪几个关键齿轮在推动系统：删掉钠钾通道的分子细节后，LIF 把「积分、漏电与阈值触发」暴露得清清楚楚。</p>
   </div>
+  <p class="provenance"><b>出处与口径：</b>改写自《心智的10大模型》第 1 章关于建模抽象与 LIF 模型的讨论，中文为教程转述，非逐字引文。本页示波器与读数为简化教学示意模型，用于演示参数与发放频率的定性关系，不代表真实神经元膜电位的逐毫伏测量。</p>
 
-  <h2><span class="h2no">1.4</span>全或无定律与频率编码：信号为何不靠「音量」传话</h2>
+  <h2><span class="h2no">1.3</span>全或无定律与频率编码：信号为何不靠「音量」传话</h2>
   <p>一旦你在实验台把电流慢慢推过临界值，就会发现两个看似矛盾却彼此咬合的规则：<b>全或无定律</b>与<b>频率编码</b>。</p>
   <p>所谓「全或无」，是指神经元只有「发」和「不发」两种表态。当电流太小或漏电太快时，水位停在阈值线下方（即「阈下漏电」），下游神经元几乎什么也收不到；一旦膜电位撞上阈值，由于正反馈机制在真实细胞里会瞬间拉满钠电导，每一次动作电位都会冲到几乎相同的峰值高度并沿轴突无衰减地传向远方。为什么大脑不直接用电压高低来表达刺激强弱？因为长距离电缆传输里充满热噪声和膜漏电，模拟电压稍微衰减 20% 就会让信息彻底失真，而把脉冲做成统一规格的「标准数字炮弹」，就能沿途不断再生、抗住干扰。</p>
   <p>既然单个炮弹大小固定，大脑又怎么区分「轻触羽毛」和「被针扎了一下」？答案就在<b>发放频率</b>里。强电流无法把尖峰撑高，却能大幅缩短下一次充电撞线所需的时间，让脉冲排得越来越密。然而频率也不能无限飙升：钠通道失活门关闭后的恢复需要时间，这段窗口叫作<b>绝对不应期（t<sub>ref</sub>）</b>。在实验台切换到「高频饱和」状态时可以看到，无论再怎么加大电流，脉冲间隔都不可能短于不应期，神经元发放率最终被死死锁在 <code>1 / t<sub>ref</sub></code> 的天花板下方。</p>
 
-  <h2><span class="h2no">1.5</span>批判与边界：LIF 丢掉了哪些真实大脑的绝技？</h2>
+  <h2><span class="h2no">1.4</span>批判与边界：LIF 丢掉了哪些真实大脑的绝技？</h2>
   <p>把复杂的生物细胞压缩成一维方程加上一条手动重置规则，让 LIF 成为脉冲神经网络最常青的积木。但正如全书反复提醒的，每一种简化都有明确的失效边界。当你把示波器里的完美节拍拿去对照活体大脑皮层记录时，至少有两项关键生理现实被 LIF 整块切掉了。</p>
 
   <div class="callout crit">
@@ -245,42 +252,50 @@
     <p><b>第一，点神经元抹平了树突的局部计算。</b>LIF 把整颗神经元当成一个处处等电位的球，默认所有突触输入都在胞体里简单相加。然而真实锥体神经元长着茂密的树突分枝，单根树突分支上分布着 NMDA 受体和电压门控钙通道，可以独立产生局部树突尖峰——这意味着一条树突就能在信号抵达胞体前先完成非线性「与门」甚至异或运算，一颗真实神经元往往相当于一个多层微网络。</p>
     <p><b>第二，标准 LIF 没有脉冲频率自适应（adaptation）。</b>你在实验台注入恒定超阈值电流，LIF 就会像节拍器一样一模一样地敲下去；但真实大脑里大量皮层神经元在持续刺激下会越发越慢，甚至把输入切分成阵发式的簇状脉冲（bursting），背后依赖的是钙激活钾通道或慢失活电流累积的「疲劳记忆」。要捕捉这些现象，研究者不得不在 LIF 上外挂自适应变量（如 AdEx 模型），甚至退回多房室与 HH 级别的细节里去。</p>
   </div>
+
+
+<div class="grey-case">
+    <span class="gc-label">灰区案例 · 该用 HH 还是 LIF</span>
+    <p><b>情形：</b>设想一个团队要模拟 10 万个皮层神经元 1 秒的群体节律。两条路摆在桌上：给每个细胞求解霍奇金-赫胥黎四维方程，或换成单点 LIF 再加一个慢适应变量。</p>
+    <p><b>难点：</b>HH 保留了动作电位波形与钠钾门控动力学，却让算力先崩掉；LIF 跑得动十万个细胞，却抹掉了树突局部尖峰、频率自适应和不应期后的恢复细节。两边都能自称「有生理依据」，争不出高下。</p>
+    <p><b>判准怎么拉扯：</b>先问这次要读的数是单颗脉冲的波形与通道药理，还是群体发放率、同步节律与行为时序。关心前者，删掉门控等于删掉答案；关心后者，LIF 的误差可能小于参数本身的不确定度。怎样才不偷懒：别用「越复杂越真」或「能跑就行」一刀切，先用同一段真实电生理数据把两种模型都校准，报告的结论只落在被验证过的读数上。</p>
+  </div>
 </section>
 
 <hr class="rule">
 
 <section class="prose">
-  <h2><span class="h2no">1.Q</span>小测：把直觉钉牢</h2>
+  <h2><span class="h2no">1.Q</span>读图复核：全或无、漏电与不应期</h2>
 </section>
 
 <div class="quiz" data-answer="b">
   <span class="qno">QUIZ 01 · 历史与实验方法</span>
   <p class="q-text">霍奇金和赫胥黎当年选择乌贼巨轴突，并发明「电压钳」技术，最核心的原因是什么？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>只有乌贼神经才依靠钠离子和钾离子传递电信号</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>巨轴突粗到足以插入电极，而电压钳能把膜电压固定在阶跃值上，从而分离出钠、钾电流各自随时间的变化</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>乌贼巨轴突完全没有背景漏电通路，不需要测量漏电导</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>哺乳动物神经元不需要遵循电容充放电物理定律</span></button>
-  <div class="explain"><b>解析：</b>乌贼巨轴突直径约 0.5–1 毫米，使胞内插电极成为可能；而电压变化与离子电导互相耦合，只有靠电压钳把 V 死死钉住，才能把 Na<sup>+</sup> 与 K<sup>+</sup> 电流干净分离开来并拟合出 m、h、n 门控方程。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>电压钳能直接夹住单个离子通道，逐次读出它开闭时的微弱电流</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>巨轴突粗到能插入胞内电极，电压钳固定膜电压后才分得开钠电流与钾电流</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>乌贼巨轴突没有背景漏电导，因此不必钳制电压也能直接测出纯钠电流</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>乌贼轴突的钠钾门控更慢，动作电位宽到能用普通电压表逐点读出波形</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>常把电压钳当成膜片钳，以为它能直接听单个通道的开闭；又以为选乌贼只是因为它「粗得好测」。</span><span class="ex-step"><b>判准｜</b>直径 0.5–1 mm 的巨轴突容得下胞内电极；膜电压与离子电导互相牵连，只有用负反馈把 V 钉在阶跃值上，才能把维持电压所需的钠、钾电流随时间分开。</span><span class="ex-step"><b>回看｜</b>回到示波台把 I 从 1.5 nA 推到 4.5 nA：尖峰仍停在 +40 mV，只有频率在变。全或无的波形与可分离的电流，正是电压钳实验拆出的两件事。</span></div>
 </div>
 
 <div class="quiz" data-answer="d">
   <span class="qno">QUIZ 02 · 示波台推演</span>
-  <p class="q-text">在 LIF 示波台里，如果把超阈值输入电流 <i>I</i> 再加大一倍，膜电位曲线和脉冲最直接的变化是什么？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>单个动作电位的峰值会从 +40 mV 翻倍涨到 +80 mV</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>静息电位基准线会被拉低到 -140 mV</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>细胞膜的时间常数 τ<sub>m</sub> 会自动缩短一半</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>尖峰高度依然保持「全或无」不变，但每次从重置爬回阈值的时间缩短，发放频率提高并受限于 1 / t<sub>ref</sub></span></button>
-  <div class="explain"><b>解析：</b>神经元靠「全或无」保证长距离传输不失真，信息强弱被编码在脉冲发放频率里。电流越大，充电越快，脉冲间隔越短，但总周期永远无法小于绝对不应期 t<sub>ref</sub>。</div>
+  <p class="q-text">在 LIF 示波台里，如果把超阈值输入电流 <i>I</i> 再加大一倍，膜电位曲线和最直接的读数会怎样变化？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>单个尖峰峰值跟着电流成比例升高，从 +40 mV 一路涨到 +80 mV</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>静息电位基准被电流越拉越低，发放频率随膜电位加深而下降</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>膜时间常数 τ<sub>m</sub> 会自动缩短一半，充电变慢使脉冲反而更稀疏</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>尖峰仍停在 +40 mV，充电更快使脉冲变密，但频率被 1 / t<sub>ref</sub> 封顶</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把神经元当成音量旋钮，以为刺激越强，单颗脉冲就该越高；或者反过来以为电流只改峰值、不改节奏。</span><span class="ex-step"><b>判准｜</b>全或无定律把峰值锁死；刺激强度只能编码成频率。电流越大充电越快，脉冲间隔越短，但绝对不应期 t<sub>ref</sub> 把上限锁在 1 / t<sub>ref</sub>。</span><span class="ex-step"><b>回看｜</b>在示波台把 I 从 1.5 nA 推到 4.5 nA，再切到「高频饱和」把 t<sub>ref</sub> 拉过 7 ms：顶部红点高度始终不变，脉冲却越排越密；把不应期再拉长，密度最终被 1 / t<sub>ref</sub> 的频率上限锁住。</span></div>
 </div>
 
 <div class="quiz" data-answer="a">
   <span class="qno">QUIZ 03 · 模型边界</span>
   <p class="q-text">把生物神经元简化为标准单点 LIF 模型时，下列哪一项真实神经计算特性被主动「扔掉」了？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>树突分支上的局部非线性计算，以及恒定刺激下越发越慢的脉冲频率自适应</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>细胞膜的电容蓄电效应与背景漏电特性</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>阈下整合与到达阈值后的脉冲重置机制</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>把输入电流强度转化为输出脉冲频率的能力</span></button>
-  <div class="explain"><b>解析：</b>电容蓄电、漏电、阈值重置以及频率编码正是 LIF 模型保留的核心骨架；而被删减掉的是钠钾门控的精细波形、树突空间分枝上的局部非线性，以及慢离子通道造成的频率自适应。</div>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>树突分枝上的局部非线性，以及持续刺激下越发越慢的频率自适应</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>细胞膜电容蓄电、背景漏电，以及阈下电位的被动整合过程</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>越过阈值后发放全或无尖峰，并重置膜电位、进入不应期</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>把输入电流强度转换成脉冲频率、且受不应期限制的编码能力</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>看到 LIF 也能画出一串脉冲，就以为它保住了 HH 的全部离子细节；或者把「简化」误当成「一无所有」。</span><span class="ex-step"><b>判准｜</b>标准 LIF 只保留膜电容、漏电、阈值重置与不应期；树突分支的局部尖峰、钙激活钾通道带来的频率自适应都在模型之外，需要 AdEx 或多房室模型才补得回。</span><span class="ex-step"><b>回看｜</b>在示波台把 I 固定在 1.5 nA 连跑 200 ms：LIF 像节拍器一样等间隔发放；真实皮层神经元持续受刺激时往往越发放越慢，这段落差正是被删掉的自适应。</span></div>
 </div>
 
 <div class="workbench">
@@ -291,7 +306,15 @@
   </div>
   <div class="wb-body">
     <label for="c01-memo" class="small" style="display:block;margin-bottom:8px;">试着记录：保持输入电流 <code>I = 1.0 nA</code> 不变，只把膜时间常数 <code>τ<sub>m</sub></code>（漏电阻）往下调，为什么原本能连续发放的神经元突然停火了？这对应细胞膜发生了什么变化？</label>
-    <textarea class="memo" id="c01-memo" data-note="ch01-note" rows="5" placeholder="写下你对漏电时间常数、全或无尖峰或 LIF 模型取舍的理解……"></textarea>
+    <textarea class="memo" id="c01-memo" data-note="ch01-note" rows="5" placeholder="① 我卡住的读数：&#10;② 下一步回拉：&#10;③ 何时回看："></textarea>
+<details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>I 保持 1.5 nA，把 τ<sub>m</sub> 从 20 ms 拉到 5 ms，发放从 59.3 Hz 掉到 0：漏电加快后稳态电位够不到 -55 mV。下一步把 I 抬到 4.5 nA 看停火是否被打破，明晚回看这两条曲线。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>这章讲全或无和频率编码，漏电很重要，LIF 模型很简洁。</p><p class="ne-why">病在哪：没有改动哪个参数、看到什么读数，也没有下一步和回看时间，读完不知道自己做过什么。</p></div>
+      </div>
+    </details>
+
   </div>
   <div class="wb-foot">
     <button class="btn ghost small" type="button" data-note-clear="ch01-note">清空本页批注</button>
@@ -480,7 +503,7 @@
       statusText = "状态：静息平衡（0 Hz）";
       html =
         "<p><b>静息态：</b>没有外部输入电流（I = 0 nA），膜电位安稳停在 <b>-70.0 mV</b>。细胞膜内外的离子浓度差仍在维持待机张力，只是大门尚未被推开。</p>" +
-        "<p><b>模型取舍提示：</b>真实神经元在无外部输入时仍会有微弱的随机突触噪声（自发放电），而标准教学 LIF 在无驱动时是一条完美直线。</p>";
+        "<p><b>模型取舍提示：</b>真实神经元在无外部输入时仍会有微弱的随机突触噪声（自发放电），而标准 LIF 在无驱动时是一条完美直线。</p>";
     } else if (sim.spikes.length === 0) {
       statusText = "状态：阈下漏电（稳态 " + vssText + " mV < " + p.vth + " mV）";
       cls = "wb-feedback show no";

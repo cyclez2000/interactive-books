@@ -6,6 +6,7 @@
 <title>第三章 · 信息与计算 — 《复杂》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch03">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第三章 · INFORMATION AND COMPUTATION</p>
     <span class="opener-num" aria-hidden="true">03</span>
     <h1>信息与计算</h1>
-    <p class="lede">复杂性科学的两块基石，来自 1948 年前后几乎同时诞生的两套理论：香农给"不确定性"装上了刻度盘，图灵给"计算"下了定义。这一章有两台仪器，一台转旋钮，一台拉纸带。</p>
+    <p class="lede">把「偏向」从 0.50 拖到 0.95：比特串看起来更整齐，熵 H 掉到 0.29 附近；可「010101…」的熵仍停在 1。熵在量什么、又漏了什么？再拉一遍图灵机的纸带，数 6 行规则怎样把进位送到终点。</p>
     <p class="bookmap">原书对应：<b>第 3 章 Information</b> 与 <b>第 4 章 Computation</b></p>
   </header>
 
   <!-- ============ 实验一：熵 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：把「偏向」从 0.50 推到 0.95，H 会升到 1 以上，还是掉到 0.3 附近？再猜「010101…」的一阶熵是多少——会靠近 0 吗？写下两个数；再把 p 拖到两端，并按「再抛 256 次」，看读数跟着谁走。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 03A · 熵的刻度盘</h2>
@@ -47,7 +53,7 @@
       <span class="stat">一阶熵 H(p)<b class="amber" id="eH">—</b></span>
       <span class="stat">无损压缩下限<b class="cyan" id="eComp">—</b></span>
     </div>
-    <p class="panel-note">看两件事：① p 越接近 0.5，熵越大（到顶 1 bit），此时比特串<b>最不可预测、最难压缩</b>；② p 偏向任一侧，熵都下降——"可预测 = 可压缩"。</p>
+    <p class="panel-note">先转「偏向」再读：p 从 0.50 滑到 0.95 时，H 和「无损压缩下限」朝哪边走？再按「再抛 256 次」——样本换了，H 还停在原处吗？若把「难猜」直接等同于「有结构」，回看这串比特里 1 的比例。</p>
   </section>
 
   <!-- ============ 实验二：图灵机 ============ -->
@@ -74,27 +80,40 @@
       <span class="stat">步数<b class="plain" id="tmSteps">0</b></span>
       <span class="stat">结果<b class="amber" id="tmOut">—</b></span>
     </div>
-    <p class="panel-note">状态转移表只有 6 条规则：q0 时"照抄并向右"、q1 时"1 变 0 继续向左，遇到 0 变 1 停机"。<b>图灵 1936 年用这台想象中的机器证明了：计算可以被一张有限的规则表完全定义。</b></p>
+    <p class="panel-note">先看 6 行规则表，再按「单步执行」：q0 为什么只照抄？送入 13 与 255，数一数进位时的改写与「步数」；若只盯结果，回看读写头在末位停下的那一步。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
-  <section class="prose">
-    <h2><span class="h2no">3.1</span>香农：给不确定性装上刻度</h2>
-    <p>1948 年，克劳德·香农（Claude Shannon）发表《通信的数学理论》，开篇就把一个哲学问题变成了工程问题：一条消息到底携带了多少信息？他的答案是革命性的——<strong>信息量 = 它消除了多少不确定性</strong>。一枚公平硬币抛一次，结果的"惊讶程度"被定义为 1 <strong>比特</strong>（bit，一种说法是同事特基的戏称"binary digit"的缩写）；抛一枚六面骰子，结果是 log₂6 ≈ 2.58 比特。</p>
-    <p>更一般地，如果符号 <code>i</code> 出现的概率是 <code>pᵢ</code>，那么平均的信息量——<strong>香农熵</strong>——是</p>
-    <p style="text-align:center"><code>H = −Σ pᵢ · log₂ pᵢ</code></p>
-    <p>上面实验里那台仪器就挂着这条公式。它有一个出乎意料的下游推论：既然熵度量"平均惊讶"，它也就<strong>画定了一条无损压缩的下限</strong>——你不可能把一段数据压得比它的熵还短（香农的信源编码定理）。p=0.5 的 256 位比特看起来"最没有信息"，但它最难压缩；p=0.95 的比特串看起来很热闹，实际上一半以上的字符都是废话，一压就瘦。</p>
-    <div class="note tip">
-      <span class="note-t">一个值得记住的数字</span>
-      <p>香农和后人估算：考虑了字母搭配、词的关联之后，英文文本每个字母的<strong>实际熵只有约 1~1.5 比特</strong>——远低于 26 个字母的 log₂26 ≈ 4.7 比特上限。语言的高度冗余，正是我们听漏几个词也能听懂的原因。</p>
-    </div>
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">公平硬币最难压；交替串熵高，却能一句规则写完。</p>
+  </div>
 
-    <h2><span class="h2no">3.2</span>熵管不了的事：模式</h2>
+  <section class="prose">
+    <h2><span class="h2no">3.1</span>先转旋钮：熵在量哪一种不确定</h2>
+    <p>在实验 03A 把「偏向」拖到 0.50：256 位样本里的 1 约一半，读数 H 顶到 1.000 bit，「无损压缩下限」也最高。再把它推向 0.95：比特串几乎全是 1，H 滑到 0.29 附近，样本一眼就能猜到下一位。熵跟着「难猜程度」走，和这串数字有没有意义无关。</p>
+    <p>1948 年，克劳德·香农（Claude Shannon）在《通信的数学理论》里把「一条消息携带多少信息」改写成工程问题：<strong>信息量，就是它消除了多少不确定性</strong>。公平硬币抛一次记 1 <strong>比特</strong>（bit）；六面骰子一次 log₂6 ≈ 2.58 比特。上面那台仪器读的正是这条公式。</p>
+    <p>更一般地，如果符号 <code>i</code> 出现的概率是 <code>pᵢ</code>，平均的信息量——<strong>香农熵</strong>——是</p>
+    <p style="text-align:center"><code>H = −Σ pᵢ · log₂ pᵢ</code></p>
+    <p>它还有一个下游推论：既然熵度量「平均惊讶」，它也就画定了一条无损压缩的下限——香农的信源编码定理。p = 0.5 的串最难压；p = 0.95 的串一压就瘦，因为大部分字符都能被猜中。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>熵量的是符号频率带来的平均惊讶，因此给出压缩下限；它读不出符号之间的排列结构，也分不清「有深意的复杂」与「纯噪声」。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应米歇尔原书第 3 章关于香农熵、算法信息量与柯尔莫哥洛夫复杂性的讨论，以及第 4 章图灵与可计算性的论述；中文为教程转述，公式与数值为页内实验的设定。</p>
+
+        <h2><span class="h2no">3.2</span>熵的盲区：模式与算法信息量</h2>
     <p>把 256 位全写成"01010101…"，一阶熵依然是 1 bit/符号（0 和 1 各一半），但这串数根本不需要存储——"重复 01 一百二十八次"一句话就说完了。熵只统计单个符号的出现频率，<strong>对结构视而不见</strong>。</p>
     <p>为了度量"描述一整段数据真正需要多少信息"，20 世纪 60 年代，柯尔莫哥洛夫、柴廷（Chaitin）与索洛莫诺夫（Solomonoff）各自定义了<strong>算法信息量</strong>：输出这段数据的最短程序的长度。"0101…"的最短程序只有几行，算法信息量极低；而真正的随机串无法被压缩——<strong>随机性 = 不可压缩性</strong>。</p>
-    <p>这个定义很深刻，也很别扭：一般情况下它<strong>不可计算</strong>（你没法系统地对任意串找出最短程序），而且对"复杂"与"随机"的区分依然无力——一段精巧的音乐和一段噪声，都可能无法压缩。米歇尔用它引出一个判断：<em>复杂性不是一个数，而是一族互相拉扯的概念</em>。</p>
+    <p>这个定义很深刻，也很别扭：一般情况下它<strong>不可计算</strong>（你没法系统地对任意串找出最短程序），而且对「复杂」与「随机」的区分依然无力——一段精巧的音乐和一段噪声，都可能无法压缩。米歇尔由此得出一个判断：<em>与其追问「复杂性等于哪个数」，不如把它当成一族互相拉扯的概念</em>。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 一串压缩不了的测序片段</span>
+      <p><b>情形：</b>设想两支团队拿到同一段测序片段：一队说它「高度复杂」，因为压缩软件压不动；另一队说它「没什么结构」，因为把每个碱基独立看，频率接近均匀，一阶熵逼近 2 bit 的上限。</p>
+      <p><b>难点：</b>两种读数都成立，却指向相反的判断。压缩软件找的是重复片段，局部重复多，整段就能压短；测序片段可能混着真实的碱基偏好、重复元件与测序错误，统计偏置和局部结构纠缠在一起。</p>
+      <p><b>判准怎么拉扯：</b>熵按单符号频率计，算法信息量按最短程序计；前者可算，后者一般不可计算。要判得不偷懒，得先写明「用哪把尺、在哪个尺度、对谁而言不可预测」，再决定要不要补上二阶统计、重复序列或生成模型。</p>
+    </div>
 
-    <h2><span class="h2no">3.3</span>图灵：什么是"可计算"</h2>
+    <h2><span class="h2no">3.3</span>图灵机：六行规则与计算的边界</h2>
     <p>1936 年，24 岁的阿兰·图灵面对希尔伯特提出的"判定问题"（能否用机械步骤判定任何数学命题的真假），想出了一个把"机械步骤"本身形式化的办法：想象一台机器，由无限长的<strong>纸带</strong>（存储）、一个能读写移动的<strong>读写头</strong>、一张有限的<strong>状态转移表</strong>（程序）组成。机器每一步只做四件事之一：读、写、左移或右移，并切换到新状态。</p>
     <p>这台"图灵机"简单得近乎可怜，图灵却用它证明了两件改变科学史的事：</p>
     <ul>
@@ -103,7 +122,7 @@
     </ul>
     <p>由此诞生了<strong>丘奇-图灵论题</strong>：任何"有效可计算"的过程，都可以用图灵机实现——无论用无穷纸带、λ 演算，还是今天的数据中心。上面那台做加法的小机器，和你的笔记本电脑，站在同一条计算的边界之内。</p>
 
-    <h2><span class="h2no">3.4</span>为什么这两块基石对"复杂"至关重要</h2>
+    <h2><span class="h2no">3.4</span>两块基石：信息与计算怎样进入复杂系统</h2>
     <p>米歇尔把信息与计算称为理解复杂系统的"两门语言"：</p>
     <ul>
       <li><strong>信息</strong>让我们能对不确定、对结构、对"预测难度"做出定量比较——熵在神经科学、基因组学、网络分析里到处出现。</li>
@@ -117,38 +136,60 @@
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">3.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">3.5</span>读数复核：熵的锋利与盲区</h2>
   </section>
-
-  <div class="quiz" data-answer="c">
+  <div class="quiz" data-answer="a">
     <span class="qno">第 1 题</span>
-    <p class="q-text">一串"01010101…"（0 和 1 严格交替）的一阶熵约为 1 bit/符号，为什么说它"不复杂"？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 因为它其实只有 0 和 1 两个符号</button>
-    <button class="opt" type="button" data-k="b">B. 因为它的熵应该更高，我们算错了</button>
-    <button class="opt" type="button" data-k="c">C. 因为它的算法信息量很低：一句"交替生成"就能描述整串数——熵看不到模式</button>
-    <button class="opt" type="button" data-k="d">D. 因为它不能作为信息传输</button>
-    <p class="explain">熵只统计符号频率，对结构视而不见。用"最短程序长度"（算法信息量）来看，交替串几乎不需要信息就能生成，而真正的随机串不可压缩。这也正是"复杂性"无法用单一数字概括的又一例证。</p>
+    <p class="q-text">「01010101…」一阶熵接近 1 bit，为何说它不复杂？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 生成它只需一句规则，算法信息量很低</button>
+    <button class="opt" type="button" data-k="b">B. 它的熵算错了，应该远低于 1 bit</button>
+    <button class="opt" type="button" data-k="c">C. 它不能用来传输任何有意义的消息</button>
+    <button class="opt" type="button" data-k="d">D. 它只有两个符号，所以算不上信息</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>看到 0 和 1 各占一半就给高分，把「难预测下一位」直接当成「复杂」；交替串的下一位完全可猜，反而是最容易被规则生成的东西。</span>
+      <span class="ex-step"><b>判准｜</b>关键区别在一阶熵与算法信息量：前者只统计符号频率；后者问生成全局的最短程序，「重复 01 一百二十八次」一句话就写清。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 03A：把「偏向」定在 0.50，H 顶到 1.000 bit，但心里默念下一位——0 之后必是 1，这个「必是」就是熵没记账的规律。</span>
+    </p>
   </div>
-
-  <div class="quiz" data-answer="b">
+  <div class="quiz" data-answer="c">
     <span class="qno">第 2 题</span>
-    <p class="q-text">熵 H(p) 在 p = 0.5 时达到最大。这最贴切地意味着？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 此时比特串蕴含的"语义信息"最丰富</button>
-    <button class="opt" type="button" data-k="b">B. 此时结果最不可预测，无损压缩的下限最高（每符号 1 比特）</button>
-    <button class="opt" type="button" data-k="c">C. 此时数据最有结构</button>
-    <button class="opt" type="button" data-k="d">D. 此时计算机需要消耗更多能量</button>
-    <p class="explain">熵度量的是"平均惊讶程度"与压缩下限，与语义无关（香农刻意把它与含义脱钩）。公平硬币最不可预测，正因如此最难压缩。开销问题属于兰道尔的地盘，与熵高低无直接关系。</p>
+    <p class="q-text">把「偏向」从 0.50 推到 0.95，H 的读数会怎样？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 升到 1 bit 以上，样本会变得更难压缩</button>
+    <button class="opt" type="button" data-k="b">B. 停在 1 bit 附近，压缩下限保持不变</button>
+    <button class="opt" type="button" data-k="c">C. 降到 0.29 bit 附近，样本更可预测</button>
+    <button class="opt" type="button" data-k="d">D. 降到 0 附近，因为 0 和 1 不再等概率</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「越公平越随机」推成「只要偏离 0.5 就怎样」，或者认为熵只由符号种类决定；把滑杆拖到 0.95，读数会立即否定这两种想法。</span>
+      <span class="ex-step"><b>判准｜</b>关键在 H(p) 的形状：它在 p=0.5 取最大值 1 bit，p=0.95 时约 0.286 bit；偏离越远，平均惊讶越小，可压缩空间越大。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 03A：把「偏向」从 0.50 拖到 0.95，盯两行读数——H 从 1.000 掉到 0.29 附近，「无损压缩下限」同时缩到每符号 0.29 bit。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="d">
     <span class="qno">第 3 题</span>
-    <p class="q-text">停机问题（不存在通用程序判断任意程序是否停机）说明了什么？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 图灵机模型不够强大，需要更强的计算机</button>
-    <button class="opt" type="button" data-k="b">B. 所有程序最终都会停机</button>
-    <button class="opt" type="button" data-k="c">C. 只要计算机够快就能解决这个问题</button>
-    <button class="opt" type="button" data-k="d">D. 存在原则上不可计算的问题——计算有根本边界，与硬件速度无关</button>
-    <p class="explain">这是计算的"物理边界之外的边界"：不是工程难题，而是数学上不可能。很多复杂系统问题（如预测一般程序的行为、精确最短描述）都撞在这面墙上。</p>
+    <p class="q-text">停机问题（不存在通用停机器）说明了什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 图灵机不够强，换成真电脑就能判定</button>
+    <button class="opt" type="button" data-k="b">B. 只要算得够久，任何程序都能判定停不停</button>
+    <button class="opt" type="button" data-k="c">C. 程序都会停机，只是有时等得比较久</button>
+    <button class="opt" type="button" data-k="d">D. 有些问题原则上不可计算，和算力快慢无关</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把停机问题当成功程难题，以为换更快的机器或更聪明的程序员就能解决；它问的是一台对任意输入都给出正确回答的通用程序是否存在。</span>
+      <span class="ex-step"><b>判准｜</b>关键在图灵的对角线式构造：若这种通用判定器存在，把它自身编码后作为输入喂进去，会推出矛盾；边界落在数学层面，不在硬件速度。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 03B：逐步按「单步 →」，数清加法器从 q0 扫到末尾、再进位停机的步数；规则表有限，停机能一步步验证，却无法由一个通用判定器提前包办。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 把「高熵」和「有结构」分开 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>挑一个你亲手拖出来的读数，写下原先会怎么误读它，再补一条能把「结构」与「纯随机」分开的检验。</p>
+    <textarea class="memo" data-refit-note="ch03" rows="5" aria-label="第 03 章手记" placeholder="① 读数与第一反应：&#10;② 我原先的误判：&#10;③ 怎么分开检验："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>H 顶到 1.000 bit 时，我第一反应是「最复杂」。但 0 和 1 各半只说明频率平均；下次先生成一串严格交替的 0101，看 H 是否仍是 1，再数「最短程序」有几句。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>熵就是信息，信息就是熵，香农真是天才。</p><p class="ne-why">病在哪：没有读数、没有动作，也没有可被检验的下一步。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
@@ -166,6 +207,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -389,7 +431,7 @@
       if (state === "q0") rule = "规则：读到 0/1 → 保持原样，向右一格";
       else rule = "规则：读到 1 → 改写为 0，继续向左；读到 0 或空格 → 改写为 1，停机";
     } else {
-      rule = "已停机。所有动作都只是这张六行规则表的结果。";
+      rule = "已停机：回看改写过的格子，每次动作由哪一行规则授权？";
     }
     ctx.fillText(rule, X0, Y0 + CH2 + 40);
     ctx.textAlign = "right";

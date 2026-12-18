@@ -216,7 +216,8 @@
           '</section>' +
           '<section class="nb-section note-section" aria-labelledby="freeNoteTitle">' +
             '<div class="subhead nb-subhead"><div><span class="eyebrow"><span class="eyebrow-dash"></span>A NOTE TO YOURSELF</span><h2 id="freeNoteTitle">留给下一次对话</h2></div><span class="note-status" id="noteStatus">自动保存 · 只在本机</span></div>' +
-            '<textarea id="notebookNote" class="notebook-note" rows="4" maxlength="1200" placeholder="下次卡住的时候，我想先做什么？／哪一句话，我想在真实对话里试一次？">' + esc(state.note || "") + '</textarea>' +
+            '<textarea id="notebookNote" class="notebook-note" rows="4" maxlength="1200" placeholder="① 下次卡住时：&#10;② 我先试的一句：&#10;③ 何时回看：">' + esc(state.note || "") + '</textarea>' +
+            '<details class="note-example"><summary>展开看一条合格范例 · 常见病文对照</summary><div class="ne-grid"><div class="ne-good"><b>合格范例</b><p>周三提案被否后，我又想当场解释。下次先问一句：「你现在想听我说明，还是先听结果？」说完停两秒；周五回看有没有做到。</p></div><div class="ne-bad"><b>常见病文</b><p>我要多用非暴力沟通，控制情绪，好好说话，做一个高情商的人。</p><p class="ne-why">病在哪：没有具体场景、那一句话和回看时间；下次卡住时，还是只会提醒自己「好好说话」。</p></div></div></details>' +
             '<p class="note-hint">' + icon("ear", 14) + ' 不用写给谁看。写下一句能被下一次的自己认出来的话就够。</p>' +
           '</section>' +
         '</div>' +

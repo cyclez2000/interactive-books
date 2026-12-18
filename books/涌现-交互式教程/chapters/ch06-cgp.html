@@ -6,6 +6,7 @@
 <title>第六章 · 约束生成程序：涌现的骨架 — 《涌现：从混沌到秩序》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch06">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第六章 · CONSTRAINED GENERATING PROCEDURES</p>
     <span class="opener-num" aria-hidden="true">06</span>
     <h1>约束生成程序：涌现的骨架</h1>
-    <p class="lede">一台状态机只是一张卡片，上面写着「看到什么 → 变成什么」。把几张这样的卡片接起来——你的输出是我的输入——你就得到了霍兰的骨架工具：<strong>受约束的生成程序（cgp）</strong>。下面这台构造台把四台预置电路摊在纸上：单步跑、连跑、拨动输入，甚至看一台机器动手改写自己的接线。</p>
+    <p class="lede">实验 06A 里，三台延时器接成环，一个 1 每 3 步绕一圈；把同一批零件接成加法器，拨动 A、B、Cin，答案要两拍才被抬到右边。没有一台机器会加法。链路一变，行为就变——如果连「谁听谁」都能被改写呢？</p>
     <p class="bookmap">原书对应：<b>第 6 章 Constrained Generating Procedures（cgp 与 cgp-v）</b></p>
   </header>
 
   <!-- ============ 实验 06A：cgp 构造台 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：在 ① 振荡器链里按「单步 →」，三台机器亮灭的先后顺序能提前写出来吗？再猜 ④ cgp-v 在第二次 B=1 时把 A 的输入从 C 改接到 B，周期会从几步变成几步？先写下两个预测，再切到对应电路单步验证。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 06A · cgp 构造台 — 把一群小状态机接起来，看信号在线上流</h2>
@@ -59,23 +65,40 @@
       <span class="stat"><span id="lk2">计数</span><b class="amber" id="st2">—</b></span>
       <span class="stat"><span id="lk3">状态</span><b class="plain" id="st3">—</b></span>
     </div>
-    <p class="panel-note">玩法：先在 <b>① 振荡器链</b>按「▶ 连跑」，看一个 1 在环上散步（每 3 步绕一圈）；再用「单步 →」一步步走，每按一次，盯住方框里的「看 → 变成」和连线上跑动的信号点。切到 <b>② 加法器</b>：点击左边的 A / B / Cin 开关翻转比特，看答案一步一格地穿过 5 台机器。切到 <b>③ 检测器</b>：点击比特格改写输入流，看它怎么记住「11」、又怎么在读到 0 时点亮。最后切到 <b>④ cgp-v</b>：改写台数到第二次 B=1 时动剪刀 —— 前后两种节拍，同一批零件。</p>
+    <p class="panel-note">先猜再按：<b>① 振荡器链</b>里按「单步 →」，三台机器亮灭的顺序能提前写出吗？<b>② 加法器</b>拨动 A / B / Cin，答案要几拍才到右边？<b>③ 检测器</b>只记「匹配到哪一步」，多读一个 0 之后灯还会亮吗？<b>④ cgp-v</b> 在第二次 B=1 时动剪刀，周期会从几步变几步？先写预测，再逐台单步。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">5 台机器接力 2–3 步才送出一个「和」，加法不在任何一台里。</p>
+  </div>
+
   <section class="prose">
-    <h2><span class="h2no">6.1</span>一台小机器，一页说明书</h2>
-    <p>自动售货机看起来「知道」你投了几块钱，其实它只是处在一个状态里：<strong>状态 = 它的全部记忆</strong>。投币是一个输入，按按钮是另一个输入；掉货、退币是输出。它没有任何聪明可言——全部行为写在一张表里：在什么状态、看到什么输入，就走到哪个状态、给出什么输出。红绿灯也一样：红 → 绿 → 黄 → 红，它并不「懂」交通，只是有一条规则写着「红灯的下一步是绿灯」。</p>
-    <p>把这张表抽象出来，就是<strong>有限状态机</strong>（finite-state machine）。给它一个初始状态，加一条输入序列，接下来每一步都被唯一确定：查表、换状态、给输出、再查表。请特别注意：机器的全部性格都在那张表里，不在零件里。实验里那台「110」检测器，每个状态只记一件事——最近匹配到了模式的多长一段，除此之外它一无所知，也一无所忆。</p>
+    <h2><span class="h2no">6.1</span>先单步走过一条电路，再看状态表</h2>
+    <p>实验 06A 的 ① 振荡器链里，三台延时器接成一个环：按「▶ 连跑」，一个 1 每 3 步绕一圈；按「单步 →」，每按一次就盯住方框里的「看 → 变成」和连线上跑动的信号点。切到 ② 加法器：点 A / B / Cin 开关翻比特，答案要走过 5 台机器、2–3 步才被抬到右边。没有一台机器会算加法。</p>
+    <p>自动售货机看起来「知道」你投了几块钱，其实它只是处在一个状态里：<strong>状态 = 它的全部记忆</strong>。投币是一个输入，按按钮是另一个输入；掉货、退币是输出。全部行为写在一张表里：在什么状态、看到什么输入，就走到哪个状态、给出什么输出。红绿灯也一样，它并不「懂」交通，只是有一条规则写着「红灯的下一步是绿灯」。</p>
+    <p>把这张表抽象出来，就是<strong>有限状态机</strong>（finite-state machine）。给它一个初始状态，加一条输入序列，接下来每一步都被唯一确定：查表、换状态、给输出、再查表。机器的全部性格都在那张表里，不在零件里。实验里那台「110」检测器，每个状态只记一件事——最近匹配到了模式的多长一段，除此之外它一无所知，也一无所忆。</p>
     <p>「有限」这两个字是全部可分析性的来源：状态数不会增长，所以行为可以被列举、被逐条检验。你不会问「它为什么忽然做了什么」——你只需查表。霍兰整本书的机器都造在这块地基上。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>cgp 把「生成」拆成可执行的三件套：每台状态机的转移表、谁听谁的连接图、所有机器同步更新的时钟；约束一边排除、一边生成，行为住在连接里。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应霍兰《Emergence: From Chaos to Order》第 7 章关于有限状态机、约束生成程序（cgp）与可变结构 cgp-v 的论述；实验中的四台电路为教程按原理搭建的简化演示。中文为教程转述。</p>
     <div class="note warn">
       <span class="note-t">有限是特性，也是墙</span>
-      <p>一台机器的「有限」让行为可列举；但一群机器拼起来，<em>组合</em>出来的局面数是按机器数量指数增长的。20 台两态机器就有约 100 万种局面（教学近似值）——这个账本会在 6.4 节和后面第 8 章反复出现。cgp 语言的地基和它最深的墙，是同一个「有限」。</p>
+      <p>一台机器的「有限」让行为可列举；但一群机器拼起来，<em>组合</em>出来的局面数是按机器数量指数增长的。20 台两态机器就有约 100 万种局面（量级估算）——这个账本会在 6.4 节和后面第 8 章反复出现。cgp 语言的地基和它最深的墙，是同一个「有限」。</p>
     </div>
 
-    <h2><span class="h2no">6.2</span>cgp：把一群小机器接起来</h2>
+        <h2><span class="h2no">6.2</span>cgp：把一群小机器接起来</h2>
     <p><strong>cgp</strong>（constrained generating procedure，受约束的生成程序）就是这件事的复数版：一小组状态机 + 一张「谁听谁」的连接表。有的输入来自别的机器的输出，有的来自外部（开关、比特流），有的来自常量。规则只有两条：每台机器按自己的表走；<em>每一步所有机器同时更新</em>。</p>
     <p>去看实验里的加法器。没有一台机器「会」加法：异或只知道「两个比特不同就输出 1」，与只知道「都是 1 才输出 1」，或只知道「有一个亮就亮」。可是把 5 张小板凳按图接起来，从左边拨入两个比特和进位，三步之内右边就会浮出「和」与「进位」。加法不在任何一台机器里——<strong>它在连接方式里</strong>。这正是「数量引发性质变化」的最干净的一个肉身：零件都会做的事很笨，接线方式会做的事很巧。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 加法器是「涌现」还是「设计」</span>
+      <p><b>情形：</b>实验 ② 里，5 台机器没有一台会加法；把异或、与、或按图接起来，2–3 步后正确答案才浮到右边。可这张接线图是设计者画的，机器的状态表也是人写的——结果到底是自己长出来的，还是被接出来的？</p>
+      <p><b>难点：</b>若说它是涌现，每条连接都出自设计；若说它是纯设计，没有一台机器知道「和」是什么，结果只能由同步互动产生。两种描述各抓住一半。</p>
+      <p><b>判准怎么拉扯：</b>可以把「谁提供了什么」拆开：设计者提供局部规则与拓扑，系统提供时间上的并行展开与跨机器的信号传播。判得不偷懒，要问：把哪条线换掉，结果会失效？有没有一条上层规则（如「输入变了，最迟 3 步输出更新」）是从接线里长出来、又没写在任何一张表里的？</p>
+    </div>
     <p>「受约束」三个字要连着两面读。一面是<strong>砍</strong>：不是每条序列都可能——检测器只对「110」点头，其余一律摇头；加法器只会输出算术上成立的组合。另一面是<strong>生成</strong>：被砍剩下的那片可能性，恰好是你想要的那片——所有合法的和、所有含「110」的流。约束像模具：它限制材料，但形状是它给出来的；没有模具，什么形状都没有。</p>
     <p>为什么霍兰要专门发明这套语言？因为整本书的核心句子——「少数规则生成大量可能」——需要说得<em>可计算、可执行</em>。cgp 就是这句话的最小机器：规则 = 每台机器的状态表 + 连接图；生成 = 把时间一步一步推下去。第 4 章的跳棋程序、第 5 章的记忆网络，都可以被重新描述成某个 cgp——而第 7 章的滑翔机同样可以，那正是「一个新的层次」的正式含义。</p>
     <div class="note tip">
@@ -86,52 +109,74 @@
     <h2><span class="h2no">6.3</span>cgp-v：会改写自己的机器</h2>
     <p>后缀 <strong>-v</strong> 来自 variable（可变结构）：<em>连接本身</em>也变成系统的一部分——可以被观察、可以被改写。原来的 cgp 里，「谁听谁」是写死的；cgp-v 里，「改写」也是一台小机器，它盯着某条信号，条件满足时动剪刀。</p>
     <p>实验 ④ 就是这一幕：三台延时器接成一个环，一个 1 在里面散步（每 3 步绕一圈）。改写台盯着 B——数到第二次 B = 1，它就把 A 的输入从「C 的输出」挪到「B 的输出」。之后值得盯着看：节拍从「1 绕环」（周期 3）变成「两点同步闪」（周期 2）。<strong>一个零件没换，行为换了</strong>——因为被改写的是结构，而行为住在结构里。</p>
-    <p>这就是「会改造自己的机器」的字面含义：不是零件升级，而是<em>接线图变成了变量</em>。霍兰指出，这样的能力足以让 cgp-v 表达通用计算机——任何可计算的过程，都可以被装进一个会改自己接线的装置。一切都从「一条线被拔下来、换个插口」开始。</p>
+    <p>这就是「会改造自己的机器」的字面含义：改写的对象在<em>接线图</em>，不在零件——接线图变成了变量。霍兰指出，这样的能力足以让 cgp-v 表达通用计算机：任何可计算的过程，都可以被装进一个会改自己接线的装置。一切都从「一条线被拔下来、换个插口」开始。</p>
     <div class="note warn">
       <span class="note-t">通用是有代价的</span>
       <p>cgp-v 能描述通用计算机，但「能描述」不等于「能预测」。一旦系统强到可以模拟任何过程，对它做预测就常常要先把<em>它自己</em>跑起来——计算不可行性的那堵墙（第 8 章还会撞上它）正是从这里开始变高的。你手上这台构造台也一样：它能生成的世界，比它能向你解释的部分大得多。</p>
     </div>
 
     <h2><span class="h2no">6.4</span>它的边界：能描述 ≠ 算得动</h2>
-    <p>cgp 的好处是把「生成」说清楚了。但它也带着一本绕不开的账：<strong>状态数按组合爆炸增长</strong>。设每台机器只有 2 种状态：2 台拼起来有 4 种组合局面，10 台约 1000 种，20 台约 10⁶ 种，50 台约 10¹⁵ 种（以上都是教学近似值，就像第 2 章棋盘上的局面计数）。</p>
+    <p>cgp 的好处是把「生成」说清楚了。但它也带着一本绕不开的账：<strong>状态数按组合爆炸增长</strong>。设每台机器只有 2 种状态：2 台拼起来有 4 种组合局面，10 台约 1000 种，20 台约 10⁶ 种，50 台约 10¹⁵ 种（以上都是量级估算，就像第 2 章棋盘上的局面计数）。</p>
     <p>后果是：你无法把所有局面列表读一遍再回答「它会不会……」——预测唯一可靠的办法，往往是顺着时间一步一步跑。cgp 给了我们描述世界的词汇和生成世界的机器，但没有承诺解析世界的捷径。这正是「涌现」现象总显得顽固的原因之一：机制短短几行，账本深不见底。</p>
     <p>这也是后面几章的路标。第 7 章去看生命游戏：当格子世界里出现一个稳定移动的「滑翔机」，我们能把它<em>重新描述</em>成一个在上层移动的机器——这正是 cgp 的用法。第 8 章问一个更狠的问题：既然下层规则原则上能推出一切，为什么上层规律不能随手约掉？答案里就记着你在构造台上看到的这笔账：<strong>能生成，不等于算得动；算得动，才谈得上约简</strong>。</p>
   </section>
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">6.5</span>单步复核：状态机、cgp 与自改写</h2>
   </section>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 1 题</span>
     <p class="q-text">一台状态机把它「记得的事情」放在哪里？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>放在它的零件尺寸里：机器越大记得越多</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>放在状态里——状态就是它的全部记忆，「看到什么 → 变成什么」由状态表决定</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>放在输出里：看它最近输出什么就知道它记得什么</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>放在时钟里：走得越久记得越多</span></button>
-    <p class="explain">检测器是现成的例子：S₂ 的全部含义就是「最近两比特是 11，只差一个 0」——它没有地方存放第三个、第四个比特。输出和时钟都不存储任何东西：输出是状态的产物，时钟只是推进表的那只手。所谓「有限状态机」，说的正是记忆的容量有限、且写在一张有限长度的表里。</p>
+    <button class="opt" type="button" data-k="a">A. 放在零件尺寸里：机器越大，记得就越多</button>
+    <button class="opt" type="button" data-k="b">B. 放在状态里：状态就是它的全部记忆</button>
+    <button class="opt" type="button" data-k="c">C. 放在输出里：看它最近输出什么就知道</button>
+    <button class="opt" type="button" data-k="d">D. 放在时钟里：走得越久，它记得就越多</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把记忆当成容量或时长：机器越大、跑得越久就记得越多；可状态机的全部记忆就写在有限的状态里。</span>
+      <span class="ex-step"><b>判准｜</b>关键在「看到什么 → 变成什么」由状态表决定；状态数有限，所以记忆的容量也有限，多一位历史就得多一个状态。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06A 的 ③ 检测器：单步点比特格，看状态提示怎样从「空」到「1」再到「11」；读到 0 时灯亮一下就回空——它只存最新匹配，不存整条输入流。</span>
+    </p>
   </div>
-
-  <div class="quiz" data-answer="c">
+  <div class="quiz" data-answer="a">
     <span class="qno">第 2 题</span>
-    <p class="q-text">cgp 里「受约束」（constrained）三个字，在实验中最贴切的体现是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>连线不能交叉，机器数量被限制在几台以内</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为是教学演示，所以随便接几根线都行</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>规则砍掉了大部分看似可能的序列，只留下被生成的那一小片——比如三位片段里只有「110」能让检测器点亮</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>需要有人先设定时钟频率，所以是「受约束」的</span></button>
-    <p class="explain">约束同时做两件事：<b>排除</b>（8 种三位片段只有「110」让检测器点头；加法器只输出算术上成立的组合）与<b>生成</b>（被留下的那片可能正是你要的）。这正是第 3 章约束生成台的动态版：约束不是自由的敌人，它是形状的来源。机器数量、连线交叉与否，都不是这个概念的重点。</p>
+    <p class="q-text">cgp 里「受约束」三个字，在实验中最贴切的体现是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 规则砍掉大部分序列，只留下被生成的一小片</button>
+    <button class="opt" type="button" data-k="b">B. 连线不能交叉，机器数量被限制在几台</button>
+    <button class="opt" type="button" data-k="c">C. 因为只是简化示意，随便接几根线都行</button>
+    <button class="opt" type="button" data-k="d">D. 需要有人先设定时钟频率，所以算受约束</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「约束」听成连线规则、时钟频率或「随便接都行」；约束不在布线的美观，而在允许哪些输入序列与状态。</span>
+      <span class="ex-step"><b>判准｜</b>关键在排除与生成的同一动作：8 种三位片段只有「110」让检测器点头，合法和又只出现在算术成立的输入组合上。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06A 的 ③ 检测器：把输入流改成 1110 与 1010，单步看哪种让灯亮；再切 ② 加法器，试 A=1、B=1 与 A=1、B=0 的输出。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="c">
     <span class="qno">第 3 题</span>
     <p class="q-text">从 ① 振荡器链到 ④ cgp-v，实验里真正被「改写」的是什么？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>机器的零件：改写台换掉了其中一台机器的内部结构</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>信号值：改写让线上的 1 变成 0</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>结构本身：A 的输入从「听 C」挪成「听 B」，同一批机器的行为随之从周期 3 变成周期 2</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>输出序列的长度：改写把序列截短了</span></button>
-    <p class="explain">零件没有变、状态表没有变、信号也照旧一个比特一个比特地流——变的是「谁听谁」这张连接表。一旦连接进了状态空间，系统就能把「自己的接线」当成对象来操作，这就是 cgp-v 里那个 -v（可变结构）的含义，也是「会改造自己的机器」的字面意思。</p>
+    <button class="opt" type="button" data-k="a">A. 机器的零件：改写台换掉了其中一台机器</button>
+    <button class="opt" type="button" data-k="b">B. 信号值：改写把线路上正在跑的 1 变成 0</button>
+    <button class="opt" type="button" data-k="c">C. 结构本身：A 的输入从听 C 改成了听 B</button>
+    <button class="opt" type="button" data-k="d">D. 输出长度：改写把序列截短了若干格</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把改写当成换零件或改信号值；延时器还是那三台，状态表也没动，动的只是「谁听谁」。</span>
+      <span class="ex-step"><b>判准｜</b>关键在连接图进入状态空间：改写台数 B=1，到第二次就把 A 的输入从 C 挪到 B，节拍随之从周期 3 变成周期 2。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06A 的 ④ cgp-v：先按「单步 →」数 B 亮了几次，看「2 / 2（已满）」后 A 的输入口指向谁；再按「▶ 连跑」比较改写前后的闪法。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 挑一台电路，单步看三件事 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>写下你盯的那台电路、它看到什么、又变成什么；再写一个你打算改动的连线或输入。</p>
+    <textarea class="memo" data-refit-note="ch06" rows="5" aria-label="第 06 章手记" placeholder="① 我盯的电路：&#10;② 单步看到的变化：&#10;③ 下一步改哪根线："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>我在 ④ cgp-v 单步数 B=1：第一次亮时只是记录，第二次亮时 A 的输入从 C 切到 B，输出周期从 3 变成 2。下次先猜「若改在第一次就动剪刀」，周期会不会仍是 2。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>状态机很基础，组合起来很强大，涌现很神奇。</p><p class="ne-why">病在哪：没有电路、没有步数，也没写哪根线被改了。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
@@ -149,6 +194,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -428,7 +474,7 @@
         const want = F(a, b, c);
         const ok = sinceChange >= 4 && machines[2].out(machines[2].st) === want.s && machines[4].out(machines[4].st) === want.co;
         return ok
-          ? "答案不是任何一台机器算出来的：5 台机器接力传了 2–3 步，才把它抬到右边。"
+          ? "答案不是任何一台机器算出来的：5 台机器接力 2–3 步才送到右边。试着只改 A，看输出停在旧值几拍？"
           : "注意看：输入变了以后，输出还停留在上一轮答案 —— 答案正在流水线上走（最迟 3 步）。";
       },
       postStep: function () { sinceChange++; },
@@ -543,7 +589,7 @@
       hint2: function () {
         return rewritten
           ? "结构已变：A 不再听 C，改听 B —— 同一批零件，节拍从周期 3 换成周期 2。"
-          : "还没动手：再等 B 亮一次，改写台就要动剪刀。可以按「单步」看着它数。";
+          : "还没动手：再等 B 亮一次，改写台就要动剪刀。先猜周期会从 3 变成几？";
       },
       postStep: function () {
         if (!rewritten && allowRewrite) {

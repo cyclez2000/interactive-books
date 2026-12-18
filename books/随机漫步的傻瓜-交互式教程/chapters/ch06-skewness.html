@@ -23,7 +23,7 @@
     <p class="kicker">第六章 · SKEWNESS AND ASYMMETRY</p>
     <span class="opener-num" aria-hidden="true">06</span>
     <h1>偏态与不对称</h1>
-    <p class="lede">“平均而言，这个策略是赚钱的。”这句话可能是真的，同时又是灾难性的。因为<strong>平均</strong>把少数极端结果和大多数普通结果混成了一个数字；而真实的人，只能活在其中一个结果里。这一章要看的，是收益分布的形状——偏态。</p>
+    <p class="lede">「这个策略平均每期赚 4%」——听上去无懈可击。可同一张表的小字里还藏着 4% 的概率一次亏掉六成。三千条模拟路径跑完，平均值可能很体面，中位数却早已趴下。轮到你拿真金下注，更可能活成哪一种？</p>
     <p class="bookmap">原书对应：<b>第一部《梭伦的警告》</b>第 6 章「偏态与不对称」——中位数不是信息、牛熊动物学、稀有事件、几乎人人都高于平均</p>
   </header>
 
@@ -36,6 +36,11 @@
     <div class="panel-screen">
       <canvas id="skewCounter" aria-label="策略A与策略B的最终净值分布：策略A的分布强烈右偏，大多数路径集中在低净值区，少数没有遇到稀有事件的路径把平均值拉高；策略B是一条固定净值线"></canvas>
       <p class="figcap">三千条模拟路径，横轴是最终净值（对数），纵轴是路径占比。<b>琥珀色</b>是策略 A：平时每期赚 4%，但每一期都有小概率亏掉 60%。<b>薄荷线</b>是策略 B：每期固定 0.5%，没有惊喜也没有惊吓。A 的<b>平均值</b>可能高于 B，但 A 的<b>中位数</b>往往低于 B——因为大多数人都遇到过几次稀有事件，而少数一次都没遇到的人，把平均数拉了上去。<b>均值描述的是“如果有一千个你，平均一下”，中位数描述的是“你更可能过成什么样”。</b></p>
+    </div>
+    <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先保持默认：每期稀有事件概率 4%、事件发生时亏 60%、100 期。拉之前猜：A 的平均值和中位数，谁更可能高于 B 的固定 0.5%？</p>
+      <p>再把事件概率压到 1%，猜 A 的平均值和中位数各自往哪走；最后把损失拉到 90%，猜「A · 亏损路径占比」会升到多少。</p>
     </div>
     <footer class="panel-foot col">
       <div class="row">
@@ -54,76 +59,103 @@
       <span class="stat">B · 固定净值<b id="skB">—</b></span>
       <span class="stat">A · 最好 1%<b class="plain" id="skBest">—</b></span>
     </div>
-    <p class="panel-note">玩法：先保持默认参数，比较 A 的平均值与中位数——<b>平均可能高于 B，中位数却低于 B</b>。再把「稀有事件概率」拉到 1%，A 会突然变得很漂亮：大多数人一辈子没遇到事件，账面一路向上。然后把概率拉回 8%，看分布如何整体左移。最后把「损失」拉到 90%：不是“少赚一点”，而是<b>永久性资本损失</b>——恢复需要的涨幅是失去比例的倒数，损失越深，越接近吸收壁。</p>
+    <p class="panel-note coach">把「A · 平均值」「A · 中位数」「A · 亏损路径占比」三行并排读：哪一个数在替另一群人说话？先把损失拉到 90%，再回头看平均值——它可能仍比 B 高。那么，高的究竟是谁的账户？</p>
   </section>
 
   <!-- ============ 正文 ============ -->
-  <section class="prose">
-    <h2><span class="h2no">6.1</span>中位数不是信息，均值也不是</h2>
-    <p>塔勒布讲了一个很实用的区分：<strong>平均值回答“如果所有人平均一下会怎样”，中位数回答“典型的人会怎样”。</strong>在对称分布里，两者差不多；在偏态分布里，它们可以差得很远。金融收益、创业回报、疾病风险，几乎都是偏态的。</p>
-    <p>所以当有人说“这个策略平均年化 15%”时，你需要追问：<em>是算术平均还是几何平均？中位数是多少？有多少条路径在中途出局？</em>如果出局者不计入平均，那这个 15% 就是幸存者的平均，不是参与者的平均。</p>
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">均值被没遇到事件的人抬高，中位数才是多数人的命。</p>
+  </div>
 
-    <h2><span class="h2no">6.2</span>稀有事件：分布的那条长尾</h2>
-    <p>偏态的核心是稀有事件。一个策略可以连续很多期表现良好，然后在某一期把之前的积累全部吐回去。塔勒布把这种结构叫“负偏态”：<strong>上行有限、下行很深</strong>。卖期权、加杠杆、承担尾部风险，都是这个形状。</p>
-    <p>反过来也有“正偏态”：平时小亏，偶尔大赚。风险投资、买深度虚值期权、写书、做研究，都可能是这个形状。塔勒布更喜欢后者，不是因为它“更赚钱”，而是因为它<em>把下行封住、把上行留住</em>——你可以在多次小失败后仍然留在场上。</p>
+<section class="prose">
+    <h2><span class="h2no">6.1</span>平均值在替谁说话</h2>
+    <p>回看实验 06A：默认参数下，策略 A 每期稳拿 4%，但有 4% 的概率一次亏掉 60%；策略 B 每期固定 0.5%。三千条路径跑完，「A · 平均值」可能还高过 B 的固定净值，「A · 中位数」却落在后面——因为多数人迟早会撞上几次稀有事件，少数一次都没撞上的人，把平均值抬了上去。</p>
+    <p>塔勒布说，中位数与均值回答的是两道不同的问题：均值是「如果有一千个你平均一下，会怎样」；中位数是「你更可能活成什么样」。在对称分布里，两者差不多；一旦尾巴偏斜，它们能差出一条街。金融收益、创业回报、疾病风险，几乎都是偏的。</p>
+    <p>所以听到「平均年化 15%」，至少要追三问：算术平均还是几何平均？中位数多少？有多少条路径在中途出局？若出局者不计入平均，这个 15% 只是幸存者的平均，与你这个参与者关系不大。</p>
 
-    <h2><span class="h2no">6.3</span>牛与熊的动物学</h2>
-    <p>书里有一节叫“牛熊动物学”，讽刺那些用牛和熊解释一切的市场评论。塔勒布的意思是：<strong>给分布起名字，不等于理解分布。</strong>“牛市”“熊市”只是对已经发生的价格路径的事后命名；它们不告诉你下一次的偏态、幅度与持续时间。</p>
-    <p>真正有用的不是标签，而是<em>形状</em>：上行和下行各有多大？尾部有多厚？极端事件发生时，你还能不能留在场内？这些问题没有故事好听，但它们决定了你最终是“平均”还是“出局”。</p>
-
-    <h2><span class="h2no">6.4</span>期望值不是全部</h2>
-    <p>塔勒布并不否定期望值，他只是提醒：<strong>期望值假设你可以重复很多次，并且每次都不会出局。</strong>如果你只有一次生命、一份资本、一个家庭，那么“期望值为正”并不足以让你下注；你还要看最坏情况、看路径、看吸收壁。</p>
-    <p>这就是“不对称”的实践含义：先保证下行可控，再去追求上行。不是因为它更“保守”，而是因为<em>只有留在场上的人，才有资格谈期望值</em>。</p>
-    <div class="quote">
-      “中位数不是信息。”（The median is not the message.）
-      <cite>塔勒布论偏态分布 · 原书第 6 章</cite>
+    <h2><span class="h2no">6.2</span>牛与熊的动物学，和一条不肯说形状的尾巴</h2>
+    <p>负偏态长得像卖保险：上行有限，下行很深。卖期权、加杠杆、替人兜底的担保，平时稳稳收钱，某一期把几年的利润一次吐回去。正偏态反过来：平时小亏，偶尔大赚。风险投资、深度虚值期权、写书、做研究，都可能长成这个形状。</p>
+    <p>塔勒布偏爱正偏态，理由在生存：下行封住，上行留着，你可以在多次小失败之后仍然留在场上。他并不否定期望值，只提醒它的前提——你能重复很多次，而且每次都不会出局。你只有一条命、一份资本、一个家庭，那就得看路径、看吸收壁、看最坏年份。</p>
+    <p>书里那节「牛熊动物学」讽刺的是另一件事：给分布起名字，不等于理解分布。「牛市」「熊市」只是对已经走过的价格路径的事后命名，它们不告诉你下一次的幅度、持续与偏态。标签好念，形状难画。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>平均值回答「一千个你平均下来怎样」；中位数回答「你更可能活成哪一样」。</p>
     </div>
-    <div class="note tip">
-      <span class="note-t">关于本章的实验</span>
-      <p>实验里的策略 A 是<b>负偏态</b>的简化版：平时稳定正收益，稀有事件一次亏掉一大块。它没有模拟杠杆、流动性、相关性等真实细节，但它足够展示一件事——<b>平均值可以被少数“没遇到事件”的路径抬高，而中位数不会</b>。</p>
+    <p class="provenance"><b>出处说明：</b>对应原书第一部第 6 章「偏态与不对称」中中位数、稀有事件、牛熊动物学等论述；中文为教程转述，非逐字引文。实验 06A 用两种策略的三千条路径演示均值与中位数的分裂；参数化模型只保留「平时收租、偶尔重亏」这一形状。</p>
+
+    <h2><span class="h2no">6.3</span>XIV：一张曲线漂亮的账单</h2>
+    <p>期望值再高，也得有人活到兑现的那天。先保证自己能留在场上，才有资格谈收益——这句话听上去保守，在乘法世界里只是算术。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 做空波动率：明星产品的一夜</span>
+      <p><b>情形：</b>2018 年 2 月 5 日，美股波动率指数（VIX）单日暴涨，反向波动率产品 XIV 净值单日蒸发约 96%，随后被清算。此前一年多，它随着低波动行情一路平稳上行，被不少投资者当作「稳稳收租」的配置。</p>
+      <p><b>难点：</b>此前的收益是真的，曲线也平滑；可它靠的是做空波动率——平时收小钱，波动率一跳就腰斩再腰斩。那之前赚到的钱，该记成策略的胜利，还是记成一张还没到期的账单？</p>
+      <p><b>判准怎么拉扯：</b>按已实现收益记账，它是明星产品；按替代历史与吸收壁记账，它只是「迟早要还」。更刺人的是：发行方与销售方按规模与存续期取酬，单日归零由持有者扛。同一条曲线，两种记账人，两种命运。</p>
     </div>
-    <p>下一章把“稀有事件”推到认识论层面：我们凭什么相信“明天还会和昨天一样”？火鸡的故事，就是归纳法的墓志铭。</p>
+    <p>下一章把问题推到更硬的地方：我们凭什么相信「明天还会和过去一样」？火鸡的日历，很快就要翻到感恩节。</p>
+
   </section>
 
   <hr class="rule">
 
   <section class="prose">
-    <h2><span class="h2no">6.5</span>小测：检查一下</h2>
+    <h2><span class="h2no">6.4</span>复核三题 · 平均值到底在替谁说话</h2>
   </section>
 
   <div class="quiz" data-answer="b">
     <span class="qno">第 1 题</span>
-    <p class="q-text">在负偏态分布里，为什么“平均值”可能具有误导性？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为平均值总是算错</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为少数极端好结果会把平均值拉高，而大多数人的典型结果（中位数）要低得多</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为负偏态没有平均值</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为中位数一定比平均值更准确</span></button>
-    <p class="explain">负偏态的左尾很长：大多数路径落在低值区，少数没有遇到事件的路径落在高值区，把均值往上拉。B 说对了。A、C 是数学上的错误；D 过头了——中位数和均值回答的是不同问题，没有绝对的“更准确”。</p>
+    <p class="q-text">负偏态策略的平均值，为什么容易骗人？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为平均值这种算法从一开头就是错的</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>少数没遇到事件的路径拉高均值，多数人更低</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为负偏态分布太偏，根本没有平均值</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为中位数在任何分布里都比均值更准</span></button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把锅推给「算法有错」或「没有均值」，都是没看分布的形状；中位数也不是万能裁判。</span>
+      <span class="ex-step"><b>判准｜</b>判准在均值由谁拉动：少数没撞上事件的路径把均值抬起，中位数照出多数人的位置。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06A：默认参数下读「A · 平均值」与「A · 中位数」，再把「事件发生时的损失」推到 90%；两者的裂口会明显张开。</span>
+    </p>
   </div>
 
   <div class="quiz" data-answer="c">
     <span class="qno">第 2 题</span>
-    <p class="q-text">“正偏态”策略（平时小亏、偶尔大赚）为什么更受塔勒布青睐？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为它保证赚钱</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为它没有风险</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为它把下行封住、把上行留住，让参与者能在多次小失败后仍留在场上</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为它的平均值一定最高</span></button>
-    <p class="explain">关键在于<b>生存结构</b>：有限下行 + 开放上行，让你不会因为一次失败而出局。C 正确。A、B 把“有利”说成“保证”；D 也不对——正偏态的平均值可能被极少数大赢家拉高，但不是必然最高。</p>
+    <p class="q-text">「正偏态」策略（平时小亏、偶尔大赚）为什么受塔勒布偏爱？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>因为它保证赚钱，而且几乎不用承担风险</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>因为它的平均值一定高于市面上任何别的策略</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>因为下行有限、上行开放，小失败后还能留在场上</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>因为它不需要承担任何不确定性，稳赚不赔</span></button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>「保证赚钱」「没有风险」都是把有利说成了确定；正偏态的平均值也不必然最高。</span>
+      <span class="ex-step"><b>判准｜</b>关键在生存结构：单次亏损封顶，你可以在多次小失败之后继续参与，直到大赢家出现。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 06A：把「每期稀有事件概率」从 4% 调到 8%，比较「A · 亏损路径占比」；再想一种下行封顶的策略，损失还能不能把你清场。</span>
+    </p>
   </div>
 
   <div class="quiz" data-answer="a">
     <span class="qno">第 3 题</span>
-    <p class="q-text">实验 06A 里，把稀有事件概率调低，策略 A 的平均值和中位数会怎样？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>两者都会上升，但平均值仍可能被少数极端路径拉得更高；概率越低，A 看起来越像“稳健高手”</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>两者都会下降</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>中位数上升，平均值不变</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者完全相等</span></button>
-    <p class="explain">概率越低，遇到事件的路径越少，整体结果变好；但 A 仍然是负偏态，<b>均值会被“从未遇到事件”的路径抬高</b>，所以看起来更像稳健高手。A 正确。B 方向反了；C 不符合定义；D 只有在没有偏态时才可能。</p>
+    <p class="q-text">实验 06A 里，把稀有事件概率从 4% 调低到 1%，最该看到什么？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>A 的均值和中位数都往上走，曲线更像稳健高手</span></button>
+    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>A 的均值和中位数同时往下掉，风险变大</span></button>
+    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>中位数往上走，而均值被钉在原地纹丝不动</span></button>
+    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>两者完全相等，偏态被更低的概率抹平了</span></button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>概率降了还以为结果变差，是把「风险概率」和「已实现结果」混在一起；以为均值不动，则没看到分布整体右移。</span>
+      <span class="ex-step"><b>判准｜</b>关键在概率与分布形状：事件越少，整体结果越好；A 仍负偏，均值继续被没遇到事件的路径抬高。</span>
+      <span class="ex-step"><b>回看｜</b>就在实验台：把「每期稀有事件概率」从 4% 拉到 1%，读「A · 平均值」和「A · 中位数」；再拉回 8%，看两条数一起回落。</span>
+    </p>
   </div>
 
-  <div class="note tip">
-    <span class="note-t">带着这些继续</span>
-    <p>偏态告诉你：<b>结果不是一个数，而是一个分布</b>。下一章要问的是更根本的问题：我们凭什么相信这个分布明天不会变？</p>
+  <div class="note voice-note">
+    <span class="note-t">手记 · 问一句：多数人过成了哪样</span>
+    <p>挑一个你最近听过的「平均回报」说法（基金、副业、课程、疗法）。找三个数：平均值、中位数、亏损者占比。找不到，就把这条也记下来。</p>
+    <textarea class="memo" data-refit-note="ch06" rows="5" aria-label="第 06 章手记" placeholder="① 那句平均值原话：&#10;② 中位数是多少：&#10;③ 谁被平均掉了："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>朋友说他的策略「平均一年赚 20%」。我追问中位数和最大单年亏损，他说不上来，只给我看三年收益图。我把这三项写进尽调清单；这周五前要到月度净值表，再自己算一遍。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>收益越高风险越大，投资要谨慎，别贪心。</p><p class="ne-why">病在哪：把「平均」当成「典型」，既没问分布，也没问自己会落在哪一档。</p></div>
+      </div>
+    </details>
+    <p class="vn-status"><span data-refit-note-status>自动保存在本机</span></p>
   </div>
 
   <footer class="pagefoot">
@@ -136,6 +168,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================

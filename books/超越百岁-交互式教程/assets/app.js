@@ -13,7 +13,7 @@
     { id: "ch05", file: "ch05-yundong.html", num: "05", part: "PART III · 支柱：运动、营养、睡眠", title: "运动：最强的那剂药", en: "EXERCISE", tool: "周训练处方台", blurb: "稳定性、力量、有氧基础、最大摄氧量：把「该多运动」变成一张可执行的周处方。" },
     { id: "ch06", file: "ch06-yingyang.html", num: "06", part: "PART III · 支柱：运动、营养、睡眠", title: "营养：没有完美食谱", en: "NUTRITION", tool: "餐盘权衡器", blurb: "热量、蛋白、食物质量、进食窗口：不站队，只算清你这一盘的成本与收益。" },
     { id: "ch07", file: "ch07-shuimian.html", num: "07", part: "PART III · 支柱：运动、营养、睡眠", title: "睡眠：被低估的基础设施", en: "SLEEP", tool: "睡眠清算台", blurb: "睡眠债、规律性、呼吸暂停：把「睡够」拆成三个可以测量的数字。" },
-    { id: "ch08", file: "ch08-qingxu.html", num: "08", part: "PART IV · 收束：第四根行为支柱", title: "情绪健康：最后一根支柱", en: "EMOTIONAL HEALTH", tool: "关系与压力盘点台", blurb: "身体指标都正常，人却可能并不好过：给自己做一次关系、压力与意义的盘点。" }
+    { id: "ch08", file: "ch08-qingxu.html", num: "08", part: "PART IV · 情绪：第四根行为支柱", title: "情绪健康：最后一根支柱", en: "EMOTIONAL HEALTH", tool: "关系与压力盘点台", blurb: "身体指标都正常，人却可能并不好过：给自己做一次关系、压力与意义的盘点。" }
   ];
 
   const STORE = "outlive";

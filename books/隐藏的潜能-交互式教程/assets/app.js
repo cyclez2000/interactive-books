@@ -6,7 +6,7 @@
   "use strict";
 
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-qianneng.html", num: "01", part: "PART I · 品格技能", title: "潜能的度量：不是天赋，是走过的距离", en: "THE DISTANCE YOU TRAVEL", tool: "潜能距离仪", blurb: "潜能不是起点有多高，而是从起点走了多远、还能走多远。" },
+    { id: "ch01", file: "ch01-qianneng.html", num: "01", part: "PART I · 品格技能", title: "潜能的度量：不是天赋，是走过的距离", en: "THE DISTANCE YOU TRAVEL", tool: "潜能距离仪", blurb: "潜能衡量的不是起点有多高，而在从起点走了多远、还能走多远。" },
     { id: "ch02", file: "ch02-bushi.html", num: "02", part: "PART I · 品格技能", title: "不适之人：在尴尬里长本事", en: "CREATURES OF DISCOMFORT", tool: "不适训练台", blurb: "成长发生在不舒服的边缘：先上场，再学会。" },
     { id: "ch03", file: "ch03-haimian.html", num: "03", part: "PART I · 品格技能", title: "人型海绵：吸收，而不是收集", en: "HUMAN SPONGES", tool: "吸收过滤器", blurb: "进步取决于吸收的质量，不是你搜集了多少信息。" },
     { id: "ch04", file: "ch04-buwanmei.html", num: "04", part: "PART I · 品格技能", title: "不完美主义者：瑕疵里的甜蜜点", en: "THE IMPERFECTIONISTS", tool: "完美税台账", blurb: "卓越不是完美：把纠结细节的力气，换成继续前进。" },

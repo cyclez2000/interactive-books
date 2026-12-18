@@ -49,9 +49,16 @@
           }).join("") +
         '</div>' +
         '<div class="frame-example">' +
-          '<span class="preview-label">连起来，像这样</span>' +
-          '<p>' + esc(active.example) + '</p>' +
+          '<span class="preview-label">先填三行骨架</span>' +
+          '<p class="frame-skeleton">' + (active.skeleton || []).map(function (line) { return esc(line); }).join("<br>") + '</p>' +
         '</div>' +
+        '<details class="note-example frame-example-details">' +
+          '<summary>连起来是什么样 · 展开看范例与病文对照</summary>' +
+          '<div class="ne-grid">' +
+            '<div class="ne-good"><b>合格范例</b><p>' + esc(active.example) + '</p></div>' +
+            '<div class="ne-bad"><b>常见病文</b><p>' + esc(active.bad || "") + '</p><p class="ne-why">病在哪：' + esc(active.why || "") + '</p></div>' +
+          '</div>' +
+        '</details>' +
         '<button class="link-btn frame-switch" type="button" id="frameSwitch">换成「' + esc(other.label) + '」的视角 ' + icon("arrow-right", 14) + '</button>' +
       '</div>' +
       '<p class="frames-note">' + icon("ear", 16) + ' ' + esc(frames.note) + '</p>' +
@@ -101,7 +108,7 @@
         '</section>' +
       '</div>' +
       '<div class="word-empty" id="wordEmpty" hidden><p>没有找到这个词。也许它藏在另一个说法里——或者，试着直接用身体的感觉起个名字：紧、热、沉、酸、麻。</p></div>' +
-      '<p class="lex-note">以上为教程整理的教学词表，参考 NVC 常见感受与需要清单，并非原书逐字词表，也不构成心理评估。</p>'
+      '<p class="lex-note">以上为教程整理的练习词表，参考 NVC 常见感受与需要清单，并非原书逐字词表，也不构成心理评估。</p>'
     );
   }
 
@@ -149,7 +156,7 @@
     var groups = ["总览", "四要素", "语言陷阱", "倾听与自我", "态度"];
     return (
       '<div class="glossary-intro">' +
-        '<p>下面这些词，是这套练习里会反复遇到的概念。释义按卢森堡原书与 NVC 培训常见用法整理；涉及原书处只作大意转述，不冒充逐字引文。遇到与你的版本不一致之处，以原书和你自己的判断为准。</p>' +
+        '<p>下面这些词，是这套练习里会反复遇到的概念。释义按卢森堡原书与 NVC 培训常见用法整理；涉及原书处只作转述，不冒充逐字引文。遇到与你的版本不一致之处，以原书和你自己的判断为准。</p>' +
         '<label class="search-field" for="termSearch">' + icon("book", 17) + '<input id="termSearch" type="search" placeholder="搜一个术语或关键词，例如：请求、豺狗" autocomplete="off"><span class="search-count" id="termCount"></span></label>' +
       '</div>' +
       '<div class="glossary-list" id="glossaryList">' +
@@ -174,7 +181,7 @@
         }).join("") +
       '</div>' +
       '<div class="word-empty" id="termEmpty" hidden><p>没有找到这个术语。试试更短的关键词，或者去「四耳速查」看看。</p></div>' +
-      '<p class="lex-note">共 ' + DATA.glossary.length + ' 个词条 · 「四只耳朵」「豺狗 / 长颈鹿」为本教程或培训传统中的教学比喻，不是卢森堡原书的正式术语。</p>'
+      '<p class="lex-note">共 ' + DATA.glossary.length + ' 个词条 · 「四只耳朵」「豺狗 / 长颈鹿」为本教程或培训传统中的记忆比喻，不是卢森堡原书的正式术语。</p>'
     );
   }
 

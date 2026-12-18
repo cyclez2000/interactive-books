@@ -111,7 +111,7 @@
   <p class="kicker">PART IV · 推断、奖励与决策 · MODEL 10</p>
   <p class="chapno">第 <b>10</b> 章 · 强化学习与时间差分 · <span class="coords">SCALE 5 · 行为与奖赏回路</span></p>
   <h1>用当下的惊喜修正预期：<br>时间差分与强化学习</h1>
-  <p class="lede">上一章我们用贝叶斯概率解释大脑如何把模糊的感官证据推演成对世界的判断；但生物不只是静坐观察的哲学家，还要行动、觅食并避开危险。可自然界从不在你迈出第一步时立刻打分，奖赏往往在几秒甚至几分钟之后才落下。大脑究竟靠什么信号，把遥远结局的成败准确分摊到当下的每一次预测上？答案藏在中脑深处那束曾被误解为“快乐开关”的<b>多巴胺神经元</b>里。</p>
+  <p class="lede">第 1 轮训练，猴子听见声音没反应，直到 t=8 果汁入口才爆发多巴胺脉冲；把训练轮次拖到 30 以上，脉冲提前到 t=2 的声音；此时打开「断供」，果汁没来，多巴胺反在 t=8 跌进谷底。同一个神经元，为什么对同一样果汁有时兴奋、有时沉默、有时还被抑制？</p>
   <p class="bookmap">关联原书：<b>第 10 章《在奖励中学习：强化学习》</b> + 呼应 <b>结语《大脑的大统一理论》</b></p>
 </header>
 
@@ -124,7 +124,7 @@
   <div class="station-body">
     <div class="toolcard" data-label="工具卡">
       <h3>把“比预期好多少”画成示波器脉冲</h3>
-      <p class="mini">下方是一套<strong>教学示意模型</strong>：在 10 步离散时间轴（<code>t = 0..9</code>）上，第 2 步出现“声音线索”，第 8 步原本设定送出“果汁奖励”（<code>r = 1.0</code>）。系统真实运行 TD(0) 时间差分更新循环，同步绘出每一步的预期价值 <code>V(t)</code> 与多巴胺预测误差 <code>δ(t) = r<sub>t</sub> + γ·V(t+1) - V(t)</code>。拨动训练轮次，观察“惊喜”如何从奖励时刻一步步倒流回线索时刻。</p>
+      <p class="mini">下方是一套<strong>简化模型</strong>：在 10 步离散时间轴（<code>t = 0..9</code>）上，第 2 步出现“声音线索”，第 8 步原本设定送出“果汁奖励”（<code>r = 1.0</code>）。系统真实运行 TD(0) 时间差分更新循环，同步绘出每一步的预期价值 <code>V(t)</code> 与多巴胺预测误差 <code>δ(t) = r<sub>t</sub> + γ·V(t+1) - V(t)</code>。拨动训练轮次，观察“惊喜”如何从奖励时刻一步步倒流回线索时刻。</p>
     </div>
 
     <div class="case">
@@ -136,10 +136,15 @@
       <p>这三张波形图几乎与计算机科学家萨顿与巴托提出的<b>时间差分误差（TD Error）</b>严丝合缝，成为计算神经科学史上最经典的理论与实验会师。</p>
     </div>
 
+    <div class="predict-prompt">
+      <span class="pp-label">先猜后拉</span>
+      <p>先保持「初见果汁」预设、训练轮次 1，记下 δ(2) 与 δ(8) 的读数。先猜：把训练轮次拖到 20、30 以上，δ(8) 会越来越小，还是越来越大？δ(2) 会从 0 变成正还是负？把学习率 α 从 0.40 降到 0.10，信用回传会变快还是变慢？再把折扣 γ 拉到 0.50，猜 t=2 的峰值会变强还是变弱？</p>
+    </div>
+
     <div class="workbench" id="c10-wb">
       <div class="wb-head">
         <span class="wb-label">WORKBENCH</span>
-        <span class="wb-title">10 步时间轴 TD(0) 更新与多巴胺示波器（教学示意模型）</span>
+        <span class="wb-title">10 步时间轴 TD(0) 更新与多巴胺示波器</span>
         <span class="wb-status" id="c10-status" aria-live="polite">轮次 1 · 未学习</span>
       </div>
 
@@ -229,24 +234,24 @@
       </div>
     </div>
 
-    <div class="c-conclusion">
-      <h4>收束 · 为什么成瘾药物会劫持这套更新律？</h4>
-      <p>从实验台可见，健康大脑的多巴胺峰值会随着学习完成而自动“消退”——当果汁完全符合预期时，<code>r<sub>8</sub> = 1.0</code> 与 <code>V(8) = 1.0</code> 相互抵消，<code>δ(8) = 0</code>，大脑随即停止盲目拔高当前行为的价值，转而去探索新的线索。可卡因、苯丙胺等成瘾物质之所以制造顽固强迫行为，正是因为它们直接阻断突触间隙的多巴胺重吸收或强行诱发释放，相当于在生理上伪造了一个永远无法被预期抵消的 <b>“人为正误差 δ &gt; 0”</b>：即便大脑对药物效果早已了如指掌，神经化学层面的误差信号仍不断宣称“这比预期还好得多”，于是价值函数 <code>V(s)</code> 被无限推高，把其他自然奖赏全部挤出决策视野。</p>
+    <div class="wb-conclusion">
+      <span class="wc-label">观察结论</span>
+      <p class="wc-text">多巴胺报的是「比预期好多少」：惊喜前移，落空转负，学会即归零。</p>
     </div>
-
-    <p class="station-note"><b>关键区分：</b>多巴胺编码的不是“我有多喜欢这口果汁”（享乐体验），而是“现实比我刚才的预期好多少或差多少”（<b>奖赏预测误差</b>）。没有意外，就没有多巴胺爆发。</p>
+    <p class="station-note"><b>关键区分：</b>多巴胺不管“我有多喜欢这口果汁”这份享乐体验；它报告的是“现实比我刚才的预期好多少或差多少”（<b>奖赏预测误差</b>）。没有意外，就没有多巴胺爆发。</p>
   </div>
 </section>
 
 <section class="prose">
-  <h2><span class="h2no">10.1</span>从巴甫洛夫的铃声到桑代克的木箱：行为如何被后果塑形</h2>
+  <h2><span class="h2no">10.1</span>从巴甫洛夫的铃声到贝尔曼的折现账本：行为如何被后果塑形</h2>
+  <p>回到上方示波台：第 1 轮「初见果汁」里，t=2 声音响起时 δ(2)=0.00，直到 t=8 果汁入口才出现一把 +1.00 的正脉冲；把训练轮次拖到 30 以上，δ(8) 逐渐缩到接近 0，而 t=2 的 δ(2) 已经升成正脉冲，V(t) 从线索后一路向果汁爬升。此时打开「断供」开关：同一颗神经元在 t=8 反而跌破基线，δ(8) 变成负值；若轮次只有 1，断供几乎激不起这个负谷。</p>
+  <p>同一个标量读数，会随训练轮次、线索与落空三个条件系统性地变号、前移、归零。它究竟在算什么？大脑为什么用改价值的方式学习？先看后果如何塑造行为。</p>
   <p>在前面几章里，我们见过的学习规则大多“有标准答案”：感知机出错时，老师会直接递来真值标签；视觉卷积网络训练时，损失函数会精确算出每个像素的梯度方向。但走出实验室的动物却没这么幸运。一只狐狸在雪地里听到枯枝断裂、屏息扑击，直到十秒后咬到猎物或扑了个空，才算知道刚才那一连串动作值不值得。</p>
   <p>早在神经计算语言诞生前一个世纪，心理学与生理学就从两端摸到了这条规律的轮廓。俄国生理学家伊万·巴甫洛夫在研究狗的消化反射时发现，只要铃声反复先于肉粉出现，原本对铃声毫无反应的中性线索就会接管唾液分泌——动物学会了用先发事件<strong>预测</strong>后续奖赏，这便是<strong>经典条件反射</strong>。几乎同一时期，美国心理学家爱德华·桑代克把饥饿的猫放进插销木箱里，观察它们胡乱抓挠直到碰巧压下踏板逃出吃鱼；随着试次增加，猫逃脱的耗时骤减。桑代克将此总结为<strong>效果律（Law of Effect）</strong>：凡是能带来满意结果的行为，它与当前情境的联结就会被强化；带来不适结果的行为则被削弱。</p>
   <p>巴甫洛夫解释了“如何把旧线索与未来价值挂钩”，桑代克解释了“如何按后果筛选动作”。但两者合在一起，马上撞上了一个极其棘手的计算难题：结果往往来得太晚，行为与奖励之间横亘着漫长的时间鸿沟。</p>
 
-  <h2><span class="h2no">10.2</span>贝尔曼的折现账本：把漫长未来压进此刻的价值</h2>
   <p>要让大脑不必在每个瞬间都把未来所有可能分支穷举一遍，第一步需要一种压缩工具：把遥远未来的一连串潜在奖励，折算成当下状态的一个单一数字。二十世纪五十年代，美国应用数学家理查德·贝尔曼（Richard Bellman）在研究多阶段最优控制与动态规划时，写下了至今统治强化学习的<strong>价值函数（Value Function）</strong>与自洽递归方程。</p>
-  <p>假设个体处于状态 <code>s<sub>t</sub></code>，它关心的不是眼前这一步的即时收益 <code>r<sub>t</sub></code>，而是从此刻起往后累计能拿到多少“折现总回报”——每往后推一步，未来奖励的价值就乘以一个介于 0 和 1 之间的折扣因子 <code>γ</code>。这既符合生物的现实处境（明天才能到手的食物，永远不如眼前这一口保险），也让无穷时间序列的求和在数学上保证收敛。更妙的是，贝尔曼注意到“此刻的总预期”可以拆成两半：眼下这一步拿到的即时奖励，加上下一步新状态的预期价值乘以折扣因子。这一拆解免去了对整棵时间树做全局盘点的算力灾难。</p>
+  <p>假设个体处于状态 <code>s<sub>t</sub></code>，它盘算的并非眼前这一步的即时收益 <code>r<sub>t</sub></code>；它要把从此刻起往后累计能拿到多少“折现总回报”压成一个数——每往后推一步，未来奖励的价值就乘以一个介于 0 和 1 之间的折扣因子 <code>γ</code>。这既符合生物的现实处境（明天才能到手的食物，永远不如眼前这一口保险），也让无穷时间序列的求和在数学上保证收敛。更妙的是，贝尔曼注意到“此刻的总预期”可以拆成两半：眼下这一步拿到的即时奖励，加上下一步新状态的预期价值乘以折扣因子。这一拆解免去了对整棵时间树做全局盘点的算力灾难。</p>
 
   <div class="formula-box">
     <span class="f-label">EQUATION · 贝尔曼自洽关系与 TD(0) 更新律</span>
@@ -257,7 +262,7 @@
 
   <p>仔细盯着上面第二行：如果大脑对世界的估值已经完全准确，那么“实际刚发生的即时奖励 <code>r<sub>t</sub></code> + 折现后的下一刻预期 <code>γ·V(s<sub>t+1</sub>)</code>”，应当刚好等于刚才在 <code>t</code> 时刻打下的“旧预期 <code>V(s<sub>t</sub>)</code>”。只要两者不相等，差值 <code>δ<sub>t</sub></code> 就成了一面报警器——它精准量出了“现实和预期之间差了多少”。</p>
 
-  <h2><span class="h2no">10.3</span>用猜测修正猜测：时间差分如何破解信用分配</h2>
+  <h2><span class="h2no">10.2</span>用猜测修正猜测：时间差分如何破解信用分配</h2>
   <p>当一个孩子下完一盘长达四十步的围棋终于赢了，他怎么知道是第 12 步的那手拐角立了大功，还是第 35 步的劫材救了命？这就是强化学习最核心的<strong>时间信用分配问题（Temporal Credit Assignment Problem）</strong>。</p>
   <p>最笨的办法叫蒙特卡洛回溯：硬生生等整盘棋或整个试次彻底结束，算出最终总分，再回头把分摊给前面走过的每一步。这样做虽然无偏，但对生物体极其致命——如果每次都非要等结局尘埃落定才能学习，在漫长旅途中早就饿死或被捕食者吃掉了。二十世纪八十年代，理查德·萨顿与安德鲁·巴托（Sutton &amp; Barto）系统提出了<strong>时间差分（Temporal Difference, TD）学习</strong>：不必等到最终奖励真正落地，只要迈出一步进入新状态 <code>s<sub>t+1</sub></code>，就立刻拿新状态自带的估值 <code>V(s<sub>t+1</sub>)</code> 去检验和修正旧状态的估值 <code>V(s<sub>t</sub>)</code>。</p>
 
@@ -268,18 +273,19 @@
 
   <p>正是这种局部自举机制，让生物只需在相邻两个时间步之间比对差值，就能把几秒乃至几分钟后的远期奖励，稳稳折叠进早期线索的预期价值里，完全不需要长时程的完美记忆缓冲区。</p>
 
-  <h2><span class="h2no">10.4</span>舒尔茨的猴子与“惊喜分子”：从公式到中脑脉冲</h2>
+  <h2><span class="h2no">10.3</span>舒尔茨的猴子与“惊喜分子”：从公式到中脑脉冲</h2>
   <p>起初，时间差分还只是机器学习论文里的精巧算法；与此同时，神经科学家们正对着猴子中脑腹侧被盖区（VTA）和黑质致密部（SNc）的多巴胺神经元发愁——人们长期以为多巴胺就是“快乐分子”，可记录电极却频频看到怪事：猴子喝到一模一样甜度的果汁，有时神经元狂放脉冲，有时却纹丝不动，甚至提前在提示灯亮起时就放电。</p>
   <p>直到 1990 年代中期，沃尔夫勒姆·舒尔茨与理论学家彼得·达扬、里德·蒙塔古等人把电生理记录与 TD 算法并排放在桌面上，所有困惑瞬间对齐。多巴胺神经元在三个截然不同的情境下表现出与 <code>δ<sub>t</sub></code> 完全一致的符号与时序：意外得奖时，<code>r<sub>t</sub></code> 大于预期零，<code>δ<sub>t</sub> &gt; 0</code>，神经元爆发；线索反复配对学会后，线索出现把未来预期从 0 拉高到 <code>γ<sup>k</sup></code>，于是 <code>δ<sub>cue</sub> &gt; 0</code>，而到真正喝果汁那一刻，奖励恰好兑现了预期，<code>δ<sub>reward</sub> = 0</code>，多巴胺不再波澜；最致命的证据是<strong>预期落空</strong>——听见提示却没拿到果汁，<code>r<sub>t</sub> = 0</code> 减去高企的 <code>V(t)</code> 得到负值 <code>δ<sub>t</sub> &lt; 0</code>，多巴胺发放率真的跌破基线陷入静默。</p>
 
-  <blockquote class="quote-block">
-    中脑多巴胺神经元并不是在报告“刚才发生的事有多好”，而是在向纹状体和前额叶广播“刚才发生的事比我原本预料的更好还是更坏”。（大意）
-    <span class="src">—— 改写自 W. Schultz, P. Dayan &amp; P. R. Montague（1997）《奖赏预测与学习的多巴胺神经基础》</span>
-  </blockquote>
+  <div class="key-thesis">
+    <span class="kt-label">核心命题</span>
+    <p>中脑多巴胺神经元向纹状体与前额叶广播的是「刚才发生的事比我原本预料的更好还是更坏」，而非「刚才的事有多好」。</p>
+  </div>
+  <p class="provenance"><b>出处与口径：</b>据 Schultz、Dayan 与 Montague（1997）《奖赏预测与学习的多巴胺神经基础》的核心论点转述，非逐字引文；本页 TD 示波台为简化教学示意模型，用 10 步离散时间轴演示 TD(0) 误差与价值迁移。</p>
 
   <p>这个标量广播信号随后涌入基底神经节（尤其是纹状体），像一把全局可塑性钥匙，调高或调低刚刚被激活过的突触权重，把“预测误差”直接刻进动作选择回路之中。</p>
 
-  <h2><span class="h2no">10.5</span>无模型学习的代价与全书结语：每个模型都有它的焦距</h2>
+  <h2><span class="h2no">10.4</span>无模型学习的代价与全书结语：每个模型都有它的焦距</h2>
   <p>既然 TD 学习如此简洁又贴合大脑，是不是所有智能决策都只需要这一条公式就够了？实验很快给出了否定的反例。把“突然断供”开关打开后你或许注意到了一个细节：在第 8 步奖励被取消的那一轮里，虽然 <code>δ(8)</code> 立刻跌成 <code>−1.00</code>，但前面 <code>V(3)</code> 到 <code>V(7)</code> 的估值仍然顽固地停在高位，必须再经历很多轮亲身试错、一格一格把失望往回传，动物才会真正“死心”。</p>
 
   <div class="callout crit">
@@ -289,42 +295,50 @@
 
   <p>把视线从这一章拉远，回望全书走过的十站旅程，我们会发现这恰恰是计算神经科学最核心的方法论：<b>没有哪一个数学模型能够脱离自己的适用尺度。</b>单细胞电导的霍奇金-赫胥黎方程精确无比，却算不动千亿突触；贝叶斯推断揭示了最佳概率融合，却没写明动作如何跨越时间去讨赏；时间差分用一条简洁的预测误差连通了巴甫洛夫与中脑多巴胺，却仍需与基于模型的世界地图携手，才能兼顾习惯的敏捷与思考的远见。</p>
   <p>正如格蕾丝·林赛在全书结语谈到“大脑大统一理论”时指出的那样：即便像自由能原理这样雄心勃勃的框架试图把感知、学习与行动统统收进同一道变分不等式，在真正拆解具体电路时，研究者依然要回到不同焦距的“球形奶牛”——离子通道、脉冲阈值、吸引子能量谷、E/I 平衡、信息熵、低维流形、小世界图谱、先验精度与 TD 误差。懂得每一把尺子的威力，也清楚它的盲区，这才是用物理、工程与数学理解心智的真正起点。</p>
+
+
+<div class="grey-case">
+    <span class="gc-label">灰区案例 · 复吸那一下，是习惯还是盘算</span>
+    <p><b>情形：</b>设想一位戒烟者已经坚持六周。某天深夜加班，同事递烟，他几乎没想就接了过去。事后他说「当时手比脑子快」。家人认为他「就是不想戒」，他自己也困惑：这到底算无意识的习惯失控，还是其实盘算过「抽一支能撑过今晚加班」？</p>
+    <p><b>难点：</b>同一个行为可以用两套机制解释。无模型 TD 把「加班—压力—递烟」的线索与价值压成即时动作倾向，线索一出现就快速触发；基于模型的系统也能规划「先抽一支解压，明天再戒」。外显行为相同，对后果变化的敏感度、线索反应与主观预期却可能不同。</p>
+    <p><b>判准怎么拉扯：</b>用结果贬值与线索诱导来分离：如果得知那支烟其实被换成无尼古丁的草药烟后仍照抽不误，更支持习惯与线索驱动；如果立刻放下，说明行为仍受结果表征控制。怎样才不偷懒：别用「意志薄弱」一句话盖棺，也别把所有复吸写成「无意识的宿命」；把压力、睡眠、环境线索与戒断史一起记录，再决定干预是改线索环境还是重估后果。</p>
+  </div>
 </section>
 
 <hr class="rule">
 
 <section class="prose">
-  <h2><span class="h2no">10.Q</span>小测：把直觉钉牢</h2>
+  <h2><span class="h2no">10.Q</span>示波台复核：前移的惊喜与落空的负谷</h2>
 </section>
 
 <div class="quiz" data-answer="b">
   <span class="qno">Q1 / 3</span>
-  <p class="q-text">猴子已经彻底学会“声音响后固定送果汁”的条件反射。在一次正常试次中，声音如期响起，6 秒后果汁也准时送达。此时中脑多巴胺神经元最典型的反应是？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>声音响起时保持基线不动，喝到果汁时才爆发高脉冲</span></button>
+  <p class="q-text">猴子已经彻底学会「声音响后固定送果汁」的条件反射。在一次正常试次中，声音如期响起，几秒后果汁也准时送达。此时中脑多巴胺神经元最典型的反应是？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>声音响起时保持基线不动，直到喝到果汁那一刻才爆发一束高脉冲</span></button>
   <button class="opt" type="button" data-k="b"><span class="k">B</span><span>声音响起时爆发高脉冲（δ &gt; 0），准时喝到果汁时反而接近基线（δ ≈ 0）</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>声音响起与喝到果汁时都保持全程静默，因为没有学习任务</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>声音响起时跌破基线，喝到果汁时剧烈爆发以补偿等待</span></button>
-  <div class="explain">在学会条件反射后，不可预测的声音线索突然把未来预期价值从 0 抬升，产生了正向 TD 误差 δ(2) &gt; 0，因此多巴胺脉冲前移至线索时刻；而果汁准时到达恰好兑现了预期价值 V(8)，r<sub>8</sub> 与 V(8) 相抵使 δ(8) ≈ 0。</div>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>声音响起与喝到果汁时都保持全程静默，因为此时已经没有学习任务</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>声音响起时先跌破基线，喝到果汁时再剧烈爆发以补偿刚才的等待</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把多巴胺当成「快乐分子」，以为喝到喜欢的果汁就一定爆发；忘了学会之后，奖赏本身已被预期兑现。</span><span class="ex-step"><b>判准｜</b>δ<sub>t</sub> = r<sub>t</sub> + γV(s<sub>t+1</sub>) − V(s<sub>t</sub>)。学会条件反射后，不可预测的声音把未来预期从 0 抬高，产生正误差 δ(2) &gt; 0，脉冲前移到线索；果汁准时到达时 r<sub>8</sub> 恰好兑现 V(8)，δ(8) ≈ 0。若取消果汁，δ(8) 才会变负。</span><span class="ex-step"><b>回看｜</b>在示波台点「学会条件反射」预设：看 δ(2) 在 t=2 处跃起，而 t=8 的误差条几乎归零；把轮次拖回 1，脉冲又回到 t=8；打开「断供」，t=8 立刻翻成负谷。</span></div>
 </div>
 
 <div class="quiz" data-answer="d">
   <span class="qno">Q2 / 3</span>
-  <p class="q-text">在时间差分误差公式 δ<sub>t</sub> = r<sub>t</sub> + γ·V(s<sub>t+1</sub>) − V(s<sub>t</sub>) 中，如果将折扣因子 γ 调得很小（例如 0.50 而非 0.95），实验台上的曲线会发生什么变化？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>第 8 步临近果汁时的 V(8) 变为 0，彻底学不会任何奖赏</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>学习率自动翻倍，第 1 轮就能把价值直接传回 t=2</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>一旦取消果汁奖励，δ(8) 会变成比原本更大的正脉冲</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>每往回退一步价值衰减更猛烈，t=2 线索处得到的预期价值与多巴胺峰值显著变小</span></button>
-  <div class="explain">由于没有即时奖励时稳态价值满足 V(t) ≈ γ<sup>8−t</sup>·r<sub>8</sub>，当 γ = 0.50 且从 t=8 倒退 5～6 步到线索附近时，0.5<sup>6</sup> ≈ 0.016，远期果汁被严重折现，导致线索触发的期待和 δ(2) 脉冲变得微弱。</div>
+  <p class="q-text">在时间差分误差公式 δ<sub>t</sub> = r<sub>t</sub> + γ·V(s<sub>t+1</sub>) − V(s<sub>t</sub>) 中，如果把折扣因子 γ 从 0.90 调小到 0.50，实验台上的曲线会发生什么变化？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>第 8 步临近果汁时的 V(8) 会变为 0，系统从此彻底学不会任何奖赏</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>学习率会自动翻倍，第 1 轮就能把价值直接传回 t=2 的线索处</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>一旦取消果汁奖励，δ(8) 会变成比原本更大的正脉冲，推动学习</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>每往回退一步价值衰减更猛，t=2 线索处的预期价值与多巴胺峰值显著变小</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>以为折扣因子只管「远不远」，不会改变线索处的预期与峰值；或者以为 γ = 0.5 会把学习率自动调大。</span><span class="ex-step"><b>判准｜</b>没有即时奖励时，稳态价值满足 V(t) ≈ γ<sup>8−t</sup>·r<sub>8</sub>。γ 从 0.90 降到 0.50，每往回一步多打一次对折；走到 t=2 线索处要乘 γ<sup>6</sup> ≈ 0.016，远期果汁几乎被折没，线索处预期与 δ(2) 峰值都显著变小。学习率 α 与 γ 是两个独立参数。</span><span class="ex-step"><b>回看｜</b>在示波台把训练轮次定在 30 以上、保持 α = 0.40，把 γ 从 0.90 拖到 0.50：看 V(3)、V(8) 读数与 t=2 的误差峰同时缩水；再拖回 0.90，峰值恢复。</span></div>
 </div>
 
 <div class="quiz" data-answer="a">
   <span class="qno">Q3 / 3</span>
-  <p class="q-text">某款实验设计突然在毫无预兆的情况下把原本熟悉的奖励位置改换或取消（奖励贬值/断供），哪种策略通常比标准“无模型 TD 学习”适应得更快？<span class="mark"></span></p>
-  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>基于模型（Model-Based）的规划：利用大脑内部的因果转移地图直接重算路径价值</span></button>
-  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>把折扣因子 γ 固定设成 0，彻底忽略所有后续状态</span></button>
-  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>用霍普菲尔德能量矩阵直接替代全部多巴胺神经元</span></button>
-  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>人为锁定正向 TD 误差 δ &gt; 0，阻止预期价值随错误下调</span></button>
-  <div class="explain">无模型 TD 只存储压缩后的标量预期 V(s)，环境规则突变时必须靠反复踩空把负向 δ 一格格倒传回去；而基于模型的规划保留了状态转移结构 P(s'|s,a)，一旦得知终点改变就能立刻在内部重算并绕道（选项 D 反而正是成瘾药物劫持大脑、导致行为僵化的机制）。</div>
+  <p class="q-text">某款实验设计突然在毫无预兆的情况下把原本熟悉的奖励位置改换或取消（奖励贬值 / 断供），哪种策略通常比标准「无模型 TD 学习」适应得更快？<span class="mark"></span></p>
+  <button class="opt" type="button" data-k="a"><span class="k">A</span><span>基于模型的规划：利用大脑内部因果转移地图直接重算路径价值</span></button>
+  <button class="opt" type="button" data-k="b"><span class="k">B</span><span>把折扣因子 γ 固定设成 0，彻底忽略所有后续状态与远期奖励</span></button>
+  <button class="opt" type="button" data-k="c"><span class="k">C</span><span>改用霍普菲尔德能量矩阵替代全部多巴胺神经元与纹状体回路</span></button>
+  <button class="opt" type="button" data-k="d"><span class="k">D</span><span>人为锁定正向 TD 误差 δ &gt; 0，阻止预期价值随着错误下调</span></button>
+  <div class="explain"><span class="ex-step"><b>误判｜</b>把「适应快」简单归因于多巴胺多少或学习率高低，以为只要 TD 误差够大就能迅速转向。</span><span class="ex-step"><b>判准｜</b>无模型 TD 只存标量价值，规则突变后必须靠亲身试错把负误差一格一格传回去。基于模型的规划保留了状态转移结构 P(s′|s,a) 与结果价值，得知某条路被堵或奖励贬值后，可在内部重算路径价值、立刻绕道；代价是更耗算力，而习惯快捷却转身慢。</span><span class="ex-step"><b>回看｜</b>在示波台打开「断供」：t=8 立刻出现负谷，但前面 V(3) 到 V(7) 的高估值仍顽固停着，要再经历很多轮试错才慢慢降下来。这正是无模型 TD 转身慢的现场证据；若脑中有一张因果地图，本可立刻改道。</span></div>
 </div>
 
 <div class="workbench" style="margin-top:26px;">
@@ -335,7 +349,15 @@
   </div>
   <div class="wb-body">
     <label for="c10-memo" class="sr-only">第 10 章实验批注</label>
-    <textarea class="memo" id="c10-memo" data-note="ch10-note" rows="5" placeholder="记下你在多巴胺实验台上的观察：例如训练第几轮时脉冲刚好接力到 t=2？为什么“没有惊喜就没有多巴胺”能解释许多日常习惯与成瘾陷阱？这里的内容会自动归档到「概念词典与实验日志」。"></textarea>
+    <textarea class="memo" id="c10-memo" data-note="ch10-note" rows="5" placeholder="① 我卡住的读数：&#10;② 下一步回拉：&#10;③ 何时回看："></textarea>
+<details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>第 1 轮：δ(2)=0.00、δ(8)=+1.00，V 贴地；拖到 30 轮以上，t=2 处 δ 转正、t=8 接近 0，V 从线索后向果汁爬升。打开断供：t=8 的 δ 变成负谷，前面 V(3)–V(7) 仍停在高位。把 α 从 0.40 降到 0.10，信用回传明显变慢。下一步把 γ 拖到 0.50，看线索处峰值缩水多少；明晚回看。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>多巴胺编码奖赏预测误差，TD 学习让惊喜前移，断供会出现负误差，成瘾药物会伪造正误差。</p><p class="ne-why">病在哪：把结论串成一句话，没写你调过哪个滑杆、读数怎么变，也没有下一步与回看时间。</p></div>
+      </div>
+    </details>
+
   </div>
   <div class="wb-foot">
     <button class="btn ghost small" type="button" data-note-clear="ch10-note">清空本页批注</button>
@@ -671,7 +693,7 @@
       statusEl.textContent = "轮次 " + state.ep + " · 预期落空（负向谷底）";
       phaseTagEl.textContent = "当前状态：学会后遭遇断供，t=8 跌入抑制谷底";
       return "<p><b>预期落空时刻（负预测误差 δ(8) = " + signedFmt(d8) + "）：</b>经过 " + (state.ep - 1) + " 轮训练，大脑早已顺着声音线索把 <code>V(t)</code> 一路抬高到 <code>V(8) = " + M.fmt(v8, 2) + "</code>。第 2 步听到声音时多巴胺仍如常跃升（<code>δ(2) = " + signedFmt(d2) + "</code>），但第 8 步果汁没有出现（<code>r<sub>8</sub> = 0</code>），于是公式算出 <code>0 + 0 − " + M.fmt(v8, 2) + " = " + signedFmt(d8) + "</code>，多巴胺放电陡然跌破基线！</p>" +
-        "<p>这正是舒尔茨在恒河猴身上看到的关键反证：<b>多巴胺编码的不是单纯的快乐，而是“现实与预期之间的落差”。</b></p>";
+        "<p>这正是舒尔茨在恒河猴身上看到的关键反证：<b>多巴胺编码的是“现实与预期之间的落差”，而非单纯的快乐。</b></p>";
     }
 
     if (state.omit && v8 <= 0.25) {

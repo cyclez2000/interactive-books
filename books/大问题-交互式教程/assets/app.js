@@ -175,7 +175,7 @@
       startBtn.textContent = `继续探索 ${nextUndone.roman} · ${nextUndone.shortTitle} →`;
       startBtn.onclick = () => setView("stage", { qId: nextUndone.id, act: 1 });
     } else {
-      startBtn.textContent = "十问已圆满 · 查看我的哲学档案 →";
+      startBtn.textContent = "十问走完 · 查看我的哲学档案 →";
       startBtn.onclick = () => setView("dossier");
     }
 
@@ -390,6 +390,11 @@
     document.getElementById("stageChapterRef").textContent = q.chapterRef;
     document.getElementById("stageBigQuestion").textContent = q.bigQuestion;
     document.getElementById("stageSubtitle").textContent = q.subtitle;
+    const introEl = document.getElementById("stageIntro");
+    if (introEl) {
+      introEl.textContent = q.intro || "";
+      introEl.hidden = !q.intro;
+    }
 
     const pill = document.getElementById("stageStancePill");
     const pillText = document.getElementById("stageStanceText");
@@ -411,6 +416,7 @@
     document.getElementById("labTitle").textContent = q.labName;
     document.getElementById("labInstruction").textContent = q.labInstruction;
     BQ.mountLab(q.id, document.getElementById("labMount"));
+    renderStageRefit(q);
     renderStanceOptions(q);
 
     // Render Act 2
@@ -418,6 +424,41 @@
 
     // Render Act 3
     renderAct3(q, qIdx);
+  }
+
+  /* ==================== REFIT: 先猜后做 / 核心命题 / 灰区 / 教练追问 ==================== */
+  function renderStageRefit(q) {
+    const pred = document.getElementById("stagePredict");
+    if (pred) {
+      if (q.predict) {
+        pred.innerHTML = '<div class="predict-prompt"><span class="pp-label">先猜后做</span><p>' + esc(q.predict) + "</p></div>";
+        pred.hidden = false;
+      } else {
+        pred.innerHTML = "";
+        pred.hidden = true;
+      }
+    }
+    const cards = document.getElementById("stageCards");
+    if (cards) {
+      let html = "";
+      if (q.coach) {
+        html += '<div class="lab-callout coach-callout"><strong>教练追问：</strong>' + esc(q.coach) + "</div>";
+      }
+      if (q.keyThesis) {
+        html += '<div class="key-thesis"><span class="kt-label">本问核心命题</span><p>' + esc(q.keyThesis) + "</p></div>";
+      }
+      if (q.greyCase) {
+        html += '<div class="grey-case"><span class="gc-label">' + esc(q.greyCase.label || "灰区案例") + "</span>" +
+          "<p><b>情形：</b>" + esc(q.greyCase.situation) + "</p>" +
+          "<p><b>难点：</b>" + esc(q.greyCase.hard) + "</p>" +
+          "<p><b>判准怎么拉扯：</b>" + esc(q.greyCase.tension) + "</p></div>";
+      }
+      if (q.provenance) {
+        html += '<p class="provenance"><b>出处与口径：</b>' + esc(q.provenance) + "</p>";
+      }
+      cards.innerHTML = html;
+      cards.hidden = !html;
+    }
   }
 
   function renderStageTensionAlert(qId) {
@@ -475,7 +516,7 @@
     toAct2.disabled = !chosenId;
     hint.textContent = chosenId
       ? `已立下立场「${getStanceObj(q.id).tag}」——点击右侧进入苏格拉底反诘。`
-      : "请先选择一个最贴近你直觉的立场，苏格拉底将针对你的选择出招。";
+      : "先挑一个你此刻最愿意辩护的立场；苏格拉底会针对它出招。";
 
     wrap.querySelectorAll("[data-sid]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -514,7 +555,7 @@
       threadEl.innerHTML = `
         <div class="msg-bubble philosopher">
           <div class="msg-speaker">苏格拉底</div>
-          <div>朋友，我还不知道你对“${esc(q.shortTitle)}”的真实判断。请先回到第一幕的实验台，选出你目前最认可的立场——然后我们再开始这场思想交锋！</div>
+          <div>先别急着和我辩。你还没说，在“${esc(q.shortTitle)}”这一问上你信什么。回到第一幕，把实验做完，选一个此刻最认的立场——或者先承认自己还不知道。</div>
         </div>
       `;
       choicesEl.innerHTML = `<button class="btn-primary" type="button" id="backToAct1Btn">← 返回第一幕选择立场</button>`;
@@ -623,7 +664,7 @@
         <h3>${esc(t.name)}</h3>
         <span class="thinker-era">${esc(t.era)}</span>
       </div>
-      <p class="thinker-thesis">“${esc(t.thesis)}”</p>
+      <p class="thinker-thesis"><span class="thinker-thesis-tag">命题转述</span>${esc(t.thesis)}</p>
       <div class="thinker-cols">
         <div class="thinker-box">
           <h4>核心论证</h4>
@@ -672,6 +713,14 @@
 
     // Journal
     document.getElementById("journalPrompt").textContent = q.journalPrompt;
+    const ex = q.journalExample || {};
+    const setEx = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value || "";
+    };
+    setEx("journalGood", ex.good);
+    setEx("journalBad", ex.bad);
+    setEx("journalWhy", ex.why);
     const textarea = document.getElementById("journalInput");
     textarea.value = state.notes[q.id] || "";
     textarea.oninput = () => {
@@ -795,7 +844,7 @@
   function renderThinkerMatches(vec, count) {
     const wrap = document.getElementById("thinkerMatches");
     if (count === 0) {
-      wrap.innerHTML = `<div class="empty-state">你还没有在十个大问题中表态。至少完成 2–3 个实验并选出立场，系统就能算出你与哲学史巨匠的思想距离！</div>`;
+      wrap.innerHTML = `<div class="empty-state">你还没有在十个大问题中表态。至少完成 2–3 个实验并选出立场，这里才会出现你与哲学史巨匠之间的距离读数。</div>`;
       return;
     }
 
@@ -831,7 +880,7 @@
           <span class="match-score">张力距离 ${100 - foil.sim}%</span>
         </div>
         <div class="match-bar"><i style="width:${100 - foil.sim}%"></i></div>
-        <p class="match-desc">${esc(foil.blurb)} —— 下次辩论时，试着用ta的眼光反驳你自己！</p>
+        <p class="match-desc">${esc(foil.blurb)} —— 下次争论时，试着用 ta 的眼光反驳你自己。</p>
       </div>
     `;
   }
@@ -845,8 +894,8 @@
     if (!tensions.length) {
       const stanceCount = Object.keys(state.stances).length;
       list.innerHTML = `<div class="empty-state">${stanceCount < 3
-        ? "目前尚未触发跨问题张力。多探索几个不同领域（例如同时作答「实在」「自由」「道德」「正义」），系统会自动侦测你世界观里隐藏的冲突！"
-        : "✓ 目前你已立下的各处立场彼此高度自洽，未触及常见哲学矛盾！你也可以尝试在某个实验里换一个极端立场，观察张力弧如何亮起。"}</div>`;
+        ? "目前尚未触发跨问题张力。再到几个不同领域作答（例如「实在」「自由」「道德」「正义」），看系统会不会在你的立场之间拉出张力弧。"
+        : "目前没有触发跨问题张力。自洽不等于通过检查：试着在某个实验里换一个更极端的立场，看张力弧会不会亮起。"}</div>`;
       return;
     }
 
@@ -1049,7 +1098,7 @@
       · ${qb.roman} ${esc(qb.shortTitle)}：<code>${esc(stB ? stB.tag : "")}</code></p>
       <p>${esc(t.summary)}</p>
       <div class="lab-callout warn" style="margin:12px 0;"><strong>苏格拉底质询：</strong>${esc(t.challenge)}</div>
-      <p><strong>哲学史上常见的调和出路：</strong></p>
+      <p><strong>可以尝试的调和出路（各有代价）：</strong></p>
       <ul style="padding-left:20px;margin:0 0 16px;">
         ${t.resolutions.map(r => `<li style="margin-bottom:6px;">${esc(r)}</li>`).join("")}
       </ul>

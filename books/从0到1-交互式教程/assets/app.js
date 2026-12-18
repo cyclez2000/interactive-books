@@ -9,12 +9,12 @@
     { id: "ch01", file: "ch01-fangxiang.html", num: "01", part: "PART I · 方向：从 0 到 1 是什么", title: "从 0 到 1：进步的两个方向", en: "ZERO TO ONE", tool: "进步方向仪", blurb: "把一件事拆成「新增了什么能力」与「复制到多少人」：前者是从 0 到 1，后者是从 1 到 n。" },
     { id: "ch02", file: "ch02-qiwenti.html", num: "02", part: "PART I · 方向：从 0 到 1 是什么", title: "七个问题：先给想法做一次体检", en: "THE SEVEN QUESTIONS", tool: "七问体检台", blurb: "工程、时机、垄断、团队、分销、持久、秘密：七个问题，任何一项答不上来都可能致命。" },
     { id: "ch03", file: "ch03-longduan.html", num: "03", part: "PART II · 结构：钱从哪里来", title: "垄断：为什么成功的企业都不同", en: "MONOPOLY", tool: "市场结构推演台", blurb: "完全竞争把利润压到零，垄断才养得起未来；先看清你所在的牌桌是哪一张。" },
-    { id: "ch04", file: "ch04-hufa.html", num: "04", part: "PART II · 结构：钱从哪里来", title: "后发优势：四道护城河与十年后的现金流", en: "LAST MOVER ADVANTAGE", tool: "护城河构建台", blurb: "不是谁先起跑，而是谁能最后一个倒下：技术、网络、规模、品牌，四条护城河各能撑多久。" },
-    { id: "ch05", file: "ch05-mici.html", num: "05", part: "PART III · 判断：在不确定里下注", title: "幂次法则：少数赢家决定全部", en: "THE POWER LAW", tool: "幂次组合模拟器", blurb: "一个组合的真实回报，往往由一笔投资解释；分散不是安全，而是把注下在你并不相信的事上。" },
+    { id: "ch04", file: "ch04-hufa.html", num: "04", part: "PART II · 结构：钱从哪里来", title: "后发优势：四道护城河与十年后的现金流", en: "LAST MOVER ADVANTAGE", tool: "护城河构建台", blurb: "起跑快不等于留得久：技术、网络、规模、品牌，四条护城河各能撑多久。" },
+    { id: "ch05", file: "ch05-mici.html", num: "05", part: "PART III · 判断：在不确定里下注", title: "幂次法则：少数赢家决定全部", en: "THE POWER LAW", tool: "幂次组合模拟器", blurb: "一个组合的真实回报，往往由一笔投资解释；平均分散，可能只是把注下在你并不相信的事上。" },
     { id: "ch06", file: "ch06-mimi.html", num: "06", part: "PART III · 判断：在不确定里下注", title: "秘密：还有什么没被发现", en: "SECRETS", tool: "秘密勘探台", blurb: "如果一件事大家都同意，它就不是机会；秘密是那些「重要但很少有人同意」的判断。" },
     { id: "ch07", file: "ch07-jichu.html", num: "07", part: "PART IV · 组织：把事做出来", title: "基础：股权、团队与那 20 个人", en: "FOUNDATIONS", tool: "股权与控制权沙盘", blurb: "所有权、经营权、控制权是三件事；地基打歪的公司，后面每一步都在还债。" },
     { id: "ch08", file: "ch08-fenxiao.html", num: "08", part: "PART IV · 组织：把事做出来", title: "分销：好产品不会自己长脚", en: "DISTRIBUTION", tool: "渠道匹配台", blurb: "客单价决定渠道重量：一百个客户乘以一千万，和十万个客户乘以一百，是两种生意。" },
-    { id: "ch09", file: "ch09-renji.html", num: "09", part: "PART V · 收束：人与机器", title: "人与机器：最后一课，以及你的一页纸", en: "MAN AND MACHINE", tool: "人机分工台", blurb: "机器算得比你快，但不知道要算什么；把任务分给人、机器或两者协作，是下一轮 0 到 1 的起点。" }
+    { id: "ch09", file: "ch09-renji.html", num: "09", part: "PART V · 人与机器", title: "人与机器：最后一课，以及你的一页纸", en: "MAN AND MACHINE", tool: "人机分工台", blurb: "机器算得比你快，但不知道要算什么；把任务分给人、机器或两者协作，是下一轮 0 到 1 的起点。" }
   ];
 
   var STORE = "zero";
@@ -340,7 +340,7 @@
     }
     function markdown() {
       var list = entries();
-      var md = "# 《从0到1》创业手记\n\n> 由《从0到1》零点工坊导出。记录的是读者的判断与练习，不是标准答案；原书观点以「大意 / 教学概括」转述，具体版本信息见首页免责声明。\n\n";
+      var md = "# 《从0到1》创业手记\n\n> 由《从0到1》零点工坊导出。记录的是读者的判断与练习，不是标准答案；原书观点为教程转述，具体版本信息见首页免责声明。\n\n";
       var last = "";
       list.forEach(function (e) {
         if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }

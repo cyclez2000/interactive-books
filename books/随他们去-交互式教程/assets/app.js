@@ -26,10 +26,10 @@
     {
       id: "ch03", file: "ch03-stress.html", num: "03",
       part: "PART II · 你与自己",
-      title: "让压力经过，而不是住下",
+      title: "压力会来，别让它住下",
       en: "LET THEM STRESS YOU OUT",
       tool: "压力分流器 + 呼吸节拍",
-      blurb: "压力会劫持大脑。你无法让堵车消失，但可以决定它占用你多少分钟。"
+      blurb: "压力会先劫持身体。堵车不会因为你的焦虑变绿；你能决定的是，这口气占用你多少分钟。"
     },
     {
       id: "ch04", file: "ch04-opinions.html", num: "04",

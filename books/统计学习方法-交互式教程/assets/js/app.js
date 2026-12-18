@@ -10,7 +10,7 @@
   const MODE_KEY = 'sl-mode-v1';
 
   let learningMode = (() => {
-    try { return localStorage.getItem(MODE_KEY) || 'beginner'; } catch (err) { return 'beginner'; }
+    try { return localStorage.getItem(MODE_KEY) || 'full'; } catch (err) { return 'full'; }
   })();
   document.documentElement.dataset.mode = learningMode;
 
@@ -293,7 +293,7 @@
         </div>
         <div class="how-grid">
           <div class="how-item"><div class="how-num">01</div><h3>${isBeginner ? '先看人话导读' : '读要点'}</h3><p>${isBeginner ? '每章开头有一句话总结、生活类比、必记的 3 件事和符号小抄。看不懂公式时，先回到这一页。' : '每章把核心公式、假设与结论压缩成几屏；推导放在可展开的折叠块里，按需要展开。'}</p></div>
-          <div class="how-item"><div class="how-num">02</div><h3>动手拖</h3><p>把参数拖到极端值，观察模型如何“坏掉”。实验前面有“实验怎么玩”的三步指引，照着做就行。</p></div>
+          <div class="how-item"><div class="how-num">02</div><h3>动手拖</h3><p>${isBeginner ? '把参数拖到极端值，观察模型如何“坏掉”。实验前面有“实验怎么玩”的三步指引，照着做就行。' : '先读「先猜后拉」里的预测题，写下方向，再拖滑杆或点按钮核对；实验后面接一句观察结论。'}</p></div>
           <div class="how-item"><div class="how-num">03</div><h3>做自测</h3><p>${isBeginner ? '入门模式每章一道无公式的小测，答对自动打勾；想挑战更多，随时切到完整模式。' : '每章两道概念题，选错会给出解释。全部答对自动打勾，进度保存在本地浏览器。'}</p></div>
         </div>
       </section>
@@ -301,7 +301,7 @@
       <section class="home-quote">
         <div class="home-quote-mark">“</div>
         <div>
-          <blockquote>从数据中归纳规律，用模型做预测与决策——统计学习关心的不是记忆，而是泛化。</blockquote>
+          <blockquote>从数据中归纳规律，用模型做预测与决策——统计学习最终看的是对未见样本的泛化。</blockquote>
           <cite>本书主线 · 第 1 章</cite>
         </div>
       </section>
@@ -339,7 +339,7 @@
             <div class="q-options">
               ${q.options.map((opt, oi) => `
                 <button class="q-option" data-q="${qi}" data-o="${oi}">
-                  <span class="opt-mark">${'ABC'[oi]}</span><span>${opt}</span>
+                  <span class="opt-mark">${'ABCD'[oi]}</span><span>${opt}</span>
                 </button>`).join('')}
             </div>
             <div class="q-feedback" hidden></div>
@@ -375,7 +375,8 @@
             SL.qsa('.q-option', card).forEach((b) => { b.disabled = true; });
             feedback.hidden = false;
             feedback.classList.remove('is-wrong');
-            feedback.innerHTML = `<b>答对了。</b>${q.explain}`;
+            feedback.innerHTML = `<b>答对了。</b><div class="explain">${q.explain}</div>`;
+            if (typeof SL.renderMath === 'function') SL.renderMath(feedback);
             updateScore();
           } else {
             btn.classList.add('is-wrong');
@@ -384,12 +385,113 @@
             feedback.classList.add('is-wrong');
             feedback.innerHTML = learningMode === 'beginner'
               ? '<b>还不对。</b>回到上面的“三分钟读懂”或实验里找线索，再试一次。'
-              : '<b>还不对。</b>回到本节的公式或实验里找线索，再试一次。';
+              : '<b>还不对。</b>先别急着换选项：回到本节的公式或实验读数，找出这个选项与哪条读数冲突，再试一次。';
           }
         });
       });
     });
   }
+
+  const coachTxt = (stage, sel) => {
+    const el = SL.qs(sel, stage);
+    return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '—';
+  };
+
+  /* 教练式追问：只读当前 DOM 读数，不改动任何实验计算 */
+  const COACH = {
+    overview(stage) {
+      const d = SL.qs('#ov-d', stage) ? SL.qs('#ov-d', stage).value : '5';
+      const gap = coachTxt(stage, '#ov-gap');
+      const diag = coachTxt(stage, '#ov-diag');
+      if (diag.includes('过拟合')) return `泛化差距 ${gap}：把 d 往回拉到 3 附近，或把 λ 往右推，猜哪一步先让两条误差重新靠近？`;
+      if (diag.includes('欠拟合')) return `训练误差还高：把 d 继续往上推，猜测试误差会立刻改善，还是先降后升？`;
+      return `当前 d=${d}，泛化差距 ${gap}：把 d 推到 11 再拉回 5，哪一档测试误差最低？点一次「重新采样噪声」，最优 d 还是同一个吗？`;
+    },
+    perceptron(stage) {
+      const status = coachTxt(stage, '#pc-status');
+      const bad = coachTxt(stage, '#pc-bad');
+      const iter = coachTxt(stage, '#pc-iter');
+      if (status.includes('已收敛')) return `已收敛、误分类 ${bad}。切到「对偶形式」：数一数哪些样本的 α 计数大于 0，它们和刚才被误分的点是同一批吗？`;
+      if (status.includes('等待')) return `先点一次「单步更新」：猜被选中的误分类点会把超平面往哪边推？再点「自动训练」，看迭代 ${iter} 与误分类 ${bad} 怎么变。`;
+      return `迭代 ${iter}、误分类还剩 ${bad}：下一次更新会挑哪个点？点「单步更新」核对超平面移动方向，再切对偶形式看该点 α 是否变大。`;
+    },
+    knn(stage) {
+      const loo = coachTxt(stage, '#kn-loo');
+      const n = coachTxt(stage, '#kn-n');
+      const status = coachTxt(stage, '#kn-status');
+      return `留一法误差 ${loo}、训练样本 ${n}：把 k 从 1 拖到 15，猜误差先降还是先升、边界先变碎还是先变平滑？${status.includes('预测') ? '再切距离度量与加权，看当前悬停点的预测会不会翻转。' : '再悬停画布任一点，读它的预测类别与最近邻距离。'}`;
+    },
+    naivebayes(stage) {
+      const verdict = coachTxt(stage, '#nb-verdict');
+      const logs = coachTxt(stage, '#nb-logs');
+      const status = coachTxt(stage, '#nb-status');
+      if (status.includes('零概率')) return `此时 ${verdict}、${logs}：把 α 从 0 拖回 1，猜哪个词的对数似然比变化最大？再只保留这个词，后验还判得动吗？`;
+      return `当前 ${verdict}（${logs}）：把 α 拖到 0 再拖回，猜哪个词的对数似然比变化最大？点掉最偏红的那个词，后验会跌破 50% 吗？`;
+    },
+    tree(stage) {
+      const imp = coachTxt(stage, '#dt-impurity');
+      const acc = coachTxt(stage, '#dt-acc');
+      return `根节点不纯度 ${imp}、训练准确率 ${acc}：切到 C4.5 / CART，猜根节点还会选同一个特征吗？把最大深度拉到 1，再改底部天气等取值，看红色路径与预测是否翻转。`;
+    },
+    logistic(stage) {
+      const tab = stage.querySelector('.tab-btn.is-active');
+      const mode = tab ? tab.dataset.tab : 'lr';
+      if (mode === 'me') {
+        const lam = coachTxt(stage, '#me-lambda');
+        const ent = coachTxt(stage, '#me-entropy');
+        const st = coachTxt(stage, '#me-status');
+        return `λ=${lam}、熵 H(p)=${ent}。${st.includes('均匀') ? 'μ=3.5 时分布为什么退回均匀？把 μ 拖到 5，猜 λ 与熵各往哪走？' : '把约束 μ 再往右或往左拖，猜 λ 的符号与熵 H(p) 各自变大还是变小？'}`;
+      }
+      const loss = coachTxt(stage, '#lr-loss');
+      const acc = coachTxt(stage, '#lr-acc');
+      const iter = coachTxt(stage, '#lr-iter');
+      return `交叉熵损失 ${loss}、准确率 ${acc}、迭代 ${iter}：继续单步，猜损失下降会变快还是变慢？把 L2 正则 λ 拉大，猜参数范数与分界陡峭度谁先变。`;
+    },
+    svm(stage) {
+      const sv = coachTxt(stage, '#svm-sv');
+      const margin = coachTxt(stage, '#svm-margin');
+      const acc = coachTxt(stage, '#svm-acc');
+      const active = Array.from(stage.querySelectorAll('.seg-btn.is-active')).map((b) => b.dataset.value);
+      if (active.includes('moons') || active.includes('circles')) {
+        return `支持向量 ${sv}、间隔 ${margin}、准确率 ${acc}：线性核能分开这组数据吗？切 RBF 核后，把 γ 调大，猜支持向量会变多还是变少、边界更平滑还是更弯？`;
+      }
+      return `支持向量 ${sv}、间隔 ${margin}、准确率 ${acc}：把 C 拉高，猜间隔更宽还是更窄、支持向量更多还是更少？再换 RBF 核，看训练准确率 100% 时间隔还剩下多少。`;
+    },
+    adaboost(stage) {
+      const m = coachTxt(stage, '#ab-m');
+      const eps = coachTxt(stage, '#ab-eps');
+      const alpha = coachTxt(stage, '#ab-alpha');
+      const err = coachTxt(stage, '#ab-err');
+      if (m === '0') return '先点「训练一轮」，记下加权误差 ε 与系数 α；再猜被放大的圆点落在哪里，下一轮树桩会切向谁？';
+      return `第 ${m} 轮：ε=${eps}、α=${alpha}、集成误差 ${err}。看半径变大的点，下一轮树桩会切向它们吗？再点「训练一轮」，核对 ε 与 α 如何反向变化。`;
+    },
+    em(stage) {
+      const iter = coachTxt(stage, '#em-iter');
+      const ll = coachTxt(stage, '#em-ll');
+      const st = coachTxt(stage, '#em-status');
+      if (iter === '0') return '点「一次迭代」前先猜：对数似然第一步会大涨、几乎不动，还是下降？看椭圆如何被责任度拉向散点。';
+      if (st.includes('已收敛')) return `已收敛在第 ${iter} 次、对数似然 ${ll}：点「重新初始化」，猜这次停在同一个峰还是另一个局部最优？`;
+      return `第 ${iter} 次迭代、对数似然 ${ll}：继续点，猜它还会涨几轮才趋平？把 K 从 2 拖到 3，看训练似然升多少、椭圆是否真分开三簇。`;
+    },
+    hmm(stage) {
+      const seg = stage.querySelector('.seg-btn.is-active');
+      const mode = seg ? seg.dataset.value : 'forward';
+      const status = coachTxt(stage, '#hm-status');
+      const note = coachTxt(stage, '#hm-panel-note');
+      if (mode === 'viterbi') return `红色路径是联合概率最大的解码（${status}）：逐时刻看节点深浅 γ，哪一步 γ 最大却不在红路上？切回「前向算法」，核对每步 α 与 γ 的关系。`;
+      return `前向读数已更新：${note}。把最后一条观测删掉或换成「购物」，猜末时刻 γ 最高的天气会变吗？再切 Viterbi，看最优路径是否跟着改道。`;
+    },
+    crf(stage) {
+      const score = coachTxt(stage, '#crf-score');
+      const logz = coachTxt(stage, '#crf-logz');
+      const npaths = coachTxt(stage, '#crf-npaths');
+      return `最优路径得分 ${score}、log Z(x) = ${logz}、合法路径 ${npaths}：把 B→I 权重再压低，猜最优路径会回避哪个标签？log Z 会跟着降还是几乎不动？为什么 Z 变了而路径数不变？`;
+    },
+    compass(stage) {
+      const count = coachTxt(stage, '#cp-count');
+      return `当前${count}。先在「无监督」与「序列」之间切换：猜哪几种方法会留下、它们的模型与算法共享哪条假设？点回「全部」，挑一行说出它需要标签还是不需要。`;
+    },
+  };
 
   function mountLabs(root) {
     SL.qsa('.lab[data-demo]', root).forEach((lab) => {
@@ -406,6 +508,7 @@
           <div class="lab-badge"><span class="live-dot"></span>交互实验</div>
         </header>
         <div class="lab-stage"></div>
+        <div class="coach-line" data-coach aria-live="polite"></div>
         <footer class="lab-foot">${prompt}</footer>`;
       const stage = SL.qs('.lab-stage', lab);
       const fn = SL.registry[key];
@@ -420,6 +523,22 @@
         console.error('lab error', key, err);
         stage.innerHTML = `<p style="font-size:12px;color:var(--danger)">实验运行出错：${SL.esc(err.message)}</p>`;
       }
+      const coachEl = SL.qs('.coach-line', lab);
+      if (coachEl && COACH[key]) {
+        const updateCoach = () => {
+          let msg = '';
+          try { msg = COACH[key](stage) || ''; } catch (err) { msg = ''; }
+          if (msg) coachEl.innerHTML = '<b>教练追问｜</b>' + msg;
+        };
+        updateCoach();
+        let timer = null;
+        const mo = new MutationObserver(() => {
+          clearTimeout(timer);
+          timer = setTimeout(updateCoach, 140);
+        });
+        mo.observe(stage, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+        cleanups.push(() => { clearTimeout(timer); mo.disconnect(); });
+      }
     });
   }
 
@@ -431,6 +550,12 @@
     tpl.innerHTML = chapter.body;
     const lab = tpl.content.querySelector('.lab');
     if (lab) lab.remove();
+    const noteEl = tpl.content.querySelector('.refit-note');
+    let noteBlock = '';
+    if (noteEl) {
+      noteBlock = noteEl.outerHTML;
+      noteEl.remove();
+    }
     const fullBody = tpl.innerHTML;
 
     const must = b.mustKnow.map((t, i) => `
@@ -497,6 +622,8 @@
           </div>
           ${notes}
         </section>
+
+        ${noteBlock}
 
         <div class="beginner-upgrade">
           <div>
@@ -577,10 +704,10 @@
     const cards = [
       { n: '01', t: '样本、特征、标签', p: '一行数据就是一个样本；描述它的各个属性是特征；想预测的答案是标签。', e: '一套房：面积 89㎡、房龄 5 年 → 售价 300 万。' },
       { n: '02', t: '模型 = 一个函数', p: '给输入，吐出预测。它通常带一些可调的“旋钮”。', e: '房价 ≈ w × 面积 + b。' },
-      { n: '03', t: '参数 = 旋钮', p: '参数不是人手工算出来的，而是让机器根据数据调出来的。', e: 'w 是斜率，b 是截距。' },
+      { n: '03', t: '参数 = 旋钮', p: '参数由机器根据数据调出来，并非人手工算出来的。', e: 'w 是斜率，b 是截距。' },
       { n: '04', t: '损失 = 打分', p: '损失衡量预测和答案差多少，越小越好。所有“训练”都在让损失变小。', e: '预测 320 万，真实 300 万，差了 20 万。' },
       { n: '05', t: '泛化 = 用新题考试', p: '训练数据上表现好不代表学会了；要在没见过的数据上考它。', e: '把数据分成训练集和测试集。' },
-      { n: '06', t: '概率 = 0 到 1 的置信度', p: '很多模型输出的不是硬答案，而是“有多大把握”。', e: 'P(下雨) = 0.8。' }
+      { n: '06', t: '概率 = 0 到 1 的置信度', p: '很多模型输出的是“有多大把握”的概率，而非硬答案。', e: 'P(下雨) = 0.8。' }
     ];
 
     view.innerHTML = `
@@ -669,7 +796,7 @@
         <header class="chapter-head glossary-head" data-num="AZ">
           <div class="chapter-kicker"><span class="dot"></span>随手参考 · 术语表</div>
           <h1 class="chapter-title">术语表<span class="en">Glossary</span></h1>
-          <p class="chapter-lead">用大白话解释书里会反复出现的词。右边搜索框可以按关键词过滤；每个词都配了一个生活化的例子。</p>
+          <p class="chapter-lead">用简短定义、边界提示与一个最小例子，解释书里会反复出现的术语。搜索框可以按关键词过滤。</p>
           <div class="chapter-meta">
             <span class="tag">${SL.glossary.length} 个术语</span>
             <span class="tag">按主题分组</span>
@@ -770,7 +897,7 @@
               return `<div class="exam-review-item">
                 <div class="review-q">Q${i + 1}. ${q.q}<span class="review-chapter">${q.chapter}</span></div>
                 <div class="review-answer ${ok ? '' : 'is-wrong'}">你的答案：${exam.answers[i] === null ? '未作答' : q.options[exam.answers[i]]}　${ok ? '✓' : `✗　正确答案：${q.options[q.answer]}`}</div>
-                <div class="review-explain">${q.explain}</div>
+                <div class="review-explain explain">${q.explain}</div>
               </div>`;
             }).join('')}
           </div>

@@ -6,6 +6,7 @@
 <title>第十章 · 复杂系统的现实应用 — 《复杂》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch10">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第十章 · COMPLEX SYSTEMS IN THE REAL WORLD</p>
     <span class="opener-num" aria-hidden="true">10</span>
     <h1>复杂系统的现实应用</h1>
-    <p class="lede">把第 7 章的网络和第 9 章的"分布式"叠在一起，你会得到一个 1927 年就被写下的模型——以及一个现代公共卫生最头疼的问题：疫苗有限时，先给谁打？下面这台仪器允许你亲手做实验，然后你会记住一个数字。</p>
+    <p class="lede">同样 β=0.06、γ=0.06：把零号病人换成度数最高的节点，峰值会翻几倍？或者给 25% 的枢纽先打疫苗，再对比 60% 的随机接种。疫情曲线在屏幕上跑，疫苗给谁打却是一个能先算再吵的问题。</p>
     <p class="bookmap">原书对应：<b>第 14 章 Prospects of Computer Modeling</b> 与 <b>第 16 章 Applying Network Science to Real-World Networks</b></p>
   </header>
 
   <!-- ============ 实验：网络疫情 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：在 BA 无标度网络上，25% 的「精准接种」（优先枢纽）与 60% 的「群体免疫」（随机接种），哪条感染曲线峰值更低？把零号病人从「随机节点」换成「度数最高」，累计感染会变大还是变小？先写判断，再点「基础场景」开跑。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 10 · 网络上的疫情与疫苗</h2>
@@ -85,22 +91,33 @@
       <span class="stat">群体免疫阈值 1−1/R₀<b class="plain" id="sirHerd">—</b></span>
       <span class="stat">状态<b id="sirStatus">待命</b></span>
     </div>
-    <p class="panel-note">三个实验值得亲手做一遍：① 基础场景 → 把<b>零号病人</b>换成"度数最高"，看超级传播者的威力；② <b>精准接种</b>只给 25% 的人打疫苗（优先枢纽），对比"群体免疫"场景的 60%；③ 换成 ER 均匀网络，同样的 β 和 γ，再跑一次——<b>网络形状在替病毒做决定。</b></p>
+    <p class="panel-note">先猜再开跑：25% 的精准接种与 60% 的随机接种，哪条感染曲线峰值更低？把零号病人换成「度数最高」，累计感染会涨多少？先看基础场景，再逐个点场景；跑完回看峰值，别只看「结束」两个字。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">同样的 β 与 γ，换一种网络、换一个零号，峰值就换了量级。</p>
+  </div>
+
   <section class="prose">
-    <h2><span class="h2no">10.1</span>一台 1927 年的机器：SIR 模型</h2>
-    <p>在"复杂网络"这个词诞生前 70 年，两位苏格兰科学家（Kermack 与 McKendrick）就把流行病写成了三个 compartment：<strong>S</strong> 易感、<strong>I</strong> 感染、<strong>R</strong> 康复（或死亡）。规则直白得不能再直白：</p>
+    <h2><span class="h2no">10.1</span>先把曲线跑起来：S、I、R 三条线</h2>
+    <p>在实验 10 点「基础场景」：蓝线（易感 S）往下走，红线（感染 I）先升后落，绿线（康复 R）一路抬升；疫情结束后状态栏报出累计感染。若先点「超级传播者」把零号换成度数最高的节点，峰值会明显抬高；同样的 β、γ 下换「精准接种」给 25% 的枢纽先打疫苗，累计感染又能压下来。</p>
+    <p>这幅曲线背后是一台 1927 年的机器：Kermack 与 McKendrick 的 <strong>SIR 模型</strong>，把人群分成 <strong>S</strong> 易感、<strong>I</strong> 感染、<strong>R</strong> 康复（或死亡）三格。规则直白得不能再直白：</p>
     <ul>
       <li>每个感染者每天以概率 β 把病传给每个与其接触的易感者；</li>
       <li>每个感染者每天以概率 γ 康复；</li>
       <li>康复者获得免疫，退出游戏。</li>
     </ul>
-    <p>三个字母、两个参数，就推翻了几个世纪里"瘟疫是神秘命运"的叙事。它给出的最重要概念是<strong>基础再生数 R₀</strong>：在全部易感的人群里，一个感染者在整个病程中平均会传染几个人。R₀ &lt; 1，疫情自行熄灭；R₀ &gt; 1，疫情增长。均匀混合下的近似是 <code>R₀ ≈ β·⟨k⟩ / γ</code>（⟨k⟩ 是平均接触数），实验面板上这枚读数会随你的参数实时变化。</p>
+    <p>三个字母、两个参数，就推翻了几个世纪里「瘟疫是神秘命运」的叙事。它给出的最重要概念是<strong>基础再生数 R₀</strong>：在全部易感的人群里，一个感染者在整个病程中平均会传染几个人。R₀ &lt; 1，疫情自行熄灭；R₀ &gt; 1，疫情增长。均匀混合下的近似是 <code>R₀ ≈ β·⟨k⟩ / γ</code>（⟨k⟩ 是平均接触数），实验面板上这枚读数会随你的参数实时变化。</p>
     <p>R₀ 还直接推出一把政策标尺：<strong>群体免疫阈值 = 1 − 1/R₀</strong>。R₀ = 3 的病毒需要约 67% 的人免疫才能切断传播；麻疹（R₀ 常在 12~18）则需要 92%~94%——这就是为什么麻疹疫苗的接种门槛高得近乎苛刻。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>同一套传播规则，落在均匀网络与带枢纽的网络上会给出两种结局：R₀ 与群体免疫阈值必须跟度分布一起读，接种策略才谈得上效率。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应米歇尔原书第 14 章关于网络流行病学、超级传播者、免疫策略与计算建模边界的讨论；Pastor-Satorras &amp; Vespignani（2001）的无阈值传播与 Cohen 等（2003）的定向免疫结果为通行科学史材料。中文为教程转述。</p>
 
-    <h2><span class="h2no">10.2</span>当疫情走上"歪脖子"网络</h2>
+        <h2><span class="h2no">10.2</span>把疫情放上无标度网络：超级传播者与近零阈值</h2>
     <p>经典 SIR 假设人群均匀混合——公交车上随机碰到的每个人。但真实接触网络是第 7 章那三种模型的混合体：极度异质、长尾、带枢纽。这改变了一切：</p>
     <ul>
       <li><strong>超级传播者</strong>：疫情的开局高度依赖"零号病人"是谁。实验里把零号换成一个枢纽，感染曲线会立刻换个量级。</li>
@@ -112,9 +129,15 @@
     <p>实验里最值得跑的一组对比是"群体免疫"（60% 随机接种）与"精准接种"（25% 优先度最高的节点）。在无标度网络上，后者通常能用不到一半的疫苗达到更好的保护——因为免疫一个枢纽，等于同时切断了成千上万条传播路径。2003 年，Cohen、Havlin 与 ben-Avraham 从数学上给出了这个结果的边界条件。</p>
     <p>这套数学在现实中直接翻译为一条朴素的人间智慧：<strong>优先保护/接种那些"连接度高"的人</strong>——机场地勤、医护、教师、快递员……每一个高频接触者都是一个微型枢纽。反过来，切断枢纽也是社交距离政策的底层逻辑：封控超大城市比封控同样人口的小镇有效，因为"边"的密度不同。</p>
 
-    <h2><span class="h2no">10.4</span>模型是天气图，不是水晶球</h2>
+    <h2><span class="h2no">10.4</span>模型是天气图：它能给机制，给不了水晶球</h2>
     <p>米歇尔原书第 14 章（《计算机建模的前景》）对这类模型的态度值得全文引为座右铭：<strong>复杂系统模型的价值，在于把反直觉的机制摆上台面，而不在于精确预言</strong>。疫情模型尤其如此：参数 β 与 γ 本身是估计值；更麻烦的是，人有脑子——封城与疫苗会把接触网络本身改掉，让模型里最重要的那张图在运行中间变形。</p>
-    <p>这不是"模型无用论"，恰恰相反：正因为细节不可全知，我们才需要理解<em>机制与结构</em>——为什么超级传播者能放大疫情、为什么枢纽接种更高效、为什么"压平曲线"比"压死疫情"更现实。把这些机制装进不同参数的模型里反复推演，是水电大坝级的"思维工程"。同样的方法已经在电网级联、金融传染、城市拥堵与气候政策中成为主力工具。</p>
+    <p>把模型判成「有用/无用」太粗了：正因为细节不可全知，我们才需要理解<em>机制与结构</em>——为什么超级传播者能放大疫情、为什么枢纽接种更高效、为什么「压平曲线」比「压死疫情」更现实。把这些机制装进不同参数的模型里反复推演，是水电大坝级的「思维工程」。同样的方法已经在电网级联、金融传染、城市拥堵与气候政策中成为主力工具。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 压平曲线的账怎么算</span>
+      <p><b>情形：</b>设想某城模型显示：不干预时第 40 天床位需求是现有数量的 2.3 倍；若关闭学校两周，峰值降到 1.1 倍，但低收入家庭的照护与餐食要另外兜底。模型里没有「照护」这一格。</p>
+      <p><b>难点：</b>只比两条红色曲线，关闭学校显然更优；可 SIR 的格子里没有写停课的家庭成本、没有写医护的疲劳，也没有写那些从没进过医院的人。把代价放进模型，就要给每种代价一个权重——那已经是价值判断，不是参数估计。</p>
+      <p><b>判准怎么拉扯：</b>流行病学的「压平曲线」与公平、教育、经济互相拉扯。判得不偷懒，得把模型能回答的（不同干预下的感染与床位）与不能回答的（哪些代价可接受）分开，并把被省略的代价作为显式假设交给公众讨论。</p>
+    </div>
     <div class="note">
       <span class="note-t">从实验室到现实的三条经验</span>
       <p>① <strong>结构优先</strong>：先问网络长什么样，再问参数多大。② <strong>异质性优先</strong>：平均值会骗人，分布才是真相（回望第 8 章的肥尾）。③ <strong>反馈优先</strong>：系统会因为你观察和干预而改变——没有一眼到底的复杂系统。</p>
@@ -123,43 +146,65 @@
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">10.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">10.5</span>场景复核：R₀、枢纽与 25% 的疫苗</h2>
   </section>
-
   <div class="quiz" data-answer="c">
     <span class="qno">第 1 题</span>
     <p class="q-text">R₀ = 4 的病毒，按均匀混合模型，群体免疫阈值大约是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 25%</button>
-    <button class="opt" type="button" data-k="b">B. 50%</button>
-    <button class="opt" type="button" data-k="c">C. 75%</button>
-    <button class="opt" type="button" data-k="d">D. 100%</button>
-    <p class="explain">阈值 = 1 − 1/R₀ = 1 − 1/4 = 75%。直觉版本：一个感染者能传染 4 人，那么只要有 3/4 的接触对象已经免疫，实际可传染人数就掉到 1 以下。实验里的实时读数正是这个公式。</p>
+    <button class="opt" type="button" data-k="a">A. 大约 25% 的人接种就够了</button>
+    <button class="opt" type="button" data-k="b">B. 大约 50% 的人接种就够了</button>
+    <button class="opt" type="button" data-k="c">C. 大约 75% 的人接种就够了</button>
+    <button class="opt" type="button" data-k="d">D. 需要 100% 的人全部接种</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把 R₀ 的数值直接当成免疫比例，或者忘了减 1；公式是 1 − 1/R₀，R₀ = 4 时应为 0.75。</span>
+      <span class="ex-step"><b>判准｜</b>关键在阈值推导：一个感染者能传染 4 人，若 3/4 的接触对象已经免疫，实际可传染人数就掉到 1 以下；面板读数正是 1 − 1/R₀。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 10 把「传染率 β」与「康复率 γ」调到 R₀ ≈ 4（如 β=0.08、γ=0.06），读「群体免疫阈值」一行；再点「群体免疫（60%）」跑一次，看峰值是否仍明显抬高。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 2 题</span>
-    <p class="q-text">为什么在无标度（带枢纽）网络上，把病"传没"格外困难？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 因为枢纽让病毒变异得更快</button>
-    <button class="opt" type="button" data-k="b">B. 因为度分布的极端异质性让有效传播阈值趋近于零：少数枢纽维持的微弱链条就能让火种永不熄灭</button>
-    <button class="opt" type="button" data-k="c">C. 因为无标度网络没有康复者</button>
-    <button class="opt" type="button" data-k="d">D. 因为节点的平均度太小</button>
-    <p class="explain">这被称为"无阈值传播"（Pastor-Satorras & Vespignani, 2001）。它对政策的影响深远：永远别指望单纯靠"等它自己熄火"——需要盯住枢纽，或对枢纽集群做定向干预。</p>
+    <p class="q-text">为什么在无标度网络上，把疫情「传没」格外困难？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 枢纽让病毒变异得更快，疫苗追不上</button>
+    <button class="opt" type="button" data-k="b">B. 度分布异质，传播阈值被枢纽压到近零</button>
+    <button class="opt" type="button" data-k="c">C. 无标度网络上没有康复者，感染链不断</button>
+    <button class="opt" type="button" data-k="d">D. 节点的平均度太小，病毒找不到宿主</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把原因归到「病毒变异更快」或「没有康复」；SIR 的规则没变，变的是接触网络的结构。</span>
+      <span class="ex-step"><b>判准｜</b>关键在度分布的长尾：少数枢纽维持着传播链，即使 β/γ 很小，火种也能借枢纽存活，有效阈值趋近于零。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 10 保持 β、γ 很小（如 0.02、0.08），先在 BA 上跑，再切到 ER 均匀网络跑；比较两边的累计感染与峰值，看谁先自行熄灭。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="a">
     <span class="qno">第 3 题</span>
-    <p class="q-text">"精准接种"（优先给高度数节点打疫苗）通常更高效的数学理由是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 免疫一个枢纽，等于同时移除大量传播路径；少数疫苗就能把网络的有效连通能力砍下来</button>
-    <button class="opt" type="button" data-k="b">B. 枢纽的人更健康，疫苗在体内更有效</button>
-    <button class="opt" type="button" data-k="c">C. 枢纽喜欢聚在一起，疫情传得慢</button>
-    <button class="opt" type="button" data-k="d">D. 纯属心理作用</button>
-    <p class="explain">这与第 7 章的"鲁棒但脆弱"是同一枚硬币：极度依赖少数枢纽的连通结构，也在少数枢纽上暴露软肋。防守方第一次拿到了与攻击方对等的杠杆。</p>
+    <p class="q-text">「精准接种」（优先给度数高的节点）通常更高效的理由是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 免疫一个枢纽，等于同时切断大量传播路径</button>
+    <button class="opt" type="button" data-k="b">B. 枢纽的人更健康，疫苗在他们体内更有效</button>
+    <button class="opt" type="button" data-k="c">C. 枢纽住得集中，疫情在那边本来就传得慢</button>
+    <button class="opt" type="button" data-k="d">D. 这是心理作用，实际保护率与随机接种相同</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把枢纽接种的高效归功于「体质」或「居住密度」；模型里没有这些变量，只有度数与传播概率。</span>
+      <span class="ex-step"><b>判准｜</b>关键在切路径：枢纽被移出易感集后，它连接的大量边同时失效，网络的传播能力与有效连通性一起下降。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 10 跑「精准接种（25% 疫苗）」再跑「群体免疫（60% 疫苗）」：前者的疫苗更少，峰值与累计感染却通常更低；把网络切到 ER 再看这个差距是否缩小。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 给一条曲线补一个被漏掉的变量 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>写一条你跑出来的曲线读数，再写一个模型没有纳入、现实中却会改掉它的变量。</p>
+    <textarea class="memo" data-refit-note="ch10" rows="5" aria-label="第 10 章手记" placeholder="① 我跑的场景：&#10;② 峰值与累计感染：&#10;③ 模型漏掉的变量："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>BA 网络、β=γ=0.06：群体免疫 60% 的峰值比精准接种 25% 还高一点，累计感染差得不多。我觉得模型没算进「人们看到峰值后会自己减少接触」；下次把 β 在运行中调低，看曲线会不会提前掉头。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>疫情很可怕，数学模型很重要，科学防疫靠大家。</p><p class="ne-why">病在哪：没有场景、没有读数，也没写清模型漏了哪一项。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
     <span class="note-t">带着这些继续</span>
-    <p>最后一章不设新知识：我们把 10 章工具收进一只工具箱，交代复杂性科学最诚实的自我评价——它有多少是科学，多少是愿景，以及 Mitchell 留下的那几个开放问题。</p>
+    <p>最后一章不设新实验：把前面十台仪器收进一只工具箱，交代复杂性科学最诚实的自我评价——哪些是已验证的模型，哪些还是愿景，以及米歇尔留下的开放问题。</p>
   </div>
 
   <footer class="pagefoot">
@@ -172,6 +217,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -353,7 +399,7 @@
       const infected = hist[hist.length - 1].R;
       const ratio = infected / total * 100;
       document.getElementById("sirStatus").textContent =
-        "疫情结束：累计感染 " + ratio.toFixed(1) + "%" + (ratio > 25 ? "（爆发）" : "（未扩散）");
+        "疫情结束：累计感染 " + ratio.toFixed(1) + "%" + (ratio > 25 ? "（爆发）——换成精准接种 25%，峰值会低多少？" : "（未扩散）——把零号换成枢纽，曲线还压得住吗？");
     }
   }
 

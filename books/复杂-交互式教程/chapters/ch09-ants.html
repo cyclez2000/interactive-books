@@ -6,6 +6,7 @@
 <title>第九章 · 蚁群与群体智能 — 《复杂》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch09">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第九章 · SWARM INTELLIGENCE</p>
     <span class="opener-num" aria-hidden="true">09</span>
     <h1>蚁群与群体智能</h1>
-    <p class="lede">一块岩石把去往食物的路分成了两条：一条绕过山头，一条绕远路。没有一只蚂蚁看得见全局，但整个蚁群会在几十秒内把"公路"修到近道上。下面的实验里，信息素就是它们唯一的路标。</p>
+    <p class="lede">把「随机探索」从 35% 拖到 0，再把「信息素挥发」拉到 10：蚁群先踩出的那条远路，还会一直留在那里吗？没有一只蚂蚁见过全局地图，信息素的正反馈与挥发却在替它们投票。先猜哪条路会胜出。</p>
     <p class="bookmap">原书对应：<b>第 12 章 Information Processing in Living Systems</b></p>
   </header>
 
   <!-- ============ 实验：蚁群觅食 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：让蚁群自己跑 30 秒，它第一次走通的路是短道还是远道？再把「随机探索」压到 0、把「挥发」拉到 10，队伍会换路，还是越走越固执？写下判断，再按「重置蚁群」开始计时。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 09 · 蚁群觅食</h2>
@@ -53,26 +59,38 @@
       <span class="stat">已送达食物<b class="amber" id="anDeliv">0</b></span>
       <span class="stat">最近 8 次往返平均耗时<b class="cyan" id="anTrip">—</b></span>
       <span class="stat">在岗蚂蚁<b class="plain" id="anAlive">0</b></span>
+      <span class="stat">教练追问<b class="plain" id="anCoach">—</b></span>
     </div>
-    <p class="panel-note">玩法：先让它自己跑 30 秒，看"公路"从无到有；然后把<b>挥发</b>拉满——旧路迅速淡出，蚁群开始重新探索；再把<b>随机探索</b>调成 0——队伍会固执地锁死在一开始侥幸踩出的路上（哪怕它更远）。<b>探索与利用的平衡，就是群体智能的心跳。</b></p>
+    <p class="panel-note">先猜再跑：让蚁群自己走 30 秒，第一次走通的会是最短的那条吗？把<b>挥发</b>拉到 10，看旧路多久淡出；再把<b>随机探索</b>压到 0，看队伍是否锁死在先走通的远路上。若只看到「蚂蚁会找路」，回看「最近 8 次往返平均耗时」是不是真的降了。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">短路往返快、信息素沉得多，正反馈把蚂蚁一批批招过来。</p>
+  </div>
+
   <section class="prose">
-    <h2><span class="h2no">9.1</span>双桥实验：鸟瞰者才知道的秘密</h2>
-    <p>1990 年，让-路易·德纳堡（Jean-Louis Deneubourg）团队做了传奇的<strong>双桥实验</strong>：把阿根廷蚂蚁的巢和食物用两条长度不同的桥连接起来。最初，两条桥被选的几率差不多；几分钟后，绝大多数蚂蚁走上了<strong>较短的</strong>那条。没有一只蚂蚁"比较"过两条路线——它们只是闻。</p>
-    <p>机制拆开来看，其实只有三件事：</p>
+    <h2><span class="h2no">9.1</span>先看一条公路怎样被踩出来</h2>
+    <p>实验 09 刚开场时，蚂蚁四散乱走；等「已送达食物」开始跳数，巢与食物之间浮出一条琥珀色的光晕公路。把「信息素挥发」拉满，旧路会在几秒内淡出，蚁群重新摸索；再把「随机探索」调成 0，队伍最容易锁死在最先走通的那条远路上——而全程没有一只蚂蚁看过地图。</p>
+    <p>1990 年，让-路易·德纳堡（Jean-Louis Deneubourg）团队做了传奇的<strong>双桥实验</strong>：把阿根廷蚂蚁的巢和食物用两条长度不同的桥连起来。最初两条桥被选的几率差不多；几分钟后，绝大多数蚂蚁走上了<strong>较短</strong>的那条。没有一只蚂蚁「比较」过路线，它们只是闻。</p>
+    <p>机制拆开来看，只有三件事：</p>
     <ul>
-      <li><strong>随机探索</strong>：年轻的外勤蚁带着自身的"脾气"随机游走，哪条桥都可能先被踩到；</li>
-      <li><strong>正反馈</strong>：找到食物的蚂蚁在回巢路上释放信息素。桥上往返一趟越快，单位时间里沉积的信息素就越多——短桥因此"涨分"更快；</li>
+      <li><strong>随机探索</strong>：年轻的外勤蚁带着自身的「脾气」随机游走，哪条桥都可能先被踩到；</li>
+      <li><strong>正反馈</strong>：找到食物的蚂蚁在回巢路上释放信息素。桥上往返一趟越快，单位时间里沉积的信息素就越多——短桥因此「涨分」更快；</li>
       <li><strong>负反馈</strong>：信息素持续挥发。没有流量的路自动清零，让系统不至于一错到底。</li>
     </ul>
-    <p>实验里那道光晕公路，就是这个循环的产物。注意：如果关掉随机性，蚁群会"锁死"在最开始走通的那条路上——哪怕它绕远。真实蚁群用两种策略对冲：一部分蚂蚁永远保持浪游（"侦察兵"），加上持续挥发，让错误路径有机会被清算。</p>
+    <p>实验里那道光晕公路，就是这个循环的产物。如果关掉随机性，蚁群会「锁死」在最开始走通的那条路上——哪怕它绕远。真实蚁群用两种策略对冲：一部分蚂蚁永远保持浪游（「侦察兵」），加上持续挥发，让错误路径有机会被清算。</p>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>群体智能没有中央调度：随机探索提供新路，正反馈放大有效路径，负反馈（挥发）清掉过时信号；三者的比例一偏，系统就锁死或散掉。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应米歇尔原书第 11 章关于蚁群双桥实验、群体智能、蜂群决策与免疫系统的讨论；Deneubourg 团队双桥实验（1990）、Dorigo 的蚁群优化（1991）与 Forrest 的 ARTIS 模型为通行科学史材料。中文为教程转述。</p>
 
-    <h2><span class="h2no">9.2</span>从蚂蚁到算法：蚁群优化</h2>
+        <h2><span class="h2no">9.2</span>从蚂蚁到算法：蚁群优化</h2>
     <p>1991 年，马尔科·多里戈（Marco Dorigo）把蚂蚁的这套把戏翻译成了优化算法：<strong>蚁群优化</strong>（Ant Colony Optimization, ACO）。在算法里，"蚂蚁"是一批构造解的随机过程，也在地图上留下会挥发的"信息素"记录——旅行商问题、通信网络路由、物流调度，都在它的射程之内。它的哲学与遗传算法一脉相承：<em>不靠梯度、不靠解析，靠一群平庸个体的探索 + 反馈。</em></p>
 
-    <h2><span class="h2no">9.3</span>无名之辈的三重奏</h2>
+    <h2><span class="h2no">9.3</span>正反馈、负反馈、随机性：三重奏怎么凑齐</h2>
     <p>蚂蚁教会我们的事可以被抽象成群体智能的三件套：<strong>正反馈</strong>（放大有效的行为）、<strong>负反馈</strong>（清除过时的信号）、<strong>随机性</strong>（保持探索）。这三样东西凑在一起，群体就在没有任何领导者的情况下具备了"决策"能力：</p>
     <ul>
       <li>蚁群能选出更大的巢穴（岩缝投票）；</li>
@@ -81,7 +99,13 @@
     </ul>
 
     <h2><span class="h2no">9.4</span>免疫系统：更安静的蚁群</h2>
-    <p>米歇尔在第 12 章把镜头转向了身体内部。免疫系统是一支没有指挥官的军队：数以亿计的细胞在各处独立巡逻，用局部信号互相激活或抑制；它<strong>分布式地</strong>识别"自己 vs 非己"，靠克隆选择与抗体变异实现"学习"，用免疫记忆实现"记住"。这与蚁群是同构的：<em>个体简单、局部通信、全局协调、持续适应。</em></p>
+    <p>米歇尔在第 12 章把镜头转向了身体内部。免疫系统是一支没有指挥官的军队：数以亿计的细胞在各处独立巡逻，用局部信号互相激活或抑制；它<strong>分布式地</strong>识别「自己 vs 非己」，靠克隆选择与抗体变异实现「学习」，用免疫记忆实现「记住」。这与蚁群是同构的：<em>个体简单、局部通信、全局协调、持续适应。</em></p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 免疫系统怎样算「自己」</span>
+      <p><b>情形：</b>设想一名患者接受器官移植：免疫系统把救命的新器官当成入侵者攻击；而在另一种情形里，它又把体内某些自身组织当成外敌（自身免疫病）。与此同时，肠道里的共生菌长期住在体内，却大多不被攻击。</p>
+      <p><b>难点：</b>「自己 / 非己」不是一份写死的名单：T 细胞在胸腺里经过筛选，认自身过强的被删掉；日常还需要调节性 T 细胞与组织里的局部信号持续维持耐受。边界是学出来的，也会随环境改写。</p>
+      <p><b>判准怎么拉扯：</b>分布式检测要拿「局部信号 + 阈值」去权衡：阈值太松会漏掉肿瘤或病原，太紧就攻击自身。判得不偷懒，要问清系统在哪个尺度上校准阈值、遇到新抗原时是「删除」还是「调节」；把它说成「一支识别敌我的军队」会漏掉这层动态。</p>
+    </div>
     <p>史蒂芬妮·福里斯特（Stephanie Forrest）等人在 1990 年代把免疫思想建成计算模型（ARTIS），也反过来拿免疫系统研究了"分布式检测系统"的通用原理——从计算机入侵检测到异常监控，都在借用这套设计。复杂系统研究的魅力之一正是这样：<strong>一个系统里有效的老办法，会在另一个完全不相干的系统里重新出现</strong>。</p>
     <div class="note">
       <span class="note-t">为什么没有中央指挥反而更好？</span>
@@ -91,43 +115,65 @@
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">9.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">9.5</span>反馈复核：信息素公路的两种死法</h2>
   </section>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 1 题</span>
-    <p class="q-text">蚁群最终聚集到较短路径上，最核心的机制是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 蚂蚁之间用触角传递了地图</button>
-    <button class="opt" type="button" data-k="b">B. 短路上往返更快，单位时间内沉积的信息素更多，正反馈把更多蚂蚁吸引过来</button>
-    <button class="opt" type="button" data-k="c">C. 蚁后向下属下达了路线指令</button>
-    <button class="opt" type="button" data-k="d">D. 纯属巧合，与路径长度无关</button>
-    <p class="explain">反复实验显示：初始选择有随机性，但"短 → 快 → 更多标记 → 更多跟随"的自增强循环会让短路径胜出。这是群体智能里最干净的一例"涌现出来的优化"。</p>
+    <p class="q-text">蚁群最终聚到较短路径上，最核心的机制是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 蚂蚁之间用触角把整张地图传给同伴</button>
+    <button class="opt" type="button" data-k="b">B. 短路往返快，信息素更多，招来更多蚂蚁</button>
+    <button class="opt" type="button" data-k="c">C. 蚁后根据全局地势向下属下达路线</button>
+    <button class="opt" type="button" data-k="d">D. 纯属偶然，和路径长度没有稳定关系</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把群体找到近路归功于个体聪明或「传地图」；蚂蚁的视野只有几厘米，触角传的是局部气味，不是地图。</span>
+      <span class="ex-step"><b>判准｜</b>关键在正反馈回路：短路径往返更快，单位时间沉积的信息素更多；追随浓气味又带来更多沉积，几轮就把差距放大。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 09 先让它跑 30 秒，盯「最近 8 次往返平均耗时」是否下降；再把「随机探索」从 35 拉到 0，看它是否锁死在先走通的那条路上。</span>
+    </p>
   </div>
-
-  <div class="quiz" data-answer="c">
-    <span class="qno">第 2 题</span>
-    <p class="q-text">如果完全关掉信息素挥发，对蚁群会有什么影响？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 毫无影响，效率更高</button>
-    <button class="opt" type="button" data-k="b">B. 蚂蚁会全部聚在巢里</button>
-    <button class="opt" type="button" data-k="c">C. 旧路径永不消失，一旦探索中发现更优路线，系统也难以及时切换——适应环境变化的能力损失</button>
-    <button class="opt" type="button" data-k="d">D. 食物会被更快搬完</button>
-    <p class="explain">挥发就是"遗忘"。没有负反馈，历史偏好会永远压住新证据——这正是许多僵化系统的通病：不是学不动，而是"忘不掉"。实验里把挥发拉到最低试试，再换条路线就难了。</p>
-  </div>
-
   <div class="quiz" data-answer="a">
+    <span class="qno">第 2 题</span>
+    <p class="q-text">如果把信息素挥发完全关掉，蚁群会怎样？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 旧路永不消失，新近路难以及时接管</button>
+    <button class="opt" type="button" data-k="b">B. 效率更高，因为信息素不再浪费在空气里</button>
+    <button class="opt" type="button" data-k="c">C. 所有蚂蚁聚回巢里，不再外出觅食</button>
+    <button class="opt" type="button" data-k="d">D. 食物会更快搬完，因为没有重复标记</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>以为信息素越多越稳、挥发只是浪费；忽略挥发是负反馈——没有它，历史偏好会永久压住新证据。</span>
+      <span class="ex-step"><b>判准｜</b>关键在正负反馈的配合：正反馈放大有效路径，挥发清掉过时信号；关掉挥发，系统对「更近的路」不再敏感。</span>
+      <span class="ex-step"><b>回看｜</b>在实验 09 把「信息素挥发」从 4 拉到 10，看旧路光晕是否几秒内淡出、蚁群重新散开；再把挥发调回 4，观察公路多久重画好。</span>
+    </p>
+  </div>
+  <div class="quiz" data-answer="c">
     <span class="qno">第 3 题</span>
-    <p class="q-text">蚁群、鸟群、蜂群、免疫系统共同的设计特征是？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a">A. 没有中央控制、个体只依据局部信息行动、全局模式从相互作用中涌现</button>
-    <button class="opt" type="button" data-k="b">B. 都有一位"蚁后 / 头鸟 / 首领细胞"发号施令</button>
-    <button class="opt" type="button" data-k="c">C. 都靠统一的中央数据库存储全局信息</button>
-    <button class="opt" type="button" data-k="d">D. 都只能适应单一不变的环境</button>
-    <p class="explain">分布式、局部化、涌现——这套设计以鲁棒和可扩展著称，代价是"解释责任"落在了每个个体身上，也落在了它们之间的相互作用里。这也是复杂系统研究最通用的"人物设定"。</p>
+    <p class="q-text">蚁群、鸟群、免疫系统共同的设计特征是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 都有一位首领或中央数据库发号施令</button>
+    <button class="opt" type="button" data-k="b">B. 都只能适应单一不变的环境与任务</button>
+    <button class="opt" type="button" data-k="c">C. 没有中央控制，个体依局部信息行动</button>
+    <button class="opt" type="button" data-k="d">D. 都靠预先写好的全局蓝图精准施工</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「分布式」听成「没有结构」，或者反过来给每个群体安一个隐形的首领；蚁后只管产卵、不派路线，免疫系统也没有中央数据库。</span>
+      <span class="ex-step"><b>判准｜</b>关键在三条：个体只拿局部信息、彼此通过信号耦合、全局模式从互动中涌现；鲁棒与速度是收益，局部最优与慢协商是代价。</span>
+      <span class="ex-step"><b>回看｜</b>对照实验 09 与实验 01：一个靠信息素光晕，一个靠三个权重与视野半径；把「随机探索」压到 0，就能看到局部规则怎样同时造成锁定。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 记一次「越走越死」的投票 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>记一次「越走越顺」或「越走越死」：你调了哪个滑杆，哪一个读数先变，后来怎么锁死的？</p>
+    <textarea class="memo" data-refit-note="ch09" rows="5" aria-label="第 09 章手记" placeholder="① 我调的两个滑杆：&#10;② 先变的读数：&#10;③ 锁死在哪一步："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>把随机探索从 35% 调到 0 后，「已送达食物」涨得挺快，但平均耗时一直卡在十几秒，远路没被换过。下次让随机探索留 10%，再把挥发从 4 拉到 8，看新路有没有机会被踩出来。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>蚁群很聪明，团结就是力量。</p><p class="ne-why">病在哪：没有参数、没有读数，也看不出是哪条反馈回路在起作用。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
     <span class="note-t">带着这些继续</span>
-    <p>下一章离开实验室，走向现实：把第 7 章的网络和第 9 章的"分布式"拼在一起，就得到公共卫生官员的噩梦与希望——<strong>流行病</strong>。你将亲手验证：为什么有无标度枢纽的网络里，"群体免疫"是个更微妙的词。</p>
+    <p>下一章离开实验室，走向现实：把第 7 章的网络与第 9 章的分布式拼在一起，就得到公共卫生官员的噩梦与希望——<strong>流行病</strong>。你会亲手验证：在有枢纽的网络上，群体免疫为什么变成了一个更微妙的词。</p>
   </div>
 
   <footer class="pagefoot">
@@ -140,6 +186,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -323,6 +370,8 @@
             for (const t of tripTimes) sum += t;
             tEl.textContent = (sum / tripTimes.length).toFixed(1) + " s";
           }
+          const antCoach = document.getElementById("anCoach");
+          if (antCoach) antCoach.textContent = delivered < 3 ? "先看第一趟要走几秒" : (delivered < 10 ? "把挥发拉到 10，旧路多久淡？" : "探索调到 0，会锁死在远路吗？");
         }
       }
       // 边界

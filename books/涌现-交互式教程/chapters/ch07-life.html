@@ -6,6 +6,7 @@
 <title>第七章 · 生命游戏：滑翔机与持久模式 — 《涌现：从混沌到秩序》交互式教程</title>
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
+<!-- voice-refit:v1 -->
 <body data-chapter="ch07">
 
 <nav class="topbar">
@@ -22,11 +23,16 @@
     <p class="kicker">第七章 · LIFE, GLIDERS, AND PERSISTENT PATTERNS</p>
     <span class="opener-num" aria-hidden="true">07</span>
     <h1>生命游戏：滑翔机与持久模式</h1>
-    <p class="lede">三条规则、一块格子，就能生出会走路的东西：五个活细胞排成的小队，每四代整体斜着挪一格，永远走下去。这一章要做的，是把这个小队<strong>重新描述成一个对象</strong>——给它画框、给它速度，然后看新的一层是怎么出现的。</p>
+    <p class="lede">实验 07A 里，关掉「以上层视角看」，滑翔机只是 5 个活细胞；打开后，它变成 1 个带 ↘ 速度矢量的对象。再看「高斯帕滑翔机枪」：下层几百个细胞，上层是一份不断增长的清单。什么时候一堆细胞才算「一个东西」？</p>
     <p class="bookmap">原书对应：<b>第 7 章 Constrained Generating Procedures 后半 —— Conway 的生命游戏与平铺自动机（tiled automata）</b></p>
   </header>
 
   <!-- ============ 实验 07A：生命游戏 · 层次开关 ============ -->
+  <div class="predict-prompt">
+    <span class="pp-label">先猜后拉</span>
+    <p>先猜：打开「以上层视角看」后，默认那只滑翔机 4 代后会回到原形状、整体斜挪一格吗？再猜：点「脉冲星」时，对象清单里会出现几个对象？把猜测写下，再切预设、开关上层视角对照。</p>
+  </div>
+
   <section class="panel">
     <header class="panel-head">
       <h2 class="panel-title">实验 07A · 生命游戏 · 层次开关 — 一堆细胞什么时候会变成一个「东西」</h2>
@@ -61,26 +67,37 @@
       <span class="stat">其他稳定结构（闪光灯／方块）<b id="stOther">—</b></span>
       <span class="stat">微观 / 上层的一句话<b class="plain" id="stLine">—</b></span>
     </div>
-    <p class="panel-note">玩法：先看默认的那只滑翔机——<b>关掉</b>「以上层视角看」，它只是 <b>5 个活细胞</b>；<b>打开</b>，它变成「<b>1 个滑翔机</b>」，带一支指向 ↘ 的速度矢量（箭头长度 = 16 代后的位置）。再点「<b>高斯帕滑翔机枪</b>」：下层仍是几百个细胞，上层却是一份不断增长的滑翔机清单——枪每 30 代发射一个。注意我们的世界是环面，发射出来的滑翔机绕一圈会撞回枪身上：<em>上层对象之间也会打架</em>。「脉冲星」和「闪光灯」是<b>不动</b>的持久模式，我们的检验只认滑翔机、闪光灯和方块，所以脉冲星在清单里是空的——想把它算作对象，你得再写一套检验（这正是下一章的题目）。任何时候都可以<b>暂停</b>后用鼠标在格子上涂画，自己摆一个滑翔机出来。</p>
+    <p class="panel-note">先猜再开关：<b>关掉</b>「以上层视角看」，默认图案只是 <b>5 个活细胞</b>；<b>打开</b>后，它带上一支 ↘ 的速度矢量。猜 4 代后它回到原形状、位置斜挪一格吗？再点「<b>高斯帕滑翔机枪</b>」，猜清单 30 代后多几个；点「脉冲星」，猜清单里有没有它。暂停后还能在格子上自己涂画；把判断写下再验证。</p>
   </section>
 
   <!-- ============ 正文 ============ -->
+  <div class="wb-conclusion">
+    <span class="wc-label">观察结论</span>
+    <p class="wc-text">同一份格子：关掉上层是 5 个细胞，打开是一个带速度的对象。</p>
+  </div>
+
   <section class="prose">
-    <h2><span class="h2no">7.1</span>三条规则，一整个宇宙</h2>
-    <p>1970 年，数学家 John Conway 在一个专栏里公布了这个游戏：一块方格纸，每格要么是活的要么是死的，规则只有三条——</p>
+    <h2><span class="h2no">7.1</span>先开关一次「以上层视角看」</h2>
+    <p>实验 07A 默认是一只滑翔机。关掉「以上层视角看」：它只是 5 个活细胞，活细胞数与代数在走。打开：画面压暗未识别格子，框出 1 个对象，箭头指向 ↘，长度是 16 代后的位置；底部一行变成「微观：5 个活细胞 / 上层：1 个滑翔机」。同一份数据，多了一层说法。</p>
+    <p>1970 年，数学家 John Conway 在一个专栏里公布了这个游戏：一块方格纸，每格要么活要么死，规则只有三条——</p>
     <ul>
       <li>一个活细胞，如果周围八个格子里有 <strong>2 或 3 个</strong>活细胞，它下一代继续活着；</li>
       <li>如果少于 2 个（太孤单）或多于 3 个（太挤），它下一代死掉；</li>
       <li>一个死细胞，如果周围恰好有 <strong>3 个</strong>活细胞，它下一代就出生。</li>
     </ul>
-    <p>所有格子<strong>同时</strong>按这三条更新，一步一代（这种写法通常记作 <code>B3/S23</code>）。就这么点东西。用霍兰的语言说：这里每一格都是一台只有两个状态的小状态机，它的输入是八个邻居，输出是自己的下一个状态；所有小状态机共用同一张转移表，连接固定，并且并行地跑。这就是第 6 章那台「约束生成程序」最朴素的样子——你不需要再给它写任何别的规则。</p>
-    <p>「约束生成」这四个字在这里可以数出来：每格只看九个格子的死活（2<sup>9</sup> = 512 种输入情形），而规则只关心其中活细胞的<em>个数</em>，也就是 0 到 8 这九种。规则表短到可以背下来。但它生成的可能世界有多大？我们的格子世界有 64×40 = 2560 格，可能的静态配置是 2<sup>2560</sup> ≈ 10<sup>770</sup> 种（教学用的近似值；作为对比，可观测宇宙的原子数约 10<sup>80</sup>）。<strong>三条规则，划出了 10<sup>770</sup> 种可能</strong>——其中绝大多数我们从来没有见过。</p>
+    <p>所有格子<strong>同时</strong>按这三条更新，一步一代（记作 <code>B3/S23</code>）。用霍兰的语言说：这里每一格都是一台只有两个状态的小状态机，输入是八个邻居，输出是自己的下一个状态；所有小状态机共用同一张转移表，连接固定，并行地跑。这就是第 6 章「约束生成程序」最朴素的样子。</p>
+    <p>「约束生成」这四个字在这里可以数出来：每格只看九个格子的死活（2<sup>9</sup> = 512 种输入情形），规则只关心其中活细胞的<em>个数</em>，也就是 0 到 8 这九种。规则表短到可以背下来。但它生成的可能世界有多大？64×40 = 2560 格，可能的静态配置约 2<sup>2560</sup> ≈ 10<sup>770</sup> 种（量级估算；可观测宇宙的原子数约 10<sup>80</sup>）。<strong>三条规则，划出了 10<sup>770</sup> 种可能</strong>——其中绝大多数我们从没见过。</p>
     <div class="note tip">
       <span class="note-t">秩序是怎么冒出来的</span>
-      <p>三条规则并不「偏向」秩序，它们只是把可能的历史削成一个很窄的形状。结果是：绝大多数初始图案会迅速塌成一团乱麻或者死光，但有一小撮图案会<strong>自我重复</strong>——有的原地不动（方块），有的原地呼吸（闪光灯，周期 2），有的会走（滑翔机）。实验里的五个预设就是按这三类挑出来的：静物、振荡子、移动者。</p>
+      <p>三条规则并不「偏向」秩序，它们只是把可能的历史削成一个很窄的形状。绝大多数初始图案会迅速塌成一团乱麻或死光，但有一小撮图案会<strong>自我重复</strong>——有的原地不动（方块），有的原地呼吸（闪光灯，周期 2），有的会走（滑翔机）。实验里的五个预设就是按这三类挑出来的：静物、振荡子、移动者。</p>
     </div>
+    <div class="key-thesis">
+      <span class="kt-label">核心命题</span>
+      <p>「滑翔机」不是规则表里的粒子：它是三条并行规则跑出的持久模式，只有当我们能用识别与预测把它圈成对象、并在它之上写规则时，一个新层次才成立。</p>
+    </div>
+    <p class="provenance"><b>出处说明：</b>对应霍兰《Emergence: From Chaos to Order》第 8 章关于生命游戏、滑翔机、持久模式与平铺自动机的讨论；Conway（1970）、Gosper 滑翔机枪（1970）与生命游戏图灵完备性为通行科学史材料。中文为教程转述。</p>
 
-    <h2><span class="h2no">7.2</span>滑翔机：一个会走路的稳定结构</h2>
+        <h2><span class="h2no">7.2</span>滑翔机：一个会走路的稳定结构</h2>
     <p>把五个活细胞摆成一个斜着的小队（<code>O</code> 是活细胞，<code>.</code> 是空的），它就会自己走下去。下面是它连续四代的形状：</p>
     <table>
       <thead>
@@ -116,9 +133,15 @@
     </div>
 
     <h2><span class="h2no">7.4</span>层次就是这样出现的</h2>
-    <p>霍兰把涌现的关键动作说成一句话：<strong>能对模式本身写规则</strong>。滑翔机一旦被当成一个东西，你就可以在它<em>之上</em>写规则，而且这些规则只用上层的词汇：枪 = 「每 30 代生成一个滑翔机」；逻辑门 = 「两个滑翔机在这个位置相撞，输出一个信号」；再往上是一台图灵机。每一层都不需要回头看细胞——这正是「更多是不同的」的起点：不是更大的数字，而是<strong>一套新的、更短的、能自己运转的描述</strong>。</p>
-    <p>值得注意的一点是：这两层读数是从<strong>同一份数据</strong>里算出来的。实验底部说的「微观：xxx 个活细胞 / 上层：x 个滑翔机」不是两个世界，而是同一个世界的两种说法；而两种说法的<em>长度</em>差别巨大——2560 个格子的逐格状态要写 2560 个数，一份滑翔机清单可能只有三个数。这也是第一章那条「描述长度」曲线在这里的具体样子。</p>
+    <p>霍兰把涌现的关键动作说成一句话：<strong>能对模式本身写规则</strong>。滑翔机一旦被当成一个东西，你就可以在它<em>之上</em>写规则，而且这些规则只用上层的词汇：枪 = 「每 30 代生成一个滑翔机」；逻辑门 = 「两个滑翔机在这个位置相撞，输出一个信号」；再往上是一台图灵机。每一层都不需要回头看细胞——这正是「更多是不同的」的起点：起点不在更大的数字，而在<strong>一套新的、更短的、能自己运转的描述</strong>。</p>
+    <p>值得注意的一点是：这两层读数是从<strong>同一份数据</strong>里算出来的。实验底部说的「微观：xxx 个活细胞 / 上层：x 个滑翔机」说的是同一个世界的两种说法；两种说法的<em>长度</em>差别巨大——2560 个格子的逐格状态要写 2560 个数，一份滑翔机清单可能只有三个数。这也是第一章那条「描述长度」曲线在这里的具体样子。</p>
     <p>代价也要记在账上。第一，上层描述的有效性有前提：环境一变（碰撞、被吃掉），清单就失效。第二，越往上，「为什么」越难回到微观去算——对一只滑翔机，我们能一句话说出它 100 代后的位置；但对点「随机撒 30%」之后的那一锅汤，100 代后有几个滑翔机、都在哪，<em>没有一句话</em>，只能老老实实跑。这种「原则上能算、实际上算不动」的落差，是层次之所以必要的原因之一，我们下一章接着算这笔账。</p>
+    <div class="grey-case">
+      <span class="gc-label">灰区案例 · 脉冲星为什么不在清单里</span>
+      <p><b>情形：</b>实验里点「脉冲星」：它明明周期 3 地呼吸、稳定可辨，可对象清单是空的——因为检验只认「4 代平移一格的 5 格模式」「周期 2 的闪光灯」和「2×2 方块」。</p>
+      <p><b>难点：</b>按「是不是持久模式」来判，脉冲星完全合格；按「当前程序认不认」来判，它不合格。你若想把它叫成一个对象，得先给它写一套识别规则：周期 3、保持形状、位置不动。这算扩充了「对象」，还是只是把人的标签又加了一层？</p>
+      <p><b>判准怎么拉扯：</b>上层对象的身份依赖一套能写出来的规则：能识别、能预测、能被操作。判得不偷懒，要具体说出加了哪条检验、它会不会误框别的图案、原来的清单与描述长度要不要重算——脉冲星若入列，「方框」与「一句话」都得改写。</p>
+    </div>
     <div class="note tip">
       <span class="note-t">带着这三个词走</span>
       <p><b>持久模式</b>（每代都在变、整体不变的东西）、<b>对象清单</b>（用上层词汇写的一份状态描述）、<b>能对模式写规则</b>（层次出现的那个动作）。如果你能一边看着方框一边说清这三件事，这一章就过关了。</p>
@@ -127,38 +150,60 @@
 
   <hr class="rule">
 
-  <section class="prose">
-    <h2><span class="h2no">7.5</span>小测：检查一下</h2>
+  <section class="refs">
+    <h2><span class="h2no">7.5</span>对象复核：滑翔机在哪一层</h2>
   </section>
-
   <div class="quiz" data-answer="b">
     <span class="qno">第 1 题</span>
     <p class="q-text">在生命游戏里，「滑翔机」存在于哪一层？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>在规则表里：三条规则中有一条专门写了滑翔机怎么走</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>规则表里没有它；它是三条规则并行跑出来的持久模式，只有当我们用「识别 + 预测」把它圈出来，它才成为一个对象</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>它由初始条件直接决定，一旦摆好就永远那样</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>它是细胞之间额外的一种吸引力，作用是让五个细胞粘在一起</span></button>
-    <p class="explain">规则表里只有「活邻居有几个」这一件事，和「滑翔机」三个字毫无关系（A、D 都错）。C 也说反了：滑翔机<em>内部</em>每代都在换相位，变的正是那五个细胞的位置；不变的是整体形状和速度，所以它才能被一个更粗的描述接住。（真正「摆好就不变」的是方块那种静物。）B 说的两件事都要紧：滑翔机是规则的产物，而它成为<strong>一个对象</strong>，还需要一个上层动作——把它认出来。</p>
+    <button class="opt" type="button" data-k="a">A. 规则表里专门有一条写了滑翔机怎么走</button>
+    <button class="opt" type="button" data-k="b">B. 它是规则跑出的持久模式，被识别后才成对象</button>
+    <button class="opt" type="button" data-k="c">C. 它由初始条件直接决定，一旦摆好就不变</button>
+    <button class="opt" type="button" data-k="d">D. 它是细胞之间额外的吸引力，让五格粘住</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把滑翔机当成规则里写死的粒子或细胞间的吸引力；规则表里只有「几个活邻居」这件事，跟滑翔机三个字无关。</span>
+      <span class="ex-step"><b>判准｜</b>关键要分开两层：滑翔机是三条规则并行跑出的持久模式；它成为一个对象，还要一个上层动作——用识别与预测把它圈出来。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 07A：关掉「以上层视角看」，默认图案只是 5 个活细胞在变；打开后 4 代一循环、位置斜挪一格，清单里才多出一个对象。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="c">
     <span class="qno">第 2 题</span>
-    <p class="q-text">实验里打开「以上层视角看」之后，程序是怎么认定一块图案是滑翔机的？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>查一张事先存好的滑翔机图片库，做像素比对，对上就画框</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>统计 3×3 窗口里的活细胞数，等于 5 就画框</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>把 3×3 的小图案连同它周围的真实环境拷进一个局部窗口，用同一套规则推进 4 代，如果图案原样平移着回来，就判定为滑翔机</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>先用大量样本训练一个神经网络，再让它把滑翔机分类出来</span></button>
-    <p class="explain">关键在「<strong>用同一套规则跑一遍</strong>」：识别被化成了预测，所以上层对象必须由下层模拟来确认。A 只是形状匹配，遇到「长得像但不会平移回来」的图案就会误判——4 代平移检验正是用来排除它们的；B 太松：点「随机撒 30%」就会看到，汤里到处是 3×3 里凑出 5 个细胞的小块，但真正被框住的只有那些 4 代之后还会平移着回来的滑翔机。D 则是在给这台只要几十行代码的检验加戏。</p>
+    <p class="q-text">实验里打开「以上层视角看」后，程序怎么认定一块图案是滑翔机？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 查一张事先存好的滑翔机图片库做像素比对</button>
+    <button class="opt" type="button" data-k="b">B. 统计 3×3 窗口里的活细胞数，等于 5 就画框</button>
+    <button class="opt" type="button" data-k="c">C. 把局部图案连同环境推进 4 代，看是否原样平移回来</button>
+    <button class="opt" type="button" data-k="d">D. 先用大量样本训练神经网络，再分类出滑翔机</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>以为程序在查图片库或数活细胞；形状匹配会放过多「长得像但不会平移回来」的图案，数 5 个细胞更会把汤里的碎块全框上。</span>
+      <span class="ex-step"><b>判准｜</b>关键在「用同一套规则跑一遍」：把 3×3 图案连同周围真实环境推进 4 代，若原样平移着回来，才判定为滑翔机——识别被化成了预测。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 07A：点「随机撒 30%」跑几十代，数一数上层清单里的对象远少于 3×3 里凑出 5 个细胞的碎块；再看每只滑翔机 4 代后的框是否平移。</span>
+    </p>
   </div>
-
   <div class="quiz" data-answer="d">
     <span class="qno">第 3 题</span>
-    <p class="q-text">下面哪一句最准确地描述了这一章里「层次」的代价？<span class="mark"></span></p>
-    <button class="opt" type="button" data-k="a"><span class="k">A</span><span>上层描述只是比喻，没什么实际用处，图个好看</span></button>
-    <button class="opt" type="button" data-k="b"><span class="k">B</span><span>有了上层描述之后，下层规则就可以扔掉了</span></button>
-    <button class="opt" type="button" data-k="c"><span class="k">C</span><span>层次越多，系统就越简单，越好预测</span></button>
-    <button class="opt" type="button" data-k="d"><span class="k">D</span><span>上层描述让人不必盯着每个细胞，但它的有效性有前提——环境一变就可能失效，而且建立它通常要靠下层的模拟，所以层次不是免费的</span></button>
-    <p class="explain">A 错在「没用」：正因为有上层描述，我们才能说「枪每 30 代发射一个滑翔机」而不用去数细胞。B 错：上层的规律（「每 4 代平移 1 格」）恰恰是用下层规则验证出来的，扔掉下层就等于扔掉依据。C 错：层次带来的是一种<em>更短的描述</em>，但同时也意味着更多「算不动」的地方——随机那锅汤要预测 100 代后的清单，只能跑。D 把收益和有条件性一起说了出来。</p>
+    <p class="q-text">这一章里「层次」的代价，最准确的描述是？<span class="mark"></span></p>
+    <button class="opt" type="button" data-k="a">A. 上层描述只是比喻，图个好看，没有实际用处</button>
+    <button class="opt" type="button" data-k="b">B. 有了上层描述之后，下层规则就可以扔掉了</button>
+    <button class="opt" type="button" data-k="c">C. 层次越多，系统就越简单，也越好被预测</button>
+    <button class="opt" type="button" data-k="d">D. 上层描述省去逐格交代，但依赖前提且需下层验证</button>
+    <p class="explain">
+      <span class="ex-step"><b>误判｜</b>把「更短的说法」当成免费的午餐：有了上层描述就扔掉下层，或觉得层次越多越好预测；滑翔机的规律恰恰靠下层规则验证。</span>
+      <span class="ex-step"><b>判准｜</b>关键在把收益与条件一起记：上层描述让清单只需三个数，但检验是人选的、环境一变就失效，识别本身还得靠下层模拟。</span>
+      <span class="ex-step"><b>回看｜</b>回看实验 07A：对默认滑翔机能一句话说出 16 代后的位置；点「高斯帕滑翔机枪」并开环面，滑翔机撞回枪身后清单与节拍立刻乱——上层规律失效了。</span>
+    </p>
+  </div>
+
+  <div class="note voice-note">
+    <span class="note-t">手记 · 一块格子，两种说法 <span class="vn-status" data-refit-note-status>自动保存在本机</span></span>
+    <p>记一次你打开或关闭「以上层视角看」的差别：同一块格子，两层各写了什么、差了多少？</p>
+    <textarea class="memo" data-refit-note="ch07" rows="5" aria-label="第 07 章手记" placeholder="① 我摆的图案与代：&#10;② 两层各说什么：&#10;③ 检验漏了谁："></textarea>
+    <details class="note-example">
+      <summary>查看一条合格范例 · 常见病文对照</summary>
+      <div class="ne-grid">
+        <div class="ne-good"><b>合格范例</b><p>用「随机撒 30%」跑 40 代后打开上层视角：活细胞有几百个，清单里只有 2 只滑翔机；脉冲星不出现。我猜是检验只认 5 格平移模式；下次手动摆一个脉冲星，看活细胞数与清单哪个更能说明它稳定。</p></div>
+        <div class="ne-bad"><b>常见病文</b><p>滑翔机是涌现出来的新物质，生命游戏很神奇。</p><p class="ne-why">病在哪：没有图案、代数和两层读数，也说不清新在哪一层。</p></div>
+      </div>
+    </details>
   </div>
 
   <div class="note tip">
@@ -176,6 +221,7 @@
 
 </main>
 
+<script src="../assets/voice-notes.js"></script>
 <script src="../assets/app.js"></script>
 <script>
 /* ============================================================
@@ -713,7 +759,7 @@
       ctx.fillText("对象清单：（上层视角关闭）", x, y);
     } else if (objs.length === 0) {
       ctx.fillStyle = C.grey;
-      ctx.fillText("对象清单：（空）—— 本层只认「会平移的 5 格模式」「周期 2 的闪光灯」「方块」", x, y);
+      ctx.fillText("对象清单：（空）—— 本层只认会平移的 5 格模式、闪光灯与方块；脉冲星缺哪条检验？", x, y);
     } else {
       ctx.fillStyle = C.ink2;
       const head = "对象清单：";

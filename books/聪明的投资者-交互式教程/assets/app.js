@@ -340,7 +340,7 @@
     }
     function markdown() {
       var list = entries();
-      var md = "# 《聪明的投资者》投资日志\n\n> 由《聪明的投资者》· 天平室导出。记录的是读者的判断与练习，不是标准答案；原书观点以「大意 / 教学概括」转述，具体版本信息见首页免责声明。\n\n";
+      var md = "# 《聪明的投资者》投资日志\n\n> 由《聪明的投资者》· 天平室导出。记录的是读者的判断与练习，不是标准答案；原书观点按教程转述，具体版本信息见首页免责声明。\n\n";
       var last = "";
       list.forEach(function (e) {
         if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }

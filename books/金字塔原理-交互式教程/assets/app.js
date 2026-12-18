@@ -6,14 +6,14 @@
   "use strict";
 
     const CHAPTERS = [
-    { id: "ch01", file: "ch01-jielun.html", num: "01", part: "PART I · 结构与表达", title: "结论先行：读者只给你三十秒", en: "LEAD WITH THE ANSWER", tool: "电梯测试台", blurb: "读者的注意力只够你开头那几句。先把结论递到眼前，再解释为什么。" },
-    { id: "ch02", file: "ch02-zongxiang.html", num: "02", part: "PART I · 结构与表达", title: "以上统下：每一层都回答上一层", en: "SUMMARY AND SUPPORT", tool: "疑问接线台", blurb: "上一层说结论，下一层就得回答它引出的疑问。站在上面的话，要罩得住下面。" },
-    { id: "ch03", file: "ch03-xuyan.html", num: "03", part: "PART I · 结构与表达", title: "序言：用 SCQA 把读者请进来", en: "THE INTRODUCTION", tool: "序言拼装台", blurb: "把读者已经知道的事讲成一个小故事：情境、冲突、疑问，然后给出你的答案。" },
-    { id: "ch04", file: "ch04-fenzu.html", num: "04", part: "PART I · 结构与表达", title: "归类分组：MECE 的分法", en: "GROUPING AND MECE", tool: "MECE 分拣台", blurb: "同一组里只放同一种东西；分得开、分得全，读者才不用替你想漏掉的那一块。" },
-    { id: "ch05", file: "ch05-shunxu.html", num: "05", part: "PART I · 结构与表达", title: "逻辑递进：顺序与概括句", en: "LOGICAL ORDER", tool: "顺序诊断台", blurb: "时间、结构、重要性、演绎——同一组思想换个顺序就散架。概括句要说出这一组的结论。" },
-    { id: "ch06", file: "ch06-tuili.html", num: "06", part: "PART II · 顺序与推理", title: "演绎与归纳：两种推理", en: "DEDUCTION AND INDUCTION", tool: "推理辨认台", blurb: "演绎像一条链，归纳像一把绳。写作时先想清楚自己在用哪一种，别让读者替你补前提。" },
-    { id: "ch07", file: "ch07-wenti.html", num: "07", part: "PART III · 问题与假设", title: "界定问题：从困扰到可回答的问题", en: "DEFINING THE PROBLEM", tool: "问题界定台", blurb: "把「感觉不对」写成「现状 R1、目标 R2、差距在哪」，问题才拆得动。" },
-    { id: "ch08", file: "ch08-jiaofu.html", num: "08", part: "PART IV · 交付与呈现", title: "交付：一页纸与一场汇报", en: "DELIVERY", tool: "金字塔搭建台", blurb: "把前七课装进一页纸：结论、三个论点、证据、SCQA，再对着镜子讲三十秒。" }
+    { id: "ch01", file: "ch01-jielun.html", num: "01", part: "PART I · 结构与表达", title: "结论先行：读者只给你三十秒", en: "LEAD WITH THE ANSWER", tool: "电梯测试台", blurb: "周报读到第五句才见结论？先把判断提到第一句，再让理由与证据接住它。" },
+    { id: "ch02", file: "ch02-zongxiang.html", num: "02", part: "PART I · 结构与表达", title: "以上统下：每一层都回答上一层", en: "SUMMARY AND SUPPORT", tool: "疑问接线台", blurb: "八页都对，却没人被说服。下一层若不回答上一层的疑问，层级只是目录。" },
+    { id: "ch03", file: "ch03-xuyan.html", num: "03", part: "PART I · 结构与表达", title: "序言：用 SCQA 把读者请进来", en: "THE INTRODUCTION", tool: "序言拼装台", blurb: "开场十分钟没人安静？用读者点头的事实，逼出一个非问不可的疑问。" },
+    { id: "ch04", file: "ch04-fenzu.html", num: "04", part: "PART I · 结构与表达", title: "归类分组：MECE 的分法", en: "GROUPING AND MECE", tool: "MECE 分拣台", blurb: "九条举措分进三组，还有一条该进待判筐。先立尺子，再谈 MECE。" },
+    { id: "ch05", file: "ch05-shunxu.html", num: "05", part: "PART I · 结构与表达", title: "逻辑递进：顺序与概括句", en: "LOGICAL ORDER", tool: "顺序诊断台", blurb: "三组材料，三种排法。顺序替读者铺路，概括句替他把判断说出来。" },
+    { id: "ch06", file: "ch06-tuili.html", num: "06", part: "PART II · 顺序与推理", title: "演绎与归纳：两种推理", en: "DEDUCTION AND INDUCTION", tool: "推理辨认台", blurb: "四段论证先认形状：演绎靠前提，归纳靠样本。链条太长就拍平。" },
+    { id: "ch07", file: "ch07-wenti.html", num: "07", part: "PART III · 问题与假设", title: "界定问题：从困扰到可回答的问题", en: "DEFINING THE PROBLEM", tool: "问题界定台", blurb: "「留存不行，你想办法」不是一道题。先写成 R1 与 R2 的差距，再拆逻辑树。" },
+    { id: "ch08", file: "ch08-jiaofu.html", num: "08", part: "PART IV · 交付与呈现", title: "交付：一页纸与一场汇报", en: "DELIVERY", tool: "金字塔搭建台", blurb: "同一座金字塔，投到纸面、屏幕与嘴边：先问读者能不能复述结论与下一步。" }
   ];
 
   const STORE = "pyramid";

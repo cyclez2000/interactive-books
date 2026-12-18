@@ -6,14 +6,14 @@
   "use strict";
 
   const CHAPTERS = [
-    { id: "ch01", file: "ch01-daishu.html", num: "01", part: "PART I · 认知", title: "财富的代数：为什么收入不等于财富", en: "THE ALGEBRA OF WEALTH", tool: "财富代数计算器", blurb: "财富不是收入，而是收入减去支出、再被时间放大的结果。" },
+    { id: "ch01", file: "ch01-daishu.html", num: "01", part: "PART I · 认知", title: "财富的代数：为什么收入不等于财富", en: "THE ALGEBRA OF WEALTH", tool: "财富代数计算器", blurb: "收入减去支出，再交给时间和复利；工资条上的数字只是起点。" },
     { id: "ch02", file: "ch02-siduoge.html", num: "02", part: "PART II · 四个变量", title: "斯多葛：管住欲望，才守得住钱", en: "STOICISM", tool: "欲望通胀仪", blurb: "你控制不了市场，但能控制欲望与反应——它决定你守不守得住本金。" },
-    { id: "ch03", file: "ch03-zhuanzhu.html", num: "03", part: "PART II · 四个变量", title: "专注：把时间押在天赋上", en: "FOCUS", tool: "天赋罗盘", blurb: "职业是你最大的资产：追随天赋，而不是追随热情。" },
+    { id: "ch03", file: "ch03-zhuanzhu.html", num: "03", part: "PART II · 四个变量", title: "专注：把时间押在天赋上", en: "FOCUS", tool: "天赋罗盘", blurb: "职业是你最大的资产：把时间押在天赋与市场的交集上。" },
     { id: "ch04", file: "ch04-shijian.html", num: "04", part: "PART II · 四个变量", title: "时间：复利只奖励早开始的人", en: "TIME", tool: "复利时间机", blurb: "时间是唯一补不回来的变量，复利只认年限，不认聪明。" },
-    { id: "ch05", file: "ch05-duoyuanhua.html", num: "05", part: "PART II · 四个变量", title: "多元化：别把人生押在一个篮子里", en: "DIVERSIFICATION", tool: "配置拼图", blurb: "分散不是为了赚得更多，而是为了活得更久、睡得着。" },
+    { id: "ch05", file: "ch05-duoyuanhua.html", num: "05", part: "PART II · 四个变量", title: "多元化：别把人生押在一个篮子里", en: "DIVERSIFICATION", tool: "配置拼图", blurb: "分散买的是生存概率：活得更久，晚上睡得着。" },
     { id: "ch06", file: "ch06-zhichu.html", num: "06", part: "PART III · 执行", title: "支出：生活方式通胀是最大的敌人", en: "SPENDING", tool: "支出审计台", blurb: "储蓄率比收益率更可控：你留下的每一块钱，都是未来的本金。" },
     { id: "ch07", file: "ch07-touzi.html", num: "07", part: "PART III · 执行", title: "投资：把复杂的事做简单", en: "INVESTING", tool: "费用行为台", blurb: "低成本、指数化、长期持有：赢过市场的第一步是不被费用与情绪赢走。" },
-    { id: "ch08", file: "ch08-ziyou.html", num: "08", part: "PART IV · 自由", title: "风险与自由：为人生买选择权", en: "RISK & FREEDOM", tool: "人生压力测试", blurb: "财富的终点不是数字，是选择权：能说不，能等，能照顾想照顾的人。" }
+    { id: "ch08", file: "ch08-ziyou.html", num: "08", part: "PART IV · 自由", title: "风险与自由：为人生买选择权", en: "RISK & FREEDOM", tool: "人生压力测试", blurb: "财富的终点是选择权：能说不，能等，能照顾想照顾的人。" }
   ];
 
   const STORE = "algebra";

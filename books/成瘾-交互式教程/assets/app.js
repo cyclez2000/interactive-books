@@ -7,13 +7,13 @@
 
   const CHAPTERS = [
     { id: "ch01", file: "ch01-tianping.html", num: "01", part: "PART I · 机制：快感与痛感", title: "快感与痛感：同一根横梁", en: "PLEASURE AND PAIN", tool: "天平实验台", blurb: "把快乐与疼痛放回同一根横梁：为什么反复追求快感，最后会把基线压到疼痛一侧。" },
-    { id: "ch02", file: "ch02-duoba.html", num: "02", part: "PART I · 机制：快感与痛感", title: "多巴胺：想要，不等于喜欢", en: "WANTING VS LIKING", tool: "奖励预测实验台", blurb: "多巴胺不是快乐分子，而是「想要」与「预测」的分子：把渴望和享受拆开看。" },
+    { id: "ch02", file: "ch02-duoba.html", num: "02", part: "PART I · 机制：快感与痛感", title: "多巴胺：想要，不等于喜欢", en: "WANTING VS LIKING", tool: "奖励预测实验台", blurb: "多巴胺更像「想要」与「预测」的信使：把渴望和享受拆开看。" },
     { id: "ch03", file: "ch03-naishou.html", num: "03", part: "PART I · 机制：快感与痛感", title: "耐受与戒断：大脑的账本", en: "TOLERANCE AND WITHDRAWAL", tool: "剂量升级模拟器", blurb: "同样的刺激，为什么越来越不够用：把耐受、戒断与神经适应跑一遍账。" },
     { id: "ch04", file: "ch04-shuzi.html", num: "04", part: "PART II · 场景：数字时代的瘾", title: "数字毒品：无限下滑", en: "DIGITAL DRUGS", tool: "信息流实验台", blurb: "可变奖励、无限下滑与自动播放：数字产品如何借用老虎机的机制。" },
     { id: "ch05", file: "ch05-wuming.html", num: "05", part: "PART II · 场景：数字时代的瘾", title: "不是道德失败：成瘾从哪里来", en: "NOT A MORAL FAILURE", tool: "归因分诊台", blurb: "生物、心理、社会三条线索交织：把「意志薄弱」的归因拆开。" },
     { id: "ch06", file: "ch06-zifu.html", num: "06", part: "PART III · 方法：把自己绑回来", title: "自缚：四种绳子", en: "SELF-BINDING", tool: "自缚设计器", blurb: "身体、时间、类别、空间：给未来的自己设下四道可执行的限制。" },
     { id: "ch07", file: "ch07-chengshi.html", num: "07", part: "PART III · 方法：把自己绑回来", title: "诚实与疼痛：把横梁压向另一边", en: "HONESTY AND PAIN", tool: "渴求冲浪台", blurb: "彻底诚实与主动的疼痛，如何把天平从快感一侧压回基线。" },
-    { id: "ch08", file: "ch08-pingheng.html", num: "08", part: "PART IV · 收束：长期平衡", title: "平衡：重新校准", en: "BALANCE", tool: "校准计划台", blurb: "不是戒掉快乐，而是重新校准：一份 30 天计划，以及什么时候该求助。" }
+    { id: "ch08", file: "ch08-pingheng.html", num: "08", part: "PART IV · 长期：平衡与求助", title: "平衡：重新校准", en: "BALANCE", tool: "校准计划台", blurb: "重新校准，而非戒掉快乐：一份 30 天计划，以及什么时候该求助。" }
   ];
 
   const STORE = "balance";
@@ -349,7 +349,7 @@
     }
     function markdown() {
       const list = entries();
-      let md = "# 《成瘾》自察簿\n\n> 由《成瘾》平衡台导出。记录的是读者的判断与练习，不是标准答案；具体书名与作者信息见首页免责声明。\n\n";
+      let md = "# 《成瘾》自察簿\n\n> 由《成瘾》平衡台导出。记录的是读者的判断与练习，不构成标准判分；具体书名与作者信息见首页免责声明。\n\n";
       let last = "";
       list.forEach(function (e) {
         if (e.chapterTitle !== last) { last = e.chapterTitle; md += "## " + last + "\n\n"; }
