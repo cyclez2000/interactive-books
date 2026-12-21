@@ -1,7 +1,7 @@
 /* 自动生成，请勿手改。来源：tools/build_sw_manifest.py */
 self.IB_SW_MANIFEST = {
-  "version": "27287078e9d589ea",
-  "books": 33,
+  "version": "484392ed658d91d2",
+  "books": 34,
   "shell": [
     "./index.html",
     "./manifest.webmanifest",
@@ -193,6 +193,16 @@ self.IB_SW_MANIFEST = {
     "./books/大问题-交互式教程/assets/voice-notes.js",
     "./books/大问题-交互式教程/favicon.svg",
     "./books/大问题-交互式教程/index.html",
+    "./books/学会提问-交互式教程/README.md",
+    "./books/学会提问-交互式教程/assets/app.js",
+    "./books/学会提问-交互式教程/assets/data.js",
+    "./books/学会提问-交互式教程/assets/ib-bridge.js",
+    "./books/学会提问-交互式教程/assets/ib-experience.css",
+    "./books/学会提问-交互式教程/assets/labs.js",
+    "./books/学会提问-交互式教程/assets/style.css",
+    "./books/学会提问-交互式教程/assets/voice-notes.js",
+    "./books/学会提问-交互式教程/favicon.svg",
+    "./books/学会提问-交互式教程/index.html",
     "./books/对伪心理学说不-交互式教程/README.md",
     "./books/对伪心理学说不-交互式教程/TEACHING.md",
     "./books/对伪心理学说不-交互式教程/assets/app.js",

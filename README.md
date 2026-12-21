@@ -1,6 +1,6 @@
 # Interactive Books · 交互式书房
 
-把 **33 本经典书籍** 改造成可以亲手操作的交互式教程（实验台 / 工作台 / 推演站 / 思辨剧场）。
+把 **34 本经典书籍** 改造成可以亲手操作的交互式教程（实验台 / 工作台 / 推演站 / 思辨剧场）。
 
 - **在线直接阅读**：https://cyclez2000.github.io/interactive-books/
 - **纯静态零依赖**：全部由原生 HTML / CSS / JavaScript 构建，下载后直接双击根目录 `index.html` 即可离线使用。
@@ -26,7 +26,7 @@ python -m http.server 8000
 # 然后访问 http://localhost:8000
 ```
 
-## 全套书目（共 33 本）
+## 全套书目（共 34 本）
 
 ### 商业与投资（8 本）
 
@@ -51,7 +51,7 @@ python -m http.server 8000
 | [《随机漫步的傻瓜》](https://cyclez2000.github.io/interactive-books/books/%E9%9A%8F%E6%9C%BA%E6%BC%AB%E6%AD%A5%E7%9A%84%E5%82%BB%E7%93%9C-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 把这本书变成 12 台概率仪器 | 塔勒布的十二台概率仪器：基金经理年鉴、俄罗斯轮盘账本、叙事制造机、火鸡日历、波动率磨盘、三扇门。先让随机数跑一遍，再回头拆那些头头是道的解释。 |
 | [《非对称风险》](https://cyclez2000.github.io/interactive-books/books/%E9%9D%9E%E5%AF%B9%E7%A7%B0%E9%A3%8E%E9%99%A9-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 把这本书变成 10 台判决台 | 十台判决台追问同一件事：谁承担后果？鲁宾式爆仓、汉谟拉比建筑公司、少数派主导、林迪、遍历性赌局——切肤之痛放在收益之前。 |
 
-### 思维与表达（4 本）
+### 思维与表达（5 本）
 
 | 书名 | 交互主题 | 简介 |
 | :--- | :--- | :--- |
@@ -59,6 +59,7 @@ python -m http.server 8000
 | [《文心》](https://cyclez2000.github.io/interactive-books/books/%E6%96%87%E5%BF%83-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八堂可以动手的读写课 | 把夏丏尊、叶圣陶的读写功夫拆成八张工作台：触发、选词、题目、排序、病文诊断、语调、笔记与鉴赏。逐字比较病文与好句，少谈术语，多改一行。 |
 | [《重新理解批判性思维》](https://cyclez2000.github.io/interactive-books/books/%E9%87%8D%E6%96%B0%E7%90%86%E8%A7%A3%E6%89%B9%E5%88%A4%E6%80%A7%E6%80%9D%E7%BB%B4-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 10 个判断力训练站 | 十个判断力训练站：拆论证、评质量、提问、精读、写作、识别偏见，最后交一份决策备忘录。像审讯员一样追问证据，不喊口号。 |
 | [《金字塔原理》](https://cyclez2000.github.io/interactive-books/books/%E9%87%91%E5%AD%97%E5%A1%94%E5%8E%9F%E7%90%86-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 八堂把话说清楚的练习课 | 把明托的写作逻辑拆成八张编辑台：电梯测试、疑问接线、序言拼装、MECE 分拣、顺序诊断、问题界定与金字塔搭建。像主编改稿一样，先删冗句，再立结构。 |
+| [《学会提问》](https://cyclez2000.github.io/interactive-books/books/%E5%AD%A6%E4%BC%9A%E6%8F%90%E9%97%AE-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html) | 淘金解剖台 · 12 课解剖训练与 4 宗实战案卷 | 90 秒先上钩再开 X 光透视，12 台定制解剖装置（立场双面镜、文本荧光笔、承重墙测试、词义显微镜、隐形假设桥、研究作弊台、因果分叉图、三合一数据魔术仪、暗房显影台、条件结论锻造器），外加 4 宗脱稿实战案卷与随身提问卡。 |
 
 ### 心理学与沟通（4 本）
 
@@ -106,7 +107,7 @@ python -m http.server 8000
 ```text
 interactive-books/
 ├── index.html          # 统一书架总入口（搜索 / 分类筛选 / 夜间模式 / 随机抽书）
-├── books/              # 33 本独立交互式教程（每本均可单独离线打开）
+├── books/              # 34 本独立交互式教程（每本均可单独离线打开）
 ├── README.md
 └── LICENSE
 ```
@@ -115,5 +116,5 @@ interactive-books/
 
 - 本项目为 AI 辅助生成的交互式学习实验与读书笔记工具，**不包含任何原书正文内容**，强烈建议搭配原著阅读。
 - 2026 年 12 月，除《百万富翁快车道》外的 32 本书完成了一轮文字改造：按书定制修辞声纹，压低二元金句与合规括号噪音，为每章补上实验回指、灰区案例、先猜后拉、三段式解析与折叠手记范例。改写规范见 [`VOICE-REFIT.md`](./VOICE-REFIT.md)，验收工具见 [`tools/voice_audit.py`](./tools/voice_audit.py)，改造结果与数据见 [`VOICE-REFIT-REPORT.md`](./VOICE-REFIT-REPORT.md)。
-- 全站已接入统一夜读、继续阅读、章末自检持久化、跨设备同步口令、手记聚合导出与移动端触屏补丁；根目录提供可安装的轻量 PWA（[`manifest.webmanifest`](./manifest.webmanifest)、[`sw.js`](./sw.js)），支持一键离线缓存全库。共享脚本与样式由 [`tools/sync_experience.py`](./tools/sync_experience.py) 幂等同步到全部 33 本书（含《百万富翁快车道》；[`tools/verify_site.py`](./tools/verify_site.py) 已取消其未改动豁免，改为统一校验）。
+- 全站已接入统一夜读、继续阅读、章末自检持久化、跨设备同步口令、手记聚合导出与移动端触屏补丁；根目录提供可安装的轻量 PWA（[`manifest.webmanifest`](./manifest.webmanifest)、[`sw.js`](./sw.js)），支持一键离线缓存全库。共享脚本与样式由 [`tools/sync_experience.py`](./tools/sync_experience.py) 幂等同步到全部 34 本书（含《百万富翁快车道》与《学会提问》；[`tools/verify_site.py`](./tools/verify_site.py) 已统一校验）。
 - 代码与页面采用 [MIT License](./LICENSE) 开源。

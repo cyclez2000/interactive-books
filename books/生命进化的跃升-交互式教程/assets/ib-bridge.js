@@ -48,7 +48,8 @@
     "生命进化的跃升-交互式教程": { name: "生命进化的跃升", themeKey: "life-ascending-theme", light: "light", dark: "dark", json: true },
     "透过地理看历史-交互式教程": { name: "透过地理看历史", themeKey: "yutu-theme", light: "paper", dark: "night", json: true },
     "国家的视角-交互式教程": { name: "国家的视角", themeKey: "legibility-theme", light: "field", dark: "night", json: true },
-    "大问题-交互式教程": { name: "大问题", themeKey: "bq-theme", light: "light", dark: "dark" }
+    "大问题-交互式教程": { name: "大问题", themeKey: "bq-theme", light: "light", dark: "dark" },
+    "学会提问-交互式教程": { name: "学会提问", themeKey: "aq-theme", light: "light", dark: "dark" }
   };
 
   var docEl = document.documentElement;
@@ -241,6 +242,16 @@
       if (/^#handbook/.test(h)) return "随身手册";
       if (/^#notebook/.test(h)) return "我的练习册";
       if (/^#(?:home)?$/.test(h)) return "";
+    }
+    if (dir === "学会提问-交互式教程") {
+      m = h.match(/^#lenses\/m(\d+)/i);
+      if (m) return "第 " + m[1] + " 课";
+      if (/^#lenses/.test(h)) return "12 课解剖训练";
+      m = h.match(/^#cases\/c(\d+)/i);
+      if (m) return "实战案卷 0" + m[1];
+      if (/^#cases/.test(h)) return "4 宗实战案卷";
+      if (/^#field/.test(h)) return "随身提问卡";
+      if (/^#(?:hook)?$/.test(h)) return "";
     }
     return null;
   }

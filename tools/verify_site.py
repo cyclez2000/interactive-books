@@ -157,8 +157,8 @@ def check_bookshelf() -> list[str]:
     errs: list[str] = []
     s = (ROOT / "index.html").read_text(encoding="utf-8")
     rows = re.findall(r'^\s*(\{"dir".*\}),?\s*$', s, re.M)
-    if len(rows) != 33:
-        errs.append(f"BOOKS entries = {len(rows)} (expected 33)")
+    if len(rows) != 34:
+        errs.append(f"BOOKS entries = {len(rows)} (expected 34)")
     required_terms = ["黄仁宇", "彼得·蒂尔", "克里斯坦森", "詹姆斯·克利尔", "彼得·阿提亚", "拉姆·查兰", "马尔基尔", "格雷厄姆", "李航", "尼克·莱恩"]
     combined: list[str] = []
     for r in rows:
@@ -185,8 +185,8 @@ def check_bookshelf() -> list[str]:
 def check_refit_assets() -> list[str]:
     errs: list[str] = []
     books = sorted(p for p in BOOKS_DIR.iterdir() if p.is_dir())
-    if len(books) != 33:
-        errs.append(f"book directories = {len(books)} (expected 33)")
+    if len(books) != 34:
+        errs.append(f"book directories = {len(books)} (expected 34)")
     masters = {name: path.read_text(encoding="utf-8") for name, path in MASTER_ASSETS.items()}
     html_count = 0
     for book in books:
@@ -207,8 +207,8 @@ def check_refit_assets() -> list[str]:
                 errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-experience.css 注入")
             if f'{prefix}voice-notes.js' not in text:
                 errs.append(f"{page.relative_to(ROOT)}: 缺少 voice-notes.js 注入")
-    if html_count != 365:
-        errs.append(f"book HTML count = {html_count} (expected 365)")
+    if html_count != 366:
+        errs.append(f"book HTML count = {html_count} (expected 366)")
     note_index = ROOT / "assets" / "ib-note-index.js"
     if not note_index.exists() or note_index.stat().st_size < 1000:
         errs.append("assets/ib-note-index.js 缺失或为空")
@@ -272,7 +272,7 @@ def main() -> int:
         ("本地链接与资源", check_links()),
         ("JavaScript 语法", check_js()),
         ("首页 BOOKS 数据与检索索引", check_bookshelf()),
-        ("共享体验资源（全部 33 本，含快车道）", check_refit_assets()),
+        ("共享体验资源（全部 34 本）", check_refit_assets()),
         ("PWA 资产与离线清单", check_pwa()),
     ]
     total = 0
