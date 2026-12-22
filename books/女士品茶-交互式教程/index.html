@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-ib-theme="light" style="--accent-base: #7b4b6f;">
+<html lang="zh-CN" data-ib-theme="light" data-ib-kind="commons" style="--accent-base: #7b4b6f;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -507,6 +507,21 @@ textarea:focus-visible {
 .feedback.ok { color: var(--ok); }
 .feedback.retry { color: var(--bad); }
 .feedback.hint { color: var(--muted); }
+.explanation {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+.mastery-note {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
 .closing {
   margin-top: 8px;
   padding: clamp(22px, 4vw, 36px);
@@ -637,7 +652,7 @@ textarea:focus-visible {
       <h1 id="book-title">《女士品茶》</h1>
       <p class="byline">戴维·萨尔斯伯格 著 · David Salsburg</p>
       <p class="subtitle">一杯茶里的二十世纪统计学</p>
-      <p class="desc">从一杯茶的盲测出发，看小样本、实验设计、贝叶斯与统计革命。 读完留三句话，不替代原著。</p>
+      <p class="desc">从一杯茶的盲测出发，看小样本、实验设计、两类错误与贝叶斯更新。 读完留三句话，不替代原著。</p>
     </div>
   </section>
   <div class="layout">
@@ -650,7 +665,7 @@ textarea:focus-visible {
         <li><a href="#ch4" data-toc="ch4"><span class="num">04</span><span class="toc-title">从频率到信念：贝叶斯怎样更新判断？</span><span class="tick" aria-hidden="true">○</span></a></li>
         <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
       </ol>
-      <p class="toc-note">每章只配 1 道理解题。答对即记为已理解；答错可重选，手记自动保存在本机。</p>
+      <p class="toc-note">每章只配 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度。首次答错先看提示，再错可查看解析；手记自动保存在本机。</p>
     </aside>
     <article class="reading">
         <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
@@ -662,21 +677,23 @@ textarea:focus-visible {
             </div>
           </header>
           <p class="lead">一位女士声称能分辨先加奶还是先加茶。要检验这句话，靠她的自信不够，得让她面对一场安排好的盲测。</p>
-          <p class="body-text">费希尔在著作中借这位女士提出一套检验思路。桌上准备八杯茶，四杯先倒奶、四杯先倒茶，顺序随机打乱，品茶者事先知道各有四杯，喝完后要指出哪四杯是奶先入。若她其实毫无分辨力，只是随机猜，那么八杯全对只有一种组合，而所有选四杯的可能有七十种，全猜中的概率约为七十分之一。这个概率就是 p 值的雏形：在“没有分辨能力”的原假设下，出现如此好或更好成绩的可能性很小，就构成反对原假设的证据。注意，原假设是“只是猜”，不是“女士在说谎”；实验设计真正需要的，是把猜测规则与可能结果先固定下来。</p>
-          <aside class="example"><span class="example-tag">例子</span><p>设想验证朋友能否盲品出两种咖啡，可以让两种豆子各出四杯，随机编号，只告诉他各有四杯，请他挑出其中四杯。全中不等于百分之百证明他有特殊味觉，也可能是七十分之一的运气；但这样的成绩值得进一步验证。若没全中，也不能立刻断定他毫无能力，样本太小了。</p></aside>
+          <p class="body-text">费希尔在著作中借这位女士提出一套检验思路。桌上准备八杯茶，四杯先倒奶、四杯先倒茶，顺序随机打乱，品茶者事先知道各有四杯，喝完后要指出哪四杯是奶先入；只认这组指定答案，不能把两组的标签整体互换也算对。若她其实毫无分辨力，只是随机猜，那么八杯全对只有一种组合，而所有选四杯的可能有七十种，全猜中的概率约为七十分之一。这个概率就是 p 值的雏形：在“没有分辨能力”的原假设下，出现如此好或更好成绩的可能性很小，就构成反对原假设的证据。注意，原假设是“只是猜”，不是“女士在说谎”；实验设计真正需要的，是把猜测规则与可能结果先固定下来。</p>
+          <aside class="example"><span class="example-tag">数字现场</span><p>设想验证朋友能否盲品出两种咖啡：两种豆子各出四杯，随机编号。事先指定请他挑出哪四杯是 A 豆，只认这组答案全对。若他毫无分辨力，随机猜中的机会约为七十分之一；若把 A、B 两组的标签整体互换也算对，就有两种组合算正确，概率升至约三十五分之一。全中不等于百分之百证明他有特殊味觉，也可能是运气；但没全中也不能立刻断定他毫无能力，样本太小了。</p></aside>
           <div class="takeaway"><span>带走一句</span><p>把猜想变成可算概率的检验：先设无效应，再看数据多意外。</p></div>
           <form class="quickcheck" data-chapter="ch1" novalidate>
             <fieldset>
-              <legend><span>理解题</span>在八杯茶、女士事先知道有四杯“奶先入”的设计里，为什么随机打乱上茶顺序很关键？</legend>
-            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>为了让女士喝到更多不同口味的茶</span></label>
-            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>为了让她即使毫无能力，猜中几杯的概率也有明确基准</span></label>
-            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>为了保证女士一定猜不中任何一杯</span></label>
+              <legend><span>数据核验</span>八杯茶中四杯先加奶、四杯先加茶，上茶顺序随机。品茶者必须指出事先指定的那四杯“奶先入”，两组标签不能整体互换。若她全靠随机猜，全答对的概率约为多少？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>约三十五分之一</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>约十六分之一</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>约七十分之一</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
             <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
           </form>
         </section>
 
@@ -690,20 +707,22 @@ textarea:focus-visible {
           </header>
           <p class="lead">只测少数几个人，结论也可信吗？从吉尼斯的“学生”分布到农田试验，小样本问题的答案藏在设计里。</p>
           <p class="body-text">小样本的麻烦在于波动大：总体没有差异时，两组均值也可能碰巧差得很远。戈塞特在啤酒厂处理小批量数据时，推导出后来以“学生”命名的 t 分布，使小样本下也能判断观察到的差异是否超出抽样波动。费希尔则把重心放在实验设计：将处理随机分配给实验单位，让已知和未知的干扰因素平均而言均衡地分到各组，而不是指望研究者在分析时把它们一一校正；重复足够多的独立单位，再配合合理的分块，才能控制噪声。但随机化不是万能护身符：一次试验未必均衡，分配后有人退出、执行走样或测量带偏，都会侵蚀它带来的保障；小样本即使达到显著，效应估计也常不稳定。</p>
-          <aside class="example"><span class="example-tag">例子</span><p>假设农学家要比较两种肥料，同一块地阳光、土壤肥力并不均匀。若把更肥沃的一半全给甲肥，产量高也说不清功劳归谁。随机分配与分块比较能减少这种偏袒，并让误差可估。还要用盲法：记录者若早知道哪块用了哪种肥，期待可能影响称重。每个设计防护，都在替结论挡住一种替代解释。</p></aside>
+          <aside class="example"><span class="example-tag">数字现场</span><p>假设农学家要比较两种肥料，同一块地阳光、土壤肥力并不均匀。若把更肥沃的一半全给甲肥，产量高也说不清功劳归谁。随机分配与分块比较能减少这种偏袒，并让误差可估。还要用盲法：记录者若早知道哪块用了哪种肥，期待可能影响称重。每个设计防护，都在替结论挡住一种替代解释。</p></aside>
           <div class="takeaway"><span>带走一句</span><p>小样本要靠好设计撑腰：随机分配、重复与盲法都在削弱替代解释。</p></div>
           <form class="quickcheck" data-chapter="ch2" novalidate>
             <fieldset>
-              <legend><span>理解题</span>某学校想比较两种背诵方法，让甲班用新方法、乙班用旧方法，一学期后比较成绩。即使甲班平均分显著更高，以下哪种担忧最合理？</legend>
-            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>分班原本就不同，教师、基础与学习氛围可能才是差异来源</span></label>
-            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>只要两班人数相同，因果结论就自动成立</span></label>
-            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>成绩是数字，所以不能用统计方法比较</span></label>
+              <legend><span>数据核验</span>某校让甲班三十人用新背诵法、乙班三十人照旧，一学期后甲班平均成绩高八分，差异在统计上显著。以下哪种评价最合理？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>两班人数相同而分数更高，所以已足以证明新方法有效</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>原有差异可能混进这八分，需看随机分组或前后对照</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>再重复一学期还是高八分，就可以确定新方法有效</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
             <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
           </form>
         </section>
 
@@ -717,20 +736,22 @@ textarea:focus-visible {
           </header>
           <p class="lead">同一场审判，冤枉好人与放过坏人都是错误。假设检验也有两类错误，而奈曼和皮尔逊把它变成了可预先设定的决策规则。</p>
           <p class="body-text">以“新药无效”为原假设，如果实际上无效，却因样本波动被判为有效，这是第一类错误；如果其实有效，却因样本不足或噪声太大没被检出，这是第二类错误。奈曼与皮尔逊强调把假设检验看成反复使用的决策程序：先定显著性水平，也就是允许第一类错误的最大概率；再定检验功效，即在真实效应存在时成功检出的概率，它取决于效应大小、样本量、测量精度等因素。这不同于费希尔更偏重把 p 值视为证据强弱的做法。需要分清：不拒绝原假设，只说明当前数据不足以推翻它，不等于证明原假设为真；统计显著也不保证临床或实际价值。两类错误不能同时压到零，研究设计就是权衡代价。</p>
-          <aside class="example"><span class="example-tag">例子</span><p>假设一项小规模新药试验，显著门槛若过松，容易把无效药送入昂贵的三期试验；过严而样本又太小，则可能让有效疗法因一次不显著被搁置。合理做法是事先按预期效果与可接受风险估算样本量，并分清“本轮没检出”与“证明无效”。中途见结果不理想就换指标，会让错误率悄悄膨胀。</p></aside>
+          <aside class="example"><span class="example-tag">数字现场</span><p>假设一项小规模新药试验，显著门槛若过松，容易把无效药送入昂贵的三期试验；过严而样本又太小，则可能让有效疗法因一次不显著被搁置。合理做法是事先按预期效果与可接受风险估算样本量，并分清“本轮没检出”与“证明无效”。中途见结果不理想就换指标，会让错误率悄悄膨胀。</p></aside>
           <div class="takeaway"><span>带走一句</span><p>不显著不等于无效应，显著也不等于值得用；先问设计允许哪种错误。</p></div>
           <form class="quickcheck" data-chapter="ch3" novalidate>
             <fieldset>
-              <legend><span>理解题</span>一项止疼药的小样本试验未达到预设的显著性水平。以下哪种说法最符合本章的统计逻辑？</legend>
-            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>药品无效已被证明，可以停止研究</span></label>
-            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>数据未检出可信效果，可能是效应小或研究功效不足，值得扩大样本再评估</span></label>
-            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>把显著性门槛从零点零五放宽到零点一，就说明药真的有效</span></label>
+              <legend><span>数据核验</span>某种止疼药的小规模试验未达到预设的显著性水平。研究者若要安排下一步，以下哪种判断最符合统计逻辑？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>可能是功效不足或效应小，宜扩大样本再评估</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>未达显著说明药效已被证伪，继续研究只会浪费经费</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>把显著性门槛从零点零五放宽到零点一，就能证明药有效</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
             <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
           </form>
         </section>
 
@@ -744,20 +765,22 @@ textarea:focus-visible {
           </header>
           <p class="lead">同样一张阳性化验单，在一种病里几乎等于确诊，在另一种病里却多半是虚惊。差别不在检验本身，而在你事先知道多少。</p>
           <p class="body-text">频率学派把概率看作长期重复中的频率，靠抽样分布评估数据；贝叶斯学派则把未知参数或假设也看作不确定的，允许用先验信念描述已有知识，再用新证据更新。托马斯·贝叶斯与拉普拉斯的思想核心是：后验信念兼顾“原来有多可能”与“这个证据在不同情况下有多常见”。先验不是随心所欲的托词，而是把已有知识或假设明说出来，再用数据修正。这在大数据时代尤其值得记住：数据无法凭空建立因果，模型选择、先验设定与计算方式仍然影响答案。萨尔斯伯格的书以人物和思想串起这段统计史，提醒我们统计方法从来不是唯一定式，而是不同问题下的工具箱。边界是：先验选择、模型假设和小样本都影响结论；贝叶斯不等于更客观，频率方法也不等于更客观。</p>
-          <aside class="example"><span class="example-tag">例子</span><p>假设某病在人群中的患病率为千分之一，检测灵敏度百分之九十九，对健康人的误报率百分之五。若一人检测阳性，他真患病的概率约为百分之二，而非百分之九十九。因为健康人基数太大，百分之五的误报仍会产生大量假阳性。</p></aside>
+          <aside class="example"><span class="example-tag">数字现场</span><p>假设某病在人群中的患病率为千分之一，检测灵敏度百分之九十九，对健康人的误报率百分之五。若一人检测阳性，他真患病的概率约为百分之二，而非百分之九十九。因为健康人基数太大，百分之五的误报仍会产生大量假阳性。</p></aside>
           <div class="takeaway"><span>带走一句</span><p>证据要结合先验一起读：罕见病的大量检测，假阳性可能比真阳性多。</p></div>
           <form class="quickcheck" data-chapter="ch4" novalidate>
             <fieldset>
-              <legend><span>理解题</span>一种罕见病的检测很准确，但某地区发病率极低。若有人检测呈阳性，医生为什么不能只凭结果判断其患病概率很高？</legend>
-            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>因为检测一定不可靠，阳性结果没有参考价值</span></label>
-            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>因为发病率低与检测结果无关，只需看个人症状</span></label>
-            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>因为患病率很低时，即使误报率小，假阳性人数也可能超过真阳性</span></label>
+              <legend><span>数据核验</span>某病在人群中的患病率为千分之一，检测对患者的灵敏度为百分之九十，对健康人的误报率为百分之十。若某人检测呈阳性，他真正患病的概率约为多少？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>约百分之十上下</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>约百分之九十上下</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>约百分之零点九</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
             <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
           </form>
         </section>
 
@@ -765,6 +788,7 @@ textarea:focus-visible {
         <p class="eyebrow">合上书，留三句话</p>
         <h2 id="notes-title">把理解变成自己的话</h2>
         <p class="note-prompt">选一位让你印象最深的统计学家或一个观念，用三句话写下：它要解决什么难题？它依赖什么前提？它怎样改变你现在看待证据的方式？</p>
+        <p class="mastery-note" id="masteryNote"></p>
         <label class="sr-only" for="takeawayNote">三句话手记</label>
         <textarea id="takeawayNote" data-refit-note="commons-lady-tasting-tea-note" rows="7" placeholder="1. 核心观点……&#10;2. 最颠覆我的是……&#10;3. 明天可以试试……"></textarea>
         <div class="note-meta">
@@ -779,7 +803,7 @@ textarea:focus-visible {
   <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
   <span><a href="../../index.html">← 返回交互式书房</a> · 4 个短章 / 4 道理解题</span>
 </footer>
-<script>window.COMMONS_BOOK = {"progressKey": "commons-lady-tasting-tea-progress", "chapters": [{"id": "ch1", "title": "八杯茶的盲测：如何检验一种直觉？", "answer": 1, "explain": "随机化让“纯靠猜”时每种排列机会可计算，全对的概率约为七十分之一，从而知道好成绩有多罕见。第一个选项与检验无关；第三个选项误解随机化，它保证的是公平的概率基准，不是预先决定结果好坏。"}, {"id": "ch2", "title": "小样本与大设计：随机化到底在保护什么？", "answer": 0, "explain": "整班采用不同方法却没有随机分配个人，原有差异会与教学方法混在一起，一学期后的高分未必归功于新方法。第二个选项把人数相等误当随机化，第三个选项则否认数据可被统计比较，都不成立。"}, {"id": "ch3", "title": "判错有两种：显著性水平与统计功效", "answer": 1, "explain": "不拒绝原假设只表明现有证据不足以确认效应，小样本的功效往往有限，不能当成“无效”的证明。第一个选项把未检出当无效应，第三个选项则是事后移动门槛；放宽显著性门槛本身不会让药变有效。"}, {"id": "ch4", "title": "从频率到信念：贝叶斯怎样更新判断？", "answer": 2, "explain": "患病概率同时取决于先验患病率与检测的灵敏度、误报率；在低发病率人群中，少量误报也足以淹没真阳性。第一个选项把概率问题说成检测全不可靠，第二个选项则丢掉了至关重要的基础率信息。"}]};</script>
+<script>window.COMMONS_BOOK = {"progressKey": "commons-lady-tasting-tea-progress", "chapters": [{"id": "ch1", "title": "八杯茶的盲测：如何检验一种直觉？", "answer": 2, "explain": "从八杯中选四杯共有七十种等可能的组合，而事先指定的正确组合只有一种，所以纯猜全对约为七十分之一。若允许把两组标签整体对调，正确组合会变成两种，概率约三十五分之一；十六分之一则把每杯当成独立猜对，忽略了“恰选四杯”的组合结构与固定配额。", "hint": "从八杯里任选四杯共有多少种组合？被指定的正确组合又有几个？", "options": ["约三十五分之一", "约十六分之一", "约七十分之一"], "optionFeedback": ["把两组标签整体互换也算对，会多算一种猜中的组合，概率随之翻倍。", "十六分之一把每杯当成各自独立猜对，忽略了八选四的组合数与固定配额。", "对：七十种选四杯的组合里，只有事先指定的那一组算全答对。"]}, {"id": "ch2", "title": "小样本与大设计：随机化到底在保护什么？", "answer": 1, "explain": "整班采用不同方法，却没有把学生随机分组，原有的基础、教师、氛围等差异会和教学方法混在一起，即使平均分差显著也不能只归因于新方法。人数相同不等于两组可比，重复同一比较同样不能消除这种混淆；随机分组和前后对照才是针对它的设计。", "hint": "显著只说明差异不像随机波动；还要问：两班在方法之外原本就一样吗？", "options": ["两班人数相同而分数更高，所以已足以证明新方法有效", "原有差异可能混进这八分，需看随机分组或前后对照", "再重复一学期还是高八分，就可以确定新方法有效"], "optionFeedback": ["人数相等只让两组规模一样，不会自动让基础、教师等条件变得相同。", "对：关键是这八分里有多少来自方法、多少来自原本的班级差异。", "重复同一项非随机比较，原来的混淆仍在，并不会因为再测一次就消失。"]}, {"id": "ch3", "title": "判错有两种：显著性水平与统计功效", "answer": 0, "explain": "不拒绝原假设只表明当前数据不足以确认效应；样本小、功效低时，真实但较小的效果很容易未被检出，所以合理选择是评估功效并扩大样本，而不是认定无效。事后放宽显著性门槛不会让药变有效，只是换了一个判定标准。显著也不等于药一定值得使用。", "hint": "未达显著只说明这份数据没给出足够证据；想想样本太小会让哪类错误增多？", "options": ["可能是功效不足或效应小，宜扩大样本再评估", "未达显著说明药效已被证伪，继续研究只会浪费经费", "把显著性门槛从零点零五放宽到零点一，就能证明药有效"], "optionFeedback": ["对：先分清是效应小还是检验功效不足，再决定是否扩大样本复验。", "把“没检出”当成“证明无效”，忽略了小样本下第二类错误的风险。", "事后降低门槛只是换了一把尺子，并不能增加药物有效的证据。"]}, {"id": "ch4", "title": "从频率到信念：贝叶斯怎样更新判断？", "answer": 2, "explain": "设一万人：约十人患病，其中九人呈阳性；约九千九百九十名健康者按一成误报，约九百九十九人呈阳性。阳性者中真正患病的比例约为九除以一千零八，即百分之零点九。把灵敏度九十或误报率十直接当成患病概率，都忽略了极低的先验患病率。", "hint": "不妨设一万人：分别算患病者与健康者中各有多少人呈阳性，再比较两组人数。", "options": ["约百分之十上下", "约百分之九十上下", "约百分之零点九"], "optionFeedback": ["误报率是健康人里呈阳性的比例；健康人基数很大，阳性者多数是假阳性。", "这是检测对患者的灵敏度，不是拿到阳性结果后真正患病的概率。", "对：要把先验患病率、灵敏度与误报率一起算，才能得到阳性后的患病概率。"]}]};</script>
 <script>
 
 (function () {
@@ -789,7 +813,45 @@ textarea:focus-visible {
   var docEl = document.documentElement;
   var answers = {};
   data.chapters.forEach(function (item) { answers[item.id] = item; });
-  var state = { done: [], answers: {} };
+  var state = { schema: 2, done: [], answers: {} };
+
+  function validChoice(value, id) {
+    var n = Number(value);
+    var total = answers[id].options.length;
+    return isFinite(n) && Math.floor(n) === n && n >= 0 && n < total ? n : null;
+  }
+
+  /* done 始终由「最近一次已提交答案」推导，避免旧版本遗留的 done 与答案不一致。 */
+  function computeDone() {
+    return data.chapters.filter(function (item) {
+      var saved = state.answers[item.id];
+      return !!(saved && saved.correct === true && saved.choice === item.answer);
+    }).map(function (item) { return item.id; });
+  }
+
+  function normalizeState() {
+    var clean = {};
+    data.chapters.forEach(function (item) {
+      var saved = state.answers[item.id];
+      if (!saved || typeof saved !== "object") return;
+      var choice = validChoice(saved.choice, item.id);
+      if (choice === null) return;
+      var attempts = Number(saved.attempts);
+      if (!isFinite(attempts) || attempts < 1) attempts = 1;
+      attempts = Math.floor(attempts);
+      var firstChoice = validChoice(saved.firstChoice, item.id);
+      if (firstChoice === null) firstChoice = choice;
+      clean[item.id] = {
+        choice: choice,
+        correct: choice === item.answer,
+        attempts: attempts,
+        firstChoice: firstChoice,
+        revealed: saved.revealed === true
+      };
+    });
+    state.answers = clean;
+    state.done = computeDone();
+  }
 
   function loadState() {
     try {
@@ -797,10 +859,30 @@ textarea:focus-visible {
       if (!raw) return;
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return;
-      if (Array.isArray(parsed.done)) {
-        state.done = parsed.done.filter(function (id) { return !!answers[id]; });
+      if (parsed.answers && typeof parsed.answers === "object") {
+        if (parsed.schema === 2) {
+          state.answers = parsed.answers;
+        } else {
+          /* 旧版题目与选项顺序已重写：只保留曾答对章节的“已理解”，迁移到新题正确答案。 */
+          var migrated = {};
+          data.chapters.forEach(function (item) {
+            var old = parsed.answers[item.id];
+            if (old && typeof old === "object" && old.correct === true) {
+              migrated[item.id] = {
+                choice: item.answer,
+                correct: true,
+                attempts: 1,
+                firstChoice: item.answer,
+                revealed: false
+              };
+            }
+          });
+          state.answers = migrated;
+        }
       }
-      if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+      state.schema = 2;
+      normalizeState();
+      saveState();
     } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
   }
 
@@ -832,7 +914,20 @@ textarea:focus-visible {
     fb.textContent = text || "";
   }
 
+  function showExplanationButton(form, show) {
+    var btn = form.querySelector(".explain-btn");
+    if (btn) btn.hidden = !show;
+  }
+
+  function setExplanation(form, text) {
+    var box = form.querySelector(".explanation");
+    if (!box) return;
+    box.textContent = text || "";
+    box.hidden = !text;
+  }
+
   function renderProgress() {
+    state.done = computeDone();
     var done = state.done.length;
     var total = data.chapters.length;
     var chip = document.getElementById("progressChip");
@@ -852,18 +947,28 @@ textarea:focus-visible {
       var section = document.getElementById(item.id);
       if (section) section.classList.toggle("is-done", isDone);
     });
+    var note = document.getElementById("masteryNote");
+    if (note) {
+      var firstTry = data.chapters.filter(function (item) {
+        var saved = state.answers[item.id];
+        return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
+      }).length;
+      note.textContent = "按最近一次提交计分：已理解 " + done + " / " + total +
+        " 题，其中首次提交答对 " + firstTry + " 题。";
+    }
   }
 
-  function markCorrect(form, id, restoring) {
-    var answer = answers[id].answer;
+  function renderCorrect(form, id) {
+    var item = answers[id];
+    var saved = state.answers[id];
     var inputs = inputsOf(form);
     clearChoiceMarks(form);
     inputs.forEach(function (input) {
       var index = Number(input.value);
       input.disabled = true;
-      input.checked = index === answer;
+      input.checked = index === item.answer;
       var label = input.closest(".choice");
-      if (label) label.classList.toggle("is-right", index === answer);
+      if (label) label.classList.toggle("is-right", index === item.answer);
     });
     form.classList.remove("wrong");
     form.classList.add("correct", "answered");
@@ -871,35 +976,52 @@ textarea:focus-visible {
     var retry = form.querySelector(".retry-btn");
     if (submit) submit.hidden = true;
     if (retry) retry.hidden = false;
-    setFeedback(form, "ok", "答对了。" + answers[id].explain);
-    if (!restoring) {
-      state.answers[id] = { choice: answer, correct: true };
-      if (state.done.indexOf(id) === -1) state.done.push(id);
-      saveState();
-      renderProgress();
-    }
+    showExplanationButton(form, false);
+    setExplanation(form, "");
+    var lead = saved && saved.attempts > 1 ? "答对了，这是你第 " + saved.attempts + " 次提交。" : "答对了。";
+    setFeedback(form, "ok", lead + item.explain);
   }
 
-  function markWrong(form, input, restoring) {
-    var selected = Number(input.value);
+  function wrongFeedback(id) {
+    var item = answers[id];
+    var saved = state.answers[id];
+    var per = Array.isArray(item.optionFeedback) ? item.optionFeedback[saved.choice] : "";
+    var text = per || "这个选项不对。再想想，或换一个选项试试。";
+    if (item.hint) text += " 提示：" + item.hint;
+    if (saved.attempts >= 2 && !saved.revealed) text += " 可以点“查看解析”对照完整推理。";
+    return text;
+  }
+
+  function renderWrong(form, id) {
+    var item = answers[id];
+    var saved = state.answers[id];
+    var inputs = inputsOf(form);
     clearChoiceMarks(form);
-    var label = input.closest(".choice");
-    if (label) label.classList.add("is-wrong", "is-picked");
+    inputs.forEach(function (input) {
+      input.disabled = false;
+      input.checked = Number(input.value) === saved.choice;
+      var label = input.closest(".choice");
+      if (label) label.classList.toggle("is-wrong", Number(input.value) === saved.choice);
+    });
     form.classList.remove("correct");
-    form.classList.add("wrong");
+    form.classList.add("wrong", "answered");
     var submit = form.querySelector(".primary-btn");
     var retry = form.querySelector(".retry-btn");
     if (submit) submit.hidden = false;
     if (retry) retry.hidden = true;
-    setFeedback(form, "retry", "这个选项不对。再想想，或换一个选项试试。");
-    if (!restoring) {
-      state.answers[form.dataset.chapter] = { choice: selected, correct: false };
-      saveState();
-    }
+    showExplanationButton(form, saved.attempts >= 2 && !saved.revealed);
+    setExplanation(form, saved.revealed ? "解析：" + item.explain : "");
+    setFeedback(form, "retry", wrongFeedback(id));
+  }
+
+  function renderAnswer(form, id) {
+    var saved = state.answers[id];
+    if (!saved) return;
+    if (saved.correct === true && saved.choice === answers[id].answer) renderCorrect(form, id);
+    else renderWrong(form, id);
   }
 
   function resetForm(form) {
-    var id = form.dataset.chapter;
     clearChoiceMarks(form);
     inputsOf(form).forEach(function (input) {
       input.disabled = false;
@@ -910,9 +1032,10 @@ textarea:focus-visible {
     var retry = form.querySelector(".retry-btn");
     if (submit) submit.hidden = false;
     if (retry) retry.hidden = true;
+    showExplanationButton(form, false);
+    setExplanation(form, "");
     setFeedback(form, "", "");
-    delete state.answers[id];
-    saveState();
+    /* 重做草稿不写入已提交答案；再次提交后才改变进度。 */
     var first = inputsOf(form)[0];
     if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
   }
@@ -926,8 +1049,21 @@ textarea:focus-visible {
         setFeedback(form, "hint", "先选一个答案，再检查理解。");
         return;
       }
-      if (Number(picked.value) === answers[id].answer) markCorrect(form, id, false);
-      else markWrong(form, picked, false);
+      var choice = Number(picked.value);
+      var prev = state.answers[id];
+      var attempts = (prev && prev.attempts ? prev.attempts : 0) + 1;
+      var firstChoice = prev && typeof prev.firstChoice === "number" ? prev.firstChoice : choice;
+      state.answers[id] = {
+        choice: choice,
+        correct: choice === answers[id].answer,
+        attempts: attempts,
+        firstChoice: firstChoice,
+        revealed: !!(prev && prev.revealed)
+      };
+      state.done = computeDone();
+      saveState();
+      renderProgress();
+      renderAnswer(form, id);
     });
     form.addEventListener("change", function (event) {
       if (!event.target || event.target.type !== "radio") return;
@@ -939,28 +1075,31 @@ textarea:focus-visible {
       var retry = form.querySelector(".retry-btn");
       if (submit) submit.hidden = false;
       if (retry) retry.hidden = true;
+      showExplanationButton(form, false);
+      setExplanation(form, "");
       setFeedback(form, "", "");
-      delete state.answers[form.dataset.chapter];
-      saveState();
+      /* 临时选择不删除 state.answers：已提交的答案保持有效，直到下一次提交。 */
     });
     var retryBtn = form.querySelector(".retry-btn");
     if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
+    var explainBtn = form.querySelector(".explain-btn");
+    if (explainBtn) explainBtn.addEventListener("click", function () {
+      var id = form.dataset.chapter;
+      var saved = state.answers[id];
+      if (!saved) return;
+      saved.revealed = true;
+      saveState();
+      renderWrong(form, id);
+    });
   });
 
   function restore() {
     data.chapters.forEach(function (item) {
       var saved = state.answers[item.id];
-      if (!saved || typeof saved !== "object") return;
+      if (!saved) return;
       var form = formFor(item.id);
       if (!form) return;
-      var input = form.querySelector('input[type="radio"][value="' + Number(saved.choice) + '"]');
-      if (!input) return;
-      if (saved.correct === true && Number(saved.choice) === item.answer) {
-        markCorrect(form, item.id, true);
-      } else if (saved.correct === false) {
-        input.checked = true;
-        markWrong(form, input, true);
-      }
+      renderAnswer(form, item.id);
     });
   }
 

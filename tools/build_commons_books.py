@@ -41,6 +41,19 @@ ALLOWED_CATEGORIES = {
     "文学与艺术",
 }
 
+# 不同学科使用不同的“透镜”措辞：保留轻量四章结构，但让例子与提问的入口各有侧重。
+CATEGORY_LENS = {
+    "概率与复杂系统": {"example": "数字现场", "quiz": "数据核验"},
+    "习惯、成长与健康": {"example": "身体观察", "quiz": "证据判断"},
+    "心理学与沟通": {"example": "情境实验", "quiz": "先猜后看"},
+    "商业与投资": {"example": "算一笔账", "quiz": "取舍推演"},
+    "社会与制度": {"example": "制度现场", "quiz": "案例辨析"},
+    "经济与公共事务": {"example": "取舍现场", "quiz": "政策推演"},
+    "历史与生命科学": {"example": "材料现场", "quiz": "证据推理"},
+    "哲学与思辨": {"example": "思想实验", "quiz": "立场辨析"},
+    "文学与艺术": {"example": "作品细读", "quiz": "观察推断"},
+}
+
 
 CSS = r"""
 :root {
@@ -540,6 +553,21 @@ textarea:focus-visible {
 .feedback.ok { color: var(--ok); }
 .feedback.retry { color: var(--bad); }
 .feedback.hint { color: var(--muted); }
+.explanation {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+.mastery-note {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
 .closing {
   margin-top: 8px;
   padding: clamp(22px, 4vw, 36px);
@@ -642,7 +670,45 @@ JS = r"""
   var docEl = document.documentElement;
   var answers = {};
   data.chapters.forEach(function (item) { answers[item.id] = item; });
-  var state = { done: [], answers: {} };
+  var state = { schema: 2, done: [], answers: {} };
+
+  function validChoice(value, id) {
+    var n = Number(value);
+    var total = answers[id].options.length;
+    return isFinite(n) && Math.floor(n) === n && n >= 0 && n < total ? n : null;
+  }
+
+  /* done 始终由「最近一次已提交答案」推导，避免旧版本遗留的 done 与答案不一致。 */
+  function computeDone() {
+    return data.chapters.filter(function (item) {
+      var saved = state.answers[item.id];
+      return !!(saved && saved.correct === true && saved.choice === item.answer);
+    }).map(function (item) { return item.id; });
+  }
+
+  function normalizeState() {
+    var clean = {};
+    data.chapters.forEach(function (item) {
+      var saved = state.answers[item.id];
+      if (!saved || typeof saved !== "object") return;
+      var choice = validChoice(saved.choice, item.id);
+      if (choice === null) return;
+      var attempts = Number(saved.attempts);
+      if (!isFinite(attempts) || attempts < 1) attempts = 1;
+      attempts = Math.floor(attempts);
+      var firstChoice = validChoice(saved.firstChoice, item.id);
+      if (firstChoice === null) firstChoice = choice;
+      clean[item.id] = {
+        choice: choice,
+        correct: choice === item.answer,
+        attempts: attempts,
+        firstChoice: firstChoice,
+        revealed: saved.revealed === true
+      };
+    });
+    state.answers = clean;
+    state.done = computeDone();
+  }
 
   function loadState() {
     try {
@@ -650,10 +716,30 @@ JS = r"""
       if (!raw) return;
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return;
-      if (Array.isArray(parsed.done)) {
-        state.done = parsed.done.filter(function (id) { return !!answers[id]; });
+      if (parsed.answers && typeof parsed.answers === "object") {
+        if (parsed.schema === 2) {
+          state.answers = parsed.answers;
+        } else {
+          /* 旧版题目与选项顺序已重写：只保留曾答对章节的“已理解”，迁移到新题正确答案。 */
+          var migrated = {};
+          data.chapters.forEach(function (item) {
+            var old = parsed.answers[item.id];
+            if (old && typeof old === "object" && old.correct === true) {
+              migrated[item.id] = {
+                choice: item.answer,
+                correct: true,
+                attempts: 1,
+                firstChoice: item.answer,
+                revealed: false
+              };
+            }
+          });
+          state.answers = migrated;
+        }
       }
-      if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+      state.schema = 2;
+      normalizeState();
+      saveState();
     } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
   }
 
@@ -685,7 +771,20 @@ JS = r"""
     fb.textContent = text || "";
   }
 
+  function showExplanationButton(form, show) {
+    var btn = form.querySelector(".explain-btn");
+    if (btn) btn.hidden = !show;
+  }
+
+  function setExplanation(form, text) {
+    var box = form.querySelector(".explanation");
+    if (!box) return;
+    box.textContent = text || "";
+    box.hidden = !text;
+  }
+
   function renderProgress() {
+    state.done = computeDone();
     var done = state.done.length;
     var total = data.chapters.length;
     var chip = document.getElementById("progressChip");
@@ -705,18 +804,28 @@ JS = r"""
       var section = document.getElementById(item.id);
       if (section) section.classList.toggle("is-done", isDone);
     });
+    var note = document.getElementById("masteryNote");
+    if (note) {
+      var firstTry = data.chapters.filter(function (item) {
+        var saved = state.answers[item.id];
+        return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
+      }).length;
+      note.textContent = "按最近一次提交计分：已理解 " + done + " / " + total +
+        " 题，其中首次提交答对 " + firstTry + " 题。";
+    }
   }
 
-  function markCorrect(form, id, restoring) {
-    var answer = answers[id].answer;
+  function renderCorrect(form, id) {
+    var item = answers[id];
+    var saved = state.answers[id];
     var inputs = inputsOf(form);
     clearChoiceMarks(form);
     inputs.forEach(function (input) {
       var index = Number(input.value);
       input.disabled = true;
-      input.checked = index === answer;
+      input.checked = index === item.answer;
       var label = input.closest(".choice");
-      if (label) label.classList.toggle("is-right", index === answer);
+      if (label) label.classList.toggle("is-right", index === item.answer);
     });
     form.classList.remove("wrong");
     form.classList.add("correct", "answered");
@@ -724,35 +833,52 @@ JS = r"""
     var retry = form.querySelector(".retry-btn");
     if (submit) submit.hidden = true;
     if (retry) retry.hidden = false;
-    setFeedback(form, "ok", "答对了。" + answers[id].explain);
-    if (!restoring) {
-      state.answers[id] = { choice: answer, correct: true };
-      if (state.done.indexOf(id) === -1) state.done.push(id);
-      saveState();
-      renderProgress();
-    }
+    showExplanationButton(form, false);
+    setExplanation(form, "");
+    var lead = saved && saved.attempts > 1 ? "答对了，这是你第 " + saved.attempts + " 次提交。" : "答对了。";
+    setFeedback(form, "ok", lead + item.explain);
   }
 
-  function markWrong(form, input, restoring) {
-    var selected = Number(input.value);
+  function wrongFeedback(id) {
+    var item = answers[id];
+    var saved = state.answers[id];
+    var per = Array.isArray(item.optionFeedback) ? item.optionFeedback[saved.choice] : "";
+    var text = per || "这个选项不对。再想想，或换一个选项试试。";
+    if (item.hint) text += " 提示：" + item.hint;
+    if (saved.attempts >= 2 && !saved.revealed) text += " 可以点“查看解析”对照完整推理。";
+    return text;
+  }
+
+  function renderWrong(form, id) {
+    var item = answers[id];
+    var saved = state.answers[id];
+    var inputs = inputsOf(form);
     clearChoiceMarks(form);
-    var label = input.closest(".choice");
-    if (label) label.classList.add("is-wrong", "is-picked");
+    inputs.forEach(function (input) {
+      input.disabled = false;
+      input.checked = Number(input.value) === saved.choice;
+      var label = input.closest(".choice");
+      if (label) label.classList.toggle("is-wrong", Number(input.value) === saved.choice);
+    });
     form.classList.remove("correct");
-    form.classList.add("wrong");
+    form.classList.add("wrong", "answered");
     var submit = form.querySelector(".primary-btn");
     var retry = form.querySelector(".retry-btn");
     if (submit) submit.hidden = false;
     if (retry) retry.hidden = true;
-    setFeedback(form, "retry", "这个选项不对。再想想，或换一个选项试试。");
-    if (!restoring) {
-      state.answers[form.dataset.chapter] = { choice: selected, correct: false };
-      saveState();
-    }
+    showExplanationButton(form, saved.attempts >= 2 && !saved.revealed);
+    setExplanation(form, saved.revealed ? "解析：" + item.explain : "");
+    setFeedback(form, "retry", wrongFeedback(id));
+  }
+
+  function renderAnswer(form, id) {
+    var saved = state.answers[id];
+    if (!saved) return;
+    if (saved.correct === true && saved.choice === answers[id].answer) renderCorrect(form, id);
+    else renderWrong(form, id);
   }
 
   function resetForm(form) {
-    var id = form.dataset.chapter;
     clearChoiceMarks(form);
     inputsOf(form).forEach(function (input) {
       input.disabled = false;
@@ -763,9 +889,10 @@ JS = r"""
     var retry = form.querySelector(".retry-btn");
     if (submit) submit.hidden = false;
     if (retry) retry.hidden = true;
+    showExplanationButton(form, false);
+    setExplanation(form, "");
     setFeedback(form, "", "");
-    delete state.answers[id];
-    saveState();
+    /* 重做草稿不写入已提交答案；再次提交后才改变进度。 */
     var first = inputsOf(form)[0];
     if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
   }
@@ -779,8 +906,21 @@ JS = r"""
         setFeedback(form, "hint", "先选一个答案，再检查理解。");
         return;
       }
-      if (Number(picked.value) === answers[id].answer) markCorrect(form, id, false);
-      else markWrong(form, picked, false);
+      var choice = Number(picked.value);
+      var prev = state.answers[id];
+      var attempts = (prev && prev.attempts ? prev.attempts : 0) + 1;
+      var firstChoice = prev && typeof prev.firstChoice === "number" ? prev.firstChoice : choice;
+      state.answers[id] = {
+        choice: choice,
+        correct: choice === answers[id].answer,
+        attempts: attempts,
+        firstChoice: firstChoice,
+        revealed: !!(prev && prev.revealed)
+      };
+      state.done = computeDone();
+      saveState();
+      renderProgress();
+      renderAnswer(form, id);
     });
     form.addEventListener("change", function (event) {
       if (!event.target || event.target.type !== "radio") return;
@@ -792,28 +932,31 @@ JS = r"""
       var retry = form.querySelector(".retry-btn");
       if (submit) submit.hidden = false;
       if (retry) retry.hidden = true;
+      showExplanationButton(form, false);
+      setExplanation(form, "");
       setFeedback(form, "", "");
-      delete state.answers[form.dataset.chapter];
-      saveState();
+      /* 临时选择不删除 state.answers：已提交的答案保持有效，直到下一次提交。 */
     });
     var retryBtn = form.querySelector(".retry-btn");
     if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
+    var explainBtn = form.querySelector(".explain-btn");
+    if (explainBtn) explainBtn.addEventListener("click", function () {
+      var id = form.dataset.chapter;
+      var saved = state.answers[id];
+      if (!saved) return;
+      saved.revealed = true;
+      saveState();
+      renderWrong(form, id);
+    });
   });
 
   function restore() {
     data.chapters.forEach(function (item) {
       var saved = state.answers[item.id];
-      if (!saved || typeof saved !== "object") return;
+      if (!saved) return;
       var form = formFor(item.id);
       if (!form) return;
-      var input = form.querySelector('input[type="radio"][value="' + Number(saved.choice) + '"]');
-      if (!input) return;
-      if (saved.correct === true && Number(saved.choice) === item.answer) {
-        markCorrect(form, item.id, true);
-      } else if (saved.correct === false) {
-        input.checked = true;
-        markWrong(form, input, true);
-      }
+      renderAnswer(form, item.id);
     });
   }
 
@@ -966,14 +1109,21 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
             errors.append(f"{prefix} 缺少 quiz.question")
         else:
             n = text_len(question)
-            if n < 10 or n > 150:
-                errors.append(f"{prefix} question 长度 {n} 不在 10–150 字之间")
+            if n < 10 or n > 180:
+                errors.append(f"{prefix} question 长度 {n} 不在 10–180 字之间")
+        hint = quiz.get("hint")
+        if not isinstance(hint, str) or not hint.strip():
+            errors.append(f"{prefix} 缺少 quiz.hint（首次答错提示）")
+        else:
+            n = text_len(hint)
+            if n < 8 or n > 100:
+                errors.append(f"{prefix} hint 长度 {n} 不在 8–100 字之间")
         if not isinstance(explain, str) or not explain.strip():
             errors.append(f"{prefix} 缺少 quiz.explain")
         else:
             n = text_len(explain)
-            if n < 18 or n > 260:
-                errors.append(f"{prefix} explain 长度 {n} 不在 18–260 字之间")
+            if n < 18 or n > 320:
+                errors.append(f"{prefix} explain 长度 {n} 不在 18–320 字之间")
         if not isinstance(options, list) or len(options) not in (3, 4):
             errors.append(f"{prefix} quiz.options 必须是 3 或 4 个选项")
         else:
@@ -989,6 +1139,32 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
         answer = quiz.get("answer")
         if not isinstance(answer, int) or isinstance(answer, bool) or not isinstance(options, list) or not (0 <= answer < len(options)):
             errors.append(f"{prefix} quiz.answer 必须是有效选项下标（从 0 开始）")
+        feedback = quiz.get("optionFeedback")
+        if not isinstance(options, list):
+            pass
+        elif not isinstance(feedback, list) or len(feedback) != len(options):
+            errors.append(f"{prefix} quiz.optionFeedback 必须与 options 等长")
+        else:
+            for j, item in enumerate(feedback):
+                if not isinstance(item, str) or not item.strip():
+                    errors.append(f"{prefix} 选项 {j + 1} 缺少 optionFeedback")
+                    continue
+                n = text_len(item)
+                if n < 6 or n > 120:
+                    errors.append(f"{prefix} optionFeedback[{j + 1}] 长度 {n} 不在 6–120 字之间")
+            if isinstance(answer, int) and not isinstance(answer, bool) and 0 <= answer < len(options):
+                wrong_feedback = [feedback[j] for j in range(len(options)) if j != answer]
+                if any(isinstance(item, str) and "这个选项不对" in item for item in wrong_feedback):
+                    warnings.append(f"{prefix} 干扰项反馈过于笼统，建议写出对应误区")
+        if isinstance(options, list) and isinstance(answer, int) and not isinstance(answer, bool) and 0 <= answer < len(options):
+            lengths = [text_len(str(option).strip()) for option in options]
+            correct_len = lengths[answer]
+            if correct_len > max(lengths[j] for j in range(len(lengths)) if j != answer):
+                warnings.append(f"{prefix} 正确项是最长选项（{correct_len} 字），容易被长度线索猜中")
+            elif correct_len == max(lengths) and answer == lengths.index(max(lengths)):
+                warnings.append(f"{prefix} 最长项优先猜会命中正确项，请调整选项长度或顺序")
+            if max(lengths) - min(lengths) > 24:
+                warnings.append(f"{prefix} 选项长度差 {max(lengths) - min(lengths)} 字偏大，建议压缩到相近长度")
     return errors, warnings
 
 
@@ -1034,6 +1210,31 @@ def load_books(only: str | None = None) -> tuple[list[dict], list[str], list[str
     return books, errors, warnings
 
 
+def quiz_length_stats(books: list[dict]) -> str:
+    """编辑复核信号：只按选项长度猜（并列取第一项）时的命中率。"""
+    total = 0
+    hits = 0
+    rows: list[str] = []
+    for book in books:
+        book_hits = 0
+        chapters = book.get("chapters") or []
+        for chapter in chapters:
+            quiz = chapter.get("quiz") or {}
+            options = quiz.get("options") or []
+            answer = quiz.get("answer")
+            if not options or not isinstance(answer, int) or not (0 <= answer < len(options)):
+                continue
+            lengths = [text_len(str(option).strip()) for option in options]
+            winner = lengths.index(max(lengths))
+            total += 1
+            if winner == answer:
+                hits += 1
+                book_hits += 1
+        rows.append(f"  {book.get('name', '?')}: {book_hits}/{len(chapters)}")
+    percent = (hits / total * 100) if total else 0.0
+    return "\n".join(rows + [f"最长项命中率（并列取第一项）：{hits}/{total} = {percent:.1f}%"])
+
+
 def render_toc(book: dict) -> str:
     items = []
     for i, chapter in enumerate(book["chapters"], 1):
@@ -1046,9 +1247,10 @@ def render_toc(book: dict) -> str:
     return "\n".join(items)
 
 
-def render_chapter(chapter: dict, index: int, total: int) -> str:
+def render_chapter(chapter: dict, index: int, total: int, category: str = "") -> str:
     cid = esc(chapter["id"])
     option_letters = "ABCD"
+    lens = CATEGORY_LENS.get(category, {"example": "例子", "quiz": "理解题"})
     options = []
     for j, option in enumerate(chapter["quiz"]["options"]):
         input_id = f'q-{cid}-{j}'
@@ -1067,32 +1269,42 @@ def render_chapter(chapter: dict, index: int, total: int) -> str:
           </header>
           <p class="lead">{esc(chapter["lead"])}</p>
           <p class="body-text">{esc(chapter["body"])}</p>
-          <aside class="example"><span class="example-tag">例子</span><p>{esc(chapter["example"])}</p></aside>
+          <aside class="example"><span class="example-tag">{esc(lens["example"])}</span><p>{esc(chapter["example"])}</p></aside>
           <div class="takeaway"><span>带走一句</span><p>{esc(chapter["takeaway"])}</p></div>
           <form class="quickcheck" data-chapter="{cid}" novalidate>
             <fieldset>
-              <legend><span>理解题</span>{esc(chapter["quiz"]["question"])}</legend>
+              <legend><span>{esc(lens["quiz"])}</span>{esc(chapter["quiz"]["question"])}</legend>
 {chr(10).join(options)}
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
             <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
           </form>
         </section>'''
 
 
 def render_html(book: dict) -> str:
     chapters = "\n\n".join(
-        render_chapter(chapter, i, len(book["chapters"]))
+        render_chapter(chapter, i, len(book["chapters"]), book["category"])
         for i, chapter in enumerate(book["chapters"], 1)
     )
     toc = render_toc(book)
     quiz_data = {
         "progressKey": book["progressKey"],
         "chapters": [
-            {"id": c["id"], "title": c["title"], "answer": c["quiz"]["answer"], "explain": c["quiz"]["explain"]}
+            {
+                "id": c["id"],
+                "title": c["title"],
+                "answer": c["quiz"]["answer"],
+                "explain": c["quiz"]["explain"],
+                "hint": c["quiz"]["hint"],
+                "options": c["quiz"]["options"],
+                "optionFeedback": c["quiz"]["optionFeedback"],
+            }
             for c in book["chapters"]
         ],
     }
@@ -1102,7 +1314,7 @@ def render_html(book: dict) -> str:
         f"4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟建立直觉。"
     )
     return f'''<!doctype html>
-<html lang="zh-CN" data-ib-theme="light" style="--accent-base: {esc(book["accent"])};">
+<html lang="zh-CN" data-ib-theme="light" data-ib-kind="commons" style="--accent-base: {esc(book["accent"])};">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1161,7 +1373,7 @@ def render_html(book: dict) -> str:
 {toc}
         <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
       </ol>
-      <p class="toc-note">每章只配 1 道理解题。答对即记为已理解；答错可重选，手记自动保存在本机。</p>
+      <p class="toc-note">每章只配 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度。首次答错先看提示，再错可查看解析；手记自动保存在本机。</p>
     </aside>
     <article class="reading">
 {chapters}
@@ -1170,6 +1382,7 @@ def render_html(book: dict) -> str:
         <p class="eyebrow">合上书，留三句话</p>
         <h2 id="notes-title">把理解变成自己的话</h2>
         <p class="note-prompt">{esc(book["notePrompt"])}</p>
+        <p class="mastery-note" id="masteryNote"></p>
         <label class="sr-only" for="takeawayNote">三句话手记</label>
         <textarea id="takeawayNote" data-refit-note="commons-{esc(book["slug"])}-note" rows="7" placeholder="1. 核心观点……&#10;2. 最颠覆我的是……&#10;3. 明天可以试试……"></textarea>
         <div class="note-meta">
@@ -1201,9 +1414,9 @@ def render_readme(book: dict) -> str:
 - 作者：{book["author"]}（{book.get("authorEn", "")}）
 - 分类：{book["category"]}
 - 主题：{book["subtitle"]}
-- 形式：4 个短章 + 4 道理解题 + 1 页三句话手记，约 15 分钟读完
+- 形式：4 个短章 + 4 道情境理解题 + 1 页三句话手记，约 15 分钟读完
 
-这是轻量交互式读书笔记，不是原书替代品，也不含原书正文。先读短章，再答一道理解题；答对记为已理解，最后用自己的话留三句话。进度与手记保存在本机浏览器。
+这是轻量交互式读书笔记，不是原书替代品，也不含原书正文。先读短章，再答一道情境理解题：答错先看针对该误区的反馈与提示，再次答错可查看解析；答对记为已理解，最后用自己的话留三句话。进度按最近一次提交的答案计分，并与手记一起保存在本机浏览器。
 
 打开方式：直接访问本目录的 `index.html`，或从[交互式书房总书架](../../index.html)进入。
 
@@ -1269,7 +1482,7 @@ def updated_readme(original: str, books: list[dict]) -> str:
         "<!-- COMMONS-CATALOG:START -->",
         "## 通识书单补全：32 本轻量交互式教程",
         "",
-        "面向 2027 的「人类常识与通识」书单中，核对已有 34 本后，为清单里尚未覆盖的 32 本书各新增一本轻量交互式教程。它们复用总书架、夜读、进度与手记能力，每本固定 4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟读完；不替代原著。",
+        "面向 2027 的「人类常识与通识」书单中，核对已有 34 本后，为清单里尚未覆盖的 32 本书各新增一本轻量交互式教程。它们复用总书架、夜读、进度与手记能力，每本固定 4 个短章、4 道情境理解题和 1 页三句话手记，约 15 分钟读完；不替代原著。理解题按学科设计情境，答错先给针对该误区的反馈与提示，再次答错可查看解析；进度按最近一次提交的答案计分。",
         "",
         "> 清单中的纪录片、公开课与《民法典》《劳动合同法》高频条款属于影像、课程或法律文本自查，不按书籍制作交互教程。",
         "",
@@ -1307,9 +1520,14 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="只检查生成物是否最新，不写入")
     parser.add_argument("--validate-only", action="store_true", help="只校验内容 JSON，不生成页面")
     parser.add_argument("--only", help="配合 --validate-only，只校验指定 slug")
+    parser.add_argument("--stats", action="store_true", help="输出只按选项长度作答的命中率，作为编辑复核信号")
     args = parser.parse_args()
 
     books, errors, warnings = load_books(args.only)
+    if args.stats:
+        print(quiz_length_stats(books))
+        if not args.validate_only:
+            return 0
     if args.validate_only:
         for warning in warnings:
             print("WARN", warning)

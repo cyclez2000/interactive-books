@@ -260,6 +260,62 @@
     return String(v || "").replace(/\s+/g, " ").trim().slice(0, 80);
   }
 
+  function isCommonsPage() {
+    return docEl.getAttribute("data-ib-kind") === "commons";
+  }
+
+  function commonsSections() {
+    return Array.prototype.slice.call(document.querySelectorAll(".chapter[id], .closing[id]"));
+  }
+
+  function commonsActiveSection() {
+    var nodes = commonsSections();
+    if (!nodes.length) return null;
+    var bar = document.querySelector(".topbar, .studio-bar, header[role='banner']");
+    var barHeight = bar ? bar.getBoundingClientRect().height : 0;
+    var line = Math.max(barHeight + 24, window.innerHeight * 0.32);
+    var active = null;
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getBoundingClientRect().top <= line) active = nodes[i];
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2) {
+      /* 页面底部：最后的手记区可能不够高，滚到底也应视为当前所在位置。 */
+      var last = nodes[nodes.length - 1];
+      var lastRect = last.getBoundingClientRect();
+      if (lastRect.bottom > 0 && lastRect.top < window.innerHeight) active = last;
+    }
+    return active;
+  }
+
+  function commonsSectionTitle(section) {
+    if (!section) return "";
+    if (section.id === "notes") return "合上书写三句话";
+    var num = section.querySelector(".chapter-num");
+    var head = section.querySelector("h2");
+    var title = cleanText(head && head.textContent);
+    var n = cleanText(num && num.textContent);
+    if (!title) return n ? "第 " + Number(n) + " 章" : "";
+    return n ? "第 " + Number(n) + " 章 · " + title : title;
+  }
+
+  /* 点击目录或带锚点进入时，平滑滚动期间先记录目标章节，滚动稳定后再交给几何位置判断。 */
+  var hashTarget = null;
+  var hashTargetTimer = null;
+  function armHashTarget() {
+    hashTarget = null;
+    if (hashTargetTimer) { clearTimeout(hashTargetTimer); hashTargetTimer = null; }
+    var m = (location.hash || "").match(/^#([A-Za-z0-9_-]+)$/);
+    if (!m) return;
+    var el = document.getElementById(m[1]);
+    if (!el || !el.matches(".chapter[id], .closing[id]")) return;
+    hashTarget = m[1];
+    hashTargetTimer = setTimeout(function () {
+      hashTarget = null;
+      hashTargetTimer = null;
+      scheduleRead();
+    }, 1000);
+  }
+
   function chapterTitleFor(dir, relPath) {
     if (dir === "大问题-交互式教程") {
       var bq = document.querySelector(".stage-title, .question-title, .view-title, main h1, h1");
@@ -283,8 +339,16 @@
   function recordVisit() {
     if (!current.dir) return;
     var rel = logicalPath();
-    var title = chapterTitleFor(current.dir, rel);
-    var href = rel + (location.hash || "");
+    var title;
+    var href;
+    if (isCommonsPage()) {
+      var section = hashTarget ? document.getElementById(hashTarget) : commonsActiveSection();
+      title = commonsSectionTitle(section);
+      href = rel + (section ? "#" + section.id : "");
+    } else {
+      title = chapterTitleFor(current.dir, rel);
+      href = rel + (location.hash || "");
+    }
     var prev = null;
     try { prev = JSON.parse(STORE.get("ib-last-read") || "null"); } catch (e) { prev = null; }
     if (prev && prev.dir === current.dir && prev.relativeHref === href && prev.chapterTitle === title) {
@@ -370,6 +434,7 @@
     ensureShelfLink();
     syncTopbarHeight();
     scheduleTopbarHeight();
+    if (isCommonsPage()) armHashTarget();
     var bar = document.querySelector(".topbar, .studio-bar, header[role='banner']");
     if (bar && window.ResizeObserver) {
       try { new ResizeObserver(scheduleTopbarHeight).observe(bar); } catch (e) { /* ignore */ }
@@ -386,10 +451,24 @@
   }, true);
 
   window.addEventListener("hashchange", function () {
-    setTimeout(function () { recordVisit(); syncTopbarHeight(); }, 60);
+    if (isCommonsPage()) {
+      armHashTarget();
+      recordVisit();
+    } else {
+      setTimeout(function () { recordVisit(); syncTopbarHeight(); }, 60);
+    }
     scheduleRead();
   });
-  window.addEventListener("popstate", function () { scheduleRead(); });
+  window.addEventListener("popstate", function () {
+    if (isCommonsPage()) armHashTarget();
+    scheduleRead();
+  });
+  window.addEventListener("scroll", function () {
+    if (isCommonsPage()) scheduleRead();
+  }, { passive: true });
+  window.addEventListener("resize", function () {
+    if (isCommonsPage()) scheduleRead();
+  }, { passive: true });
   window.addEventListener("pageshow", function () {
     syncThemeFromDom();
     ensureShelfLink();

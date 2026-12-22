@@ -11,6 +11,7 @@
   var PREFIX = "voice-refit-note:";
   var SELF_PREFIX = "voice-selfcheck:";
   var timers = {};
+  var pending = {};
   var selfTimers = {};
 
   function logicalPath(pathname) {
@@ -92,8 +93,13 @@
   }
 
   function save(el) {
+    var key = noteKeyOf(el);
+    if (timers[key] != null) {
+      clearTimeout(timers[key]);
+      delete timers[key];
+    }
+    if (pending[key] === el) delete pending[key];
     try {
-      var key = noteKeyOf(el);
       if (el.value.trim()) {
         localStorage.setItem(key, el.value);
       } else {
@@ -107,6 +113,33 @@
     } catch (e) {
       setStatus(el, "浏览器未允许本地保存", false);
     }
+  }
+
+  /* 只落盘正在等待防抖保存的输入框，避免旧标签页在退出时覆盖更新的内容。 */
+  function flushPending() {
+    var keys = Object.keys(pending);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var el = pending[key];
+      if (timers[key] != null) {
+        clearTimeout(timers[key]);
+        delete timers[key];
+      }
+      delete pending[key];
+      if (el) save(el);
+    }
+  }
+
+  function flushElement(el) {
+    if (!el || !el.matches || !el.matches("textarea[data-refit-note]")) return;
+    var key = noteKeyOf(el);
+    if (pending[key] !== el) return;
+    if (timers[key] != null) {
+      clearTimeout(timers[key]);
+      delete timers[key];
+    }
+    delete pending[key];
+    save(el);
   }
 
   function init(root) {
@@ -159,9 +192,21 @@
   document.addEventListener("input", function (e) {
     var el = e.target;
     if (!el || !el.matches || !el.matches("textarea[data-refit-note]")) return;
-    clearTimeout(timers[noteKeyOf(el)]);
-    timers[noteKeyOf(el)] = setTimeout(function () { save(el); }, 420);
+    var key = noteKeyOf(el);
+    clearTimeout(timers[key]);
+    pending[key] = el;
+    timers[key] = setTimeout(function () { save(el); }, 420);
   });
+
+  document.addEventListener("focusout", function (e) {
+    flushElement(e.target);
+  }, true);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flushPending();
+  });
+
+  window.addEventListener("pagehide", flushPending);
 
   document.addEventListener("change", function (e) {
     var box = e.target;
@@ -175,6 +220,12 @@
     var id = btn.getAttribute("data-refit-note-clear");
     var el = document.querySelector('textarea[data-refit-note="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     if (!el) return;
+    var pendingKey = noteKeyOf(el);
+    if (timers[pendingKey] != null) {
+      clearTimeout(timers[pendingKey]);
+      delete timers[pendingKey];
+    }
+    if (pending[pendingKey] === el) delete pending[pendingKey];
     try { localStorage.removeItem(noteKeyOf(el)); } catch (err) { /* ignore */ }
     var legacy = legacyKeysOf(el);
     for (var i = 0; i < legacy.length; i++) {
@@ -219,6 +270,7 @@
     init: init,
     load: load,
     save: save,
+    flush: flushPending,
     logicalPath: logicalPath,
     pageKey: pageKey,
     keyOf: function (el) { return noteKeyOf(el); },
