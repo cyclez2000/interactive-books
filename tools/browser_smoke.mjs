@@ -21,6 +21,7 @@ const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
 const EXCLUDE = "百万富翁快车道-交互式教程";
 const quick = process.argv.includes("--quick");
 const wantShots = process.argv.includes("--screenshots");
+const totalBooks = fs.readdirSync(path.join(ROOT, "books"), { withFileTypes: true }).filter((d) => d.isDirectory()).length;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -216,7 +217,7 @@ async function main() {
       const r = await navigate(`${base}/index.html`, 1200);
       const cardCount = await evalJs(`document.querySelectorAll('#bookGrid > *').length`);
       check("书架首页加载", r.errs.length === 0 && r.textLen > 500, `cards=${cardCount}, errors=${r.errs.length}`);
-      check("书架显示 33 本书", cardCount === 33, `cards=${cardCount}`);
+      check(`书架显示 ${totalBooks} 本书`, cardCount === totalBooks, `cards=${cardCount}`);
       if (r.errs.length) errors.push(...r.errs.map((e) => "index: " + e));
     }
 
@@ -300,6 +301,78 @@ async function main() {
         } else {
           check("手记自动保存与刷新恢复", false, "未找到 data-refit-note 输入框");
         }
+      }
+
+      // 轻量通识薄书：4 道理解题、答错重选、答对记进度、刷新恢复与手记保存
+      {
+        const dir = "统计数字会撒谎-交互式教程";
+        const url = `${base}/books/${encodeURIComponent(dir)}/index.html`;
+        await navigate(url, 1000);
+        await evalJs(`localStorage.removeItem('commons-stats-lies-progress'); true`);
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(1000);
+        const initial = await evalJs(`(() => ({
+          chapters: document.querySelectorAll('.chapter').length,
+          checks: document.querySelectorAll('.quickcheck').length,
+          chip: document.getElementById('progressChip')?.textContent || '',
+          shelf: !!document.querySelector('[data-ib-shelf-link]'),
+          wrong: (() => {
+            const q = window.COMMONS_BOOK.chapters[0];
+            const wrongIndex = (q.answer + 1) % 3;
+            const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
+            const input = form.querySelector('input[value="' + wrongIndex + '"]');
+            input.click();
+            form.requestSubmit();
+            return { feedback: form.querySelector('.feedback').textContent, cls: form.className };
+          })(),
+          chipAfterWrong: document.getElementById('progressChip')?.textContent || ''
+        }))()`);
+        check("通识薄书首屏：4 章 / 4 题 / 返回书架", initial.chapters === 4 && initial.checks === 4 && initial.shelf && initial.chip.includes("0 / 4"), JSON.stringify(initial));
+        check("通识薄书答错可重选且不冒记进度", initial.wrong.cls.includes("wrong") && initial.wrong.feedback.includes("不对") && initial.chipAfterWrong.includes("0 / 4"), JSON.stringify(initial.wrong));
+        const passed = await evalJs(`(() => {
+          const q = window.COMMONS_BOOK.chapters[0];
+          const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
+          const input = form.querySelector('input[value="' + q.answer + '"]');
+          input.click();
+          form.requestSubmit();
+          return {
+            feedback: form.querySelector('.feedback').textContent,
+            cls: form.className,
+            chip: document.getElementById('progressChip')?.textContent || '',
+            stored: JSON.parse(localStorage.getItem('commons-stats-lies-progress') || '{}'),
+            tocDone: document.querySelector('.toc a[data-toc="ch1"]')?.classList.contains('done')
+          };
+        })()`);
+        check("通识薄书答对记进度并持久化", passed.cls.includes("correct") && passed.feedback.includes("答对了") && passed.chip.includes("1 / 4") && passed.tocDone && (passed.stored.done || []).includes("ch1"), JSON.stringify({ cls: passed.cls, chip: passed.chip, done: passed.stored.done }));
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(1000);
+        const restoredQuiz = await evalJs(`(() => {
+          const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
+          return {
+            correct: form.classList.contains("correct"),
+            disabled: [...form.querySelectorAll('input[type="radio"]')].every(x => x.disabled),
+            chip: document.getElementById('progressChip')?.textContent || ''
+          };
+        })()`);
+        check("通识薄书刷新后恢复作答与进度", restoredQuiz.correct && restoredQuiz.disabled && restoredQuiz.chip.includes("1 / 4"), JSON.stringify(restoredQuiz));
+        const noteToken = "通识薄书手记 " + Date.now();
+        await evalJs(`(() => {
+          const ta = document.querySelector('textarea[data-refit-note]');
+          ta.value = ${JSON.stringify(noteToken)};
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+        await sleep(800);
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(1000);
+        const noteRestored = await evalJs(`document.querySelector('textarea[data-refit-note]')?.value || ''`);
+        check("通识薄书手记自动保存与刷新恢复", noteRestored === noteToken, `restored=${noteRestored === noteToken}`);
+        const themeResult = await evalJs(`(() => {
+          const before = document.documentElement.getAttribute('data-ib-theme');
+          document.getElementById('themeToggle').click();
+          const after = document.documentElement.getAttribute('data-ib-theme');
+          return { before, after, stored: localStorage.getItem('ib-theme'), label: document.getElementById('themeToggle').textContent };
+        })()`);
+        check("通识薄书夜读切换并写回全局主题", themeResult.before !== themeResult.after && themeResult.stored === themeResult.after, JSON.stringify(themeResult));
       }
 
       // 三本单页应用深链
@@ -421,7 +494,7 @@ async function main() {
         }
       }
       check("390px 视口全库目录与首章无横向溢出", overflowPages.length === 0, overflowPages.length ? overflowPages.slice(0, 8).join("; ") : `checked ${mobilePagesChecked} pages`);
-      check("33 本书目录与章节均有返回总书架入口", missingShelf.length === 0 && wrongShelf.length === 0, `missing=${missingShelf.slice(0, 4).join(",")} wrong=${wrongShelf.slice(0, 2).join(",")}`);
+      check(`${totalBooks} 本书目录与章节均有返回总书架入口`, missingShelf.length === 0 && wrongShelf.length === 0, `missing=${missingShelf.slice(0, 4).join(",")} wrong=${wrongShelf.slice(0, 2).join(",")}`);
 
       await navigate(`${base}/books/${encodeURIComponent(fromZero)}/chapters/ch01-fangxiang.html`, 800);
       const mobileStyle = await evalJs(`(() => {
@@ -690,8 +763,8 @@ async function main() {
           offlineFinal = await evalJs(`document.getElementById('offlineStatus').textContent`);
           if (offlineFinal.includes("✓ 全库") || offlineFinal.includes("失败")) break;
         }
-        check("一键离线缓存全库并报告真实进度", offlineFinal.includes("✓ 全库 33 本"), offlineFinal);
-        if (offlineFinal.includes("✓ 全库 33 本")) {
+        check("一键离线缓存全库并报告真实进度", offlineFinal.includes(`✓ 全库 ${totalBooks} 本`), offlineFinal);
+        if (offlineFinal.includes(`✓ 全库 ${totalBooks} 本`)) {
           await send("Network.enable");
           await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
           const offlineNav = await navigate(`${base}/books/${encodeURIComponent("百万富翁快车道-交互式教程")}/index.html`, 1100);

@@ -152,7 +152,7 @@ async function runFullCache(client) {
     }
   };
   await Promise.all(Array.from({ length: 6 }, () => worker()));
-  post({ type: "IB_CACHE_DONE", done, total, failed, ok: failed === 0, books: MANIFEST.books || 33, version: VERSION });
+  post({ type: "IB_CACHE_DONE", done, total, failed, ok: failed === 0, books: MANIFEST.books || 66, version: VERSION });
 }
 
 self.addEventListener("message", (event) => {
@@ -163,6 +163,6 @@ self.addEventListener("message", (event) => {
     event.waitUntil(task);
   } else if (data.type === "IB_CACHE_STATUS") {
     const client = event.source;
-    if (client) client.postMessage({ type: "IB_CACHE_INFO", version: VERSION, total: (MANIFEST.full || []).length, books: MANIFEST.books || 33 });
+    if (client) client.postMessage({ type: "IB_CACHE_INFO", version: VERSION, total: (MANIFEST.full || []).length, books: MANIFEST.books || 66 });
   }
 });

@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN" data-ib-theme="light" style="--accent-base: #9a5b32;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="《人体简史》轻量交互式读书笔记：一具身体里的协同与脆弱。4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟建立直觉。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#9a5b32">
+<title>《人体简史》· 通识薄书 — 一具身体里的协同与脆弱</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+
+:root {
+  color-scheme: light;
+  --paper: #f5f1e8;
+  --surface: #fffdf8;
+  --ink: #22272e;
+  --muted: #67717d;
+  --line: #e4dccd;
+  --accent-base: #8a5a2b;
+  --accent: var(--accent-base);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 10%, var(--surface));
+  --ok: #256b4a;
+  --ok-soft: #e7f3ec;
+  --bad: #a33a35;
+  --bad-soft: #fbeceb;
+  --shadow: 0 12px 36px rgba(40, 32, 22, 0.07);
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+[data-ib-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14181d;
+  --surface: #1c2128;
+  --ink: #e8eaed;
+  --muted: #9ca7b3;
+  --line: #303844;
+  --accent: color-mix(in srgb, var(--accent-base) 56%, white);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 20%, var(--surface));
+  --ok: #6acb99;
+  --ok-soft: #173126;
+  --bad: #f08a83;
+  --bad-soft: #351f21;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -5%, var(--accent-soft), transparent 36rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.skip-link:focus { top: 12px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+.crumb {
+  color: var(--muted);
+  font-size: 13px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.top-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ghost-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.ghost-btn:hover { border-color: var(--accent); }
+.ghost-btn:focus-visible,
+.primary-btn:focus-visible,
+.text-btn:focus-visible,
+.toc a:focus-visible,
+.choice:focus-within,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero {
+  max-width: 1120px;
+  margin: 38px auto 30px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.cover {
+  position: relative;
+  width: 136px;
+  height: 178px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px 14px 14px 10px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.16), transparent 45%),
+    linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #1c1612));
+  color: var(--paper);
+  box-shadow: 0 18px 34px color-mix(in srgb, var(--accent) 22%, transparent);
+  font-family: var(--serif);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255,255,255,0.28);
+}
+.cover::after {
+  content: "通识薄书";
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4.4vw, 3.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.byline {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 1.06rem;
+  font-weight: 650;
+}
+.desc {
+  margin: 8px 0 0;
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 84px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.toc h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.toc a:hover { background: color-mix(in srgb, var(--accent-soft) 65%, transparent); }
+.toc a.active { background: var(--accent-soft); color: var(--accent); }
+.toc .num {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.toc .toc-title { flex: 1; min-width: 0; }
+.toc .tick {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.toc a.done .tick { color: var(--ok); font-weight: 800; }
+.toc-note {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.reading { min-width: 0; }
+.chapter {
+  margin: 0 0 24px;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.chapter-num {
+  flex: none;
+  min-width: 48px;
+  color: color-mix(in srgb, var(--accent) 76%, var(--muted));
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.chapter h2 {
+  margin: 3px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  line-height: 1.35;
+}
+.lead {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.85;
+}
+.body-text {
+  margin: 0 0 18px;
+  line-height: 1.95;
+}
+.example {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+}
+.example-tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.example p { margin: 0; line-height: 1.85; }
+.takeaway {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line);
+}
+.takeaway span {
+  flex: none;
+  padding-top: 2px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.takeaway p { margin: 0; font-weight: 650; line-height: 1.75; }
+.quickcheck {
+  margin: 24px 0 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 64%, var(--surface));
+}
+.quickcheck.correct { border-color: color-mix(in srgb, var(--ok) 38%, var(--line)); }
+.quickcheck.wrong { border-color: color-mix(in srgb, var(--bad) 34%, var(--line)); }
+.quickcheck fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quickcheck legend {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  font-weight: 650;
+  line-height: 1.75;
+}
+.quickcheck legend span {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: 2px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.choice:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 5px 0 0;
+  accent-color: var(--accent);
+}
+.choice span { line-height: 1.65; }
+.choice b {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--muted);
+  font-weight: 800;
+}
+.choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.choice.is-right {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.choice.is-right b { color: var(--ok); }
+.choice.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.choice.is-wrong b { color: var(--bad); }
+.check-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.primary-btn {
+  appearance: none;
+  min-height: 38px;
+  padding: 7px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary-btn:hover { filter: brightness(1.04); }
+.text-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.feedback {
+  min-height: 1.6em;
+  margin: 11px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+.feedback.ok { color: var(--ok); }
+.feedback.retry { color: var(--bad); }
+.feedback.hint { color: var(--muted); }
+.closing {
+  margin-top: 8px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.closing h2 {
+  margin: 4px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+.note-prompt { margin: 0 0 14px; color: var(--muted); line-height: 1.8; }
+.closing textarea {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+  resize: vertical;
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.note-meta .good-text { color: var(--ok); }
+.site-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 38px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.site-footer a { color: inherit; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .toc-note { margin-top: 10px; }
+}
+@media (max-width: 680px) {
+  .topbar-inner { padding: 10px 14px; gap: 8px; }
+  .crumb { display: none; }
+  .brand { font-size: 14px; }
+  .hero {
+    margin-top: 26px;
+    padding: 0 16px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover::before { left: 6px; }
+  .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
+  .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
+  .subtitle { font-size: 0.98rem; }
+  .desc { grid-column: 1 / -1; font-size: 14px; }
+  .layout { padding: 0 14px 48px; }
+  .toc { padding: 14px; }
+  .toc ol { grid-template-columns: minmax(0, 1fr); }
+  .toc a { min-height: 44px; }
+  .chapter { padding: 22px 18px; border-radius: 16px; }
+  .chapter-head { gap: 10px; }
+  .chapter-num { min-width: 38px; font-size: 32px; }
+  .quickcheck { padding: 16px; }
+  .choice { min-height: 44px; }
+  .primary-btn, .text-btn, .ghost-btn { min-height: 44px; }
+  .closing { padding: 22px 18px; border-radius: 16px; }
+  .site-footer { padding: 0 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ib-theme");
+    if (t !== "dark" && t !== "light") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-ib-theme", t);
+  } catch (e) {
+    document.documentElement.setAttribute("data-ib-theme", "light");
+  }
+})();
+</script>
+
+<script src="assets/ib-bridge.js"></script>
+<link rel="stylesheet" href="assets/ib-experience.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">书</span><span>交互式书房</span></a>
+    <span class="crumb">通识薄书 · 习惯、成长与健康</span>
+    <div class="top-actions">
+      <span class="progress-chip" id="progressChip" aria-live="polite">0 / 4 已理解</span>
+      <button class="ghost-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="book-title">
+    <div class="cover" aria-hidden="true">身</div>
+    <div>
+      <p class="eyebrow">通识薄书 · 轻量交互式读书笔记</p>
+      <h1 id="book-title">《人体简史》</h1>
+      <p class="byline">比尔·布莱森 著 · Bill Bryson</p>
+      <p class="subtitle">一具身体里的协同与脆弱</p>
+      <p class="desc">从细胞、骨骼到免疫与微生物，轻松理解身体如何协作、又为何会出错。 读完留三句话，不替代原著。</p>
+    </div>
+  </section>
+  <div class="layout">
+    <aside class="toc" aria-label="章节目录">
+      <h2>四站读完</h2>
+      <ol>
+        <li><a href="#ch1" data-toc="ch1"><span class="num">01</span><span class="toc-title">身体是一座共享的生态城</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch2" data-toc="ch2"><span class="num">02</span><span class="toc-title">骨头不是支架，而是一直在翻修</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch3" data-toc="ch3"><span class="num">03</span><span class="toc-title">我们感知的世界是大脑的剪辑</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch4" data-toc="ch4"><span class="num">04</span><span class="toc-title">免疫：会打仗，也要学会收手</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
+      </ol>
+      <p class="toc-note">每章只配 1 道理解题。答对即记为已理解；答错可重选，手记自动保存在本机。</p>
+    </aside>
+    <article class="reading">
+        <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">01</span>
+            <div>
+              <p class="chapter-kicker">短章 1 / 4</p>
+              <h2 id="ch1-title">身体是一座共享的生态城</h2>
+            </div>
+          </header>
+          <p class="lead">别急着把自己想成一座孤岛。从头到脚，人体都和数量庞大的微生物共同生活。</p>
+          <p class="body-text">布莱森把人体写成一座会自我维护、也常出差错的共同体。皮肤、口腔和肠道里，住着大量细菌、真菌等微生物，它们帮助我们分解部分食物成分、合成某些维生素、挤占病原体的落脚处，还参与免疫系统的早期训练。不过，“身上有菌”不等于“有害”：许多常驻成员与人互利，人体细胞和微生物之间既有防御，也有协商。把身体只当作孤立的机器，会漏掉这种协作；但把肠道菌群说成能包治百病，也同样跑得太远。很多关联仍待研究。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>婴儿出生后接触母体和环境中的微生物，肠道菌群逐渐建立；分娩方式、喂养、药物和生活环境都可能影响这个过程。但“菌群决定一生健康”是过度延伸。更准确的说法是：我们拥有一套随生命阶段变化的微生物生态，而不是靠几瓶益生菌就能修好的零件。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>人体不是无菌的孤岛，而是与微生物持续协商的生态系统。</p></div>
+          <form class="quickcheck" data-chapter="ch1" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>既然许多微生物与人体共存，下面哪种说法更贴近本章？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>常驻微生物与人体互利，但失衡或越位可能带来问题</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>微生物只有致病作用，数量越少越好</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>健康的关键就是清除体内所有微生物</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch2" data-chapter="ch2" aria-labelledby="ch2-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">02</span>
+            <div>
+              <p class="chapter-kicker">短章 2 / 4</p>
+              <h2 id="ch2-title">骨头不是支架，而是一直在翻修</h2>
+            </div>
+          </header>
+          <p class="lead">成年后骨头看似定型，内部却在进行持续的拆除、重建和修补。它既是支撑，也是人体重要的活组织。</p>
+          <p class="body-text">骨头外面坚硬，里面却由活细胞、蛋白质和矿物质共同构成。破骨细胞不断吸收旧骨，成骨细胞则铺设新骨，两股力量在受力、激素和营养信号下保持动态平衡；这种重建也发生在骨折愈合时，并让骨骼参与调节血钙。骨髓还是造血工厂，制造红细胞、白细胞和血小板。正因骨头是活组织，长期卧床、活动过少或营养不良会影响骨量，而负重活动和肌力训练能给它有益刺激。骨量变化通常来得缓慢，早期骨质疏松常无明显症状；是否需要检查或治疗，要结合个人风险和专业评估。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>骨头不是一成不变的钢筋混凝土：墙不会按受力悄悄换砖，骨骼却会持续更新。经常跑步或做力量练习的人，受力部位会收到更多重建信号；长期卧床或久坐少动时，刺激减少，骨吸收就可能相对占上风。当然，负荷并非越多越好，超出承受能力也会造成损伤。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>骨骼的健康来自动态平衡，而非一旦长成便固定不变。</p></div>
+          <form class="quickcheck" data-chapter="ch2" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>骨骼一直在重建，为什么长期缺乏活动仍会影响骨量？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>骨头一旦成年就不再发生改变</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>骨的持续重建需要受力等刺激，少了刺激平衡会偏向流失</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>骨髓只负责造血，与骨量高低没有关系</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch3" data-chapter="ch3" aria-labelledby="ch3-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">03</span>
+            <div>
+              <p class="chapter-kicker">短章 3 / 4</p>
+              <h2 id="ch3-title">我们感知的世界是大脑的剪辑</h2>
+            </div>
+          </header>
+          <p class="lead">视网膜把光变成信号，耳朵把振动变成信号；但这些信号如何拼成“看见”和“听见”，还要靠大脑加工。</p>
+          <p class="body-text">眼睛、耳朵等感官像入口，负责把外界的能量转换成神经信号；真正构成知觉的，是大脑对这些信号的筛选、拼接和解释。视网膜上有无感光的盲点，我们平时却很少察觉视野缺了一块，因为大脑会利用周围信息填补。知觉也受经验、注意和预期影响：同一团模糊图像，可能被看成不同东西。记忆同样不是回放录像，而是在每次提取时重新组装，细节可能被后来的信息改写。大脑很会省力，也很会猜；理解这一点，有助于对自己和别人的叙述保留一点谦逊。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>在嘈杂的站台上，你似乎听见有人喊自己的名字，回头才发现不是。听觉系统会结合熟悉的音节和当下期待作出假设，有时猜对，有时误听。这不是耳朵坏了，而是快速加工带来的代价。目击者的坚定记忆也可能与事实有出入。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>感官提供线索，大脑构建知觉；看见与记住都不等于无误差的记录。</p></div>
+          <form class="quickcheck" data-chapter="ch3" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>“我明明看见了”为什么仍可能记错或看错？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>大脑只是被动接收器，感官误差不会影响判断</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>知觉和记忆都包含主动建构，会受注意、经验和后续信息影响</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>只要没有撒谎，回忆就一定是完整客观的</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch4" data-chapter="ch4" aria-labelledby="ch4-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">04</span>
+            <div>
+              <p class="chapter-kicker">短章 4 / 4</p>
+              <h2 id="ch4-title">免疫：会打仗，也要学会收手</h2>
+            </div>
+          </header>
+          <p class="lead">免疫系统既要清除入侵者，也要避免把友军和自家组织当成敌人。边界感，往往和攻击力同样重要。</p>
+          <p class="body-text">免疫系统由多种细胞、组织和分子协作，既能识别并清除病毒、细菌等病原体，也会标记和清除异常细胞。它还需要维持耐受，避免对食物、花粉和常驻微生物大动干戈。反应不足可能让感染或肿瘤更容易得手，反应过度或认错目标，则可能造成过敏、自身免疫病和组织损伤。炎症是这种反应的一部分：短期有助于对抗损伤和感染，长期或失控则会伤及自身。疫苗的作用，是让免疫系统事先认识特定抗原，形成更快的再次应答；但效果受病原体、疫苗类型和个体差异影响。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>皮肤划伤后，局部发红、发热和肿胀，是免疫细胞与炎症介质到场工作的表现；这有助于清除微生物、启动修复。但同样的炎症若持续不退，也可能损伤周围组织。过敏则像把花粉这类通常无害的东西误当大敌。问题不总在“弱”，也可能是“看错”或“刹不住”。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>免疫的强大不只在清除，也在于准确识别和及时收手。</p></div>
+          <form class="quickcheck" data-chapter="ch4" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>为什么“没有炎症”和“炎症越强”都不一定代表更健康？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>免疫只需清除外来病原体，完全不参与修复</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>免疫系统不会把自身组织当成目标</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>适度炎症有助防御修复，过弱或过强都可能有问题</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+      <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
+        <p class="eyebrow">合上书，留三句话</p>
+        <h2 id="notes-title">把理解变成自己的话</h2>
+        <p class="note-prompt">用三句话收尾：哪个身体系统最让你意外？哪一种“常识”其实过于简单？今后你会怎样看待这具会协作、也会出错的身体？</p>
+        <label class="sr-only" for="takeawayNote">三句话手记</label>
+        <textarea id="takeawayNote" data-refit-note="commons-body-brief-history-note" rows="7" placeholder="1. 核心观点……&#10;2. 最颠覆我的是……&#10;3. 明天可以试试……"></textarea>
+        <div class="note-meta">
+          <span data-refit-note-status aria-live="polite">手记只保存在本机浏览器</span>
+          <button class="text-btn" type="button" data-refit-note-clear="commons-body-brief-history-note">清空手记</button>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="site-footer">
+  <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · 4 个短章 / 4 道理解题</span>
+</footer>
+<script>window.COMMONS_BOOK = {"progressKey": "commons-body-brief-history-progress", "chapters": [{"id": "ch1", "title": "身体是一座共享的生态城", "answer": 0, "explain": "许多常驻微生物参与代谢、防御和免疫训练，并非一味有害；问题常出在某些微生物越位、数量或关系失衡。“越少越好”把共生和感染混为一谈，也不符合人体生态的现实。"}, {"id": "ch2", "title": "骨头不是支架，而是一直在翻修", "answer": 1, "explain": "骨骼由活组织构成，受力等因素会影响破骨与成骨活动的平衡；长期少动时，重建可能偏向骨吸收。说骨头成年后不变，或把骨髓与骨组织完全分开，都过于简单。"}, {"id": "ch3", "title": "我们感知的世界是大脑的剪辑", "answer": 1, "explain": "感官只提供部分信号，大脑会主动填补、解释并重组信息；注意、经验和事后信息都可能影响知觉与记忆。因此，真诚并不等于绝对准确，目击也并非天然无误。"}, {"id": "ch4", "title": "免疫：会打仗，也要学会收手", "answer": 2, "explain": "炎症是防御和修复的一部分，并非越强越好；反应太弱可能让感染失控，过强或持续又可能损伤自身。免疫还要识别异常细胞并维持耐受，“只管外来病原体”同样不准确。"}]};</script>
+<script>
+
+(function () {
+  "use strict";
+  var data = window.COMMONS_BOOK;
+  if (!data) return;
+  var docEl = document.documentElement;
+  var answers = {};
+  data.chapters.forEach(function (item) { answers[item.id] = item; });
+  var state = { done: [], answers: {} };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(data.progressKey);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      if (Array.isArray(parsed.done)) {
+        state.done = parsed.done.filter(function (id) { return !!answers[id]; });
+      }
+      if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+    } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function formFor(id) {
+    return document.querySelector('.quickcheck[data-chapter="' + id + '"]');
+  }
+
+  function choicesOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll(".choice"));
+  }
+
+  function inputsOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('input[type="radio"]'));
+  }
+
+  function clearChoiceMarks(form) {
+    choicesOf(form).forEach(function (label) {
+      label.classList.remove("is-picked", "is-right", "is-wrong");
+    });
+  }
+
+  function setFeedback(form, kind, text) {
+    var fb = form.querySelector(".feedback");
+    fb.className = "feedback" + (kind ? " " + kind : "");
+    fb.textContent = text || "";
+  }
+
+  function renderProgress() {
+    var done = state.done.length;
+    var total = data.chapters.length;
+    var chip = document.getElementById("progressChip");
+    if (chip) {
+      chip.textContent = done === total ? "全部理解 ✓" : done + " / " + total + " 已理解";
+      chip.classList.toggle("complete", done === total);
+    }
+    data.chapters.forEach(function (item) {
+      var isDone = state.done.indexOf(item.id) !== -1;
+      var toc = document.querySelector('.toc a[data-toc="' + item.id + '"]');
+      if (toc) {
+        toc.classList.toggle("done", isDone);
+        var tick = toc.querySelector(".tick");
+        if (tick) tick.textContent = isDone ? "✓" : "○";
+        toc.setAttribute("aria-label", (isDone ? "已完成：" : "未完成：") + item.title);
+      }
+      var section = document.getElementById(item.id);
+      if (section) section.classList.toggle("is-done", isDone);
+    });
+  }
+
+  function markCorrect(form, id, restoring) {
+    var answer = answers[id].answer;
+    var inputs = inputsOf(form);
+    clearChoiceMarks(form);
+    inputs.forEach(function (input) {
+      var index = Number(input.value);
+      input.disabled = true;
+      input.checked = index === answer;
+      var label = input.closest(".choice");
+      if (label) label.classList.toggle("is-right", index === answer);
+    });
+    form.classList.remove("wrong");
+    form.classList.add("correct", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = true;
+    if (retry) retry.hidden = false;
+    setFeedback(form, "ok", "答对了。" + answers[id].explain);
+    if (!restoring) {
+      state.answers[id] = { choice: answer, correct: true };
+      if (state.done.indexOf(id) === -1) state.done.push(id);
+      saveState();
+      renderProgress();
+    }
+  }
+
+  function markWrong(form, input, restoring) {
+    var selected = Number(input.value);
+    clearChoiceMarks(form);
+    var label = input.closest(".choice");
+    if (label) label.classList.add("is-wrong", "is-picked");
+    form.classList.remove("correct");
+    form.classList.add("wrong");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "retry", "这个选项不对。再想想，或换一个选项试试。");
+    if (!restoring) {
+      state.answers[form.dataset.chapter] = { choice: selected, correct: false };
+      saveState();
+    }
+  }
+
+  function resetForm(form) {
+    var id = form.dataset.chapter;
+    clearChoiceMarks(form);
+    inputsOf(form).forEach(function (input) {
+      input.disabled = false;
+      input.checked = false;
+    });
+    form.classList.remove("correct", "wrong", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "", "");
+    delete state.answers[id];
+    saveState();
+    var first = inputsOf(form)[0];
+    if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
+  }
+
+  document.querySelectorAll(".quickcheck").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var id = form.dataset.chapter;
+      var picked = form.querySelector('input[type="radio"]:checked');
+      if (!picked) {
+        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        return;
+      }
+      if (Number(picked.value) === answers[id].answer) markCorrect(form, id, false);
+      else markWrong(form, picked, false);
+    });
+    form.addEventListener("change", function (event) {
+      if (!event.target || event.target.type !== "radio") return;
+      clearChoiceMarks(form);
+      var label = event.target.closest(".choice");
+      if (label) label.classList.add("is-picked");
+      form.classList.remove("correct", "wrong", "answered");
+      var submit = form.querySelector(".primary-btn");
+      var retry = form.querySelector(".retry-btn");
+      if (submit) submit.hidden = false;
+      if (retry) retry.hidden = true;
+      setFeedback(form, "", "");
+      delete state.answers[form.dataset.chapter];
+      saveState();
+    });
+    var retryBtn = form.querySelector(".retry-btn");
+    if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
+  });
+
+  function restore() {
+    data.chapters.forEach(function (item) {
+      var saved = state.answers[item.id];
+      if (!saved || typeof saved !== "object") return;
+      var form = formFor(item.id);
+      if (!form) return;
+      var input = form.querySelector('input[type="radio"][value="' + Number(saved.choice) + '"]');
+      if (!input) return;
+      if (saved.correct === true && Number(saved.choice) === item.answer) {
+        markCorrect(form, item.id, true);
+      } else if (saved.correct === false) {
+        input.checked = true;
+        markWrong(form, input, true);
+      }
+    });
+  }
+
+  function syncThemeButton() {
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    var dark = docEl.getAttribute("data-ib-theme") === "dark";
+    btn.textContent = dark ? "☀ 日间" : "☾ 夜读";
+    btn.setAttribute("aria-label", dark ? "切换到日间主题" : "切换到夜读主题");
+    btn.setAttribute("title", dark ? "切换到日间主题" : "切换到夜读主题");
+  }
+
+  var themeBtn = document.getElementById("themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
+      // 轻量书未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
+      try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
+      docEl.setAttribute("data-ib-theme", next);
+      if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
+        window.IBBridge.applyGlobalTheme(next);
+      }
+      syncThemeButton();
+    });
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) {
+      docEl.setAttribute("data-ib-theme", event.newValue);
+      syncThemeButton();
+    }
+  });
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
+  function setActive(id) {
+    tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
+  }
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+      if (visible.length) {
+        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setActive(visible[0].target.id);
+      }
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
+  }
+  tocLinks.forEach(function (a) {
+    a.addEventListener("click", function () { setActive(a.dataset.toc); });
+  });
+
+  loadState();
+  restore();
+  renderProgress();
+  syncThemeButton();
+})();
+
+</script>
+
+<script src="assets/voice-notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN" data-ib-theme="light" style="--accent-base: #7b4b6f;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="《女士品茶》轻量交互式读书笔记：一杯茶里的二十世纪统计学。4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟建立直觉。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#7b4b6f">
+<title>《女士品茶》· 通识薄书 — 一杯茶里的二十世纪统计学</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+
+:root {
+  color-scheme: light;
+  --paper: #f5f1e8;
+  --surface: #fffdf8;
+  --ink: #22272e;
+  --muted: #67717d;
+  --line: #e4dccd;
+  --accent-base: #8a5a2b;
+  --accent: var(--accent-base);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 10%, var(--surface));
+  --ok: #256b4a;
+  --ok-soft: #e7f3ec;
+  --bad: #a33a35;
+  --bad-soft: #fbeceb;
+  --shadow: 0 12px 36px rgba(40, 32, 22, 0.07);
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+[data-ib-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14181d;
+  --surface: #1c2128;
+  --ink: #e8eaed;
+  --muted: #9ca7b3;
+  --line: #303844;
+  --accent: color-mix(in srgb, var(--accent-base) 56%, white);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 20%, var(--surface));
+  --ok: #6acb99;
+  --ok-soft: #173126;
+  --bad: #f08a83;
+  --bad-soft: #351f21;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -5%, var(--accent-soft), transparent 36rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.skip-link:focus { top: 12px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+.crumb {
+  color: var(--muted);
+  font-size: 13px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.top-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ghost-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.ghost-btn:hover { border-color: var(--accent); }
+.ghost-btn:focus-visible,
+.primary-btn:focus-visible,
+.text-btn:focus-visible,
+.toc a:focus-visible,
+.choice:focus-within,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero {
+  max-width: 1120px;
+  margin: 38px auto 30px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.cover {
+  position: relative;
+  width: 136px;
+  height: 178px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px 14px 14px 10px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.16), transparent 45%),
+    linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #1c1612));
+  color: var(--paper);
+  box-shadow: 0 18px 34px color-mix(in srgb, var(--accent) 22%, transparent);
+  font-family: var(--serif);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255,255,255,0.28);
+}
+.cover::after {
+  content: "通识薄书";
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4.4vw, 3.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.byline {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 1.06rem;
+  font-weight: 650;
+}
+.desc {
+  margin: 8px 0 0;
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 84px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.toc h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.toc a:hover { background: color-mix(in srgb, var(--accent-soft) 65%, transparent); }
+.toc a.active { background: var(--accent-soft); color: var(--accent); }
+.toc .num {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.toc .toc-title { flex: 1; min-width: 0; }
+.toc .tick {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.toc a.done .tick { color: var(--ok); font-weight: 800; }
+.toc-note {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.reading { min-width: 0; }
+.chapter {
+  margin: 0 0 24px;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.chapter-num {
+  flex: none;
+  min-width: 48px;
+  color: color-mix(in srgb, var(--accent) 76%, var(--muted));
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.chapter h2 {
+  margin: 3px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  line-height: 1.35;
+}
+.lead {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.85;
+}
+.body-text {
+  margin: 0 0 18px;
+  line-height: 1.95;
+}
+.example {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+}
+.example-tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.example p { margin: 0; line-height: 1.85; }
+.takeaway {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line);
+}
+.takeaway span {
+  flex: none;
+  padding-top: 2px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.takeaway p { margin: 0; font-weight: 650; line-height: 1.75; }
+.quickcheck {
+  margin: 24px 0 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 64%, var(--surface));
+}
+.quickcheck.correct { border-color: color-mix(in srgb, var(--ok) 38%, var(--line)); }
+.quickcheck.wrong { border-color: color-mix(in srgb, var(--bad) 34%, var(--line)); }
+.quickcheck fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quickcheck legend {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  font-weight: 650;
+  line-height: 1.75;
+}
+.quickcheck legend span {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: 2px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.choice:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 5px 0 0;
+  accent-color: var(--accent);
+}
+.choice span { line-height: 1.65; }
+.choice b {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--muted);
+  font-weight: 800;
+}
+.choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.choice.is-right {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.choice.is-right b { color: var(--ok); }
+.choice.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.choice.is-wrong b { color: var(--bad); }
+.check-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.primary-btn {
+  appearance: none;
+  min-height: 38px;
+  padding: 7px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary-btn:hover { filter: brightness(1.04); }
+.text-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.feedback {
+  min-height: 1.6em;
+  margin: 11px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+.feedback.ok { color: var(--ok); }
+.feedback.retry { color: var(--bad); }
+.feedback.hint { color: var(--muted); }
+.closing {
+  margin-top: 8px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.closing h2 {
+  margin: 4px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+.note-prompt { margin: 0 0 14px; color: var(--muted); line-height: 1.8; }
+.closing textarea {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+  resize: vertical;
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.note-meta .good-text { color: var(--ok); }
+.site-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 38px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.site-footer a { color: inherit; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .toc-note { margin-top: 10px; }
+}
+@media (max-width: 680px) {
+  .topbar-inner { padding: 10px 14px; gap: 8px; }
+  .crumb { display: none; }
+  .brand { font-size: 14px; }
+  .hero {
+    margin-top: 26px;
+    padding: 0 16px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover::before { left: 6px; }
+  .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
+  .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
+  .subtitle { font-size: 0.98rem; }
+  .desc { grid-column: 1 / -1; font-size: 14px; }
+  .layout { padding: 0 14px 48px; }
+  .toc { padding: 14px; }
+  .toc ol { grid-template-columns: minmax(0, 1fr); }
+  .toc a { min-height: 44px; }
+  .chapter { padding: 22px 18px; border-radius: 16px; }
+  .chapter-head { gap: 10px; }
+  .chapter-num { min-width: 38px; font-size: 32px; }
+  .quickcheck { padding: 16px; }
+  .choice { min-height: 44px; }
+  .primary-btn, .text-btn, .ghost-btn { min-height: 44px; }
+  .closing { padding: 22px 18px; border-radius: 16px; }
+  .site-footer { padding: 0 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ib-theme");
+    if (t !== "dark" && t !== "light") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-ib-theme", t);
+  } catch (e) {
+    document.documentElement.setAttribute("data-ib-theme", "light");
+  }
+})();
+</script>
+
+<script src="assets/ib-bridge.js"></script>
+<link rel="stylesheet" href="assets/ib-experience.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">书</span><span>交互式书房</span></a>
+    <span class="crumb">通识薄书 · 概率与复杂系统</span>
+    <div class="top-actions">
+      <span class="progress-chip" id="progressChip" aria-live="polite">0 / 4 已理解</span>
+      <button class="ghost-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="book-title">
+    <div class="cover" aria-hidden="true">茶</div>
+    <div>
+      <p class="eyebrow">通识薄书 · 轻量交互式读书笔记</p>
+      <h1 id="book-title">《女士品茶》</h1>
+      <p class="byline">戴维·萨尔斯伯格 著 · David Salsburg</p>
+      <p class="subtitle">一杯茶里的二十世纪统计学</p>
+      <p class="desc">从一杯茶的盲测出发，看小样本、实验设计、贝叶斯与统计革命。 读完留三句话，不替代原著。</p>
+    </div>
+  </section>
+  <div class="layout">
+    <aside class="toc" aria-label="章节目录">
+      <h2>四站读完</h2>
+      <ol>
+        <li><a href="#ch1" data-toc="ch1"><span class="num">01</span><span class="toc-title">八杯茶的盲测：如何检验一种直觉？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch2" data-toc="ch2"><span class="num">02</span><span class="toc-title">小样本与大设计：随机化到底在保护什么？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch3" data-toc="ch3"><span class="num">03</span><span class="toc-title">判错有两种：显著性水平与统计功效</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch4" data-toc="ch4"><span class="num">04</span><span class="toc-title">从频率到信念：贝叶斯怎样更新判断？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
+      </ol>
+      <p class="toc-note">每章只配 1 道理解题。答对即记为已理解；答错可重选，手记自动保存在本机。</p>
+    </aside>
+    <article class="reading">
+        <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">01</span>
+            <div>
+              <p class="chapter-kicker">短章 1 / 4</p>
+              <h2 id="ch1-title">八杯茶的盲测：如何检验一种直觉？</h2>
+            </div>
+          </header>
+          <p class="lead">一位女士声称能分辨先加奶还是先加茶。要检验这句话，靠她的自信不够，得让她面对一场安排好的盲测。</p>
+          <p class="body-text">费希尔在著作中借这位女士提出一套检验思路。桌上准备八杯茶，四杯先倒奶、四杯先倒茶，顺序随机打乱，品茶者事先知道各有四杯，喝完后要指出哪四杯是奶先入。若她其实毫无分辨力，只是随机猜，那么八杯全对只有一种组合，而所有选四杯的可能有七十种，全猜中的概率约为七十分之一。这个概率就是 p 值的雏形：在“没有分辨能力”的原假设下，出现如此好或更好成绩的可能性很小，就构成反对原假设的证据。注意，原假设是“只是猜”，不是“女士在说谎”；实验设计真正需要的，是把猜测规则与可能结果先固定下来。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>设想验证朋友能否盲品出两种咖啡，可以让两种豆子各出四杯，随机编号，只告诉他各有四杯，请他挑出其中四杯。全中不等于百分之百证明他有特殊味觉，也可能是七十分之一的运气；但这样的成绩值得进一步验证。若没全中，也不能立刻断定他毫无能力，样本太小了。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>把猜想变成可算概率的检验：先设无效应，再看数据多意外。</p></div>
+          <form class="quickcheck" data-chapter="ch1" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>在八杯茶、女士事先知道有四杯“奶先入”的设计里，为什么随机打乱上茶顺序很关键？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>为了让女士喝到更多不同口味的茶</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>为了让她即使毫无能力，猜中几杯的概率也有明确基准</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>为了保证女士一定猜不中任何一杯</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch2" data-chapter="ch2" aria-labelledby="ch2-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">02</span>
+            <div>
+              <p class="chapter-kicker">短章 2 / 4</p>
+              <h2 id="ch2-title">小样本与大设计：随机化到底在保护什么？</h2>
+            </div>
+          </header>
+          <p class="lead">只测少数几个人，结论也可信吗？从吉尼斯的“学生”分布到农田试验，小样本问题的答案藏在设计里。</p>
+          <p class="body-text">小样本的麻烦在于波动大：总体没有差异时，两组均值也可能碰巧差得很远。戈塞特在啤酒厂处理小批量数据时，推导出后来以“学生”命名的 t 分布，使小样本下也能判断观察到的差异是否超出抽样波动。费希尔则把重心放在实验设计：将处理随机分配给实验单位，让已知和未知的干扰因素平均而言均衡地分到各组，而不是指望研究者在分析时把它们一一校正；重复足够多的独立单位，再配合合理的分块，才能控制噪声。但随机化不是万能护身符：一次试验未必均衡，分配后有人退出、执行走样或测量带偏，都会侵蚀它带来的保障；小样本即使达到显著，效应估计也常不稳定。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>假设农学家要比较两种肥料，同一块地阳光、土壤肥力并不均匀。若把更肥沃的一半全给甲肥，产量高也说不清功劳归谁。随机分配与分块比较能减少这种偏袒，并让误差可估。还要用盲法：记录者若早知道哪块用了哪种肥，期待可能影响称重。每个设计防护，都在替结论挡住一种替代解释。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>小样本要靠好设计撑腰：随机分配、重复与盲法都在削弱替代解释。</p></div>
+          <form class="quickcheck" data-chapter="ch2" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>某学校想比较两种背诵方法，让甲班用新方法、乙班用旧方法，一学期后比较成绩。即使甲班平均分显著更高，以下哪种担忧最合理？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>分班原本就不同，教师、基础与学习氛围可能才是差异来源</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>只要两班人数相同，因果结论就自动成立</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>成绩是数字，所以不能用统计方法比较</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch3" data-chapter="ch3" aria-labelledby="ch3-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">03</span>
+            <div>
+              <p class="chapter-kicker">短章 3 / 4</p>
+              <h2 id="ch3-title">判错有两种：显著性水平与统计功效</h2>
+            </div>
+          </header>
+          <p class="lead">同一场审判，冤枉好人与放过坏人都是错误。假设检验也有两类错误，而奈曼和皮尔逊把它变成了可预先设定的决策规则。</p>
+          <p class="body-text">以“新药无效”为原假设，如果实际上无效，却因样本波动被判为有效，这是第一类错误；如果其实有效，却因样本不足或噪声太大没被检出，这是第二类错误。奈曼与皮尔逊强调把假设检验看成反复使用的决策程序：先定显著性水平，也就是允许第一类错误的最大概率；再定检验功效，即在真实效应存在时成功检出的概率，它取决于效应大小、样本量、测量精度等因素。这不同于费希尔更偏重把 p 值视为证据强弱的做法。需要分清：不拒绝原假设，只说明当前数据不足以推翻它，不等于证明原假设为真；统计显著也不保证临床或实际价值。两类错误不能同时压到零，研究设计就是权衡代价。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>假设一项小规模新药试验，显著门槛若过松，容易把无效药送入昂贵的三期试验；过严而样本又太小，则可能让有效疗法因一次不显著被搁置。合理做法是事先按预期效果与可接受风险估算样本量，并分清“本轮没检出”与“证明无效”。中途见结果不理想就换指标，会让错误率悄悄膨胀。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>不显著不等于无效应，显著也不等于值得用；先问设计允许哪种错误。</p></div>
+          <form class="quickcheck" data-chapter="ch3" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>一项止疼药的小样本试验未达到预设的显著性水平。以下哪种说法最符合本章的统计逻辑？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>药品无效已被证明，可以停止研究</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>数据未检出可信效果，可能是效应小或研究功效不足，值得扩大样本再评估</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>把显著性门槛从零点零五放宽到零点一，就说明药真的有效</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch4" data-chapter="ch4" aria-labelledby="ch4-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">04</span>
+            <div>
+              <p class="chapter-kicker">短章 4 / 4</p>
+              <h2 id="ch4-title">从频率到信念：贝叶斯怎样更新判断？</h2>
+            </div>
+          </header>
+          <p class="lead">同样一张阳性化验单，在一种病里几乎等于确诊，在另一种病里却多半是虚惊。差别不在检验本身，而在你事先知道多少。</p>
+          <p class="body-text">频率学派把概率看作长期重复中的频率，靠抽样分布评估数据；贝叶斯学派则把未知参数或假设也看作不确定的，允许用先验信念描述已有知识，再用新证据更新。托马斯·贝叶斯与拉普拉斯的思想核心是：后验信念兼顾“原来有多可能”与“这个证据在不同情况下有多常见”。先验不是随心所欲的托词，而是把已有知识或假设明说出来，再用数据修正。这在大数据时代尤其值得记住：数据无法凭空建立因果，模型选择、先验设定与计算方式仍然影响答案。萨尔斯伯格的书以人物和思想串起这段统计史，提醒我们统计方法从来不是唯一定式，而是不同问题下的工具箱。边界是：先验选择、模型假设和小样本都影响结论；贝叶斯不等于更客观，频率方法也不等于更客观。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>假设某病在人群中的患病率为千分之一，检测灵敏度百分之九十九，对健康人的误报率百分之五。若一人检测阳性，他真患病的概率约为百分之二，而非百分之九十九。因为健康人基数太大，百分之五的误报仍会产生大量假阳性。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>证据要结合先验一起读：罕见病的大量检测，假阳性可能比真阳性多。</p></div>
+          <form class="quickcheck" data-chapter="ch4" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>一种罕见病的检测很准确，但某地区发病率极低。若有人检测呈阳性，医生为什么不能只凭结果判断其患病概率很高？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>因为检测一定不可靠，阳性结果没有参考价值</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>因为发病率低与检测结果无关，只需看个人症状</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>因为患病率很低时，即使误报率小，假阳性人数也可能超过真阳性</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+      <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
+        <p class="eyebrow">合上书，留三句话</p>
+        <h2 id="notes-title">把理解变成自己的话</h2>
+        <p class="note-prompt">选一位让你印象最深的统计学家或一个观念，用三句话写下：它要解决什么难题？它依赖什么前提？它怎样改变你现在看待证据的方式？</p>
+        <label class="sr-only" for="takeawayNote">三句话手记</label>
+        <textarea id="takeawayNote" data-refit-note="commons-lady-tasting-tea-note" rows="7" placeholder="1. 核心观点……&#10;2. 最颠覆我的是……&#10;3. 明天可以试试……"></textarea>
+        <div class="note-meta">
+          <span data-refit-note-status aria-live="polite">手记只保存在本机浏览器</span>
+          <button class="text-btn" type="button" data-refit-note-clear="commons-lady-tasting-tea-note">清空手记</button>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="site-footer">
+  <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · 4 个短章 / 4 道理解题</span>
+</footer>
+<script>window.COMMONS_BOOK = {"progressKey": "commons-lady-tasting-tea-progress", "chapters": [{"id": "ch1", "title": "八杯茶的盲测：如何检验一种直觉？", "answer": 1, "explain": "随机化让“纯靠猜”时每种排列机会可计算，全对的概率约为七十分之一，从而知道好成绩有多罕见。第一个选项与检验无关；第三个选项误解随机化，它保证的是公平的概率基准，不是预先决定结果好坏。"}, {"id": "ch2", "title": "小样本与大设计：随机化到底在保护什么？", "answer": 0, "explain": "整班采用不同方法却没有随机分配个人，原有差异会与教学方法混在一起，一学期后的高分未必归功于新方法。第二个选项把人数相等误当随机化，第三个选项则否认数据可被统计比较，都不成立。"}, {"id": "ch3", "title": "判错有两种：显著性水平与统计功效", "answer": 1, "explain": "不拒绝原假设只表明现有证据不足以确认效应，小样本的功效往往有限，不能当成“无效”的证明。第一个选项把未检出当无效应，第三个选项则是事后移动门槛；放宽显著性门槛本身不会让药变有效。"}, {"id": "ch4", "title": "从频率到信念：贝叶斯怎样更新判断？", "answer": 2, "explain": "患病概率同时取决于先验患病率与检测的灵敏度、误报率；在低发病率人群中，少量误报也足以淹没真阳性。第一个选项把概率问题说成检测全不可靠，第二个选项则丢掉了至关重要的基础率信息。"}]};</script>
+<script>
+
+(function () {
+  "use strict";
+  var data = window.COMMONS_BOOK;
+  if (!data) return;
+  var docEl = document.documentElement;
+  var answers = {};
+  data.chapters.forEach(function (item) { answers[item.id] = item; });
+  var state = { done: [], answers: {} };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(data.progressKey);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      if (Array.isArray(parsed.done)) {
+        state.done = parsed.done.filter(function (id) { return !!answers[id]; });
+      }
+      if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+    } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function formFor(id) {
+    return document.querySelector('.quickcheck[data-chapter="' + id + '"]');
+  }
+
+  function choicesOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll(".choice"));
+  }
+
+  function inputsOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('input[type="radio"]'));
+  }
+
+  function clearChoiceMarks(form) {
+    choicesOf(form).forEach(function (label) {
+      label.classList.remove("is-picked", "is-right", "is-wrong");
+    });
+  }
+
+  function setFeedback(form, kind, text) {
+    var fb = form.querySelector(".feedback");
+    fb.className = "feedback" + (kind ? " " + kind : "");
+    fb.textContent = text || "";
+  }
+
+  function renderProgress() {
+    var done = state.done.length;
+    var total = data.chapters.length;
+    var chip = document.getElementById("progressChip");
+    if (chip) {
+      chip.textContent = done === total ? "全部理解 ✓" : done + " / " + total + " 已理解";
+      chip.classList.toggle("complete", done === total);
+    }
+    data.chapters.forEach(function (item) {
+      var isDone = state.done.indexOf(item.id) !== -1;
+      var toc = document.querySelector('.toc a[data-toc="' + item.id + '"]');
+      if (toc) {
+        toc.classList.toggle("done", isDone);
+        var tick = toc.querySelector(".tick");
+        if (tick) tick.textContent = isDone ? "✓" : "○";
+        toc.setAttribute("aria-label", (isDone ? "已完成：" : "未完成：") + item.title);
+      }
+      var section = document.getElementById(item.id);
+      if (section) section.classList.toggle("is-done", isDone);
+    });
+  }
+
+  function markCorrect(form, id, restoring) {
+    var answer = answers[id].answer;
+    var inputs = inputsOf(form);
+    clearChoiceMarks(form);
+    inputs.forEach(function (input) {
+      var index = Number(input.value);
+      input.disabled = true;
+      input.checked = index === answer;
+      var label = input.closest(".choice");
+      if (label) label.classList.toggle("is-right", index === answer);
+    });
+    form.classList.remove("wrong");
+    form.classList.add("correct", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = true;
+    if (retry) retry.hidden = false;
+    setFeedback(form, "ok", "答对了。" + answers[id].explain);
+    if (!restoring) {
+      state.answers[id] = { choice: answer, correct: true };
+      if (state.done.indexOf(id) === -1) state.done.push(id);
+      saveState();
+      renderProgress();
+    }
+  }
+
+  function markWrong(form, input, restoring) {
+    var selected = Number(input.value);
+    clearChoiceMarks(form);
+    var label = input.closest(".choice");
+    if (label) label.classList.add("is-wrong", "is-picked");
+    form.classList.remove("correct");
+    form.classList.add("wrong");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "retry", "这个选项不对。再想想，或换一个选项试试。");
+    if (!restoring) {
+      state.answers[form.dataset.chapter] = { choice: selected, correct: false };
+      saveState();
+    }
+  }
+
+  function resetForm(form) {
+    var id = form.dataset.chapter;
+    clearChoiceMarks(form);
+    inputsOf(form).forEach(function (input) {
+      input.disabled = false;
+      input.checked = false;
+    });
+    form.classList.remove("correct", "wrong", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "", "");
+    delete state.answers[id];
+    saveState();
+    var first = inputsOf(form)[0];
+    if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
+  }
+
+  document.querySelectorAll(".quickcheck").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var id = form.dataset.chapter;
+      var picked = form.querySelector('input[type="radio"]:checked');
+      if (!picked) {
+        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        return;
+      }
+      if (Number(picked.value) === answers[id].answer) markCorrect(form, id, false);
+      else markWrong(form, picked, false);
+    });
+    form.addEventListener("change", function (event) {
+      if (!event.target || event.target.type !== "radio") return;
+      clearChoiceMarks(form);
+      var label = event.target.closest(".choice");
+      if (label) label.classList.add("is-picked");
+      form.classList.remove("correct", "wrong", "answered");
+      var submit = form.querySelector(".primary-btn");
+      var retry = form.querySelector(".retry-btn");
+      if (submit) submit.hidden = false;
+      if (retry) retry.hidden = true;
+      setFeedback(form, "", "");
+      delete state.answers[form.dataset.chapter];
+      saveState();
+    });
+    var retryBtn = form.querySelector(".retry-btn");
+    if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
+  });
+
+  function restore() {
+    data.chapters.forEach(function (item) {
+      var saved = state.answers[item.id];
+      if (!saved || typeof saved !== "object") return;
+      var form = formFor(item.id);
+      if (!form) return;
+      var input = form.querySelector('input[type="radio"][value="' + Number(saved.choice) + '"]');
+      if (!input) return;
+      if (saved.correct === true && Number(saved.choice) === item.answer) {
+        markCorrect(form, item.id, true);
+      } else if (saved.correct === false) {
+        input.checked = true;
+        markWrong(form, input, true);
+      }
+    });
+  }
+
+  function syncThemeButton() {
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    var dark = docEl.getAttribute("data-ib-theme") === "dark";
+    btn.textContent = dark ? "☀ 日间" : "☾ 夜读";
+    btn.setAttribute("aria-label", dark ? "切换到日间主题" : "切换到夜读主题");
+    btn.setAttribute("title", dark ? "切换到日间主题" : "切换到夜读主题");
+  }
+
+  var themeBtn = document.getElementById("themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
+      // 轻量书未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
+      try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
+      docEl.setAttribute("data-ib-theme", next);
+      if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
+        window.IBBridge.applyGlobalTheme(next);
+      }
+      syncThemeButton();
+    });
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) {
+      docEl.setAttribute("data-ib-theme", event.newValue);
+      syncThemeButton();
+    }
+  });
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
+  function setActive(id) {
+    tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
+  }
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+      if (visible.length) {
+        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setActive(visible[0].target.id);
+      }
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
+  }
+  tocLinks.forEach(function (a) {
+    a.addEventListener("click", function () { setActive(a.dataset.toc); });
+  });
+
+  loadState();
+  restore();
+  renderProgress();
+  syncThemeButton();
+})();
+
+</script>
+
+<script src="assets/voice-notes.js"></script>
+</body>
+</html>

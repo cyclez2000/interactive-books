@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""将全站共享脚本/样式幂等同步并注入全部 33 本书，同时生成手记定位索引。
+"""将全站共享脚本/样式幂等同步并注入全部书籍，同时生成手记定位索引。
 
 用法：python tools/sync_experience.py [--check]
 """

@@ -21,6 +21,8 @@ from lxml import html as LH
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = ROOT / "books"
+EXPECTED_BOOKS = 66
+EXPECTED_BOOK_HTML = 398
 MASTER_ASSETS = {
     "voice-notes.js": ROOT / "tools" / "voice-notes.js",
     "ib-bridge.js": ROOT / "tools" / "ib-bridge.js",
@@ -68,7 +70,7 @@ def local_target(base_file: Path, raw: str) -> Path | None:
 
 
 def book_html_files() -> list[Path]:
-    # 快车道已接入统一书房体验，不再作豁免；全部 33 本纳入完整校验。
+    # 快车道与全部通识薄书都已接入统一书房体验，全部纳入完整校验。
     return sorted(BOOKS_DIR.rglob("*.html"))
 
 
@@ -130,26 +132,36 @@ def check_js() -> list[str]:
     html_files = book_html_files()
     html_files.append(ROOT / "index.html")
     import tempfile
-    with tempfile.TemporaryDirectory(prefix="ib-inline-") as td:
-        for f in html_files:
-            try:
-                tree = LH.fromstring(f.read_text(encoding="utf-8"))
-            except Exception:
+    tmp_root = ROOT / "_build"
+    tmp_root.mkdir(exist_ok=True)
+    for f in html_files:
+        try:
+            tree = LH.fromstring(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for i, sc in enumerate(tree.xpath("//script[not(@src)]")):
+            typ = (sc.get("type") or "").lower()
+            if typ in ("application/json", "application/ld+json", "text/template", "text/html"):
                 continue
-            for i, sc in enumerate(tree.xpath("//script[not(@src)]")):
-                typ = (sc.get("type") or "").lower()
-                if typ in ("application/json", "application/ld+json", "text/template", "text/html"):
-                    continue
-                code = sc.text or ""
-                if not code.strip():
-                    continue
-                suffix = ".mjs" if typ == "module" else ".js"
-                tp = Path(td) / f"s{i}{suffix}"
-                tp.write_text(code, encoding="utf-8")
+            code = sc.text or ""
+            if not code.strip():
+                continue
+            suffix = ".mjs" if typ == "module" else ".js"
+            # 只创建临时文件，不创建子目录：某些受限 Windows 沙箱禁止新建目录。
+            fd, tmp_name = tempfile.mkstemp(prefix="ib-inline-", suffix=suffix, dir=str(tmp_root))
+            tp = Path(tmp_name)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(code)
                 r = subprocess.run([node, "--check", str(tp)], capture_output=True, text=True, encoding="utf-8", errors="ignore")
                 if r.returncode != 0:
                     last = r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "syntax error"
                     errs.append(f"INLINE JS {f.relative_to(ROOT)} script#{i}: {last}")
+            finally:
+                try:
+                    tp.unlink()
+                except OSError:
+                    pass
     return errs
 
 
@@ -157,9 +169,12 @@ def check_bookshelf() -> list[str]:
     errs: list[str] = []
     s = (ROOT / "index.html").read_text(encoding="utf-8")
     rows = re.findall(r'^\s*(\{"dir".*\}),?\s*$', s, re.M)
-    if len(rows) != 34:
-        errs.append(f"BOOKS entries = {len(rows)} (expected 34)")
-    required_terms = ["黄仁宇", "彼得·蒂尔", "克里斯坦森", "詹姆斯·克利尔", "彼得·阿提亚", "拉姆·查兰", "马尔基尔", "格雷厄姆", "李航", "尼克·莱恩"]
+    if len(rows) != EXPECTED_BOOKS:
+        errs.append(f"BOOKS entries = {len(rows)} (expected {EXPECTED_BOOKS})")
+    required_terms = [
+        "黄仁宇", "彼得·蒂尔", "克里斯坦森", "詹姆斯·克利尔", "彼得·阿提亚", "拉姆·查兰",
+        "马尔基尔", "格雷厄姆", "李航", "尼克·莱恩", "卡尼曼", "费孝通", "贡布里希", "罗翔", "博格",
+    ]
     combined: list[str] = []
     for r in rows:
         try:
@@ -185,8 +200,8 @@ def check_bookshelf() -> list[str]:
 def check_refit_assets() -> list[str]:
     errs: list[str] = []
     books = sorted(p for p in BOOKS_DIR.iterdir() if p.is_dir())
-    if len(books) != 34:
-        errs.append(f"book directories = {len(books)} (expected 34)")
+    if len(books) != EXPECTED_BOOKS:
+        errs.append(f"book directories = {len(books)} (expected {EXPECTED_BOOKS})")
     masters = {name: path.read_text(encoding="utf-8") for name, path in MASTER_ASSETS.items()}
     html_count = 0
     for book in books:
@@ -207,8 +222,8 @@ def check_refit_assets() -> list[str]:
                 errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-experience.css 注入")
             if f'{prefix}voice-notes.js' not in text:
                 errs.append(f"{page.relative_to(ROOT)}: 缺少 voice-notes.js 注入")
-    if html_count != 366:
-        errs.append(f"book HTML count = {html_count} (expected 366)")
+    if html_count != EXPECTED_BOOK_HTML:
+        errs.append(f"book HTML count = {html_count} (expected {EXPECTED_BOOK_HTML})")
     note_index = ROOT / "assets" / "ib-note-index.js"
     if not note_index.exists() or note_index.stat().st_size < 1000:
         errs.append("assets/ib-note-index.js 缺失或为空")
@@ -272,7 +287,7 @@ def main() -> int:
         ("本地链接与资源", check_links()),
         ("JavaScript 语法", check_js()),
         ("首页 BOOKS 数据与检索索引", check_bookshelf()),
-        ("共享体验资源（全部 34 本）", check_refit_assets()),
+        (f"共享体验资源（全部 {EXPECTED_BOOKS} 本）", check_refit_assets()),
         ("PWA 资产与离线清单", check_pwa()),
     ]
     total = 0

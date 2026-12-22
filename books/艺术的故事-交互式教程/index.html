@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN" data-ib-theme="light" style="--accent-base: #9a4a38;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="《艺术的故事》轻量交互式读书笔记：没有艺术，只有艺术家。4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟建立直觉。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#9a4a38">
+<title>《艺术的故事》· 通识薄书 — 没有艺术，只有艺术家</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+
+:root {
+  color-scheme: light;
+  --paper: #f5f1e8;
+  --surface: #fffdf8;
+  --ink: #22272e;
+  --muted: #67717d;
+  --line: #e4dccd;
+  --accent-base: #8a5a2b;
+  --accent: var(--accent-base);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 10%, var(--surface));
+  --ok: #256b4a;
+  --ok-soft: #e7f3ec;
+  --bad: #a33a35;
+  --bad-soft: #fbeceb;
+  --shadow: 0 12px 36px rgba(40, 32, 22, 0.07);
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+[data-ib-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14181d;
+  --surface: #1c2128;
+  --ink: #e8eaed;
+  --muted: #9ca7b3;
+  --line: #303844;
+  --accent: color-mix(in srgb, var(--accent-base) 56%, white);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 20%, var(--surface));
+  --ok: #6acb99;
+  --ok-soft: #173126;
+  --bad: #f08a83;
+  --bad-soft: #351f21;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -5%, var(--accent-soft), transparent 36rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.skip-link:focus { top: 12px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+.crumb {
+  color: var(--muted);
+  font-size: 13px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.top-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ghost-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.ghost-btn:hover { border-color: var(--accent); }
+.ghost-btn:focus-visible,
+.primary-btn:focus-visible,
+.text-btn:focus-visible,
+.toc a:focus-visible,
+.choice:focus-within,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero {
+  max-width: 1120px;
+  margin: 38px auto 30px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.cover {
+  position: relative;
+  width: 136px;
+  height: 178px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px 14px 14px 10px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.16), transparent 45%),
+    linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #1c1612));
+  color: var(--paper);
+  box-shadow: 0 18px 34px color-mix(in srgb, var(--accent) 22%, transparent);
+  font-family: var(--serif);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255,255,255,0.28);
+}
+.cover::after {
+  content: "通识薄书";
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4.4vw, 3.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.byline {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 1.06rem;
+  font-weight: 650;
+}
+.desc {
+  margin: 8px 0 0;
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 84px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.toc h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.toc a:hover { background: color-mix(in srgb, var(--accent-soft) 65%, transparent); }
+.toc a.active { background: var(--accent-soft); color: var(--accent); }
+.toc .num {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.toc .toc-title { flex: 1; min-width: 0; }
+.toc .tick {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.toc a.done .tick { color: var(--ok); font-weight: 800; }
+.toc-note {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.reading { min-width: 0; }
+.chapter {
+  margin: 0 0 24px;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.chapter-num {
+  flex: none;
+  min-width: 48px;
+  color: color-mix(in srgb, var(--accent) 76%, var(--muted));
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.chapter h2 {
+  margin: 3px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  line-height: 1.35;
+}
+.lead {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.85;
+}
+.body-text {
+  margin: 0 0 18px;
+  line-height: 1.95;
+}
+.example {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+}
+.example-tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.example p { margin: 0; line-height: 1.85; }
+.takeaway {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line);
+}
+.takeaway span {
+  flex: none;
+  padding-top: 2px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.takeaway p { margin: 0; font-weight: 650; line-height: 1.75; }
+.quickcheck {
+  margin: 24px 0 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 64%, var(--surface));
+}
+.quickcheck.correct { border-color: color-mix(in srgb, var(--ok) 38%, var(--line)); }
+.quickcheck.wrong { border-color: color-mix(in srgb, var(--bad) 34%, var(--line)); }
+.quickcheck fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quickcheck legend {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  font-weight: 650;
+  line-height: 1.75;
+}
+.quickcheck legend span {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: 2px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.choice:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 5px 0 0;
+  accent-color: var(--accent);
+}
+.choice span { line-height: 1.65; }
+.choice b {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--muted);
+  font-weight: 800;
+}
+.choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.choice.is-right {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.choice.is-right b { color: var(--ok); }
+.choice.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.choice.is-wrong b { color: var(--bad); }
+.check-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.primary-btn {
+  appearance: none;
+  min-height: 38px;
+  padding: 7px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary-btn:hover { filter: brightness(1.04); }
+.text-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.feedback {
+  min-height: 1.6em;
+  margin: 11px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+.feedback.ok { color: var(--ok); }
+.feedback.retry { color: var(--bad); }
+.feedback.hint { color: var(--muted); }
+.closing {
+  margin-top: 8px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.closing h2 {
+  margin: 4px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+.note-prompt { margin: 0 0 14px; color: var(--muted); line-height: 1.8; }
+.closing textarea {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+  resize: vertical;
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.note-meta .good-text { color: var(--ok); }
+.site-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 38px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.site-footer a { color: inherit; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .toc-note { margin-top: 10px; }
+}
+@media (max-width: 680px) {
+  .topbar-inner { padding: 10px 14px; gap: 8px; }
+  .crumb { display: none; }
+  .brand { font-size: 14px; }
+  .hero {
+    margin-top: 26px;
+    padding: 0 16px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover::before { left: 6px; }
+  .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
+  .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
+  .subtitle { font-size: 0.98rem; }
+  .desc { grid-column: 1 / -1; font-size: 14px; }
+  .layout { padding: 0 14px 48px; }
+  .toc { padding: 14px; }
+  .toc ol { grid-template-columns: minmax(0, 1fr); }
+  .toc a { min-height: 44px; }
+  .chapter { padding: 22px 18px; border-radius: 16px; }
+  .chapter-head { gap: 10px; }
+  .chapter-num { min-width: 38px; font-size: 32px; }
+  .quickcheck { padding: 16px; }
+  .choice { min-height: 44px; }
+  .primary-btn, .text-btn, .ghost-btn { min-height: 44px; }
+  .closing { padding: 22px 18px; border-radius: 16px; }
+  .site-footer { padding: 0 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ib-theme");
+    if (t !== "dark" && t !== "light") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-ib-theme", t);
+  } catch (e) {
+    document.documentElement.setAttribute("data-ib-theme", "light");
+  }
+})();
+</script>
+
+<script src="assets/ib-bridge.js"></script>
+<link rel="stylesheet" href="assets/ib-experience.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">书</span><span>交互式书房</span></a>
+    <span class="crumb">通识薄书 · 文学与艺术</span>
+    <div class="top-actions">
+      <span class="progress-chip" id="progressChip" aria-live="polite">0 / 4 已理解</span>
+      <button class="ghost-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="book-title">
+    <div class="cover" aria-hidden="true">艺</div>
+    <div>
+      <p class="eyebrow">通识薄书 · 轻量交互式读书笔记</p>
+      <h1 id="book-title">《艺术的故事》</h1>
+      <p class="byline">贡布里希 著 · E. H. Gombrich</p>
+      <p class="subtitle">没有艺术，只有艺术家</p>
+      <p class="desc">从洞穴壁画到现代主义，理解艺术家如何回应时代问题，而不只背名作。 读完留三句话，不替代原著。</p>
+    </div>
+  </section>
+  <div class="layout">
+    <aside class="toc" aria-label="章节目录">
+      <h2>四站读完</h2>
+      <ol>
+        <li><a href="#ch1" data-toc="ch1"><span class="num">01</span><span class="toc-title">「没有艺术，只有艺术家」在说什么？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch2" data-toc="ch2"><span class="num">02</span><span class="toc-title">埃及人画得“不像”，是因为不会画吗？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch3" data-toc="ch3"><span class="num">03</span><span class="toc-title">从埃及到现代：艺术是在一路进步吗？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch4" data-toc="ch4"><span class="num">04</span><span class="toc-title">看完《艺术的故事》，怎样重新看一幅画？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
+      </ol>
+      <p class="toc-note">每章只配 1 道理解题。答对即记为已理解；答错可重选，手记自动保存在本机。</p>
+    </aside>
+    <article class="reading">
+        <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">01</span>
+            <div>
+              <p class="chapter-kicker">短章 1 / 4</p>
+              <h2 id="ch1-title">「没有艺术，只有艺术家」在说什么？</h2>
+            </div>
+          </header>
+          <p class="lead">这句话常被当成惊世骇俗的口号；放回原书开篇，它更像一次提醒：别再对着“艺术”这个大词发愣。</p>
+          <p class="body-text">贡布里希一开篇就拆掉一个习惯：人们说“艺术”，仿佛它是一种叫得出名字、有固定标准的珍奇之物，于是站在作品前先紧张，怕自己不懂。他偏说，真正存在的是一个个具体的人——画画的人、雕塑的人、造房子的人；他们各有要回应的任务、雇主、信仰和同行的做法。“艺术”一词在历史上很多时候更接近“技艺”。因此，《艺术的故事》不先从美的本质下定义，而是带读者去看某位艺术家面对什么难题、从哪里学到办法、又在哪里改动了一点。这不是说好坏无所谓，也不是说随手涂鸦都成了杰作；它只是把评价的起点，从抽象的大写“艺术”拉回到具体作品与有血有肉的作者。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>看一幅中世纪祭坛画，如果你先问“这位画家为什么把人物画得这么平面，还让他们悬在金色背景上”，就会开始注意它要服务的是教堂里的礼仪与信仰，而不是画室里的解剖考试。问题一换，轻慢就变成了好奇。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>少问“这算不算艺术”，多问“谁在什么处境里做了什么”。</p></div>
+          <form class="quickcheck" data-chapter="ch1" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>贡布里希说“没有艺术，只有艺术家”，最贴近他本意的是哪一项？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>凡是艺术家做的都自动是好作品</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>该谈具体的人如何创作，而不是膜拜抽象的“艺术”</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>艺术史只研究画家的生平，不必细看作品</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch2" data-chapter="ch2" aria-labelledby="ch2-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">02</span>
+            <div>
+              <p class="chapter-kicker">短章 2 / 4</p>
+              <h2 id="ch2-title">埃及人画得“不像”，是因为不会画吗？</h2>
+            </div>
+          </header>
+          <p class="lead">把古埃及墓室壁画跟照片比，很容易得出“技术落后”；可他们追求的，也许根本不是照相机式的像。</p>
+          <p class="body-text">在贡布里希的讲述里，艺术的“像”从来不是单一靶子。古埃及画家为了让形象清楚、完好地留在墓室里，常把人画成最能辨认各部分的样子：侧面的头配正面的眼睛，正面的肩膀配侧转的双腿。这不是观察失败，而是一种安排——把最重要的信息明白地摆出来。后来的希腊画家才逐步发展出缩短法一类让人物看起来站在空间里的办法。即便在那之后，中世纪艺术又常把人物画得平面而庄严，为的是让神圣的故事一眼可读。每种做法都对应一套关于图像该做什么的想法；拿写实程度当唯一尺子，就会把不同的成就误判为同一把梯子上的落后台阶。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>设想一位埃及画师受托装饰墓壁。他若把一条胳膊画得被身体挡住，或只让人脸转过一半，图像便少了那种完整与恒常感。他要的是让逝者在另一个世界也稳定地“在场”，而不是截取街上走过的一瞬。说他不写实可以；说“不会写实”，却是拿现代照相去为难另一种目的。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>先问作品想达成什么，再判断它做得好不好。</p></div>
+          <form class="quickcheck" data-chapter="ch2" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>为什么不能把古埃及人物画简单判定为“不成熟的写实”？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>因为埃及人并不在意图像能否清楚传达</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>因为写实与否对任何时代的艺术都毫无意义</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>因为那些程式服务于清晰、恒久的墓葬与信仰目的</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch3" data-chapter="ch3" aria-labelledby="ch3-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">03</span>
+            <div>
+              <p class="chapter-kicker">短章 3 / 4</p>
+              <h2 id="ch3-title">从埃及到现代：艺术是在一路进步吗？</h2>
+            </div>
+          </header>
+          <p class="lead">把艺术史读成“越画越像、越画越自由”的跑道很省事，可许多真正的变化也会因此被漏掉。</p>
+          <p class="body-text">把艺术史想成一条从“画不像”通往“画得像”、再通往“自由抽象”的大道，会漏掉真正的变化：希腊人发展缩短法与明暗，是为让人物在画面里站得更可信；中世纪把比例与深度让位给神圣秩序；文艺复兴重新发现古典与透视，回应的是新的城市、赞助与观看需求；到了近现代，摄影等新媒介又改变了画家必须回答的问题。每一站都有所得，也有所舍，而不是在同一张考卷上逐级加分。书名叫“故事”，本身就提示这是一条经过作者选择与串联的叙事。贡布里希提醒读者别用今天的口味苛责过去，但这部书仍主要沿欧洲经典展开，带着成书时代的视角；把它当一张好用的导游图，而非全部疆域，才不至于把故事误认成定律。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>站在文艺复兴的透视画前，不妨承认它解决“从固定视点看空间”很出色；再去看北宋山水长卷或非洲面具，若只量它们有多像照片，就看不见各自要处理的空间、信仰与仪式。反过来，也不能因为要尊重差异，就断言匠心与成就完全无从比较。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>风格变化是换问题、换取舍，不是单线升级。</p></div>
+          <form class="quickcheck" data-chapter="ch3" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>下面哪种看法最符合本章对“艺术史不是单线进步”的理解？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>各时代以不同方法回应不同问题，得失须放回语境判断</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>写实是最低阶段，抽象是最高阶段</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>既然没有进步，所有作品的价值就都相同</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch4" data-chapter="ch4" aria-labelledby="ch4-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">04</span>
+            <div>
+              <p class="chapter-kicker">短章 4 / 4</p>
+              <h2 id="ch4-title">看完《艺术的故事》，怎样重新看一幅画？</h2>
+            </div>
+          </header>
+          <p class="lead">合上书，最该留下的不是一张名作清单，而是一种看画的方法，以及对自己眼光的警觉。</p>
+          <p class="body-text">贡布里希希望读者获得的是“眼光”，而不是背着标签进美术馆：先弄清作品所在的时代给艺术家出了什么题，再看他是沿用成规，还是巧妙地改动了它；也留意自己的意外与不适，因为那往往暴露了从当下口味来的成见。后来在《艺术与错觉》中，他更系统地拆穿了“天真之眼”：我们总是带着预期去观看，而好作品会修正这些预期。不过，这套方法也有边界：导览书替代不了你与原作的照面，一部有选择的“故事”也难免漏掉很多重要的创作者，后来的批评就指向它对女性艺术家与欧洲之外艺术的忽略。读到动人处，最好再找别的材料、别的讲述来对照，让入门书为你领路，而不是把你锁在一条走廊里。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>面对一幅现代抽象画，你第一反应是“这我也能画”。先别停在这里：画家在跟哪一套传统较劲？他为什么放弃讲故事和塑造体积？补上这层背景，你未必马上喜欢它，却可能从“像不像”之外说出它想让你注意什么，也看清自己的标准站在哪里。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>带着问题去看画，也带着怀疑去看导游书。</p></div>
+          <form class="quickcheck" data-chapter="ch4" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>用贡布里希的方式看一件让你“不舒服”的新作品，第一步最合适做什么？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>立刻断定它不如古典名作成熟</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>先弄清它回应什么难题，并反省自己的观看习惯</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>记住权威给的结论，免得被自己的感受误导</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+      <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
+        <p class="eyebrow">合上书，留三句话</p>
+        <h2 id="notes-title">把理解变成自己的话</h2>
+        <p class="note-prompt">用三句话手记：你曾用“像不像”评判过哪件作品？若改问作者当时想解决什么难题，你的评价会怎样变化？还有哪件非西方或当代作品，你想用这种眼光重看？</p>
+        <label class="sr-only" for="takeawayNote">三句话手记</label>
+        <textarea id="takeawayNote" data-refit-note="commons-story-of-art-note" rows="7" placeholder="1. 核心观点……&#10;2. 最颠覆我的是……&#10;3. 明天可以试试……"></textarea>
+        <div class="note-meta">
+          <span data-refit-note-status aria-live="polite">手记只保存在本机浏览器</span>
+          <button class="text-btn" type="button" data-refit-note-clear="commons-story-of-art-note">清空手记</button>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="site-footer">
+  <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · 4 个短章 / 4 道理解题</span>
+</footer>
+<script>window.COMMONS_BOOK = {"progressKey": "commons-story-of-art-progress", "chapters": [{"id": "ch1", "title": "「没有艺术，只有艺术家」在说什么？", "answer": 1, "explain": "他要拆掉的是把“艺术”当成神秘实体的习惯，而非取消判断：作品仍要被认真看，艺术家也有各自的难题与高下。第一项把“没有大写艺术”误读成“什么都算”，第三项又把它窄化为传记，都不符合原意。"}, {"id": "ch2", "title": "埃及人画得“不像”，是因为不会画吗？", "answer": 2, "explain": "埃及画法是有意选择的视觉安排，为墓葬与信仰服务，并非写实能力不足。第一项与事实相反，第二项走向另一个极端：写实不是唯一标准，却仍是理解某些艺术的重要线索。"}, {"id": "ch3", "title": "从埃及到现代：艺术是在一路进步吗？", "answer": 0, "explain": "不同目的会催生不同取舍，透视与平面程式各有长处，不能排成同一把进步尺。第二项把线性阶梯倒过来仍是阶梯；第三项则把“不能单线排名”偷换成“完全没有高下”。"}, {"id": "ch4", "title": "看完《艺术的故事》，怎样重新看一幅画？", "answer": 1, "explain": "先重建作者的处境与问题，再观察自己的预期如何被触动或冒犯，才可能真正看见作品；这并不要求你必须喜欢它。第一项拿旧标准一票否决，第三项把判断外包给权威，都停在了观看之前。"}]};</script>
+<script>
+
+(function () {
+  "use strict";
+  var data = window.COMMONS_BOOK;
+  if (!data) return;
+  var docEl = document.documentElement;
+  var answers = {};
+  data.chapters.forEach(function (item) { answers[item.id] = item; });
+  var state = { done: [], answers: {} };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(data.progressKey);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      if (Array.isArray(parsed.done)) {
+        state.done = parsed.done.filter(function (id) { return !!answers[id]; });
+      }
+      if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+    } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function formFor(id) {
+    return document.querySelector('.quickcheck[data-chapter="' + id + '"]');
+  }
+
+  function choicesOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll(".choice"));
+  }
+
+  function inputsOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('input[type="radio"]'));
+  }
+
+  function clearChoiceMarks(form) {
+    choicesOf(form).forEach(function (label) {
+      label.classList.remove("is-picked", "is-right", "is-wrong");
+    });
+  }
+
+  function setFeedback(form, kind, text) {
+    var fb = form.querySelector(".feedback");
+    fb.className = "feedback" + (kind ? " " + kind : "");
+    fb.textContent = text || "";
+  }
+
+  function renderProgress() {
+    var done = state.done.length;
+    var total = data.chapters.length;
+    var chip = document.getElementById("progressChip");
+    if (chip) {
+      chip.textContent = done === total ? "全部理解 ✓" : done + " / " + total + " 已理解";
+      chip.classList.toggle("complete", done === total);
+    }
+    data.chapters.forEach(function (item) {
+      var isDone = state.done.indexOf(item.id) !== -1;
+      var toc = document.querySelector('.toc a[data-toc="' + item.id + '"]');
+      if (toc) {
+        toc.classList.toggle("done", isDone);
+        var tick = toc.querySelector(".tick");
+        if (tick) tick.textContent = isDone ? "✓" : "○";
+        toc.setAttribute("aria-label", (isDone ? "已完成：" : "未完成：") + item.title);
+      }
+      var section = document.getElementById(item.id);
+      if (section) section.classList.toggle("is-done", isDone);
+    });
+  }
+
+  function markCorrect(form, id, restoring) {
+    var answer = answers[id].answer;
+    var inputs = inputsOf(form);
+    clearChoiceMarks(form);
+    inputs.forEach(function (input) {
+      var index = Number(input.value);
+      input.disabled = true;
+      input.checked = index === answer;
+      var label = input.closest(".choice");
+      if (label) label.classList.toggle("is-right", index === answer);
+    });
+    form.classList.remove("wrong");
+    form.classList.add("correct", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = true;
+    if (retry) retry.hidden = false;
+    setFeedback(form, "ok", "答对了。" + answers[id].explain);
+    if (!restoring) {
+      state.answers[id] = { choice: answer, correct: true };
+      if (state.done.indexOf(id) === -1) state.done.push(id);
+      saveState();
+      renderProgress();
+    }
+  }
+
+  function markWrong(form, input, restoring) {
+    var selected = Number(input.value);
+    clearChoiceMarks(form);
+    var label = input.closest(".choice");
+    if (label) label.classList.add("is-wrong", "is-picked");
+    form.classList.remove("correct");
+    form.classList.add("wrong");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "retry", "这个选项不对。再想想，或换一个选项试试。");
+    if (!restoring) {
+      state.answers[form.dataset.chapter] = { choice: selected, correct: false };
+      saveState();
+    }
+  }
+
+  function resetForm(form) {
+    var id = form.dataset.chapter;
+    clearChoiceMarks(form);
+    inputsOf(form).forEach(function (input) {
+      input.disabled = false;
+      input.checked = false;
+    });
+    form.classList.remove("correct", "wrong", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "", "");
+    delete state.answers[id];
+    saveState();
+    var first = inputsOf(form)[0];
+    if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
+  }
+
+  document.querySelectorAll(".quickcheck").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var id = form.dataset.chapter;
+      var picked = form.querySelector('input[type="radio"]:checked');
+      if (!picked) {
+        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        return;
+      }
+      if (Number(picked.value) === answers[id].answer) markCorrect(form, id, false);
+      else markWrong(form, picked, false);
+    });
+    form.addEventListener("change", function (event) {
+      if (!event.target || event.target.type !== "radio") return;
+      clearChoiceMarks(form);
+      var label = event.target.closest(".choice");
+      if (label) label.classList.add("is-picked");
+      form.classList.remove("correct", "wrong", "answered");
+      var submit = form.querySelector(".primary-btn");
+      var retry = form.querySelector(".retry-btn");
+      if (submit) submit.hidden = false;
+      if (retry) retry.hidden = true;
+      setFeedback(form, "", "");
+      delete state.answers[form.dataset.chapter];
+      saveState();
+    });
+    var retryBtn = form.querySelector(".retry-btn");
+    if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
+  });
+
+  function restore() {
+    data.chapters.forEach(function (item) {
+      var saved = state.answers[item.id];
+      if (!saved || typeof saved !== "object") return;
+      var form = formFor(item.id);
+      if (!form) return;
+      var input = form.querySelector('input[type="radio"][value="' + Number(saved.choice) + '"]');
+      if (!input) return;
+      if (saved.correct === true && Number(saved.choice) === item.answer) {
+        markCorrect(form, item.id, true);
+      } else if (saved.correct === false) {
+        input.checked = true;
+        markWrong(form, input, true);
+      }
+    });
+  }
+
+  function syncThemeButton() {
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    var dark = docEl.getAttribute("data-ib-theme") === "dark";
+    btn.textContent = dark ? "☀ 日间" : "☾ 夜读";
+    btn.setAttribute("aria-label", dark ? "切换到日间主题" : "切换到夜读主题");
+    btn.setAttribute("title", dark ? "切换到日间主题" : "切换到夜读主题");
+  }
+
+  var themeBtn = document.getElementById("themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
+      // 轻量书未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
+      try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
+      docEl.setAttribute("data-ib-theme", next);
+      if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
+        window.IBBridge.applyGlobalTheme(next);
+      }
+      syncThemeButton();
+    });
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) {
+      docEl.setAttribute("data-ib-theme", event.newValue);
+      syncThemeButton();
+    }
+  });
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
+  function setActive(id) {
+    tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
+  }
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+      if (visible.length) {
+        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setActive(visible[0].target.id);
+      }
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
+  }
+  tocLinks.forEach(function (a) {
+    a.addEventListener("click", function () { setActive(a.dataset.toc); });
+  });
+
+  loadState();
+  restore();
+  renderProgress();
+  syncThemeButton();
+})();
+
+</script>
+
+<script src="assets/voice-notes.js"></script>
+</body>
+</html>

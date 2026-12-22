@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN" data-ib-theme="light" style="--accent-base: #5b4b7a;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="《如何阅读一本文学书》轻量交互式读书笔记：在故事里认出记忆、隐喻与旅程。4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟建立直觉。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#5b4b7a">
+<title>《如何阅读一本文学书》· 通识薄书 — 在故事里认出记忆、隐喻与旅程</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+
+:root {
+  color-scheme: light;
+  --paper: #f5f1e8;
+  --surface: #fffdf8;
+  --ink: #22272e;
+  --muted: #67717d;
+  --line: #e4dccd;
+  --accent-base: #8a5a2b;
+  --accent: var(--accent-base);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 10%, var(--surface));
+  --ok: #256b4a;
+  --ok-soft: #e7f3ec;
+  --bad: #a33a35;
+  --bad-soft: #fbeceb;
+  --shadow: 0 12px 36px rgba(40, 32, 22, 0.07);
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+[data-ib-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14181d;
+  --surface: #1c2128;
+  --ink: #e8eaed;
+  --muted: #9ca7b3;
+  --line: #303844;
+  --accent: color-mix(in srgb, var(--accent-base) 56%, white);
+  --accent-soft: color-mix(in srgb, var(--accent-base) 20%, var(--surface));
+  --ok: #6acb99;
+  --ok-soft: #173126;
+  --bad: #f08a83;
+  --bad-soft: #351f21;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -5%, var(--accent-soft), transparent 36rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.skip-link:focus { top: 12px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+.crumb {
+  color: var(--muted);
+  font-size: 13px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.top-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ghost-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.ghost-btn:hover { border-color: var(--accent); }
+.ghost-btn:focus-visible,
+.primary-btn:focus-visible,
+.text-btn:focus-visible,
+.toc a:focus-visible,
+.choice:focus-within,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero {
+  max-width: 1120px;
+  margin: 38px auto 30px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.cover {
+  position: relative;
+  width: 136px;
+  height: 178px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px 14px 14px 10px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.16), transparent 45%),
+    linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #1c1612));
+  color: var(--paper);
+  box-shadow: 0 18px 34px color-mix(in srgb, var(--accent) 22%, transparent);
+  font-family: var(--serif);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255,255,255,0.28);
+}
+.cover::after {
+  content: "通识薄书";
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4.4vw, 3.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.byline {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 1.06rem;
+  font-weight: 650;
+}
+.desc {
+  margin: 8px 0 0;
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 84px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.toc h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.toc a:hover { background: color-mix(in srgb, var(--accent-soft) 65%, transparent); }
+.toc a.active { background: var(--accent-soft); color: var(--accent); }
+.toc .num {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.toc .toc-title { flex: 1; min-width: 0; }
+.toc .tick {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.toc a.done .tick { color: var(--ok); font-weight: 800; }
+.toc-note {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.reading { min-width: 0; }
+.chapter {
+  margin: 0 0 24px;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.chapter-num {
+  flex: none;
+  min-width: 48px;
+  color: color-mix(in srgb, var(--accent) 76%, var(--muted));
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.chapter h2 {
+  margin: 3px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  line-height: 1.35;
+}
+.lead {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.85;
+}
+.body-text {
+  margin: 0 0 18px;
+  line-height: 1.95;
+}
+.example {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+}
+.example-tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.example p { margin: 0; line-height: 1.85; }
+.takeaway {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line);
+}
+.takeaway span {
+  flex: none;
+  padding-top: 2px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.takeaway p { margin: 0; font-weight: 650; line-height: 1.75; }
+.quickcheck {
+  margin: 24px 0 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 64%, var(--surface));
+}
+.quickcheck.correct { border-color: color-mix(in srgb, var(--ok) 38%, var(--line)); }
+.quickcheck.wrong { border-color: color-mix(in srgb, var(--bad) 34%, var(--line)); }
+.quickcheck fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quickcheck legend {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  font-weight: 650;
+  line-height: 1.75;
+}
+.quickcheck legend span {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: 2px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.choice:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 5px 0 0;
+  accent-color: var(--accent);
+}
+.choice span { line-height: 1.65; }
+.choice b {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--muted);
+  font-weight: 800;
+}
+.choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.choice.is-right {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.choice.is-right b { color: var(--ok); }
+.choice.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.choice.is-wrong b { color: var(--bad); }
+.check-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.primary-btn {
+  appearance: none;
+  min-height: 38px;
+  padding: 7px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary-btn:hover { filter: brightness(1.04); }
+.text-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 5px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.feedback {
+  min-height: 1.6em;
+  margin: 11px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+.feedback.ok { color: var(--ok); }
+.feedback.retry { color: var(--bad); }
+.feedback.hint { color: var(--muted); }
+.closing {
+  margin-top: 8px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.closing h2 {
+  margin: 4px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+.note-prompt { margin: 0 0 14px; color: var(--muted); line-height: 1.8; }
+.closing textarea {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+  resize: vertical;
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.note-meta .good-text { color: var(--ok); }
+.site-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 38px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.site-footer a { color: inherit; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .toc-note { margin-top: 10px; }
+}
+@media (max-width: 680px) {
+  .topbar-inner { padding: 10px 14px; gap: 8px; }
+  .crumb { display: none; }
+  .brand { font-size: 14px; }
+  .hero {
+    margin-top: 26px;
+    padding: 0 16px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover::before { left: 6px; }
+  .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
+  .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
+  .subtitle { font-size: 0.98rem; }
+  .desc { grid-column: 1 / -1; font-size: 14px; }
+  .layout { padding: 0 14px 48px; }
+  .toc { padding: 14px; }
+  .toc ol { grid-template-columns: minmax(0, 1fr); }
+  .toc a { min-height: 44px; }
+  .chapter { padding: 22px 18px; border-radius: 16px; }
+  .chapter-head { gap: 10px; }
+  .chapter-num { min-width: 38px; font-size: 32px; }
+  .quickcheck { padding: 16px; }
+  .choice { min-height: 44px; }
+  .primary-btn, .text-btn, .ghost-btn { min-height: 44px; }
+  .closing { padding: 22px 18px; border-radius: 16px; }
+  .site-footer { padding: 0 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ib-theme");
+    if (t !== "dark" && t !== "light") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-ib-theme", t);
+  } catch (e) {
+    document.documentElement.setAttribute("data-ib-theme", "light");
+  }
+})();
+</script>
+
+<script src="assets/ib-bridge.js"></script>
+<link rel="stylesheet" href="assets/ib-experience.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">书</span><span>交互式书房</span></a>
+    <span class="crumb">通识薄书 · 文学与艺术</span>
+    <div class="top-actions">
+      <span class="progress-chip" id="progressChip" aria-live="polite">0 / 4 已理解</span>
+      <button class="ghost-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="book-title">
+    <div class="cover" aria-hidden="true">文</div>
+    <div>
+      <p class="eyebrow">通识薄书 · 轻量交互式读书笔记</p>
+      <h1 id="book-title">《如何阅读一本文学书》</h1>
+      <p class="byline">托马斯·福斯特 著 · Thomas C. Foster</p>
+      <p class="subtitle">在故事里认出记忆、隐喻与旅程</p>
+      <p class="desc">识别文学中的记忆、雨雪、饮食、旅程与反讽，让阅读从情节走向意义。 读完留三句话，不替代原著。</p>
+    </div>
+  </section>
+  <div class="layout">
+    <aside class="toc" aria-label="章节目录">
+      <h2>四站读完</h2>
+      <ol>
+        <li><a href="#ch1" data-toc="ch1"><span class="num">01</span><span class="toc-title">故事很少全新：作家都在跟谁对话？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch2" data-toc="ch2"><span class="num">02</span><span class="toc-title">一起吃饭、一场雨、一个吸血鬼：细节何时不简单？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch3" data-toc="ch3"><span class="num">03</span><span class="toc-title">出门买个东西，也可能是一场“追寻”？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#ch4" data-toc="ch4"><span class="num">04</span><span class="toc-title">读懂了象征，为什么还可能读偏？</span><span class="tick" aria-hidden="true">○</span></a></li>
+        <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
+      </ol>
+      <p class="toc-note">每章只配 1 道理解题。答对即记为已理解；答错可重选，手记自动保存在本机。</p>
+    </aside>
+    <article class="reading">
+        <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">01</span>
+            <div>
+              <p class="chapter-kicker">短章 1 / 4</p>
+              <h2 id="ch1-title">故事很少全新：作家都在跟谁对话？</h2>
+            </div>
+          </header>
+          <p class="lead">翻开一本小说，你以为面前只有作者一个人；福斯特却提醒你，故事里还挤着无数读过的书、听过的神话与传说。</p>
+          <p class="body-text">福斯特有一个朴素的观察：作家首先是读者。一个情节、一个意象或一个名字，常是在跟更早的文本打招呼——这就是互文，作品的意义不只来自字面，也来自它和别的作品的对话。他带着读者辨认《圣经》里的典故、莎士比亚的台词、希腊神话与童话的原型，因为许多西方作家默认读者接得住这些暗号。但认出典故只是入口，不是终点：同一个母题被借来以后，是呼应、反叛还是反讽，要看新作品怎样用它。不熟悉那套典故的读者也不必心虚，可以从故事内部的重复、人物反应和语气入手，再查一查它在向谁致意。多一把钥匙能多开几扇门，它却不是万能钥匙。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>读到一个孤儿被赶出家门、独自上路，你也许会想起童话和成长小说。福斯特会问：这里借用了熟悉的模式，又把哪一点拧转了？如果主人公不是等待拯救的孩子，而是一个不愿出发的成年人，这个旧故事的壳就被改写了。你的联想不是抢答标准答案，而是打开比较的入口。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>把新故事放回旧故事里看，但别让联想替你下结论。</p></div>
+          <form class="quickcheck" data-chapter="ch1" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>按照福斯特的“互文”思路，发现小说借用了某个古老神话之后，下一步最该做什么？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>认定作者只是在照搬旧故事</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>看新作品怎样改写它，据此理解人物与主题</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>只要数清典故的出处，就算读懂了这篇小说</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch2" data-chapter="ch2" aria-labelledby="ch2-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">02</span>
+            <div>
+              <p class="chapter-kicker">短章 2 / 4</p>
+              <h2 id="ch2-title">一起吃饭、一场雨、一个吸血鬼：细节何时不简单？</h2>
+            </div>
+          </header>
+          <p class="lead">在福斯特的课上，一桌饭、一场雨或一个吸血鬼都可能是通向主题的暗门；但暗门不是每扇都开着。</p>
+          <p class="body-text">福斯特喜欢从有意味的行动入手。吃喝在生活里是日常，在故事里却常承担共餐的意味：人物坐在一张桌上，分享的不只是食物，还有信任、亲近或权力关系；若饭吃得别扭，往往说明这段关系出了问题。雨雪也不只是天气预报，它可能营造气氛、推动情节，或象征清洗与更新。至于吸血鬼，他关心的常不是超自然设定，而是那种靠吸食他人而活的角色，借此看自私、剥削与欲望。这里最要紧的是“在故事里”：一个细节能不能承载意味、承载什么意味，要由整篇作品的语气、重复和结构来支撑；不能看见下雨就宣布是洗礼，看见吃饭就认定是团圆。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>看一场“失败”的晚餐：桌上摆满食物，谈话却处处带刺；有人借敬酒施压，有人借离席表态。福斯特式的读者会注意，问题已不在菜好不好吃，而在共餐失败所暴露的关系。反过来，一顿家常便饭若写得温暖而郑重，也可能正因为分享本身就有意义。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>先看细节在整篇里起什么作用，再谈象征。</p></div>
+          <form class="quickcheck" data-chapter="ch2" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>一场小说里的聚餐写得很不愉快。用福斯特的读法，最值得追问的是什么？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>这场失败的共餐暴露了人物之间怎样的关系与冲突</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>作者大概不擅长描写食物，所以把宴会写砸了</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>只要出现餐桌，就必然是宗教意义上的圣餐</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch3" data-chapter="ch3" aria-labelledby="ch3-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">03</span>
+            <div>
+              <p class="chapter-kicker">短章 3 / 4</p>
+              <h2 id="ch3-title">出门买个东西，也可能是一场“追寻”？</h2>
+            </div>
+          </header>
+          <p class="lead">在福斯特看来，故事里的远行常常不只是赶路，而是主角认识自己的一场变形；不过，他也没忘了给这句话加上例外。</p>
+          <p class="body-text">福斯特给“追寻”列过一份清单：一个出发的人，一个要去的地方，一个说出口的理由，沿途的阻碍与试炼，以及一个往往没说出口、却更真实的目的——认识自己。套用这个模板，假如一个少年去街角买东西，一路遇到诱惑与考验，最后带着新的自我回来，也可能成为微缩的追寻。他还提醒留意地理：山、河、森林与城市不只是背景，常被人物的处境和内心状态染色。可他把“除非它不是”写进章节标题，就是在防止读者按图索骥：不是每段旅程都通向成长，不是每种地形都有隐喻；要看人物是否真的被改变，叙述是否把这段路当作考验来写。这同样是启发式工具，而不是给每张地图盖检验章。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>设想一个大学生离家去很远的地方实习，嘴上说是为了挣履历，途中却不断遭遇失望、诱惑和意外的帮助。若小说把这些写成层层考验，让他最终改变了对自己的看法，福斯特会说这里有追寻的影子；若它只是流水账，那就不必硬套。关键从来不在“出门”两个字。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>真正的追寻不一定走远，但一定让人物有所改变。</p></div>
+          <form class="quickcheck" data-chapter="ch3" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>下面哪种阅读判断更符合福斯特对“追寻”的态度？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>只要人物离开家门，就一定是成长小说里的追寻</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>追寻的终点必须是地理意义上的远方</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>看旅程是否构成试炼并带来自我认识，同时保留例外</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="chapter" id="ch4" data-chapter="ch4" aria-labelledby="ch4-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">04</span>
+            <div>
+              <p class="chapter-kicker">短章 4 / 4</p>
+              <h2 id="ch4-title">读懂了象征，为什么还可能读偏？</h2>
+            </div>
+          </header>
+          <p class="lead">福斯特给了读者一柜子工具，目的却不是让你背出标准答案；恰恰相反，懂行的人要能发现自己什么时候读过头了。</p>
+          <p class="body-text">先看反讽：当一个人物的豪言与叙述的语气、结果或标题明显打架，字面意思就不可尽信，作者可能是在说反话。福斯特提醒要留意这种落差；不过，反讽也要靠文本信号，而不是“我感觉不舒服”就能成立。更要紧的是承认工具的限度：福斯特举的例子以英美文学和西方经典为主，他做的是示范“怎样问问题”，不是颁布唯一的释义。同一场雨，可以被读成净化、压迫或纯属巧合；同一段追寻，也可以从阶级、性别、历史等别的角度重新提问。好的读法是：先提出有文本依据的猜测，再拿整篇作品检验，允许自己修正。把教授的口诀变成寻宝图很好，变成“作者就是这个意思”的判决书就糟了。</p>
+          <aside class="example"><span class="example-tag">例子</span><p>例如一个故事反复赞美主人公是“全镇最成功的人”，却只写他每夜独自清点账本、家人不敢打扰他。若叙述的冷峻语气与前后的细节持续拆台，你就不能照单全收那些赞美。但若没有这种持续的反差，只是你觉得这个成功人士讨厌，那还算不上文本在反讽。</p></aside>
+          <div class="takeaway"><span>带走一句</span><p>把福斯特当提问题的向导，而不是替作者签字的法官。</p></div>
+          <form class="quickcheck" data-chapter="ch4" novalidate>
+            <fieldset>
+              <legend><span>理解题</span>福斯特告诉你“雨在小说里常常不只是雨”，最合理的下一步是什么？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>以后每读到下雨，都写下“象征净化”</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>结合上下文检验这场雨在结构中起什么作用，并允许其他解释</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>宣布只有文学教授才能判断作品的意思</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+      <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
+        <p class="eyebrow">合上书，留三句话</p>
+        <h2 id="notes-title">把理解变成自己的话</h2>
+        <p class="note-prompt">用三句话手记：读过的哪本书里，一个细节曾让你隐隐觉得不简单？它可能在呼应什么母题、关系或反讽？除了你的读法，还有哪种解释也说得通？</p>
+        <label class="sr-only" for="takeawayNote">三句话手记</label>
+        <textarea id="takeawayNote" data-refit-note="commons-how-to-read-literature-note" rows="7" placeholder="1. 核心观点……&#10;2. 最颠覆我的是……&#10;3. 明天可以试试……"></textarea>
+        <div class="note-meta">
+          <span data-refit-note-status aria-live="polite">手记只保存在本机浏览器</span>
+          <button class="text-btn" type="button" data-refit-note-clear="commons-how-to-read-literature-note">清空手记</button>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="site-footer">
+  <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · 4 个短章 / 4 道理解题</span>
+</footer>
+<script>window.COMMONS_BOOK = {"progressKey": "commons-how-to-read-literature-progress", "chapters": [{"id": "ch1", "title": "故事很少全新：作家都在跟谁对话？", "answer": 1, "explain": "典故的价值在于它怎样参与新作品：是印证、反转还是反讽，都要回到具体文本。第一项把借用当抄袭，第三项把认出来源当阅读终点，都让“联系”变成了停止思考。"}, {"id": "ch2", "title": "一起吃饭、一场雨、一个吸血鬼：细节何时不简单？", "answer": 0, "explain": "福斯特把共餐看作人物关系的试纸，吃得成功或失败都在说话；不愉快正可能是作者的有意安排。第二项把虚构当成生活实录，第三项把一种可能的象征读成固定密码，都忽视了具体语境。"}, {"id": "ch3", "title": "出门买个东西，也可能是一场“追寻”？", "answer": 2, "explain": "福斯特列出的核心是出发、阻碍与那个往往未说出口的自我认识目的，而非单纯位移；他的“除非它不是”也承认例外。第一项把模板当铁律，第二项把内在变化窄化为地理终点。"}, {"id": "ch4", "title": "读懂了象征，为什么还可能读偏？", "answer": 1, "explain": "雨可能承担气氛、情节或象征等不同功能，关键是它在具体作品里怎样被使用，而且未必只有一种读法。第一项把启发式变成万能密码，第三项把阅读判断交给权威，都违背了“工具而非答案”的用意。"}]};</script>
+<script>
+
+(function () {
+  "use strict";
+  var data = window.COMMONS_BOOK;
+  if (!data) return;
+  var docEl = document.documentElement;
+  var answers = {};
+  data.chapters.forEach(function (item) { answers[item.id] = item; });
+  var state = { done: [], answers: {} };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(data.progressKey);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      if (Array.isArray(parsed.done)) {
+        state.done = parsed.done.filter(function (id) { return !!answers[id]; });
+      }
+      if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+    } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function formFor(id) {
+    return document.querySelector('.quickcheck[data-chapter="' + id + '"]');
+  }
+
+  function choicesOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll(".choice"));
+  }
+
+  function inputsOf(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('input[type="radio"]'));
+  }
+
+  function clearChoiceMarks(form) {
+    choicesOf(form).forEach(function (label) {
+      label.classList.remove("is-picked", "is-right", "is-wrong");
+    });
+  }
+
+  function setFeedback(form, kind, text) {
+    var fb = form.querySelector(".feedback");
+    fb.className = "feedback" + (kind ? " " + kind : "");
+    fb.textContent = text || "";
+  }
+
+  function renderProgress() {
+    var done = state.done.length;
+    var total = data.chapters.length;
+    var chip = document.getElementById("progressChip");
+    if (chip) {
+      chip.textContent = done === total ? "全部理解 ✓" : done + " / " + total + " 已理解";
+      chip.classList.toggle("complete", done === total);
+    }
+    data.chapters.forEach(function (item) {
+      var isDone = state.done.indexOf(item.id) !== -1;
+      var toc = document.querySelector('.toc a[data-toc="' + item.id + '"]');
+      if (toc) {
+        toc.classList.toggle("done", isDone);
+        var tick = toc.querySelector(".tick");
+        if (tick) tick.textContent = isDone ? "✓" : "○";
+        toc.setAttribute("aria-label", (isDone ? "已完成：" : "未完成：") + item.title);
+      }
+      var section = document.getElementById(item.id);
+      if (section) section.classList.toggle("is-done", isDone);
+    });
+  }
+
+  function markCorrect(form, id, restoring) {
+    var answer = answers[id].answer;
+    var inputs = inputsOf(form);
+    clearChoiceMarks(form);
+    inputs.forEach(function (input) {
+      var index = Number(input.value);
+      input.disabled = true;
+      input.checked = index === answer;
+      var label = input.closest(".choice");
+      if (label) label.classList.toggle("is-right", index === answer);
+    });
+    form.classList.remove("wrong");
+    form.classList.add("correct", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = true;
+    if (retry) retry.hidden = false;
+    setFeedback(form, "ok", "答对了。" + answers[id].explain);
+    if (!restoring) {
+      state.answers[id] = { choice: answer, correct: true };
+      if (state.done.indexOf(id) === -1) state.done.push(id);
+      saveState();
+      renderProgress();
+    }
+  }
+
+  function markWrong(form, input, restoring) {
+    var selected = Number(input.value);
+    clearChoiceMarks(form);
+    var label = input.closest(".choice");
+    if (label) label.classList.add("is-wrong", "is-picked");
+    form.classList.remove("correct");
+    form.classList.add("wrong");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "retry", "这个选项不对。再想想，或换一个选项试试。");
+    if (!restoring) {
+      state.answers[form.dataset.chapter] = { choice: selected, correct: false };
+      saveState();
+    }
+  }
+
+  function resetForm(form) {
+    var id = form.dataset.chapter;
+    clearChoiceMarks(form);
+    inputsOf(form).forEach(function (input) {
+      input.disabled = false;
+      input.checked = false;
+    });
+    form.classList.remove("correct", "wrong", "answered");
+    var submit = form.querySelector(".primary-btn");
+    var retry = form.querySelector(".retry-btn");
+    if (submit) submit.hidden = false;
+    if (retry) retry.hidden = true;
+    setFeedback(form, "", "");
+    delete state.answers[id];
+    saveState();
+    var first = inputsOf(form)[0];
+    if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
+  }
+
+  document.querySelectorAll(".quickcheck").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var id = form.dataset.chapter;
+      var picked = form.querySelector('input[type="radio"]:checked');
+      if (!picked) {
+        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        return;
+      }
+      if (Number(picked.value) === answers[id].answer) markCorrect(form, id, false);
+      else markWrong(form, picked, false);
+    });
+    form.addEventListener("change", function (event) {
+      if (!event.target || event.target.type !== "radio") return;
+      clearChoiceMarks(form);
+      var label = event.target.closest(".choice");
+      if (label) label.classList.add("is-picked");
+      form.classList.remove("correct", "wrong", "answered");
+      var submit = form.querySelector(".primary-btn");
+      var retry = form.querySelector(".retry-btn");
+      if (submit) submit.hidden = false;
+      if (retry) retry.hidden = true;
+      setFeedback(form, "", "");
+      delete state.answers[form.dataset.chapter];
+      saveState();
+    });
+    var retryBtn = form.querySelector(".retry-btn");
+    if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
+  });
+
+  function restore() {
+    data.chapters.forEach(function (item) {
+      var saved = state.answers[item.id];
+      if (!saved || typeof saved !== "object") return;
+      var form = formFor(item.id);
+      if (!form) return;
+      var input = form.querySelector('input[type="radio"][value="' + Number(saved.choice) + '"]');
+      if (!input) return;
+      if (saved.correct === true && Number(saved.choice) === item.answer) {
+        markCorrect(form, item.id, true);
+      } else if (saved.correct === false) {
+        input.checked = true;
+        markWrong(form, input, true);
+      }
+    });
+  }
+
+  function syncThemeButton() {
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    var dark = docEl.getAttribute("data-ib-theme") === "dark";
+    btn.textContent = dark ? "☀ 日间" : "☾ 夜读";
+    btn.setAttribute("aria-label", dark ? "切换到日间主题" : "切换到夜读主题");
+    btn.setAttribute("title", dark ? "切换到日间主题" : "切换到夜读主题");
+  }
+
+  var themeBtn = document.getElementById("themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
+      // 轻量书未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
+      try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
+      docEl.setAttribute("data-ib-theme", next);
+      if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
+        window.IBBridge.applyGlobalTheme(next);
+      }
+      syncThemeButton();
+    });
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) {
+      docEl.setAttribute("data-ib-theme", event.newValue);
+      syncThemeButton();
+    }
+  });
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
+  function setActive(id) {
+    tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
+  }
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+      if (visible.length) {
+        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setActive(visible[0].target.id);
+      }
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
+  }
+  tocLinks.forEach(function (a) {
+    a.addEventListener("click", function () { setActive(a.dataset.toc); });
+  });
+
+  loadState();
+  restore();
+  renderProgress();
+  syncThemeButton();
+})();
+
+</script>
+
+<script src="assets/voice-notes.js"></script>
+</body>
+</html>
