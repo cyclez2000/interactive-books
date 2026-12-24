@@ -312,6 +312,7 @@ textarea:focus-visible {
   font-size: 12px;
 }
 .toc a.done .tick { color: var(--ok); font-weight: 800; }
+.toc a.is-review .tick { color: var(--accent); font-weight: 800; }
 .toc-note {
   margin: 12px 0 0;
   padding-top: 11px;
@@ -331,6 +332,7 @@ textarea:focus-visible {
   scroll-margin-top: 88px;
 }
 .chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
+.chapter.needs-review { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
 .chapter-head {
   display: flex;
   align-items: flex-start;
@@ -558,6 +560,52 @@ textarea:focus-visible {
   font-size: 12.5px;
   line-height: 1.7;
 }
+.commons-lab {
+  margin: 0 0 24px;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 68%, transparent), transparent 55%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.lab-eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.commons-lab h2 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.7vw, 1.85rem);
+  line-height: 1.4;
+}
+.lab-intro {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.commons-lab button,
+.commons-lab input,
+.commons-lab select { font: inherit; }
+.commons-lab button:focus-visible,
+.commons-lab input:focus-visible,
+.commons-lab select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lab-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.toc a.lab-toc-link .num { color: var(--accent); }
 .closing {
   margin-top: 8px;
   padding: clamp(22px, 4vw, 36px);
@@ -650,6 +698,88 @@ textarea:focus-visible {
   *, *::before, *::after { transition: none !important; }
 }
 
+.lab-art .art-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.lab-art .art-tabs button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+}
+.lab-art .art-tabs button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+.lab-art .art-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #e8d6b3;
+}
+.lab-art .art-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lab-art .art-piece[hidden],
+.lab-art .art-hotspot[hidden] { display: none; }
+.lab-art .art-guides { opacity: 0; transition: opacity 160ms ease; }
+.lab-art .art-stage[data-guides="on"] .art-guides { opacity: 1; }
+.lab-art .art-hotspot {
+  position: absolute;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid #fffdf8;
+  border-radius: 50%;
+  background: #1f2a33;
+  color: #fffdf8;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+.lab-art .art-hotspot:hover,
+.lab-art .art-hotspot.is-active { background: var(--accent); transform: scale(1.06); }
+.lab-art .art-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  min-height: 38px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lab-art .art-guide-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.lab-art .art-observation {
+  margin-top: 11px;
+  padding: 13px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+  line-height: 1.85;
+}
+.lab-art .art-observation strong { display: block; margin-bottom: 2px; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .lab-art .art-guides { transition: none; }
+}
+
 </style>
 <script>
 (function () {
@@ -696,6 +826,7 @@ textarea:focus-visible {
     <aside class="toc" aria-label="章节目录">
       <h2>八站深读</h2>
       <ol>
+        <li><a class="lab-toc-link" href="#lab-composition"><span class="num">✦</span><span class="toc-title">动手实验：构图观察镜</span><span class="tick" aria-hidden="true">▶</span></a></li>
         <li><a href="#ch1" data-toc="ch1"><span class="num">01</span><span class="toc-title">「没有艺术」：贡布里希到底在反对什么？</span><span class="tick" aria-hidden="true">○</span></a></li>
         <li><a href="#ch2" data-toc="ch2"><span class="num">02</span><span class="toc-title">埃及人画得“不像”，是因为不会画吗？</span><span class="tick" aria-hidden="true">○</span></a></li>
         <li><a href="#ch3" data-toc="ch3"><span class="num">03</span><span class="toc-title">艺术史为什么不是一条“越画越像”的进步线？</span><span class="tick" aria-hidden="true">○</span></a></li>
@@ -709,6 +840,116 @@ textarea:focus-visible {
       <p class="toc-note">每站含机制正文、细读一步、别读过头与 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度；首次答错先看提示，再错可查看解析。手记自动保存在本机。</p>
     </aside>
     <article class="reading">
+
+<section class="commons-lab lab-art" id="lab-composition" aria-labelledby="lab-composition-title">
+  <p class="lab-eyebrow">动手实验 · 构图观察镜</p>
+  <h2 id="lab-composition-title">先别问“像不像”：换三副眼睛看一张图</h2>
+  <p class="lab-intro">下面三幅是原创几何示意图，用来练习观看位置、主次、透视与平面节奏。切换构图，再点画上的编号放大观察。</p>
+  <div class="art-tabs" role="tablist" aria-label="选择示意构图">
+    <button type="button" role="tab" id="art-tab-profile" aria-selected="true" aria-controls="art-stage" data-art-tab="profile">侧面叙事</button>
+    <button type="button" role="tab" id="art-tab-depth" aria-selected="false" aria-controls="art-stage" data-art-tab="depth" tabindex="-1">纵深透视</button>
+    <button type="button" role="tab" id="art-tab-plane" aria-selected="false" aria-controls="art-stage" data-art-tab="plane" tabindex="-1">平面节奏</button>
+  </div>
+  <div class="art-stage" id="art-stage" data-guides="off">
+    <svg viewBox="0 0 640 360" role="img" aria-labelledby="art-svg-title art-svg-desc">
+      <title id="art-svg-title">三幅原创构图示意</title>
+      <desc id="art-svg-desc">用几何形状示意侧面叙事、线性透视与平面节奏，不是任何历史原作的复制。</desc>
+      <g class="art-piece" data-art="profile">
+        <rect width="640" height="360" fill="#e8d6b3"></rect>
+        <rect y="302" width="640" height="58" fill="#c99b5d"></rect>
+        <rect y="24" width="640" height="18" fill="#207f82"></rect>
+        <rect y="18" width="640" height="6" fill="#bb5a36"></rect>
+        <g fill="#b9733e" opacity="0.95">
+          <circle cx="118" cy="126" r="24"></circle>
+          <path d="M82 282 L88 170 Q118 142 148 170 L154 282 Z"></path>
+          <circle cx="522" cy="134" r="20"></circle>
+          <path d="M492 282 L497 176 Q522 154 547 176 L552 282 Z"></path>
+        </g>
+        <g fill="#8b4d2d">
+          <path d="M260 292 L268 146 Q320 102 372 146 L380 292 Z"></path>
+          <path d="M276 130 Q320 62 364 130 L386 176 L254 176 Z" fill="#233b49"></path>
+          <circle cx="320" cy="158" r="47" fill="#c98550"></circle>
+        </g>
+        <path d="M307 151 Q326 134 347 149 Q331 165 307 158 Z" fill="#fff8e8"></path>
+        <circle cx="329" cy="151" r="7" fill="#222"></circle>
+        <path d="M366 152 L394 168 L368 177 Z" fill="#c98550"></path>
+        <path d="M274 207 Q320 244 366 207 L380 229 Q320 268 260 229 Z" fill="#25858b"></path>
+        <g fill="#bb5a36">
+          <rect x="270" y="283" width="96" height="8" rx="4"></rect>
+          <rect x="80" y="283" width="76" height="8" rx="4"></rect>
+          <rect x="490" y="283" width="64" height="8" rx="4"></rect>
+        </g>
+        <g class="art-guides">
+          <line x1="320" y1="18" x2="320" y2="360" stroke="#175c61" stroke-width="2" stroke-dasharray="8 7"></line>
+          <line x1="0" y1="144" x2="640" y2="144" stroke="#175c61" stroke-width="2" stroke-dasharray="8 7"></line>
+          <text x="330" y="44" fill="#175c61" font-size="15">中轴：最大人物居中</text>
+        </g>
+      </g>
+      <g class="art-piece" data-art="depth" hidden>
+        <rect width="640" height="360" fill="#bed7dd"></rect>
+        <rect y="188" width="640" height="172" fill="#d6ba8e"></rect>
+        <polygon points="0,0 206,96 206,242 0,360" fill="#b17b4f"></polygon>
+        <polygon points="640,0 434,96 434,242 640,360" fill="#986640"></polygon>
+        <polygon points="206,96 434,96 434,242 206,242" fill="#efd9b4"></polygon>
+        <polygon points="206,242 434,242 566,360 74,360" fill="#c09664"></polygon>
+        <rect x="277" y="119" width="86" height="123" fill="#5c7379"></rect>
+        <path d="M277 119 Q320 63 363 119 Z" fill="#406168"></path>
+        <g stroke="#8a6844" stroke-width="3">
+          <line x1="206" y1="242" x2="74" y2="360"></line>
+          <line x1="434" y1="242" x2="566" y2="360"></line>
+          <line x1="280" y1="242" x2="226" y2="360"></line>
+          <line x1="360" y1="242" x2="414" y2="360"></line>
+        </g>
+        <g fill="#3f5960">
+          <circle cx="179" cy="221" r="15"></circle>
+          <path d="M154 344 L158 248 Q179 226 200 248 L204 344 Z"></path>
+          <circle cx="470" cy="231" r="11"></circle>
+          <path d="M451 325 L454 251 Q470 234 486 251 L489 325 Z"></path>
+          <circle cx="320" cy="232" r="6"></circle>
+          <path d="M310 258 Q320 247 330 258 L332 289 L308 289 Z"></path>
+        </g>
+        <g class="art-guides">
+          <line x1="0" y1="188" x2="640" y2="188" stroke="#145f82" stroke-width="2" stroke-dasharray="7 6"></line>
+          <line x1="206" y1="96" x2="320" y2="188" stroke="#145f82" stroke-width="2" stroke-dasharray="7 6"></line>
+          <line x1="434" y1="96" x2="320" y2="188" stroke="#145f82" stroke-width="2" stroke-dasharray="7 6"></line>
+          <line x1="0" y1="360" x2="320" y2="188" stroke="#145f82" stroke-width="2" stroke-dasharray="7 6"></line>
+          <line x1="640" y1="360" x2="320" y2="188" stroke="#145f82" stroke-width="2" stroke-dasharray="7 6"></line>
+          <circle cx="320" cy="188" r="8" fill="none" stroke="#145f82" stroke-width="2.5"></circle>
+          <text x="335" y="181" fill="#145f82" font-size="15">消失点</text>
+        </g>
+      </g>
+      <g class="art-piece" data-art="plane" hidden>
+        <rect width="640" height="360" fill="#f1e9db"></rect>
+        <circle cx="236" cy="163" r="102" fill="#d9783f" opacity="0.86"></circle>
+        <polygon points="356,40 566,292 288,292" fill="#247d83" opacity="0.8"></polygon>
+        <rect x="84" y="226" width="202" height="76" rx="6" fill="#e4b84b" opacity="0.92" transform="rotate(-8 84 226)"></rect>
+        <path d="M392 235 Q504 185 584 246 Q506 299 392 235 Z" fill="#a6463f" opacity="0.8"></path>
+        <g stroke="#293745" stroke-width="3" opacity="0.72">
+          <line x1="468" y1="82" x2="556" y2="170"></line>
+          <line x1="454" y1="104" x2="542" y2="192"></line>
+          <line x1="440" y1="126" x2="528" y2="214"></line>
+        </g>
+        <g class="art-guides">
+          <circle cx="271" cy="176" r="120" fill="none" stroke="#145f82" stroke-width="2.5" stroke-dasharray="8 7"></circle>
+          <path d="M90 318 Q304 60 574 302" fill="none" stroke="#145f82" stroke-width="2.5" stroke-dasharray="8 7"></path>
+          <text x="394" y="44" fill="#145f82" font-size="15">视线在重叠与斜线间移动</text>
+        </g>
+      </g>
+    </svg>
+    <button type="button" class="art-hotspot" data-art="profile" style="left:48%;top:38%" aria-label="观察点 1：复合视角">1</button>
+    <button type="button" class="art-hotspot" data-art="profile" style="left:17%;top:35%" aria-label="观察点 2：大小与主次">2</button>
+    <button type="button" class="art-hotspot" data-art="depth" style="left:50%;top:52%" aria-label="观察点 1：消失点">1</button>
+    <button type="button" class="art-hotspot" data-art="depth" style="left:26%;top:69%" aria-label="观察点 2：近大远小">2</button>
+    <button type="button" class="art-hotspot" data-art="plane" style="left:37%;top:45%" aria-label="观察点 1：视觉重心">1</button>
+    <button type="button" class="art-hotspot" data-art="plane" style="left:80%;top:31%" aria-label="观察点 2：重复与方向">2</button>
+  </div>
+  <label class="art-guide-toggle">
+    <input type="checkbox" id="art-guides"> 打开构图辅助线
+  </label>
+  <div class="art-observation" id="art-observation" aria-live="polite"></div>
+  <p class="lab-note">三幅均为原创几何示意，不是历史名作摹本。先描述你实际看见的线条、明暗、尺度与位置，再谈风格、时代或意义；同一作品可以有不同的合理解读。</p>
+</section>
+
         <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
           <header class="chapter-head">
             <span class="chapter-num" aria-hidden="true">01</span>
@@ -725,11 +966,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>先放下“艺术”大词，再看具体的人怎样解题。</p></div>
           <form class="quickcheck" data-chapter="ch1" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>一位策展人说：“既然只有艺术家，没有艺术，那么作品好坏完全看作者名气。”按贡布里希的原意，应怎样反驳？</legend>
-            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>名气越大越能证明水平，因为大众已经替作品作过筛选</span></label>
-            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>既然艺术没有定义，任何作品之间便都不存在任何可讨论的差别</span></label>
-            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>作者仍要面对具体任务，手艺与处理方式可以比较和评价</span></label>
-            <label class="choice" for="q-ch1-3"><input type="radio" id="q-ch1-3" name="q-ch1" value="3"><span><b>D.</b>只需还原雇主的要求，艺术家的个人选择并不重要</span></label>
+              <legend><span>观察推断</span>地方美术馆准备按画家名气给展品排等级，并把作品价值主要归给作者。按第一章的原意，哪种回应更合适？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>长期追捧筛出佳作，画家名气充当价值标尺</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>艺术缺少固定本质，作品之间只剩主观趣味差别</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>名气可提示接受史，作品成败仍要放回具体创作任务与处理方式中判断</span></label>
+            <label class="choice" for="q-ch1-3"><input type="radio" id="q-ch1-3" name="q-ch1" value="3"><span><b>D.</b>赞助合同与用途涵盖作品价值的全部来源</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -757,11 +998,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>先问图像要完成什么，再判它画得怎样。</p></div>
           <form class="quickcheck" data-chapter="ch2" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>一位同学把古埃及壁画和抓拍照片并列，说前者“连透视都不会”。下面哪种回应最符合第二章的思路？</legend>
-            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>壁画为墓葬的清晰与恒常安排形象，不是写实能力不足</span></label>
-            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>壁画只是工匠照搬固定程式，既无观察也毫无可评价之处</span></label>
-            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>既然写实并非唯一标准，任何图像都不该被评价</span></label>
-            <label class="choice" for="q-ch2-3"><input type="radio" id="q-ch2-3" name="q-ch2" value="3"><span><b>D.</b>照片同样经过选择，因此壁画与照片没有可比差异</span></label>
+              <legend><span>观察推断</span>一位同学把古埃及墓室壁画与抓拍照片并排，说壁画“连透视都没学会”。按第二章，哪种回应更有解释力？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>壁画以清晰与恒常为先，人物程式服务墓葬和信仰的功能</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>壁画照搬固定图样，既缺少观察也难称匠心</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>写实仅为地方偏好，两种图像不宜放在同一尺度下评价</span></label>
+            <label class="choice" for="q-ch2-3"><input type="radio" id="q-ch2-3" name="q-ch2" value="3"><span><b>D.</b>照片同样经过取景与剪裁，两者在视觉技术层面的差异有限</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -789,11 +1030,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>风格变化是重新出题与作答，不是同一张卷子逐级加分。</p></div>
           <form class="quickcheck" data-chapter="ch3" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>甲说：“中世纪画出平面圣像，后来文艺复兴才有透视，所以艺术明显在进步。”按第三章，分析这段判断最该补上什么？</legend>
-            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>先查两件作品的成交价格，市场越认可便越能证明进步</span></label>
-            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>只需比较塑造体积的技法，透视越精确就说明艺术越成熟、越进步</span></label>
-            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>既然没有单线进步，两件作品的价值便根本无法比较</span></label>
-            <label class="choice" for="q-ch3-3"><input type="radio" id="q-ch3-3" name="q-ch3" value="3"><span><b>D.</b>先问各自服务什么礼仪与观看方式，再判断技法是否切题</span></label>
+              <legend><span>观察推断</span>甲说：“中世纪画出平面圣像，后来文艺复兴才有透视，所以艺术明显在进步。”按第三章，哪种补充最切中问题？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>市场与收藏热度能反映作品被接受的程度，可用来判定风格是否进步</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>透视在再现体积上更精确，适合充当衡量绘画成熟的普遍标尺</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>艺术史缺少单线进步，两件作品的价值难以比较</span></label>
+            <label class="choice" for="q-ch3-3"><input type="radio" id="q-ch3-3" name="q-ch3" value="3"><span><b>D.</b>先问各自服务何种礼仪与观看需求，再比较技法与任务的匹配</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -821,11 +1062,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>把第一眼当假设，用细看与其他讲述去检验。</p></div>
           <form class="quickcheck" data-chapter="ch4" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>你在展厅看到一件由空白画布和断绳组成的作品，脱口而出“这也算艺术？”。按第四章，更可取的做法是什么？</legend>
-            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>先查拍卖价格和权威图录，用市场与专家的结论压下这份不适</span></label>
-            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>先描述形式安排，再查它回应的问题并反省自己的预期</span></label>
-            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>把反感当作最诚实的判断，凭第一眼的不适直接判定高下</span></label>
-            <label class="choice" for="q-ch4-3"><input type="radio" id="q-ch4-3" name="q-ch4" value="3"><span><b>D.</b>既然艺术标准多样，这件作品便没有可讨论的优劣</span></label>
+              <legend><span>观察推断</span>展厅里有一件由空白画布和断绳组成的作品，你脱口而出“这也算艺术？”。按第四章，哪种后续做法更贴近贡布里希的方法？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>先查拍卖价格、展览履历与权威图录，用行家结论压下这份困惑</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>先描述画面安排，再查它回应的问题并检验预期</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>把第一眼反感当作可靠判断，据此给这件作品定下高下</span></label>
+            <label class="choice" for="q-ch4-3"><input type="radio" id="q-ch4-3" name="q-ch4" value="3"><span><b>D.</b>承认艺术标准多样，于是把作品留在个人趣味里，不再讨论</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -853,11 +1094,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>把作品放回委托与交换，才看得见风格何来、自由何在。</p></div>
           <form class="quickcheck" data-chapter="ch5" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>一座修会请画家为小礼拜堂绘制祭坛画，合同写明尺寸、题材和金箔，却未规定人物神态。怎样理解画家的自主空间较稳妥？</legend>
-            <label class="choice" for="q-ch5-0"><input type="radio" id="q-ch5-0" name="q-ch5" value="0"><span><b>A.</b>合同未写神态，说明宗教要求对这幅画其实并没有影响</span></label>
-            <label class="choice" for="q-ch5-1"><input type="radio" id="q-ch5-1" name="q-ch5" value="1"><span><b>B.</b>他须在既定用途与材料中，决定怎样处理人物与叙事</span></label>
-            <label class="choice" for="q-ch5-2"><input type="radio" id="q-ch5-2" name="q-ch5" value="2"><span><b>C.</b>他完全受条款支配，作品只是委托方意志的机械复制</span></label>
-            <label class="choice" for="q-ch5-3"><input type="radio" id="q-ch5-3" name="q-ch5" value="3"><span><b>D.</b>只要成名后，他就能彻底摆脱赞助关系自由创作</span></label>
+              <legend><span>观察推断</span>一座修会请画家为小礼拜堂绘制祭坛画，合同写明尺寸、题材和金箔，却未规定人物神态。按第五章，哪种理解较稳妥？</legend>
+            <label class="choice" for="q-ch5-0"><input type="radio" id="q-ch5-0" name="q-ch5" value="0"><span><b>A.</b>合同未写人物神态，礼拜仪式对画面形式少有约束</span></label>
+            <label class="choice" for="q-ch5-1"><input type="radio" id="q-ch5-1" name="q-ch5" value="1"><span><b>B.</b>他须在用途与材料限制内处理人物神态与叙事</span></label>
+            <label class="choice" for="q-ch5-2"><input type="radio" id="q-ch5-2" name="q-ch5" value="2"><span><b>C.</b>条款限定题材、尺寸与金箔，画家的处理余地所剩不多</span></label>
+            <label class="choice" for="q-ch5-3"><input type="radio" id="q-ch5-3" name="q-ch5" value="3"><span><b>D.</b>画家的行业声望一旦建立，便脱离赞助网络自行安排创作</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -885,11 +1126,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>复制会改变尺度、语境与目光：先问它让你看见什么，又遮住什么。</p></div>
           <form class="quickcheck" data-chapter="ch6" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>某美术馆把所有展品的高清图免费上网，有人认为“以后不必再看原作”。按第六章，哪种评价最稳妥？</legend>
-            <label class="choice" for="q-ch6-0"><input type="radio" id="q-ch6-0" name="q-ch6" value="0"><span><b>A.</b>高清图已记录笔触与颜色，现场的空间尺度不再有意义</span></label>
-            <label class="choice" for="q-ch6-1"><input type="radio" id="q-ch6-1" name="q-ch6" value="1"><span><b>B.</b>既然照片来自原作，复制便不会改变观众对作品的理解</span></label>
-            <label class="choice" for="q-ch6-2"><input type="radio" id="q-ch6-2" name="q-ch6" value="2"><span><b>C.</b>复制品比原作更真实，因为屏幕能消除光线与表面干扰</span></label>
-            <label class="choice" for="q-ch6-3"><input type="radio" id="q-ch6-3" name="q-ch6" value="3"><span><b>D.</b>复制扩大了接触，却会省略尺度、材质与现场关系</span></label>
+              <legend><span>观察推断</span>某馆把藏品高清图免费上网，有人认为今后“看过图就等于看过原作”。按第六章，哪种判断更稳妥？</legend>
+            <label class="choice" for="q-ch6-0"><input type="radio" id="q-ch6-0" name="q-ch6" value="0"><span><b>A.</b>高清图已保存笔触与色彩的细节，现场尺度对理解作品帮助有限</span></label>
+            <label class="choice" for="q-ch6-1"><input type="radio" id="q-ch6-1" name="q-ch6" value="1"><span><b>B.</b>复制取自原作，观众对整部作品情境的把握始终维持原样</span></label>
+            <label class="choice" for="q-ch6-2"><input type="radio" id="q-ch6-2" name="q-ch6" value="2"><span><b>C.</b>屏幕便于比较色彩，原作的价值落在原物保存</span></label>
+            <label class="choice" for="q-ch6-3"><input type="radio" id="q-ch6-3" name="q-ch6" value="3"><span><b>D.</b>复制扩大接触，却略去作品的尺度、材质与现场关系</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -917,11 +1158,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>先问现代作品挑战了哪种观看习惯，再决定喜不喜欢。</p></div>
           <form class="quickcheck" data-chapter="ch7" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>展厅里有一幅几乎只有色块的抽象画，朋友说：“连形状都没有，肯定是没有基本功。”按第七章，哪种回应更恰当？</legend>
-            <label class="choice" for="q-ch7-0"><input type="radio" id="q-ch7-0" name="q-ch7" value="0"><span><b>A.</b>先看它如何组织颜色与平面，再判断这种选择是否有效</span></label>
-            <label class="choice" for="q-ch7-1"><input type="radio" id="q-ch7-1" name="q-ch7" value="1"><span><b>B.</b>只要画家受过严格的学院训练，任何抽象实验便自动成为杰作</span></label>
-            <label class="choice" for="q-ch7-2"><input type="radio" id="q-ch7-2" name="q-ch7" value="2"><span><b>C.</b>抽象已经不受写实约束，所以观众不该再讨论作品优劣</span></label>
-            <label class="choice" for="q-ch7-3"><input type="radio" id="q-ch7-3" name="q-ch7" value="3"><span><b>D.</b>既然相机能拍照，绘画就不应再关心任何视觉问题</span></label>
+              <legend><span>观察推断</span>展厅里有一幅几乎只有色块的抽象画，朋友说：“连形状都没有，基本功恐怕不过关。”按第七章，哪种回应更恰当？</legend>
+            <label class="choice" for="q-ch7-0"><input type="radio" id="q-ch7-0" name="q-ch7" value="0"><span><b>A.</b>先看它如何组织颜色与平面，再判断这种处理是否有效</span></label>
+            <label class="choice" for="q-ch7-1"><input type="radio" id="q-ch7-1" name="q-ch7" value="1"><span><b>B.</b>抽象作品摆脱写实约束，不再适合套用旧有的统一优劣标准</span></label>
+            <label class="choice" for="q-ch7-2"><input type="radio" id="q-ch7-2" name="q-ch7" value="2"><span><b>C.</b>学院训练够扎实，抽象创作的质量也就有了保证</span></label>
+            <label class="choice" for="q-ch7-3"><input type="radio" id="q-ch7-3" name="q-ch7" value="3"><span><b>D.</b>相机能记录外形，绘画从此脱离空间与视觉经验</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -949,11 +1190,11 @@ textarea:focus-visible {
           <div class="takeaway"><span>带走一句</span><p>把艺术史从单一路线改成可追问的地图，才看得见谁在被看见。</p></div>
           <form class="quickcheck" data-chapter="ch8" novalidate>
             <fieldset>
-              <legend><span>观察推断</span>博物馆准备在某本西方艺术通史后加“世界艺术”附录，每件非西方作品只配一句风格评价。按第八章，最该质疑什么？</legend>
-            <label class="choice" for="q-ch8-0"><input type="radio" id="q-ch8-0" name="q-ch8" value="0"><span><b>A.</b>非西方作品本就不该与西方名作放在同一座馆中展示</span></label>
-            <label class="choice" for="q-ch8-1"><input type="radio" id="q-ch8-1" name="q-ch8" value="1"><span><b>B.</b>只要附录使用了高清图片，分类和来源问题便已解决</span></label>
-            <label class="choice" for="q-ch8-2"><input type="radio" id="q-ch8-2" name="q-ch8" value="2"><span><b>C.</b>真正修补要改问题与收藏语境，而非只贴风格标签</span></label>
-            <label class="choice" for="q-ch8-3"><input type="radio" id="q-ch8-3" name="q-ch8" value="3"><span><b>D.</b>既然经典由权力塑造，欧洲作品便不再值得认真研究</span></label>
+              <legend><span>观察推断</span>博物馆准备在某本西方艺术通史后加“世界艺术”附录，每件非西方作品只配一句风格评价。按第八章，哪种质疑最切中问题？</legend>
+            <label class="choice" for="q-ch8-0"><input type="radio" id="q-ch8-0" name="q-ch8" value="0"><span><b>A.</b>非西方作品与西方名作语境不同，分开陈列更能保持各自脉络</span></label>
+            <label class="choice" for="q-ch8-1"><input type="radio" id="q-ch8-1" name="q-ch8" value="1"><span><b>B.</b>高清图片呈现造型特征，附录形式承接分类与来源问题</span></label>
+            <label class="choice" for="q-ch8-2"><input type="radio" id="q-ch8-2" name="q-ch8" value="2"><span><b>C.</b>真正的修补要触及分类、收藏语境与问题意识，单加风格条目仍显不足</span></label>
+            <label class="choice" for="q-ch8-3"><input type="radio" id="q-ch8-3" name="q-ch8" value="3"><span><b>D.</b>经典由权力塑造，欧洲作品也应退出普遍艺术史的研究议程</span></label>
             </fieldset>
             <div class="check-actions">
               <button class="primary-btn" type="submit">检查理解</button>
@@ -984,17 +1225,26 @@ textarea:focus-visible {
   <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
   <span><a href="../../index.html">← 返回交互式书房</a> · 8 个深读章节 / 8 道理解题</span>
 </footer>
-<script>window.COMMONS_BOOK = {"progressKey": "commons-story-of-art-progress", "chapters": [{"id": "ch1", "title": "「没有艺术」：贡布里希到底在反对什么？", "answer": 2, "explain": "原句把注意力从抽象本质拉回具体创作者，但并不取消评价：仍要看他在具体任务中怎样处理材料、延续或改动传统。用名气代替判断，是换了一个盲目标准；说一切价值都相同，或只看雇主条件，都抹掉了艺术家的选择与手艺。", "hint": "回到原句的论证对象：它反对的是哪个“大词”，有没有顺带取消判断？", "options": ["名气越大越能证明水平，因为大众已经替作品作过筛选", "既然艺术没有定义，任何作品之间便都不存在任何可讨论的差别", "作者仍要面对具体任务，手艺与处理方式可以比较和评价", "只需还原雇主的要求，艺术家的个人选择并不重要"], "optionFeedback": ["把作者名气当成充分证据，仍是让标签代替对具体处理的判断。", "否定固定本质，不等于取消可比较的高下与优劣判断。", "对，既看具体任务与传统，也保留对手艺和成就的评价。", "雇主与用途只是一半，艺术家的选择和处理同样要细看。"]}, {"id": "ch2", "title": "埃及人画得“不像”，是因为不会画吗？", "answer": 0, "explain": "墓室壁画以清晰、完整、恒常的秩序安放逝者，侧头正眼等程式是服务这一目的的选择，并非技术不及。把程式说成毫无观察的照搬，忽略了画家主动安排；用写实相对性推出不必评价，则又走过了头。照片也有取景选择，却不能被说成与壁画全无差异。", "hint": "别急着用写实打分：先问壁画放在哪里、要给谁看、想让谁怎样在场。", "options": ["壁画为墓葬的清晰与恒常安排形象，不是写实能力不足", "壁画只是工匠照搬固定程式，既无观察也毫无可评价之处", "既然写实并非唯一标准，任何图像都不该被评价", "照片同样经过选择，因此壁画与照片没有可比差异"], "optionFeedback": ["对，按墓葬与信仰的功能看程式，才看得到其中的取舍。", "固定程式也依赖观察与训练，不能因此说它无价值可评。", "标准可以多元，不等于一切处理都同样有效或无从比较。", "两者都经过选择，但功能、媒介与目标不同，不能据此说无差异。"]}, {"id": "ch3", "title": "艺术史为什么不是一条“越画越像”的进步线？", "answer": 3, "explain": "中世纪圣像与文艺复兴绘画回应不同的礼仪、信仰与观看需要，技法要放回任务中评价，因此不能排成单向进步。看价格是把市场认可误当成就；只量透视，仍拿写实当唯一考题；由“非单线”推出不可比较，又取消了有根据的讨论。", "hint": "先别给技法排名：这两幅画分别要放在哪里、让谁以什么方式观看？", "options": ["先查两件作品的成交价格，市场越认可便越能证明进步", "只需比较塑造体积的技法，透视越精确就说明艺术越成熟、越进步", "既然没有单线进步，两件作品的价值便根本无法比较", "先问各自服务什么礼仪与观看方式，再判断技法是否切题"], "optionFeedback": ["市场价格不是艺术成就的自动证明，也解释不了两种图像的不同任务。", "透视只是特定目标下的一种解决方式，不能当作唯一成熟刻度。", "拒绝单线排行，不等于放弃比较；仍能看各技法是否匹配目的。", "对，先确认各自任务，再评价处理是否有效。"]}, {"id": "ch4", "title": "看完之后，怎样把“眼光”带进美术馆？", "answer": 1, "explain": "第四章主张把观看变成可修正的检验：描述形式安排，重建作品回应的问题，再检查自己的预期。用行情和权威替自己下判断，是外包眼光；把第一眼反感当定论，是让旧标准封死问题；说标准多样便无优劣，也跳过了有依据的比较。", "hint": "别停在“喜欢或讨厌”：先看画面本身怎样组织，再问你在拿哪把尺子量它。", "options": ["先查拍卖价格和权威图录，用市场与专家的结论压下这份不适", "先描述形式安排，再查它回应的问题并反省自己的预期", "把反感当作最诚实的判断，凭第一眼的不适直接判定高下", "既然艺术标准多样，这件作品便没有可讨论的优劣"], "optionFeedback": ["市场与专家能提供线索，却替代不了你对作品和自身预期的检验。", "对，把第一眼当假设，拉回形式证据，再检查自己的尺度。", "反感是线索，不是结论；还要问它从哪套期待来、能否被细看修正。", "标准多样不等于取消评价，形式安排仍可被观察和讨论。"]}, {"id": "ch5", "title": "谁付钱，谁就在决定画什么吗？", "answer": 1, "explain": "委托规定了用途、题材和部分材料，但人物神态、构图与笔触仍有选择空间，画家在制度边界内发挥专业判断。认为宗教要求完全无影响，忽视用途对形式的塑造；说作品只是机械复制，或声称成名就能彻底自由，都把赞助与自主的关系看得太绝对。", "hint": "合同划定哪些条件？哪些处理仍留给画家的经验、判断与同行竞争？", "options": ["合同未写神态，说明宗教要求对这幅画其实并没有影响", "他须在既定用途与材料中，决定怎样处理人物与叙事", "他完全受条款支配，作品只是委托方意志的机械复制", "只要成名后，他就能彻底摆脱赞助关系自由创作"], "optionFeedback": ["合同没写不等于没有约束；礼拜空间、礼仪与题材本身就在塑造成品。", "对，用途和材料划定边界，人物的处理仍需要画家的判断。", "合同通常不规定每个画面决定，专业判断与谈判会留下空间。", "声望能增加谈条件的筹码，却不会让画家脱离买家与制度。"]}, {"id": "ch6", "title": "复制品越多，原作的价值就越少吗？", "answer": 3, "explain": "复制让作品广泛可见，却会改变尺寸、颜色、笔触与观看空间，因此只能补充而不能完全替代原作经验。说高清图已记录一切，忽略了物质尺度；说复制绝不改变理解，忽视了媒介与剪裁；说屏幕更真实，则把便利误当成更完整。", "hint": "先问复制能传递什么，再问它把原作的哪些条件留在了现场。", "options": ["高清图已记录笔触与颜色，现场的空间尺度不再有意义", "既然照片来自原作，复制便不会改变观众对作品的理解", "复制品比原作更真实，因为屏幕能消除光线与表面干扰", "复制扩大了接触，却会省略尺度、材质与现场关系"], "optionFeedback": ["高清图难以还原真实尺寸、表面反光与置身空间时的身体感受。", "复制会重新裁切、缩放与配色，我们的理解也随之被重新引导。", "屏幕方便传播，却未必更真实；它仍有色彩、压缩和取景中介。", "对，复制扩展接触，也在尺度、材质与现场关系上有所省略。"]}, {"id": "ch7", "title": "现代艺术为什么故意画得“不像”？", "answer": 0, "explain": "抽象绘画常是在重新追问色彩、平面与观看关系，应看它对这些问题的处理是否有效，而非只看像不像。用学院训练自动担保杰作，是换了一套权威标签；说抽象便不能谈优劣，或说绘画从此无须关心视觉问题，都把实验误解为免评。", "hint": "先别用“像不像”结案：画家放弃了什么，又想让观众注意什么？", "options": ["先看它如何组织颜色与平面，再判断这种选择是否有效", "只要画家受过严格的学院训练，任何抽象实验便自动成为杰作", "抽象已经不受写实约束，所以观众不该再讨论作品优劣", "既然相机能拍照，绘画就不应再关心任何视觉问题"], "optionFeedback": ["对，按它提出的视觉问题来评价，既不以写实为唯一尺子，也不放弃判断。", "训练是条件之一，不能自动证明每个实验都成功或深刻。", "摆脱写实束缚不等于取消评价，色彩与构图仍可被讨论。", "摄影改变了绘画的任务，却没有让绘画不再处理视觉经验。"]}, {"id": "ch8", "title": "一条欧洲走廊，能装下全部艺术史吗？", "answer": 2, "explain": "把非西方创作压缩成附录里的风格条目，仍以欧洲叙述为中心，未追问制作、使用、收藏与分类权力。说不该同馆展示，是隔离而非修正；以为高清图就能解决，忽略分类与来源问题；说欧洲作品不再值得研究，则把批判变成了简单排斥。", "hint": "别只看附录添了什么，更要看它沿用谁的分类、遮蔽了什么关系。", "options": ["非西方作品本就不该与西方名作放在同一座馆中展示", "只要附录使用了高清图片，分类和来源问题便已解决", "真正修补要改问题与收藏语境，而非只贴风格标签", "既然经典由权力塑造，欧洲作品便不再值得认真研究"], "optionFeedback": ["问题不在同馆展示，而在谁被放进附录、由谁的标准来分类。", "图片质量不能替代对制作语境、收藏来源与分类制度的追问。", "对，真正去中心化要改问题、证据与收藏叙事，不只是加标签。", "批判单一路线不等于取消对欧洲作品的研究与细读。"]}]};</script>
+<script>window.COMMONS_BOOK = {"progressKey": "commons-story-of-art-progress", "quizVersion": "88b81d78967d", "chapters": [{"id": "ch1", "title": "「没有艺术」：贡布里希到底在反对什么？", "answer": 2, "explain": "贡布里希反对用大写的“艺术”充当超历史尺度，却仍要求比较具体创作中的判断与手艺。以名气替作品作答，是用声誉替代评价；由没有固定本质推出不必比较，也走过了头；只还原委托条件，会漏掉艺术家的选择与处理。", "hint": "先看原句针对的是哪个抽象大词，也留意它有没有取消手艺与判断。", "options": ["长期追捧筛出佳作，画家名气充当价值标尺", "艺术缺少固定本质，作品之间只剩主观趣味差别", "名气可提示接受史，作品成败仍要放回具体创作任务与处理方式中判断", "赞助合同与用途涵盖作品价值的全部来源"], "optionFeedback": ["长期声誉能提供接受史线索，却不足以证明每件作品的处理都成功。", "拒绝固定的艺术定义，并不取消对手艺与成就的比较判断。", "对，原句把评价拉回具体创作条件，同时保留对处理高下的判断。", "合同与用途塑造了问题，艺术家的选择与手艺仍影响成品。"]}, {"id": "ch2", "title": "埃及人画得“不像”，是因为不会画吗？", "answer": 0, "explain": "墓室壁画用侧头、正眼、双肩摊开等程式追求清晰、完整与恒常，服务逝者在墓葬中的在场，而非一种失败的透视练习。说它照搬固定图样或缺少观察，忽略了程式背后的选择与训练；把标准多元说成无从比较，也放弃了对手艺的判断；照片的取景选择无法抹平媒介与目标的差别。", "hint": "别把透视当成唯一考题：先问壁画在墓室里要产生怎样的观看效果。", "options": ["壁画以清晰与恒常为先，人物程式服务墓葬和信仰的功能", "壁画照搬固定图样，既缺少观察也难称匠心", "写实仅为地方偏好，两种图像不宜放在同一尺度下评价", "照片同样经过取景与剪裁，两者在视觉技术层面的差异有限"], "optionFeedback": ["对，先厘清墓葬功能，才能看见程式为何重清晰与恒常。", "固定程式仍离不开观察、训练与选择，照搬图样的说法低估了画师。", "标准可以多元，却不等于每套处理都无从比较优劣。", "取景选择让照片也有构造，但两者媒介与目标仍明显不同。"]}, {"id": "ch3", "title": "艺术史为什么不是一条“越画越像”的进步线？", "answer": 3, "explain": "中世纪圣像与文艺复兴绘画各自回应不同的礼仪、信仰与观看方式，评价技法需要先看它匹配何种任务。市场热度可说明接受程度，难以单独判定成就；透视的精确性有适用范围，把它当普遍成熟标尺会抹掉差异；承认没有单线排行，也不意味着只能放弃比较。", "hint": "先补上作品的生产与使用背景，再问技法在解决什么难题。", "options": ["市场与收藏热度能反映作品被接受的程度，可用来判定风格是否进步", "透视在再现体积上更精确，适合充当衡量绘画成熟的普遍标尺", "艺术史缺少单线进步，两件作品的价值难以比较", "先问各自服务何种礼仪与观看需求，再比较技法与任务的匹配"], "optionFeedback": ["收藏与市场反映接受和流通，无法单独回答技法是否切合任务。", "透视在特定目标下有效，当作普遍标尺就会漏掉其他图像成就。", "拒绝单线进步，仍能比较清晰、效果与任务匹配，无需取消判断。", "对，先重建各自的任务，再看技法与成就是否相称。"]}, {"id": "ch4", "title": "看完之后，怎样把“眼光”带进美术馆？", "answer": 1, "explain": "贡布里希主张把第一眼当成待检验的假设：先描述形式安排，再重建作品回应的问题，并反省自己的预期与标准。用行情和权威替自己作答，外包了判断；把反感当定论，会让旧口味封死问题；承认标准多样便停止讨论，也跳过了有依据的比较。", "hint": "先看画面本身怎样组织，再问你在拿哪把尺子量它。", "options": ["先查拍卖价格、展览履历与权威图录，用行家结论压下这份困惑", "先描述画面安排，再查它回应的问题并检验预期", "把第一眼反感当作可靠判断，据此给这件作品定下高下", "承认艺术标准多样，于是把作品留在个人趣味里，不再讨论"], "optionFeedback": ["市场与权威能提供线索，却替代不了你对作品和自身预期的检查。", "对，把第一眼当假设，回到形式证据，再检查自己的尺度。", "反感是线索，仍要追问它来自哪套期待、能否被细看修正。", "标准多样并不取消评价，形式安排依然可被观察和讨论。"]}, {"id": "ch5", "title": "谁付钱，谁就在决定画什么吗？", "answer": 1, "explain": "委托方规定尺寸、题材与部分材料，礼拜空间和礼仪也限制了画面功能；人物神态、构图与笔触仍留待画家作专业判断。说合同没写便缺少约束，忽略用途本身的塑造；把条款视为穷尽安排，低估了画家的处理空间；把声望当成脱离制度的通行证，也把赞助关系看得过于简单。", "hint": "把合同条款与礼拜空间放一起看：哪些被规定，哪些仍待画家决定？", "options": ["合同未写人物神态，礼拜仪式对画面形式少有约束", "他须在用途与材料限制内处理人物神态与叙事", "条款限定题材、尺寸与金箔，画家的处理余地所剩不多", "画家的行业声望一旦建立，便脱离赞助网络自行安排创作"], "optionFeedback": ["合同没写神态仍有礼仪、空间与题材约束，不能据此轻看用途对形式的影响。", "对，用途和材料划出边界，处理人物与叙事仍需要画家的判断。", "条款通常不穷尽每个画面决定，专业判断与协商仍会留下空间。", "声望能增加谈判筹码，却不会让画家脱离买家与赞助制度。"]}, {"id": "ch6", "title": "复制品越多，原作的价值就越少吗？", "answer": 3, "explain": "复制让作品广泛可见，也会改动尺寸、色彩、笔触与观看空间，无法完整替代现场经验。高清图保留若干细节，却难以还原创作者设定的尺度与光线；称复制不会改变理解，忽略了裁切、缩放与媒介的中介；说屏幕更便于比较颜色，也把便利误当成更完整的原境。", "hint": "先问复制能传递什么，再问它把原作的哪些条件留在了现场。", "options": ["高清图已保存笔触与色彩的细节，现场尺度对理解作品帮助有限", "复制取自原作，观众对整部作品情境的把握始终维持原样", "屏幕便于比较色彩，原作的价值落在原物保存", "复制扩大接触，却略去作品的尺度、材质与现场关系"], "optionFeedback": ["高清图能记录不少细节，真实尺度、表面与置身空间仍会影响理解。", "复制经过缩放、裁切与色彩转换，观众对情境的把握也随之改变。", "屏幕便于查看色彩，原作价值还包含材质、尺度与礼仪现场。", "对，复制扩展接触，也在尺度、材质与现场关系上有所省略。"]}, {"id": "ch7", "title": "现代艺术为什么故意画得“不像”？", "answer": 0, "explain": "抽象绘画常把颜色、平面与观看方式本身当作问题，评价它需要看这些处理是否有效。摆脱写实约束并不取消优劣判断；学院训练提供条件，不能自动保证每件作品的质量；摄影改变了绘画的任务，也没有让绘画停止处理视觉经验。", "hint": "先问作品对颜色、平面与观看提出了什么要求，再决定喜不喜欢。", "options": ["先看它如何组织颜色与平面，再判断这种处理是否有效", "抽象作品摆脱写实约束，不再适合套用旧有的统一优劣标准", "学院训练够扎实，抽象创作的质量也就有了保证", "相机能记录外形，绘画从此脱离空间与视觉经验"], "optionFeedback": ["对，按作品提出的视觉问题来评价，既能超出写实尺子，也保留判断。", "抽象摆脱写实约束，却不等于取消色彩、构图与观看效果的评价。", "训练是条件之一，不能替每一件抽象实验担保质量。", "摄影改变了绘画的任务，没有让绘画退出空间与视觉经验的探索。"]}, {"id": "ch8", "title": "一条欧洲走廊，能装下全部艺术史吗？", "answer": 2, "explain": "把非西方创作压缩成一句风格条目，仍由原有分类与叙述框架安排位置，未追问制作、使用、收藏与权力的关系。分开陈列虽能照顾语境，也会回避同馆收藏史的问题；高清图无法替代来源研究；让欧洲作品退出研究议程，则把批判变成简单划界，丢掉了具体分析。", "hint": "看增补是否改变了分类、材料来源与提问方式，而不只看加了哪些名字。", "options": ["非西方作品与西方名作语境不同，分开陈列更能保持各自脉络", "高清图片呈现造型特征，附录形式承接分类与来源问题", "真正的修补要触及分类、收藏语境与问题意识，单加风格条目仍显不足", "经典由权力塑造，欧洲作品也应退出普遍艺术史的研究议程"], "optionFeedback": ["分开陈列可以照顾语境，却绕开了博物馆分类与收藏历史如何形成的问题。", "图像质量替代不了对制作语境、收藏来源与分类制度的追问。", "对，真正的修补要改问题、证据与收藏叙事，单加标签并不够。", "批判单一路线不要求取消欧洲作品研究，具体分析仍不可少。"]}]};</script>
 <script>
-
 (function () {
   "use strict";
   var data = window.COMMONS_BOOK;
   if (!data) return;
   var docEl = document.documentElement;
+  var QUIZ_VERSION = String(data.quizVersion || "0");
   var answers = {};
   data.chapters.forEach(function (item) { answers[item.id] = item; });
-  var state = { schema: 3, done: [], answers: {} };
+
+  function emptyState() {
+    return { schema: 4, quizVersion: QUIZ_VERSION, history: {}, answers: {}, done: [] };
+  }
+
+  function isObject(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value);
+  }
+
+  var state = emptyState();
 
   function validChoice(value, id) {
     var n = Number(value);
@@ -1002,7 +1252,7 @@ textarea:focus-visible {
     return isFinite(n) && Math.floor(n) === n && n >= 0 && n < total ? n : null;
   }
 
-  /* done 始终由「最近一次已提交答案」推导，避免旧版本遗留的 done 与答案不一致。 */
+  /* done 始终由「当前题版的最近一次已提交答案」推导，历史进度只作存档。 */
   function computeDone() {
     return data.chapters.filter(function (item) {
       var saved = state.answers[item.id];
@@ -1010,11 +1260,13 @@ textarea:focus-visible {
     }).map(function (item) { return item.id; });
   }
 
-  function normalizeState() {
+  function normalizeAnswers(source) {
     var clean = {};
+    if (!isObject(source)) return clean;
     data.chapters.forEach(function (item) {
-      var saved = state.answers[item.id];
-      if (!saved || typeof saved !== "object") return;
+      var saved = source[item.id];
+      if (!isObject(saved)) return;
+      if (saved.quizVersion != null && String(saved.quizVersion) !== QUIZ_VERSION) return;
       var choice = validChoice(saved.choice, item.id);
       if (choice === null) return;
       var attempts = Number(saved.attempts);
@@ -1023,6 +1275,7 @@ textarea:focus-visible {
       var firstChoice = validChoice(saved.firstChoice, item.id);
       if (firstChoice === null) firstChoice = choice;
       clean[item.id] = {
+        quizVersion: QUIZ_VERSION,
         choice: choice,
         correct: choice === item.answer,
         attempts: attempts,
@@ -1030,8 +1283,102 @@ textarea:focus-visible {
         revealed: saved.revealed === true
       };
     });
-    state.answers = clean;
-    state.done = computeDone();
+    return clean;
+  }
+
+  function normalizeHistory(raw) {
+    var out = {};
+    if (!isObject(raw)) return out;
+    Object.keys(raw).forEach(function (key) {
+      var entry = raw[key];
+      if (!isObject(entry)) return;
+      var completed = [];
+      if (Array.isArray(entry.completed)) {
+        entry.completed.forEach(function (id) {
+          if (answers[id] && completed.indexOf(id) === -1) completed.push(id);
+        });
+      }
+      var archived = {};
+      if (isObject(entry.answers)) archived = JSON.parse(JSON.stringify(entry.answers));
+      out[key] = {
+        quizVersion: entry.quizVersion == null ? null : String(entry.quizVersion),
+        schema: typeof entry.schema === "number" ? entry.schema : null,
+        completed: completed,
+        answers: archived
+      };
+    });
+    return out;
+  }
+
+  function completedFromLegacy(rawAnswers) {
+    var completed = [];
+    if (!isObject(rawAnswers)) return completed;
+    data.chapters.forEach(function (item) {
+      var old = rawAnswers[item.id];
+      if (isObject(old) && old.correct === true) completed.push(item.id);
+    });
+    return completed;
+  }
+
+  function archiveInto(history, key, info) {
+    var entry = history[key];
+    if (!isObject(entry)) {
+      entry = { quizVersion: null, schema: null, completed: [], answers: {} };
+      history[key] = entry;
+    }
+    entry.quizVersion = info.quizVersion == null ? null : String(info.quizVersion);
+    entry.schema = info.schema;
+    info.completed.forEach(function (id) {
+      if (answers[id] && entry.completed.indexOf(id) === -1) entry.completed.push(id);
+    });
+    if (isObject(info.answers)) entry.answers = JSON.parse(JSON.stringify(info.answers));
+  }
+
+  function stateFromParsed(parsed) {
+    var next = emptyState();
+    if (!isObject(parsed)) return next;
+    next.history = normalizeHistory(parsed.history);
+    if (parsed.schema === 4) {
+      var version = parsed.quizVersion == null ? "" : String(parsed.quizVersion);
+      if (version === QUIZ_VERSION) {
+        next.answers = normalizeAnswers(parsed.answers);
+      } else if (isObject(parsed.answers) && Object.keys(parsed.answers).length) {
+        archiveInto(next.history, "v-" + (version || "unknown"), {
+          quizVersion: version || null,
+          schema: 4,
+          completed: completedFromLegacy(parsed.answers),
+          answers: parsed.answers
+        });
+      }
+    } else if (isObject(parsed.answers)) {
+      var oldSchema = typeof parsed.schema === "number" ? parsed.schema : 1;
+      var completed = completedFromLegacy(parsed.answers);
+      if (Object.keys(parsed.answers).length || completed.length) {
+        archiveInto(next.history, "legacy-schema-" + oldSchema, {
+          quizVersion: parsed.quizVersion == null ? null : String(parsed.quizVersion),
+          schema: oldSchema,
+          completed: completed,
+          answers: parsed.answers
+        });
+      }
+    }
+    return next;
+  }
+
+  function historicalCompleted() {
+    var ids = [];
+    Object.keys(state.history).forEach(function (key) {
+      var entry = state.history[key];
+      if (!isObject(entry) || !Array.isArray(entry.completed)) return;
+      entry.completed.forEach(function (id) {
+        if (answers[id] && ids.indexOf(id) === -1) ids.push(id);
+      });
+    });
+    return ids;
+  }
+
+  function persistState() {
+    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
 
   function loadState() {
@@ -1039,36 +1386,46 @@ textarea:focus-visible {
       var raw = localStorage.getItem(data.progressKey);
       if (!raw) return;
       var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return;
-      if (parsed.answers && typeof parsed.answers === "object") {
-        if (parsed.schema === 3) {
-          state.answers = parsed.answers;
-        } else {
-          /* 八站精读重写了题目与选项：旧版记录只保留曾答对章节的“已理解”，映射到新题正确答案。 */
-          var migrated = {};
-          data.chapters.forEach(function (item) {
-            var old = parsed.answers[item.id];
-            if (old && typeof old === "object" && old.correct === true) {
-              migrated[item.id] = {
-                choice: item.answer,
-                correct: true,
-                attempts: 1,
-                firstChoice: item.answer,
-                revealed: false
-              };
-            }
-          });
-          state.answers = migrated;
-        }
-      }
-      state.schema = 3;
-      normalizeState();
-      saveState();
+      state = stateFromParsed(parsed);
+      state.done = computeDone();
+      persistState();
     } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
   }
 
-  function saveState() {
-    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  function readLatestFromStorage() {
+    try {
+      var raw = localStorage.getItem(data.progressKey);
+      if (!raw) return emptyState();
+      var parsed = JSON.parse(raw);
+      if (!isObject(parsed)) return null;
+      var latest = stateFromParsed(parsed);
+      latest.done = computeDoneFrom(latest);
+      return latest;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function computeDoneFrom(candidate) {
+    return data.chapters.filter(function (item) {
+      var saved = candidate.answers[item.id];
+      return !!(saved && saved.correct === true && saved.choice === item.answer);
+    }).map(function (item) { return item.id; });
+  }
+
+  /* 每次提交都先从 localStorage 取回最新合并状态，再只改当前章节，避免多标签页互相覆盖。 */
+  function commitChapter(id, updater) {
+    var latest = readLatestFromStorage();
+    if (latest) state = latest;
+    var prev = state.answers[id];
+    var next = updater(prev);
+    if (next) state.answers[id] = next;
+    else delete state.answers[id];
+    state.done = computeDone();
+    persistState();
+    renderProgress();
+    var form = formFor(id);
+    if (form) renderAnswer(form, id);
   }
 
   function formFor(id) {
@@ -1111,22 +1468,31 @@ textarea:focus-visible {
     state.done = computeDone();
     var done = state.done.length;
     var total = data.chapters.length;
+    var historical = historicalCompleted();
+    var pending = historical.filter(function (id) { return state.done.indexOf(id) === -1; });
     var chip = document.getElementById("progressChip");
     if (chip) {
-      chip.textContent = done === total ? "全部理解 ✓" : done + " / " + total + " 已理解";
+      if (done === total) chip.textContent = "全部理解 ✓";
+      else if (done === 0 && pending.length) chip.textContent = "待复习 " + pending.length + " 章";
+      else chip.textContent = done + " / " + total + " 已理解" + (pending.length ? " · 待复习 " + pending.length : "");
       chip.classList.toggle("complete", done === total);
     }
     data.chapters.forEach(function (item) {
       var isDone = state.done.indexOf(item.id) !== -1;
+      var needsReview = !isDone && pending.indexOf(item.id) !== -1;
       var toc = document.querySelector('.toc a[data-toc="' + item.id + '"]');
       if (toc) {
         toc.classList.toggle("done", isDone);
+        toc.classList.toggle("is-review", needsReview);
         var tick = toc.querySelector(".tick");
-        if (tick) tick.textContent = isDone ? "✓" : "○";
-        toc.setAttribute("aria-label", (isDone ? "已完成：" : "未完成：") + item.title);
+        if (tick) tick.textContent = isDone ? "✓" : (needsReview ? "↻" : "○");
+        toc.setAttribute("aria-label", (isDone ? "已完成：" : (needsReview ? "待复习：" : "未完成：")) + item.title);
       }
       var section = document.getElementById(item.id);
-      if (section) section.classList.toggle("is-done", isDone);
+      if (section) {
+        section.classList.toggle("is-done", isDone);
+        section.classList.toggle("needs-review", needsReview);
+      }
     });
     var note = document.getElementById("masteryNote");
     if (note) {
@@ -1134,8 +1500,13 @@ textarea:focus-visible {
         var saved = state.answers[item.id];
         return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
       }).length;
-      note.textContent = "按最近一次提交计分：已理解 " + done + " / " + total +
+      var text = "按新版题目最近一次提交计分：已理解 " + done + " / " + total +
         " 题，其中首次提交答对 " + firstTry + " 题。";
+      if (historical.length) {
+        text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留，不计入新版首次答对率）";
+        text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
+      }
+      note.textContent = text;
     }
   }
 
@@ -1195,14 +1566,7 @@ textarea:focus-visible {
     setFeedback(form, "retry", wrongFeedback(id));
   }
 
-  function renderAnswer(form, id) {
-    var saved = state.answers[id];
-    if (!saved) return;
-    if (saved.correct === true && saved.choice === answers[id].answer) renderCorrect(form, id);
-    else renderWrong(form, id);
-  }
-
-  function resetForm(form) {
+  function clearAnsweredForm(form) {
     clearChoiceMarks(form);
     inputsOf(form).forEach(function (input) {
       input.disabled = false;
@@ -1216,6 +1580,17 @@ textarea:focus-visible {
     showExplanationButton(form, false);
     setExplanation(form, "");
     setFeedback(form, "", "");
+  }
+
+  function renderAnswer(form, id) {
+    var saved = state.answers[id];
+    if (!saved) return;
+    if (saved.correct === true && saved.choice === answers[id].answer) renderCorrect(form, id);
+    else renderWrong(form, id);
+  }
+
+  function resetForm(form) {
+    clearAnsweredForm(form);
     /* 重做草稿不写入已提交答案；再次提交后才改变进度。 */
     var first = inputsOf(form)[0];
     if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
@@ -1231,20 +1606,16 @@ textarea:focus-visible {
         return;
       }
       var choice = Number(picked.value);
-      var prev = state.answers[id];
-      var attempts = (prev && prev.attempts ? prev.attempts : 0) + 1;
-      var firstChoice = prev && typeof prev.firstChoice === "number" ? prev.firstChoice : choice;
-      state.answers[id] = {
-        choice: choice,
-        correct: choice === answers[id].answer,
-        attempts: attempts,
-        firstChoice: firstChoice,
-        revealed: !!(prev && prev.revealed)
-      };
-      state.done = computeDone();
-      saveState();
-      renderProgress();
-      renderAnswer(form, id);
+      commitChapter(id, function (prev) {
+        return {
+          quizVersion: QUIZ_VERSION,
+          choice: choice,
+          correct: choice === answers[id].answer,
+          attempts: (prev && prev.attempts ? prev.attempts : 0) + 1,
+          firstChoice: prev && typeof prev.firstChoice === "number" ? prev.firstChoice : choice,
+          revealed: !!(prev && prev.revealed)
+        };
+      });
     });
     form.addEventListener("change", function (event) {
       if (!event.target || event.target.type !== "radio") return;
@@ -1266,11 +1637,11 @@ textarea:focus-visible {
     var explainBtn = form.querySelector(".explain-btn");
     if (explainBtn) explainBtn.addEventListener("click", function () {
       var id = form.dataset.chapter;
-      var saved = state.answers[id];
-      if (!saved) return;
-      saved.revealed = true;
-      saveState();
-      renderWrong(form, id);
+      commitChapter(id, function (prev) {
+        if (!prev) return null;
+        prev.revealed = true;
+        return prev;
+      });
     });
   });
 
@@ -1281,6 +1652,28 @@ textarea:focus-visible {
       var form = formFor(item.id);
       if (!form) return;
       renderAnswer(form, item.id);
+    });
+  }
+
+  function syncFromStorageValue(raw) {
+    if (!raw) {
+      state = emptyState();
+    } else {
+      try {
+        var parsed = JSON.parse(raw);
+        if (!isObject(parsed)) return;
+        state = stateFromParsed(parsed);
+      } catch (e) {
+        return;
+      }
+    }
+    state.done = computeDone();
+    renderProgress();
+    data.chapters.forEach(function (item) {
+      var form = formFor(item.id);
+      if (!form) return;
+      if (state.answers[item.id]) renderAnswer(form, item.id);
+      else clearAnsweredForm(form);
     });
   }
 
@@ -1307,6 +1700,10 @@ textarea:focus-visible {
     });
   }
   window.addEventListener("storage", function (event) {
+    if (event.key === data.progressKey) {
+      syncFromStorageValue(event.newValue);
+      return;
+    }
     if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) {
       docEl.setAttribute("data-ib-theme", event.newValue);
       syncThemeButton();
@@ -1335,6 +1732,92 @@ textarea:focus-visible {
   restore();
   renderProgress();
   syncThemeButton();
+})();
+
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("lab-composition");
+  if (!root) return;
+  var stage = document.getElementById("art-stage");
+  var guides = document.getElementById("art-guides");
+  var observation = document.getElementById("art-observation");
+  var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-art-tab]"));
+  var pieces = Array.prototype.slice.call(root.querySelectorAll(".art-piece"));
+  var hotspots = Array.prototype.slice.call(root.querySelectorAll(".art-hotspot"));
+  var intros = {
+    profile: {
+      title: "侧面叙事：先看位置，再看“像不像”",
+      text: "人物按身份分配大小，脸与腿同时展示最能辨认的侧面。它不是透视写实，而是在一套可读的图式里安排主次。点击 1、2，或打开辅助线。"
+    },
+    depth: {
+      title: "纵深透视：平面怎样“长出”空间",
+      text: "墙角、地砖和屋檐都朝同一消失点收拢，近处人物更大、远处更小。空间的纵深是被线条和尺度共同制造出来的。点击 1、2 对照远近。"
+    },
+    plane: {
+      title: "平面节奏：当画面不再假装是一扇窗",
+      text: "色块、斜线和重叠取代了单一视点。视线被暖色圆形拉住，再沿斜线移动；所谓“抽象”并不是没有安排。点击 1、2 找视觉重心与方向。"
+    }
+  };
+  var active = "profile";
+
+  function showIntro() {
+    var info = intros[active];
+    observation.innerHTML = "<strong>" + info.title + "</strong>" + info.text;
+    hotspots.forEach(function (h) { h.classList.remove("is-active"); });
+  }
+
+  function setArtwork(key) {
+    active = key;
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute("data-art-tab") === key;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    pieces.forEach(function (piece) { piece.hidden = piece.getAttribute("data-art") !== key; });
+    hotspots.forEach(function (h) {
+      h.hidden = h.getAttribute("data-art") !== key;
+      h.classList.remove("is-active");
+    });
+    showIntro();
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () { setArtwork(tab.getAttribute("data-art-tab")); });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      var i = tabs.indexOf(tab);
+      var next = tabs[(i + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      setArtwork(next.getAttribute("data-art-tab"));
+    });
+  });
+
+  hotspots.forEach(function (h) {
+    h.addEventListener("click", function () {
+      hotspots.forEach(function (other) { other.classList.remove("is-active"); });
+      h.classList.add("is-active");
+      var notes = {
+        "profile:0": ["一个头，两个视角", "脸朝侧面，眼睛却正对观者，肩膀又展开。这里追求的是把每个部位最清楚的样子拼在一起，而不是从单一视点拍照。"],
+        "profile:1": ["尺度就是等级", "中央人物远大于两侧人物，位置也更居中。大小不是测量身高，而是在画面里直接写出主次。"],
+        "depth:0": ["所有斜线在远处会合", "地平线上的消失点把门、墙和地面绑成一套空间秩序。只要移动这一点，整条街道的纵深方向都会改变。"],
+        "depth:1": ["近大远小不是客观尺子", "两个人形并未按真实身高差绘制，而是按离视点的远近缩放。透视是一种约定，不是眼睛的透明窗户。"],
+        "plane:0": ["暖色大圆抢走第一眼", "最大的高饱和色块先被看见，并与深色三角形成冷暖、圆直的对照。视觉重心可以由大小、色彩和位置共同制造。"],
+        "plane:1": ["重复的斜线让眼睛赶路", "平行短线给出方向感，色块重叠又制造前后层次。即使没有可辨认的物体，画面仍然在引导视线移动。"]
+      };
+      var art = h.getAttribute("data-art");
+      var idx = hotspots.filter(function (x) { return x.getAttribute("data-art") === art; }).indexOf(h);
+      var note = notes[art + ":" + idx];
+      if (note) observation.innerHTML = "<strong>" + note[0] + "</strong>" + note[1];
+    });
+  });
+
+  guides.addEventListener("change", function () {
+    stage.setAttribute("data-guides", guides.checked ? "on" : "off");
+  });
+  setArtwork("profile");
 })();
 
 </script>

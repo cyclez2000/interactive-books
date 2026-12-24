@@ -371,6 +371,13 @@
     if (readTimer) return;
     readTimer = setTimeout(function () { readTimer = null; recordVisit(); }, 320);
   }
+  function flushRead() {
+    if (readTimer) {
+      clearTimeout(readTimer);
+      readTimer = null;
+    }
+    recordVisit();
+  }
 
   /* ---------- 小测「重做本题」 ---------- */
   var quizTimer = null;
@@ -474,6 +481,12 @@
     ensureShelfLink();
     scheduleRead();
     syncTopbarHeight();
+  });
+  /* 滚动防抖可能恰逢关页/切后台：隐藏或退出前同步落一次最终位置，避免丢失。 */
+  window.addEventListener("pagehide", flushRead);
+  window.addEventListener("beforeunload", flushRead);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flushRead();
   });
 
   if (document.readyState === "loading") {

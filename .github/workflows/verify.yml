@@ -8,32 +8,70 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  voice-audit:
+    name: Voice & copy audit by tutorial type
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install verification dependency
+        run: python -m pip install lxml
+      - name: Audit copy and type-specific structure
+        run: python tools/voice_audit.py
 
+  commons-content:
+    name: Commons content, quiz bank & generated pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate 32 tutorials and quiz fairness
+        run: python tools/build_commons_books.py --validate-only --stats
+      - name: Check generated pages are current
+        run: python tools/build_commons_books.py --check
+
+  site-integrity:
+    name: Site links, JS, shared assets & PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-
+          node-version: "22"
       - name: Install verification dependency
         run: python -m pip install lxml
-
-      - name: Voice Refit audit
-        run: python tools/voice_audit.py
-
-      - name: Commons deep-reading content and generated pages
-        run: |
-          python tools/build_commons_books.py --validate-only
-          python tools/build_commons_books.py --check
-
-      - name: Site integrity, shared assets, and PWA manifest
+      - name: Verify site integrity
         run: python tools/verify_site.py
+
+  browser-smoke:
+    name: Browser behavior smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Chrome
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Run browser smoke
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          node tools/browser_smoke.mjs

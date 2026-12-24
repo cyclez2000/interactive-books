@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 轻量浏览器冒烟测试：不依赖第三方包。
- * - 内置静态服务器 + 本机 Edge headless（CDP）
+ * - 内置静态服务器 + 本机 Chrome / Edge headless（CDP，CHROME_BIN 可覆盖）
  * - 逐本加载首页与首章，收集 JS 异常 / console.error / log error
  * - 验证首页卡片、四选一小测交互、手记保存与刷新恢复
  *
@@ -17,7 +17,34 @@ import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
+function findBrowser() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    process.env.BROWSER_BIN,
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/opt/google/chrome/chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "msedge"]) {
+    try {
+      const found = spawnSync("which", [name], { encoding: "utf8" }).stdout?.trim();
+      if (found && fs.existsSync(found)) return found;
+    } catch {}
+  }
+  return null;
+}
+const BROWSER = findBrowser();
 const EXCLUDE = "百万富翁快车道-交互式教程";
 const quick = process.argv.includes("--quick");
 const wantShots = process.argv.includes("--screenshots");
@@ -88,7 +115,7 @@ async function waitJson(url, tries = 80) {
     } catch {}
     await sleep(250);
   }
-  throw new Error("Edge DevTools endpoint did not start: " + url);
+  throw new Error("Browser DevTools endpoint did not start: " + url);
 }
 
 function wipeDir(dir) {
@@ -98,14 +125,14 @@ function wipeDir(dir) {
 }
 
 async function main() {
-  if (!fs.existsSync(EDGE)) throw new Error("未找到 Edge：" + EDGE);
+  if (!BROWSER) throw new Error("未找到 Chrome/Edge；请设置 CHROME_BIN");
   const port = await startServer();
   const base = `http://127.0.0.1:${port}`;
   const dbgPort = await freePort();
   const profile = path.join(os.tmpdir(), `ib-browser-qa-${process.pid}-${Date.now()}`);
   wipeDir(profile);
   const browser = spawn(
-    EDGE,
+    BROWSER,
     [
       "--headless=new",
       "--disable-gpu",
@@ -115,6 +142,7 @@ async function main() {
       "--disable-background-networking",
       `--remote-debugging-port=${dbgPort}`,
       `--user-data-dir=${profile}`,
+      ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : []),
       "about:blank",
     ],
     { stdio: "ignore", windowsHide: true }
@@ -130,7 +158,7 @@ async function main() {
   try {
     const targets = await waitJson(`http://127.0.0.1:${dbgPort}/json/list`);
     const page = targets.find((t) => t.type === "page");
-    if (!page) throw new Error("Edge did not expose a page target");
+    if (!page) throw new Error("Browser did not expose a page target");
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
       ws.addEventListener("open", resolve, { once: true });
@@ -205,6 +233,55 @@ async function main() {
     const check = (name, ok, detail = "") => {
       results.push({ name, ok, detail });
       console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
+    };
+    const openAuxPage = async (url) => {
+      const resp = await fetch(`http://127.0.0.1:${dbgPort}/json/new?about:blank`, { method: "PUT" });
+      if (!resp.ok) throw new Error(`无法创建第二标签页：HTTP ${resp.status}`);
+      const target = await resp.json();
+      const sock = new WebSocket(target.webSocketDebuggerUrl);
+      await new Promise((resolve, reject) => {
+        sock.addEventListener("open", resolve, { once: true });
+        sock.addEventListener("error", reject, { once: true });
+      });
+      let seq = 1;
+      const map = new Map();
+      const auxErrors = [];
+      sock.addEventListener("message", (ev) => {
+        const m = JSON.parse(ev.data);
+        if (m.id && map.has(m.id)) {
+          const { resolve, reject } = map.get(m.id);
+          map.delete(m.id);
+          if (m.error) reject(new Error(m.error.message));
+          else resolve(m.result);
+          return;
+        }
+        if (m.method === "Runtime.exceptionThrown") {
+          auxErrors.push("exception: " + (m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text || "unknown"));
+        } else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
+          auxErrors.push("console.error: " + m.params.args.map((a) => a.value ?? a.description ?? "").join(" ").slice(0, 240));
+        }
+      });
+      const auxSend = (method, params = {}) => new Promise((resolve, reject) => {
+        const id = seq++;
+        map.set(id, { resolve, reject });
+        sock.send(JSON.stringify({ id, method, params }));
+      });
+      await auxSend("Page.enable");
+      await auxSend("Runtime.enable");
+      await auxSend("Emulation.setFocusEmulationEnabled", { enabled: true });
+      await auxSend("Emulation.setDeviceMetricsOverride", { width: 1280, height: 950, deviceScaleFactor: 1, mobile: false });
+      await auxSend("Page.navigate", { url });
+      await sleep(1100);
+      const auxEval = async (expression) => {
+        const r = await auxSend("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+        if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || "aux evaluate failed");
+        return r.result?.value;
+      };
+      const close = async () => {
+        try { await fetch(`http://127.0.0.1:${dbgPort}/json/close/${target.id}`, { method: "PUT" }); } catch {}
+        try { sock.close(); } catch {}
+      };
+      return { eval: auxEval, close, errors: auxErrors };
     };
 
     await send("Page.enable");
@@ -326,15 +403,54 @@ async function main() {
         await evalJs(`localStorage.removeItem('${key}'); localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); true`);
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
-        // 旧版记录（无 schema/attempts）与“done 含已答错章节”的历史不一致记录：加载时修正
-        await evalJs(`localStorage.setItem('${key}', JSON.stringify({ done: ['ch1','ch2','ch3'], answers: { ch1: { choice: 0, correct: true }, ch2: { choice: 1, correct: false }, ch3: { choice: 2, correct: true } } })); true`);
+        // 升级前 schema 3：ch1 曾错 2 次后第 3 次答对，ch3 首次答对，ch2 答错。
+        // 新版题面已变，历史只能作为「待复习」保留，绝不能伪造新题 attempts=1 / firstChoice=正确。
+        await evalJs(`(() => {
+          const qs = window.COMMONS_BOOK.chapters;
+          const wrong1 = (qs[0].answer + 1) % 4;
+          localStorage.setItem('${key}', JSON.stringify({
+            schema: 3, done: ['ch1', 'ch3'],
+            answers: {
+              ch1: { choice: qs[0].answer, correct: true, attempts: 3, firstChoice: wrong1, revealed: false },
+              ch2: { choice: 1, correct: false, attempts: 2, firstChoice: 1, revealed: true },
+              ch3: { choice: 2, correct: true, attempts: 1, firstChoice: 2, revealed: false }
+            }
+          }));
+          sessionStorage.setItem('__migrationWrong1', String(wrong1));
+          return true;
+        })()`);
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
         const migrated = await evalJs(`(() => {
           const state = JSON.parse(localStorage.getItem('${key}') || '{}');
-          return { chip: document.getElementById('progressChip')?.textContent || '', schema: state.schema, done: state.done || [], ch1: state.answers?.ch1, ch2: state.answers?.ch2, answer1: window.COMMONS_BOOK.chapters[0].answer };
+          const legacy = state.history && state.history['legacy-schema-3'];
+          return {
+            chip: document.getElementById('progressChip')?.textContent || '',
+            schema: state.schema,
+            quizVersion: state.quizVersion,
+            liveQuizVersion: window.COMMONS_BOOK.quizVersion,
+            done: state.done || [],
+            currentAnswers: Object.keys(state.answers || {}),
+            completed: legacy?.completed || [],
+            oldCh1: legacy?.answers?.ch1 || null,
+            oldCh2: legacy?.answers?.ch2 || null,
+            wrong1: Number(sessionStorage.getItem('__migrationWrong1')),
+            expectedAnswer1: window.COMMONS_BOOK.chapters[0].answer,
+            mastery: document.getElementById('masteryNote')?.textContent || '',
+            reviewTick: document.querySelector('.toc a[data-toc="ch1"] .tick')?.textContent || '',
+            reviewClass: document.querySelector('.toc a[data-toc="ch1"]')?.classList.contains('is-review') || false,
+            ch1FormAnswered: document.querySelector('.quickcheck[data-chapter="ch1"]')?.classList.contains('answered') || false
+          };
         })()`);
-        check("通识精读加载时迁移旧版正确进度并修正不一致记录", migrated.chip.includes("2 / 8") && migrated.schema === 3 && migrated.done.length === 2 && migrated.done.includes("ch1") && migrated.done.includes("ch3") && !migrated.done.includes("ch2") && migrated.ch1?.correct === true && migrated.ch1?.choice === migrated.answer1 && migrated.ch2 === undefined, JSON.stringify(migrated));
+        check("通识精读题目换版：旧答对只迁入历史待复习，不伪造新版作答", migrated.schema === 4 && migrated.quizVersion === migrated.liveQuizVersion && migrated.done.length === 0 && migrated.currentAnswers.length === 0 && migrated.completed.length === 2 && migrated.completed.includes("ch1") && migrated.completed.includes("ch3") && !migrated.completed.includes("ch2") && migrated.oldCh1?.attempts === 3 && migrated.oldCh1?.firstChoice === migrated.wrong1 && migrated.oldCh1?.firstChoice !== migrated.expectedAnswer1 && migrated.oldCh2?.attempts === 2, JSON.stringify(migrated));
+        check("通识精读历史进度提示为待复习，首次答对率不计入旧记录", migrated.chip.includes("待复习 2 章") && migrated.reviewTick === "↻" && migrated.reviewClass && !migrated.ch1FormAnswered && migrated.mastery.includes("首次提交答对 0 题") && migrated.mastery.includes("历史进度已保留") && migrated.mastery.includes("2 章待复习"), JSON.stringify({ chip: migrated.chip, tick: migrated.reviewTick, mastery: migrated.mastery }));
+        await navigate(`${base}/index.html`, 900);
+        const shelfReview = await evalJs(`(() => {
+          const card = [...document.querySelectorAll('#bookGrid .card')].find(a => a.querySelector('h2')?.textContent.includes('统计数字会撒谎'));
+          return { count: card?.querySelector('.ch-count')?.textContent || '', foot: card?.querySelector('.card-foot')?.textContent || '' };
+        })()`);
+        check("通识精读待复习状态同步到书架", shelfReview.count.includes("待复习 2 章") && shelfReview.foot.includes("从待复习开始"), JSON.stringify(shelfReview));
+        await navigate(url, 900);
         await evalJs(`localStorage.removeItem('${key}'); true`);
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
@@ -397,12 +513,13 @@ async function main() {
             cls: form.className,
             chip: document.getElementById('progressChip')?.textContent || '',
             stored: state,
+            liveQuizVersion: window.COMMONS_BOOK.quizVersion,
             tocDone: document.querySelector('.toc a[data-toc="ch1"]')?.classList.contains('done'),
             mastery: document.getElementById('masteryNote')?.textContent || '',
             explainHidden: form.querySelector('.explanation').hidden
           };
         })()`);
-        check("通识精读答对记进度并持久化（含首次选择/提交次数）", passed.cls.includes("correct") && passed.feedback.includes("答对了") && passed.chip.includes("1 / 8") && passed.tocDone && (passed.stored.done || []).includes("ch1") && passed.stored.answers?.ch1?.correct === true && passed.stored.answers?.ch1?.attempts === 3 && passed.stored.answers?.ch1?.firstChoice === initial.wrongIndex && passed.mastery.includes("首次提交答对 0 题") && passed.explainHidden, JSON.stringify({ chip: passed.chip, answer: passed.stored.answers?.ch1, mastery: passed.mastery }));
+        check("通识精读答对记进度并持久化（含首次选择/提交次数）", passed.cls.includes("correct") && passed.feedback.includes("答对了") && passed.chip.includes("1 / 8") && passed.tocDone && passed.stored.schema === 4 && passed.stored.quizVersion === passed.liveQuizVersion && (passed.stored.done || []).includes("ch1") && passed.stored.answers?.ch1?.correct === true && passed.stored.answers?.ch1?.quizVersion === passed.liveQuizVersion && passed.stored.answers?.ch1?.attempts === 3 && passed.stored.answers?.ch1?.firstChoice === initial.wrongIndex && passed.mastery.includes("首次提交答对 0 题") && passed.explainHidden, JSON.stringify({ chip: passed.chip, answer: passed.stored.answers?.ch1, mastery: passed.mastery }));
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
         const restoredQuiz = await evalJs(`(() => {
@@ -550,6 +667,98 @@ async function main() {
           return { before, after, stored: localStorage.getItem('ib-theme'), label: document.getElementById('themeToggle').textContent };
         })()`);
         check("通识精读夜读切换并写回全局主题", themeResult.before !== themeResult.after && themeResult.stored === themeResult.after, JSON.stringify(themeResult));
+
+        // 滚动后立刻离页：320ms 防抖尚未触发，pagehide 必须补存最终位置
+        await navigate(url, 900);
+        await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
+        await sleep(450);
+        const fastLeaveLoad = waitLoad();
+        try {
+          await evalJs(`(() => {
+            document.getElementById('ch3').scrollIntoView({ behavior: 'instant', block: 'start' });
+            location.href = ${JSON.stringify(`${base}/index.html`)};
+            return true;
+          })()`);
+        } catch {}
+        await fastLeaveLoad;
+        await sleep(850);
+        const fastLeave = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
+        check("通识精读滚动后立即离页（不足 320ms），pagehide 仍补存目标章节", !!fastLeave && fastLeave.relativeHref.endsWith("#ch3") && String(fastLeave.chapterTitle).includes("第 3 章"), JSON.stringify(fastLeave && { href: fastLeave.relativeHref, title: fastLeave.chapterTitle }));
+
+        // 切到后台：visibilitychange(hidden) 同步落盘，不等滚动防抖
+        await navigate(url, 900);
+        await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
+        await sleep(450);
+        const hiddenSave = await evalJs(`(() => {
+          document.getElementById('ch4').scrollIntoView({ behavior: 'instant', block: 'start' });
+          try { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); } catch (_) {}
+          document.dispatchEvent(new Event('visibilitychange'));
+          const rec = JSON.parse(localStorage.getItem('ib-last-read') || 'null');
+          return { href: rec?.relativeHref || '', title: rec?.chapterTitle || '' };
+        })()`);
+        check("通识精读切到后台立即保存阅读位置，不等滚动防抖", hiddenSave.href.endsWith("#ch4") && hiddenSave.title.includes("第 4 章"), JSON.stringify(hiddenSave));
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(900);
+
+        // 两个标签页：A 完成 ch2 后，B 仍从旧内存完成 ch3；不得覆盖 ch2
+        await evalJs(`localStorage.removeItem('${key}'); true`);
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(900);
+        await evalJs(`(() => {
+          const q = window.COMMONS_BOOK.chapters[0];
+          const f = document.querySelector('.quickcheck[data-chapter="ch1"]');
+          f.querySelector('input[value="' + q.answer + '"]').click();
+          f.requestSubmit();
+          return true;
+        })()`);
+        await sleep(200);
+        const aux = await openAuxPage(url);
+        try {
+          const bInitial = await aux.eval(`(() => {
+            const s = JSON.parse(localStorage.getItem('${key}') || '{}');
+            return { done: s.done || [], chip: document.getElementById('progressChip')?.textContent || '', tried: s.answers?.ch1?.attempts || 0 };
+          })()`);
+          check("第二标签页载入共享进度（ch1）", bInitial.done.length === 1 && bInitial.done.includes("ch1") && bInitial.tried === 1 && bInitial.chip.includes("1 / 8"), JSON.stringify(bInitial));
+          await evalJs(`(() => {
+            const q = window.COMMONS_BOOK.chapters[1];
+            const f = document.querySelector('.quickcheck[data-chapter="ch2"]');
+            f.querySelector('input[value="' + q.answer + '"]').click();
+            f.requestSubmit();
+            return true;
+          })()`);
+          await sleep(350);
+          const bAfterA = await aux.eval(`(() => {
+            const s = JSON.parse(localStorage.getItem('${key}') || '{}');
+            const f2 = document.querySelector('.quickcheck[data-chapter="ch2"]');
+            return { memoryDone: window.__unused || null, storedDone: s.done || [], chip: document.getElementById('progressChip')?.textContent || '', ch2Correct: f2?.classList.contains("correct") || false };
+          })()`);
+          check("A 标签页提交 ch2 后经 storage 事件同步到 B 标签页", bAfterA.storedDone.includes("ch2") && bAfterA.chip.includes("2 / 8") && bAfterA.ch2Correct, JSON.stringify(bAfterA));
+          const bSubmit = await aux.eval(`(() => {
+            const q = window.COMMONS_BOOK.chapters[2];
+            const f = document.querySelector('.quickcheck[data-chapter="ch3"]');
+            f.querySelector('input[value="' + q.answer + '"]').click();
+            f.requestSubmit();
+            const s = JSON.parse(localStorage.getItem('${key}') || '{}');
+            return { done: s.done || [], chip: document.getElementById('progressChip')?.textContent || '', attempts3: s.answers?.ch3?.attempts || 0 };
+          })()`);
+          await sleep(350);
+          const merged = await evalJs(`(() => {
+            const s = JSON.parse(localStorage.getItem('${key}') || '{}');
+            return {
+              done: s.done || [],
+              chip: document.getElementById('progressChip')?.textContent || '',
+              ch2Correct: document.querySelector('.quickcheck[data-chapter="ch2"]')?.classList.contains("correct") || false,
+              ch3Correct: document.querySelector('.quickcheck[data-chapter="ch3"]')?.classList.contains("correct") || false,
+              bDone: ${JSON.stringify(bSubmit.done)}
+            };
+          })()`);
+          const mergedOk = ["ch1", "ch2", "ch3"].every(id => merged.done.includes(id)) && merged.done.length === 3 && merged.bDone.length === 3 && ["ch1", "ch2", "ch3"].every(id => merged.bDone.includes(id)) && merged.chip.includes("3 / 8") && merged.ch2Correct && merged.ch3Correct && aux.errors.length === 0;
+          check("B 标签页提交 ch3 后只合并当前章节，ch2 不丢失且 A 同步刷新", mergedOk, JSON.stringify({ merged, auxErrors: aux.errors }));
+        } finally {
+          await aux.close();
+        }
+        await sleep(150);
+        await evalJs(`localStorage.removeItem('${key}'); true`);
       }
 
       // 三本单页应用深链
@@ -563,6 +772,86 @@ async function main() {
         const r3 = await navigate(`${base}/books/${encodeURIComponent("大问题-交互式教程")}/index.html`, 1600);
         check("大问题 · 首页加载", r3.errs.length === 0 && r3.textLen > 500, `len=${r3.textLen} errors=${r3.errs.length}`);
         if (r3.errs.length) errors.push(...r3.errs.map((e) => "大问题: " + e));
+      }
+
+      // 五门学科特色动手实验：各自加载、交互改变读数/反馈
+      {
+        const labUrl = (dir) => `${base}/books/${encodeURIComponent(dir)}/index.html`;
+        {
+          const r = await navigate(labUrl("统计数字会撒谎-交互式教程"), 900);
+          const lab = await evalJs(`(() => {
+            const slider = document.getElementById('axis-baseline');
+            const readout = document.getElementById('axis-readout');
+            const initial = readout?.textContent || '';
+            slider.value = '0';
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+            const zero = { label: document.getElementById('axis-baseline-out')?.textContent || '', barA: document.getElementById('axis-bar-a')?.style.height || '', barB: document.getElementById('axis-bar-b')?.style.height || '', text: readout?.textContent || '' };
+            document.querySelector('[data-axis-preset="50"]').click();
+            const back = { value: slider.value, text: readout?.textContent || '' };
+            return { initial, zero, back };
+          })()`);
+          check("实验·统计数字会撒谎：拖动纵轴起点，柱高与视觉倍数实时变化", r.errs.length === 0 && lab.initial.includes("3.00 倍") && lab.initial.includes("1.33 倍") && lab.zero.label === "0" && parseFloat(lab.zero.barA) === 75 && parseFloat(lab.zero.barB) === 100 && lab.zero.text.includes("1.33 倍") && !lab.zero.text.includes("3.00 倍") && lab.back.value === "50" && lab.back.text.includes("3.00 倍"), JSON.stringify(lab));
+        }
+        {
+          const r = await navigate(labUrl("思考，快与慢-交互式教程"), 900);
+          const lab = await evalJs(`(() => {
+            const root = document.getElementById('lab-intuition');
+            const form = root?.querySelector('form.intuition-card');
+            const choices = form ? [...form.querySelectorAll('input[type="radio"]')] : [];
+            if (choices[0]) choices[0].click();
+            document.getElementById('intuition-reveal')?.click();
+            const result = document.getElementById('intuition-result');
+            const first = { hidden: result?.hidden, text: result?.textContent || '', disabled: choices.every(x => x.disabled) };
+            document.getElementById('intuition-next')?.click();
+            return { count: choices.length, first, progress: document.getElementById('intuition-progress')?.textContent || '', secondQuestion: root?.querySelector('legend')?.textContent || '' };
+          })()`);
+          check("实验·思考，快与慢：先选直觉再揭晓，并可进入下一题", r.errs.length === 0 && lab.count === 3 && lab.first.hidden === false && lab.first.disabled && lab.first.text.includes("直觉答对了") && lab.first.text.includes("替代问题") && lab.progress.includes("第 2 / 3 题") && lab.secondQuestion.includes("硬币"), JSON.stringify(lab));
+        }
+        {
+          const r = await navigate(labUrl("经济学原理-交互式教程"), 900);
+          const lab = await evalJs(`(() => {
+            const before = { p: document.getElementById('econ-price')?.textContent || '', q: document.getElementById('econ-qty')?.textContent || '' };
+            const demand = document.getElementById('econ-demand');
+            demand.value = '1'; demand.dispatchEvent(new Event('input', { bubbles: true }));
+            const afterD = { p: document.getElementById('econ-price')?.textContent || '', q: document.getElementById('econ-qty')?.textContent || '', text: document.getElementById('econ-explain')?.textContent || '', dots: document.querySelectorAll('#econ-svg .econ-dot').length };
+            const supply = document.getElementById('econ-supply');
+            supply.value = '1'; supply.dispatchEvent(new Event('input', { bubbles: true }));
+            const afterBoth = { p: document.getElementById('econ-price')?.textContent || '', q: document.getElementById('econ-qty')?.textContent || '', demandLine: document.getElementById('econ-demand-line')?.getAttribute('points') || '', supplyLine: document.getElementById('econ-supply-line')?.getAttribute('points') || '' };
+            return { before, afterD, afterBoth };
+          })()`);
+          check("实验·经济学原理：移动供需曲线，均衡价格、数量与 SVG 曲线同步更新", r.errs.length === 0 && lab.before.p === "50" && lab.before.q === "40" && lab.afterD.p === "55" && lab.afterD.q === "45" && lab.afterD.dots === 1 && lab.afterD.text.includes("价格上升 5 元") && lab.afterBoth.p === "50" && lab.afterBoth.q === "50" && lab.afterBoth.demandLine !== lab.afterBoth.supplyLine, JSON.stringify(lab));
+        }
+        {
+          const r = await navigate(labUrl("洞穴奇案-交互式教程"), 900);
+          const lab = await evalJs(`(() => {
+            const step = document.getElementById('bench-step');
+            const firstButtons = [...step.querySelectorAll('button.bench-option')];
+            firstButtons[0]?.click();
+            const step2 = step.querySelector('.bench-prompt')?.textContent || '';
+            const secondButtons = [...step.querySelectorAll('button.bench-option')];
+            secondButtons[1]?.click();
+            const resultEl = document.getElementById('bench-result');
+            const result = resultEl?.textContent || '';
+            return { firstCount: firstButtons.length, step2, secondCount: secondButtons.length, hidden: resultEl?.hidden, result };
+          })()`);
+          check("实验·洞穴奇案：法理路径映射到原案法官与投票", r.errs.length === 0 && lab.firstCount === 4 && lab.step2.includes("请求减刑或赦免") && lab.secondCount === 2 && lab.hidden === false && lab.result.includes("基恩法官") && lab.result.includes("有罪"), JSON.stringify(lab));
+        }
+        {
+          const r = await navigate(labUrl("艺术的故事-交互式教程"), 900);
+          const lab = await evalJs(`(() => {
+            const obs = document.getElementById('art-observation');
+            const profile = { hidden: document.querySelector('.art-piece[data-art="profile"]')?.hidden, text: obs?.textContent || '' };
+            document.querySelector('[data-art-tab="depth"]')?.click();
+            const depth = { profileHidden: document.querySelector('.art-piece[data-art="profile"]')?.hidden, depthHidden: document.querySelector('.art-piece[data-art="depth"]')?.hidden, text: obs?.textContent || '' };
+            const hotspot = [...document.querySelectorAll('.art-hotspot[data-art="depth"]')].find(x => !x.hidden);
+            hotspot?.click();
+            const afterHotspot = obs?.textContent || '';
+            const guides = document.getElementById('art-guides');
+            guides.checked = true; guides.dispatchEvent(new Event('change', { bubbles: true }));
+            return { profile, depth, afterHotspot, guides: document.getElementById('art-stage')?.getAttribute('data-guides') || '' };
+          })()`);
+          check("实验·艺术的故事：切换构图、点击观察点与辅助线", r.errs.length === 0 && lab.profile.hidden === false && lab.profile.text.includes("侧面叙事") && lab.depth.profileHidden === true && lab.depth.depthHidden === false && lab.depth.text.includes("纵深透视") && lab.afterHotspot.includes("所有斜线在远处会合") && lab.guides === "on", JSON.stringify(lab));
+        }
       }
 
       /* ================= 全站体验升级专项回归 ================= */

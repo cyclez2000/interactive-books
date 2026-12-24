@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -25,12 +26,25 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "tools" / "commons_content"
+LABS_DIR = ROOT / "tools" / "commons_labs"
 BOOKS_DIR = ROOT / "books"
 INDEX_FILE = ROOT / "index.html"
 README_FILE = ROOT / "README.md"
 EXPECTED_BOOKS = 32
 EXPECTED_CHAPTERS = 8
 EXPECTED_MINUTES = 35
+QUIZ_BANNED_CUE_TERMS = (
+    # 绝对化断言
+    "只要", "必然", "一定", "永远", "完全", "所有", "从不", "不可能", "绝对", "任何", "总是", "绝不",
+    # 只在“正确项”里常见的谨慎模糊语
+    "可能", "也许", "或许", "大概", "未必", "不一定", "往往", "通常", "有时", "并非",
+    # 只在“干扰项”里常见的因果连接、解释口吻与轻率让步
+    "所以", "因此", "因为", "就能", "即可", "足以", "说明", "只是", "已经", "没有",
+    "不会", "可以", "不必", "无须", "直接", "主要", "属于", "无关", "决定", "显然",
+    "当然", "肯定", "必须", "只能", "便可", "便会", "便能", "便是", "便不", "无需",
+    "既然", "仅是", "似乎", "就会", "都会", "都能", "其实", "表明", "代表", "可见",
+    "自动", "不用", "显示", "才能", "并无", "足够", "意味", "随之", "毫无",
+)
 ALLOWED_CATEGORIES = {
     "概率与复杂系统",
     "习惯、成长与健康",
@@ -360,6 +374,7 @@ textarea:focus-visible {
   font-size: 12px;
 }
 .toc a.done .tick { color: var(--ok); font-weight: 800; }
+.toc a.is-review .tick { color: var(--accent); font-weight: 800; }
 .toc-note {
   margin: 12px 0 0;
   padding-top: 11px;
@@ -379,6 +394,7 @@ textarea:focus-visible {
   scroll-margin-top: 88px;
 }
 .chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
+.chapter.needs-review { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
 .chapter-head {
   display: flex;
   align-items: flex-start;
@@ -606,6 +622,52 @@ textarea:focus-visible {
   font-size: 12.5px;
   line-height: 1.7;
 }
+.commons-lab {
+  margin: 0 0 24px;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 68%, transparent), transparent 55%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+.lab-eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.commons-lab h2 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.7vw, 1.85rem);
+  line-height: 1.4;
+}
+.lab-intro {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.commons-lab button,
+.commons-lab input,
+.commons-lab select { font: inherit; }
+.commons-lab button:focus-visible,
+.commons-lab input:focus-visible,
+.commons-lab select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lab-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.toc a.lab-toc-link .num { color: var(--accent); }
 .closing {
   margin-top: 8px;
   padding: clamp(22px, 4vw, 36px);
@@ -700,357 +762,7 @@ textarea:focus-visible {
 """
 
 
-JS = r"""
-(function () {
-  "use strict";
-  var data = window.COMMONS_BOOK;
-  if (!data) return;
-  var docEl = document.documentElement;
-  var answers = {};
-  data.chapters.forEach(function (item) { answers[item.id] = item; });
-  var state = { schema: 3, done: [], answers: {} };
-
-  function validChoice(value, id) {
-    var n = Number(value);
-    var total = answers[id].options.length;
-    return isFinite(n) && Math.floor(n) === n && n >= 0 && n < total ? n : null;
-  }
-
-  /* done 始终由「最近一次已提交答案」推导，避免旧版本遗留的 done 与答案不一致。 */
-  function computeDone() {
-    return data.chapters.filter(function (item) {
-      var saved = state.answers[item.id];
-      return !!(saved && saved.correct === true && saved.choice === item.answer);
-    }).map(function (item) { return item.id; });
-  }
-
-  function normalizeState() {
-    var clean = {};
-    data.chapters.forEach(function (item) {
-      var saved = state.answers[item.id];
-      if (!saved || typeof saved !== "object") return;
-      var choice = validChoice(saved.choice, item.id);
-      if (choice === null) return;
-      var attempts = Number(saved.attempts);
-      if (!isFinite(attempts) || attempts < 1) attempts = 1;
-      attempts = Math.floor(attempts);
-      var firstChoice = validChoice(saved.firstChoice, item.id);
-      if (firstChoice === null) firstChoice = choice;
-      clean[item.id] = {
-        choice: choice,
-        correct: choice === item.answer,
-        attempts: attempts,
-        firstChoice: firstChoice,
-        revealed: saved.revealed === true
-      };
-    });
-    state.answers = clean;
-    state.done = computeDone();
-  }
-
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(data.progressKey);
-      if (!raw) return;
-      var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return;
-      if (parsed.answers && typeof parsed.answers === "object") {
-        if (parsed.schema === 3) {
-          state.answers = parsed.answers;
-        } else {
-          /* 八站精读重写了题目与选项：旧版记录只保留曾答对章节的“已理解”，映射到新题正确答案。 */
-          var migrated = {};
-          data.chapters.forEach(function (item) {
-            var old = parsed.answers[item.id];
-            if (old && typeof old === "object" && old.correct === true) {
-              migrated[item.id] = {
-                choice: item.answer,
-                correct: true,
-                attempts: 1,
-                firstChoice: item.answer,
-                revealed: false
-              };
-            }
-          });
-          state.answers = migrated;
-        }
-      }
-      state.schema = 3;
-      normalizeState();
-      saveState();
-    } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
-  }
-
-  function saveState() {
-    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
-  }
-
-  function formFor(id) {
-    return document.querySelector('.quickcheck[data-chapter="' + id + '"]');
-  }
-
-  function choicesOf(form) {
-    return Array.prototype.slice.call(form.querySelectorAll(".choice"));
-  }
-
-  function inputsOf(form) {
-    return Array.prototype.slice.call(form.querySelectorAll('input[type="radio"]'));
-  }
-
-  function clearChoiceMarks(form) {
-    choicesOf(form).forEach(function (label) {
-      label.classList.remove("is-picked", "is-right", "is-wrong");
-    });
-  }
-
-  function setFeedback(form, kind, text) {
-    var fb = form.querySelector(".feedback");
-    fb.className = "feedback" + (kind ? " " + kind : "");
-    fb.textContent = text || "";
-  }
-
-  function showExplanationButton(form, show) {
-    var btn = form.querySelector(".explain-btn");
-    if (btn) btn.hidden = !show;
-  }
-
-  function setExplanation(form, text) {
-    var box = form.querySelector(".explanation");
-    if (!box) return;
-    box.textContent = text || "";
-    box.hidden = !text;
-  }
-
-  function renderProgress() {
-    state.done = computeDone();
-    var done = state.done.length;
-    var total = data.chapters.length;
-    var chip = document.getElementById("progressChip");
-    if (chip) {
-      chip.textContent = done === total ? "全部理解 ✓" : done + " / " + total + " 已理解";
-      chip.classList.toggle("complete", done === total);
-    }
-    data.chapters.forEach(function (item) {
-      var isDone = state.done.indexOf(item.id) !== -1;
-      var toc = document.querySelector('.toc a[data-toc="' + item.id + '"]');
-      if (toc) {
-        toc.classList.toggle("done", isDone);
-        var tick = toc.querySelector(".tick");
-        if (tick) tick.textContent = isDone ? "✓" : "○";
-        toc.setAttribute("aria-label", (isDone ? "已完成：" : "未完成：") + item.title);
-      }
-      var section = document.getElementById(item.id);
-      if (section) section.classList.toggle("is-done", isDone);
-    });
-    var note = document.getElementById("masteryNote");
-    if (note) {
-      var firstTry = data.chapters.filter(function (item) {
-        var saved = state.answers[item.id];
-        return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
-      }).length;
-      note.textContent = "按最近一次提交计分：已理解 " + done + " / " + total +
-        " 题，其中首次提交答对 " + firstTry + " 题。";
-    }
-  }
-
-  function renderCorrect(form, id) {
-    var item = answers[id];
-    var saved = state.answers[id];
-    var inputs = inputsOf(form);
-    clearChoiceMarks(form);
-    inputs.forEach(function (input) {
-      var index = Number(input.value);
-      input.disabled = true;
-      input.checked = index === item.answer;
-      var label = input.closest(".choice");
-      if (label) label.classList.toggle("is-right", index === item.answer);
-    });
-    form.classList.remove("wrong");
-    form.classList.add("correct", "answered");
-    var submit = form.querySelector(".primary-btn");
-    var retry = form.querySelector(".retry-btn");
-    if (submit) submit.hidden = true;
-    if (retry) retry.hidden = false;
-    showExplanationButton(form, false);
-    setExplanation(form, "");
-    var lead = saved && saved.attempts > 1 ? "答对了，这是你第 " + saved.attempts + " 次提交。" : "答对了。";
-    setFeedback(form, "ok", lead + item.explain);
-  }
-
-  function wrongFeedback(id) {
-    var item = answers[id];
-    var saved = state.answers[id];
-    var per = Array.isArray(item.optionFeedback) ? item.optionFeedback[saved.choice] : "";
-    var text = per || "这个选项不对。再想想，或换一个选项试试。";
-    if (item.hint) text += " 提示：" + item.hint;
-    if (saved.attempts >= 2 && !saved.revealed) text += " 可以点“查看解析”对照完整推理。";
-    return text;
-  }
-
-  function renderWrong(form, id) {
-    var item = answers[id];
-    var saved = state.answers[id];
-    var inputs = inputsOf(form);
-    clearChoiceMarks(form);
-    inputs.forEach(function (input) {
-      input.disabled = false;
-      input.checked = Number(input.value) === saved.choice;
-      var label = input.closest(".choice");
-      if (label) label.classList.toggle("is-wrong", Number(input.value) === saved.choice);
-    });
-    form.classList.remove("correct");
-    form.classList.add("wrong", "answered");
-    var submit = form.querySelector(".primary-btn");
-    var retry = form.querySelector(".retry-btn");
-    if (submit) submit.hidden = false;
-    if (retry) retry.hidden = true;
-    showExplanationButton(form, saved.attempts >= 2 && !saved.revealed);
-    setExplanation(form, saved.revealed ? "解析：" + item.explain : "");
-    setFeedback(form, "retry", wrongFeedback(id));
-  }
-
-  function renderAnswer(form, id) {
-    var saved = state.answers[id];
-    if (!saved) return;
-    if (saved.correct === true && saved.choice === answers[id].answer) renderCorrect(form, id);
-    else renderWrong(form, id);
-  }
-
-  function resetForm(form) {
-    clearChoiceMarks(form);
-    inputsOf(form).forEach(function (input) {
-      input.disabled = false;
-      input.checked = false;
-    });
-    form.classList.remove("correct", "wrong", "answered");
-    var submit = form.querySelector(".primary-btn");
-    var retry = form.querySelector(".retry-btn");
-    if (submit) submit.hidden = false;
-    if (retry) retry.hidden = true;
-    showExplanationButton(form, false);
-    setExplanation(form, "");
-    setFeedback(form, "", "");
-    /* 重做草稿不写入已提交答案；再次提交后才改变进度。 */
-    var first = inputsOf(form)[0];
-    if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
-  }
-
-  document.querySelectorAll(".quickcheck").forEach(function (form) {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var id = form.dataset.chapter;
-      var picked = form.querySelector('input[type="radio"]:checked');
-      if (!picked) {
-        setFeedback(form, "hint", "先选一个答案，再检查理解。");
-        return;
-      }
-      var choice = Number(picked.value);
-      var prev = state.answers[id];
-      var attempts = (prev && prev.attempts ? prev.attempts : 0) + 1;
-      var firstChoice = prev && typeof prev.firstChoice === "number" ? prev.firstChoice : choice;
-      state.answers[id] = {
-        choice: choice,
-        correct: choice === answers[id].answer,
-        attempts: attempts,
-        firstChoice: firstChoice,
-        revealed: !!(prev && prev.revealed)
-      };
-      state.done = computeDone();
-      saveState();
-      renderProgress();
-      renderAnswer(form, id);
-    });
-    form.addEventListener("change", function (event) {
-      if (!event.target || event.target.type !== "radio") return;
-      clearChoiceMarks(form);
-      var label = event.target.closest(".choice");
-      if (label) label.classList.add("is-picked");
-      form.classList.remove("correct", "wrong", "answered");
-      var submit = form.querySelector(".primary-btn");
-      var retry = form.querySelector(".retry-btn");
-      if (submit) submit.hidden = false;
-      if (retry) retry.hidden = true;
-      showExplanationButton(form, false);
-      setExplanation(form, "");
-      setFeedback(form, "", "");
-      /* 临时选择不删除 state.answers：已提交的答案保持有效，直到下一次提交。 */
-    });
-    var retryBtn = form.querySelector(".retry-btn");
-    if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
-    var explainBtn = form.querySelector(".explain-btn");
-    if (explainBtn) explainBtn.addEventListener("click", function () {
-      var id = form.dataset.chapter;
-      var saved = state.answers[id];
-      if (!saved) return;
-      saved.revealed = true;
-      saveState();
-      renderWrong(form, id);
-    });
-  });
-
-  function restore() {
-    data.chapters.forEach(function (item) {
-      var saved = state.answers[item.id];
-      if (!saved) return;
-      var form = formFor(item.id);
-      if (!form) return;
-      renderAnswer(form, item.id);
-    });
-  }
-
-  function syncThemeButton() {
-    var btn = document.getElementById("themeToggle");
-    if (!btn) return;
-    var dark = docEl.getAttribute("data-ib-theme") === "dark";
-    btn.textContent = dark ? "☀ 日间" : "☾ 夜读";
-    btn.setAttribute("aria-label", dark ? "切换到日间主题" : "切换到夜读主题");
-    btn.setAttribute("title", dark ? "切换到日间主题" : "切换到夜读主题");
-  }
-
-  var themeBtn = document.getElementById("themeToggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
-      // 通识精读未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
-      try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
-      docEl.setAttribute("data-ib-theme", next);
-      if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
-        window.IBBridge.applyGlobalTheme(next);
-      }
-      syncThemeButton();
-    });
-  }
-  window.addEventListener("storage", function (event) {
-    if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) {
-      docEl.setAttribute("data-ib-theme", event.newValue);
-      syncThemeButton();
-    }
-  });
-
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
-  function setActive(id) {
-    tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
-  }
-  if ("IntersectionObserver" in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
-      if (visible.length) {
-        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
-        setActive(visible[0].target.id);
-      }
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
-    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
-  }
-  tocLinks.forEach(function (a) {
-    a.addEventListener("click", function () { setActive(a.dataset.toc); });
-  });
-
-  loadState();
-  restore();
-  renderProgress();
-  syncThemeButton();
-})();
-"""
+JS = (ROOT / "tools" / "commons_runtime.js").read_text(encoding="utf-8")
 
 
 def esc(value: object) -> str:
@@ -1196,23 +908,8 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
                     warnings.append(f"{prefix} 干扰项反馈过于笼统，建议写出对应误区")
         if isinstance(options, list) and isinstance(answer, int) and not isinstance(answer, bool) and 0 <= answer < len(options):
             lengths = [text_len(str(option).strip()) for option in options]
-            correct_len = lengths[answer]
-            if correct_len > max(lengths[j] for j in range(len(lengths)) if j != answer):
-                warnings.append(f"{prefix} 正确项是最长选项（{correct_len} 字），容易被长度线索猜中")
-            elif correct_len == max(lengths) and answer == lengths.index(max(lengths)):
-                warnings.append(f"{prefix} 最长项优先猜会命中正确项，请调整选项长度或顺序")
             if max(lengths) - min(lengths) > 24:
                 warnings.append(f"{prefix} 选项长度差 {max(lengths) - min(lengths)} 字偏大，建议压缩到相近长度")
-    positions = []
-    for chapter in chapters:
-        quiz = chapter.get("quiz") if isinstance(chapter, dict) else None
-        answer = quiz.get("answer") if isinstance(quiz, dict) else None
-        if isinstance(answer, int) and not isinstance(answer, bool):
-            positions.append(answer)
-    if len(positions) == EXPECTED_CHAPTERS:
-        counts = {pos: positions.count(pos) for pos in sorted(set(positions))}
-        if len(counts) < 4 or max(counts.values()) > 4:
-            warnings.append(f"正确答案位置分布不够均衡：{counts}")
     return errors, warnings
 
 
@@ -1258,33 +955,119 @@ def load_books(only: str | None = None) -> tuple[list[dict], list[str], list[str
     return books, errors, warnings
 
 
-def quiz_length_stats(books: list[dict]) -> str:
-    """编辑复核信号：只按选项长度猜（并列取第一项）时的命中率。"""
-    total = 0
-    hits = 0
+def quiz_version(book: dict) -> str:
+    """仅由会改变正确答案的题面字段生成版本；文案微调不会误伤当前成绩。"""
+    payload = [
+        {
+            "id": chapter.get("id"),
+            "question": chapter.get("quiz", {}).get("question"),
+            "options": chapter.get("quiz", {}).get("options"),
+            "answer": chapter.get("quiz", {}).get("answer"),
+        }
+        for chapter in book.get("chapters", [])
+    ]
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:12]
+
+
+def load_lab(book: dict) -> dict | None:
+    """读取某本书的专属动手实验片段；没有配置则返回 None。"""
+    manifest_path = LABS_DIR / "manifest.json"
+    if not manifest_path.exists():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    meta = manifest.get(book.get("slug")) if isinstance(manifest, dict) else None
+    if not isinstance(meta, dict):
+        return None
+    slug = book["slug"]
+    html_path = LABS_DIR / f"{slug}.html"
+    if not html_path.exists():
+        return None
+    css_path = LABS_DIR / f"{slug}.css"
+    js_path = LABS_DIR / f"{slug}.js"
+    return {
+        "id": str(meta.get("id") or f"lab-{slug}"),
+        "toc": str(meta.get("toc") or "动手实验"),
+        "html": html_path.read_text(encoding="utf-8"),
+        "css": css_path.read_text(encoding="utf-8") if css_path.exists() else "",
+        "js": js_path.read_text(encoding="utf-8") if js_path.exists() else "",
+    }
+
+
+def quiz_quality_audit(books: list[dict], full_run: bool = True) -> tuple[str, list[str]]:
+    """整套题库的统计公平性审计，不用逐题「正确项不能最长」制造反向规律。
+
+    每本 8 题的要求：
+    - 正确答案位置 0/1/2/3 各 2 题；
+    - 按去空白字数从长到短（并列按原选项顺序）排名，正确项处于第 1/2/3/4 名各 2 题；
+    - 选项不使用容易泄漏答案的口吻线索词（绝对化断言、只在正确项出现的模糊限定、
+      只在干扰项出现的因果连接/解释口吻），完整词表见 QUIZ_BANNED_CUE_TERMS。
+    """
     rows: list[str] = []
+    issues: list[str] = []
+    total = 0
+    total_positions = {i: 0 for i in range(4)}
+    total_ranks = {i: 0 for i in range(4)}
+    total_term_hits = 0
     for book in books:
-        book_hits = 0
+        positions = {i: 0 for i in range(4)}
+        ranks = {i: 0 for i in range(4)}
+        term_hits: list[str] = []
         chapters = book.get("chapters") or []
         for chapter in chapters:
-            quiz = chapter.get("quiz") or {}
-            options = quiz.get("options") or []
-            answer = quiz.get("answer")
-            if not options or not isinstance(answer, int) or not (0 <= answer < len(options)):
+            quiz = chapter.get("quiz") if isinstance(chapter, dict) else None
+            if not isinstance(quiz, dict):
                 continue
-            lengths = [text_len(str(option).strip()) for option in options]
-            winner = lengths.index(max(lengths))
+            options = quiz.get("options")
+            answer = quiz.get("answer")
+            if not isinstance(options, list) or len(options) != 4:
+                continue
+            if not isinstance(answer, int) or isinstance(answer, bool) or not (0 <= answer < 4):
+                continue
             total += 1
-            if winner == answer:
-                hits += 1
-                book_hits += 1
-        rows.append(f"  {book.get('name', '?')}: {book_hits}/{len(chapters)}")
-    percent = (hits / total * 100) if total else 0.0
-    return "\n".join(rows + [f"最长项命中率（并列取第一项）：{hits}/{total} = {percent:.1f}%"])
+            positions[answer] += 1
+            lengths = [text_len(str(option).strip()) for option in options]
+            order = sorted(range(4), key=lambda i: (-lengths[i], i))
+            ranks[order.index(answer)] += 1
+            for idx, option in enumerate(options):
+                text = str(option)
+                for term in QUIZ_BANNED_CUE_TERMS:
+                    if term in text:
+                        term_hits.append(f"{chapter.get('id')}:{idx + 1}:{term}")
+        for idx in range(4):
+            total_positions[idx] += positions[idx]
+            total_ranks[idx] += ranks[idx]
+        total_term_hits += len(term_hits)
+        name = book.get("name", "?")
+        rows.append(
+            f"  {name}: 答案位 {list(positions.values())} | 长度名次（长→短）{list(ranks.values())} | 口吻线索词 {len(term_hits)}"
+        )
+        if len(chapters) == EXPECTED_CHAPTERS:
+            if any(positions[i] != 2 for i in range(4)):
+                issues.append(f"{name}: 答案位置须为 0/1/2/3 各 2 题，当前 {list(positions.values())}")
+            if any(ranks[i] != 2 for i in range(4)):
+                issues.append(f"{name}: 正确项长度名次须各 2 题，当前 {list(ranks.values())}")
+            if term_hits:
+                issues.append(f"{name}: 选项出现口吻线索词 {term_hits[:6]}（共 {len(term_hits)} 处）")
+    if total and full_run:
+        rows.append(
+            f"  全库合计 {total} 题: 答案位 {list(total_positions.values())} | 长度名次 {list(total_ranks.values())} | 口吻线索词 {total_term_hits}"
+        )
+    return "\n".join(rows), issues
 
 
-def render_toc(book: dict) -> str:
+def render_toc(book: dict, lab: dict | None = None) -> str:
     items = []
+    if lab:
+        items.append(
+            f'        <li><a class="lab-toc-link" href="#{esc(lab["id"])}">'
+            f'<span class="num">✦</span>'
+            f'<span class="toc-title">{esc(lab["toc"])}</span>'
+            f'<span class="tick" aria-hidden="true">▶</span></a></li>'
+        )
     for i, chapter in enumerate(book["chapters"], 1):
         items.append(
             f'        <li><a href="#{esc(chapter["id"])}" data-toc="{esc(chapter["id"])}">'
@@ -1341,13 +1124,22 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
 
 
 def render_html(book: dict) -> str:
+    lab = load_lab(book)
     chapters = "\n\n".join(
         render_chapter(chapter, i, len(book["chapters"]), book["category"])
         for i, chapter in enumerate(book["chapters"], 1)
     )
-    toc = render_toc(book)
+    toc = render_toc(book, lab)
+    lab_css = "\n" + lab["css"] if lab and lab["css"].strip() else ""
+    lab_html = "\n" + lab["html"] + "\n" if lab else ""
+    lab_script = (
+        '\n<script>\n' + lab["js"] + '\n</script>\n'
+        if lab and lab["js"].strip()
+        else ""
+    )
     quiz_data = {
         "progressKey": book["progressKey"],
+        "quizVersion": quiz_version(book),
         "chapters": [
             {
                 "id": c["id"],
@@ -1378,7 +1170,7 @@ def render_html(book: dict) -> str:
 <title>《{esc(book["name"])}》· 通识精读 — {esc(book["subtitle"])}</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
-{CSS}
+{CSS}{lab_css}
 </style>
 <script>
 (function () {{
@@ -1431,7 +1223,7 @@ def render_html(book: dict) -> str:
       <p class="toc-note">每站含机制正文、{esc(CATEGORY_LENS.get(book["category"], {}).get("deep", "再深一层"))}、{esc(CATEGORY_LENS.get(book["category"], {}).get("boundary", "边界与误读"))}与 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度；首次答错先看提示，再错可查看解析。手记自动保存在本机。</p>
     </aside>
     <article class="reading">
-{chapters}
+{lab_html}{chapters}
 
       <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
         <p class="eyebrow">合上书，留三句话</p>
@@ -1456,7 +1248,7 @@ def render_html(book: dict) -> str:
 <script>
 {JS}
 </script>
-
+{lab_script}
 <script src="assets/voice-notes.js"></script>
 </body>
 </html>
@@ -1472,7 +1264,7 @@ def render_readme(book: dict) -> str:
 - 主题：{book["subtitle"]}
 - 形式：{n_chapters} 个深读章节 + {n_chapters} 道情境理解题 + 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读完
 
-这是面向原著精读的交互式导读笔记，不是原书替代品，也不含原书正文。每一站先给核心机制，再用「再深一层」拆开因果与条件，用「边界与误读」标出适用范围，最后配一道情境理解题：答错先看针对该误区的反馈与提示，再次答错可查看解析；答对记为已理解，最后用自己的话留三句话。进度按最近一次提交的答案计分，并与手记一起保存在本机浏览器。
+这是面向原著精读的交互式导读笔记，不是原书替代品，也不含原书正文。每一站先给核心机制，再用「再深一层」拆开因果与条件，用「边界与误读」标出适用范围，最后配一道情境理解题：答错先看针对该误区的反馈与提示，再次答错可查看解析；答对记为已理解，最后用自己的话留三句话。进度按当前题版最近一次提交的答案计分，并与手记一起保存在本机浏览器；题目改版时旧成绩保留为历史「待复习」，不冒充新版首次作答，多标签页提交只合并当前章节。
 
 打开方式：直接访问本目录的 `index.html`，或从[交互式书房总书架](../../index.html)进入。
 
@@ -1506,6 +1298,7 @@ def index_entry(book: dict) -> dict:
         "category": book["category"],
         "chapters": len(book["chapters"]),
         "progressKey": book["progressKey"],
+        "quizVersion": quiz_version(book),
         "href": "./books/" + quote(book["dir"], safe="") + "/index.html",
     }
 
@@ -1577,12 +1370,14 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="只检查生成物是否最新，不写入")
     parser.add_argument("--validate-only", action="store_true", help="只校验内容 JSON，不生成页面")
     parser.add_argument("--only", help="配合 --validate-only，只校验指定 slug")
-    parser.add_argument("--stats", action="store_true", help="输出只按选项长度作答的命中率，作为编辑复核信号")
+    parser.add_argument("--stats", action="store_true", help="输出整套题库的长度名次、正确位置与措辞偏差审计")
     args = parser.parse_args()
 
     books, errors, warnings = load_books(args.only)
+    quality_report, quality_issues = quiz_quality_audit(books, full_run=args.only is None)
+    errors.extend(quality_issues)
     if args.stats:
-        print(quiz_length_stats(books))
+        print(quality_report)
         if not args.validate_only:
             return 0
     if args.validate_only:

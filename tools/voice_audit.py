@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""全库「有声纹的实验导学单」改造验收器。
+"""全库验收器：按教程类型套用规则，同时保留共通文案质量检查。
+
+- standard：标准分章的实验台/工作台书，按改造后的声纹与结构规则逐章验收；
+- commons：32 本八站「通识精读」，验收八章、深挖、案例、边界、四选一、三句话手记；
+- app：单页应用壳（含《学会提问》），只验应用壳/核心资源，不套标准分章 DOM，文案另扫。
 
 用法：
     python tools/voice_audit.py                  # 全库扫描
@@ -157,6 +161,7 @@ class ChapterResult:
     issues: list[Issue] = field(default_factory=list)
     stats: dict = field(default_factory=dict)
     is_special_app: bool = False
+    kind: str = "standard"
 
     @property
     def critical(self) -> list[Issue]:
@@ -178,6 +183,14 @@ SPECIAL_APP_BOOKS = {
     "大问题-交互式教程",
     "统计学习方法-交互式教程",
     "非暴力沟通-交互式教程",
+    "学会提问-交互式教程",
+}
+
+APP_ASSET_REQUIREMENTS = {
+    "学会提问-交互式教程": ("assets/data.js", "assets/labs.js", "assets/app.js"),
+    "大问题-交互式教程": ("assets/data-questions.js", "assets/labs.js", "assets/app.js"),
+    "统计学习方法-交互式教程": ("assets/js/data.js", "assets/js/app.js", "assets/js/util.js"),
+    "非暴力沟通-交互式教程": ("assets/data.js", "assets/labs-core.js", "assets/app.js"),
 }
 
 
@@ -187,6 +200,181 @@ def chapter_pages(book_dir: Path) -> list[Path]:
         return ch
     idx = book_dir / "index.html"
     return [idx] if idx.exists() else []
+
+
+def detect_kind(book_dir: Path) -> str:
+    """按教程结构分流验收：commons（单页八站）/ app（单页应用）/ standard（标准分章）。"""
+    idx = book_dir / "index.html"
+    try:
+        tree = LH.fromstring(idx.read_text(encoding="utf-8"))
+        if tree.get("data-ib-kind") == "commons":
+            return "commons"
+    except Exception:
+        pass
+    if book_dir.name in SPECIAL_APP_BOOKS and not (book_dir / "chapters").is_dir():
+        return "app"
+    return "standard"
+
+
+def compact_len(el) -> int:
+    return len(compact(node_text(el))) if el is not None else 0
+
+
+def audit_commons(book_dir: Path) -> ChapterResult:
+    """通识精读专项验收：八站结构、机制/深挖/案例/边界、测验、手记与通用文案质量。"""
+    f = book_dir / "index.html"
+    res = ChapterResult(book=book_dir.name, file=str(f.relative_to(ROOT)).replace("\\", "/"), kind="commons")
+    raw = f.read_text(encoding="utf-8")
+    try:
+        tree = LH.fromstring(raw)
+    except Exception as exc:  # noqa: BLE001
+        res.add("critical", "parse", f"HTML 解析失败：{exc}")
+        return res
+    h1 = tree.xpath("//h1")
+    res.title = node_text(h1[0]) if h1 else ""
+
+    main_tree = LH.fromstring(raw)
+    strip_allowed_notes(main_tree)
+    main_text = norm(main_tree.text_content())
+    full_text = norm(tree.text_content())
+
+    banned = [(p, full_text.count(p)) for p in BANNED_PHRASES if p in full_text]
+    res.stats["banned"] = dict(banned)
+    for phrase, count in banned:
+        res.add("critical", "banned", f"模板话术「{phrase}」×{count}（可见文字中应为 0）")
+    comp = compliance_hits(main_text)
+    res.stats["compliance_main"] = len(comp)
+    if comp:
+        res.add("critical", "compliance", f"正文合规噪音 ×{len(comp)}：{comp[:3]}（移入 .margin-note/.provenance）")
+
+    chapters = tree.xpath("//section[contains(concat(' ', normalize-space(@class), ' '), ' chapter ')]")
+    res.stats["chapters"] = len(chapters)
+    if len(chapters) != 8:
+        res.add("critical", "commons_chapters", f"通识精读须有 8 个 .chapter，当前 {len(chapters)}")
+
+    part_checks = (
+        ("lead", ".//p[contains(concat(' ', normalize-space(@class), ' '), ' lead ')]", 20, "导语 .lead"),
+        ("body", ".//p[contains(concat(' ', normalize-space(@class), ' '), ' body-text ')]", 220, "机制正文 .body-text"),
+        ("deep", ".//div[contains(concat(' ', normalize-space(@class), ' '), ' deep-dive ')]//p", 100, "再深一层 .deep-dive"),
+        ("example", ".//aside[contains(concat(' ', normalize-space(@class), ' '), ' example ')]//p", 50, "案例 .example"),
+        ("boundary", ".//aside[contains(concat(' ', normalize-space(@class), ' '), ' boundary ')]//p", 40, "边界 .boundary"),
+        ("takeaway", ".//div[contains(concat(' ', normalize-space(@class), ' '), ' takeaway ')]//p", 12, "带走一句 .takeaway"),
+    )
+    deep_count = example_count = boundary_count = quiz_count = 0
+    total_not_but = 0
+    for idx, sec in enumerate(chapters, 1):
+        cid = sec.get("id") or f"#{idx}"
+        title_el = sec.xpath("./header//h2")
+        title = node_text(title_el[0]) if title_el else ""
+        expected_id = f"ch{idx}"
+        if cid != expected_id:
+            res.add("critical", "commons_chapter_id", f"第 {idx} 个章节 id 应为 {expected_id}，当前 {cid}")
+        if len(compact(title)) < 4:
+            res.add("critical", "commons_chapter_title", f"{cid} 缺少章节标题")
+        for key, xp, minimum, label in part_checks:
+            nodes = sec.xpath(xp)
+            n = compact_len(nodes[0]) if nodes else 0
+            if n < minimum:
+                res.add("critical", "commons_part", f"{cid} 缺少或过短：{label}（{n} 字，至少 {minimum}）")
+        deep_count += int(bool(sec.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' deep-dive ')]")))
+        example_count += int(bool(sec.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' example ')]")))
+        boundary_count += int(bool(sec.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' boundary ')]")))
+        checks = sec.xpath(".//form[contains(concat(' ', normalize-space(@class), ' '), ' quickcheck ')]")
+        quiz_count += len(checks)
+        if len(checks) != 1:
+            res.add("critical", "commons_quiz", f"{cid} 应有 1 个理解题表单，当前 {len(checks)}")
+        for form in checks:
+            if form.get("data-chapter") != cid:
+                res.add("critical", "commons_quiz", f"{cid} 的测验 data-chapter 不匹配")
+            legend = form.xpath(".//legend")
+            if not legend or compact_len(legend[0]) < 12:
+                res.add("critical", "commons_quiz", f"{cid} 缺少情境题干")
+            choices = form.xpath(".//label[contains(concat(' ', normalize-space(@class), ' '), ' choice ')]")
+            radios = form.xpath(".//input[@type='radio']")
+            if len(choices) != 4 or len(radios) != 4:
+                res.add("critical", "commons_quiz", f"{cid} 应有 4 个选项，当前选项 {len(choices)} / 单选 {len(radios)}")
+            else:
+                texts = [compact_len(c) for c in choices]
+                if min(texts) < 4:
+                    res.add("critical", "commons_quiz", f"{cid} 存在空选项：{texts}")
+            if not form.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' feedback ')]") or not form.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' explanation ')]"):
+                res.add("critical", "commons_quiz", f"{cid} 缺少反馈或解析容器")
+            if not form.xpath(".//button[contains(concat(' ', normalize-space(@class), ' '), ' explain-btn ')]"):
+                res.add("critical", "commons_quiz", f"{cid} 缺少「查看解析」按钮")
+
+        sec_text = norm(sec.text_content())
+        nb = NOT_BUT_RE.findall(sec_text)
+        total_not_but += len(nb)
+        if len(nb) > 2:
+            res.add("critical", "not_but", f"第 {idx} 章《{title}》「不是…而是…」{len(nb)} 次（≤2）；例：{nb[0][:36]}")
+        binary = BINARY_SHORT_RE.findall(sec_text)
+        if len(binary) > 2:
+            res.add("warning", "binary_short", f"第 {idx} 章《{title}》短二元「不是…，是…」{len(binary)} 次（建议 ≤2）")
+
+    res.stats.update({
+        "not_but": total_not_but,
+        "deep_dives": deep_count,
+        "examples": example_count,
+        "boundaries": boundary_count,
+        "quiz_count": quiz_count,
+    })
+    for key, n in (("deep_dives", deep_count), ("examples", example_count), ("boundaries", boundary_count)):
+        if n != 8:
+            res.add("critical", "commons_parts", f"{key} 应为 8，当前 {n}")
+    if quiz_count != 8:
+        res.add("critical", "commons_quiz", f"应有 8 道理解题，当前 {quiz_count}")
+
+    notes = tree.xpath("//*[@id='notes']")
+    if len(notes) != 1:
+        res.add("critical", "commons_note", "缺少唯一的手记区 #notes")
+    else:
+        note = notes[0]
+        prompt_box = note.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' note-prompt ')]")
+        if not prompt_box or compact_len(prompt_box[0]) < 12:
+            res.add("critical", "commons_note", "手记区缺少三句话提示 .note-prompt")
+        tas = note.xpath(".//textarea[@data-refit-note]")
+        if len(tas) != 1:
+            res.add("critical", "commons_note", f"手记区应有 1 个三句话输入框，当前 {len(tas)}")
+        else:
+            lines = [ln.strip() for ln in (tas[0].get("placeholder") or "").split("\n") if ln.strip()]
+            if len(lines) != 3:
+                res.add("critical", "commons_note", f"手记 placeholder 应为 3 行，当前 {len(lines)}")
+        if not note.xpath(".//*[@id='masteryNote']"):
+            res.add("critical", "commons_note", "手记区缺少计分说明 #masteryNote")
+    res.stats["handnotes"] = len(tree.xpath("//textarea[@data-refit-note]"))
+    return res
+
+
+def audit_app(book_dir: Path) -> ChapterResult:
+    """单页应用壳验收：基础页面与数据资源可用，通用文案质量由 audit_surface 另查。"""
+    f = book_dir / "index.html"
+    res = ChapterResult(
+        book=book_dir.name,
+        file=str(f.relative_to(ROOT)).replace("\\", "/"),
+        is_special_app=True,
+        kind="app",
+    )
+    try:
+        raw = f.read_text(encoding="utf-8")
+        tree = LH.fromstring(raw)
+    except Exception as exc:  # noqa: BLE001
+        res.add("critical", "parse", f"HTML 解析失败：{exc}")
+        return res
+    h1 = tree.xpath("//h1")
+    res.title = node_text(h1[0]) if h1 else node_text(tree.xpath("//title")[0]) if tree.xpath("//title") else ""
+    if not tree.xpath("//main | //*[@role='main']"):
+        res.add("critical", "app_main", "单页应用缺少 main 主区域")
+    if not tree.xpath("//script[@src]"):
+        res.add("critical", "app_script", "单页应用没有引用任何脚本资源")
+    compact_raw = compact(raw)
+    if len(compact_raw) < 3000:
+        res.add("critical", "app_shell", f"单页应用壳过短（{len(compact_raw)} 字符）")
+    for rel in APP_ASSET_REQUIREMENTS.get(book_dir.name, ()):
+        p = book_dir / rel
+        if not p.exists() or p.stat().st_size < 1000:
+            res.add("critical", "app_asset", f"缺少核心应用资源或内容为空：{rel}")
+    res.stats["kind"] = "app"
+    return res
 
 
 def audit_chapter(book_dir: Path, f: Path) -> ChapterResult:
@@ -473,7 +661,7 @@ def audit_surface(book_dir: Path) -> tuple[list[Issue], dict]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="交互式书库文字改造验收器")
+    ap = argparse.ArgumentParser(description="交互式书库分类型验收器（标准分章 / 通识精读 / 单页应用）")
     ap.add_argument("--book", default="", help="只扫描书名包含该子串的书")
     ap.add_argument("--fail-only", action="store_true", help="只输出有阻断项的书/章节")
     ap.add_argument("--json", default="", help="把结果写入 JSON 文件")
@@ -491,60 +679,111 @@ def main() -> int:
             print(f"没有匹配的书：{args.book}", file=sys.stderr)
             return 2
 
-    chapter_results: list[ChapterResult] = []
+    standard_results: list[ChapterResult] = []
+    commons_results: list[ChapterResult] = []
+    app_results: list[ChapterResult] = []
     surface_results: dict[str, dict] = {}
     surface_issues: dict[str, list[Issue]] = {}
-    special_books: list[str] = []
 
     for book_dir in all_books:
-        pages = chapter_pages(book_dir)
-        has_chapters = (book_dir / "chapters").is_dir() and bool(list((book_dir / "chapters").glob("*.html")))
-        for f in pages:
-            if not has_chapters and book_dir.name in SPECIAL_APP_BOOKS:
-                # 单页/数据驱动应用：结构验收另列，不套用标准章节 DOM 检查
-                special_books.append(book_dir.name)
-                br = ChapterResult(book=book_dir.name, file=str(f.relative_to(ROOT)).replace("\\", "/"), is_special_app=True)
-                h1 = LH.fromstring(f.read_text(encoding="utf-8")).xpath("//h1")
-                br.title = node_text(h1[0]) if h1 else ""
-                chapter_results.append(br)
-                continue
-            res = audit_chapter(book_dir, f)
-            chapter_results.append(res)
+        kind = detect_kind(book_dir)
+        if kind == "commons":
+            commons_results.append(audit_commons(book_dir))
+            continue
+        if kind == "app":
+            app_results.append(audit_app(book_dir))
+        else:
+            for f in chapter_pages(book_dir):
+                standard_results.append(audit_chapter(book_dir, f))
         if not args.no_surface:
             si, ss = audit_surface(book_dir)
             surface_issues[book_dir.name] = si
             surface_results[book_dir.name] = ss
 
-    standard = [r for r in chapter_results if not r.is_special_app]
-    total_crit = sum(len(r.critical) for r in chapter_results)
-    total_warn = sum(len(r.warnings) for r in chapter_results)
+    all_results = standard_results + commons_results + app_results
+    chapter_crit = sum(len(r.critical) for r in standard_results)
+    commons_crit = sum(len(r.critical) for r in commons_results)
+    app_crit = sum(len(r.critical) for r in app_results)
+    total_crit = chapter_crit + commons_crit + app_crit
+    total_warn = sum(len(r.warnings) for r in all_results)
     surface_crit = sum(1 for v in surface_issues.values() for i in v if i.level == "critical")
     surface_warn = sum(1 for v in surface_issues.values() for i in v if i.level == "warning")
-    failed_books = sorted({r.book for r in chapter_results if not r.passed} | {
+    failed_books = sorted({r.book for r in all_results if not r.passed} | {
         b for b, v in surface_issues.items() if any(i.level == "critical" for i in v)
     })
-    passed_books = [b.name for b in all_books if b.name not in failed_books and b.name not in special_books]
+    passed_books = [b.name for b in all_books if b.name not in failed_books]
+    app_books = sorted({r.book for r in app_results})
 
-    print(f"=== 改造验收 · {len(all_books)} 本（不含快车道） · {len(standard)} 个标准章节 ===")
-    print(f"标准章节通过：{sum(1 for r in standard if r.passed)}/{len(standard)}")
-    print(f"阻断项：章节 {total_crit} + 表面 {surface_crit}；警告：章节 {total_warn} + 表面 {surface_warn}")
-    print(f"整本通过：{len(passed_books)}/{len(all_books)}；特殊应用书（另列）：{', '.join(special_books) or '无'}")
+    print(f"=== 改造验收 · {len(all_books)} 本（不含快车道） · 标准章节 {len(standard_results)} · 通识精读 {len(commons_results)} · 单页应用 {len(app_results)} ===")
+    print(f"标准章节通过：{sum(1 for r in standard_results if r.passed)}/{len(standard_results)}")
+    print(f"通识精读通过：{sum(1 for r in commons_results if r.passed)}/{len(commons_results)}")
+    print(f"单页应用通过：{sum(1 for r in app_results if r.passed)}/{len(app_results)}")
+    print(f"阻断项：标准章节 {chapter_crit} + 通识精读 {commons_crit} + 单页应用 {app_crit} + 表面 {surface_crit}；警告：正文 {total_warn} + 表面 {surface_warn}")
+    print(f"整本通过：{len(passed_books)}/{len(all_books)}；单页应用（另按应用壳清单）：{', '.join(app_books) or '无'}")
     print()
 
-    by_book: dict[str, list[ChapterResult]] = {}
-    for r in chapter_results:
-        by_book.setdefault(r.book, []).append(r)
+    standard_by_book: dict[str, list[ChapterResult]] = {}
+    commons_by_book: dict[str, ChapterResult] = {}
+    app_by_book: dict[str, ChapterResult] = {}
+    for r in standard_results:
+        standard_by_book.setdefault(r.book, []).append(r)
+    for r in commons_results:
+        commons_by_book[r.book] = r
+    for r in app_results:
+        app_by_book[r.book] = r
+
+    def show_issues(show: list[Issue], with_stats: bool = True) -> None:
+        for i in show:
+            print(f"      {i.level[:4].upper():4} [{i.code}] {i.message}")
+
+    def stats_display(stats: dict) -> str:
+        keys = [
+            "not_but", "binary_short", "banned", "compliance_main", "deep_dives", "examples",
+            "boundaries", "quiz_count", "handnotes", "lede_len", "prose_sections",
+        ]
+        disp = {k: stats[k] for k in keys if k in stats and stats[k] not in ({}, [])}
+        return json.dumps(disp, ensure_ascii=False) if disp else ""
 
     for book_dir in all_books:
         b = book_dir.name
-        rs = by_book.get(b, [])
-        if b in special_books:
-            print(f"[SPECIAL] {b} — 标准章节 DOM 不适用，另按专项清单验收")
-            if b in surface_issues:
-                for i in surface_issues[b]:
-                    if not args.fail_only or i.level == "critical":
-                        print(f"    {i.level.upper():8} {i.message}")
+        if b in commons_by_book:
+            r = commons_by_book[b]
+            if args.fail_only and r.passed:
+                continue
+            status = "PASS" if r.passed else "FAIL"
+            print(f"[{status}] {b} — 通识精读：八站结构 / 8 站深读 / 8 题 / 手记；表面文案随正文检查")
+            show = r.critical if args.fail_only else r.issues
+            if show:
+                print(f"  · {r.file.split('/')[-1]}")
+                show_issues(show)
+            if r.stats:
+                disp = stats_display(r.stats)
+                if disp:
+                    print(f"      stats {disp}")
             continue
+
+        if b in app_by_book:
+            r = app_by_book[b]
+            si = surface_issues.get(b, [])
+            sc = [i for i in si if i.level == "critical"]
+            warns = r.warnings + [i for i in si if i.level == "warning"]
+            if args.fail_only and r.passed and not sc:
+                continue
+            status = "PASS" if r.passed and not sc else "FAIL"
+            print(f"[{status}] {b} — 单页应用壳与数据资源；表面阻断 {len(sc)}")
+            if r.issues:
+                print(f"  · {r.file.split('/')[-1]}{(' · ' + r.title) if r.title else ''}")
+                show_issues(r.critical if args.fail_only else r.issues)
+            if not args.fail_only:
+                for i in si:
+                    if i.level == "warning" or (args.fail_only and i.level == "critical"):
+                        print(f"  · SURFACE {i.message}")
+            for i in sc:
+                if args.fail_only:
+                    print(f"  · SURFACE {i.message}")
+            continue
+
+        rs = standard_by_book.get(b, [])
         failed = [r for r in rs if not r.passed]
         warns = [r for r in rs if r.warnings]
         si = surface_issues.get(b, [])
@@ -554,21 +793,16 @@ def main() -> int:
         status = "PASS" if not failed and not sc else "FAIL"
         print(f"[{status}] {b} — 章节 {len(rs) - len(failed)}/{len(rs)} 通过；表面阻断 {len(sc)}")
         for r in rs:
-            if args.fail_only:
-                show = r.critical
-            else:
-                show = r.issues
+            show = r.critical if args.fail_only else r.issues
             if not show:
                 continue
             short = r.file.split("/")[-1]
             print(f"  · {short}{(' · ' + r.title) if r.title else ''}")
-            for i in show:
-                print(f"      {i.level[:4].upper():4} [{i.code}] {i.message}")
+            show_issues(show)
             if r.stats:
-                keys = ["not_but", "binary_short", "compliance_main", "lede_len", "prose_sections", "quiz_count", "handnotes"]
-                disp = {k: r.stats[k] for k in keys if k in r.stats}
+                disp = stats_display(r.stats)
                 if disp:
-                    print(f"      stats {json.dumps(disp, ensure_ascii=False)}")
+                    print(f"      stats {disp}")
         for i in sc:
             print(f"  · SURFACE {i.message}")
         if not args.fail_only and b in surface_issues:
@@ -580,12 +814,17 @@ def main() -> int:
         out = {
             "summary": {
                 "books": len(all_books),
-                "standard_chapters": len(standard),
-                "special_books": special_books,
+                "standard_chapters": len(standard_results),
+                "commons_books": len(commons_results),
+                "app_books": len(app_results),
+                "special_books": app_books,
                 "failed_books": failed_books,
                 "passed_books": passed_books,
-                "chapter_critical": total_crit,
-                "chapter_warnings": total_warn,
+                "chapter_critical": chapter_crit,
+                "commons_critical": commons_crit,
+                "app_critical": app_crit,
+                "total_critical": total_crit + surface_crit,
+                "content_warnings": total_warn,
                 "surface_critical": surface_crit,
                 "surface_warnings": surface_warn,
             },
@@ -595,11 +834,12 @@ def main() -> int:
                     "file": r.file,
                     "title": r.title,
                     "passed": r.passed,
+                    "kind": r.kind,
                     "critical": [asdict(i) for i in r.critical],
                     "warnings": [asdict(i) for i in r.warnings],
                     "stats": r.stats,
                 }
-                for r in chapter_results
+                for r in all_results
             ],
             "surface": {
                 b: {"stats": surface_results[b], "issues": [asdict(i) for i in v]}
