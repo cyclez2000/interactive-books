@@ -317,7 +317,7 @@ async function main() {
         }
       }
 
-      // 轻量通识薄书：定向反馈/提示、最近一次提交计分、重答回退、刷新与书架一致性、手记即时保存、滚动续读
+      // 通识精读：8 章 8 题、定向反馈/提示、最近一次提交计分、重答回退、刷新与书架一致性、手记即时保存、滚动续读
       {
         const dir = "统计数字会撒谎-交互式教程";
         const url = `${base}/books/${encodeURIComponent(dir)}/index.html`;
@@ -334,7 +334,7 @@ async function main() {
           const state = JSON.parse(localStorage.getItem('${key}') || '{}');
           return { chip: document.getElementById('progressChip')?.textContent || '', schema: state.schema, done: state.done || [], ch1: state.answers?.ch1, ch2: state.answers?.ch2, answer1: window.COMMONS_BOOK.chapters[0].answer };
         })()`);
-        check("通识薄书加载时修正历史不一致记录并迁移旧版进度", migrated.chip.includes("2 / 4") && migrated.schema === 2 && migrated.done.length === 2 && migrated.done.includes("ch1") && migrated.done.includes("ch3") && !migrated.done.includes("ch2") && migrated.ch1?.correct === true && migrated.ch1?.choice === migrated.answer1 && migrated.ch2 === undefined, JSON.stringify(migrated));
+        check("通识精读加载时迁移旧版正确进度并修正不一致记录", migrated.chip.includes("2 / 8") && migrated.schema === 3 && migrated.done.length === 2 && migrated.done.includes("ch1") && migrated.done.includes("ch3") && !migrated.done.includes("ch2") && migrated.ch1?.correct === true && migrated.ch1?.choice === migrated.answer1 && migrated.ch2 === undefined, JSON.stringify(migrated));
         await evalJs(`localStorage.removeItem('${key}'); true`);
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
@@ -349,6 +349,10 @@ async function main() {
           return {
             chapters: document.querySelectorAll('.chapter').length,
             checks: document.querySelectorAll('.quickcheck').length,
+            deepDives: document.querySelectorAll('.deep-dive').length,
+            boundaries: document.querySelectorAll('.boundary').length,
+            deepFilled: [...document.querySelectorAll('.deep-dive p')].every(el => el.textContent.trim().length >= 80),
+            boundaryFilled: [...document.querySelectorAll('.boundary p')].every(el => el.textContent.trim().length >= 30),
             chip: document.getElementById('progressChip')?.textContent || '',
             shelf: !!document.querySelector('[data-ib-shelf-link]'),
             wrong: {
@@ -364,16 +368,16 @@ async function main() {
             wrongIndex
           };
         })()`);
-        check("通识薄书首屏：4 章 / 4 题 / 返回书架", initial.chapters === 4 && initial.checks === 4 && initial.shelf && initial.chip.includes("0 / 4"), JSON.stringify({ chapters: initial.chapters, checks: initial.checks, chip: initial.chip }));
-        check("通识薄书首次答错：定向反馈 + 章节提示，不直接给解析", initial.wrong.cls.includes("wrong") && initial.wrong.hasOptionFeedback && initial.wrong.hasHint && initial.wrong.explainHidden && initial.wrong.explainBtnHidden && initial.chipAfterWrong.includes("0 / 4"), JSON.stringify(initial.wrong));
-        check("通识薄书记录首次选择与提交次数", initial.saved && initial.saved.choice === initial.wrongIndex && initial.saved.correct === false && initial.saved.attempts === 1 && initial.saved.firstChoice === initial.wrongIndex && !initial.done.includes("ch1"), JSON.stringify(initial.saved));
+        check("通识精读首屏：8 章 / 8 题 / 8 层深挖与边界 / 返回书架", initial.chapters === 8 && initial.checks === 8 && initial.deepDives === 8 && initial.boundaries === 8 && initial.deepFilled && initial.boundaryFilled && initial.shelf && initial.chip.includes("0 / 8"), JSON.stringify({ chapters: initial.chapters, checks: initial.checks, deepDives: initial.deepDives, boundaries: initial.boundaries, deepFilled: initial.deepFilled, boundaryFilled: initial.boundaryFilled, chip: initial.chip }));
+        check("通识精读首次答错：定向反馈 + 章节提示，不直接给解析", initial.wrong.cls.includes("wrong") && initial.wrong.hasOptionFeedback && initial.wrong.hasHint && initial.wrong.explainHidden && initial.wrong.explainBtnHidden && initial.chipAfterWrong.includes("0 / 8"), JSON.stringify(initial.wrong));
+        check("通识精读记录首次选择与提交次数", initial.saved && initial.saved.choice === initial.wrongIndex && initial.saved.correct === false && initial.saved.attempts === 1 && initial.saved.firstChoice === initial.wrongIndex && !initial.done.includes("ch1"), JSON.stringify(initial.saved));
         const secondWrong = await evalJs(`(() => {
           const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
           form.requestSubmit();
           const state = JSON.parse(localStorage.getItem('${key}') || '{}');
           return { attempts: state.answers?.ch1?.attempts, explainBtnHidden: form.querySelector('.explain-btn').hidden, revealed: state.answers?.ch1?.revealed === true, explainHidden: form.querySelector('.explanation').hidden };
         })()`);
-        check("通识薄书再次答错：可查看解析但仍不泄露解析", secondWrong.attempts === 2 && secondWrong.explainBtnHidden === false && secondWrong.revealed === false && secondWrong.explainHidden === true, JSON.stringify(secondWrong));
+        check("通识精读再次答错：可查看解析但仍不泄露解析", secondWrong.attempts === 2 && secondWrong.explainBtnHidden === false && secondWrong.revealed === false && secondWrong.explainHidden === true, JSON.stringify(secondWrong));
         const revealed = await evalJs(`(() => {
           const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
           form.querySelector('.explain-btn').click();
@@ -381,7 +385,7 @@ async function main() {
           const box = form.querySelector('.explanation');
           return { hidden: box.hidden, text: box.textContent, revealed: state.answers?.ch1?.revealed === true, btnHidden: form.querySelector('.explain-btn').hidden };
         })()`);
-        check("通识薄书点击查看解析后展示完整推理并持久化", !revealed.hidden && revealed.text.includes("解析：") && revealed.revealed && revealed.btnHidden, JSON.stringify({ hidden: revealed.hidden, len: revealed.text.length }));
+        check("通识精读点击查看解析后展示完整推理并持久化", !revealed.hidden && revealed.text.includes("解析：") && revealed.revealed && revealed.btnHidden, JSON.stringify({ hidden: revealed.hidden, len: revealed.text.length }));
         const passed = await evalJs(`(() => {
           const q = window.COMMONS_BOOK.chapters[0];
           const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
@@ -398,7 +402,7 @@ async function main() {
             explainHidden: form.querySelector('.explanation').hidden
           };
         })()`);
-        check("通识薄书答对记进度并持久化（含首次选择/提交次数）", passed.cls.includes("correct") && passed.feedback.includes("答对了") && passed.chip.includes("1 / 4") && passed.tocDone && (passed.stored.done || []).includes("ch1") && passed.stored.answers?.ch1?.correct === true && passed.stored.answers?.ch1?.attempts === 3 && passed.stored.answers?.ch1?.firstChoice === initial.wrongIndex && passed.mastery.includes("首次提交答对 0 题") && passed.explainHidden, JSON.stringify({ chip: passed.chip, answer: passed.stored.answers?.ch1, mastery: passed.mastery }));
+        check("通识精读答对记进度并持久化（含首次选择/提交次数）", passed.cls.includes("correct") && passed.feedback.includes("答对了") && passed.chip.includes("1 / 8") && passed.tocDone && (passed.stored.done || []).includes("ch1") && passed.stored.answers?.ch1?.correct === true && passed.stored.answers?.ch1?.attempts === 3 && passed.stored.answers?.ch1?.firstChoice === initial.wrongIndex && passed.mastery.includes("首次提交答对 0 题") && passed.explainHidden, JSON.stringify({ chip: passed.chip, answer: passed.stored.answers?.ch1, mastery: passed.mastery }));
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
         const restoredQuiz = await evalJs(`(() => {
@@ -410,11 +414,11 @@ async function main() {
             feedback: form.querySelector('.feedback').textContent
           };
         })()`);
-        check("通识薄书刷新后恢复作答与进度", restoredQuiz.correct && restoredQuiz.disabled && restoredQuiz.chip.includes("1 / 4") && restoredQuiz.feedback.includes("答对了"), JSON.stringify(restoredQuiz));
+        check("通识精读刷新后恢复作答与进度", restoredQuiz.correct && restoredQuiz.disabled && restoredQuiz.chip.includes("1 / 8") && restoredQuiz.feedback.includes("答对了"), JSON.stringify(restoredQuiz));
 
-        // 四题全对 → 重做第 1 题答错 → 进度应回退且书架同步
+        // 八题全对 → 重做第 1 题答错 → 进度应回退且书架同步
         const allDone = await evalJs(`(() => {
-          for (let i = 1; i < 4; i++) {
+          for (let i = 1; i < 8; i++) {
             const q = window.COMMONS_BOOK.chapters[i];
             const f = document.querySelector('.quickcheck[data-chapter="' + q.id + '"]');
             f.querySelector('input[value="' + q.answer + '"]').click();
@@ -423,13 +427,13 @@ async function main() {
           const state = JSON.parse(localStorage.getItem('${key}') || '{}');
           return { chip: document.getElementById('progressChip')?.textContent || '', done: state.done || [] };
         })()`);
-        check("通识薄书四题全对显示全部理解", allDone.chip.includes("全部理解") && allDone.done.length === 4, JSON.stringify(allDone));
+        check("通识精读八题全对显示全部理解", allDone.chip.includes("全部理解") && allDone.done.length === 8, JSON.stringify(allDone));
         await navigate(`${base}/index.html`, 1000);
         const shelfAll = await evalJs(`(() => {
           const card = [...document.querySelectorAll('#bookGrid .card')].find(a => a.querySelector('h2')?.textContent.includes('统计数字会撒谎'));
           return { count: card?.querySelector('.ch-count')?.textContent || '', foot: card?.querySelector('.card-foot')?.textContent || '', complete: card?.querySelector('.card-foot')?.classList.contains('complete') || false };
         })()`);
-        check("通识薄书全对时书架显示已完成", shelfAll.count.includes("已理解 4 / 4") && shelfAll.foot.includes("已完成") && shelfAll.complete, JSON.stringify(shelfAll));
+        check("通识精读全对时书架显示已完成", shelfAll.count.includes("已理解 8 / 8") && shelfAll.foot.includes("已完成") && shelfAll.complete, JSON.stringify(shelfAll));
         await navigate(url, 1000);
         const retakeWrong = await evalJs(`(() => {
           const q = window.COMMONS_BOOK.chapters[0];
@@ -450,45 +454,45 @@ async function main() {
             tocDone: document.querySelector('.toc a[data-toc="ch1"]')?.classList.contains('done')
           };
         })()`);
-        check("通识薄书重答草稿不改进度，重答答错后回退为 3 / 4", retakeWrong.afterResetChip.includes("全部理解") && retakeWrong.chip.includes("3 / 4") && !retakeWrong.chip.includes("全部") && retakeWrong.correct === false && retakeWrong.attempts === 4 && !retakeWrong.done.includes("ch1") && !retakeWrong.tocDone, JSON.stringify(retakeWrong));
+        check("通识精读重答草稿不改进度，重答答错后回退为 7 / 8", retakeWrong.afterResetChip.includes("全部理解") && retakeWrong.chip.includes("7 / 8") && !retakeWrong.chip.includes("全部") && retakeWrong.correct === false && retakeWrong.attempts === 4 && !retakeWrong.done.includes("ch1") && !retakeWrong.tocDone, JSON.stringify(retakeWrong));
         await send("Page.reload", { ignoreCache: true });
         await sleep(1000);
         const restoredWrong = await evalJs(`(() => {
           const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
           return { wrong: form.classList.contains("wrong"), correct: form.classList.contains("correct"), chip: document.getElementById('progressChip')?.textContent || '' };
         })()`);
-        check("通识薄书刷新后仍为最近一次答错（不回到全部理解）", restoredWrong.wrong && !restoredWrong.correct && restoredWrong.chip.includes("3 / 4"), JSON.stringify(restoredWrong));
+        check("通识精读刷新后仍为最近一次答错（不回到全部理解）", restoredWrong.wrong && !restoredWrong.correct && restoredWrong.chip.includes("7 / 8"), JSON.stringify(restoredWrong));
         await navigate(`${base}/index.html`, 1000);
         const shelfPartial = await evalJs(`(() => {
           const card = [...document.querySelectorAll('#bookGrid .card')].find(a => a.querySelector('h2')?.textContent.includes('统计数字会撒谎'));
           return { count: card?.querySelector('.ch-count')?.textContent || '', foot: card?.querySelector('.card-foot')?.textContent || '', complete: card?.querySelector('.card-foot')?.classList.contains('complete') || false };
         })()`);
-        check("通识薄书重答答错后书架进度同步为 3 / 4", shelfPartial.count.includes("已理解 3 / 4") && !shelfPartial.complete && shelfPartial.foot.includes("继续学习"), JSON.stringify(shelfPartial));
+        check("通识精读重答答错后书架进度同步为 7 / 8", shelfPartial.count.includes("已理解 7 / 8") && !shelfPartial.complete && shelfPartial.foot.includes("继续学习"), JSON.stringify(shelfPartial));
 
         // 手记：正常防抖、80ms 内快速返回、失焦、清空后返回
         await navigate(url, 900);
         await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-refit-note-clear]').click(); return true; })()`);
-        const noteToken = "通识薄书手记第一版 " + Date.now();
+        const noteToken = "通识精读手记第一版 " + Date.now();
         await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); ta.focus(); ta.value = ${JSON.stringify(noteToken)}; ta.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
         await sleep(550);
         await evalJs(`document.querySelector('a[data-ib-shelf-link]').click(); true`);
         await sleep(900);
         await navigate(url, 900);
         const noteRestored = await evalJs(`document.querySelector('textarea[data-refit-note]')?.value || ''`);
-        check("通识薄书手记正常防抖保存并在返回后恢复", noteRestored === noteToken, `restored=${noteRestored === noteToken}`);
-        const noteToken2 = "通识薄书手记第二版-最后几个字 " + Date.now();
+        check("通识精读手记正常防抖保存并在返回后恢复", noteRestored === noteToken, `restored=${noteRestored === noteToken}`);
+        const noteToken2 = "通识精读手记第二版-最后几个字 " + Date.now();
         await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); ta.focus(); ta.value = ${JSON.stringify(noteToken2)}; ta.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
         await sleep(80);
         await evalJs(`document.querySelector('a[data-ib-shelf-link]').click(); true`);
         await sleep(900);
         await navigate(url, 900);
         const noteRestored2 = await evalJs(`document.querySelector('textarea[data-refit-note]')?.value || ''`);
-        check("通识薄书手记输入后 80ms 返回书架仍保存最后修改", noteRestored2 === noteToken2, `restored=${noteRestored2 === noteToken2}`);
+        check("通识精读手记输入后 80ms 返回书架仍保存最后修改", noteRestored2 === noteToken2, `restored=${noteRestored2 === noteToken2}`);
         // 真实点击书架链接后，无头浏览器会丢失页面焦点；重新开启焦点模拟以验证 blur/focusout 路径。
         await send("Emulation.setFocusEmulationEnabled", { enabled: false });
         await send("Emulation.setFocusEmulationEnabled", { enabled: true });
         await sleep(100);
-        const noteToken3 = "通识薄书手记失焦立即保存 " + Date.now();
+        const noteToken3 = "通识精读手记失焦立即保存 " + Date.now();
         const blurSave = await evalJs(`(async () => {
           const ta = document.querySelector('textarea[data-refit-note]');
           ta.focus();
@@ -498,7 +502,7 @@ async function main() {
           await new Promise(r => setTimeout(r, 40));
           return { stored: localStorage.getItem(window.VoiceNotes.keyOf(ta)) };
         })()`);
-        check("通识薄书手记失焦立即落盘（不等防抖）", blurSave.stored === noteToken3, `saved=${blurSave.stored === noteToken3}`);
+        check("通识精读手记失焦立即落盘（不等防抖）", blurSave.stored === noteToken3, `saved=${blurSave.stored === noteToken3}`);
         await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); ta.value = ${JSON.stringify(noteToken3 + " 清空前")}; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-refit-note-clear]').click(); return true; })()`);
         await evalJs(`document.querySelector('a[data-ib-shelf-link]').click(); true`);
         await sleep(900);
@@ -506,18 +510,18 @@ async function main() {
         const afterClear = await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); return { value: ta.value, stored: localStorage.getItem(window.VoiceNotes.keyOf(ta)) }; })()`);
         await sleep(600);
         const afterClearLater = await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); return { value: ta.value, stored: localStorage.getItem(window.VoiceNotes.keyOf(ta)) }; })()`);
-        check("通识薄书手记清空后立即返回不会复活", afterClear.value === '' && afterClear.stored === null && afterClearLater.stored === null && afterClearLater.value === '', JSON.stringify({ afterClear, afterClearLater }));
+        check("通识精读手记清空后立即返回不会复活", afterClear.value === '' && afterClear.stored === null && afterClearLater.stored === null && afterClearLater.value === '', JSON.stringify({ afterClear, afterClearLater }));
 
         // 继续阅读：纯滚动 / 点目录后再滚 / 滚到手记
         await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
         await sleep(500);
-        await evalJs(`document.getElementById('ch4').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
+        await evalJs(`document.getElementById('ch8').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
         await sleep(700);
         const read4 = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识薄书直接滚到第 4 章：续读记录写入 #ch4 与章节名", !!read4 && read4.relativeHref.endsWith("#ch4") && String(read4.chapterTitle).includes("第 4 章"), JSON.stringify(read4 && { href: read4.relativeHref, title: read4.chapterTitle }));
+        check("通识精读直接滚到第 8 章：续读记录写入 #ch8 与章节名", !!read4 && read4.relativeHref.endsWith("#ch8") && String(read4.chapterTitle).includes("第 8 章"), JSON.stringify(read4 && { href: read4.relativeHref, title: read4.chapterTitle }));
         await navigate(`${base}/index.html`, 1000);
         const cont4 = await evalJs(`(() => { const b = document.getElementById('continueBtn'); return { href: b.getAttribute('href'), text: b.textContent, display: b.style.display }; })()`);
-        check("书架继续阅读指向第 4 章锚点", cont4.display !== "none" && String(cont4.href).endsWith("#ch4") && cont4.text.includes("第 4 章"), JSON.stringify(cont4));
+        check("书架继续阅读指向第 8 章锚点", cont4.display !== "none" && String(cont4.href).endsWith("#ch8") && cont4.text.includes("第 8 章"), JSON.stringify(cont4));
 
         await navigate(url, 900);
         await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
@@ -525,15 +529,15 @@ async function main() {
         await evalJs(`document.querySelector('.toc a[data-toc="ch2"]').click(); true`);
         await sleep(1500);
         const read2 = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识薄书点击目录第 2 章：续读记录写入 #ch2", !!read2 && read2.relativeHref.endsWith("#ch2") && String(read2.chapterTitle).includes("第 2 章"), JSON.stringify(read2 && { href: read2.relativeHref, title: read2.chapterTitle }));
-        await evalJs(`document.getElementById('ch4').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
+        check("通识精读点击目录第 2 章：续读记录写入 #ch2", !!read2 && read2.relativeHref.endsWith("#ch2") && String(read2.chapterTitle).includes("第 2 章"), JSON.stringify(read2 && { href: read2.relativeHref, title: read2.chapterTitle }));
+        await evalJs(`document.getElementById('ch8').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
         await sleep(800);
         const read4b = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识薄书点第 2 章后再滚到第 4 章：续读更新为 #ch4", !!read4b && read4b.relativeHref.endsWith("#ch4") && String(read4b.chapterTitle).includes("第 4 章"), JSON.stringify(read4b && { href: read4b.relativeHref, title: read4b.chapterTitle }));
+        check("通识精读点第 2 章后再滚到第 8 章：续读更新为 #ch8", !!read4b && read4b.relativeHref.endsWith("#ch8") && String(read4b.chapterTitle).includes("第 8 章"), JSON.stringify(read4b && { href: read4b.relativeHref, title: read4b.chapterTitle }));
         await evalJs(`document.getElementById('notes').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
         await sleep(800);
         const readNotes = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识薄书滚到手记区：续读记录写入 #notes 与手记标题", !!readNotes && readNotes.relativeHref.endsWith("#notes") && readNotes.chapterTitle === "合上书写三句话", JSON.stringify(readNotes && { href: readNotes.relativeHref, title: readNotes.chapterTitle }));
+        check("通识精读滚到手记区：续读记录写入 #notes 与手记标题", !!readNotes && readNotes.relativeHref.endsWith("#notes") && readNotes.chapterTitle === "合上书写三句话", JSON.stringify(readNotes && { href: readNotes.relativeHref, title: readNotes.chapterTitle }));
         await navigate(`${base}/index.html`, 1000);
         const contNotes = await evalJs(`(() => { const b = document.getElementById('continueBtn'); return { href: b.getAttribute('href'), text: b.textContent }; })()`);
         check("书架继续阅读可定位到手记区", String(contNotes.href).endsWith("#notes") && contNotes.text.includes("合上书写三句话"), JSON.stringify(contNotes));
@@ -545,7 +549,7 @@ async function main() {
           const after = document.documentElement.getAttribute('data-ib-theme');
           return { before, after, stored: localStorage.getItem('ib-theme'), label: document.getElementById('themeToggle').textContent };
         })()`);
-        check("通识薄书夜读切换并写回全局主题", themeResult.before !== themeResult.after && themeResult.stored === themeResult.after, JSON.stringify(themeResult));
+        check("通识精读夜读切换并写回全局主题", themeResult.before !== themeResult.after && themeResult.stored === themeResult.after, JSON.stringify(themeResult));
       }
 
       // 三本单页应用深链

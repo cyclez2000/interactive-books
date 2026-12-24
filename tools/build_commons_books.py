@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build the lightweight "通识薄书" tutorials from JSON sources.
+"""Build the eight-chapter "通识精读" tutorials from JSON sources.
 
 Each source lives in tools/commons_content/<slug>.json and describes one
-book: metadata plus four short chapters, each with one understanding check.
+book: metadata plus eight in-depth chapters, each with a deep-dive note, a
+boundary note and one understanding check.
 The generated book is a single static HTML page with inline CSS/JS and the
 usual shared shelf assets supplied afterwards by tools/sync_experience.py.
 
@@ -28,7 +29,8 @@ BOOKS_DIR = ROOT / "books"
 INDEX_FILE = ROOT / "index.html"
 README_FILE = ROOT / "README.md"
 EXPECTED_BOOKS = 32
-EXPECTED_CHAPTERS = 4
+EXPECTED_CHAPTERS = 8
+EXPECTED_MINUTES = 35
 ALLOWED_CATEGORIES = {
     "概率与复杂系统",
     "习惯、成长与健康",
@@ -41,17 +43,17 @@ ALLOWED_CATEGORIES = {
     "文学与艺术",
 }
 
-# 不同学科使用不同的“透镜”措辞：保留轻量四章结构，但让例子与提问的入口各有侧重。
+# 不同学科使用不同的“透镜”措辞：保留八站精读结构，但让深挖、例子与提问的入口各有侧重。
 CATEGORY_LENS = {
-    "概率与复杂系统": {"example": "数字现场", "quiz": "数据核验"},
-    "习惯、成长与健康": {"example": "身体观察", "quiz": "证据判断"},
-    "心理学与沟通": {"example": "情境实验", "quiz": "先猜后看"},
-    "商业与投资": {"example": "算一笔账", "quiz": "取舍推演"},
-    "社会与制度": {"example": "制度现场", "quiz": "案例辨析"},
-    "经济与公共事务": {"example": "取舍现场", "quiz": "政策推演"},
-    "历史与生命科学": {"example": "材料现场", "quiz": "证据推理"},
-    "哲学与思辨": {"example": "思想实验", "quiz": "立场辨析"},
-    "文学与艺术": {"example": "作品细读", "quiz": "观察推断"},
+    "概率与复杂系统": {"deep": "再推一层", "example": "数字现场", "boundary": "证据边界", "quiz": "数据核验"},
+    "习惯、成长与健康": {"deep": "机制拆解", "example": "身体观察", "boundary": "适用边界", "quiz": "证据判断"},
+    "心理学与沟通": {"deep": "再推一层", "example": "情境实验", "boundary": "反例与边界", "quiz": "先猜后看"},
+    "商业与投资": {"deep": "推演一步", "example": "算一笔账", "boundary": "风险边界", "quiz": "取舍推演"},
+    "社会与制度": {"deep": "结构透视", "example": "制度现场", "boundary": "争议边界", "quiz": "案例辨析"},
+    "经济与公共事务": {"deep": "进一步推演", "example": "取舍现场", "boundary": "条件与代价", "quiz": "政策推演"},
+    "历史与生命科学": {"deep": "证据链", "example": "材料现场", "boundary": "解释边界", "quiz": "证据推理"},
+    "哲学与思辨": {"deep": "追问一层", "example": "思想实验", "boundary": "反对意见", "quiz": "立场辨析"},
+    "文学与艺术": {"deep": "细读一步", "example": "作品细读", "boundary": "别读过头", "quiz": "观察推断"},
 }
 
 
@@ -249,7 +251,7 @@ textarea:focus-visible {
   background: rgba(255,255,255,0.28);
 }
 .cover::after {
-  content: "通识薄书";
+  content: "通识精读";
   position: absolute;
   right: 10px;
   bottom: 9px;
@@ -290,6 +292,13 @@ textarea:focus-visible {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.75;
+}
+.hero-meta {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .layout {
   max-width: 1120px;
@@ -408,6 +417,27 @@ textarea:focus-visible {
   margin: 0 0 18px;
   line-height: 1.95;
 }
+.deep-dive {
+  margin: 16px 0 18px;
+  padding: 15px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-soft) 46%, var(--surface));
+}
+.deep-dive-tag,
+.boundary-tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.deep-dive p,
+.boundary p {
+  margin: 0;
+  line-height: 1.9;
+}
 .example {
   margin: 18px 0;
   padding: 14px 18px;
@@ -424,6 +454,14 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
 }
 .example p { margin: 0; line-height: 1.85; }
+.boundary {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-left: 3px dashed color-mix(in srgb, var(--accent) 58%, var(--line));
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--paper) 76%, var(--surface));
+}
+.boundary-tag { color: var(--muted); }
 .takeaway {
   display: flex;
   gap: 12px;
@@ -670,7 +708,7 @@ JS = r"""
   var docEl = document.documentElement;
   var answers = {};
   data.chapters.forEach(function (item) { answers[item.id] = item; });
-  var state = { schema: 2, done: [], answers: {} };
+  var state = { schema: 3, done: [], answers: {} };
 
   function validChoice(value, id) {
     var n = Number(value);
@@ -717,10 +755,10 @@ JS = r"""
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return;
       if (parsed.answers && typeof parsed.answers === "object") {
-        if (parsed.schema === 2) {
+        if (parsed.schema === 3) {
           state.answers = parsed.answers;
         } else {
-          /* 旧版题目与选项顺序已重写：只保留曾答对章节的“已理解”，迁移到新题正确答案。 */
+          /* 八站精读重写了题目与选项：旧版记录只保留曾答对章节的“已理解”，映射到新题正确答案。 */
           var migrated = {};
           data.chapters.forEach(function (item) {
             var old = parsed.answers[item.id];
@@ -737,7 +775,7 @@ JS = r"""
           state.answers = migrated;
         }
       }
-      state.schema = 2;
+      state.schema = 3;
       normalizeState();
       saveState();
     } catch (e) { /* file:// or privacy mode: keep in-memory state */ }
@@ -973,7 +1011,7 @@ JS = r"""
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
-      // 轻量书未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
+      // 通识精读未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
       try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
       docEl.setAttribute("data-ib-theme", next);
       if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
@@ -1079,11 +1117,13 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
         if chapter.get("id") != f"ch{i}":
             errors.append(f"{prefix} id 必须是 ch{i}")
         for key, lo, hi in (
-            ("title", 3, 36),
-            ("lead", 12, 120),
-            ("body", 80, 520),
-            ("example", 20, 260),
-            ("takeaway", 8, 100),
+            ("title", 6, 34),
+            ("lead", 20, 100),
+            ("body", 220, 560),
+            ("deepDive", 100, 320),
+            ("example", 50, 280),
+            ("boundary", 40, 180),
+            ("takeaway", 12, 60),
         ):
             value = chapter.get(key)
             if not isinstance(value, str) or not value.strip():
@@ -1092,8 +1132,6 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
             n = text_len(value)
             if n < lo or n > hi:
                 errors.append(f"{prefix} {key} 长度 {n} 不在 {lo}–{hi} 字之间")
-            if key == "body" and n > 400:
-                warnings.append(f"{prefix} body 偏长（{n} 字），建议压到 380 字内")
         title = str(chapter.get("title", ""))
         if title in seen_titles:
             errors.append(f"{prefix} 标题重复：{title}")
@@ -1109,8 +1147,8 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
             errors.append(f"{prefix} 缺少 quiz.question")
         else:
             n = text_len(question)
-            if n < 10 or n > 180:
-                errors.append(f"{prefix} question 长度 {n} 不在 10–180 字之间")
+            if n < 18 or n > 120:
+                errors.append(f"{prefix} question 长度 {n} 不在 18–120 字之间")
         hint = quiz.get("hint")
         if not isinstance(hint, str) or not hint.strip():
             errors.append(f"{prefix} 缺少 quiz.hint（首次答错提示）")
@@ -1122,8 +1160,8 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
             errors.append(f"{prefix} 缺少 quiz.explain")
         else:
             n = text_len(explain)
-            if n < 18 or n > 320:
-                errors.append(f"{prefix} explain 长度 {n} 不在 18–320 字之间")
+            if n < 30 or n > 260:
+                errors.append(f"{prefix} explain 长度 {n} 不在 30–260 字之间")
         if not isinstance(options, list) or len(options) not in (3, 4):
             errors.append(f"{prefix} quiz.options 必须是 3 或 4 个选项")
         else:
@@ -1134,8 +1172,8 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
                 errors.append(f"{prefix} 选项不能重复")
             for j, option in enumerate(cleaned):
                 n = text_len(option)
-                if n < 2 or n > 100:
-                    errors.append(f"{prefix} 选项 {j + 1} 长度 {n} 不在 2–100 字之间")
+                if n < 4 or n > 70:
+                    errors.append(f"{prefix} 选项 {j + 1} 长度 {n} 不在 4–70 字之间")
         answer = quiz.get("answer")
         if not isinstance(answer, int) or isinstance(answer, bool) or not isinstance(options, list) or not (0 <= answer < len(options)):
             errors.append(f"{prefix} quiz.answer 必须是有效选项下标（从 0 开始）")
@@ -1150,8 +1188,8 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
                     errors.append(f"{prefix} 选项 {j + 1} 缺少 optionFeedback")
                     continue
                 n = text_len(item)
-                if n < 6 or n > 120:
-                    errors.append(f"{prefix} optionFeedback[{j + 1}] 长度 {n} 不在 6–120 字之间")
+                if n < 10 or n > 100:
+                    errors.append(f"{prefix} optionFeedback[{j + 1}] 长度 {n} 不在 10–100 字之间")
             if isinstance(answer, int) and not isinstance(answer, bool) and 0 <= answer < len(options):
                 wrong_feedback = [feedback[j] for j in range(len(options)) if j != answer]
                 if any(isinstance(item, str) and "这个选项不对" in item for item in wrong_feedback):
@@ -1165,6 +1203,16 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
                 warnings.append(f"{prefix} 最长项优先猜会命中正确项，请调整选项长度或顺序")
             if max(lengths) - min(lengths) > 24:
                 warnings.append(f"{prefix} 选项长度差 {max(lengths) - min(lengths)} 字偏大，建议压缩到相近长度")
+    positions = []
+    for chapter in chapters:
+        quiz = chapter.get("quiz") if isinstance(chapter, dict) else None
+        answer = quiz.get("answer") if isinstance(quiz, dict) else None
+        if isinstance(answer, int) and not isinstance(answer, bool):
+            positions.append(answer)
+    if len(positions) == EXPECTED_CHAPTERS:
+        counts = {pos: positions.count(pos) for pos in sorted(set(positions))}
+        if len(counts) < 4 or max(counts.values()) > 4:
+            warnings.append(f"正确答案位置分布不够均衡：{counts}")
     return errors, warnings
 
 
@@ -1250,7 +1298,10 @@ def render_toc(book: dict) -> str:
 def render_chapter(chapter: dict, index: int, total: int, category: str = "") -> str:
     cid = esc(chapter["id"])
     option_letters = "ABCD"
-    lens = CATEGORY_LENS.get(category, {"example": "例子", "quiz": "理解题"})
+    lens = CATEGORY_LENS.get(
+        category,
+        {"deep": "再深一层", "example": "例子", "boundary": "边界与误读", "quiz": "理解题"},
+    )
     options = []
     for j, option in enumerate(chapter["quiz"]["options"]):
         input_id = f'q-{cid}-{j}'
@@ -1263,13 +1314,15 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
           <header class="chapter-head">
             <span class="chapter-num" aria-hidden="true">{index:02d}</span>
             <div>
-              <p class="chapter-kicker">短章 {index} / {total}</p>
+              <p class="chapter-kicker">深读 {index} / {total}</p>
               <h2 id="{cid}-title">{esc(chapter["title"])}</h2>
             </div>
           </header>
           <p class="lead">{esc(chapter["lead"])}</p>
           <p class="body-text">{esc(chapter["body"])}</p>
+          <div class="deep-dive"><span class="deep-dive-tag">{esc(lens["deep"])}</span><p>{esc(chapter["deepDive"])}</p></div>
           <aside class="example"><span class="example-tag">{esc(lens["example"])}</span><p>{esc(chapter["example"])}</p></aside>
+          <aside class="boundary"><span class="boundary-tag">{esc(lens["boundary"])}</span><p>{esc(chapter["boundary"])}</p></aside>
           <div class="takeaway"><span>带走一句</span><p>{esc(chapter["takeaway"])}</p></div>
           <form class="quickcheck" data-chapter="{cid}" novalidate>
             <fieldset>
@@ -1309,9 +1362,10 @@ def render_html(book: dict) -> str:
         ],
     }
     quiz_json = json.dumps(quiz_data, ensure_ascii=False).replace("</", "<\\/")
+    n_chapters = len(book["chapters"])
     meta_description = (
-        f"《{book['name']}》轻量交互式读书笔记：{book['subtitle']}。"
-        f"4 个短章、4 道理解题和 1 页三句话手记，约 15 分钟建立直觉。"
+        f"《{book['name']}》通识精读：{book['subtitle']}。"
+        f"{n_chapters} 个深读章节、{n_chapters} 道理解题和 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读透一个主题。"
     )
     return f'''<!doctype html>
 <html lang="zh-CN" data-ib-theme="light" data-ib-kind="commons" style="--accent-base: {esc(book["accent"])};">
@@ -1321,7 +1375,7 @@ def render_html(book: dict) -> str:
 <meta name="description" content="{esc(meta_description)}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="{esc(book["accent"])}">
-<title>《{esc(book["name"])}》· 通识薄书 — {esc(book["subtitle"])}</title>
+<title>《{esc(book["name"])}》· 通识精读 — {esc(book["subtitle"])}</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 {CSS}
@@ -1348,7 +1402,7 @@ def render_html(book: dict) -> str:
 <header class="topbar" role="banner">
   <div class="topbar-inner">
     <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">书</span><span>交互式书房</span></a>
-    <span class="crumb">通识薄书 · {esc(book["category"])}</span>
+    <span class="crumb">通识精读 · {esc(book["category"])}</span>
     <div class="top-actions">
       <span class="progress-chip" id="progressChip" aria-live="polite">0 / {len(book["chapters"])} 已理解</span>
       <button class="ghost-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾ 夜读</button>
@@ -1359,21 +1413,22 @@ def render_html(book: dict) -> str:
   <section class="hero" aria-labelledby="book-title">
     <div class="cover" aria-hidden="true">{esc(book["glyph"])}</div>
     <div>
-      <p class="eyebrow">通识薄书 · 轻量交互式读书笔记</p>
+      <p class="eyebrow">通识精读 · 八站深读笔记</p>
       <h1 id="book-title">《{esc(book["name"])}》</h1>
       <p class="byline">{esc(book["author"])} 著{(' · ' + esc(book["authorEn"])) if book.get("authorEn") else ''}</p>
       <p class="subtitle">{esc(book["subtitle"])}</p>
-      <p class="desc">{esc(book["desc"])} 读完留三句话，不替代原著。</p>
+      <p class="hero-meta">{n_chapters} 站深读 · {n_chapters} 道理解题 · 约 {EXPECTED_MINUTES} 分钟</p>
+      <p class="desc">{esc(book["desc"])} 每站先读机制、再辨边界，读完留三句话；不替代原著。</p>
     </div>
   </section>
   <div class="layout">
     <aside class="toc" aria-label="章节目录">
-      <h2>四站读完</h2>
+      <h2>八站深读</h2>
       <ol>
 {toc}
         <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
       </ol>
-      <p class="toc-note">每章只配 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度。首次答错先看提示，再错可查看解析；手记自动保存在本机。</p>
+      <p class="toc-note">每站含机制正文、{esc(CATEGORY_LENS.get(book["category"], {}).get("deep", "再深一层"))}、{esc(CATEGORY_LENS.get(book["category"], {}).get("boundary", "边界与误读"))}与 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度；首次答错先看提示，再错可查看解析。手记自动保存在本机。</p>
     </aside>
     <article class="reading">
 {chapters}
@@ -1395,7 +1450,7 @@ def render_html(book: dict) -> str:
 </main>
 <footer class="site-footer">
   <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
-  <span><a href="../../index.html">← 返回交互式书房</a> · 4 个短章 / 4 道理解题</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · {n_chapters} 个深读章节 / {n_chapters} 道理解题</span>
 </footer>
 <script>window.COMMONS_BOOK = {quiz_json};</script>
 <script>
@@ -1409,14 +1464,15 @@ def render_html(book: dict) -> str:
 
 
 def render_readme(book: dict) -> str:
-    return f'''# 《{book["name"]}》· 通识薄书
+    n_chapters = len(book["chapters"])
+    return f'''# 《{book["name"]}》· 通识精读
 
 - 作者：{book["author"]}（{book.get("authorEn", "")}）
 - 分类：{book["category"]}
 - 主题：{book["subtitle"]}
-- 形式：4 个短章 + 4 道情境理解题 + 1 页三句话手记，约 15 分钟读完
+- 形式：{n_chapters} 个深读章节 + {n_chapters} 道情境理解题 + 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读完
 
-这是轻量交互式读书笔记，不是原书替代品，也不含原书正文。先读短章，再答一道情境理解题：答错先看针对该误区的反馈与提示，再次答错可查看解析；答对记为已理解，最后用自己的话留三句话。进度按最近一次提交的答案计分，并与手记一起保存在本机浏览器。
+这是面向原著精读的交互式导读笔记，不是原书替代品，也不含原书正文。每一站先给核心机制，再用「再深一层」拆开因果与条件，用「边界与误读」标出适用范围，最后配一道情境理解题：答错先看针对该误区的反馈与提示，再次答错可查看解析；答对记为已理解，最后用自己的话留三句话。进度按最近一次提交的答案计分，并与手记一起保存在本机浏览器。
 
 打开方式：直接访问本目录的 `index.html`，或从[交互式书房总书架](../../index.html)进入。
 
@@ -1444,7 +1500,7 @@ def index_entry(book: dict) -> dict:
         "author": book["author"],
         "authorEn": book.get("authorEn", ""),
         "alias": " ".join(alias_terms),
-        "title": f'《{book["name"]}》· 通识薄书 — {book["subtitle"]}',
+        "title": f'《{book["name"]}》· 通识精读 — {book["subtitle"]}',
         "subtitle": book["subtitle"],
         "desc": book["desc"],
         "category": book["category"],
@@ -1478,11 +1534,12 @@ def updated_readme(original: str, books: list[dict]) -> str:
     def cell(value: str) -> str:
         return str(value).replace("|", "\\|").replace("\n", " ")
 
+    n_chapters = len(books[0]["chapters"]) if books else EXPECTED_CHAPTERS
     rows = [
         "<!-- COMMONS-CATALOG:START -->",
-        "## 通识书单补全：32 本轻量交互式教程",
+        "## 通识书单精读：32 本八站深读教程",
         "",
-        "面向 2027 的「人类常识与通识」书单中，核对已有 34 本后，为清单里尚未覆盖的 32 本书各新增一本轻量交互式教程。它们复用总书架、夜读、进度与手记能力，每本固定 4 个短章、4 道情境理解题和 1 页三句话手记，约 15 分钟读完；不替代原著。理解题按学科设计情境，答错先给针对该误区的反馈与提示，再次答错可查看解析；进度按最近一次提交的答案计分。",
+        f"面向 2027 的「人类常识与通识」书单中，核对已有 34 本后，为清单里尚未覆盖的 32 本书各做一本通识精读教程。它们复用总书架、夜读、进度与手记能力，每本 {n_chapters} 个深读章节、{n_chapters} 道情境理解题和 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读完；不替代原著。每站由核心机制、「再深一层」和「边界与误读」组成，理解题按学科设计情境，答错先给针对该误区的反馈与提示，再次答错可查看解析；进度按最近一次提交的答案计分。",
         "",
         "> 清单中的纪录片、公开课与《民法典》《劳动合同法》高频条款属于影像、课程或法律文本自查，不按书籍制作交互教程。",
         "",
@@ -1569,7 +1626,7 @@ def main() -> int:
             return 1
         print(f"生成物已是最新：{len(books)} 本书，{len(outputs)} 个文件")
         return 0
-    print(f"已生成 {len(books)} 本通识薄书，{sum(len(b['chapters']) for b in books)} 个短章，更新 {len(changed)} 个文件")
+    print(f"已生成 {len(books)} 本通识精读，{sum(len(b['chapters']) for b in books)} 个深读章节，更新 {len(changed)} 个文件")
     print("下一步：python tools/sync_experience.py && python tools/build_sw_manifest.py")
     return 0
 

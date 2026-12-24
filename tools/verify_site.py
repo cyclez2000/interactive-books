@@ -70,7 +70,7 @@ def local_target(base_file: Path, raw: str) -> Path | None:
 
 
 def book_html_files() -> list[Path]:
-    # 快车道与全部通识薄书都已接入统一书房体验，全部纳入完整校验。
+    # 快车道与全部通识精读都已接入统一书房体验，全部纳入完整校验。
     return sorted(BOOKS_DIR.rglob("*.html"))
 
 
