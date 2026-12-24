@@ -150,6 +150,7 @@ async function main() {
 
   let ws;
   const errors = [];
+  const environmentNotes = [];
   const results = [];
   let pendingErrors = [];
   let loadWaiters = [];
@@ -165,6 +166,9 @@ async function main() {
       ws.addEventListener("error", reject, { once: true });
     });
     const pending = new Map();
+    /* Linux 无头 runner 可能没有可用的 WebGL；只忽略 Three.js 明确报告“无法创建上下文”的环境报错，
+       其他页面异常、脚本错误仍照常阻断。 */
+    const isHeadlessWebGLUnavailable = (text) => /THREE\.WebGLRenderer/.test(text) && /(WebGL context could not be created|Error creating WebGL context)/.test(text);
     ws.addEventListener("message", (ev) => {
       const m = JSON.parse(ev.data);
       if (m.id && pending.has(m.id)) {
@@ -181,12 +185,20 @@ async function main() {
         const ex = m.params.exceptionDetails;
         pendingErrors.push(`exception: ${ex.exception?.description || ex.text || "unknown"}`);
       } else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
-        pendingErrors.push("console.error: " + m.params.args.map((a) => a.value ?? a.description ?? "").join(" ").slice(0, 240));
+        const message = "console.error: " + m.params.args.map((a) => a.value ?? a.description ?? "").join(" ").slice(0, 300);
+        if (isHeadlessWebGLUnavailable(message)) {
+          if (!environmentNotes.includes(message)) environmentNotes.push(message);
+        } else {
+          pendingErrors.push(message);
+        }
       } else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") {
         const ent = m.params.entry;
         // 无 favicon 的书会让浏览器自动请求 /favicon.ico；这是浏览器默认行为，不算页面脚本错误。
-        if (!(ent.url || "").endsWith("/favicon.ico")) {
-          pendingErrors.push(`log: ${ent.text}${ent.url ? " @ " + ent.url : ""}`.slice(0, 300));
+        const message = `${ent.text}${ent.url ? " @ " + ent.url : ""}`.slice(0, 300);
+        if (isHeadlessWebGLUnavailable(message)) {
+          if (!environmentNotes.includes(message)) environmentNotes.push(message);
+        } else if (!(ent.url || "").endsWith("/favicon.ico")) {
+          pendingErrors.push("log: " + message);
         }
       }
     });
@@ -1258,10 +1270,13 @@ async function main() {
   if (finalLeftover.length) errors.push(...finalLeftover.map((e) => "final: " + e));
   const failed = results.filter((r) => !r.ok);
   console.log(`\n=== 浏览器冒烟：${results.length - failed.length}/${results.length} 通过；捕获错误 ${errors.length} ===`);
+  if (environmentNotes.length) {
+    console.log(`已忽略 ${environmentNotes.length} 条无头环境无法创建 WebGL 上下文的提示（仅 Three.js 环境报错，非页面逻辑异常）。`);
+  }
   if (errors.length) {
     console.log(errors.slice(0, 30).join("\n"));
   }
-  process.exit(failed.length ? 1 : 0);
+  process.exit(failed.length || errors.length ? 1 : 0);
 }
 
 main().catch((err) => {
