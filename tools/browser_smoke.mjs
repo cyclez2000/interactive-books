@@ -600,6 +600,8 @@ async function main() {
 
         // 手记：正常防抖、80ms 内快速返回、失焦、清空后返回
         await navigate(url, 900);
+        await evalJs(`document.querySelector('.toc a[data-toc="notes"]').click(); true`);
+        await sleep(220);
         await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-refit-note-clear]').click(); return true; })()`);
         const noteToken = "通识精读手记第一版 " + Date.now();
         await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); ta.focus(); ta.value = ${JSON.stringify(noteToken)}; ta.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
@@ -607,6 +609,8 @@ async function main() {
         await evalJs(`document.querySelector('a[data-ib-shelf-link]').click(); true`);
         await sleep(900);
         await navigate(url, 900);
+        await evalJs(`document.querySelector('.toc a[data-toc="notes"]').click(); true`);
+        await sleep(220);
         const noteRestored = await evalJs(`document.querySelector('textarea[data-refit-note]')?.value || ''`);
         check("通识精读手记正常防抖保存并在返回后恢复", noteRestored === noteToken, `restored=${noteRestored === noteToken}`);
         const noteToken2 = "通识精读手记第二版-最后几个字 " + Date.now();
@@ -615,6 +619,8 @@ async function main() {
         await evalJs(`document.querySelector('a[data-ib-shelf-link]').click(); true`);
         await sleep(900);
         await navigate(url, 900);
+        await evalJs(`document.querySelector('.toc a[data-toc="notes"]').click(); true`);
+        await sleep(220);
         const noteRestored2 = await evalJs(`document.querySelector('textarea[data-refit-note]')?.value || ''`);
         check("通识精读手记输入后 80ms 返回书架仍保存最后修改", noteRestored2 === noteToken2, `restored=${noteRestored2 === noteToken2}`);
         // 真实点击书架链接后，无头浏览器会丢失页面焦点；重新开启焦点模拟以验证 blur/focusout 路径。
@@ -636,18 +642,20 @@ async function main() {
         await evalJs(`document.querySelector('a[data-ib-shelf-link]').click(); true`);
         await sleep(900);
         await navigate(url, 900);
+        await evalJs(`document.querySelector('.toc a[data-toc="notes"]').click(); true`);
+        await sleep(220);
         const afterClear = await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); return { value: ta.value, stored: localStorage.getItem(window.VoiceNotes.keyOf(ta)) }; })()`);
         await sleep(600);
         const afterClearLater = await evalJs(`(() => { const ta = document.querySelector('textarea[data-refit-note]'); return { value: ta.value, stored: localStorage.getItem(window.VoiceNotes.keyOf(ta)) }; })()`);
         check("通识精读手记清空后立即返回不会复活", afterClear.value === '' && afterClear.stored === null && afterClearLater.stored === null && afterClearLater.value === '', JSON.stringify({ afterClear, afterClearLater }));
 
-        // 继续阅读：纯滚动 / 点目录后再滚 / 滚到手记
+        // 继续阅读：点目录进站 / 连续换站 / 进手记站（移动端一站一屏）
         await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
         await sleep(500);
-        await evalJs(`document.getElementById('ch8').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
+        await evalJs(`document.querySelector('.toc a[data-toc="ch8"]').click(); true`);
         await sleep(700);
         const read4 = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识精读直接滚到第 8 章：续读记录写入 #ch8 与章节名", !!read4 && read4.relativeHref.endsWith("#ch8") && String(read4.chapterTitle).includes("第 8 章"), JSON.stringify(read4 && { href: read4.relativeHref, title: read4.chapterTitle }));
+        check("通识精读从目录进入第 8 章：续读记录写入 #ch8 与章节名", !!read4 && read4.relativeHref.endsWith("#ch8") && String(read4.chapterTitle).includes("第 8 章"), JSON.stringify(read4 && { href: read4.relativeHref, title: read4.chapterTitle }));
         await navigate(`${base}/index.html`, 1000);
         const cont4 = await evalJs(`(() => { const b = document.getElementById('continueBtn'); return { href: b.getAttribute('href'), text: b.textContent, display: b.style.display }; })()`);
         check("书架继续阅读指向第 8 章锚点", cont4.display !== "none" && String(cont4.href).endsWith("#ch8") && cont4.text.includes("第 8 章"), JSON.stringify(cont4));
@@ -659,14 +667,14 @@ async function main() {
         await sleep(1500);
         const read2 = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
         check("通识精读点击目录第 2 章：续读记录写入 #ch2", !!read2 && read2.relativeHref.endsWith("#ch2") && String(read2.chapterTitle).includes("第 2 章"), JSON.stringify(read2 && { href: read2.relativeHref, title: read2.chapterTitle }));
-        await evalJs(`document.getElementById('ch8').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
-        await sleep(800);
+        await evalJs(`document.querySelector('.toc a[data-toc="ch8"]').click(); true`);
+        await sleep(500);
         const read4b = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识精读点第 2 章后再滚到第 8 章：续读更新为 #ch8", !!read4b && read4b.relativeHref.endsWith("#ch8") && String(read4b.chapterTitle).includes("第 8 章"), JSON.stringify(read4b && { href: read4b.relativeHref, title: read4b.chapterTitle }));
-        await evalJs(`document.getElementById('notes').scrollIntoView({ behavior: 'instant', block: 'start' }); true`);
-        await sleep(800);
+        check("通识精读点第 2 章后再进第 8 章：续读更新为 #ch8", !!read4b && read4b.relativeHref.endsWith("#ch8") && String(read4b.chapterTitle).includes("第 8 章"), JSON.stringify(read4b && { href: read4b.relativeHref, title: read4b.chapterTitle }));
+        await evalJs(`document.querySelector('.toc a[data-toc="notes"]').click(); true`);
+        await sleep(350);
         const readNotes = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识精读滚到手记区：续读记录写入 #notes 与手记标题", !!readNotes && readNotes.relativeHref.endsWith("#notes") && readNotes.chapterTitle === "合上书写三句话", JSON.stringify(readNotes && { href: readNotes.relativeHref, title: readNotes.chapterTitle }));
+        check("通识精读进入手记站：续读记录写入 #notes 与手记标题", !!readNotes && readNotes.relativeHref.endsWith("#notes") && readNotes.chapterTitle === "合上书写三句话", JSON.stringify(readNotes && { href: readNotes.relativeHref, title: readNotes.chapterTitle }));
         await navigate(`${base}/index.html`, 1000);
         const contNotes = await evalJs(`(() => { const b = document.getElementById('continueBtn'); return { href: b.getAttribute('href'), text: b.textContent }; })()`);
         check("书架继续阅读可定位到手记区", String(contNotes.href).endsWith("#notes") && contNotes.text.includes("合上书写三句话"), JSON.stringify(contNotes));
@@ -680,14 +688,14 @@ async function main() {
         })()`);
         check("通识精读夜读切换并写回全局主题", themeResult.before !== themeResult.after && themeResult.stored === themeResult.after, JSON.stringify(themeResult));
 
-        // 滚动后立刻离页：320ms 防抖尚未触发，pagehide 必须补存最终位置
+        // 切站后立刻离页：同步写入目标站，320ms 防抖尚未触发也不丢失
         await navigate(url, 900);
         await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
         await sleep(450);
         const fastLeaveLoad = waitLoad();
         try {
           await evalJs(`(() => {
-            document.getElementById('ch3').scrollIntoView({ behavior: 'instant', block: 'start' });
+            document.querySelector('.toc a[data-toc="ch3"]').click();
             location.href = ${JSON.stringify(`${base}/index.html`)};
             return true;
           })()`);
@@ -695,14 +703,14 @@ async function main() {
         await fastLeaveLoad;
         await sleep(850);
         const fastLeave = await evalJs(`JSON.parse(localStorage.getItem('ib-last-read') || 'null')`);
-        check("通识精读滚动后立即离页（不足 320ms），pagehide 仍补存目标章节", !!fastLeave && fastLeave.relativeHref.endsWith("#ch3") && String(fastLeave.chapterTitle).includes("第 3 章"), JSON.stringify(fastLeave && { href: fastLeave.relativeHref, title: fastLeave.chapterTitle }));
+        check("通识精读切到第 3 章后立即离页（不足 320ms），续读仍指向目标章节", !!fastLeave && fastLeave.relativeHref.endsWith("#ch3") && String(fastLeave.chapterTitle).includes("第 3 章"), JSON.stringify(fastLeave && { href: fastLeave.relativeHref, title: fastLeave.chapterTitle }));
 
-        // 切到后台：visibilitychange(hidden) 同步落盘，不等滚动防抖
+        // 切到后台：visibilitychange(hidden) 时保存当前站，不等滚动防抖
         await navigate(url, 900);
         await evalJs(`localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); window.scrollTo(0, 0); true`);
         await sleep(450);
         const hiddenSave = await evalJs(`(() => {
-          document.getElementById('ch4').scrollIntoView({ behavior: 'instant', block: 'start' });
+          document.querySelector('.toc a[data-toc="ch4"]').click();
           try { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); } catch (_) {}
           document.dispatchEvent(new Event('visibilitychange'));
           const rec = JSON.parse(localStorage.getItem('ib-last-read') || 'null');
@@ -1251,6 +1259,197 @@ async function main() {
           check("断网后仍可从缓存打开全库书籍", offlineNav.errs.length === 0 && offlineRead.bridge && offlineRead.textLen > 200, JSON.stringify(offlineRead));
         }
       }
+
+      // 2026 学习闭环：通识精读先猜后学、三选一、迁移与四层状态；学习单；复习中心与目标路线
+      await setViewport(390, 844, true);
+      await navigate(`${base}/index.html`, 800);
+      await evalJs(`localStorage.removeItem('ib-learning-v1'); localStorage.removeItem('commons-stats-lies-progress'); localStorage.removeItem('ib-last-read'); localStorage.removeItem('ib-last-book'); true`);
+      const commonsLearnUrl = `${base}/books/${encodeURIComponent("统计数字会撒谎-交互式教程")}/index.html`;
+      const cl = await navigate(commonsLearnUrl, 1100);
+      const mobileEntry = await evalJs(`(() => {
+        const opening = document.querySelector('#ch1 .opening');
+        const q = opening.querySelector('.opening-question');
+        const qr = q.getBoundingClientRect();
+        const toc = document.getElementById('tocBox');
+        const visible = [...document.querySelectorAll('.chapter')].filter(el => el.getClientRects().length > 0).map(el => el.id);
+        const choices = [...opening.querySelectorAll('.opening-choice')];
+        choices[0].click();
+        const reveal = opening.querySelector('.opening-reveal');
+        return {
+          found: !!opening, qTop: Math.round(qr.top), vh: window.innerHeight, tocOpen: toc.open, visible,
+          choiceCount: choices.length, revealShown: !reveal.hidden,
+          plain: opening.querySelector('.opening-plain')?.textContent || '',
+          overflow: document.documentElement.scrollWidth - window.innerWidth
+        };
+      })()`);
+      check("390px 通识精读首屏：一个问题三选一、目录收起、只聚焦一站且问题在首屏", cl.errs.length === 0 && mobileEntry.found && mobileEntry.qTop < mobileEntry.vh && mobileEntry.choiceCount === 3 && mobileEntry.revealShown && mobileEntry.plain.length > 15 && !mobileEntry.tocOpen && mobileEntry.visible.length === 1 && mobileEntry.visible[0] === 'ch1' && mobileEntry.overflow <= 0, JSON.stringify(mobileEntry));
+
+      const commonState = await evalJs(`(() => {
+        const q = window.COMMONS_BOOK.chapters[0];
+        const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
+        form.querySelector('input[value="' + q.answer + '"]').click();
+        form.requestSubmit();
+        const apply = document.querySelector('.apply-task[data-apply-task]');
+        apply.open = true;
+        const ta = apply.querySelector('.apply-input');
+        ta.value = '我认为这张图夸大了差距，因为纵轴起点被截断，柱高比例并不等于销量比例；如果从零起画，两家店其实很接近。';
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        const checks = apply.querySelectorAll('[data-apply-check]');
+        checks[0].click(); checks[1].click();
+        apply.querySelector('.apply-save').click();
+        document.querySelector('#ch1 .compare-reveal').click();
+        const compareAnswer = document.getElementById('ch1-compare-answer');
+        const store = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const app = store.applications && store.applications[window.COMMONS_BOOK.dir + '#ch1'];
+        const card = store.cards && store.cards[window.COMMONS_BOOK.chapters[0].cardId];
+        return {
+          applied: !!app, textLen: app ? app.text.length : 0, criteria: app ? app.criteria : [],
+          cardDueIn: card ? card.due - Date.now() : null, cardReviews: card ? card.reviews : null,
+          stages: {
+            read: document.getElementById('stageRead').textContent,
+            understood: document.getElementById('stageUnderstood').textContent,
+            apply: document.getElementById('stageApply').textContent,
+            solid: document.getElementById('stageSolid').textContent
+          },
+          saveStatus: apply.querySelector('.apply-status').textContent,
+          compareShown: !compareAnswer.hidden, compareText: compareAnswer.textContent,
+          understoodChip: document.getElementById('progressChip').textContent
+        };
+      })()`);
+      check("通识精读：答对理解题记为已理解，提交迁移练习记为能应用", commonState.applied && commonState.textLen >= 20 && commonState.criteria.filter(Boolean).length === 2 && commonState.stages.understood === '1' && commonState.stages.apply === '1' && commonState.stages.read === '0' && commonState.stages.solid === '0' && commonState.understoodChip.includes('1 / 8') && commonState.saveStatus.includes('已保存'), JSON.stringify(commonState));
+      check("通识精读：辨析判准可展开，答对后复习卡排到次日且不冒充已巩固", commonState.compareShown && commonState.compareText.includes('判准') && commonState.cardReviews === 0 && commonState.cardDueIn > 20 * 3600 * 1000 && commonState.cardDueIn < 28 * 3600 * 1000, JSON.stringify({ compareShown: commonState.compareShown, dueIn: commonState.cardDueIn, reviews: commonState.cardReviews }));
+
+      const readStep = await evalJs(`(() => {
+        document.querySelector('#ch1 .station-next').click();
+        const store = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const visible = [...document.querySelectorAll('.chapter, .closing')].filter(el => el.getClientRects().length > 0).map(el => el.id);
+        return {
+          reading: !!(store.reading && store.reading[window.COMMONS_BOOK.dir + '#ch1']),
+          visible, stageRead: document.getElementById('stageRead').textContent,
+          ch2Current: document.getElementById('ch2').classList.contains('is-current'),
+          hash: location.hash
+        };
+      })()`);
+      check("通识精读：读完一站进入下一站，记录已阅读并更新锚点", readStep.reading && readStep.visible.length === 1 && readStep.visible[0] === 'ch2' && readStep.ch2Current && readStep.stageRead === '1' && readStep.hash === '#ch2', JSON.stringify(readStep));
+
+      await evalJs(`(() => { const s = JSON.parse(localStorage.getItem('ib-learning-v1')); s.cards['commons-stats-lies-ch1'].due = Date.now() - 1000; localStorage.setItem('ib-learning-v1', JSON.stringify(s)); return true; })()`);
+      const lr = await navigate(`${base}/learn.html`, 1000);
+      const reviewBefore = await evalJs(`(() => {
+        const book = IB_LEARNING_CATALOG.books['统计数字会撒谎-交互式教程'];
+        const card = book.cards.find(c => c.chapterId === 'ch1');
+        return {
+          title: document.getElementById('reviewTitle')?.textContent || '',
+          due: document.getElementById('countDue')?.textContent || '',
+          firstQ: document.querySelector('.review-question')?.textContent || '',
+          optionCount: document.querySelectorAll('.review-option').length,
+          routes: document.querySelectorAll('.route-block').length,
+          answer: card.answer
+        };
+      })()`);
+      check("复习中心：到期卡片排入 5 分钟一组，显示原题与四选项", lr.errs.length === 0 && reviewBefore.title.includes('3 个知识点') && Number(reviewBefore.due) >= 1 && reviewBefore.firstQ.length > 12 && reviewBefore.optionCount === 4 && reviewBefore.routes === 6, JSON.stringify(reviewBefore));
+      const reviewGraded = await evalJs(`(() => {
+        const book = IB_LEARNING_CATALOG.books['统计数字会撒谎-交互式教程'];
+        const card = book.cards.find(c => c.chapterId === 'ch1');
+        document.querySelector('.review-option[data-option="' + card.answer + '"]').click();
+        const store = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const c = store.cards[card.id];
+        return {
+          ok: !!document.querySelector('.review-feedback.is-right'),
+          box: c?.box, lastResult: c?.lastResult, solid: document.getElementById('statSolid')?.textContent || '',
+          hasNext: !!document.querySelector('[data-action="next"]')
+        };
+      })()`);
+      check("间隔复习：到期答对后进入下一档排期并计入已巩固", reviewGraded.ok && reviewGraded.box === 1 && reviewGraded.lastResult === 'correct' && reviewGraded.solid === '1' && reviewGraded.hasNext, JSON.stringify(reviewGraded));
+      const reviewSummary = await evalJs(`(() => {
+        document.querySelector('[data-action="next"]').click();
+        const profile = document.getElementById('profileContent')?.textContent || '';
+        return {
+          stage: document.getElementById('reviewStage').textContent || '',
+          profileHasBook: profile.includes('统计数字会撒谎'),
+          profileHasApplication: profile.includes('纵轴起点被截断')
+        };
+      })()`);
+      check("复习小结与学习档案：回看本组结果，并记录按书进度与个人迁移应用", reviewSummary.stage.includes('这一组完成') && reviewSummary.stage.includes('答对 1') && reviewSummary.profileHasBook && reviewSummary.profileHasApplication, JSON.stringify(reviewSummary));
+
+      const routeNav = await navigate(`${base}/learn.html?route=think-clear`, 900);
+      const routeFocus = await evalJs(`(() => {
+        const open = document.querySelector('.route-block[open]');
+        return {
+          route: open?.dataset.route || '',
+          steps: [...(open?.querySelectorAll('.route-step h4') || [])].map(x => x.textContent || ''),
+          focusClass: open?.classList.contains('is-focus') || false
+        };
+      })()`);
+      check("按目标路线：六条路线中的「更清晰地思考」按顺序给出三本书", routeNav.errs.length === 0 && routeFocus.route === 'think-clear' && routeFocus.focusClass && routeFocus.steps.length === 3 && routeFocus.steps[0].includes('学会提问'), JSON.stringify(routeFocus));
+
+      await navigate(`${base}/index.html`, 900);
+      const shelfLearn = await evalJs(`(() => {
+        const today = [...document.querySelectorAll('#todayCards .today-card')];
+        const routes = [...document.querySelectorAll('#routeGrid .route-card')];
+        const card = [...document.querySelectorAll('#bookGrid .card')].find(a => a.querySelector('h2')?.textContent.includes('乡土中国'));
+        return {
+          today: today.length, routes: routes.length,
+          todayTitle: document.getElementById('todayTitle')?.textContent || '',
+          meta: card ? [...card.querySelectorAll('.card-learn-meta p')].map(p => p.textContent || '') : []
+        };
+      })()`);
+      check("书架首页：今日 3 个复习问题、六条目标路线、每本书三行学习信息", shelfLearn.today === 3 && shelfLearn.routes === 6 && shelfLearn.todayTitle.includes('5 分钟') && shelfLearn.meta.length === 3 && shelfLearn.meta[0].includes('学完能') && shelfLearn.meta[1].includes('开始前') && shelfLearn.meta[2].includes('15 分钟'), JSON.stringify(shelfLearn));
+
+      await setViewport(1366, 920, false);
+      const atomic = await navigate(`${base}/books/${encodeURIComponent("原子习惯-交互式教程")}/chapters/ch01-fuli.html`, 900);
+      await evalJs(`(() => { const d = document.getElementById('ib-learn-sheet'); if (!d) return false; d.open = true; d.dispatchEvent(new Event('toggle')); return true; })()`);
+      await sleep(150);
+      const deepFlow = await evalJs(`(() => {
+        const d = document.getElementById('ib-learn-sheet');
+        const body = d?.querySelector('.ib-l-sheet-body');
+        if (!body) return { found: false };
+        const q = body.querySelector('.ib-l-question')?.textContent || '';
+        const choices = [...body.querySelectorAll('.ib-l-choice')];
+        choices[0]?.click();
+        const reveal = body.querySelector('.ib-l-reveal');
+        const ta = body.querySelector('[data-transfer]');
+        ta.value = '我会把每天读两页书改成睡前把书放到枕边，只读一页就合上；连续七天记录是否做到，再根据被打断的原因调整环境。';
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        const checks = [...body.querySelectorAll('[data-criterion]')];
+        checks[0]?.click(); checks[1]?.click();
+        body.querySelector('[data-save-transfer]')?.click();
+        body.querySelector('[data-answer-toggle]')?.click();
+        body.querySelector('[data-rate="correct"]')?.click();
+        const store = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const dir = '原子习惯-交互式教程';
+        const app = store.applications && store.applications[dir + '#ch01'];
+        const card = store.cards && store.cards[dir + ':ch01'];
+        return {
+          found: true, summary: d.querySelector('summary')?.textContent || '', q,
+          choices: choices.length, revealShown: !reveal.hidden,
+          saved: !!app, savedLen: app ? app.text.length : 0,
+          read: !!(store.reading && store.reading[dir + '#ch01']),
+          cardBox: card ? card.box : null, lastResult: card ? card.lastResult : null,
+          readLabel: body.querySelector('[data-mark-read]')?.textContent || '',
+          transferStatus: body.querySelector('[data-transfer-status]')?.textContent || '',
+          rateStatus: body.querySelector('[data-rate-status]')?.textContent || ''
+        };
+      })()`);
+      check("深度教程章节页：内嵌学习单、三选一、迁移保存与闭卷回忆", atomic.errs.length === 0 && deepFlow.found && deepFlow.summary.includes('本课学习单') && deepFlow.q.length > 10 && deepFlow.choices === 3 && deepFlow.revealShown && deepFlow.saved && deepFlow.savedLen >= 20 && deepFlow.read && deepFlow.cardBox === 1 && deepFlow.lastResult === 'correct' && deepFlow.readLabel.includes('已读') && deepFlow.transferStatus.includes('已保存'), JSON.stringify(deepFlow));
+
+      const nvc = await navigate(`${base}/books/${encodeURIComponent("非暴力沟通-交互式教程")}/index.html`, 1100);
+      const appFlow = await evalJs(`(() => {
+        const fab = document.querySelector('.ib-l-fab');
+        if (!fab) return { found: false };
+        fab.click();
+        const dlg = document.getElementById('ib-learn-dialog');
+        const sel = dlg?.querySelector('.ib-l-select');
+        const body = dlg?.querySelector('.ib-l-dialog-body');
+        return {
+          found: true, open: !!dlg && (dlg.open || dlg.hasAttribute('open')),
+          options: sel ? sel.options.length : 0,
+          q: body?.querySelector('.ib-l-question')?.textContent || '',
+          choices: body?.querySelectorAll('.ib-l-choice').length || 0
+        };
+      })()`);
+      check("单页应用书：提供学习单入口、8 站选择器与同一学习闭环", nvc.errs.length === 0 && appFlow.found && appFlow.open && appFlow.options === 8 && appFlow.q.length > 10 && appFlow.choices === 3, JSON.stringify(appFlow));
+      await navigate(`${base}/index.html`, 800);
+      await evalJs(`localStorage.removeItem('ib-learning-v1'); true`);
       const tailErrs = drainErrors("advanced-tail");
       if (tailErrs.length) errors.push(...tailErrs);
     }

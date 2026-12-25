@@ -17,7 +17,10 @@ BOOKS_DIR = ROOT / "books"
 MASTER_JS = TOOLS / "voice-notes.js"
 MASTER_BRIDGE = TOOLS / "ib-bridge.js"
 MASTER_CSS = TOOLS / "ib-experience.css"
+MASTER_LEARNING_JS = TOOLS / "ib-learning.js"
+MASTER_LEARNING_CSS = TOOLS / "ib-learning.css"
 NOTE_INDEX = ROOT / "assets" / "ib-note-index.js"
+ROOT_LEARNING_JS = ROOT / "assets" / "ib-learning.js"
 
 # 各书原有手记/档案在本机 localStorage 中的键。
 NOTE_STORES = {
@@ -50,6 +53,9 @@ NOTE_STORES = {
 BRIDGE_RE = re.compile(r"\s*<script\b[^>]*\bsrc=[\"'][^\"']*ib-bridge\.js(?:\?[^\"']*)?[\"'][^>]*>\s*</script>", re.I)
 CSS_RE = re.compile(r"\s*<link\b[^>]*ib-experience\.css[^>]*>", re.I)
 VOICE_RE = re.compile(r"\s*<script\b[^>]*\bsrc=[\"'][^\"']*voice-notes\.js(?:\?[^\"']*)?[\"'][^>]*>\s*</script>", re.I)
+LEARNING_PACK_RE = re.compile(r"\s*<script\b[^>]*\bsrc=[\"'][^\"']*learning-pack\.js(?:\?[^\"']*)?[\"'][^>]*>\s*</script>", re.I)
+LEARNING_JS_RE = re.compile(r"\s*<script\b[^>]*\bsrc=[\"'][^\"']*ib-learning\.js(?:\?[^\"']*)?[\"'][^>]*>\s*</script>", re.I)
+LEARNING_CSS_RE = re.compile(r"\s*<link\b[^>]*ib-learning\.css[^>]*>", re.I)
 
 
 def relative_prefix(file_path: Path, book_dir: Path) -> str:
@@ -61,10 +67,16 @@ def transform_html(text: str, prefix: str) -> str:
     text = BRIDGE_RE.sub("", text)
     text = CSS_RE.sub("", text)
     text = VOICE_RE.sub("", text)
+    text = LEARNING_PACK_RE.sub("", text)
+    text = LEARNING_JS_RE.sub("", text)
+    text = LEARNING_CSS_RE.sub("", text)
     head_idx = text.lower().rfind("</head>")
     if head_idx < 0:
         raise ValueError("missing </head>")
     head_block = (
+        f'\n<script src="{prefix}learning-pack.js"></script>\n'
+        f'<script src="{prefix}ib-learning.js"></script>\n'
+        f'<link rel="stylesheet" href="{prefix}ib-learning.css">\n'
         f'\n<script src="{prefix}ib-bridge.js"></script>\n'
         f'<link rel="stylesheet" href="{prefix}ib-experience.css">\n'
     )
@@ -100,11 +112,14 @@ def main() -> int:
     check = "--check" in sys.argv
     planned: dict[Path, str] = {}
     planned[NOTE_INDEX] = build_note_index()
+    planned[ROOT_LEARNING_JS] = MASTER_LEARNING_JS.read_text(encoding="utf-8")
 
     masters = {
         "voice-notes.js": MASTER_JS.read_text(encoding="utf-8"),
         "ib-bridge.js": MASTER_BRIDGE.read_text(encoding="utf-8"),
         "ib-experience.css": MASTER_CSS.read_text(encoding="utf-8"),
+        "ib-learning.js": MASTER_LEARNING_JS.read_text(encoding="utf-8"),
+        "ib-learning.css": MASTER_LEARNING_CSS.read_text(encoding="utf-8"),
     }
     html_count = 0
     for book in sorted(BOOKS_DIR.iterdir()):

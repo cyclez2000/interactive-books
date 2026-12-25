@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>交互式书房 · Interactive Books — 66 本经典书籍的交互式教程</title>
-  <meta name="description" content="把 66 本经典非虚构与硬核书籍做成可以亲手操作的交互式教程：34 本深度实验台 + 32 本通识精读。精读书每本 8 个深读章节、8 道理解题和 1 页手记；纯静态离线可用。">
+  <title>交互式书房 · 从问题出发，把 66 本经典真正学会</title>
+  <meta name="description" content="66 本经典变成从生活问题出发的交互式学习：分层精读、动手实验、易混概念辨析、示范与迁移练习、间隔复习与按目标选书；纯静态离线可用。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="交互式书房 · Interactive Books — 66 本经典书籍的交互式教程">
-  <meta property="og:description" content="34 本深度教程配 8–16 个可交互实验台；32 本通识精读各用 8 站深读、8 道理解题和 1 页手记，沿机制、深层原因、场景与边界读透一个主题。纯静态离线可用。">
+  <meta property="og:description" content="34 本深度教程 + 32 本通识精读全面升级：先猜后学、三层精读、概念辨析、完整示范到独立挑战、间隔复习与学习路线。纯静态离线可用。">
   <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#2c5282">
   <meta name="color-scheme" content="light dark">
@@ -733,6 +733,7 @@
       .topbar-inner { padding-left: 14px; padding-right: 14px; }
     }
   </style>
+  <link rel="stylesheet" href="./assets/learn-hub.css">
 </head>
 <body>
   <header class="topbar">
@@ -742,6 +743,7 @@
         <span>交互式书房 · Interactive Books</span>
       </a>
       <div class="top-actions">
+        <a class="btn" id="learnCenterBtn" href="./learn.html" title="进入复习中心、学习路线与能力档案">🎯 复习中心 <span class="notes-badge" id="dueBadge">0</span></a>
         <button class="btn" id="randomBtn" type="button" title="随机打开一本教程">🎲 随机一本</button>
         <button class="btn" id="notesBtn" type="button" title="汇总全部书籍的手记与档案">📓 手记 <span class="notes-badge" id="notesCount">0</span></button>
         <button class="btn" id="backupBtn" type="button" title="导出或恢复全部书籍的本地进度与笔记">💾 备份</button>
@@ -754,8 +756,8 @@
   <main class="wrap">
     <section class="hero">
       <p class="hero-kicker">AI-BUILT INTERACTIVE READING LAB</p>
-      <h1>把 66 本经典好书，做成可以亲手操作的学习场</h1>
-      <p>34 本深度教程保留可拖动的实验台、推演仪器与随堂练习；32 本通识精读各用 8 站深读、8 道理解题和 1 页三句话手记，约 35 分钟从核心机制读到证据边界。先辨条件与误读，再回到原著；纯静态页面，零后端依赖，支持在线阅读与本地离线打开。</p>
+      <h1>从生活里的问题出发，把 66 本经典真正学会</h1>
+      <p>不再从抽象定义开始。通识精读先让你凭经验判断，再分三层读案例、机制与边界，每站配概念辨析、迁移练习和理解题；深度教程在实验台之外补上预测、示范、半独立练习和独立挑战。学习进度区分已阅读、已理解、能应用、已巩固，复习中心按间隔安排回忆。纯静态页面，零后端依赖，离线也能用。</p>
     </section>
 
     <section class="status-banner" id="statusBanner" aria-label="学习进度概览">
@@ -765,6 +767,31 @@
         <span>在读 <b id="statReading">0</b> 本 · 已完成 <b id="statFinished">0</b> 本</span>
       </div>
       <a class="btn primary" id="continueBtn" href="#" style="display:none;">继续阅读 →</a>
+    </section>
+
+    <section class="shelf-learn" id="todayPanel" aria-labelledby="todayTitle">
+      <div class="shelf-learn-head">
+        <div>
+          <p class="learn-eyebrow">TODAY · 5 MINUTES</p>
+          <h2 id="todayTitle">今天花 5 分钟，复习 3 个知识点</h2>
+          <p class="shelf-learn-desc" id="todayHint">先在心里回答，再点开核对；答完会自动安排下次复习。</p>
+        </div>
+        <a class="learn-cta" href="./learn.html">进入复习中心 →</a>
+      </div>
+      <div class="today-cards" id="todayCards" aria-live="polite"></div>
+      <p class="today-hint" id="todayFoot">每天先回忆 3 个，比重新读一遍更能留住知识；答得上来的会隔更久再见。</p>
+    </section>
+
+    <section class="shelf-learn" id="routesPanel" aria-labelledby="routesTitle">
+      <div class="shelf-learn-head">
+        <div>
+          <p class="learn-eyebrow">LEARNING ROUTES · 按目标选书</p>
+          <h2 id="routesTitle">不知道从哪本开始？先选一个想学会的目标</h2>
+          <p class="shelf-learn-desc">每条路线给出三本书的先后顺序、学完能做什么，以及只有 15 分钟时先学哪一节。</p>
+        </div>
+        <a class="learn-cta ghost" href="./learn.html#routes">查看完整路线 →</a>
+      </div>
+      <div class="route-grid" id="routeGrid" aria-live="polite"></div>
     </section>
 
     <section class="controls" aria-label="筛选与搜索">
@@ -855,6 +882,8 @@
 
   <script src="./assets/ib-note-index.js"></script>
   <script src="./assets/ib-qr.js"></script>
+  <script src="./assets/learning-catalog.js"></script>
+  <script src="./assets/ib-learning.js"></script>
   <script>
     const BOOKS = [
       {"dir": "从0到1-交互式教程", "name": "从0到1", "author": "彼得·蒂尔、布莱克·马斯特斯", "authorEn": "Peter Thiel; Blake Masters", "alias": "从0到1 从0到1：开启商业与未来的秘密 零点工坊 Zero to One Zero to One: Notes on Startups, or How to Build the Future Peter Thiel Blake Masters 彼得·蒂尔 蒂尔 布莱克·马斯特斯 马斯特斯 垄断 创造性垄断 完全竞争 幂次法则 秘密 逆向思考 创业 初创企业 风险投资 股权 分销 护城河 七问 硅谷 PayPal", "title": "《从0到1》· 零点工坊 — 九课交互式教程", "subtitle": "九课交互式教程", "desc": "把《从0到1》的判断拆成九个可动手的工位：进步方向、七问、垄断、护城河、幂次法则、秘密、股权、分销、人机分工。每个工位先猜后拉，再把判断带回自己的项目。", "category": "商业与投资", "chapters": 9, "progressKey": "zero-progress", "href": "./books/%E4%BB%8E0%E5%88%B01-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
@@ -947,6 +976,16 @@
     const progressTabBtns = Array.from(document.querySelectorAll("#progressTabs [data-pfilter]"));
 
     searchEl.value = query;
+
+    const LEARNING_CATALOG = window.IB_LEARNING_CATALOG || { books: {}, routes: [] };
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function learningBook(dir) {
+      return LEARNING_CATALOG.books && LEARNING_CATALOG.books[dir] ? LEARNING_CATALOG.books[dir] : null;
+    }
 
     function commonsProgress(book) {
       const none = { done: 0, review: 0 };
@@ -1111,6 +1150,7 @@
       const frag = document.createDocumentFragment();
       list.forEach(b => {
         const isLightweight = typeof b.progressKey === "string" && b.progressKey.startsWith("commons-");
+        const learnMeta = learningBook(b.dir);
         const done = readBookDone(b);
         const review = isLightweight ? commonsProgress(b).review : 0;
         const pct = Math.round((done / b.chapters) * 100);
@@ -1129,6 +1169,12 @@
         const progBar = done > 0
           ? `<div class="card-prog"><div class="card-prog-track"><i class="${complete ? "complete" : ""}" style="width:${pct}%"></i></div></div>`
           : "";
+        const learnRows = learnMeta ? `
+          <div class="card-learn-meta">
+            <p title="${escapeHtml(learnMeta.outcomes.join("；"))}"><b>学完能</b><span>${escapeHtml(learnMeta.outcomes[0])}${learnMeta.outcomes.length > 1 ? " 等" : ""}</span></p>
+            <p title="${escapeHtml(learnMeta.prerequisites.join("；"))}"><b>开始前</b><span>${escapeHtml(learnMeta.prerequisites.join("；"))}</span></p>
+            <p title="${escapeHtml(learnMeta.first15)}"><b>15 分钟</b><span>${escapeHtml(learnMeta.first15)}</span></p>
+          </div>` : "";
         a.innerHTML = `
           <div class="card-meta">
             <span class="cat-tag">${b.category}</span>
@@ -1138,6 +1184,7 @@
           ${b.author ? `<p class="card-author">${b.author}</p>` : ""}
           <p class="card-sub">${b.subtitle}</p>
           <p class="card-desc">${b.desc}</p>
+          ${learnRows}
           ${progBar}
           <div class="card-foot${complete ? " complete" : ""}">
             <span>${footText}</span>
@@ -2048,6 +2095,99 @@
       }
     });
 
+    function allLearningCards() {
+      const all = [];
+      Object.keys(LEARNING_CATALOG.books || {}).forEach(dir => {
+        const book = LEARNING_CATALOG.books[dir];
+        (book.cards || []).forEach(card => {
+          all.push(Object.assign({}, card, { dir, bookName: book.name }));
+        });
+      });
+      return all;
+    }
+
+    function renderTodayPanel() {
+      const wrap = document.getElementById("todayCards");
+      const hint = document.getElementById("todayHint");
+      const foot = document.getElementById("todayFoot");
+      const badge = document.getElementById("dueBadge");
+      if (!wrap) return;
+      const learning = window.IBLearning;
+      const state = learning && typeof learning.getState === "function" ? learning.getState() : { cards: {} };
+      const cards = allLearningCards();
+      const now = Date.now();
+      const due = cards.filter(card => state.cards[card.id] && state.cards[card.id].due <= now);
+      due.sort((a, b) => state.cards[a.id].due - state.cards[b.id].due);
+      const picks = due.slice(0, 3);
+      if (picks.length < 3) {
+        const seen = cards.filter(card => state.cards[card.id] && state.cards[card.id].seen && !picks.some(p => p.id === card.id));
+        seen.sort((a, b) => (state.cards[a.id].box || 0) - (state.cards[b.id].box || 0) || (state.cards[a.id].lastAt || 0) - (state.cards[b.id].lastAt || 0));
+        seen.slice(0, 3 - picks.length).forEach(card => picks.push(card));
+      }
+      if (picks.length < 3) {
+        const samples = [
+          ["乡土中国-交互式教程", "ch4"],
+          ["学会提问-交互式教程", "ch05"],
+          ["统计数字会撒谎-交互式教程", "ch2"]
+        ];
+        samples.forEach(([dir, chapterId]) => {
+          const book = LEARNING_CATALOG.books && LEARNING_CATALOG.books[dir];
+          const card = book && (book.cards || []).find(item => item.chapterId === chapterId);
+          if (card && !picks.some(p => p.id === card.id) && picks.length < 3) {
+            picks.push(Object.assign({}, card, { dir, bookName: book.name }));
+          }
+        });
+      }
+      if (badge) {
+        badge.textContent = String(due.length);
+        badge.title = due.length ? `${due.length} 个知识点今天到期` : "今天没有到期卡片";
+      }
+      if (!picks.length) {
+        wrap.innerHTML = '<p class="today-hint">学习卡片正在准备中，先打开任意一本书开始吧。</p>';
+        return;
+      }
+      wrap.innerHTML = picks.slice(0, 3).map(card => `
+        <a class="today-card" href="./learn.html?card=${encodeURIComponent(card.id)}">
+          <span class="today-book">《${escapeHtml(card.bookName)}》 · ${escapeHtml(card.chapterTitle || "")}</span>
+          <p class="today-q">${escapeHtml(card.question)}</p>
+          <span class="today-action">先在心里想答案，再点开核对 →</span>
+        </a>`).join("");
+      if (hint) {
+        hint.textContent = due.length
+          ? `今天有 ${due.length} 张复习卡到期。先回忆，再核对；答对后间隔会拉长。`
+          : "今天没有到期卡片；下面是从你学过或推荐书目里挑出的 3 个热身问题。";
+      }
+      if (foot) {
+        foot.textContent = due.length > 3
+          ? `到期还有 ${due.length - 3} 张，完成这 3 个后可去复习中心继续。`
+          : "先在心里回答，再点开核对；答完会自动安排下次复习。";
+      }
+    }
+
+    function renderRoutes() {
+      const grid = document.getElementById("routeGrid");
+      if (!grid) return;
+      const routes = LEARNING_CATALOG.routes || [];
+      if (!routes.length) {
+        grid.innerHTML = '<p class="today-hint">学习路线正在准备中。</p>';
+        return;
+      }
+      grid.innerHTML = routes.map((route, i) => {
+        const chain = (route.steps || []).map(step => escapeHtml(step.name)).join('<i> → </i>');
+        return `
+          <a class="route-card" href="./learn.html?route=${encodeURIComponent(route.id)}#routes">
+            <span class="route-card-top"><span class="route-no">${String(i + 1).padStart(2, "0")}</span><h3>${escapeHtml(route.title)}</h3></span>
+            <p>${escapeHtml(route.lead)}</p>
+            <span class="route-chain">${chain}</span>
+            <span class="route-more">查看每本书的学习目标与 15 分钟起点 →</span>
+          </a>`;
+      }).join("");
+    }
+
+    window.addEventListener("ib-learning-change", () => {
+      renderTodayPanel();
+    });
+
     window.addEventListener("storage", e => {
       if (e.key === "ib-theme" && (e.newValue === "dark" || e.newValue === "light")) {
         applyTheme(e.newValue);
@@ -2055,6 +2195,7 @@
       if (!e.key || e.key === "ib-last-read" || e.key === "ib-last-book" || isAllowedKey(e.key)) {
         renderOverview();
         renderGrid();
+        renderTodayPanel();
         updateNotesBadge();
       }
     });
@@ -2062,12 +2203,15 @@
     window.addEventListener("pageshow", () => {
       renderOverview();
       renderGrid();
+      renderTodayPanel();
       updateNotesBadge();
     });
 
     renderOverview();
     renderTabs();
     renderGrid();
+    renderTodayPanel();
+    renderRoutes();
     updateNotesBadge();
     initOffline();
     handleHashSync();

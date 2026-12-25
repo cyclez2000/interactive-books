@@ -4,8 +4,11 @@
   if (!data) return;
   var docEl = document.documentElement;
   var QUIZ_VERSION = String(data.quizVersion || "0");
+  var DIR = String(data.dir || "");
   var answers = {};
   data.chapters.forEach(function (item) { answers[item.id] = item; });
+
+  function learning() { return window.IBLearning || null; }
 
   function emptyState() {
     return { schema: 4, quizVersion: QUIZ_VERSION, history: {}, answers: {}, done: [] };
@@ -235,6 +238,60 @@
     box.hidden = !text;
   }
 
+  function setStageCount(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = String(value);
+  }
+
+  function toggleStageChip(stage, on) {
+    var el = document.querySelector('.stage-chip[data-stage="' + stage + '"]');
+    if (el) el.classList.toggle("is-on", !!on);
+  }
+
+  function renderMastery() {
+    var total = data.chapters.length;
+    var lib = learning();
+    var read = 0;
+    var applied = 0;
+    var solid = 0;
+    if (lib && typeof lib.getChapterStatus === "function") {
+      data.chapters.forEach(function (item) {
+        var status = lib.getChapterStatus(DIR, item.id, item.cardId) || {};
+        if (status.read) read++;
+        if (status.applied) applied++;
+        if (status.consolidated) solid++;
+      });
+    }
+    var understood = state.done.length;
+    setStageCount("stageRead", read);
+    setStageCount("stageUnderstood", understood);
+    setStageCount("stageApply", applied);
+    setStageCount("stageSolid", solid);
+    toggleStageChip("read", read > 0);
+    toggleStageChip("understood", understood > 0);
+    toggleStageChip("apply", applied > 0);
+    toggleStageChip("solid", solid > 0);
+
+    var note = document.getElementById("masteryNote");
+    if (!note) return;
+    var historical = historicalCompleted();
+    var pending = historical.filter(function (id) { return state.done.indexOf(id) === -1; });
+    var firstTry = data.chapters.filter(function (item) {
+      var saved = state.answers[item.id];
+      return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
+    }).length;
+    var text = "已阅读 " + read + " / " + total +
+      " · 已理解 " + understood + " / " + total +
+      " · 能应用 " + applied + " / " + total +
+      " · 已巩固 " + solid + " / " + total + "。";
+    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「能应用」需提交迁移练习；「已巩固」需在之后的间隔复习中仍能答对。";
+    if (historical.length) {
+      text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留）";
+      text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
+    }
+    note.textContent = text;
+  }
+
   function renderProgress() {
     state.done = computeDone();
     var done = state.done.length;
@@ -265,20 +322,7 @@
         section.classList.toggle("needs-review", needsReview);
       }
     });
-    var note = document.getElementById("masteryNote");
-    if (note) {
-      var firstTry = data.chapters.filter(function (item) {
-        var saved = state.answers[item.id];
-        return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
-      }).length;
-      var text = "按新版题目最近一次提交计分：已理解 " + done + " / " + total +
-        " 题，其中首次提交答对 " + firstTry + " 题。";
-      if (historical.length) {
-        text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留，不计入新版首次答对率）";
-        text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
-      }
-      note.textContent = text;
-    }
+    renderMastery();
   }
 
   function renderCorrect(form, id) {
@@ -316,9 +360,8 @@
   }
 
   function renderWrong(form, id) {
-    var item = answers[id];
-    var saved = state.answers[id];
     var inputs = inputsOf(form);
+    var saved = state.answers[id];
     clearChoiceMarks(form);
     inputs.forEach(function (input) {
       input.disabled = false;
@@ -333,7 +376,7 @@
     if (submit) submit.hidden = false;
     if (retry) retry.hidden = true;
     showExplanationButton(form, saved.attempts >= 2 && !saved.revealed);
-    setExplanation(form, saved.revealed ? "解析：" + item.explain : "");
+    setExplanation(form, saved.revealed ? "解析：" + answers[id].explain : "");
     setFeedback(form, "retry", wrongFeedback(id));
   }
 
@@ -362,7 +405,6 @@
 
   function resetForm(form) {
     clearAnsweredForm(form);
-    /* 重做草稿不写入已提交答案；再次提交后才改变进度。 */
     var first = inputsOf(form)[0];
     if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
   }
@@ -387,6 +429,11 @@
           revealed: !!(prev && prev.revealed)
         };
       });
+      var lib = learning();
+      if (lib && typeof lib.noteInitialAttempt === "function") {
+        lib.noteInitialAttempt(answers[id].cardId, choice === answers[id].answer);
+      }
+      renderMastery();
     });
     form.addEventListener("change", function (event) {
       if (!event.target || event.target.type !== "radio") return;
@@ -401,7 +448,6 @@
       showExplanationButton(form, false);
       setExplanation(form, "");
       setFeedback(form, "", "");
-      /* 临时选择不删除 state.answers：已提交的答案保持有效，直到下一次提交。 */
     });
     var retryBtn = form.querySelector(".retry-btn");
     if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
@@ -461,7 +507,6 @@
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
-      // 通识精读未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
       try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
       docEl.setAttribute("data-ib-theme", next);
       if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
@@ -481,26 +526,217 @@
     }
   });
 
+  /* ---------- 一次只聚焦一站，目录可随时展开 ---------- */
+  var stationOrder = data.chapters.map(function (item) { return item.id; }).concat(["notes"]);
+  var currentStation = null;
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
+  var tocBox = document.getElementById("tocBox");
+  var layout = document.querySelector(".layout");
+
+  function validStation(id) {
+    return stationOrder.indexOf(id) !== -1;
+  }
+
+  function stationFromHash() {
+    var id = String(location.hash || "").replace(/^#/, "");
+    return validStation(id) ? id : null;
+  }
+
   function setActive(id) {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
-  if ("IntersectionObserver" in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
-      if (visible.length) {
-        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
-        setActive(visible[0].target.id);
-      }
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
-    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
+
+  function scrollToReading() {
+    var target = layout || document.getElementById(currentStation);
+    if (!target) return;
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
+    catch (e) { window.scrollTo(0, Math.max(0, top)); }
   }
-  tocLinks.forEach(function (a) {
-    a.addEventListener("click", function () { setActive(a.dataset.toc); });
-  });
+
+  function showStation(id, options) {
+    if (!validStation(id)) return;
+    var changed = currentStation !== id;
+    currentStation = id;
+    stationOrder.forEach(function (sid) {
+      var section = document.getElementById(sid);
+      if (section) section.classList.toggle("is-current", sid === id);
+    });
+    docEl.classList.add("stations-ready");
+    setActive(id);
+    if (options && options.hash) {
+      try { history.replaceState(null, "", "#" + id); } catch (e) { /* file:// may restrict */ }
+      /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
+      try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
+    }
+    if (options && options.scroll) scrollToReading();
+  }
+
+  function initStations() {
+    var initialHash = stationFromHash();
+    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+      tocBox.open = false;
+    }
+    showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    tocLinks.forEach(function (a) {
+      a.addEventListener("click", function (event) {
+        var id = a.dataset.toc;
+        if (!validStation(id)) return;
+        event.preventDefault();
+        showStation(id, { hash: true, scroll: true });
+        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+      });
+    });
+    Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.dataset.go;
+        var mark = btn.dataset.markRead;
+        var lib = learning();
+        if (mark && lib && typeof lib.markRead === "function") {
+          lib.markRead(DIR, mark);
+          renderMastery();
+        }
+        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+      });
+    });
+    window.addEventListener("hashchange", function () {
+      var id = stationFromHash();
+      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+    });
+  }
+
+  /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
+  function initOpenings() {
+    Array.prototype.slice.call(document.querySelectorAll(".opening")).forEach(function (box) {
+      var choices = Array.prototype.slice.call(box.querySelectorAll(".opening-choice"));
+      var reveal = box.querySelector(".opening-reveal");
+      var peek = box.querySelector(".opening-peek");
+      var continueBtn = box.querySelector(".opening-continue");
+      function openReveal() {
+        if (reveal) reveal.hidden = false;
+        box.classList.add("is-revealed");
+        if (peek) peek.hidden = true;
+      }
+      choices.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          choices.forEach(function (other) {
+            other.classList.remove("is-picked");
+            other.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("is-picked");
+          btn.setAttribute("aria-pressed", "true");
+          openReveal();
+        });
+      });
+      if (peek) peek.addEventListener("click", openReveal);
+      if (continueBtn) continueBtn.addEventListener("click", function () {
+        var chapter = box.closest(".chapter");
+        var layer = chapter ? chapter.querySelector(".layer-first") : null;
+        if (!layer) return;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try { layer.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+        catch (e) { layer.scrollIntoView(); }
+      });
+    });
+  }
+
+  function initCompare() {
+    Array.prototype.slice.call(document.querySelectorAll(".compare-reveal")).forEach(function (btn) {
+      var answer = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!answer) return;
+      btn.addEventListener("click", function () {
+        var show = answer.hidden;
+        answer.hidden = !show;
+        btn.setAttribute("aria-expanded", show ? "true" : "false");
+        btn.textContent = show ? "收起判准" : "先判断：两者差在哪？";
+      });
+    });
+  }
+
+  function formatSavedAt(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "已保存";
+      return "已保存 · " + d.toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+    } catch (e) { return "已保存"; }
+  }
+
+  function initApply() {
+    Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
+      var ta = details.querySelector(".apply-input");
+      var checks = Array.prototype.slice.call(details.querySelectorAll("[data-apply-check]"));
+      var saveBtn = details.querySelector(".apply-save");
+      var refBtn = details.querySelector(".apply-reference-btn");
+      var ref = details.querySelector(".apply-reference");
+      var status = details.querySelector(".apply-status");
+      if (!ta || !saveBtn) return;
+      var id = ta.dataset.apply;
+      var lib = learning();
+      function restore() {
+        if (!lib || typeof lib.getApplication !== "function") return;
+        var saved = lib.getApplication(DIR, id);
+        if (!saved) return;
+        ta.value = saved.text || "";
+        checks.forEach(function (c, idx) { c.checked = !!(saved.criteria && saved.criteria[idx]); });
+        status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
+      }
+      restore();
+      function markDirty() {
+        status.textContent = "有未保存的修改。";
+        status.style.color = "var(--muted)";
+      }
+      ta.addEventListener("input", markDirty);
+      checks.forEach(function (c) { c.addEventListener("change", markDirty); });
+      saveBtn.addEventListener("click", function () {
+        var text = ta.value.trim();
+        if (text.length < 20) {
+          status.textContent = "先写下判断、理由或成立条件（至少 20 字），再保存。";
+          status.style.color = "var(--bad)";
+          ta.focus();
+          return;
+        }
+        if (!checks.some(function (c) { return c.checked; })) {
+          status.textContent = "先对照参考或自检：至少勾选一条你确实做到的，再保存。";
+          status.style.color = "var(--bad)";
+          if (checks[0]) checks[0].focus();
+          return;
+        }
+        if (lib && typeof lib.saveApplication === "function") {
+          var saved = lib.saveApplication(DIR, id, {
+            text: text,
+            criteria: checks.map(function (c) { return c.checked; })
+          });
+          status.textContent = formatSavedAt(saved && saved.at) + "。以后仍可修改；隔天到复习中心再检验一次。";
+          status.style.color = "var(--ok)";
+          renderMastery();
+        } else {
+          status.textContent = "当前浏览器未能启用本地保存，请先复制这段判断留作手记。";
+          status.style.color = "var(--bad)";
+        }
+      });
+      if (refBtn && ref) {
+        refBtn.addEventListener("click", function () {
+          var show = ref.hidden;
+          ref.hidden = !show;
+          refBtn.setAttribute("aria-expanded", show ? "true" : "false");
+          refBtn.textContent = show ? "收起参考思路" : "对照参考思路";
+        });
+      }
+    });
+  }
+
+  function initLearningSync() {
+    window.addEventListener("ib-learning-change", function () { renderMastery(); });
+  }
 
   loadState();
   restore();
   renderProgress();
   syncThemeButton();
+  initStations();
+  initOpenings();
+  initCompare();
+  initApply();
+  initLearningSync();
 })();

@@ -37,6 +37,27 @@
 | `quiz.explain` | 说明正确项为何对，并点出主要干扰项错在哪里 | 55–150 字（30–260） |
 | `quiz.optionFeedback` | 与 `options` 等长；每个错误选项给出针对该误区的定向反馈 | 每项 15–70 字（10–100） |
 
+## 2026 学习升级新增字段（全部必填）
+
+书级：`outcomes`（3 条，能做什么）、`prerequisites`（2 条，开始前需要什么）、`first15`（30–85 字，只有 15 分钟先学哪节）、`evidence`（4–5 条，`kind` 不重复且含作者主张 / 支持依据 / 适用条件，可加不同观点 / 教学模拟）。
+
+每章：
+
+| 字段 | 用途 | 校验区间（去空白） |
+| :--- | :--- | :--- |
+| `hook.question` | 从生活经验可回答的真问题，打开章节入口 | 12–62 字 |
+| `hook.choices` | 恰好 3 个日常直觉选项，无标准答案 | 每项 2–18 字 |
+| `hook.reveal` | 承接选择、点出接下来要看的机制 | 30–115 字 |
+| `plain` | 第一层：一句话解释 + 一个成立条件 | 22–95 字 |
+| `compare.aLabel` / `bLabel` | 两个易混概念名 | 各 2–14 字 |
+| `compare.aCase` / `bCase` | 分别是 A 的正例与 B 的正例，形成对照 | 各 20–74 字 |
+| `compare.distinction` | 判断归属的决定性判准 | 28–105 字 |
+| `apply.prompt` | 换新场景的独立迁移任务 | 24–100 字 |
+| `apply.reference` | 参考判断、理由与条件 | 36–135 字 |
+| `apply.criteria` | 2–3 条可自检标准，用「我……」书写 | 每条 8–38 字 |
+
+原有 `quiz` 字段不得改动，题库公平性统计以最近一次提交作答计分；新字段由 `learning_schema.validate_commons_upgrade` 校验，并编译进 `assets/learning-pack.js` 供书架、复习中心和间隔复习使用。完整作者规范见 `tools/LEARNING_UPGRADE.md`。
+
 ## 校验
 
 单本校验：

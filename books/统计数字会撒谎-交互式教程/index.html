@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="《统计数字会撒谎》通识精读：八站识破数字的障眼法。8 个深读章节、8 道理解题和 1 页三句话手记，约 35 分钟读透一个主题。">
+<meta name="description" content="《统计数字会撒谎》通识精读：八站识破数字的障眼法。8 站从生活问题出发的三层精读、8 道理解题、8 个迁移练习和 1 页三句话手记，约 35 分钟读透一个主题。">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#8a5a2b">
 <title>《统计数字会撒谎》· 通识精读 — 八站识破数字的障眼法</title>
@@ -270,6 +270,30 @@ textarea:focus-visible {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
+.toc-box > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0 0 10px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc-box > summary::-webkit-details-marker { display: none; }
+.toc-box > summary::after {
+  content: "展开";
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.toc-box[open] > summary::after { content: "收起"; }
 .toc h2 {
   margin: 0 0 10px;
   font-size: 12px;
@@ -333,6 +357,8 @@ textarea:focus-visible {
 }
 .chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
 .chapter.needs-review { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+.stations-ready .chapter:not(.is-current),
+.stations-ready .closing:not(.is-current) { display: none; }
 .chapter-head {
   display: flex;
   align-items: flex-start;
@@ -361,6 +387,366 @@ textarea:focus-visible {
   font-size: clamp(1.45rem, 2.8vw, 2rem);
   line-height: 1.35;
 }
+.hero-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.hero .mastery-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.hero .mastery-note b { color: var(--ink); }
+.hero-start { margin-top: 11px; text-decoration: none; display: inline-flex; align-items: center; }
+.hero-brief {
+  margin: 9px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.hero-brief > summary {
+  min-height: 30px;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.hero-brief .mastery-note { margin: 6px 0 0; }
+.evidence-block {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.evidence-title {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+}
+.evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.evidence-list li {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.evidence-list b { color: var(--ink); font-weight: 700; }
+.evidence-list span { min-width: 0; }
+.stage-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.stage-chip b {
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.stage-chip.is-on {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.stage-chip.is-on b { color: var(--accent); }
+.opening {
+  margin: 0 0 20px;
+  padding: clamp(18px, 2.8vw, 26px);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 92%, transparent), transparent 72%),
+    var(--surface);
+}
+.opening-kicker {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+.opening-question {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.16rem, 2.3vw, 1.42rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.opening-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 15px 0 0;
+}
+.opening-choice {
+  appearance: none;
+  min-height: 42px;
+  padding: 7px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.opening-choice:hover { border-color: var(--accent); }
+.opening-choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+.opening-peek {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+}
+.opening-reveal {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+.opening-reveal > p {
+  margin: 0 0 10px;
+  line-height: 1.85;
+}
+.opening-plain {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 9px 9px 0;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  font-weight: 650;
+}
+.opening-plain span,
+.layer-label span {
+  display: inline-block;
+  margin-right: 7px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.opening-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.layer { margin: 18px 0 0; }
+.layer-first {
+  padding: 0;
+}
+.layer-first .lead {
+  margin-bottom: 0;
+}
+.layer-label {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+details.layer,
+details.apply-task {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 42%, var(--surface));
+}
+details.layer > summary,
+details.apply-task > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 48px;
+  padding: 13px 16px;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.5;
+}
+details.layer > summary::marker,
+details.apply-task > summary::marker { color: var(--accent); }
+.layer-badge,
+.apply-badge {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.layer-hint {
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+details.layer[open] > summary,
+details.apply-task[open] > summary {
+  border-bottom: 1px dashed var(--line);
+}
+.layer-second { margin-top: 18px; }
+.layer-second .body-text {
+  margin: 0;
+  padding: 16px 18px 18px;
+  line-height: 1.95;
+}
+.layer-third-body {
+  padding: 4px 16px 18px;
+}
+.layer-third-body > .deep-dive:first-child { margin-top: 14px; }
+.compare {
+  margin: 16px 0 0;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 12px;
+  background: var(--surface);
+}
+.compare-kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.compare-cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.compare-case {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.compare-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+.compare-case p { margin: 0; font-size: 13.5px; line-height: 1.75; }
+.compare-reveal { margin-top: 8px; font-size: 13px; }
+.compare-answer {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ok);
+  border-radius: 0 9px 9px 0;
+  background: var(--ok-soft);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.compare-answer b { color: var(--ok); }
+details.apply-task {
+  margin-top: 18px;
+  border-color: color-mix(in srgb, var(--ok) 32%, var(--line));
+}
+.apply-badge { color: var(--ok); }
+.apply-body { padding: 2px 16px 16px; }
+.apply-prompt {
+  margin: 0 0 10px;
+  font-weight: 650;
+  line-height: 1.8;
+}
+.apply-input {
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.8;
+  resize: vertical;
+}
+.apply-criteria {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+.apply-criteria legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.criteria-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  cursor: pointer;
+}
+.criteria-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--ok);
+}
+.apply-status {
+  min-height: 1.6em;
+  margin: 8px 0 0;
+  color: var(--ok);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.apply-reference {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.apply-reference b { color: var(--accent); }
+.quickcheck-kicker {
+  margin: 22px 0 -8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.quickcheck { margin-top: 18px; }
+.station-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+.station-nav .primary-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+.station-nav .station-prev { margin-right: auto; }
+.station-nav .station-next,
+.station-nav .station-finish { margin-left: auto; }
+.station-nav .ghost-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.closing .station-nav { margin-top: 20px; }
 .lead {
   margin: 0 0 14px;
   font-size: 1.1rem;
@@ -659,7 +1045,7 @@ textarea:focus-visible {
 .site-footer a { color: inherit; }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .toc { position: static; }
+  .toc { position: static; margin-top: 4px; }
   .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .toc-note { margin-top: 10px; }
 }
@@ -668,7 +1054,7 @@ textarea:focus-visible {
   .crumb { display: none; }
   .brand { font-size: 14px; }
   .hero {
-    margin-top: 26px;
+    margin-top: 16px;
     padding: 0 16px;
     grid-template-columns: 78px minmax(0, 1fr);
     gap: 14px;
@@ -680,16 +1066,48 @@ textarea:focus-visible {
   .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
   .subtitle { font-size: 0.98rem; }
   .desc { grid-column: 1 / -1; font-size: 14px; }
-  .layout { padding: 0 14px 48px; }
-  .toc { padding: 14px; }
+  .hero .desc { display: none; }
+  .hero .byline { margin-top: 5px; font-size: 12.5px; }
+  .hero .subtitle { margin-top: 4px; }
+  .hero .hero-meta { margin-top: 4px; font-size: 12px; }
+  .layout { padding: 0 14px 48px; gap: 12px; }
+  .toc { padding: 10px 13px; }
+  .toc-box:not([open]) { padding-bottom: 10px; }
+  .toc-box > summary { margin-bottom: 0; min-height: 36px; }
+  .toc-box[open] > summary { margin-bottom: 8px; }
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 22px 18px; border-radius: 16px; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
+  .hero { margin-bottom: 14px; }
+  .hero-start { margin-top: 8px; min-height: 42px; padding: 6px 15px; font-size: 13px; }
+  .hero-brief { margin-top: 6px; padding: 3px 9px; }
+  .hero-brief > summary { min-height: 30px; font-size: 12px; line-height: 1.55; }
+  .hero-stages {
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 9px;
+  }
+  .stage-chip { flex: none; padding: 3px 8px; font-size: 11px; }
+  .opening { padding: 17px 15px; border-radius: 14px; }
+  .opening-choices { flex-direction: column; align-items: stretch; }
+  .opening-choice { width: 100%; min-height: 46px; text-align: center; }
+  .opening-plain { padding: 10px; }
+  details.layer > summary,
+  details.apply-task > summary { padding: 13px 13px; min-height: 50px; }
+  .layer-second .body-text { padding: 13px 14px 16px; }
+  .layer-third-body { padding: 2px 13px 14px; }
+  .compare { padding: 13px; }
+  .compare-cases { grid-template-columns: minmax(0, 1fr); }
+  .apply-body { padding: 2px 13px 14px; }
+  .quickcheck-kicker { margin-top: 18px; }
   .quickcheck { padding: 16px; }
   .choice { min-height: 44px; }
   .primary-btn, .text-btn, .ghost-btn { min-height: 44px; }
+  .station-nav { flex-wrap: wrap; }
+  .station-nav .primary-btn { flex: 1 1 190px; }
+  .station-nav .ghost-btn { flex: 0 1 auto; }
   .closing { padding: 22px 18px; border-radius: 16px; }
   .site-footer { padding: 0 16px 30px; }
 }
@@ -812,6 +1230,10 @@ textarea:focus-visible {
 })();
 </script>
 
+<script src="assets/learning-pack.js"></script>
+<script src="assets/ib-learning.js"></script>
+<link rel="stylesheet" href="assets/ib-learning.css">
+
 <script src="assets/ib-bridge.js"></script>
 <link rel="stylesheet" href="assets/ib-experience.css">
 </head>
@@ -831,18 +1253,42 @@ textarea:focus-visible {
   <section class="hero" aria-labelledby="book-title">
     <div class="cover" aria-hidden="true">数</div>
     <div>
-      <p class="eyebrow">通识精读 · 八站深读笔记</p>
+      <p class="eyebrow">通识精读 · 从问题出发的八站深读</p>
       <h1 id="book-title">《统计数字会撒谎》</h1>
       <p class="byline">达莱尔·哈夫 著 · Darrell Huff</p>
       <p class="subtitle">八站识破数字的障眼法</p>
-      <p class="hero-meta">8 站深读 · 8 道理解题 · 约 35 分钟</p>
-      <p class="desc">八个深读章节看懂平均数、抽样、图表与相关、因果的常见误导，配 8 道理解题。 每站先读机制、再辨边界，读完留三句话；不替代原著。</p>
+      <p class="hero-meta">8 站深读 · 8 道理解题 · 8 个迁移练习 · 约 35 分钟</p>
+      <p class="desc">八个深读章节看懂平均数、抽样、图表与相关、因果的常见误导，配 8 道理解题。 每站先遇到一个生活问题，再逐层看案例、机制与边界，最后把判断用到新场景；不替代原著。</p>
+      <div class="hero-stages" id="masteryStages" aria-label="四层学习状态">
+        <span class="stage-chip" data-stage="read">已阅读 <b id="stageRead">0</b> / 8</span>
+        <span class="stage-chip" data-stage="understood">已理解 <b id="stageUnderstood">0</b> / 8</span>
+        <span class="stage-chip" data-stage="apply">能应用 <b id="stageApply">0</b> / 8</span>
+        <span class="stage-chip" data-stage="solid">已巩固 <b id="stageSolid">0</b> / 8</span>
+      </div>
+      <button class="primary-btn hero-start" type="button" data-go="ch1">先看第 1 个生活问题 →</button>
+      <details class="hero-brief">
+        <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
+        <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>能追问调查的抽样框、回应率与缺失对象，判断结果能外推到谁。；能分辨均值、中位数与百分比的分母，并核对图表刻度与实际变化幅度。；能为相关、显著结果与极端后的变化提出替代解释，说明需要怎样的对照或设计。</p>
+        <p class="mastery-note"><b>开始前：</b>会做加减乘除和简单百分比计算，能读普通折线图与柱状图。；愿意先看原始数据从哪来，不急着用结论作决定。</p>
+        <p class="mastery-note"><b>只有 15 分钟：</b>先读第1章，拿最近一份调查核对抽样框、回应率与被漏掉的人；样本能代表谁，决定了后面的平均数、图表与相关能说明什么。</p>
+        <div class="evidence-block">
+          <p class="evidence-title">读的时候，分清这几种说法</p>
+          <ul class="evidence-list">
+              <li><b>作者主张</b><span>哈夫主张，读者面对统计数字要追问谁在说、依据什么、漏了什么，不能把呈现出来的数字直接当结论。</span></li>
+              <li><b>支持依据</b><span>截断纵轴可把约一成的销量增长画得接近翻倍，同组工资的均值与中位数也能相差悬殊；这些可复算的例子支撑了哈夫的提醒。</span></li>
+              <li><b>适用条件</b><span>这些追问在调查、广告与新闻里尤其有用；随机抽样也要查无应答，标明的截断折线则可能服务于展示波动。</span></li>
+              <li><b>不同观点</b><span>一些统计教育者强调，与其把图表当作说谎工具，不如承认截断、汇总与显著性各有正当用途，关键是让读者看懂并质疑。</span></li>
+              <li><b>教学模拟</b><span>教学模拟（虚构）：健身房只在离店时邀请自愿填表的会员，九成好评来自这些会员，不能直接外推为全体会员的满意率。</span></li>
+          </ul>
+        </div>
+      </details>
     </div>
   </section>
   <div class="layout">
     <aside class="toc" aria-label="章节目录">
-      <h2>八站深读</h2>
-      <ol>
+      <details class="toc-box" id="tocBox" open>
+        <summary>八站深读 · 目录</summary>
+        <ol>
         <li><a class="lab-toc-link" href="#lab-axis"><span class="num">✦</span><span class="toc-title">动手实验：调一调纵轴</span><span class="tick" aria-hidden="true">▶</span></a></li>
         <li><a href="#ch1" data-toc="ch1"><span class="num">01</span><span class="toc-title">样本从哪来：被问到的人能代表谁？</span><span class="tick" aria-hidden="true">○</span></a></li>
         <li><a href="#ch2" data-toc="ch2"><span class="num">02</span><span class="toc-title">说“平均”之前，先问是哪种平均数</span><span class="tick" aria-hidden="true">○</span></a></li>
@@ -852,12 +1298,755 @@ textarea:focus-visible {
         <li><a href="#ch6" data-toc="ch6"><span class="num">06</span><span class="toc-title">没进表的人：幸存者偏差与缺失的数据</span><span class="tick" aria-hidden="true">○</span></a></li>
         <li><a href="#ch7" data-toc="ch7"><span class="num">07</span><span class="toc-title">显著不等于重要：p 值、效应量与多重比较</span><span class="tick" aria-hidden="true">○</span></a></li>
         <li><a href="#ch8" data-toc="ch8"><span class="num">08</span><span class="toc-title">极端之后：回归均值与事后归因</span><span class="tick" aria-hidden="true">○</span></a></li>
-        <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
-      </ol>
-      <p class="toc-note">每站含机制正文、再推一层、证据边界与 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度；首次答错先看提示，再错可查看解析。手记自动保存在本机。</p>
+          <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
+        </ol>
+        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与能应用（提交自己的判断）；间隔一段时间后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
+      </details>
     </aside>
     <article class="reading">
+        <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">01</span>
+            <div>
+              <p class="chapter-kicker">深读 1 / 8</p>
+              <h2 id="ch1-title">样本从哪来：被问到的人能代表谁？</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">小区群投票，两小时九成人赞成建充电棚。物业该按这个结果拍板吗？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">该，九成赞成够明确</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">不该，没投票的居民也算</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">得看群里少了谁</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>点‘该’的人相信人数会说话，点‘不该’的人担心沉默者；这里要看样本怎样产生：谁在群里、谁看得到通知、谁更愿意点投票，决定了九成能代表谁。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>统计想用一小群人推断全体，前提是抽样名单覆盖目标人群且回应不偏向某一类人；自愿参与通常做不到这两点。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>一家健身房在离店出口请会员填满意度问卷，九成填表者给出好评。愿意停下来填表的多是时间宽裕、体验不错的会员；已经退卡的人收不到邀请，赶着接孩子的多半摆手走开。即使回收两千份，它描述的也只是愿意填写的那类会员。要了解全体会员的续费意愿，需要从完整名单随机抽取，并设法了解未回应者和已流失者。</p></aside>
+            <p class="lead">一场投票有几万人参与，结论就能代表所有人吗？先别数人头，追问谁被抽中、谁有机会作答、谁又被系统漏掉。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">统计想用一小群人推断一个更大的总体，前提是这群人能代表后者。“总体”是要下结论的全部对象，“抽样框”是真正有机会被抽中的名单。若名单缺了某类人，或在名单内某些人更容易作答，样本就会系统性偏离，这就是选择偏差。偏差不会因为样本变大而自动抵消：把同样偏斜的抽样重复很多次，只是把同一个错误说得更精确。随机抽样让每个单位有已知的入样概率，使抽样误差可以估计，但它只管住抽签这一步；拒访、失联与不作答还会引入第二道缺口。即便抽签完全随机，最终答上来的人也可能只是其中一个特殊子集。事后按年龄、性别加权能修补一部分已知的结构失衡，却修不回那些在关键态度上不同、又系统缺席的人。所以看到比例，先问总体是谁、名单从哪来、回应率多少。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>常听到一句反驳：“可我们有一万份回答。”样本量决定的是抽签带来的随机误差，选择机制决定的是系统性偏差，二者要分开记账。概率抽样给每个单位一张中奖概率已知的彩票，因此能用公式估计误差；自愿投票、街访、网络弹窗属于非概率抽样，参与概率未知，通常只能谨慎地推断到“愿意参与的那类人”。这并不意味着它们毫无价值：发现新问题、搜集具体体验时，非概率样本可能很合适；一旦要报告全体人群的比例，就得拿出覆盖与无应答的证据。随机抽样本身也不是保险，拒答者若与应答者不同，同样会把结果扭偏。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">随机抽样调查</span><p>居委会从全体住户名册随机抽三百户，对未回应者再次上门补访，再估计全小区意见。</p></div>
+                  <div class="compare-case"><span class="compare-label">自愿网络投票</span><p>业主群里转发问卷二维码，越关心充电棚的人越愿意填写，两小时收到三百份赞成票。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch1-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch1-compare-answer" hidden><b>判准：</b>关键看入样机会由谁决定：随机抽样让每个住户有已知概率，再处理无应答；自愿投票里，参与意愿与意见绑在一起。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>选择偏差说明样本如何偏，却不等于某次调查一定错了。有些偏差可用已知人口构成加权校正，有些方向无法从数据确定。也不能把不合预期的民调一律称为偏差，应先看抽样框、回应率和加权，再找独立调查验证。样本小但随机，仍可能给出较宽却合理的区间；样本大而自选，不会自动作数。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>先问谁被漏掉，再问有多少人回答；规模弥补不了选择。</p></div>
+          <form class="quickcheck" data-chapter="ch1" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某市在政务 App 弹出问卷，问居民对新建垃圾焚烧厂的看法，两天收到十二万份，六成反对。以下哪种解读最恰当？</legend>
+            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>App 用户基数庞大，十二万份问卷可反映全市居民的想法。</span></label>
+            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>问卷收到六成反对，全市真实反对比例自然也在六成上下。</span></label>
+            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>愿意打开 App 填答的居民更关心议题，结果只反映这部分回应者的情况。</span></label>
+            <label class="choice" for="q-ch1-3"><input type="radio" id="q-ch1-3" name="q-ch1" value="3"><span><b>D.</b>把问卷转发到更多非 App 用户群里，才可消除参与者的自我选择。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">社区医院想了解居民对周末门诊的需求，打算在候诊区贴二维码请就诊者填写。请判断结果能代表谁的看法，并说明改进办法。</p>
+              <label class="sr-only" for="apply-ch1">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我指出了谁更容易进入这份样本</span></label>
+                <label class="criteria-check" for="apply-ch1-c1"><input type="checkbox" id="apply-ch1-c1" data-apply-check="1"><span>我写出了推断全体所缺的覆盖对象</span></label>
+                <label class="criteria-check" for="apply-ch1-c2"><input type="checkbox" id="apply-ch1-c2" data-apply-check="2"><span>我提出了能降低自选偏差的改进</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch1-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch1-apply-ref" hidden><b>参考思路：</b>参考判断：只能反映愿意扫码的就诊者，且只覆盖到该院看病的人；他们可能本就有需求，健康居民与不去该院者缺席。理由：入样靠自愿、名单只有候诊者。改进：从辖区居民名册随机抽取，记录回应并补访未答者。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
 
+            <button class="primary-btn station-next" type="button" data-go="ch2" data-mark-read="ch1">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch2" data-chapter="ch2" aria-labelledby="ch2-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">02</span>
+            <div>
+              <p class="chapter-kicker">深读 2 / 8</p>
+              <h2 id="ch2-title">说“平均”之前，先问是哪种平均数</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">公司说‘我们平均月薪两万元’，你入职后却发现多数同事拿九千。财务在撒谎吗？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">肯定在撒谎</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">数字可能没算错</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">要看工资怎么分布</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>怀疑造假的读者盯住了‘平均’与实际感受的落差；做账的人可能真的把总额除以了人头。这里要问用哪种平均数、薪酬分布多偏，以及哪个数字在回答谁的问题。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>算术平均数等于总量除以个数，反映分摊到每人的量；当少数极端值把分布拉偏时，它就可能离多数人的典型水平很远。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>十一名员工里，十人月薪九千元，一名负责人月薪七万五千元。销售总监说“我们平均月薪一万五千元”，算术上没错：十六万五千除以十一。可中位数是九千元，多数人离“平均”很远。再报出最小值、四分位和人数，读者能看出这是一人被拉高的分布，而不是大家普遍拿一万五。招聘时只引用均值未必撒谎，却足以让人误解工资水平。</p></aside>
+            <p class="lead">同一张工资单可以算出好几个“平均”。它们并非谁算错了，而是在回答不同的问题；麻烦始于把其中一个答案偷换成另一个。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">算术平均数把每个数值都计入总和，回答的是“如果总量平均分给每个单位，每份是多少”。它适合估算总薪酬、总产量或人均负荷，却会被极端值显著拉动：少数天价收入能把平均值抬到远高于多数人的水平。中位数只问排序后谁站在中间，回答的是“典型单位处在什么位置”，因此对尾部极端值稳健，却完全不理会极端值究竟有多极端。众数告诉你最常见的一档，在薪酬分档、商品尺码这类聚集分布中有用。三者分歧最大的时候，正是分布歪斜的时候：右偏的长尾把均值向右拉，中位数相对靠左。三者没有绝对的优劣。所以“平均”本身不是错误，错误是把均值当作典型值，或用中位数回避总量问题。报告收入差距时，还应补充分位数与尾部比例，而不是只交出一个代表数。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>均值与中位数谁更“真实”，取决于你要回答什么，而且二者都可能遗漏形状：两组人可以有相同的均值与中位数，一组高度集中，另一组两端分化。比较时要同时看离散程度与分位数。还有两点容易混淆。第一，加权平均并非作弊：各校人数不同的升学率，要按人数加权；简单平均每所学校的比率，会高估小学校的实际影响。第二，“平均工资高于中位数”本身不证明分配不公，它只说明分布右偏；要讨论公平，还需知道各分位薪酬、最低工资与劳动时长。均值有用、中位数稳健，但没有任何单一数字能独自讲清一个分布。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">均值</span><p>十一名员工中，一人月薪六万元，其余十人各九千元；总薪酬十五万元除以十一，平均约一万三千六百元。</p></div>
+                  <div class="compare-case"><span class="compare-label">中位数</span><p>同一组十一人按薪酬排序，十人月薪九千元，一人月薪六万元；排在中间的位置落在九千元这一档。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch2-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch2-compare-answer" hidden><b>判准：</b>同一组薪酬，均值算总额分摊，会被最高薪明显抬高；中位数只看排序居中的位置。问总支出用均值，问典型收入看中位数，还要补分位与尾部。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>中位数不是万能的“真话平均数”：它可能掩盖尾部有多长、总量有多大，也不适合估算总预算。均值也不总在美化，左偏分布里它会低于中位数。还要提防“平均”跨过人群：平均每个家庭的孩子数，不能直接读成典型家庭。先看清统计单位、分布形状与问题，再判断哪个数答得了这问。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>均值说明总量分摊到每个单位有多少，中位数说明典型位置在哪；先问问题再选数。</p></div>
+          <form class="quickcheck" data-chapter="ch2" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某公司年报称员工人均年薪四十万元，薪酬中位数为二十五万元，并说明少数高管收入大幅拉高了总额。以下哪种理解最准确？</legend>
+            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>两个数字能够同时成立：均值反映总薪酬摊到每人，中位数更贴近典型员工。</span></label>
+            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>均值比中位数高出这么多，等于公司在汇总薪酬时把高管收入重复计算了一遍。</span></label>
+            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>中位数对极端值稳健，用来估算公司薪酬总支出比均值更可靠。</span></label>
+            <label class="choice" for="q-ch2-3"><input type="radio" id="q-ch2-3" name="q-ch2" value="3"><span><b>D.</b>两个数差距悬殊，其中至少有一个数在计算时出了差错。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">某培训班宣传‘学员结业后平均月收入三万元’，但没有公布收入分布。你准备报名，会追问哪些数字？若大部分同学实际收入八千元，这个广告怎样才不算误导？</p>
+              <label class="sr-only" for="apply-ch2">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我索取了中位数或收入分位数据</span></label>
+                <label class="criteria-check" for="apply-ch2-c1"><input type="checkbox" id="apply-ch2-c1" data-apply-check="1"><span>我说明了均值为何会被少数高薪抬高</span></label>
+                <label class="criteria-check" for="apply-ch2-c2"><input type="checkbox" id="apply-ch2-c2" data-apply-check="2"><span>我区分了平均收入与典型学员收入</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch2-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch2-apply-ref" hidden><b>参考思路：</b>参考判断：先要中位数、四分位数、最低与最高收入及统计人数；若多数人约八千、少数人极高，均值三万元可同时成立，却不足以说明典型学员收入。广告同时给出均值与中位数并标明调查范围和回应率，才算把信息说完整。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch1">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="ch3" data-mark-read="ch2">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch3" data-chapter="ch3" aria-labelledby="ch3-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">03</span>
+            <div>
+              <p class="chapter-kicker">深读 3 / 8</p>
+              <h2 id="ch3-title">柱子的高矮：截断纵轴怎样改写观感</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">同一份销量数据，一张图看起来翻倍，数据表却只多了约一成。你会信哪边？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">相信图，更直观</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">相信表，可核对</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">先查图怎样画的</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>信图的人被陡峭的线条打动，信表的人相信算出的百分比；两种感受都真实。这里要看纵轴从哪起步、柱子用长度还是面积编码，以及变化量除以了哪个基数。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>柱形图和面积图用长度或面积表示数量，只有从零起画，图形比例才与数值比例一致；折线图可截断刻度，但须标明起点和单位。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>一家公司说新包装让月销量“几乎翻番”，配图两根柱，一根到顶，另一根约及其半高。细看纵轴从八万件起：旧包装九万件，新包装十万件，真实增幅约为一成。图没有改动数字，只是切掉了共同的八万件底座。换成从零开始，两柱几乎一样高；在旁边标出“十万件里多卖了一万件”，读者才能自己判断这点增长值不值得庆祝。</p></aside>
+            <p class="lead">同样是从每万人三点一例降到二点五例，一张图几乎看不出变化，另一张却像断崖下跌。坐标轴不是中立的背景，它参与了叙事。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">图表之所以有力，是因为眼睛擅长比较长度和面积；也正因如此，尺度的一点点改动就能改写观感。柱状图用柱子长度编码数量，若纵轴不从零开始，柱子只剩数值的一部分：从九十到一百、一百一十的两根柱子，会被画成大致一比二，而真实数值只差约一成，视觉比例并不对应数据比例。更常见的是把零起点往上挪到接近最小值，让本来细小的差距显得惊人。折线图主要展示时点之间的变化，纵轴不从零起步有时是合理的，但必须清楚标出起点；同样的十万元增长，在从零开始的图上很平缓，在截断图上可以十分陡峭。此外，图标若同时拉长和拉宽，面积会按比例被二次放大；三维饼图把圆面压扁，会让切片的视觉比例失真。读图先看基线、单位和标尺，再感受它想让你相信什么。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>零起点对不同图形有不同意义。柱长、面积用来代表量，零是自然参照；折线强调趋势，有时裁掉一段高位刻度反而便于看清波动。因此“截断即说谎”也是过度简化：关键在是否标明、是否拿被放大的柱高或面积暗示倍数。另一个易混点是绝对差与相对差：涨十万元，对一百万元是一成，对十万元却是翻倍，两者服务于不同问题。双纵轴尤其需要警惕，左右两轴可以各自选择刻度与零点，让本来无关的两条曲线看起来同涨同跌。看到双轴，不妨先追问两轴的单位、范围与零点各是什么，再决定两条线是否真的可比。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">截断柱图</span><p>旧月卖九万件、新月卖十万件，柱图纵轴从八万起，两根柱子看似一根约有另一根两倍高。</p></div>
+                  <div class="compare-case"><span class="compare-label">截断折线图</span><p>某股票从一百元跌到九十八元，走势图纵轴从九十六元起并标明刻度，用来显示小幅波动。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch3-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch3-compare-answer" hidden><b>判准：</b>判断要看图形想表达什么：比较柱子的总量，零点被删掉会放大倍数；观察折线短期波动，标明刻度的截断有时合理，却不能据此读涨跌幅。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>截断不等于造假：展示股价的日常波动时，从非零刻度画线常比从零开始更清楚。问题出在做柱形比较却隐去截断、用面积放大差异，或拿被截过的图暗示倍数。也不能因为图形夸张就否定原始数据，应回到表格重算差值与百分比。还要当心小样本：波动很大时，陡峭的折线可能只是噪声。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>读图先看坐标轴从哪里起步、用什么编码数量，再评价变化大小。</p></div>
+          <form class="quickcheck" data-chapter="ch3" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某地发布折线图：交通事故死亡人数由去年三百人降至今年二百九十人，纵轴从二百八十起，曲线几乎垂直下落。以下哪种评价最恰当？</legend>
+            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>曲线几乎垂直下落，照图读数事故死亡人数比去年减少约三成，降势迅猛。</span></label>
+            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>纵轴从二百八十起等于篡改数据，这张图缺少价值，难以确切证明事故在下降。</span></label>
+            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>折线图理当从零起画，柱状图才适合截断纵轴来突出变化。</span></label>
+            <label class="choice" for="q-ch3-3"><input type="radio" id="q-ch3-3" name="q-ch3" value="3"><span><b>D.</b>实际降幅约百分之三，陡峭观感源于截断纵轴，读前应核对刻度。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">校报想展示食堂满意度从八成升到八成二，把柱状图纵轴改为从七成八开始，让提升更显眼。你能接受吗？请写出理由，并给一个更不容易误导的呈现方案。</p>
+              <label class="sr-only" for="apply-ch3">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我指出柱形高度放大与真实增幅的差别</span></label>
+                <label class="criteria-check" for="apply-ch3-c1"><input type="checkbox" id="apply-ch3-c1" data-apply-check="1"><span>我说明了零点基线对比较柱长为何关键</span></label>
+                <label class="criteria-check" for="apply-ch3-c2"><input type="checkbox" id="apply-ch3-c2" data-apply-check="2"><span>我给出了标明数值或保留零点的改法</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch3-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch3-apply-ref" hidden><b>参考思路：</b>参考判断：不宜用截断柱图比较八成到八成二，绝对增幅只有两个百分点。若柱长代表比例，纵轴应含零；可改画含零基线的小柱，并用数据标签说明变化幅度，或改用文字说清增幅，让读者自己判断它是否重要。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch2">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="ch4" data-mark-read="ch3">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch4" data-chapter="ch4" aria-labelledby="ch4-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">04</span>
+            <div>
+              <p class="chapter-kicker">深读 4 / 8</p>
+              <h2 id="ch4-title">相关不是因果：先看方向，再找第三个变量</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">某校发现报名羽毛球社的学生成绩更好，于是建议全校都去打羽毛球。这个建议可靠吗？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">可靠，运动让人更聪明</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">不可靠，可能本来学习好</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">看先有成绩还是先入社</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>支持者看到共同的上升，怀疑者想到了成绩好的学生才更爱报名；两种解释都与‘打球与成绩同变’相容。这里要看时间先后、共同原因与反向影响，相关本身还不能指定箭头。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>相关只说明两个变量同向或反向变化；要把它读成因果，先得排除反向因果与同时影响两者的第三变量。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>一所中学发现，参加课后体育队的学生平均成绩更高。是运动提分吗？这些学生也可能本来作息更规律、家庭支持更足；或者成绩好的学生更愿意报名球队。若只统计坚持到毕业的队员，中途退出者的成绩还会消失，关联被放大。要靠近因果，可看抽签入队的学生，追踪他们与未入队者前后的变化，并追问：如果运动真有效，机制是什么？</p></aside>
+            <p class="lead">冰淇淋卖得越多，溺水也越多，要不要禁售冰淇淋？统计能告诉你它们如何同行，却不能替你指定谁推了谁。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">两个变量一起变化时，我们说它们相关。它可能来自因果：A 改变导致 B 改变；也可能是反向因果，B 才是推动 A 的一方；还可能是共同原因 C 同时推动二者。除此之外，样本选择、巧合与人为的数据整理也会制造关联。观察到相关，首先要问有没有时间先后与合理机制，其次问是否存在能同时解释两者的第三变量。以冰淇淋和溺水为例，炎热的夏天同时让人买冷饮和下水游泳，这个共同原因就足以解释表面上的同向变化，无需假设吃冰淇淋导致溺水。统计检验能估计关联是否可能只是随机波动，却不能代替对因果结构的判断。要检验一个因果假设，随机对照实验通常更有力：随机分配让已知和未知的干扰因素在长期平均上可比。若实验不可行或不道德，可借助自然实验、工具变量、前后追踪等设计，但每种都要付出额外假设。相关仍是重要线索，它帮助提出假设，而不是自动签发因果证书。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>相关与回归的强弱也要分开理解。相关系数只衡量线性关联的紧密程度与方向，接近零不等于毫无关系，可能只是非线性或取值范围太窄。回归系数说的是“一个变量高一些，另一个平均高多少”，它同样会受混淆变量、测量误差与极端值影响；拟合度高只说明模型适合这份数据，不说明模型就是对的。还有一个反直觉的边界：控制变量并非越多越好。若控制了位于因果链中间的变量，可能把真实效应挡住；控制共同结果，甚至可能凭空制造出关联。因此“多元回归已经控制”不是结论，仍需说明控制了什么、为什么控、以及因果方向是否可信。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">相关</span><p>调查显示，家中藏书越多的学生平均成绩越高；但家庭收入与父母学历也可能同时推高藏书量和成绩。</p></div>
+                  <div class="compare-case"><span class="compare-label">因果</span><p>随机把学生分成使用新学习法与照常学习两组，前测可比，结果新法组的平均成绩更高，且其他条件相同。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch4-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch4-compare-answer" hidden><b>判准：</b>相关只需两个变量同向变化，第三变量和反向路径都能造成它；因果判断需要设计排除这些解释，例如随机分组或可信的自然实验，并说明作用机制。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>说相关不等于因果，不等于所有相关都是巧合，更不是说观察性研究毫无价值。吸烟与肺癌的关联主要来自观察性证据，但结合时间顺序、剂量反应与多类研究，其因果判断可以相当有力。随机化也只是较强的设计之一。反过来，一项随机试验达到显著，也不能断言干预对所有人都有效。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>相关负责提示线索，因果要靠设计、时间顺序与机制共同支撑。</p></div>
+          <form class="quickcheck" data-chapter="ch4" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某健康 App 统计发现，每天走一万步以上的用户住院风险更低；但这些人也更年轻、吸烟更少、收入更高。以下哪种解读最稳妥？</legend>
+            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>步数越多住院越少，把每日步数提到一万会大幅降低住院风险。</span></label>
+            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>步数多的人更年轻、少吸烟，这层关联部分源于这些差异。</span></label>
+            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>住院风险低的人本就有精力多走路，这层关联缺少参考价值。</span></label>
+            <label class="choice" for="q-ch4-3"><input type="radio" id="q-ch4-3" name="q-ch4" value="3"><span><b>D.</b>年龄、吸烟和收入既已解释关联，步数与住院风险之间便再无相关性。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">学校发现，每天吃早餐的学生平均成绩更高，打算把‘吃早餐能提分’写进家长手册。请评价这一结论，并设计一种更能检验早餐作用的对照安排。</p>
+              <label class="sr-only" for="apply-ch4">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我说明了早餐与成绩的关联还能来自什么</span></label>
+                <label class="criteria-check" for="apply-ch4-c1"><input type="checkbox" id="apply-ch4-c1" data-apply-check="1"><span>我写出了需要比较的两组或干预安排</span></label>
+                <label class="criteria-check" for="apply-ch4-c2"><input type="checkbox" id="apply-ch4-c2" data-apply-check="2"><span>我标出了设计要控制的混杂或执行条件</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch4-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch4-apply-ref" hidden><b>参考思路：</b>参考判断：当前只能说吃早餐与成绩相关，可能家庭条件、作息或学习习惯同时影响两者，也可能成绩好的学生更重视早餐。检验可随机鼓励部分学生固定吃早餐，比较两组后续成绩，同时记录执行差异与家长配合情况。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch3">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="ch5" data-mark-read="ch4">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch5" data-chapter="ch5" aria-labelledby="ch5-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">05</span>
+            <div>
+              <p class="chapter-kicker">深读 5 / 8</p>
+              <h2 id="ch5-title">百分比与百分点：分母换了，故事就换了</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">药店海报写‘风险降低三成’，旁边小字说每万人少两例。三成听起来多，两例听起来少，信哪个？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">三成更直观</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">两例才是实数</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">两个数可能都对</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>信三成的人在看相对降幅，信两例的人在算绝对人数。两个数可以来自同一份数据：降幅除以原来基数得到三成，两个率相减得到每万人少两例；接下来要问你的风险原来有多大。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>相对变化是变化量除以原值，常用于两个百分数之差；绝对变化是两个率或量直接相减，读风险还要同时看原来的分母与水平。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>某筛查项目宣称把重症死亡率降低四分之一，海报上是一条陡降曲线。追问绝对值：某年龄组十年内每二千人约四人死于此病，降四分之一后约三人。相对降幅不假，但对普通人，绝对风险只从千分之二降到千分之一点五。若筛查还带来误诊和过度治疗的代价，净收益就更需算清；把绝对人数也写在海报上，才看得出“四分之一”的分量。</p></aside>
+            <p class="lead">某药把风险降低三成，听起来很多；换成绝对数字，每万人也许只少发生一例。百分比没有说谎，变的是底座。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">“降低了百分之三十”和“降低了三十个百分点”，是两种不同的陈述。前者是相对变化：变化量除以原来的数值；后者是绝对差，两个已经用百分数表示的数相减。假设风险从百分之二降到百分之一点四，相对下降三成，绝对下降零点六个百分点。两个数都对，但前者看着更有力，后者更接近个人实际少承担的风险。判断一个百分比，必须找到分母：说的是全体居民还是就诊者？按每千人还是每十万人计？一个城市某类案件从两起变成四起，相对翻倍，但每十万人可能只多出零点几起。发生率本身很低时，相对变化很容易被读成“很常见”。同样，“便宜了百分之二十”与“多出百分之二十”并不对称；五百元降价四成再涨回四成，也回不到原价。读百分比，先补出“谁的百分之几、相对于什么、总量多大”。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>分母还会在汇总时悄悄换人。假设甲校理科与文科的升学率都高于乙校，合并计算后甲校却更低：可能是乙校考生中升学率本就较高的科类占比更大。这不是算术错误，而是不同子群的权重不同，整体率把权重变化混进了比较，常被称为辛普森悖论。所以比较机构或地区时，要看分领域数据与人群构成，不能只比一个总分。另一个边界是：绝对差异小并不自动意味着可以忽略。罕见但后果极重的事件，或成本极低的干预，仍可能值得做；决策要把绝对风险、代价与不确定性放在一起看，而不是只挑相对数或绝对数里顺耳的那一个。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">相对变化</span><p>某事故率从每万辆两次降到每万辆一点五次；减少的零点五次除以原本两次，得到相对下降两成五。</p></div>
+                  <div class="compare-case"><span class="compare-label">绝对变化</span><p>同一份数据中，每万辆事故次数由两次减到一点五次，按两率直接相减，绝对降幅是每万辆零点五次。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch5-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch5-compare-answer" hidden><b>判准：</b>两句话用同一对数字，相对变化除以原值，回答降速有多快；绝对变化直接相减，回答每单位少了多少。评价风险要回到原来有多常见、后果多严重与代价多大。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>绝对风险小，不应被用来淡化严重疾病的威胁，也不能据此说干预毫无价值；是否值得做，取决于疾病负担、副作用、成本与个人处境。反过来，相对变化不能因为“听起来大”就被说成操纵：基线很小而增长很快时，用相对数描述速度并无不妥。要避免的只是把相对变化当作绝对量来读。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>百分比回答相对原来变了多少；先找分母与绝对量，再问感受是否匹配。</p></div>
+          <form class="quickcheck" data-chapter="ch5" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某地新规实施后，某种事故率从每万辆两次降到一点五次。海报写‘事故率下降两成五’，有人反驳‘每万辆只少零点五次，几乎没变’。以下哪种理解最准确？</legend>
+            <label class="choice" for="q-ch5-0"><input type="radio" id="q-ch5-0" name="q-ch5" value="0"><span><b>A.</b>相对降了约两成五，按数值只少每万辆零点五次，两个数都对。</span></label>
+            <label class="choice" for="q-ch5-1"><input type="radio" id="q-ch5-1" name="q-ch5" value="1"><span><b>B.</b>海报把两成五算错了，正确说法仅能是每万辆减少零点五次，谈不上改善。</span></label>
+            <label class="choice" for="q-ch5-2"><input type="radio" id="q-ch5-2" name="q-ch5" value="2"><span><b>C.</b>反驳者只盯着零点五次，却不知基数一大，这已算非常可观的改善。</span></label>
+            <label class="choice" for="q-ch5-3"><input type="radio" id="q-ch5-3" name="q-ch5" value="3"><span><b>D.</b>事故率本就偏低，零点五次和两成五都指向问题轻微，不妨暂不理会。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">某降压药广告称‘中风风险降低四成’，却没有给原始发生率。你家人正在考虑是否服用，请写出你会追问的三个问题，并说明哪两种情形下同样的四成降幅意义差异很大。</p>
+              <label class="sr-only" for="apply-ch5">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我追问了基线风险、绝对降幅与副作用</span></label>
+                <label class="criteria-check" for="apply-ch5-c1"><input type="checkbox" id="apply-ch5-c1" data-apply-check="1"><span>我比较了两个不同基线下的绝对变化</span></label>
+                <label class="criteria-check" for="apply-ch5-c2"><input type="checkbox" id="apply-ch5-c2" data-apply-check="2"><span>我说明了药物是否适用于具体人群</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch5-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch5-apply-ref" hidden><b>参考思路：</b>参考判断：先问不服药者的基线风险、绝对降幅、副作用与试验人群。若风险从千分之五降到千分之三，每千人约少两例；若从千分之五十降到千分之三十，每千人约少二十例。相对四成相同，个人少承担的风险却差十倍，还需看是否适用你家人。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch4">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="ch6" data-mark-read="ch5">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch6" data-chapter="ch6" aria-labelledby="ch6-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">06</span>
+            <div>
+              <p class="chapter-kicker">深读 6 / 8</p>
+              <h2 id="ch6-title">没进表的人：幸存者偏差与缺失的数据</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">学校统计‘坚持晨跑一学期的学生’，发现他们感冒更少。这能说明晨跑防感冒吗？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">能，差别很明显</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">不能，退出的人呢</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">看谁坚持、谁退出</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>看到感冒更少的人，自然想归功于晨跑；追问退出者的人敏锐地想到：常感冒、起不来或早已放弃的学生，可能根本没被算进去。这里要看样本怎样流失，以及留下者和离开者原本是否不同。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>幸存者偏差只统计最终留下来或被看见的对象；若是否留下与结果有关，算出的平均值就会系统偏向留下者。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>一家培训机构宣称：坚持上完课程的学员里，九成在三个月内找到对口工作。数字也许属实，却漏了几批人：报名后没来上课的、中途退费的、结课但一直没回访到的。那些最需要帮助的人，可能恰恰最早离开。只有追踪最初报名名单上所有人的就业结果，才能估计课程效果。只看“坚持到底的人”，等于让毕业门槛替学校挑了学员。</p></aside>
+            <p class="lead">有些数据不是随机缺席的。被淘汰的、退出的、没回来的，往往最能说明问题；只统计还在场的，平均值会替你筛选世界。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">统计表只记录被观测到的单位，但结论常常取决于谁没被观测到。这类问题常被笼统称为幸存者偏差：我们只看见还活着、还在营业、还愿意作答的对象，却据此推断全体。二战中，统计学家沃尔德分析返航飞机的受损记录时，必须考虑被击落的飞机根本不会出现在数据里，因此不能直接由返航机哪里弹孔多，推出哪里最该加固。这个逻辑也出现在别处：总结成功创业者的共同习惯，却找不到已经倒闭的公司；评价一种治疗方案，却只复诊了感觉良好的人；比较老建筑与新建材的寿命，却忘了旧时失修的房子早已被拆。存活下来本身就是一道筛选。更一般地说，缺失数据若与结果无关，删去影响不大；若较差的、较忙的、已退出的对象更容易缺失，剩下的样本就会显得比真实情况更好。关键不只是还剩多少人，而是离开的人是否与留下的人不同。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>缺失数据可以分为几种情形：完全随机缺失，比如测量时随手丢了一张随机记录；在控制已测变量后随机缺失；以及与结果本身有关，例如病情恶化者更可能退出试验。前两种尚可用统计方法校正，最后一种最难，因为从数据本身往往看不出规律。临床试验因此强调意向性分析：按最初随机分组来比较，而不是只分析坚持完成治疗的人，否则“能坚持”这一条件会破坏随机分组带来的可比性。也要与抽样偏差区分：后者发生在进入研究之前，幸存者偏差发生在进入之后、被看见之前。处理办法不是背名称，而是追问：谁会消失？消失与结局有关吗？有没有独立来源补上这些人的信息？</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">幸存者偏差</span><p>一家培训机构只回访坚持上完课程的学员，发现九成找到对口工作，却未追踪报名后辍课与失联者。</p></div>
+                  <div class="compare-case"><span class="compare-label">随机缺失</span><p>某次体检有少量量表因打印模糊无法录入，缺录与健康状况无明显关联，研究者按已知规则处理这些记录。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch6-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch6-compare-answer" hidden><b>判准：</b>关键看缺席与结果是否相关：留下者若因更容易成功才留下，结论会被筛选抬高；若少量缺失近似随机且已记录原因，影响小得多，仍应报告缺失比例并做敏感性检查。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>幸存者偏差不是说成功经验都不可信；若目标就是“已经做成的人如何继续做成”，只看他们并无问题，错在把结论推广到全体想入局者。缺失数据也不必然致偏：流失与结果无关且比例很小时，影响有限。我们很少确知缺失机制，只能靠追踪、敏感性分析与多来源核对来收紧判断。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>先问谁没有出现在数据里，再问剩下的人能代表谁。</p></div>
+          <form class="quickcheck" data-chapter="ch6" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某租房平台称，连续使用平台五年以上的房东平均出租周期更短、满意度更高；期间也有大量房东下架房源退出。以下哪种质疑最切中问题？</legend>
+            <label class="choice" for="q-ch6-0"><input type="radio" id="q-ch6-0" name="q-ch6" value="0"><span><b>A.</b>满意度是主观评分，不如换成出租天数等客观指标来得可靠。</span></label>
+            <label class="choice" for="q-ch6-1"><input type="radio" id="q-ch6-1" name="q-ch6" value="1"><span><b>B.</b>平台改去比较新房东与老房东的满意度评分，方可补回中途退出者的信息缺口。</span></label>
+            <label class="choice" for="q-ch6-2"><input type="radio" id="q-ch6-2" name="q-ch6" value="2"><span><b>C.</b>调查对象是连续经营五年以上的房东，样本够稳定，能够反映平台全体房东。</span></label>
+            <label class="choice" for="q-ch6-3"><input type="radio" id="q-ch6-3" name="q-ch6" value="3"><span><b>D.</b>中途退出者不在统计之列，留下者更懂经营，结论应回到全部初始房东。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">某电商只统计完成全部十次打卡的用户，宣布‘打卡满十次的人复购率高出三倍’，想用它证明打卡活动有效。请指出这个结论最怕哪种流失，并说明你会怎样追踪才更可信。</p>
+              <label class="sr-only" for="apply-ch6">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我指出了哪些人从样本中消失</span></label>
+                <label class="criteria-check" for="apply-ch6-c1"><input type="checkbox" id="apply-ch6-c1" data-apply-check="1"><span>我说明了流失与复购可能怎样相关</span></label>
+                <label class="criteria-check" for="apply-ch6-c2"><input type="checkbox" id="apply-ch6-c2" data-apply-check="2"><span>我提出了追踪初始名册或随机鼓励的设计</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch6-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch6-apply-ref" hidden><b>参考思路：</b>参考判断：可能只有本来就更爱买、更有时间的人完成十次，低复购者早早退出。更可信的做法是从全部报名者中随机鼓励打卡并比较复购，或至少追踪每个初始报名者的结果、报告流失率与退出原因。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch5">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="ch7" data-mark-read="ch6">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch7" data-chapter="ch7" aria-labelledby="ch7-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">07</span>
+            <div>
+              <p class="chapter-kicker">深读 7 / 8</p>
+              <h2 id="ch7-title">显著不等于重要：p 值、效应量与多重比较</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">新按钮让购买率提高零点一个百分点，公司追踪了上千万用户，结果‘统计显著’。值得为此改版吗？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">显著就值得改</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">零点一太小，不值得</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">先算收益能否盖过成本</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>看重显著的人相信数据不会骗人，嫌幅度小的人担心白忙一场；两种反应都碰到了真问题，却各漏一半。这里要把三件事分开：差异像不像噪声、效应究竟多大、改动值不值。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>p 值是在原假设成立时，出现当前或更极端数据的概率；它只衡量数据与原假设的相容程度，显著与否还得配效应量和成本判断。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>假设一家公司测试新按钮颜色，发现红色比蓝色把点击率提高零点三个百分点，p 值小于零点零五。差异很可能不是纯噪声，但值不值得为此改版？算收益要乘以流量与每次点击的价值，再扣开发、测试与维护成本；还要检查它是否只是在截取的一周里有效。若团队其实试了十种颜色，只报告显著的那一种，这个 p 值就更需要打折扣。</p></aside>
+            <p class="lead">样本加到足够大，几乎任何微小差异都可能变得“显著”。可显著只说明差异不太像运气，没说明差异有多大、值不值得在意。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">假设检验先设一个原假设，例如新方法与旧方法真效果相同，再问：如果原假设成立，出现当前这么大或更大的差异有多常见？这个概率就是 p 值。它衡量数据与原假设的相容程度，不是原假设为真的概率，也不是效应有多大的刻度。约定俗成的零点零五只是一条决策线，不是自然分界。样本量越大，抽样波动越小，哪怕实际只快零点一秒、只多零点二分，也可能得到很小的 p 值；反过来，样本太小，真正有用的效果也可能被噪声淹没。所以读到“显著”，要紧接着问效应量多大、置信区间在哪、结论对现实意味着什么。另一个常见问题是多重比较：同时检验二十个无关指标，即使一切都没效果，按零点零五的标准也期望出现一个“显著”结果；研究者若试过许多分析路径只报告显著的那条，误报会更多。预注册、多重比较校正与独立重复，都是为选择性报告设防。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>置信区间给出估计的不确定范围：若把同样的抽样与估计程序一遍遍重复，约百分之九十五的区间会盖住真实值。它不等于“真实值有百分之九十五的概率落在这个区间”，除非采用贝叶斯解释并说明先验。区间比一个显著性判断给得更多：效应可能很大也可能很小，就看范围宽窄。另一个易混点是“不显著”：它可能意味着效应为零，也可能只是样本太小、区间宽得装得下重要效果。贝叶斯方法能给出给定数据后参数的概率，但结论依赖先验与模型，并不自动更客观。无论哪一流派，单次研究的 p 值或区间都不该被孤立解读，还要看设计、偏倚风险与重复结果。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">统计显著</span><p>某结账页改版经两百万人随机测试，支付成功率提高零点二个百分点，p 值小于零点零五，开发维护成本却很高。</p></div>
+                  <div class="compare-case"><span class="compare-label">实际重要</span><p>另一项仅数百人的试验，退款率下降三个百分点，p 值零点二，置信区间很宽；虽未达显著，若效果属实可能很值得做。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch7-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch7-compare-answer" hidden><b>判准：</b>显著回答‘像不像随机噪声’，重要回答‘值不值得行动’；样本大时微小效应也会显著，样本小时大效应也可能不显著，所以两者需分别核对，并参考区间、代价与可重复性。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>统计显著不是坏事，也不该因为误读就抛弃检验。预先设定假设、报告所有结果时，p 值与区间仍是限制自我欺骗的有用工具。真正要警惕的是把显著等同于重要、把不显著等同于无效应，以及用统计技术替既有立场化妆。若研究本身有严重选择偏差或测量错误，再小的 p 值也救不了它。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>显著只说明结果不太像运气；值不值得行动，还要看效应、代价与可重复性。</p></div>
+          <form class="quickcheck" data-chapter="ch7" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某电商对一百万用户随机测试新结账页，支付成功率提高零点零二个百分点，p 值等于零点零四。团队准备全量上线，以下哪种判断最合理？</legend>
+            <label class="choice" for="q-ch7-0"><input type="radio" id="q-ch7-0" name="q-ch7" value="0"><span><b>A.</b>p 值低于零点零五，提升幅度就算很大，应尽快全量上线。</span></label>
+            <label class="choice" for="q-ch7-1"><input type="radio" id="q-ch7-1" name="q-ch7" value="1"><span><b>B.</b>大样本让微小差异也显得显著，这个 p 值对经营决策全无意义。</span></label>
+            <label class="choice" for="q-ch7-2"><input type="radio" id="q-ch7-2" name="q-ch7" value="2"><span><b>C.</b>提升多半真实，但上线与否要算增收能否盖过改版成本，并看新用户中能否重现。</span></label>
+            <label class="choice" for="q-ch7-3"><input type="radio" id="q-ch7-3" name="q-ch7" value="3"><span><b>D.</b>把显著性门槛从零点零五降到零点零一，就可替公司判断这项改版在经济上是否划算。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">某在线课程随机比较新旧视频，样本有二十万人，p 值小于零点零五，但通过率只从百分之八十升到百分之八十点五。校长该不该采购？请写出你的判断框架。</p>
+              <label class="sr-only" for="apply-ch7">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我区分了统计显著与实际收益</span></label>
+                <label class="criteria-check" for="apply-ch7-c1"><input type="checkbox" id="apply-ch7-c1" data-apply-check="1"><span>我把通过率变化换算成可比的收益</span></label>
+                <label class="criteria-check" for="apply-ch7-c2"><input type="checkbox" id="apply-ch7-c2" data-apply-check="2"><span>我提出了成本、适用人群或重复条件</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch7-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch7-apply-ref" hidden><b>参考思路：</b>参考判断：先承认提升可能不全是噪声，再算绝对收益：每一万人约多通过五十人，收益乘以每名通过者的价值，再与采购、制作和维护成本比较。还要看试验人群、课程适配及新一批学生能否重复；若收益盖不过成本，显著也不该采购。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch6">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="ch8" data-mark-read="ch7">读完这一站，去下一站 →</button>
+          </nav>
+        </section>
+
+        <section class="chapter" id="ch8" data-chapter="ch8" aria-labelledby="ch8-title">
+          <header class="chapter-head">
+            <span class="chapter-num" aria-hidden="true">08</span>
+            <div>
+              <p class="chapter-kicker">深读 8 / 8</p>
+              <h2 id="ch8-title">极端之后：回归均值与事后归因</h2>
+            </div>
+          </header>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">学校把上学期最差的二十人集中补课，这学期他们平均分提高了十分。补课真的有效吗？</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+              <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">有效，提了十分</button>
+              <button class="opening-choice" type="button" data-choice="1" aria-pressed="false">说不准，可能自然回升</button>
+              <button class="opening-choice" type="button" data-choice="2" aria-pressed="false">要看没补课的人怎样</button>
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>看到十分进步的人容易归功于补课；犹豫的人会想到，这群人本就因偶然失误跌到谷底。这里要看把极端者选出来后，即使不接受处理，下一次成绩是否也会向平均靠拢。</p>
+              <p class="opening-plain"><span>一句话先看懂</span>回归均值指一次测得的极端值在下次往往更接近平均，因为极端结果常混有偶然因素；判断干预效果需要可比对照。</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">数字现场</span><p>假设一所学校发现，期中不及格最严重的五十名学生，参加一周补课后，下次平均提高了八分。可即使没有补课，这五十人下次也很难再那么低：他们可能考前生病、失眠或分心。要知道补课有没有用，应向全部不及格学生随机提供名额，比较参加者与未参加者。若两组都提高八分左右，补课的作用就更可能是机会而不是原因。</p></aside>
+            <p class="lead">一次考砸后挨了批评，下次进步了；一次超常发挥后受了表扬，下次回落了。看起来奖惩有效，其实极端分数本就会向平常靠拢。</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">很多指标由稳定的真实水平和每次的偶然波动叠加而成。一次极端成绩，往往既反映真实水平偏高或偏低，也掺入了格外有利或不利的偶然因素。下一次，偶然因素不太可能还那么极端，成绩自然更像平常。这种统计现象叫回归均值：在某次测量中处于极端的一方，同一个体再次测量时平均而言会向总体均值靠近。它不需要任何干预。于是，挑出成绩最差的一批学生给予辅导，即使辅导毫无作用，他们下次平均也会进步；挑出最高的给予表扬，下次平均会回落。把这些变化归功于奖惩，就是忽略了挑选极端样本这件事本身。类似的还有：入选时血压最高的人复查时下降，也许只是回归均值；某地事故最多的路口装了信号灯后事故减少，也可能有同样的成分。要判断干预是否有效，应随机分组并设对照组，或比较处理组与可比的未处理组。</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>回归均值常被误解成“好运必变坏”或“极端总会回到平均”，仿佛存在一条守恒定律。它描述的是条件概率：已知某次成绩极高，下一次成绩的期望更低，主要因为促成这次异常表现的偶然成分未必重现；它不意味着每个高分者都会下降，也不解释经济增长、股价估值之类带趋势与结构变化的现象。还要注意，回归幅度与两次测量的相关性有关：若两次测量相关性较弱，极端组下次回到均值的幅度往往更大；若测量几乎完美，回归就很小。现实生活中真治疗、真学习也会改变均值水平，所以“有进步”不等于回归，关键是比较没有接受干预的可比组。</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">回归均值</span><p>仅挑上月投诉最多的十家门店开展服务培训，这个月投诉平均下降两成，未见其他对照安排。</p></div>
+                  <div class="compare-case"><span class="compare-label">干预有效</span><p>把投诉较多的四十家门店随机分成两组，一组培训，另一组照常营业，四个月后培训组投诉仍低于未培训组。</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch8-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="ch8-compare-answer" hidden><b>判准：</b>单看挑出来的极端组前后变化，很难分清自然回归与培训作用；随机分出可比对照后，若培训组仍额外改善，才有更强理由归因于培训。还要核对测量尺度与同期事件。</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">证据边界</span><p>回归均值不是“极端不会持续”，更不是否定所有进步或治疗。有些极端确实源于可改变的原因，干预也可能真实有效；只是不能只在最极端那组身上看前后变化。金融里的“均值回归”策略假设估值或收益率会回到某个历史水平，这依赖市场结构，并不由统计回归自动保证，可能长期不回归。</p></aside>
+            </div>
+          </details>
+          <div class="takeaway"><span>带走一句</span><p>挑最极端的人看下次变化，必然会看见回归；加个对照组再谈效果。</p></div>
+          <form class="quickcheck" data-chapter="ch8" novalidate>
+            <fieldset>
+              <legend><span>数据核验</span>某校把上学期期末成绩最差的二十名学生集中上晚自习，本学期他们的平均分提高了十分，学校据此认定晚自习有效。以下哪种判断最准确？</legend>
+            <label class="choice" for="q-ch8-0"><input type="radio" id="q-ch8-0" name="q-ch8" value="0"><span><b>A.</b>成绩提高十分幅度明显，晚自习的效果由此得到证明。</span></label>
+            <label class="choice" for="q-ch8-1"><input type="radio" id="q-ch8-1" name="q-ch8" value="1"><span><b>B.</b>这二十人下次成绩本就趋于向平均回升，应另设条件相近的对照或随机分组。</span></label>
+            <label class="choice" for="q-ch8-2"><input type="radio" id="q-ch8-2" name="q-ch8" value="2"><span><b>C.</b>让上学期考得最好的二十名学生也自习，若未见进步便认定晚自习无效。</span></label>
+            <label class="choice" for="q-ch8-3"><input type="radio" id="q-ch8-3" name="q-ch8" value="3"><span><b>D.</b>把分数换成标准分再比较，借以排除极端组向平均回落的效应。</span></label>
+            </fieldset>
+            <div class="check-actions">
+              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
+              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
+            </div>
+            <p class="feedback" role="status" aria-live="polite"></p>
+            <p class="explanation" hidden></p>
+          </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">市交通部门发现去年事故最多的十个路口，今年这些路口事故平均少了两成，准备宣称‘专项整治见效’。你要怎样追问，才能判断其中有多少可能来自回归均值或别的原因？</p>
+              <label class="sr-only" for="apply-ch8">我的独立判断</label>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我指出了极端组下次自然回落的可能</span></label>
+                <label class="criteria-check" for="apply-ch8-c1"><input type="checkbox" id="apply-ch8-c1" data-apply-check="1"><span>我提出了可比对照或多年趋势的证据</span></label>
+                <label class="criteria-check" for="apply-ch8-c2"><input type="checkbox" id="apply-ch8-c2" data-apply-check="2"><span>我区分了自然回落与整治额外效果</span></label>
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch8-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="ch8-apply-ref" hidden><b>参考思路：</b>参考判断：先问这十个路口去年事故是否因偶然因素偏高，再查同期有没有其他变化。可比较未整治但去年同样事故偏多的路口，或按可比性选对照并看多年趋势；若整治组降幅与对照组接近，就可能只是向常态回落，未必是整治之功。</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+            <button class="ghost-btn station-prev" type="button" data-go="ch7">← 上一站</button>
+            <button class="primary-btn station-next" type="button" data-go="notes" data-mark-read="ch8">去写三句话手记 →</button>
+          </nav>
+        </section>
 <section class="commons-lab lab-axis" id="lab-axis" aria-labelledby="lab-axis-title">
   <p class="lab-eyebrow">动手实验 · 数字现场</p>
   <h2 id="lab-axis-title">同一组数字，换条纵轴就“差距惊人”？</h2>
@@ -888,261 +2077,7 @@ textarea:focus-visible {
   <p class="lab-note">实验数据为教学假设。柱高按「数值减纵轴起点」缩放；实际比较应回到原始数值，并检查纵轴是否从零开始、刻度是否连续。</p>
 </section>
 
-        <section class="chapter" id="ch1" data-chapter="ch1" aria-labelledby="ch1-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">01</span>
-            <div>
-              <p class="chapter-kicker">深读 1 / 8</p>
-              <h2 id="ch1-title">样本从哪来：被问到的人能代表谁？</h2>
-            </div>
-          </header>
-          <p class="lead">一场投票有几万人参与，结论就能代表所有人吗？先别数人头，追问谁被抽中、谁有机会作答、谁又被系统漏掉。</p>
-          <p class="body-text">统计想用一小群人推断一个更大的总体，前提是这群人能代表后者。“总体”是要下结论的全部对象，“抽样框”是真正有机会被抽中的名单。若名单缺了某类人，或在名单内某些人更容易作答，样本就会系统性偏离，这就是选择偏差。偏差不会因为样本变大而自动抵消：把同样偏斜的抽样重复很多次，只是把同一个错误说得更精确。随机抽样让每个单位有已知的入样概率，使抽样误差可以估计，但它只管住抽签这一步；拒访、失联与不作答还会引入第二道缺口。即便抽签完全随机，最终答上来的人也可能只是其中一个特殊子集。事后按年龄、性别加权能修补一部分已知的结构失衡，却修不回那些在关键态度上不同、又系统缺席的人。所以看到比例，先问总体是谁、名单从哪来、回应率多少。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>常听到一句反驳：“可我们有一万份回答。”样本量决定的是抽签带来的随机误差，选择机制决定的是系统性偏差，二者要分开记账。概率抽样给每个单位一张中奖概率已知的彩票，因此能用公式估计误差；自愿投票、街访、网络弹窗属于非概率抽样，参与概率未知，通常只能谨慎地推断到“愿意参与的那类人”。这并不意味着它们毫无价值：发现新问题、搜集具体体验时，非概率样本可能很合适；一旦要报告全体人群的比例，就得拿出覆盖与无应答的证据。随机抽样本身也不是保险，拒答者若与应答者不同，同样会把结果扭偏。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>一家健身房在离店出口请会员填满意度问卷，九成填表者给出好评。愿意停下来填表的多是时间宽裕、体验不错的会员；已经退卡的人收不到邀请，赶着接孩子的多半摆手走开。即使回收两千份，它描述的也只是愿意填写的那类会员。要了解全体会员的续费意愿，需要从完整名单随机抽取，并设法了解未回应者和已流失者。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>选择偏差说明样本如何偏，却不等于某次调查一定错了。有些偏差可用已知人口构成加权校正，有些方向无法从数据确定。也不能把不合预期的民调一律称为偏差，应先看抽样框、回应率和加权，再找独立调查验证。样本小但随机，仍可能给出较宽却合理的区间；样本大而自选，不会自动作数。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>先问谁被漏掉，再问有多少人回答；规模弥补不了选择。</p></div>
-          <form class="quickcheck" data-chapter="ch1" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某市在政务 App 弹出问卷，问居民对新建垃圾焚烧厂的看法，两天收到十二万份，六成反对。以下哪种解读最恰当？</legend>
-            <label class="choice" for="q-ch1-0"><input type="radio" id="q-ch1-0" name="q-ch1" value="0"><span><b>A.</b>App 用户基数庞大，十二万份问卷可反映全市居民的想法。</span></label>
-            <label class="choice" for="q-ch1-1"><input type="radio" id="q-ch1-1" name="q-ch1" value="1"><span><b>B.</b>问卷收到六成反对，全市真实反对比例自然也在六成上下。</span></label>
-            <label class="choice" for="q-ch1-2"><input type="radio" id="q-ch1-2" name="q-ch1" value="2"><span><b>C.</b>愿意打开 App 填答的居民更关心议题，结果只反映这部分回应者的情况。</span></label>
-            <label class="choice" for="q-ch1-3"><input type="radio" id="q-ch1-3" name="q-ch1" value="3"><span><b>D.</b>把问卷转发到更多非 App 用户群里，才可消除参与者的自我选择。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
 
-        <section class="chapter" id="ch2" data-chapter="ch2" aria-labelledby="ch2-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">02</span>
-            <div>
-              <p class="chapter-kicker">深读 2 / 8</p>
-              <h2 id="ch2-title">说“平均”之前，先问是哪种平均数</h2>
-            </div>
-          </header>
-          <p class="lead">同一张工资单可以算出好几个“平均”。它们并非谁算错了，而是在回答不同的问题；麻烦始于把其中一个答案偷换成另一个。</p>
-          <p class="body-text">算术平均数把每个数值都计入总和，回答的是“如果总量平均分给每个单位，每份是多少”。它适合估算总薪酬、总产量或人均负荷，却会被极端值显著拉动：少数天价收入能把平均值抬到远高于多数人的水平。中位数只问排序后谁站在中间，回答的是“典型单位处在什么位置”，因此对尾部极端值稳健，却完全不理会极端值究竟有多极端。众数告诉你最常见的一档，在薪酬分档、商品尺码这类聚集分布中有用。三者分歧最大的时候，正是分布歪斜的时候：右偏的长尾把均值向右拉，中位数相对靠左。三者没有绝对的优劣。所以“平均”本身不是错误，错误是把均值当作典型值，或用中位数回避总量问题。报告收入差距时，还应补充分位数与尾部比例，而不是只交出一个代表数。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>均值与中位数谁更“真实”，取决于你要回答什么，而且二者都可能遗漏形状：两组人可以有相同的均值与中位数，一组高度集中，另一组两端分化。比较时要同时看离散程度与分位数。还有两点容易混淆。第一，加权平均并非作弊：各校人数不同的升学率，要按人数加权；简单平均每所学校的比率，会高估小学校的实际影响。第二，“平均工资高于中位数”本身不证明分配不公，它只说明分布右偏；要讨论公平，还需知道各分位薪酬、最低工资与劳动时长。均值有用、中位数稳健，但没有任何单一数字能独自讲清一个分布。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>十一名员工里，十人月薪九千元，一名负责人月薪七万五千元。销售总监说“我们平均月薪一万五千元”，算术上没错：十六万五千除以十一。可中位数是九千元，多数人离“平均”很远。再报出最小值、四分位和人数，读者能看出这是一人被拉高的分布，而不是大家普遍拿一万五。招聘时只引用均值未必撒谎，却足以让人误解工资水平。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>中位数不是万能的“真话平均数”：它可能掩盖尾部有多长、总量有多大，也不适合估算总预算。均值也不总在美化，左偏分布里它会低于中位数。还要提防“平均”跨过人群：平均每个家庭的孩子数，不能直接读成典型家庭。先看清统计单位、分布形状与问题，再判断哪个数答得了这问。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>均值说明总量分摊到每个单位有多少，中位数说明典型位置在哪；先问问题再选数。</p></div>
-          <form class="quickcheck" data-chapter="ch2" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某公司年报称员工人均年薪四十万元，薪酬中位数为二十五万元，并说明少数高管收入大幅拉高了总额。以下哪种理解最准确？</legend>
-            <label class="choice" for="q-ch2-0"><input type="radio" id="q-ch2-0" name="q-ch2" value="0"><span><b>A.</b>两个数字能够同时成立：均值反映总薪酬摊到每人，中位数更贴近典型员工。</span></label>
-            <label class="choice" for="q-ch2-1"><input type="radio" id="q-ch2-1" name="q-ch2" value="1"><span><b>B.</b>均值比中位数高出这么多，等于公司在汇总薪酬时把高管收入重复计算了一遍。</span></label>
-            <label class="choice" for="q-ch2-2"><input type="radio" id="q-ch2-2" name="q-ch2" value="2"><span><b>C.</b>中位数对极端值稳健，用来估算公司薪酬总支出比均值更可靠。</span></label>
-            <label class="choice" for="q-ch2-3"><input type="radio" id="q-ch2-3" name="q-ch2" value="3"><span><b>D.</b>两个数差距悬殊，其中至少有一个数在计算时出了差错。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
-
-        <section class="chapter" id="ch3" data-chapter="ch3" aria-labelledby="ch3-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">03</span>
-            <div>
-              <p class="chapter-kicker">深读 3 / 8</p>
-              <h2 id="ch3-title">柱子的高矮：截断纵轴怎样改写观感</h2>
-            </div>
-          </header>
-          <p class="lead">同样是从每万人三点一例降到二点五例，一张图几乎看不出变化，另一张却像断崖下跌。坐标轴不是中立的背景，它参与了叙事。</p>
-          <p class="body-text">图表之所以有力，是因为眼睛擅长比较长度和面积；也正因如此，尺度的一点点改动就能改写观感。柱状图用柱子长度编码数量，若纵轴不从零开始，柱子只剩数值的一部分：从九十到一百、一百一十的两根柱子，会被画成大致一比二，而真实数值只差约一成，视觉比例并不对应数据比例。更常见的是把零起点往上挪到接近最小值，让本来细小的差距显得惊人。折线图主要展示时点之间的变化，纵轴不从零起步有时是合理的，但必须清楚标出起点；同样的十万元增长，在从零开始的图上很平缓，在截断图上可以十分陡峭。此外，图标若同时拉长和拉宽，面积会按比例被二次放大；三维饼图把圆面压扁，会让切片的视觉比例失真。读图先看基线、单位和标尺，再感受它想让你相信什么。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>零起点对不同图形有不同意义。柱长、面积用来代表量，零是自然参照；折线强调趋势，有时裁掉一段高位刻度反而便于看清波动。因此“截断即说谎”也是过度简化：关键在是否标明、是否拿被放大的柱高或面积暗示倍数。另一个易混点是绝对差与相对差：涨十万元，对一百万元是一成，对十万元却是翻倍，两者服务于不同问题。双纵轴尤其需要警惕，左右两轴可以各自选择刻度与零点，让本来无关的两条曲线看起来同涨同跌。看到双轴，不妨先追问两轴的单位、范围与零点各是什么，再决定两条线是否真的可比。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>一家公司说新包装让月销量“几乎翻番”，配图两根柱，一根到顶，另一根约及其半高。细看纵轴从八万件起：旧包装九万件，新包装十万件，真实增幅约为一成。图没有改动数字，只是切掉了共同的八万件底座。换成从零开始，两柱几乎一样高；在旁边标出“十万件里多卖了一万件”，读者才能自己判断这点增长值不值得庆祝。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>截断不等于造假：展示股价的日常波动时，从非零刻度画线常比从零开始更清楚。问题出在做柱形比较却隐去截断、用面积放大差异，或拿被截过的图暗示倍数。也不能因为图形夸张就否定原始数据，应回到表格重算差值与百分比。还要当心小样本：波动很大时，陡峭的折线可能只是噪声。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>读图先看坐标轴从哪里起步、用什么编码数量，再评价变化大小。</p></div>
-          <form class="quickcheck" data-chapter="ch3" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某地发布折线图：交通事故死亡人数由去年三百人降至今年二百九十人，纵轴从二百八十起，曲线几乎垂直下落。以下哪种评价最恰当？</legend>
-            <label class="choice" for="q-ch3-0"><input type="radio" id="q-ch3-0" name="q-ch3" value="0"><span><b>A.</b>曲线几乎垂直下落，照图读数事故死亡人数比去年减少约三成，降势迅猛。</span></label>
-            <label class="choice" for="q-ch3-1"><input type="radio" id="q-ch3-1" name="q-ch3" value="1"><span><b>B.</b>纵轴从二百八十起等于篡改数据，这张图缺少价值，难以确切证明事故在下降。</span></label>
-            <label class="choice" for="q-ch3-2"><input type="radio" id="q-ch3-2" name="q-ch3" value="2"><span><b>C.</b>折线图理当从零起画，柱状图才适合截断纵轴来突出变化。</span></label>
-            <label class="choice" for="q-ch3-3"><input type="radio" id="q-ch3-3" name="q-ch3" value="3"><span><b>D.</b>实际降幅约百分之三，陡峭观感源于截断纵轴，读前应核对刻度。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
-
-        <section class="chapter" id="ch4" data-chapter="ch4" aria-labelledby="ch4-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">04</span>
-            <div>
-              <p class="chapter-kicker">深读 4 / 8</p>
-              <h2 id="ch4-title">相关不是因果：先看方向，再找第三个变量</h2>
-            </div>
-          </header>
-          <p class="lead">冰淇淋卖得越多，溺水也越多，要不要禁售冰淇淋？统计能告诉你它们如何同行，却不能替你指定谁推了谁。</p>
-          <p class="body-text">两个变量一起变化时，我们说它们相关。它可能来自因果：A 改变导致 B 改变；也可能是反向因果，B 才是推动 A 的一方；还可能是共同原因 C 同时推动二者。除此之外，样本选择、巧合与人为的数据整理也会制造关联。观察到相关，首先要问有没有时间先后与合理机制，其次问是否存在能同时解释两者的第三变量。以冰淇淋和溺水为例，炎热的夏天同时让人买冷饮和下水游泳，这个共同原因就足以解释表面上的同向变化，无需假设吃冰淇淋导致溺水。统计检验能估计关联是否可能只是随机波动，却不能代替对因果结构的判断。要检验一个因果假设，随机对照实验通常更有力：随机分配让已知和未知的干扰因素在长期平均上可比。若实验不可行或不道德，可借助自然实验、工具变量、前后追踪等设计，但每种都要付出额外假设。相关仍是重要线索，它帮助提出假设，而不是自动签发因果证书。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>相关与回归的强弱也要分开理解。相关系数只衡量线性关联的紧密程度与方向，接近零不等于毫无关系，可能只是非线性或取值范围太窄。回归系数说的是“一个变量高一些，另一个平均高多少”，它同样会受混淆变量、测量误差与极端值影响；拟合度高只说明模型适合这份数据，不说明模型就是对的。还有一个反直觉的边界：控制变量并非越多越好。若控制了位于因果链中间的变量，可能把真实效应挡住；控制共同结果，甚至可能凭空制造出关联。因此“多元回归已经控制”不是结论，仍需说明控制了什么、为什么控、以及因果方向是否可信。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>一所中学发现，参加课后体育队的学生平均成绩更高。是运动提分吗？这些学生也可能本来作息更规律、家庭支持更足；或者成绩好的学生更愿意报名球队。若只统计坚持到毕业的队员，中途退出者的成绩还会消失，关联被放大。要靠近因果，可看抽签入队的学生，追踪他们与未入队者前后的变化，并追问：如果运动真有效，机制是什么？</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>说相关不等于因果，不等于所有相关都是巧合，更不是说观察性研究毫无价值。吸烟与肺癌的关联主要来自观察性证据，但结合时间顺序、剂量反应与多类研究，其因果判断可以相当有力。随机化也只是较强的设计之一。反过来，一项随机试验达到显著，也不能断言干预对所有人都有效。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>相关负责提示线索，因果要靠设计、时间顺序与机制共同支撑。</p></div>
-          <form class="quickcheck" data-chapter="ch4" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某健康 App 统计发现，每天走一万步以上的用户住院风险更低；但这些人也更年轻、吸烟更少、收入更高。以下哪种解读最稳妥？</legend>
-            <label class="choice" for="q-ch4-0"><input type="radio" id="q-ch4-0" name="q-ch4" value="0"><span><b>A.</b>步数越多住院越少，把每日步数提到一万会大幅降低住院风险。</span></label>
-            <label class="choice" for="q-ch4-1"><input type="radio" id="q-ch4-1" name="q-ch4" value="1"><span><b>B.</b>步数多的人更年轻、少吸烟，这层关联部分源于这些差异。</span></label>
-            <label class="choice" for="q-ch4-2"><input type="radio" id="q-ch4-2" name="q-ch4" value="2"><span><b>C.</b>住院风险低的人本就有精力多走路，这层关联缺少参考价值。</span></label>
-            <label class="choice" for="q-ch4-3"><input type="radio" id="q-ch4-3" name="q-ch4" value="3"><span><b>D.</b>年龄、吸烟和收入既已解释关联，步数与住院风险之间便再无相关性。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
-
-        <section class="chapter" id="ch5" data-chapter="ch5" aria-labelledby="ch5-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">05</span>
-            <div>
-              <p class="chapter-kicker">深读 5 / 8</p>
-              <h2 id="ch5-title">百分比与百分点：分母换了，故事就换了</h2>
-            </div>
-          </header>
-          <p class="lead">某药把风险降低三成，听起来很多；换成绝对数字，每万人也许只少发生一例。百分比没有说谎，变的是底座。</p>
-          <p class="body-text">“降低了百分之三十”和“降低了三十个百分点”，是两种不同的陈述。前者是相对变化：变化量除以原来的数值；后者是绝对差，两个已经用百分数表示的数相减。假设风险从百分之二降到百分之一点四，相对下降三成，绝对下降零点六个百分点。两个数都对，但前者看着更有力，后者更接近个人实际少承担的风险。判断一个百分比，必须找到分母：说的是全体居民还是就诊者？按每千人还是每十万人计？一个城市某类案件从两起变成四起，相对翻倍，但每十万人可能只多出零点几起。发生率本身很低时，相对变化很容易被读成“很常见”。同样，“便宜了百分之二十”与“多出百分之二十”并不对称；五百元降价四成再涨回四成，也回不到原价。读百分比，先补出“谁的百分之几、相对于什么、总量多大”。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>分母还会在汇总时悄悄换人。假设甲校理科与文科的升学率都高于乙校，合并计算后甲校却更低：可能是乙校考生中升学率本就较高的科类占比更大。这不是算术错误，而是不同子群的权重不同，整体率把权重变化混进了比较，常被称为辛普森悖论。所以比较机构或地区时，要看分领域数据与人群构成，不能只比一个总分。另一个边界是：绝对差异小并不自动意味着可以忽略。罕见但后果极重的事件，或成本极低的干预，仍可能值得做；决策要把绝对风险、代价与不确定性放在一起看，而不是只挑相对数或绝对数里顺耳的那一个。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>某筛查项目宣称把重症死亡率降低四分之一，海报上是一条陡降曲线。追问绝对值：某年龄组十年内每二千人约四人死于此病，降四分之一后约三人。相对降幅不假，但对普通人，绝对风险只从千分之二降到千分之一点五。若筛查还带来误诊和过度治疗的代价，净收益就更需算清；把绝对人数也写在海报上，才看得出“四分之一”的分量。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>绝对风险小，不应被用来淡化严重疾病的威胁，也不能据此说干预毫无价值；是否值得做，取决于疾病负担、副作用、成本与个人处境。反过来，相对变化不能因为“听起来大”就被说成操纵：基线很小而增长很快时，用相对数描述速度并无不妥。要避免的只是把相对变化当作绝对量来读。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>百分比回答相对原来变了多少；先找分母与绝对量，再问感受是否匹配。</p></div>
-          <form class="quickcheck" data-chapter="ch5" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某地新规实施后，某种事故率从每万辆两次降到一点五次。海报写‘事故率下降两成五’，有人反驳‘每万辆只少零点五次，几乎没变’。以下哪种理解最准确？</legend>
-            <label class="choice" for="q-ch5-0"><input type="radio" id="q-ch5-0" name="q-ch5" value="0"><span><b>A.</b>相对降了约两成五，按数值只少每万辆零点五次，两个数都对。</span></label>
-            <label class="choice" for="q-ch5-1"><input type="radio" id="q-ch5-1" name="q-ch5" value="1"><span><b>B.</b>海报把两成五算错了，正确说法仅能是每万辆减少零点五次，谈不上改善。</span></label>
-            <label class="choice" for="q-ch5-2"><input type="radio" id="q-ch5-2" name="q-ch5" value="2"><span><b>C.</b>反驳者只盯着零点五次，却不知基数一大，这已算非常可观的改善。</span></label>
-            <label class="choice" for="q-ch5-3"><input type="radio" id="q-ch5-3" name="q-ch5" value="3"><span><b>D.</b>事故率本就偏低，零点五次和两成五都指向问题轻微，不妨暂不理会。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
-
-        <section class="chapter" id="ch6" data-chapter="ch6" aria-labelledby="ch6-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">06</span>
-            <div>
-              <p class="chapter-kicker">深读 6 / 8</p>
-              <h2 id="ch6-title">没进表的人：幸存者偏差与缺失的数据</h2>
-            </div>
-          </header>
-          <p class="lead">有些数据不是随机缺席的。被淘汰的、退出的、没回来的，往往最能说明问题；只统计还在场的，平均值会替你筛选世界。</p>
-          <p class="body-text">统计表只记录被观测到的单位，但结论常常取决于谁没被观测到。这类问题常被笼统称为幸存者偏差：我们只看见还活着、还在营业、还愿意作答的对象，却据此推断全体。二战中，统计学家沃尔德分析返航飞机的受损记录时，必须考虑被击落的飞机根本不会出现在数据里，因此不能直接由返航机哪里弹孔多，推出哪里最该加固。这个逻辑也出现在别处：总结成功创业者的共同习惯，却找不到已经倒闭的公司；评价一种治疗方案，却只复诊了感觉良好的人；比较老建筑与新建材的寿命，却忘了旧时失修的房子早已被拆。存活下来本身就是一道筛选。更一般地说，缺失数据若与结果无关，删去影响不大；若较差的、较忙的、已退出的对象更容易缺失，剩下的样本就会显得比真实情况更好。关键不只是还剩多少人，而是离开的人是否与留下的人不同。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>缺失数据可以分为几种情形：完全随机缺失，比如测量时随手丢了一张随机记录；在控制已测变量后随机缺失；以及与结果本身有关，例如病情恶化者更可能退出试验。前两种尚可用统计方法校正，最后一种最难，因为从数据本身往往看不出规律。临床试验因此强调意向性分析：按最初随机分组来比较，而不是只分析坚持完成治疗的人，否则“能坚持”这一条件会破坏随机分组带来的可比性。也要与抽样偏差区分：后者发生在进入研究之前，幸存者偏差发生在进入之后、被看见之前。处理办法不是背名称，而是追问：谁会消失？消失与结局有关吗？有没有独立来源补上这些人的信息？</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>一家培训机构宣称：坚持上完课程的学员里，九成在三个月内找到对口工作。数字也许属实，却漏了几批人：报名后没来上课的、中途退费的、结课但一直没回访到的。那些最需要帮助的人，可能恰恰最早离开。只有追踪最初报名名单上所有人的就业结果，才能估计课程效果。只看“坚持到底的人”，等于让毕业门槛替学校挑了学员。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>幸存者偏差不是说成功经验都不可信；若目标就是“已经做成的人如何继续做成”，只看他们并无问题，错在把结论推广到全体想入局者。缺失数据也不必然致偏：流失与结果无关且比例很小时，影响有限。我们很少确知缺失机制，只能靠追踪、敏感性分析与多来源核对来收紧判断。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>先问谁没有出现在数据里，再问剩下的人能代表谁。</p></div>
-          <form class="quickcheck" data-chapter="ch6" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某租房平台称，连续使用平台五年以上的房东平均出租周期更短、满意度更高；期间也有大量房东下架房源退出。以下哪种质疑最切中问题？</legend>
-            <label class="choice" for="q-ch6-0"><input type="radio" id="q-ch6-0" name="q-ch6" value="0"><span><b>A.</b>满意度是主观评分，不如换成出租天数等客观指标来得可靠。</span></label>
-            <label class="choice" for="q-ch6-1"><input type="radio" id="q-ch6-1" name="q-ch6" value="1"><span><b>B.</b>平台改去比较新房东与老房东的满意度评分，方可补回中途退出者的信息缺口。</span></label>
-            <label class="choice" for="q-ch6-2"><input type="radio" id="q-ch6-2" name="q-ch6" value="2"><span><b>C.</b>调查对象是连续经营五年以上的房东，样本够稳定，能够反映平台全体房东。</span></label>
-            <label class="choice" for="q-ch6-3"><input type="radio" id="q-ch6-3" name="q-ch6" value="3"><span><b>D.</b>中途退出者不在统计之列，留下者更懂经营，结论应回到全部初始房东。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
-
-        <section class="chapter" id="ch7" data-chapter="ch7" aria-labelledby="ch7-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">07</span>
-            <div>
-              <p class="chapter-kicker">深读 7 / 8</p>
-              <h2 id="ch7-title">显著不等于重要：p 值、效应量与多重比较</h2>
-            </div>
-          </header>
-          <p class="lead">样本加到足够大，几乎任何微小差异都可能变得“显著”。可显著只说明差异不太像运气，没说明差异有多大、值不值得在意。</p>
-          <p class="body-text">假设检验先设一个原假设，例如新方法与旧方法真效果相同，再问：如果原假设成立，出现当前这么大或更大的差异有多常见？这个概率就是 p 值。它衡量数据与原假设的相容程度，不是原假设为真的概率，也不是效应有多大的刻度。约定俗成的零点零五只是一条决策线，不是自然分界。样本量越大，抽样波动越小，哪怕实际只快零点一秒、只多零点二分，也可能得到很小的 p 值；反过来，样本太小，真正有用的效果也可能被噪声淹没。所以读到“显著”，要紧接着问效应量多大、置信区间在哪、结论对现实意味着什么。另一个常见问题是多重比较：同时检验二十个无关指标，即使一切都没效果，按零点零五的标准也期望出现一个“显著”结果；研究者若试过许多分析路径只报告显著的那条，误报会更多。预注册、多重比较校正与独立重复，都是为选择性报告设防。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>置信区间给出估计的不确定范围：若把同样的抽样与估计程序一遍遍重复，约百分之九十五的区间会盖住真实值。它不等于“真实值有百分之九十五的概率落在这个区间”，除非采用贝叶斯解释并说明先验。区间比一个显著性判断给得更多：效应可能很大也可能很小，就看范围宽窄。另一个易混点是“不显著”：它可能意味着效应为零，也可能只是样本太小、区间宽得装得下重要效果。贝叶斯方法能给出给定数据后参数的概率，但结论依赖先验与模型，并不自动更客观。无论哪一流派，单次研究的 p 值或区间都不该被孤立解读，还要看设计、偏倚风险与重复结果。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>假设一家公司测试新按钮颜色，发现红色比蓝色把点击率提高零点三个百分点，p 值小于零点零五。差异很可能不是纯噪声，但值不值得为此改版？算收益要乘以流量与每次点击的价值，再扣开发、测试与维护成本；还要检查它是否只是在截取的一周里有效。若团队其实试了十种颜色，只报告显著的那一种，这个 p 值就更需要打折扣。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>统计显著不是坏事，也不该因为误读就抛弃检验。预先设定假设、报告所有结果时，p 值与区间仍是限制自我欺骗的有用工具。真正要警惕的是把显著等同于重要、把不显著等同于无效应，以及用统计技术替既有立场化妆。若研究本身有严重选择偏差或测量错误，再小的 p 值也救不了它。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>显著只说明结果不太像运气；值不值得行动，还要看效应、代价与可重复性。</p></div>
-          <form class="quickcheck" data-chapter="ch7" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某电商对一百万用户随机测试新结账页，支付成功率提高零点零二个百分点，p 值等于零点零四。团队准备全量上线，以下哪种判断最合理？</legend>
-            <label class="choice" for="q-ch7-0"><input type="radio" id="q-ch7-0" name="q-ch7" value="0"><span><b>A.</b>p 值低于零点零五，提升幅度就算很大，应尽快全量上线。</span></label>
-            <label class="choice" for="q-ch7-1"><input type="radio" id="q-ch7-1" name="q-ch7" value="1"><span><b>B.</b>大样本让微小差异也显得显著，这个 p 值对经营决策全无意义。</span></label>
-            <label class="choice" for="q-ch7-2"><input type="radio" id="q-ch7-2" name="q-ch7" value="2"><span><b>C.</b>提升多半真实，但上线与否要算增收能否盖过改版成本，并看新用户中能否重现。</span></label>
-            <label class="choice" for="q-ch7-3"><input type="radio" id="q-ch7-3" name="q-ch7" value="3"><span><b>D.</b>把显著性门槛从零点零五降到零点零一，就可替公司判断这项改版在经济上是否划算。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
-
-        <section class="chapter" id="ch8" data-chapter="ch8" aria-labelledby="ch8-title">
-          <header class="chapter-head">
-            <span class="chapter-num" aria-hidden="true">08</span>
-            <div>
-              <p class="chapter-kicker">深读 8 / 8</p>
-              <h2 id="ch8-title">极端之后：回归均值与事后归因</h2>
-            </div>
-          </header>
-          <p class="lead">一次考砸后挨了批评，下次进步了；一次超常发挥后受了表扬，下次回落了。看起来奖惩有效，其实极端分数本就会向平常靠拢。</p>
-          <p class="body-text">很多指标由稳定的真实水平和每次的偶然波动叠加而成。一次极端成绩，往往既反映真实水平偏高或偏低，也掺入了格外有利或不利的偶然因素。下一次，偶然因素不太可能还那么极端，成绩自然更像平常。这种统计现象叫回归均值：在某次测量中处于极端的一方，同一个体再次测量时平均而言会向总体均值靠近。它不需要任何干预。于是，挑出成绩最差的一批学生给予辅导，即使辅导毫无作用，他们下次平均也会进步；挑出最高的给予表扬，下次平均会回落。把这些变化归功于奖惩，就是忽略了挑选极端样本这件事本身。类似的还有：入选时血压最高的人复查时下降，也许只是回归均值；某地事故最多的路口装了信号灯后事故减少，也可能有同样的成分。要判断干预是否有效，应随机分组并设对照组，或比较处理组与可比的未处理组。</p>
-          <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>回归均值常被误解成“好运必变坏”或“极端总会回到平均”，仿佛存在一条守恒定律。它描述的是条件概率：已知某次成绩极高，下一次成绩的期望更低，主要因为促成这次异常表现的偶然成分未必重现；它不意味着每个高分者都会下降，也不解释经济增长、股价估值之类带趋势与结构变化的现象。还要注意，回归幅度与两次测量的相关性有关：若两次测量相关性较弱，极端组下次回到均值的幅度往往更大；若测量几乎完美，回归就很小。现实生活中真治疗、真学习也会改变均值水平，所以“有进步”不等于回归，关键是比较没有接受干预的可比组。</p></div>
-          <aside class="example"><span class="example-tag">数字现场</span><p>假设一所学校发现，期中不及格最严重的五十名学生，参加一周补课后，下次平均提高了八分。可即使没有补课，这五十人下次也很难再那么低：他们可能考前生病、失眠或分心。要知道补课有没有用，应向全部不及格学生随机提供名额，比较参加者与未参加者。若两组都提高八分左右，补课的作用就更可能是机会而不是原因。</p></aside>
-          <aside class="boundary"><span class="boundary-tag">证据边界</span><p>回归均值不是“极端不会持续”，更不是否定所有进步或治疗。有些极端确实源于可改变的原因，干预也可能真实有效；只是不能只在最极端那组身上看前后变化。金融里的“均值回归”策略假设估值或收益率会回到某个历史水平，这依赖市场结构，并不由统计回归自动保证，可能长期不回归。</p></aside>
-          <div class="takeaway"><span>带走一句</span><p>挑最极端的人看下次变化，必然会看见回归；加个对照组再谈效果。</p></div>
-          <form class="quickcheck" data-chapter="ch8" novalidate>
-            <fieldset>
-              <legend><span>数据核验</span>某校把上学期期末成绩最差的二十名学生集中上晚自习，本学期他们的平均分提高了十分，学校据此认定晚自习有效。以下哪种判断最准确？</legend>
-            <label class="choice" for="q-ch8-0"><input type="radio" id="q-ch8-0" name="q-ch8" value="0"><span><b>A.</b>成绩提高十分幅度明显，晚自习的效果由此得到证明。</span></label>
-            <label class="choice" for="q-ch8-1"><input type="radio" id="q-ch8-1" name="q-ch8" value="1"><span><b>B.</b>这二十人下次成绩本就趋于向平均回升，应另设条件相近的对照或随机分组。</span></label>
-            <label class="choice" for="q-ch8-2"><input type="radio" id="q-ch8-2" name="q-ch8" value="2"><span><b>C.</b>让上学期考得最好的二十名学生也自习，若未见进步便认定晚自习无效。</span></label>
-            <label class="choice" for="q-ch8-3"><input type="radio" id="q-ch8-3" name="q-ch8" value="3"><span><b>D.</b>把分数换成标准分再比较，借以排除极端组向平均回落的效应。</span></label>
-            </fieldset>
-            <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
-              <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
-              <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
-            </div>
-            <p class="feedback" role="status" aria-live="polite"></p>
-            <p class="explanation" hidden></p>
-          </form>
-        </section>
 
       <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
         <p class="eyebrow">合上书，留三句话</p>
@@ -1155,15 +2090,19 @@ textarea:focus-visible {
           <span data-refit-note-status aria-live="polite">手记只保存在本机浏览器</span>
           <button class="text-btn" type="button" data-refit-note-clear="commons-stats-lies-note">清空手记</button>
         </div>
+        <nav class="station-nav" aria-label="完成阅读">
+          <button class="ghost-btn station-prev" type="button" data-go="ch8">← 回到第 8 站</button>
+          <a class="primary-btn station-finish" href="../../index.html">完成本轮，回书房 →</a>
+        </nav>
       </section>
     </article>
   </div>
 </main>
 <footer class="site-footer">
   <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
-  <span><a href="../../index.html">← 返回交互式书房</a> · 8 个深读章节 / 8 道理解题</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · 8 个深读章节 / 8 道理解题 / 8 个迁移练习</span>
 </footer>
-<script>window.COMMONS_BOOK = {"progressKey": "commons-stats-lies-progress", "quizVersion": "bb07312a29bd", "chapters": [{"id": "ch1", "title": "样本从哪来：被问到的人能代表谁？", "answer": 2, "explain": "十二万份能压低随机波动，却改变不了谁更容易进入样本。政务 App 用户本就偏特定人群，愿意点开并填写的人又可能更关心焚烧厂选址，所以六成反对只描述回应者。扩大推送渠道若不采用概率抽样、不追踪未回应者，自我选择仍会存在；样本规模替不了代表性。", "hint": "先看这份大样本是怎么来的：谁更可能看到弹窗，谁又更愿意停下来填写？", "options": ["App 用户基数庞大，十二万份问卷可反映全市居民的想法。", "问卷收到六成反对，全市真实反对比例自然也在六成上下。", "愿意打开 App 填答的居民更关心议题，结果只反映这部分回应者的情况。", "把问卷转发到更多非 App 用户群里，才可消除参与者的自我选择。"], "optionFeedback": ["用户规模大不等于样本随机：看到弹窗并自愿填写的人，与全体居民在关注议题上可能不同。", "把回应者中的六成直接当成全市比例，忽略了 App 覆盖范围和自愿填答造成的选择偏差。", "对：回应者经过双重筛选，结论只能描述愿意填答的这部分人，推断全市仍需概率抽样。", "增加转发渠道只能让更多人有机会点开，无法消除积极参与者与沉默居民之间的系统差异。"]}, {"id": "ch2", "title": "说“平均”之前，先问是哪种平均数", "answer": 0, "explain": "均值等于薪酬总额除以人数，少数高管薪酬计入总额后把它抬高；中位数只取排序居中的薪酬，不受极端值大小影响。两者从同一份数据算出，可以同时正确，差距恰恰提示分布右偏。中位数看典型位置，不反映总支出规模；用均值估算总量更合适，年报同时给出两项反而更完整。", "hint": "先分别想清均值由什么除以什么得到，中位数排序后站在什么位置，再判断它们是否矛盾。", "options": ["两个数字能够同时成立：均值反映总薪酬摊到每人，中位数更贴近典型员工。", "均值比中位数高出这么多，等于公司在汇总薪酬时把高管收入重复计算了一遍。", "中位数对极端值稳健，用来估算公司薪酬总支出比均值更可靠。", "两个数差距悬殊，其中至少有一个数在计算时出了差错。"], "optionFeedback": ["对：均值对应总量分摊，中位数对应典型位置，两者回答不同问题。", "高管薪酬是真实计入总额的，不需要靠重复计算来解释均值偏高；分布右偏就能说明。", "中位数擅长描述典型水平，却不反映尾部有多大，估算薪酬总支出要看总额或均值。", "算术规则不同不代表数据有误：同一组薪酬本来就能算出不同的均值与中位数。"]}, {"id": "ch3", "title": "柱子的高矮：截断纵轴怎样改写观感", "answer": 3, "explain": "三百降到二百九十，实际只减少十人，降幅约百分之三。纵轴从二百八十起，把十人的落差放进二十格的量程里，斜率被放大成陡降。截断起点标注清楚后，折线图有时仍可用来观察波动，不宜直接扣上篡改数据的帽子；柱状图用长度表示总量时通常才更该从零起。读图要回到数字与刻度。", "hint": "先拿两个原始数字算实际降幅，再看纵轴起点改变了什么：折线高度和真实降幅是一回事吗？", "options": ["曲线几乎垂直下落，照图读数事故死亡人数比去年减少约三成，降势迅猛。", "纵轴从二百八十起等于篡改数据，这张图缺少价值，难以确切证明事故在下降。", "折线图理当从零起画，柱状图才适合截断纵轴来突出变化。", "实际降幅约百分之三，陡峭观感源于截断纵轴，读前应核对刻度。"], "optionFeedback": ["把纵轴的视觉陡峭当成真实降幅：三百到二百九十只下降约百分之三，远不到三成。", "截断坐标轴会放大观感，但标注清楚的折线图并非伪造；它仍能展示波动，只是不宜读成大幅下降。", "说反了：柱状图的长度直接对应总量，通常更该从零起；折线图在标明刻度时可以截断。", "对：实际降幅约百分之三，观感夸张源于纵轴截断，评价图形前要先核对刻度与原始值。"]}, {"id": "ch4", "title": "相关不是因果：先看方向，再找第三个变量", "answer": 1, "explain": "观察到的共变可能部分来自年龄、吸烟与收入：这些因素既影响走路习惯，也影响住院风险；身体状况差的人也可能走不动，形成反向因果。因此直接宣布‘多走一万步就能降风险’过头了。但关联仍有参考价值，它提示假设；要检验干预效果，需随机鼓励走路或可信的自然实验，并看效应大小。", "hint": "先问走路多的人与走路少的人还在哪些方面不同；相关被这些差异解释掉一部分后，能直接推出‘多走路防住院’吗？", "options": ["步数越多住院越少，把每日步数提到一万会大幅降低住院风险。", "步数多的人更年轻、少吸烟，这层关联部分源于这些差异。", "住院风险低的人本就有精力多走路，这层关联缺少参考价值。", "年龄、吸烟和收入既已解释关联，步数与住院风险之间便再无相关性。"], "optionFeedback": ["把观察关联直接当作干预效果：更年轻、少吸烟、收入更高的人本来住院风险就更低，需实验分离出走路本身的作用。", "对：年龄、吸烟与收入既影响走路习惯也影响住院风险，关联可能部分来自这些混杂，不能直接当成因果。", "反向因果是可能解释之一，但说关联没有参考价值又走过头：它仍提示假设，可推动更强设计。", "混杂因素能解释部分关联，不等于相关消失；数据里仍能看到步数与住院风险的共变。"]}, {"id": "ch5", "title": "百分比与百分点：分母换了，故事就换了", "answer": 0, "explain": "原事故率每万辆两次，减少零点五次，相对降幅为零点五除以二，即两成五；绝对降幅就是零点五次。两个数来自同一组数据，只是尺度不同：前者便于比较下降速度，后者便于看单位出行量的风险变化。绝对变化小不等于可以忽略，尤其后果严重时；也不能把绝对降幅小说成没有改善。", "hint": "把变化量分别除以原值、以及两个率直接相减，看看两个结果是不是在回答不同的问题。", "options": ["相对降了约两成五，按数值只少每万辆零点五次，两个数都对。", "海报把两成五算错了，正确说法仅能是每万辆减少零点五次，谈不上改善。", "反驳者只盯着零点五次，却不知基数一大，这已算非常可观的改善。", "事故率本就偏低，零点五次和两成五都指向问题轻微，不妨暂不理会。"], "optionFeedback": ["对：相对变化是零点五除以二得两成五，绝对变化是两率相减得每万辆零点五次。", "两成五没有算错，它是相对于原事故率的变化比例；绝对降幅与相对降幅可以同时成立。", "用‘基数大’把零点五次说成可观改善也缺少依据，是否重要取决于后果与成本，而不是口号。", "占比低不自动等于可忽略：绝对风险变化与相对变化各有用途，要结合事故后果和干预代价判断。"]}, {"id": "ch6", "title": "没进表的人：幸存者偏差与缺失的数据", "answer": 3, "explain": "平台只统计了坚持五年仍在经营的房东，而经营困难、体验不佳或下架的人已经离开样本。留下者可能本就更会经营、更适应平台规则，所以平均出租周期更短、满意度更高，未必说明平台让房东变好。改比新老房东仍漏掉退出者，拉长观察时间也补不回。要估计平台整体影响，需从最初加入的房东名单追踪，并报告流失率与退出者情况。", "hint": "先问：五年前就在平台上的那批房东，现在有多少已经退出？他们如果还在，会怎样改变平均值？", "options": ["满意度是主观评分，不如换成出租天数等客观指标来得可靠。", "平台改去比较新房东与老房东的满意度评分，方可补回中途退出者的信息缺口。", "调查对象是连续经营五年以上的房东，样本够稳定，能够反映平台全体房东。", "中途退出者不在统计之列，留下者更懂经营，结论应回到全部初始房东。"], "optionFeedback": ["换成客观天数能减少主观评分问题，却解决不了中途退出者被排除在样本外的选择偏差。", "新老房东对比仍只覆盖留在平台上的人；退出者没有评分，直接比较补不回这道缺口。", "样本大只减少随机误差，连续五年仍在平台本身就是一道筛选，不能代表全体房东。", "对：只看见留下来的房东属于幸存者偏差，需要追踪全部初始房东并关注退出者。"]}, {"id": "ch7", "title": "显著不等于重要：p 值、效应量与多重比较", "answer": 2, "explain": "p 值等于零点零四只说明：若真实差异为零，出现这么大差异的概率较小，所以提升可能不是纯噪声。它不衡量提升有多重要：零点零二个百分点能否值得改版，取决于新增支付额能否覆盖开发和维护成本，以及在后续用户中能否重现。把门槛改成零点零一不会给出经济答案；反过来，因样本大就否定显著结果的价值也过头。", "hint": "先问 p 值小于零点零五排除了什么、没有回答什么；再把零点零二个百分点换算成钱和是否能重复。", "options": ["p 值低于零点零五，提升幅度就算很大，应尽快全量上线。", "大样本让微小差异也显得显著，这个 p 值对经营决策全无意义。", "提升多半真实，但上线与否要算增收能否盖过改版成本，并看新用户中能否重现。", "把显著性门槛从零点零五降到零点零一，就可替公司判断这项改版在经济上是否划算。"], "optionFeedback": ["显著不等于效应大：零点零二个百分点可能真实，却未必带来足以覆盖成本的增收。", "p 值小只说明差异不太像随机波动，仍提示效果可能真实；它对估计不确定性仍有参考价值。", "对：统计上可分辨之后，还要用收益、成本与可重复性做经营判断。", "降低显著性门槛只改变统计判定标准，不会自动把零点零二个百分点换算成成本收益。"]}, {"id": "ch8", "title": "极端之后：回归均值与事后归因", "answer": 1, "explain": "成绩含稳定水平和当次波动。这二十人上学期特别差，既有基础因素，也可能赶上状态不佳等偶然因素；下次偶然因素未必重现，平均分本就会向均值回升。这叫回归均值，没有晚自习也常出现。要判断晚自习是否有效，应把不及格学生随机分为参加与不参加两组，或找水平相近的对照。只挑极端组看前后变化，无法区分干预与自然回落。", "hint": "这二十人是因为‘上学期最差’才被挑出来的；即使什么也不做，他们下次的平均分更可能往哪里走？", "options": ["成绩提高十分幅度明显，晚自习的效果由此得到证明。", "这二十人下次成绩本就趋于向平均回升，应另设条件相近的对照或随机分组。", "让上学期考得最好的二十名学生也自习，若未见进步便认定晚自习无效。", "把分数换成标准分再比较，借以排除极端组向平均回落的效应。"], "optionFeedback": ["把前后提高直接当成干预效果：从最差端挑出来的学生，下次成绩本就有向平均回升的倾向。", "对：极端组下一次会自然向均值靠近，需要可比对照来分离晚自习效果与回归均值。", "成绩最好的组与最差的组处境不同，前者可能向均值回落，两组不能这样直接对照。", "换尺度只改变分数表达，挑选极端组带来的回归均值仍会发生，统计上并未消除。"]}]};</script>
+<script>window.COMMONS_BOOK = {"dir": "统计数字会撒谎-交互式教程", "slug": "stats-lies", "progressKey": "commons-stats-lies-progress", "quizVersion": "bb07312a29bd", "chapters": [{"id": "ch1", "cardId": "commons-stats-lies-ch1", "title": "样本从哪来：被问到的人能代表谁？", "answer": 2, "explain": "十二万份能压低随机波动，却改变不了谁更容易进入样本。政务 App 用户本就偏特定人群，愿意点开并填写的人又可能更关心焚烧厂选址，所以六成反对只描述回应者。扩大推送渠道若不采用概率抽样、不追踪未回应者，自我选择仍会存在；样本规模替不了代表性。", "hint": "先看这份大样本是怎么来的：谁更可能看到弹窗，谁又更愿意停下来填写？", "options": ["App 用户基数庞大，十二万份问卷可反映全市居民的想法。", "问卷收到六成反对，全市真实反对比例自然也在六成上下。", "愿意打开 App 填答的居民更关心议题，结果只反映这部分回应者的情况。", "把问卷转发到更多非 App 用户群里，才可消除参与者的自我选择。"], "optionFeedback": ["用户规模大不等于样本随机：看到弹窗并自愿填写的人，与全体居民在关注议题上可能不同。", "把回应者中的六成直接当成全市比例，忽略了 App 覆盖范围和自愿填答造成的选择偏差。", "对：回应者经过双重筛选，结论只能描述愿意填答的这部分人，推断全市仍需概率抽样。", "增加转发渠道只能让更多人有机会点开，无法消除积极参与者与沉默居民之间的系统差异。"]}, {"id": "ch2", "cardId": "commons-stats-lies-ch2", "title": "说“平均”之前，先问是哪种平均数", "answer": 0, "explain": "均值等于薪酬总额除以人数，少数高管薪酬计入总额后把它抬高；中位数只取排序居中的薪酬，不受极端值大小影响。两者从同一份数据算出，可以同时正确，差距恰恰提示分布右偏。中位数看典型位置，不反映总支出规模；用均值估算总量更合适，年报同时给出两项反而更完整。", "hint": "先分别想清均值由什么除以什么得到，中位数排序后站在什么位置，再判断它们是否矛盾。", "options": ["两个数字能够同时成立：均值反映总薪酬摊到每人，中位数更贴近典型员工。", "均值比中位数高出这么多，等于公司在汇总薪酬时把高管收入重复计算了一遍。", "中位数对极端值稳健，用来估算公司薪酬总支出比均值更可靠。", "两个数差距悬殊，其中至少有一个数在计算时出了差错。"], "optionFeedback": ["对：均值对应总量分摊，中位数对应典型位置，两者回答不同问题。", "高管薪酬是真实计入总额的，不需要靠重复计算来解释均值偏高；分布右偏就能说明。", "中位数擅长描述典型水平，却不反映尾部有多大，估算薪酬总支出要看总额或均值。", "算术规则不同不代表数据有误：同一组薪酬本来就能算出不同的均值与中位数。"]}, {"id": "ch3", "cardId": "commons-stats-lies-ch3", "title": "柱子的高矮：截断纵轴怎样改写观感", "answer": 3, "explain": "三百降到二百九十，实际只减少十人，降幅约百分之三。纵轴从二百八十起，把十人的落差放进二十格的量程里，斜率被放大成陡降。截断起点标注清楚后，折线图有时仍可用来观察波动，不宜直接扣上篡改数据的帽子；柱状图用长度表示总量时通常才更该从零起。读图要回到数字与刻度。", "hint": "先拿两个原始数字算实际降幅，再看纵轴起点改变了什么：折线高度和真实降幅是一回事吗？", "options": ["曲线几乎垂直下落，照图读数事故死亡人数比去年减少约三成，降势迅猛。", "纵轴从二百八十起等于篡改数据，这张图缺少价值，难以确切证明事故在下降。", "折线图理当从零起画，柱状图才适合截断纵轴来突出变化。", "实际降幅约百分之三，陡峭观感源于截断纵轴，读前应核对刻度。"], "optionFeedback": ["把纵轴的视觉陡峭当成真实降幅：三百到二百九十只下降约百分之三，远不到三成。", "截断坐标轴会放大观感，但标注清楚的折线图并非伪造；它仍能展示波动，只是不宜读成大幅下降。", "说反了：柱状图的长度直接对应总量，通常更该从零起；折线图在标明刻度时可以截断。", "对：实际降幅约百分之三，观感夸张源于纵轴截断，评价图形前要先核对刻度与原始值。"]}, {"id": "ch4", "cardId": "commons-stats-lies-ch4", "title": "相关不是因果：先看方向，再找第三个变量", "answer": 1, "explain": "观察到的共变可能部分来自年龄、吸烟与收入：这些因素既影响走路习惯，也影响住院风险；身体状况差的人也可能走不动，形成反向因果。因此直接宣布‘多走一万步就能降风险’过头了。但关联仍有参考价值，它提示假设；要检验干预效果，需随机鼓励走路或可信的自然实验，并看效应大小。", "hint": "先问走路多的人与走路少的人还在哪些方面不同；相关被这些差异解释掉一部分后，能直接推出‘多走路防住院’吗？", "options": ["步数越多住院越少，把每日步数提到一万会大幅降低住院风险。", "步数多的人更年轻、少吸烟，这层关联部分源于这些差异。", "住院风险低的人本就有精力多走路，这层关联缺少参考价值。", "年龄、吸烟和收入既已解释关联，步数与住院风险之间便再无相关性。"], "optionFeedback": ["把观察关联直接当作干预效果：更年轻、少吸烟、收入更高的人本来住院风险就更低，需实验分离出走路本身的作用。", "对：年龄、吸烟与收入既影响走路习惯也影响住院风险，关联可能部分来自这些混杂，不能直接当成因果。", "反向因果是可能解释之一，但说关联没有参考价值又走过头：它仍提示假设，可推动更强设计。", "混杂因素能解释部分关联，不等于相关消失；数据里仍能看到步数与住院风险的共变。"]}, {"id": "ch5", "cardId": "commons-stats-lies-ch5", "title": "百分比与百分点：分母换了，故事就换了", "answer": 0, "explain": "原事故率每万辆两次，减少零点五次，相对降幅为零点五除以二，即两成五；绝对降幅就是零点五次。两个数来自同一组数据，只是尺度不同：前者便于比较下降速度，后者便于看单位出行量的风险变化。绝对变化小不等于可以忽略，尤其后果严重时；也不能把绝对降幅小说成没有改善。", "hint": "把变化量分别除以原值、以及两个率直接相减，看看两个结果是不是在回答不同的问题。", "options": ["相对降了约两成五，按数值只少每万辆零点五次，两个数都对。", "海报把两成五算错了，正确说法仅能是每万辆减少零点五次，谈不上改善。", "反驳者只盯着零点五次，却不知基数一大，这已算非常可观的改善。", "事故率本就偏低，零点五次和两成五都指向问题轻微，不妨暂不理会。"], "optionFeedback": ["对：相对变化是零点五除以二得两成五，绝对变化是两率相减得每万辆零点五次。", "两成五没有算错，它是相对于原事故率的变化比例；绝对降幅与相对降幅可以同时成立。", "用‘基数大’把零点五次说成可观改善也缺少依据，是否重要取决于后果与成本，而不是口号。", "占比低不自动等于可忽略：绝对风险变化与相对变化各有用途，要结合事故后果和干预代价判断。"]}, {"id": "ch6", "cardId": "commons-stats-lies-ch6", "title": "没进表的人：幸存者偏差与缺失的数据", "answer": 3, "explain": "平台只统计了坚持五年仍在经营的房东，而经营困难、体验不佳或下架的人已经离开样本。留下者可能本就更会经营、更适应平台规则，所以平均出租周期更短、满意度更高，未必说明平台让房东变好。改比新老房东仍漏掉退出者，拉长观察时间也补不回。要估计平台整体影响，需从最初加入的房东名单追踪，并报告流失率与退出者情况。", "hint": "先问：五年前就在平台上的那批房东，现在有多少已经退出？他们如果还在，会怎样改变平均值？", "options": ["满意度是主观评分，不如换成出租天数等客观指标来得可靠。", "平台改去比较新房东与老房东的满意度评分，方可补回中途退出者的信息缺口。", "调查对象是连续经营五年以上的房东，样本够稳定，能够反映平台全体房东。", "中途退出者不在统计之列，留下者更懂经营，结论应回到全部初始房东。"], "optionFeedback": ["换成客观天数能减少主观评分问题，却解决不了中途退出者被排除在样本外的选择偏差。", "新老房东对比仍只覆盖留在平台上的人；退出者没有评分，直接比较补不回这道缺口。", "样本大只减少随机误差，连续五年仍在平台本身就是一道筛选，不能代表全体房东。", "对：只看见留下来的房东属于幸存者偏差，需要追踪全部初始房东并关注退出者。"]}, {"id": "ch7", "cardId": "commons-stats-lies-ch7", "title": "显著不等于重要：p 值、效应量与多重比较", "answer": 2, "explain": "p 值等于零点零四只说明：若真实差异为零，出现这么大差异的概率较小，所以提升可能不是纯噪声。它不衡量提升有多重要：零点零二个百分点能否值得改版，取决于新增支付额能否覆盖开发和维护成本，以及在后续用户中能否重现。把门槛改成零点零一不会给出经济答案；反过来，因样本大就否定显著结果的价值也过头。", "hint": "先问 p 值小于零点零五排除了什么、没有回答什么；再把零点零二个百分点换算成钱和是否能重复。", "options": ["p 值低于零点零五，提升幅度就算很大，应尽快全量上线。", "大样本让微小差异也显得显著，这个 p 值对经营决策全无意义。", "提升多半真实，但上线与否要算增收能否盖过改版成本，并看新用户中能否重现。", "把显著性门槛从零点零五降到零点零一，就可替公司判断这项改版在经济上是否划算。"], "optionFeedback": ["显著不等于效应大：零点零二个百分点可能真实，却未必带来足以覆盖成本的增收。", "p 值小只说明差异不太像随机波动，仍提示效果可能真实；它对估计不确定性仍有参考价值。", "对：统计上可分辨之后，还要用收益、成本与可重复性做经营判断。", "降低显著性门槛只改变统计判定标准，不会自动把零点零二个百分点换算成成本收益。"]}, {"id": "ch8", "cardId": "commons-stats-lies-ch8", "title": "极端之后：回归均值与事后归因", "answer": 1, "explain": "成绩含稳定水平和当次波动。这二十人上学期特别差，既有基础因素，也可能赶上状态不佳等偶然因素；下次偶然因素未必重现，平均分本就会向均值回升。这叫回归均值，没有晚自习也常出现。要判断晚自习是否有效，应把不及格学生随机分为参加与不参加两组，或找水平相近的对照。只挑极端组看前后变化，无法区分干预与自然回落。", "hint": "这二十人是因为‘上学期最差’才被挑出来的；即使什么也不做，他们下次的平均分更可能往哪里走？", "options": ["成绩提高十分幅度明显，晚自习的效果由此得到证明。", "这二十人下次成绩本就趋于向平均回升，应另设条件相近的对照或随机分组。", "让上学期考得最好的二十名学生也自习，若未见进步便认定晚自习无效。", "把分数换成标准分再比较，借以排除极端组向平均回落的效应。"], "optionFeedback": ["把前后提高直接当成干预效果：从最差端挑出来的学生，下次成绩本就有向平均回升的倾向。", "对：极端组下一次会自然向均值靠近，需要可比对照来分离晚自习效果与回归均值。", "成绩最好的组与最差的组处境不同，前者可能向均值回落，两组不能这样直接对照。", "换尺度只改变分数表达，挑选极端组带来的回归均值仍会发生，统计上并未消除。"]}]};</script>
 <script>
 (function () {
   "use strict";
@@ -1171,8 +2110,11 @@ textarea:focus-visible {
   if (!data) return;
   var docEl = document.documentElement;
   var QUIZ_VERSION = String(data.quizVersion || "0");
+  var DIR = String(data.dir || "");
   var answers = {};
   data.chapters.forEach(function (item) { answers[item.id] = item; });
+
+  function learning() { return window.IBLearning || null; }
 
   function emptyState() {
     return { schema: 4, quizVersion: QUIZ_VERSION, history: {}, answers: {}, done: [] };
@@ -1402,6 +2344,60 @@ textarea:focus-visible {
     box.hidden = !text;
   }
 
+  function setStageCount(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = String(value);
+  }
+
+  function toggleStageChip(stage, on) {
+    var el = document.querySelector('.stage-chip[data-stage="' + stage + '"]');
+    if (el) el.classList.toggle("is-on", !!on);
+  }
+
+  function renderMastery() {
+    var total = data.chapters.length;
+    var lib = learning();
+    var read = 0;
+    var applied = 0;
+    var solid = 0;
+    if (lib && typeof lib.getChapterStatus === "function") {
+      data.chapters.forEach(function (item) {
+        var status = lib.getChapterStatus(DIR, item.id, item.cardId) || {};
+        if (status.read) read++;
+        if (status.applied) applied++;
+        if (status.consolidated) solid++;
+      });
+    }
+    var understood = state.done.length;
+    setStageCount("stageRead", read);
+    setStageCount("stageUnderstood", understood);
+    setStageCount("stageApply", applied);
+    setStageCount("stageSolid", solid);
+    toggleStageChip("read", read > 0);
+    toggleStageChip("understood", understood > 0);
+    toggleStageChip("apply", applied > 0);
+    toggleStageChip("solid", solid > 0);
+
+    var note = document.getElementById("masteryNote");
+    if (!note) return;
+    var historical = historicalCompleted();
+    var pending = historical.filter(function (id) { return state.done.indexOf(id) === -1; });
+    var firstTry = data.chapters.filter(function (item) {
+      var saved = state.answers[item.id];
+      return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
+    }).length;
+    var text = "已阅读 " + read + " / " + total +
+      " · 已理解 " + understood + " / " + total +
+      " · 能应用 " + applied + " / " + total +
+      " · 已巩固 " + solid + " / " + total + "。";
+    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「能应用」需提交迁移练习；「已巩固」需在之后的间隔复习中仍能答对。";
+    if (historical.length) {
+      text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留）";
+      text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
+    }
+    note.textContent = text;
+  }
+
   function renderProgress() {
     state.done = computeDone();
     var done = state.done.length;
@@ -1432,20 +2428,7 @@ textarea:focus-visible {
         section.classList.toggle("needs-review", needsReview);
       }
     });
-    var note = document.getElementById("masteryNote");
-    if (note) {
-      var firstTry = data.chapters.filter(function (item) {
-        var saved = state.answers[item.id];
-        return !!(saved && saved.correct === true && saved.choice === item.answer && saved.firstChoice === item.answer);
-      }).length;
-      var text = "按新版题目最近一次提交计分：已理解 " + done + " / " + total +
-        " 题，其中首次提交答对 " + firstTry + " 题。";
-      if (historical.length) {
-        text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留，不计入新版首次答对率）";
-        text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
-      }
-      note.textContent = text;
-    }
+    renderMastery();
   }
 
   function renderCorrect(form, id) {
@@ -1483,9 +2466,8 @@ textarea:focus-visible {
   }
 
   function renderWrong(form, id) {
-    var item = answers[id];
-    var saved = state.answers[id];
     var inputs = inputsOf(form);
+    var saved = state.answers[id];
     clearChoiceMarks(form);
     inputs.forEach(function (input) {
       input.disabled = false;
@@ -1500,7 +2482,7 @@ textarea:focus-visible {
     if (submit) submit.hidden = false;
     if (retry) retry.hidden = true;
     showExplanationButton(form, saved.attempts >= 2 && !saved.revealed);
-    setExplanation(form, saved.revealed ? "解析：" + item.explain : "");
+    setExplanation(form, saved.revealed ? "解析：" + answers[id].explain : "");
     setFeedback(form, "retry", wrongFeedback(id));
   }
 
@@ -1529,7 +2511,6 @@ textarea:focus-visible {
 
   function resetForm(form) {
     clearAnsweredForm(form);
-    /* 重做草稿不写入已提交答案；再次提交后才改变进度。 */
     var first = inputsOf(form)[0];
     if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
   }
@@ -1554,6 +2535,11 @@ textarea:focus-visible {
           revealed: !!(prev && prev.revealed)
         };
       });
+      var lib = learning();
+      if (lib && typeof lib.noteInitialAttempt === "function") {
+        lib.noteInitialAttempt(answers[id].cardId, choice === answers[id].answer);
+      }
+      renderMastery();
     });
     form.addEventListener("change", function (event) {
       if (!event.target || event.target.type !== "radio") return;
@@ -1568,7 +2554,6 @@ textarea:focus-visible {
       showExplanationButton(form, false);
       setExplanation(form, "");
       setFeedback(form, "", "");
-      /* 临时选择不删除 state.answers：已提交的答案保持有效，直到下一次提交。 */
     });
     var retryBtn = form.querySelector(".retry-btn");
     if (retryBtn) retryBtn.addEventListener("click", function () { resetForm(form); });
@@ -1628,7 +2613,6 @@ textarea:focus-visible {
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var next = docEl.getAttribute("data-ib-theme") === "dark" ? "light" : "dark";
-      // 通识精读未在 ib-bridge 的旧书配置表中：先自己写回全局主题，再通知桥接层同步 DOM。
       try { localStorage.setItem("ib-theme", next); } catch (e) { /* ignore */ }
       docEl.setAttribute("data-ib-theme", next);
       if (window.IBBridge && typeof window.IBBridge.applyGlobalTheme === "function") {
@@ -1648,28 +2632,219 @@ textarea:focus-visible {
     }
   });
 
+  /* ---------- 一次只聚焦一站，目录可随时展开 ---------- */
+  var stationOrder = data.chapters.map(function (item) { return item.id; }).concat(["notes"]);
+  var currentStation = null;
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[data-toc]"));
+  var tocBox = document.getElementById("tocBox");
+  var layout = document.querySelector(".layout");
+
+  function validStation(id) {
+    return stationOrder.indexOf(id) !== -1;
+  }
+
+  function stationFromHash() {
+    var id = String(location.hash || "").replace(/^#/, "");
+    return validStation(id) ? id : null;
+  }
+
   function setActive(id) {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
-  if ("IntersectionObserver" in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      var visible = entries.filter(function (entry) { return entry.isIntersecting; });
-      if (visible.length) {
-        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
-        setActive(visible[0].target.id);
-      }
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
-    document.querySelectorAll(".chapter").forEach(function (section) { observer.observe(section); });
+
+  function scrollToReading() {
+    var target = layout || document.getElementById(currentStation);
+    if (!target) return;
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
+    catch (e) { window.scrollTo(0, Math.max(0, top)); }
   }
-  tocLinks.forEach(function (a) {
-    a.addEventListener("click", function () { setActive(a.dataset.toc); });
-  });
+
+  function showStation(id, options) {
+    if (!validStation(id)) return;
+    var changed = currentStation !== id;
+    currentStation = id;
+    stationOrder.forEach(function (sid) {
+      var section = document.getElementById(sid);
+      if (section) section.classList.toggle("is-current", sid === id);
+    });
+    docEl.classList.add("stations-ready");
+    setActive(id);
+    if (options && options.hash) {
+      try { history.replaceState(null, "", "#" + id); } catch (e) { /* file:// may restrict */ }
+      /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
+      try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
+    }
+    if (options && options.scroll) scrollToReading();
+  }
+
+  function initStations() {
+    var initialHash = stationFromHash();
+    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+      tocBox.open = false;
+    }
+    showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    tocLinks.forEach(function (a) {
+      a.addEventListener("click", function (event) {
+        var id = a.dataset.toc;
+        if (!validStation(id)) return;
+        event.preventDefault();
+        showStation(id, { hash: true, scroll: true });
+        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+      });
+    });
+    Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.dataset.go;
+        var mark = btn.dataset.markRead;
+        var lib = learning();
+        if (mark && lib && typeof lib.markRead === "function") {
+          lib.markRead(DIR, mark);
+          renderMastery();
+        }
+        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+      });
+    });
+    window.addEventListener("hashchange", function () {
+      var id = stationFromHash();
+      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+    });
+  }
+
+  /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
+  function initOpenings() {
+    Array.prototype.slice.call(document.querySelectorAll(".opening")).forEach(function (box) {
+      var choices = Array.prototype.slice.call(box.querySelectorAll(".opening-choice"));
+      var reveal = box.querySelector(".opening-reveal");
+      var peek = box.querySelector(".opening-peek");
+      var continueBtn = box.querySelector(".opening-continue");
+      function openReveal() {
+        if (reveal) reveal.hidden = false;
+        box.classList.add("is-revealed");
+        if (peek) peek.hidden = true;
+      }
+      choices.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          choices.forEach(function (other) {
+            other.classList.remove("is-picked");
+            other.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("is-picked");
+          btn.setAttribute("aria-pressed", "true");
+          openReveal();
+        });
+      });
+      if (peek) peek.addEventListener("click", openReveal);
+      if (continueBtn) continueBtn.addEventListener("click", function () {
+        var chapter = box.closest(".chapter");
+        var layer = chapter ? chapter.querySelector(".layer-first") : null;
+        if (!layer) return;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try { layer.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+        catch (e) { layer.scrollIntoView(); }
+      });
+    });
+  }
+
+  function initCompare() {
+    Array.prototype.slice.call(document.querySelectorAll(".compare-reveal")).forEach(function (btn) {
+      var answer = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!answer) return;
+      btn.addEventListener("click", function () {
+        var show = answer.hidden;
+        answer.hidden = !show;
+        btn.setAttribute("aria-expanded", show ? "true" : "false");
+        btn.textContent = show ? "收起判准" : "先判断：两者差在哪？";
+      });
+    });
+  }
+
+  function formatSavedAt(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "已保存";
+      return "已保存 · " + d.toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+    } catch (e) { return "已保存"; }
+  }
+
+  function initApply() {
+    Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
+      var ta = details.querySelector(".apply-input");
+      var checks = Array.prototype.slice.call(details.querySelectorAll("[data-apply-check]"));
+      var saveBtn = details.querySelector(".apply-save");
+      var refBtn = details.querySelector(".apply-reference-btn");
+      var ref = details.querySelector(".apply-reference");
+      var status = details.querySelector(".apply-status");
+      if (!ta || !saveBtn) return;
+      var id = ta.dataset.apply;
+      var lib = learning();
+      function restore() {
+        if (!lib || typeof lib.getApplication !== "function") return;
+        var saved = lib.getApplication(DIR, id);
+        if (!saved) return;
+        ta.value = saved.text || "";
+        checks.forEach(function (c, idx) { c.checked = !!(saved.criteria && saved.criteria[idx]); });
+        status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
+      }
+      restore();
+      function markDirty() {
+        status.textContent = "有未保存的修改。";
+        status.style.color = "var(--muted)";
+      }
+      ta.addEventListener("input", markDirty);
+      checks.forEach(function (c) { c.addEventListener("change", markDirty); });
+      saveBtn.addEventListener("click", function () {
+        var text = ta.value.trim();
+        if (text.length < 20) {
+          status.textContent = "先写下判断、理由或成立条件（至少 20 字），再保存。";
+          status.style.color = "var(--bad)";
+          ta.focus();
+          return;
+        }
+        if (!checks.some(function (c) { return c.checked; })) {
+          status.textContent = "先对照参考或自检：至少勾选一条你确实做到的，再保存。";
+          status.style.color = "var(--bad)";
+          if (checks[0]) checks[0].focus();
+          return;
+        }
+        if (lib && typeof lib.saveApplication === "function") {
+          var saved = lib.saveApplication(DIR, id, {
+            text: text,
+            criteria: checks.map(function (c) { return c.checked; })
+          });
+          status.textContent = formatSavedAt(saved && saved.at) + "。以后仍可修改；隔天到复习中心再检验一次。";
+          status.style.color = "var(--ok)";
+          renderMastery();
+        } else {
+          status.textContent = "当前浏览器未能启用本地保存，请先复制这段判断留作手记。";
+          status.style.color = "var(--bad)";
+        }
+      });
+      if (refBtn && ref) {
+        refBtn.addEventListener("click", function () {
+          var show = ref.hidden;
+          ref.hidden = !show;
+          refBtn.setAttribute("aria-expanded", show ? "true" : "false");
+          refBtn.textContent = show ? "收起参考思路" : "对照参考思路";
+        });
+      }
+    });
+  }
+
+  function initLearningSync() {
+    window.addEventListener("ib-learning-change", function () { renderMastery(); });
+  }
 
   loadState();
   restore();
   renderProgress();
   syncThemeButton();
+  initStations();
+  initOpenings();
+  initCompare();
+  initApply();
+  initLearningSync();
 })();
 
 </script>

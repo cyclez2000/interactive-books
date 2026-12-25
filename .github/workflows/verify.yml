@@ -24,7 +24,7 @@ jobs:
         run: python tools/voice_audit.py
 
   commons-content:
-    name: Commons content, quiz bank & generated pages
+    name: Content, learning packs & generated pages
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,8 +35,14 @@ jobs:
           python-version: "3.12"
       - name: Validate 32 tutorials and quiz fairness
         run: python tools/build_commons_books.py --validate-only --stats
+      - name: Validate all 66 learning upgrades
+        run: python tools/validate_learning_packs.py
       - name: Check generated pages are current
         run: python tools/build_commons_books.py --check
+      - name: Check learning packs and catalog are current
+        run: python tools/build_learning.py --check
+      - name: Check shared learning assets and script injection
+        run: python tools/sync_experience.py --check
 
   site-integrity:
     name: Site links, JS, shared assets & PWA

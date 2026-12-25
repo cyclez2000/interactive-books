@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-ib-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>复习中心与学习路线 · 交互式书房</title>
+  <meta name="description" content="交互式书房复习中心：按间隔主动回忆，查看错题与薄弱点，按学习目标选择路线，并回顾自己的迁移练习与应用档案。">
+  <meta name="theme-color" content="#2c5282">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ib-theme");
+        if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.setAttribute("data-ib-theme", t);
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf8;
+      --surface-hover: #ffffff;
+      --ink: #1e242b;
+      --muted: #5a6470;
+      --line: #e4ddd0;
+      --accent: #2c5282;
+      --accent-soft: #e8eff7;
+      --ok: #2b7a53;
+      --ok-soft: #e6f4ec;
+      --bad: #ad3e38;
+      --bad-soft: #faecea;
+      --shadow: 0 2px 10px rgba(30, 36, 43, 0.05);
+      --shadow-hover: 0 10px 26px rgba(30, 36, 43, 0.10);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #14171c;
+      --surface: #1c2128;
+      --surface-hover: #222831;
+      --ink: #e8edf2;
+      --muted: #98a3b0;
+      --line: #2d3540;
+      --accent: #74a9e8;
+      --accent-soft: #1f2d3d;
+      --ok: #58b987;
+      --ok-soft: #193126;
+      --bad: #ef8c85;
+      --bad-soft: #351f21;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+    .route-block.is-focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .learn-page [hidden] { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="./assets/learn-hub.css">
+</head>
+<body class="learn-page">
+  <header class="learn-topbar">
+    <div class="learn-topbar-inner">
+      <a class="learn-brand" href="./index.html">
+        <span class="learn-brand-mark" aria-hidden="true">书</span>
+        <span>交互式书房 · 复习中心</span>
+      </a>
+      <nav class="learn-nav" aria-label="复习中心导航">
+        <a href="#review">今日复习</a>
+        <a href="#routes">按目标选书</a>
+        <a href="#profile">学习成果</a>
+      </nav>
+      <div class="learn-top-actions">
+        <button type="button" id="themeBtn" aria-label="切换深浅色主题">☾ 夜读</button>
+        <a class="shelf-back" href="./index.html">← <span class="full">返回</span>书房</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="learn-wrap">
+    <section class="learn-hero" aria-labelledby="learnTitle">
+      <div>
+        <p class="learn-eyebrow">REVIEW · ROUTES · PROGRESS</p>
+        <h1 id="learnTitle">别只往回读，先试着想起来</h1>
+        <p>这里把「学过」拆成四件事：读过、答对过理解题、独立做过迁移练习、隔了一段时间仍能回忆。每次只复习 3 个知识点，约 5 分钟；答对后间隔会拉长，答错会更快回来。所有记录只在本机。</p>
+      </div>
+      <div class="learn-stats" aria-label="学习状态概览">
+        <div class="learn-stat is-due"><span>现在到期</span><b id="statDue">0</b></div>
+        <div class="learn-stat is-ok"><span>已巩固卡片</span><b id="statSolid">0</b></div>
+        <div class="learn-stat"><span>已提交应用</span><b id="statApplied">0</b></div>
+        <div class="learn-stat"><span>已阅读章节</span><b id="statRead">0</b></div>
+      </div>
+    </section>
+
+    <section class="learn-section" id="review" aria-labelledby="reviewTitle">
+      <div class="learn-section-head">
+        <div>
+          <p class="learn-eyebrow">DAILY RETRIEVAL</p>
+          <h2 id="reviewTitle">今天先回忆 3 个知识点</h2>
+          <p class="learn-section-desc">看到问题先别翻书，在心里或纸上答一遍，再选择或核对。每组最多 3 张，不贪多。</p>
+        </div>
+        <div class="review-modes" role="group" aria-label="选择复习范围">
+          <button class="mode-btn" type="button" data-mode="due" aria-pressed="true">今天到期 <b id="countDue">0</b></button>
+          <button class="mode-btn" type="button" data-mode="weak" aria-pressed="false">错题与薄弱点 <b id="countWeak">0</b></button>
+          <button class="mode-btn" type="button" data-mode="all" aria-pressed="false">全部卡片 <b id="countAll">0</b></button>
+        </div>
+      </div>
+      <div class="review-stage" id="reviewStage" aria-live="polite"></div>
+    </section>
+
+    <section class="learn-section" id="routes" aria-labelledby="routesTitle">
+      <div class="learn-section-head">
+        <div>
+          <p class="learn-eyebrow">LEARNING ROUTES</p>
+          <h2 id="routesTitle">按学习目标选一条路线</h2>
+          <p class="learn-section-desc">路线给的是建议顺序，不是硬性前修。每本书都列出「学完能做什么」「开始前需要什么」「只有 15 分钟先学哪一节」。</p>
+        </div>
+      </div>
+      <div id="routeList"></div>
+    </section>
+
+    <section class="learn-section" id="profile" aria-labelledby="profileTitle">
+      <div class="learn-section-head">
+        <div>
+          <p class="learn-eyebrow">YOUR LEARNING RECORD</p>
+          <h2 id="profileTitle">学习成果与个人实践记录</h2>
+          <p class="learn-section-desc">这里不是打卡时长，而是你读懂、做过、留下的证据。数据保存在当前浏览器；可在书架「备份」中一并导出。</p>
+        </div>
+      </div>
+      <div id="profileContent"></div>
+    </section>
+  </main>
+
+  <footer class="learn-footer">
+    <span>非官方学习笔记，不含原书正文；先形成判断，再回到原著与真实实践。</span>
+    <span><a href="./index.html">← 返回交互式书房</a> · <a href="./index.html#todayPanel">书架今日复习</a></span>
+  </footer>
+
+  <script src="./assets/learning-catalog.js"></script>
+  <script src="./assets/ib-learning.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var catalog = window.IB_LEARNING_CATALOG || { books: {}, routes: [] };
+      var api = window.IBLearning;
+      var $ = function (id) { return document.getElementById(id); };
+      var params = new URLSearchParams(window.location.search);
+      var focusCardId = params.get("card") || "";
+      var focusRouteId = params.get("route") || "";
+      var mode = "due";
+      var cardMap = new Map();
+      var allCards = [];
+      var session = null;
+
+      function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+      function formatDate(value) {
+        try {
+          var d = new Date(value);
+          if (isNaN(d.getTime())) return "";
+          return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+        } catch (e) { return ""; }
+      }
+      function buildCardIndex() {
+        Object.keys(catalog.books || {}).forEach(function (dir) {
+          var book = catalog.books[dir];
+          (book.cards || []).forEach(function (card) {
+            var enriched = Object.assign({}, card, {
+              dir: card.dir || dir,
+              bookName: card.bookName || book.name,
+              chapterTitle: card.chapterTitle || card.chapterId,
+              href: book.href
+            });
+            cardMap.set(card.id, enriched);
+            allCards.push(enriched);
+          });
+        });
+      }
+
+      function classifyCards() {
+        var state = api ? api.getState() : { cards: {} };
+        var now = Date.now();
+        var due = [];
+        var weak = [];
+        allCards.forEach(function (card) {
+          var c = state.cards[card.id];
+          if (!c) return;
+          if (c.due <= now) due.push(card);
+          if (c.lastResult === "wrong" || ((c.reviews || 0) > 0 && c.box === 0)) weak.push(card);
+        });
+        due.sort(function (a, b) { return state.cards[a.id].due - state.cards[b.id].due; });
+        weak.sort(function (a, b) {
+          var ca = state.cards[a.id], cb = state.cards[b.id];
+          return (cb.lapses || 0) - (ca.lapses || 0) || (ca.lastAt || 0) - (cb.lastAt || 0);
+        });
+        return { due: due, weak: weak, state: state };
+      }
+
+      function shuffle(list) {
+        var arr = list.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function refreshModeCounts() {
+        var pool = classifyCards();
+        var ids = { due: pool.due.length, weak: pool.weak.length, all: allCards.length };
+        $("countDue").textContent = String(ids.due);
+        $("countWeak").textContent = String(ids.weak);
+        $("countAll").textContent = String(ids.all);
+        Array.prototype.slice.call(document.querySelectorAll(".mode-btn")).forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.dataset.mode === mode ? "true" : "false");
+          btn.classList.toggle("is-active", btn.dataset.mode === mode);
+        });
+      }
+
+      function refreshStats() {
+        var pool = classifyCards();
+        var state = pool.state;
+        var solid = 0;
+        allCards.forEach(function (card) {
+          var c = state.cards[card.id];
+          if (c && c.box >= 1 && c.lastResult === "correct") solid++;
+        });
+        $("statDue").textContent = String(pool.due.length);
+        $("statSolid").textContent = String(solid);
+        $("statApplied").textContent = String(Object.keys(state.applications || {}).length);
+        $("statRead").textContent = String(Object.keys(state.reading || {}).length);
+      }
+
+      function startSession(nextMode, options) {
+        options = options || {};
+        mode = nextMode || mode;
+        var pool = classifyCards();
+        var items = [];
+        var singleFocus = false;
+        if (options.focusCard && cardMap.has(options.focusCard)) {
+          items = [options.focusCard];
+          singleFocus = true;
+        } else if (mode === "due") {
+          items = pool.due.slice(0, 3).map(function (c) { return c.id; });
+        } else if (mode === "weak") {
+          items = pool.weak.slice(0, 3).map(function (c) { return c.id; });
+        } else {
+          items = shuffle(allCards).slice(0, 3).map(function (c) { return c.id; });
+        }
+        session = {
+          items: items,
+          index: 0,
+          results: [],
+          graded: false,
+          chosen: null,
+          revealed: false,
+          nextDue: null,
+          singleFocus: singleFocus,
+          mode: mode
+        };
+        refreshModeCounts();
+        refreshStats();
+        renderSession();
+      }
+
+      function emptyState(kind) {
+        var title, text, button;
+        if (kind === "due") {
+          title = "今天没有到期的卡片";
+          text = "这不代表学过的都忘了，而是复习排期还没到。你可以先读一点新内容，或提前热身 3 个问题。";
+          button = '<button class="learn-btn" type="button" data-action="warmup">提前热身 3 个 →</button>';
+        } else if (kind === "weak") {
+          title = "目前没有错题或薄弱点";
+          text = "答错理解题、在闭卷回忆里选「没答上来」，都会自动进入这里。没有记录时，说明你还没留下需要补救的错题。";
+          button = '<button class="learn-btn ghost" type="button" data-action="due">回到今天到期 →</button>';
+        } else {
+          title = "还没有可复习的卡片";
+          text = "先打开任意一本书，完成一站学习或提交一次迁移练习，卡片就会出现在这里。";
+          button = '<a class="learn-btn" href="./index.html#routesPanel">去选一个学习目标 →</a>';
+        }
+        return '<div class="review-empty"><strong>' + title + "</strong>" + text +
+          '<div class="review-actions">' + button + "</div></div>";
+      }
+
+      function renderCard() {
+        var stage = $("reviewStage");
+        if (!session || !session.items.length) {
+          stage.innerHTML = emptyState(mode);
+          bindEmptyActions();
+          return;
+        }
+        if (session.index >= session.items.length) {
+          renderSummary();
+          return;
+        }
+        var card = cardMap.get(session.items[session.index]);
+        var isChoice = card.type === "choice";
+        var head =
+          '<div class="review-card-top">' +
+            '<span class="review-card-meta">《' + esc(card.bookName) + "》 · " + esc(card.chapterTitle) +
+              "<i>· " + (isChoice ? "情境理解题" : "闭卷回忆") + "</i></span>" +
+            '<span class="review-progress">' + (session.index + 1) + " / " + session.items.length + "</span>" +
+          "</div>";
+        var body = "";
+        if (isChoice) {
+          var letters = "ABCD";
+          var opts = (card.options || []).map(function (option, i) {
+            var cls = "";
+            if (session.graded) {
+              if (i === card.answer) cls = " is-right";
+              else if (i === session.chosen) cls = " is-wrong";
+            }
+            return '<button type="button" class="review-option' + cls + '" data-option="' + i + '"' +
+              (session.graded ? " disabled" : "") + '><b>' + letters.charAt(i) + ".</b><span>" + esc(option) + "</span></button>";
+          }).join("");
+          body += '<div class="review-options" role="group" aria-label="选择答案">' + opts + "</div>";
+          if (session.graded) {
+            var ok = session.result === true;
+            body += '<div class="review-feedback ' + (ok ? "is-right" : "is-wrong") + '">' +
+              "<b>" + (ok ? "答对了。" : "这次没选对。正确答案是 " + letters.charAt(card.answer) + ". " + esc(card.options[card.answer])) + "</b>" +
+              "<p>" + esc(card.explain || "") + "</p>" +
+              '<span class="review-next-due">下次复习：' + esc(api.formatDue(session.nextDue)) + "</span></div>";
+          }
+        } else {
+          body += '<div class="review-actions"><button type="button" class="learn-btn ghost" data-action="reveal">先自己回答，再看要点</button></div>';
+          if (session.revealed) {
+            body += '<div class="review-feedback"><b>要点参考：</b>' + esc(card.answer) + "</div>";
+            if (session.graded) {
+              var okr = session.result === true;
+              body += '<div class="review-feedback ' + (okr ? "is-right" : "is-wrong") + '"><b>' + (okr ? "已记录：这次答对了。" : "已记录：这次没答上来。") + "</b>" +
+                '<span class="review-next-due">下次复习：' + esc(api.formatDue(session.nextDue)) + "</span></div>";
+            } else {
+              body += '<p class="learn-section-desc">刚才答出来了吗？如实标记：答对会拉长间隔，没答上来会让它更快回来。</p>' +
+                '<div class="review-actions"><button type="button" class="learn-btn" data-rate="correct">我答对了</button>' +
+                '<button type="button" class="learn-btn ghost" data-rate="wrong">没答上来</button></div>';
+            }
+          }
+        }
+        if (session.graded) {
+          var isLast = session.index === session.items.length - 1;
+          body += '<div class="review-actions"><button type="button" class="learn-btn" data-action="next">' +
+            (isLast ? "查看本组结果 →" : "下一个知识点 →") + "</button></div>";
+        }
+        stage.innerHTML = '<article class="review-card' + (isChoice ? "" : " is-recall") + '">' +
+          head + '<h3 class="review-question">' + esc(card.question) + "</h3>" + body + "</article>";
+        bindCardActions(card);
+      }
+
+      function bindEmptyActions() {
+        Array.prototype.slice.call($("reviewStage").querySelectorAll("[data-action]")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.dataset.action === "warmup") startSession("all");
+            else if (btn.dataset.action === "due") startSession("due");
+          });
+        });
+      }
+
+      function bindCardActions(card) {
+        var stage = $("reviewStage");
+        var optionBtns = Array.prototype.slice.call(stage.querySelectorAll("[data-option]"));
+        optionBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (session.graded) return;
+            var choice = parseInt(btn.dataset.option, 10);
+            var correct = choice === card.answer;
+            var updated = api.grade(card.id, correct);
+            session.graded = true;
+            session.chosen = choice;
+            session.result = correct;
+            session.nextDue = updated;
+            session.results.push({ id: card.id, correct: correct });
+            refreshStats();
+            refreshModeCounts();
+            renderCard();
+          });
+        });
+        var revealBtn = stage.querySelector('[data-action="reveal"]');
+        if (revealBtn) revealBtn.addEventListener("click", function () {
+          session.revealed = true;
+          renderCard();
+          var target = stage.querySelector("[data-rate]");
+          if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+        });
+        Array.prototype.slice.call(stage.querySelectorAll("[data-rate]")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (session.graded) return;
+            var correct = btn.dataset.rate === "correct";
+            var updated = api.grade(card.id, correct);
+            session.graded = true;
+            session.result = correct;
+            session.nextDue = updated;
+            session.results.push({ id: card.id, correct: correct });
+            refreshStats();
+            refreshModeCounts();
+            renderCard();
+          });
+        });
+        var nextBtn = stage.querySelector('[data-action="next"]');
+        if (nextBtn) nextBtn.addEventListener("click", function () {
+          session.index += 1;
+          session.graded = false;
+          session.chosen = null;
+          session.revealed = false;
+          session.nextDue = null;
+          renderSession();
+        });
+      }
+
+      function renderSummary() {
+        var correctCount = session.results.filter(function (item) { return item.correct; }).length;
+        var total = session.results.length;
+        var rows = session.results.map(function (item, i) {
+          var card = cardMap.get(item.id);
+          return '<div class="application-item"><div class="review-card-top" style="margin:0"><span class="review-card-meta">' + esc(card.bookName) + " · " + esc(card.chapterTitle) + "</span><b>" + (item.correct ? "✓ 答对" : "↻ 待加强") + "</b></div>" +
+            '<p style="white-space:normal;color:var(--muted);margin-top:4px">' + esc(card.question) + "</p></div>";
+        }).join("");
+        var moreDue = classifyCards().due.length;
+        var actions = "";
+        if (session.singleFocus) {
+          actions = '<button type="button" class="learn-btn" data-summary="due">回到今日复习 →</button>' +
+            '<a class="learn-btn ghost" href="' + esc(cardMap.get(session.items[0]).href) + '">再读一遍相关章节</a>';
+        } else if (session.mode === "due") {
+          actions = '<button type="button" class="learn-btn" data-summary="due">' + (moreDue ? "再来一组到期卡（还剩 " + moreDue + " 张）" : "再检查一次到期队列") + "</button>" +
+            '<button type="button" class="learn-btn ghost" data-summary="all">提前热身 3 个</button>';
+        } else if (session.mode === "weak") {
+          actions = '<button type="button" class="learn-btn" data-summary="weak">再练一组薄弱点</button>' +
+            '<button type="button" class="learn-btn ghost" data-summary="due">回到今日到期</button>';
+        } else {
+          actions = '<button type="button" class="learn-btn" data-summary="all">换一组卡片</button>' +
+            '<button type="button" class="learn-btn ghost" data-summary="due">回到今日到期</button>';
+        }
+        $("reviewStage").innerHTML =
+          '<div class="review-empty"><strong>这一组完成：' + total + " 个里答对 " + correctCount + " 个</strong>" +
+          "答对不等于永远记住；间隔后的下一次回忆，才说明它开始留下来。</div>" +
+          '<div class="application-log">' + rows + "</div>" +
+          '<div class="review-actions">' + actions + ' <a class="learn-btn link" href="./index.html">返回书房</a></div>';
+        Array.prototype.slice.call($("reviewStage").querySelectorAll("[data-summary]")).forEach(function (btn) {
+          btn.addEventListener("click", function () { startSession(btn.dataset.summary); });
+        });
+      }
+
+      function renderSession() {
+        if (!session) return;
+        $("reviewStage").innerHTML = "";
+        renderCard();
+      }
+
+      function renderRoutes() {
+        var list = $("routeList");
+        var routes = catalog.routes || [];
+        var target = focusRouteId && routes.some(function (r) { return r.id === focusRouteId; }) ? focusRouteId : "";
+        list.innerHTML = routes.map(function (route, idx) {
+          var open = target ? route.id === target : idx === 0;
+          var steps = (route.steps || []).map(function (step, si) {
+            var outcomes = (step.outcomes || []).map(function (outcome) { return "<li>" + esc(outcome) + "</li>"; }).join("");
+            return '<div class="route-step"><span class="route-step-no">' + (si + 1) + "</span>" +
+              '<div class="route-step-body"><h4>《' + esc(step.name) + "》</h4>" +
+              "<ul>" + outcomes + "</ul>" +
+              '<p class="route-first15"><b>只有 15 分钟：</b>' + esc(step.first15) + "</p>" +
+              '<a class="learn-btn" href="' + esc(step.href) + '">打开这本书 →</a></div></div>';
+          }).join("");
+          return '<details class="route-block' + (route.id === target ? " is-focus" : "") + '" data-route="' + esc(route.id) + '"' + (open ? " open" : "") + ">" +
+            '<summary><span class="route-no">' + String(idx + 1).padStart(2, "0") + "</span><h3>" + esc(route.title) + "</h3>" +
+            '<span class="route-lead">' + esc(route.lead) + "</span></summary>" +
+            '<div class="route-steps">' + steps + "</div></details>";
+        }).join("");
+        if (target) {
+          setTimeout(function () {
+            var el = list.querySelector('.route-block[data-route="' + target + '"]');
+            if (el && typeof el.scrollIntoView === "function") {
+              try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+            }
+          }, 60);
+        }
+      }
+
+      function renderProfile() {
+        var state = api ? api.getState() : { cards: {}, applications: {}, reading: {} };
+        var routeStats = [];
+        Object.keys(catalog.books || {}).forEach(function (dir) {
+          var book = catalog.books[dir];
+          var prefix = dir + "#";
+          var readCount = Object.keys(state.reading || {}).filter(function (k) { return k.indexOf(prefix) === 0; }).length;
+          var appCount = Object.keys(state.applications || {}).filter(function (k) { return k.indexOf(prefix) === 0; }).length;
+          var solid = 0, seen = 0;
+          (book.cards || []).forEach(function (card) {
+            var c = state.cards[card.id];
+            if (!c) return;
+            seen++;
+            if (c.box >= 1 && c.lastResult === "correct") solid++;
+          });
+          if (readCount || appCount || seen) {
+            routeStats.push({
+              dir: dir, book: book, read: Math.min(readCount, book.chapterCount || readCount),
+              apps: appCount, solid: solid, seen: seen
+            });
+          }
+        });
+        routeStats.sort(function (a, b) { return (b.read + b.solid + b.apps) - (a.read + a.solid + a.apps); });
+
+        var bookRows = "";
+        if (!routeStats.length) {
+          bookRows = '<p>还没有学习记录。先打开任意一本书完成一站，或到上面选一条学习路线开始；之后这里会显示每本书的阅读、应用与巩固情况。</p>';
+        } else {
+          bookRows = routeStats.map(function (row) {
+            var ch = row.book.chapterCount || 1;
+            var pct = Math.min(100, Math.round((row.read / ch) * 100));
+            return '<div class="book-progress-row">' +
+              '<div class="book-progress-top"><a href="' + esc(row.book.href) + '">《' + esc(row.book.name) + "》</a>" +
+              "<span>已读 " + row.read + "/" + ch + " · 应用 " + row.apps + " · 巩固 " + row.solid + "/" + (row.book.cards || []).length + " 卡</span></div>" +
+              '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div>';
+          }).join("");
+        }
+
+        var appKeys = Object.keys(state.applications || {});
+        appKeys.sort(function (a, b) { return String(state.applications[b].at || "").localeCompare(String(state.applications[a].at || "")); });
+        var appRows = appKeys.length ? appKeys.slice(0, 8).map(function (key) {
+          var record = state.applications[key];
+          var parts = key.split("#");
+          var dir = parts[0], chapterId = parts[1];
+          var book = catalog.books[dir];
+          var card = allCards.find(function (c) { return c.dir === dir && c.chapterId === chapterId; });
+          var title = book ? "《" + book.name + "》" : dir;
+          if (card) title += " · " + card.chapterTitle;
+          return '<details class="application-item"><summary>' + esc(title) + ' <span>· ' + esc(formatDate(record.at)) + "</span></summary>" +
+            "<p>" + esc(record.text) + "</p></details>";
+        }).join("") : '<p>还没有提交过迁移练习。每本站末的「能应用」练习会保存在这里，成为你用自己的处境练过的证据。</p>';
+
+        var weakCount = classifyCards().weak.length;
+        $("profileContent").innerHTML =
+          '<div class="profile-grid">' +
+            '<div class="profile-card"><h3>按书记录</h3>' + bookRows + "</div>" +
+            '<div class="profile-card"><h3>我的迁移与应用记录</h3>' + appRows + "</div>" +
+            '<div class="profile-card"><h3>接下来怎么学</h3>' +
+              "<p>当前有 <b>" + weakCount + "</b> 个错题或薄弱点。建议先清掉最近答错的两三个，再继续开新章。</p>" +
+              '<div class="review-actions"><button type="button" class="learn-btn" id="goWeak">去练薄弱点</button>' +
+              '<a class="learn-btn ghost" href="./index.html#routesPanel">按目标选下一本</a></div></div>' +
+            '<div class="profile-card"><h3>四层学习状态怎么算</h3>' +
+              "<p><b>已阅读</b>：点击「读完这一站 / 标记本课已读」。<br><b>已理解</b>：独立答对当前理解题（取最近一次提交）。<br><b>能应用</b>：提交一段自己的迁移判断并通过自检。<br><b>已巩固</b>：进入复习排期后，在间隔后的回忆中仍答对。</p></div>" +
+          "</div>";
+        var goWeak = $("goWeak");
+        if (goWeak) goWeak.addEventListener("click", function () {
+          startSession("weak");
+          var review = $("review");
+          if (review && review.scrollIntoView) { try { review.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { review.scrollIntoView(); } }
+        });
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.setAttribute("data-ib-theme", theme);
+        $("themeBtn").textContent = theme === "dark" ? "☀ 日间" : "☾ 夜读";
+        try { localStorage.setItem("ib-theme", theme); } catch (_) {}
+      }
+
+      if (!api) {
+        buildCardIndex();
+        $("reviewStage").innerHTML = '<div class="review-empty"><strong>复习数据未能加载</strong>请刷新页面，或确认正通过本地静态服务器 / GitHub Pages 打开。</div>';
+        renderRoutes();
+        return;
+      }
+
+      buildCardIndex();
+      var initialTheme = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(initialTheme);
+      $("themeBtn").addEventListener("click", function () {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll(".mode-btn")).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          focusCardId = "";
+          if (btn.dataset.mode === "all") startSession("all");
+          else startSession(btn.dataset.mode);
+        });
+      });
+
+      window.addEventListener("ib-learning-change", function () {
+        refreshModeCounts();
+        refreshStats();
+        renderProfile();
+      });
+      window.addEventListener("storage", function (event) {
+        if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) applyTheme(event.newValue);
+      });
+
+      renderRoutes();
+      if (focusCardId && cardMap.has(focusCardId)) {
+        mode = "all";
+        startSession("all", { focusCard: focusCardId });
+      } else {
+        var initialMode = params.get("mode");
+        mode = initialMode === "weak" || initialMode === "all" ? initialMode : "due";
+        startSession(mode);
+      }
+      refreshStats();
+      renderProfile();
+    })();
+  </script>
+</body>
+</html>

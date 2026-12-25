@@ -276,15 +276,15 @@
     var line = Math.max(barHeight + 24, window.innerHeight * 0.32);
     var active = null;
     for (var i = 0; i < nodes.length; i++) {
+      /* 一次只显示一站时，隐藏章节的几何框为 0，不能参与“当前章节”判断。 */
+      if (!nodes[i].getClientRects || nodes[i].getClientRects().length === 0) continue;
       if (nodes[i].getBoundingClientRect().top <= line) active = nodes[i];
     }
-    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2) {
-      /* 页面底部：最后的手记区可能不够高，滚到底也应视为当前所在位置。 */
-      var last = nodes[nodes.length - 1];
-      var lastRect = last.getBoundingClientRect();
-      if (lastRect.bottom > 0 && lastRect.top < window.innerHeight) active = last;
+    if (active) return active;
+    for (var j = nodes.length - 1; j >= 0; j--) {
+      if (nodes[j].getClientRects && nodes[j].getClientRects().length > 0) return nodes[j];
     }
-    return active;
+    return null;
   }
 
   function commonsSectionTitle(section) {

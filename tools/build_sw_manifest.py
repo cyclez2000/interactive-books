@@ -21,9 +21,12 @@ TEXT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".md",
 
 SHELL = [
     "./index.html",
+    "./learn.html",
     "./manifest.webmanifest",
     "./assets/ib-qr.js",
     "./assets/ib-note-index.js",
+    "./assets/ib-learning.js",
+    "./assets/learn-hub.css",
     "./assets/icons/icon.svg",
     "./assets/icons/icon-192.png",
     "./assets/icons/icon-512.png",

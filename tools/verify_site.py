@@ -27,6 +27,8 @@ MASTER_ASSETS = {
     "voice-notes.js": ROOT / "tools" / "voice-notes.js",
     "ib-bridge.js": ROOT / "tools" / "ib-bridge.js",
     "ib-experience.css": ROOT / "tools" / "ib-experience.css",
+    "ib-learning.js": ROOT / "tools" / "ib-learning.js",
+    "ib-learning.css": ROOT / "tools" / "ib-learning.css",
 }
 
 
@@ -222,6 +224,15 @@ def check_refit_assets() -> list[str]:
                 errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-experience.css 注入")
             if f'{prefix}voice-notes.js' not in text:
                 errs.append(f"{page.relative_to(ROOT)}: 缺少 voice-notes.js 注入")
+            if f'{prefix}learning-pack.js' not in text:
+                errs.append(f"{page.relative_to(ROOT)}: 缺少 learning-pack.js 注入")
+            if f'{prefix}ib-learning.js' not in text:
+                errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-learning.js 注入")
+            if f'{prefix}ib-learning.css' not in text:
+                errs.append(f"{page.relative_to(ROOT)}: 缺少 ib-learning.css 注入")
+        pack_file = book / "assets" / "learning-pack.js"
+        if not pack_file.exists() or pack_file.stat().st_size < 300:
+            errs.append(f"{book.name}: 缺少学习包 assets/learning-pack.js")
     if html_count != EXPECTED_BOOK_HTML:
         errs.append(f"book HTML count = {html_count} (expected {EXPECTED_BOOK_HTML})")
     note_index = ROOT / "assets" / "ib-note-index.js"

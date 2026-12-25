@@ -24,6 +24,9 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from learning_schema import validate_commons_upgrade
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "tools" / "commons_content"
 LABS_DIR = ROOT / "tools" / "commons_labs"
@@ -332,6 +335,30 @@ textarea:focus-visible {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
+.toc-box > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0 0 10px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc-box > summary::-webkit-details-marker { display: none; }
+.toc-box > summary::after {
+  content: "展开";
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.toc-box[open] > summary::after { content: "收起"; }
 .toc h2 {
   margin: 0 0 10px;
   font-size: 12px;
@@ -395,6 +422,8 @@ textarea:focus-visible {
 }
 .chapter.is-done { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
 .chapter.needs-review { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+.stations-ready .chapter:not(.is-current),
+.stations-ready .closing:not(.is-current) { display: none; }
 .chapter-head {
   display: flex;
   align-items: flex-start;
@@ -423,6 +452,366 @@ textarea:focus-visible {
   font-size: clamp(1.45rem, 2.8vw, 2rem);
   line-height: 1.35;
 }
+.hero-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.hero .mastery-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.hero .mastery-note b { color: var(--ink); }
+.hero-start { margin-top: 11px; text-decoration: none; display: inline-flex; align-items: center; }
+.hero-brief {
+  margin: 9px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.hero-brief > summary {
+  min-height: 30px;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.hero-brief .mastery-note { margin: 6px 0 0; }
+.evidence-block {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.evidence-title {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+}
+.evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.evidence-list li {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.evidence-list b { color: var(--ink); font-weight: 700; }
+.evidence-list span { min-width: 0; }
+.stage-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.stage-chip b {
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.stage-chip.is-on {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.stage-chip.is-on b { color: var(--accent); }
+.opening {
+  margin: 0 0 20px;
+  padding: clamp(18px, 2.8vw, 26px);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 92%, transparent), transparent 72%),
+    var(--surface);
+}
+.opening-kicker {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+.opening-question {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.16rem, 2.3vw, 1.42rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.opening-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 15px 0 0;
+}
+.opening-choice {
+  appearance: none;
+  min-height: 42px;
+  padding: 7px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.opening-choice:hover { border-color: var(--accent); }
+.opening-choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+.opening-peek {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+}
+.opening-reveal {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+.opening-reveal > p {
+  margin: 0 0 10px;
+  line-height: 1.85;
+}
+.opening-plain {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 9px 9px 0;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  font-weight: 650;
+}
+.opening-plain span,
+.layer-label span {
+  display: inline-block;
+  margin-right: 7px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.opening-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.layer { margin: 18px 0 0; }
+.layer-first {
+  padding: 0;
+}
+.layer-first .lead {
+  margin-bottom: 0;
+}
+.layer-label {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+details.layer,
+details.apply-task {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 42%, var(--surface));
+}
+details.layer > summary,
+details.apply-task > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 48px;
+  padding: 13px 16px;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.5;
+}
+details.layer > summary::marker,
+details.apply-task > summary::marker { color: var(--accent); }
+.layer-badge,
+.apply-badge {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.layer-hint {
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+details.layer[open] > summary,
+details.apply-task[open] > summary {
+  border-bottom: 1px dashed var(--line);
+}
+.layer-second { margin-top: 18px; }
+.layer-second .body-text {
+  margin: 0;
+  padding: 16px 18px 18px;
+  line-height: 1.95;
+}
+.layer-third-body {
+  padding: 4px 16px 18px;
+}
+.layer-third-body > .deep-dive:first-child { margin-top: 14px; }
+.compare {
+  margin: 16px 0 0;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 12px;
+  background: var(--surface);
+}
+.compare-kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.compare-cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.compare-case {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.compare-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+.compare-case p { margin: 0; font-size: 13.5px; line-height: 1.75; }
+.compare-reveal { margin-top: 8px; font-size: 13px; }
+.compare-answer {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ok);
+  border-radius: 0 9px 9px 0;
+  background: var(--ok-soft);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.compare-answer b { color: var(--ok); }
+details.apply-task {
+  margin-top: 18px;
+  border-color: color-mix(in srgb, var(--ok) 32%, var(--line));
+}
+.apply-badge { color: var(--ok); }
+.apply-body { padding: 2px 16px 16px; }
+.apply-prompt {
+  margin: 0 0 10px;
+  font-weight: 650;
+  line-height: 1.8;
+}
+.apply-input {
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.8;
+  resize: vertical;
+}
+.apply-criteria {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+.apply-criteria legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.criteria-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  cursor: pointer;
+}
+.criteria-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--ok);
+}
+.apply-status {
+  min-height: 1.6em;
+  margin: 8px 0 0;
+  color: var(--ok);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.apply-reference {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.apply-reference b { color: var(--accent); }
+.quickcheck-kicker {
+  margin: 22px 0 -8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.quickcheck { margin-top: 18px; }
+.station-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+.station-nav .primary-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+.station-nav .station-prev { margin-right: auto; }
+.station-nav .station-next,
+.station-nav .station-finish { margin-left: auto; }
+.station-nav .ghost-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.closing .station-nav { margin-top: 20px; }
 .lead {
   margin: 0 0 14px;
   font-size: 1.1rem;
@@ -721,7 +1110,7 @@ textarea:focus-visible {
 .site-footer a { color: inherit; }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .toc { position: static; }
+  .toc { position: static; margin-top: 4px; }
   .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .toc-note { margin-top: 10px; }
 }
@@ -730,7 +1119,7 @@ textarea:focus-visible {
   .crumb { display: none; }
   .brand { font-size: 14px; }
   .hero {
-    margin-top: 26px;
+    margin-top: 16px;
     padding: 0 16px;
     grid-template-columns: 78px minmax(0, 1fr);
     gap: 14px;
@@ -742,16 +1131,48 @@ textarea:focus-visible {
   .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
   .subtitle { font-size: 0.98rem; }
   .desc { grid-column: 1 / -1; font-size: 14px; }
-  .layout { padding: 0 14px 48px; }
-  .toc { padding: 14px; }
+  .hero .desc { display: none; }
+  .hero .byline { margin-top: 5px; font-size: 12.5px; }
+  .hero .subtitle { margin-top: 4px; }
+  .hero .hero-meta { margin-top: 4px; font-size: 12px; }
+  .layout { padding: 0 14px 48px; gap: 12px; }
+  .toc { padding: 10px 13px; }
+  .toc-box:not([open]) { padding-bottom: 10px; }
+  .toc-box > summary { margin-bottom: 0; min-height: 36px; }
+  .toc-box[open] > summary { margin-bottom: 8px; }
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 22px 18px; border-radius: 16px; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
+  .hero { margin-bottom: 14px; }
+  .hero-start { margin-top: 8px; min-height: 42px; padding: 6px 15px; font-size: 13px; }
+  .hero-brief { margin-top: 6px; padding: 3px 9px; }
+  .hero-brief > summary { min-height: 30px; font-size: 12px; line-height: 1.55; }
+  .hero-stages {
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 9px;
+  }
+  .stage-chip { flex: none; padding: 3px 8px; font-size: 11px; }
+  .opening { padding: 17px 15px; border-radius: 14px; }
+  .opening-choices { flex-direction: column; align-items: stretch; }
+  .opening-choice { width: 100%; min-height: 46px; text-align: center; }
+  .opening-plain { padding: 10px; }
+  details.layer > summary,
+  details.apply-task > summary { padding: 13px 13px; min-height: 50px; }
+  .layer-second .body-text { padding: 13px 14px 16px; }
+  .layer-third-body { padding: 2px 13px 14px; }
+  .compare { padding: 13px; }
+  .compare-cases { grid-template-columns: minmax(0, 1fr); }
+  .apply-body { padding: 2px 13px 14px; }
+  .quickcheck-kicker { margin-top: 18px; }
   .quickcheck { padding: 16px; }
   .choice { min-height: 44px; }
   .primary-btn, .text-btn, .ghost-btn { min-height: 44px; }
+  .station-nav { flex-wrap: wrap; }
+  .station-nav .primary-btn { flex: 1 1 190px; }
+  .station-nav .ghost-btn { flex: 0 1 auto; }
   .closing { padding: 22px 18px; border-radius: 16px; }
   .site-footer { padding: 0 16px 30px; }
 }
@@ -910,6 +1331,7 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
             lengths = [text_len(str(option).strip()) for option in options]
             if max(lengths) - min(lengths) > 24:
                 warnings.append(f"{prefix} 选项长度差 {max(lengths) - min(lengths)} 字偏大，建议压缩到相近长度")
+    errors.extend(validate_commons_upgrade(book))
     return errors, warnings
 
 
@@ -1080,11 +1502,15 @@ def render_toc(book: dict, lab: dict | None = None) -> str:
 
 def render_chapter(chapter: dict, index: int, total: int, category: str = "") -> str:
     cid = esc(chapter["id"])
+    cid_raw = chapter["id"]
     option_letters = "ABCD"
     lens = CATEGORY_LENS.get(
         category,
         {"deep": "再深一层", "example": "例子", "boundary": "边界与误读", "quiz": "理解题"},
     )
+    hook = chapter["hook"]
+    compare = chapter["compare"]
+    apply = chapter["apply"]
     options = []
     for j, option in enumerate(chapter["quiz"]["options"]):
         input_id = f'q-{cid}-{j}'
@@ -1092,6 +1518,31 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             f'            <label class="choice" for="{input_id}">'
             f'<input type="radio" id="{input_id}" name="q-{cid}" value="{j}">'
             f'<span><b>{option_letters[j]}.</b>{esc(option)}</span></label>'
+        )
+    opening_choices = "\n".join(
+        f'              <button class="opening-choice" type="button" data-choice="{j}" aria-pressed="false">{esc(choice)}</button>'
+        for j, choice in enumerate(hook["choices"])
+    )
+    criteria = []
+    for j, criterion in enumerate(apply["criteria"]):
+        check_id = f"apply-{cid}-c{j}"
+        criteria.append(
+            f'                <label class="criteria-check" for="{esc(check_id)}">'
+            f'<input type="checkbox" id="{esc(check_id)}" data-apply-check="{j}">'
+            f'<span>{esc(criterion)}</span></label>'
+        )
+    prev_btn = ""
+    if index > 1:
+        prev_btn = f'            <button class="ghost-btn station-prev" type="button" data-go="ch{index - 1}">← 上一站</button>'
+    if index < total:
+        next_btn = (
+            f'            <button class="primary-btn station-next" type="button" data-go="ch{index + 1}" '
+            f'data-mark-read="{cid}">读完这一站，去下一站 →</button>'
+        )
+    else:
+        next_btn = (
+            f'            <button class="primary-btn station-next" type="button" data-go="notes" '
+            f'data-mark-read="{cid}">去写三句话手记 →</button>'
         )
     return f'''        <section class="chapter" id="{cid}" data-chapter="{cid}" aria-labelledby="{cid}-title">
           <header class="chapter-head">
@@ -1101,11 +1552,46 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
               <h2 id="{cid}-title">{esc(chapter["title"])}</h2>
             </div>
           </header>
-          <p class="lead">{esc(chapter["lead"])}</p>
-          <p class="body-text">{esc(chapter["body"])}</p>
-          <div class="deep-dive"><span class="deep-dive-tag">{esc(lens["deep"])}</span><p>{esc(chapter["deepDive"])}</p></div>
-          <aside class="example"><span class="example-tag">{esc(lens["example"])}</span><p>{esc(chapter["example"])}</p></aside>
-          <aside class="boundary"><span class="boundary-tag">{esc(lens["boundary"])}</span><p>{esc(chapter["boundary"])}</p></aside>
+          <div class="opening" data-opening>
+            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <h3 class="opening-question">{esc(hook["question"])}</h3>
+            <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
+{opening_choices}
+            </div>
+            <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
+            <div class="opening-reveal" hidden>
+              <p>{esc(hook["reveal"])}</p>
+              <p class="opening-plain"><span>一句话先看懂</span>{esc(chapter["plain"])}</p>
+              <div class="opening-actions">
+                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer layer-first">
+            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <aside class="example"><span class="example-tag">{esc(lens["example"])}</span><p>{esc(chapter["example"])}</p></aside>
+            <p class="lead">{esc(chapter["lead"])}</p>
+          </div>
+          <details class="layer layer-second" open>
+            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <p class="body-text">{esc(chapter["body"])}</p>
+          </details>
+          <details class="layer layer-third">
+            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <div class="layer-third-body">
+              <div class="deep-dive"><span class="deep-dive-tag">{esc(lens["deep"])}</span><p>{esc(chapter["deepDive"])}</p></div>
+              <div class="compare" data-compare>
+                <p class="compare-kicker">这两个有什么区别？</p>
+                <div class="compare-cases">
+                  <div class="compare-case"><span class="compare-label">{esc(compare["aLabel"])}</span><p>{esc(compare["aCase"])}</p></div>
+                  <div class="compare-case"><span class="compare-label">{esc(compare["bLabel"])}</span><p>{esc(compare["bCase"])}</p></div>
+                </div>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="{cid}-compare-answer">先判断：两者差在哪？</button>
+                <p class="compare-answer" id="{cid}-compare-answer" hidden><b>判准：</b>{esc(compare["distinction"])}</p>
+              </div>
+              <aside class="boundary"><span class="boundary-tag">{esc(lens["boundary"])}</span><p>{esc(chapter["boundary"])}</p></aside>
+            </div>
+          </details>
           <div class="takeaway"><span>带走一句</span><p>{esc(chapter["takeaway"])}</p></div>
           <form class="quickcheck" data-chapter="{cid}" novalidate>
             <fieldset>
@@ -1120,6 +1606,28 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             <p class="feedback" role="status" aria-live="polite"></p>
             <p class="explanation" hidden></p>
           </form>
+          <details class="apply-task" data-apply-task>
+            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <div class="apply-body">
+              <p class="apply-prompt">{esc(apply["prompt"])}</p>
+              <label class="sr-only" for="apply-{cid}">我的独立判断</label>
+              <textarea class="apply-input" id="apply-{cid}" data-apply="{cid}" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <fieldset class="apply-criteria">
+                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+{chr(10).join(criteria)}
+              </fieldset>
+              <div class="check-actions">
+                <button class="primary-btn apply-save" type="button">保存我的判断</button>
+                <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="{cid}-apply-ref">对照参考思路</button>
+              </div>
+              <p class="apply-status" role="status" aria-live="polite"></p>
+              <div class="apply-reference" id="{cid}-apply-ref" hidden><b>参考思路：</b>{esc(apply["reference"])}</div>
+            </div>
+          </details>
+          <nav class="station-nav" aria-label="学习导航">
+{prev_btn}
+{next_btn}
+          </nav>
         </section>'''
 
 
@@ -1138,11 +1646,14 @@ def render_html(book: dict) -> str:
         else ""
     )
     quiz_data = {
+        "dir": book["dir"],
+        "slug": book["slug"],
         "progressKey": book["progressKey"],
         "quizVersion": quiz_version(book),
         "chapters": [
             {
                 "id": c["id"],
+                "cardId": f"commons-{book['slug']}-{c['id']}",
                 "title": c["title"],
                 "answer": c["quiz"]["answer"],
                 "explain": c["quiz"]["explain"],
@@ -1155,9 +1666,13 @@ def render_html(book: dict) -> str:
     }
     quiz_json = json.dumps(quiz_data, ensure_ascii=False).replace("</", "<\\/")
     n_chapters = len(book["chapters"])
+    evidence_items = "\n".join(
+        f'              <li><b>{esc(item["kind"])}</b><span>{esc(item["text"])}</span></li>'
+        for item in book["evidence"]
+    )
     meta_description = (
         f"《{book['name']}》通识精读：{book['subtitle']}。"
-        f"{n_chapters} 个深读章节、{n_chapters} 道理解题和 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读透一个主题。"
+        f"{n_chapters} 站从生活问题出发的三层精读、{n_chapters} 道理解题、{n_chapters} 个迁移练习和 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读透一个主题。"
     )
     return f'''<!doctype html>
 <html lang="zh-CN" data-ib-theme="light" data-ib-kind="commons" style="--accent-base: {esc(book["accent"])};">
@@ -1186,6 +1701,10 @@ def render_html(book: dict) -> str:
 }})();
 </script>
 
+<script src="assets/learning-pack.js"></script>
+<script src="assets/ib-learning.js"></script>
+<link rel="stylesheet" href="assets/ib-learning.css">
+
 <script src="assets/ib-bridge.js"></script>
 <link rel="stylesheet" href="assets/ib-experience.css">
 </head>
@@ -1205,25 +1724,46 @@ def render_html(book: dict) -> str:
   <section class="hero" aria-labelledby="book-title">
     <div class="cover" aria-hidden="true">{esc(book["glyph"])}</div>
     <div>
-      <p class="eyebrow">通识精读 · 八站深读笔记</p>
+      <p class="eyebrow">通识精读 · 从问题出发的八站深读</p>
       <h1 id="book-title">《{esc(book["name"])}》</h1>
       <p class="byline">{esc(book["author"])} 著{(' · ' + esc(book["authorEn"])) if book.get("authorEn") else ''}</p>
       <p class="subtitle">{esc(book["subtitle"])}</p>
-      <p class="hero-meta">{n_chapters} 站深读 · {n_chapters} 道理解题 · 约 {EXPECTED_MINUTES} 分钟</p>
-      <p class="desc">{esc(book["desc"])} 每站先读机制、再辨边界，读完留三句话；不替代原著。</p>
+      <p class="hero-meta">{n_chapters} 站深读 · {n_chapters} 道理解题 · {n_chapters} 个迁移练习 · 约 {EXPECTED_MINUTES} 分钟</p>
+      <p class="desc">{esc(book["desc"])} 每站先遇到一个生活问题，再逐层看案例、机制与边界，最后把判断用到新场景；不替代原著。</p>
+      <div class="hero-stages" id="masteryStages" aria-label="四层学习状态">
+        <span class="stage-chip" data-stage="read">已阅读 <b id="stageRead">0</b> / {n_chapters}</span>
+        <span class="stage-chip" data-stage="understood">已理解 <b id="stageUnderstood">0</b> / {n_chapters}</span>
+        <span class="stage-chip" data-stage="apply">能应用 <b id="stageApply">0</b> / {n_chapters}</span>
+        <span class="stage-chip" data-stage="solid">已巩固 <b id="stageSolid">0</b> / {n_chapters}</span>
+      </div>
+      <button class="primary-btn hero-start" type="button" data-go="{esc(book["chapters"][0]["id"])}">先看第 1 个生活问题 →</button>
+      <details class="hero-brief">
+        <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
+        <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>{esc("；".join(book["outcomes"]))}</p>
+        <p class="mastery-note"><b>开始前：</b>{esc("；".join(book["prerequisites"]))}</p>
+        <p class="mastery-note"><b>只有 15 分钟：</b>{esc(book["first15"])}</p>
+        <div class="evidence-block">
+          <p class="evidence-title">读的时候，分清这几种说法</p>
+          <ul class="evidence-list">
+{evidence_items}
+          </ul>
+        </div>
+      </details>
     </div>
   </section>
   <div class="layout">
     <aside class="toc" aria-label="章节目录">
-      <h2>八站深读</h2>
-      <ol>
+      <details class="toc-box" id="tocBox" open>
+        <summary>八站深读 · 目录</summary>
+        <ol>
 {toc}
-        <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
-      </ol>
-      <p class="toc-note">每站含机制正文、{esc(CATEGORY_LENS.get(book["category"], {}).get("deep", "再深一层"))}、{esc(CATEGORY_LENS.get(book["category"], {}).get("boundary", "边界与误读"))}与 1 道理解题。按最近一次提交计分：答对记为已理解，重答答错会取消该章进度；首次答错先看提示，再错可查看解析。手记自动保存在本机。</p>
+          <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
+        </ol>
+        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与能应用（提交自己的判断）；间隔一段时间后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
+      </details>
     </aside>
     <article class="reading">
-{lab_html}{chapters}
+{chapters}{lab_html}
 
       <section class="closing voice-note" id="notes" aria-labelledby="notes-title">
         <p class="eyebrow">合上书，留三句话</p>
@@ -1236,13 +1776,17 @@ def render_html(book: dict) -> str:
           <span data-refit-note-status aria-live="polite">手记只保存在本机浏览器</span>
           <button class="text-btn" type="button" data-refit-note-clear="commons-{esc(book["slug"])}-note">清空手记</button>
         </div>
+        <nav class="station-nav" aria-label="完成阅读">
+          <button class="ghost-btn station-prev" type="button" data-go="ch{n_chapters}">← 回到第 {n_chapters} 站</button>
+          <a class="primary-btn station-finish" href="../../index.html">完成本轮，回书房 →</a>
+        </nav>
       </section>
     </article>
   </div>
 </main>
 <footer class="site-footer">
   <span>非官方学习笔记，不含原书正文；先建立直觉，再回到原著。</span>
-  <span><a href="../../index.html">← 返回交互式书房</a> · {n_chapters} 个深读章节 / {n_chapters} 道理解题</span>
+  <span><a href="../../index.html">← 返回交互式书房</a> · {n_chapters} 个深读章节 / {n_chapters} 道理解题 / {n_chapters} 个迁移练习</span>
 </footer>
 <script>window.COMMONS_BOOK = {quiz_json};</script>
 <script>
