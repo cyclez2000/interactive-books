@@ -139,9 +139,40 @@
     } else if (viewName === "dossier") {
       renderDossier();
     }
+    if (!opts || opts.pushHash !== false) {
+      const nextHash = viewName === "stage" ? `#${currentQId}` : (viewName === "dossier" ? "#dossier" : "#agora");
+      if (location.hash !== nextHash) {
+        try { history.replaceState(null, "", nextHash); } catch (_) { location.hash = nextHash; }
+      }
+    }
+    if (window.IBBridge && typeof window.IBBridge.recordVisit === "function") {
+      window.IBBridge.recordVisit();
+    }
     updateGlobalBadges();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  function applyHash() {
+    const h = String(location.hash || "").replace(/^#\/?/, "");
+    if (!h || h === "agora") {
+      setView("agora", { pushHash: false });
+      return;
+    }
+    if (h === "dossier") {
+      setView("dossier", { pushHash: false });
+      return;
+    }
+    const qMatch = h.match(/^q(\d+)$/i);
+    if (qMatch) {
+      const qId = `q${Number(qMatch[1])}`;
+      if (QUESTIONS.some(q => q.id === qId)) {
+        setView("stage", { qId, act: 1, pushHash: false });
+        return;
+      }
+    }
+    setView("agora", { pushHash: false });
+  }
+  window.addEventListener("hashchange", applyHash);
 
   function updateGlobalBadges() {
     const tensions = getActiveTensions();
@@ -1124,5 +1155,6 @@
   /* ==================== BOOT ==================== */
   saveState();
   updateGlobalBadges();
-  renderAgora();
+  if (location.hash) applyHash();
+  else renderAgora();
 })(window);

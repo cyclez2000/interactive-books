@@ -152,7 +152,16 @@
   }
 
   function persistState() {
-    try { localStorage.setItem(data.progressKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    var serialized = JSON.stringify(state);
+    try {
+      localStorage.setItem(data.progressKey, serialized);
+      if (localStorage.getItem(data.progressKey) !== serialized) {
+        throw new Error("storage_verify_mismatch");
+      }
+      return { ok: true, mode: "persisted", error: null };
+    } catch (e) {
+      return { ok: false, mode: "temporary", error: String(e && (e.name || e.message) || "storage_write_failed") };
+    }
   }
 
   function loadState() {
@@ -196,10 +205,17 @@
     if (next) state.answers[id] = next;
     else delete state.answers[id];
     state.done = computeDone();
-    persistState();
+    var writeRes = persistState();
     renderProgress();
     var form = formFor(id);
-    if (form) renderAnswer(form, id);
+    if (form) {
+      renderAnswer(form, id);
+      if (!writeRes.ok) {
+        var fb = form.querySelector(".feedback");
+        if (fb) fb.textContent = (fb.textContent ? fb.textContent + " " : "") + "（注意：本机存储写入失败，当前作答仅保存在本页内存中，刷新后会丢失。）";
+      }
+    }
+    return writeRes;
   }
 
   function formFor(id) {
@@ -282,9 +298,9 @@
     }).length;
     var text = "已阅读 " + read + " / " + total +
       " · 已理解 " + understood + " / " + total +
-      " · 能应用 " + applied + " / " + total +
+      " · 已提交应用 " + applied + " / " + total +
       " · 已巩固 " + solid + " / " + total + "。";
-    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「能应用」需提交迁移练习；「已巩固」需在之后的间隔复习中仍能答对。";
+    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「已提交应用」记录完成自检的迁移练习；「已巩固」需在间隔到期后的回忆中仍能答对。";
     if (historical.length) {
       text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留）";
       text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
@@ -431,7 +447,13 @@
       });
       var lib = learning();
       if (lib && typeof lib.noteInitialAttempt === "function") {
-        lib.noteInitialAttempt(answers[id].cardId, choice === answers[id].answer);
+        var initRes = lib.noteInitialAttempt(answers[id].cardId, choice === answers[id].answer);
+        if (initRes && initRes.persisted === false) {
+          var fb = form.querySelector(".feedback");
+          if (fb && fb.textContent.indexOf("本机存储写入失败") === -1) {
+            fb.textContent = (fb.textContent ? fb.textContent + " " : "") + "（注意：复习卡写入本机存储失败，刷新后不会保留。）";
+          }
+        }
       }
       renderMastery();
     });
@@ -673,8 +695,29 @@
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var recovery = details.querySelector(".apply-recovery");
+      if (!recovery && status && status.parentNode) {
+        recovery = document.createElement("div");
+        recovery.className = "apply-recovery";
+        recovery.hidden = true;
+        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
+        recovery.innerHTML =
+          '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
+          '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
+          '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
+        status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
       function restore() {
-        if (!lib || typeof lib.getApplication !== "function") return;
+        if (!lib) return;
+        var draft = typeof lib.getDraft === "function" ? lib.getDraft(DIR, id) : null;
+        if (draft) {
+          ta.value = draft.text || "";
+          checks.forEach(function (c, idx) { c.checked = !!(draft.criteria && draft.criteria[idx]); });
+          status.textContent = "已保留未提交草稿，写完后请点击保存。";
+          status.style.color = "var(--muted)";
+          return;
+        }
+        if (typeof lib.getApplication !== "function") return;
         var saved = lib.getApplication(DIR, id);
         if (!saved) return;
         ta.value = saved.text || "";
@@ -683,12 +726,16 @@
       }
       restore();
       function markDirty() {
+        if (lib && typeof lib.setDraft === "function") {
+          lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
+        }
+        if (recovery) recovery.hidden = true;
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
       ta.addEventListener("input", markDirty);
       checks.forEach(function (c) { c.addEventListener("change", markDirty); });
-      saveBtn.addEventListener("click", function () {
+      function performSave() {
         var text = ta.value.trim();
         if (text.length < 20) {
           status.textContent = "先写下判断、理由或成立条件（至少 20 字），再保存。";
@@ -703,18 +750,51 @@
           return;
         }
         if (lib && typeof lib.saveApplication === "function") {
-          var saved = lib.saveApplication(DIR, id, {
-            text: text,
-            criteria: checks.map(function (c) { return c.checked; })
-          });
-          status.textContent = formatSavedAt(saved && saved.at) + "。以后仍可修改；隔天到复习中心再检验一次。";
+          var crit = checks.map(function (c) { return c.checked; });
+          var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
+          if (!saved || saved.persisted === false) {
+            if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
+            if (recovery) recovery.hidden = false;
+            status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
+            status.style.color = "var(--bad)";
+            return;
+          }
+          if (recovery) recovery.hidden = true;
+          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好，隔天到复习中心再检验一次。";
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          status.textContent = "当前浏览器未能启用本地保存，请先复制这段判断留作手记。";
+          if (recovery) recovery.hidden = false;
+          status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }
-      });
+      }
+      saveBtn.addEventListener("click", performSave);
+      if (recovery) {
+        Array.prototype.slice.call(recovery.querySelectorAll("[data-apply-recover]")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var act = btn.getAttribute("data-apply-recover");
+            var val = ta.value;
+            if (act === "copy") {
+              if (lib && typeof lib.copyPlainText === "function") {
+                lib.copyPlainText(val).then(function (ok) {
+                  status.textContent = ok ? "已复制到剪贴板，可粘贴备份后再重试。" : "未能自动复制，请手动全选文本框复制。";
+                  status.style.color = ok ? "var(--ok)" : "var(--bad)";
+                });
+              }
+            } else if (act === "export") {
+              if (lib && typeof lib.downloadTextFile === "function") {
+                var header = "《" + (data.name || DIR) + "》 · " + (answers[id] ? answers[id].title : id) + "\n\n";
+                var ok = lib.downloadTextFile((data.name || "apply") + "-" + id + ".txt", header + val + "\n");
+                status.textContent = ok ? "已导出为 .txt 文件。" : "当前环境无法下载文件，请先复制内容。";
+                status.style.color = ok ? "var(--ok)" : "var(--bad)";
+              }
+            } else if (act === "retry") {
+              performSave();
+            }
+          });
+        });
+      }
       if (refBtn && ref) {
         refBtn.addEventListener("click", function () {
           var show = ref.hidden;

@@ -97,6 +97,14 @@ def validate_criteria(criteria: object, errors: list[str], where: str) -> None:
         _text(errors, f"{where}.criteria[{i}]", item, 8, 38)
 
 
+def _no_redundant_prefix(errors: list[str], where: str, value: object, prefixes: tuple[str, ...]) -> None:
+    s = str(value or "").strip()
+    for p in prefixes:
+        if s.startswith(p + "：") or s.startswith(p + ":"):
+            errors.append(f"{where} 开头重复模板标签「{p}：」")
+            return
+
+
 def validate_commons_upgrade(book: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     name = str(book.get("name") or book.get("slug") or "?")
@@ -110,6 +118,7 @@ def validate_commons_upgrade(book: dict[str, Any]) -> list[str]:
         where = f"{name}.{chapter.get('id', '?')}"
         validate_hook(chapter.get("hook"), errors, where)
         _text(errors, f"{where}.plain", chapter.get("plain"), 22, 95)
+        _no_redundant_prefix(errors, f"{where}.plain", chapter.get("plain"), ("一句话先看懂", "先看懂"))
         validate_compare(chapter.get("compare"), errors, where)
         apply = chapter.get("apply")
         if not isinstance(apply, dict):
@@ -142,16 +151,21 @@ def validate_pack(pack: dict[str, Any], expected_dir: str, expected_chapters: in
         _text(errors, f"{where}.title", chapter.get("title"), 4, 42)
         validate_hook(chapter.get("opening"), errors, where.replace(".opening", "") + " (opening)")
         _text(errors, f"{where}.plain", chapter.get("plain"), 22, 95)
+        _no_redundant_prefix(errors, f"{where}.plain", chapter.get("plain"), ("一句话先看懂", "先看懂"))
         validate_compare(chapter.get("compare"), errors, where)
         practice = chapter.get("practice")
         if not isinstance(practice, dict):
             errors.append(f"{where}.practice 缺失")
         else:
             _text(errors, f"{where}.practice.demo", practice.get("demo"), 35, 125)
+            _no_redundant_prefix(errors, f"{where}.practice.demo", practice.get("demo"), ("完整示范", "示范"))
             _text(errors, f"{where}.practice.guided", practice.get("guided"), 25, 105)
+            _no_redundant_prefix(errors, f"{where}.practice.guided", practice.get("guided"), ("半独立练习", "半独立"))
             _text(errors, f"{where}.practice.guidedReference", practice.get("guidedReference"), 30, 115)
             _text(errors, f"{where}.practice.transfer", practice.get("transfer"), 28, 110)
+            _no_redundant_prefix(errors, f"{where}.practice.transfer", practice.get("transfer"), ("独立挑战", "独立"))
             _text(errors, f"{where}.practice.transferReference", practice.get("transferReference"), 40, 135)
+            _no_redundant_prefix(errors, f"{where}.practice.transferReference", practice.get("transferReference"), ("参考判断", "参考思路", "参考"))
             validate_criteria(practice.get("criteria"), errors, f"{where}.practice")
         retrieval = chapter.get("retrieval")
         if not isinstance(retrieval, dict):

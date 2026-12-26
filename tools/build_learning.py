@@ -23,6 +23,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from learning_schema import text_len, validate_commons_upgrade, validate_pack  # noqa: E402
@@ -43,6 +44,45 @@ APP_CHAPTER_COUNTS = {
 }
 EXPECTED_COMMONS = 32
 EXPECTED_DEEP = 34
+
+CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+
+
+def parse_first15_index(first15: str, chapter_count: int) -> int:
+    """从 15 分钟建议中提取首推章节序号（0-based），默认第 1 章。"""
+    m = re.search(r"第\s*([0-9一二三四五六七八九十两]+)(?:[、，,和与及\-–]|[\s]*[站课章卷节讲问幕论回])", str(first15 or ""))
+    if not m:
+        return 0
+    raw = m.group(1)
+    if raw.isdigit():
+        n = int(raw)
+    elif raw in CN_NUM:
+        n = CN_NUM[raw]
+    elif raw.startswith("十") and len(raw) == 2 and raw[1] in CN_NUM:
+        n = 10 + CN_NUM[raw[1]]
+    else:
+        n = 1
+    if 1 <= n <= chapter_count:
+        return n - 1
+    return 0
+
+
+def app_chapter_href(base_href: str, dir_name: str, idx: int) -> str:
+    n = idx + 1
+    if dir_name == "统计学习方法-交互式教程":
+        return f"{base_href}#/ch/{n}"
+    if dir_name == "非暴力沟通-交互式教程":
+        return f"{base_href}#lab/{n}"
+    if dir_name == "学会提问-交互式教程":
+        return f"{base_href}#lenses/m{n:02d}"
+    if dir_name == "大问题-交互式教程":
+        return f"{base_href}#q{n}"
+    return base_href
+
+
+def encode_book_rel(dir_name: str, rel_posix: str) -> str:
+    parts = [quote(p, safe="") for p in rel_posix.split("/")]
+    return "./books/" + quote(dir_name, safe="") + "/" + "/".join(parts)
 
 
 def load_index_rows() -> dict[str, dict[str, Any]]:
@@ -82,16 +122,20 @@ def expected_chapter_count(book_dir: Path) -> int:
 def build_commons_pack(book: dict[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
     cards: list[dict[str, Any]] = []
     chapters: list[dict[str, Any]] = []
+    base_href = meta["href"]
     for chapter in book["chapters"]:
         cid = chapter["id"]
         quiz = chapter["quiz"]
         card_id = f"commons-{book['slug']}-{cid}"
+        chapter_href = f"{base_href}#{cid}"
         cards.append({
             "id": card_id,
             "chapterId": cid,
+            "chapterHref": chapter_href,
             "type": "choice",
             "question": quiz["question"],
             "options": quiz["options"],
+            "optionIds": [f"{card_id}:o{i}" for i in range(len(quiz["options"]))],
             "answer": quiz["answer"],
             "explain": quiz["explain"],
             "hint": quiz.get("hint", ""),
@@ -99,6 +143,7 @@ def build_commons_pack(book: dict[str, Any], meta: dict[str, Any]) -> dict[str, 
         chapters.append({
             "id": cid,
             "title": chapter["title"],
+            "chapterHref": chapter_href,
             "opening": chapter["hook"],
             "plain": chapter["plain"],
             "compare": chapter["compare"],
@@ -110,6 +155,8 @@ def build_commons_pack(book: dict[str, Any], meta: dict[str, Any]) -> dict[str, 
             "apply": chapter["apply"],
             "cardId": card_id,
         })
+    f15_idx = parse_first15_index(book["first15"], len(chapters))
+    first15_href = chapters[f15_idx]["chapterHref"] if chapters else base_href
     return {
         "dir": book["dir"],
         "name": meta.get("name") or book["name"],
@@ -122,6 +169,7 @@ def build_commons_pack(book: dict[str, Any], meta: dict[str, Any]) -> dict[str, 
         "outcomes": book["outcomes"],
         "prerequisites": book["prerequisites"],
         "first15": book["first15"],
+        "first15Href": first15_href,
         "evidence": book["evidence"],
         "chapterCount": len(book["chapters"]),
         "chapters": chapters,
@@ -133,12 +181,21 @@ def build_deep_pack(pack: dict[str, Any], meta: dict[str, Any], pages: list[Path
     cards: list[dict[str, Any]] = []
     chapters: list[dict[str, Any]] = []
     page_map: dict[str, int] = {}
+    base_href = meta["href"]
+    dir_name = pack["dir"]
     for idx, chapter in enumerate(pack["chapters"]):
         cid = f"ch{idx + 1:02d}"
-        card_id = f"{pack['dir']}:{cid}"
+        card_id = f"{dir_name}:{cid}"
+        if idx < len(pages):
+            rel = pages[idx].relative_to(BOOKS_DIR / dir_name).as_posix()
+            page_map[rel] = idx
+            chapter_href = encode_book_rel(dir_name, rel)
+        else:
+            chapter_href = app_chapter_href(base_href, dir_name, idx)
         cards.append({
             "id": card_id,
             "chapterId": cid,
+            "chapterHref": chapter_href,
             "type": "recall",
             "question": chapter["retrieval"]["q"],
             "answer": chapter["retrieval"]["a"],
@@ -147,13 +204,13 @@ def build_deep_pack(pack: dict[str, Any], meta: dict[str, Any], pages: list[Path
         item = dict(chapter)
         item["id"] = cid
         item["cardId"] = card_id
+        item["chapterHref"] = chapter_href
         chapters.append(item)
-        if idx < len(pages):
-            rel = pages[idx].relative_to(BOOKS_DIR / pack["dir"]).as_posix()
-            page_map[rel] = idx
+    f15_idx = parse_first15_index(pack["first15"], len(chapters))
+    first15_href = chapters[f15_idx]["chapterHref"] if chapters else base_href
     return {
-        "dir": pack["dir"],
-        "name": meta.get("name") or pack["dir"].replace("-交互式教程", ""),
+        "dir": dir_name,
+        "name": meta.get("name") or dir_name.replace("-交互式教程", ""),
         "author": meta.get("author", ""),
         "authorEn": meta.get("authorEn", ""),
         "category": meta.get("category", ""),
@@ -162,6 +219,7 @@ def build_deep_pack(pack: dict[str, Any], meta: dict[str, Any], pages: list[Path
         "outcomes": pack["outcomes"],
         "prerequisites": pack["prerequisites"],
         "first15": pack["first15"],
+        "first15Href": first15_href,
         "evidence": pack["evidence"],
         "chapterCount": len(pack["chapters"]),
         "chapters": chapters,
@@ -272,6 +330,7 @@ def build_all() -> tuple[dict[Path, str], list[str], int, int]:
             "category": pack["category"],
             "kind": pack["kind"],
             "href": rows[dir_name]["href"],
+            "first15Href": pack.get("first15Href") or rows[dir_name]["href"],
             "progressKey": pack.get("progressKey", ""),
             "outcomes": pack["outcomes"],
             "prerequisites": pack["prerequisites"],
@@ -297,6 +356,7 @@ def build_all() -> tuple[dict[Path, str], list[str], int, int]:
                         "dir": dir_name,
                         "name": catalog_books[dir_name]["name"],
                         "href": catalog_books[dir_name]["href"],
+                        "first15Href": catalog_books[dir_name]["first15Href"],
                         "outcomes": catalog_books[dir_name]["outcomes"],
                         "first15": catalog_books[dir_name]["first15"],
                     }

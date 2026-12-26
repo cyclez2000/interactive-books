@@ -79,7 +79,7 @@ def book_html_files() -> list[Path]:
 def check_links() -> list[str]:
     errs: list[str] = []
     html_files = book_html_files()
-    html_files.append(ROOT / "index.html")
+    html_files.extend([ROOT / "index.html", ROOT / "learn.html"])
     for f in html_files:
         try:
             tree = LH.fromstring(f.read_text(encoding="utf-8"))
@@ -132,7 +132,7 @@ def check_js() -> list[str]:
 
     # 内联脚本（首页 BOOKS、各章实验脚本）也做语法检查
     html_files = book_html_files()
-    html_files.append(ROOT / "index.html")
+    html_files.extend([ROOT / "index.html", ROOT / "learn.html"])
     import tempfile
     tmp_root = ROOT / "_build"
     tmp_root.mkdir(exist_ok=True)

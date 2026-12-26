@@ -452,6 +452,16 @@ textarea:focus-visible {
   font-size: clamp(1.45rem, 2.8vw, 2rem);
   line-height: 1.35;
 }
+.chapter-source {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.chapter-source b {
+  color: var(--accent);
+  font-weight: 700;
+}
 .hero-stages {
   display: flex;
   flex-wrap: wrap;
@@ -1544,12 +1554,15 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             f'            <button class="primary-btn station-next" type="button" data-go="notes" '
             f'data-mark-read="{cid}">去写三句话手记 →</button>'
         )
+    plain_text = re.sub(r"^(?:一句话先看懂|先看懂)[：:]\s*", "", str(chapter["plain"]).strip())
+    source_ref = str(chapter.get("sourceRef") or "").strip()
+    source_html = f'\n              <p class="chapter-source"><b>原著对应：</b>{esc(source_ref)}</p>' if source_ref else ""
     return f'''        <section class="chapter" id="{cid}" data-chapter="{cid}" aria-labelledby="{cid}-title">
           <header class="chapter-head">
             <span class="chapter-num" aria-hidden="true">{index:02d}</span>
             <div>
               <p class="chapter-kicker">深读 {index} / {total}</p>
-              <h2 id="{cid}-title">{esc(chapter["title"])}</h2>
+              <h2 id="{cid}-title">{esc(chapter["title"])}</h2>{source_html}
             </div>
           </header>
           <div class="opening" data-opening>
@@ -1561,7 +1574,7 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>{esc(hook["reveal"])}</p>
-              <p class="opening-plain"><span>一句话先看懂</span>{esc(chapter["plain"])}</p>
+              <p class="opening-plain"><span>一句话先看懂</span>{esc(plain_text)}</p>
               <div class="opening-actions">
                 <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
               </div>
@@ -1607,7 +1620,7 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>能应用</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">{esc(apply["prompt"])}</p>
               <label class="sr-only" for="apply-{cid}">我的独立判断</label>
@@ -1733,7 +1746,7 @@ def render_html(book: dict) -> str:
       <div class="hero-stages" id="masteryStages" aria-label="四层学习状态">
         <span class="stage-chip" data-stage="read">已阅读 <b id="stageRead">0</b> / {n_chapters}</span>
         <span class="stage-chip" data-stage="understood">已理解 <b id="stageUnderstood">0</b> / {n_chapters}</span>
-        <span class="stage-chip" data-stage="apply">能应用 <b id="stageApply">0</b> / {n_chapters}</span>
+        <span class="stage-chip" data-stage="apply">已提交应用 <b id="stageApply">0</b> / {n_chapters}</span>
         <span class="stage-chip" data-stage="solid">已巩固 <b id="stageSolid">0</b> / {n_chapters}</span>
       </div>
       <button class="primary-btn hero-start" type="button" data-go="{esc(book["chapters"][0]["id"])}">先看第 1 个生活问题 →</button>
@@ -1759,7 +1772,7 @@ def render_html(book: dict) -> str:
 {toc}
           <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
         </ol>
-        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与能应用（提交自己的判断）；间隔一段时间后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
+        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与已提交应用（提交自己的判断）；间隔到期后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
       </details>
     </aside>
     <article class="reading">

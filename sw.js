@@ -19,6 +19,14 @@ function abs(url) {
   return new URL(url, SCOPE).href;
 }
 
+const KNOWN_HTML_PATHS = new Set(
+  [abs("./")].concat((MANIFEST.shell || []).concat(MANIFEST.full || []).map(abs))
+    .map((href) => {
+      try { return new URL(href).pathname; } catch (_) { return ""; }
+    })
+    .filter((p) => p && (p.endsWith(".html") || p.endsWith("/")))
+);
+
 async function precacheShell() {
   const cache = await caches.open(SHELL_CACHE);
   await Promise.all((MANIFEST.shell || []).map(async (rel) => {
@@ -56,6 +64,18 @@ async function cacheFirstLookup(request) {
     const hit = await cache.match(request, { ignoreSearch: false });
     if (hit) return hit;
   }
+  /* 仅对已知静态 HTML 页面在精确匹配失败后，按无查询参数的规范路径查缓存，
+     浏览器地址栏保留 ?card= / ?route= 等参数供页面脚本读取。 */
+  try {
+    const url = new URL(request.url);
+    if (url.search && KNOWN_HTML_PATHS.has(url.pathname)) {
+      const stripped = url.origin + url.pathname;
+      for (const cache of cachesToCheck) {
+        const hit = await cache.match(stripped, { ignoreSearch: false });
+        if (hit) return hit;
+      }
+    }
+  } catch (_) { /* ignore malformed URL */ }
   return null;
 }
 
@@ -64,6 +84,10 @@ async function rememberRuntime(request, response) {
   try {
     const cache = await caches.open(RUNTIME_CACHE);
     await cache.put(request, response.clone());
+    const url = new URL(request.url);
+    if (url.search && KNOWN_HTML_PATHS.has(url.pathname)) {
+      await cache.put(url.origin + url.pathname, response.clone());
+    }
   } catch (_) { /* 忽略不可缓存响应 */ }
 }
 

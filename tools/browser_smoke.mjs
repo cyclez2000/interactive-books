@@ -111,7 +111,11 @@ async function waitJson(url, tries = 80) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url);
-      if (r.ok) return await r.json();
+      if (r.ok) {
+        const targets = await r.json();
+        // Chrome may expose /json/list before the initial tab exists.
+        if (targets.some(target => target.type === "page")) return targets;
+      }
     } catch {}
     await sleep(250);
   }
@@ -1255,8 +1259,22 @@ async function main() {
           await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
           const offlineNav = await navigate(`${base}/books/${encodeURIComponent("百万富翁快车道-交互式教程")}/index.html`, 1100);
           const offlineRead = await evalJs(`({ bridge: !!window.IBBridge, textLen: (document.body.innerText || '').length, title: document.title })`);
+          const offlineCardNav = await navigate(`${base}/learn.html?card=commons-from-the-soil-ch5`, 1100);
+          const offlineCardRead = await evalJs(`({
+            isLearn: document.body.classList.contains('learn-page'),
+            q: document.querySelector('.review-question')?.textContent || '',
+            meta: document.querySelector('.review-card-meta')?.textContent || ''
+          })`);
+          const offlineRouteNav = await navigate(`${base}/learn.html?route=think-clear`, 1100);
+          const offlineRouteRead = await evalJs(`({
+            isLearn: document.body.classList.contains('learn-page'),
+            openRoute: document.querySelector('.route-block[open]')?.dataset.route || '',
+            focus: document.querySelector('.route-block[open]')?.classList.contains('is-focus') || false
+          })`);
           await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
           check("断网后仍可从缓存打开全库书籍", offlineNav.errs.length === 0 && offlineRead.bridge && offlineRead.textLen > 200, JSON.stringify(offlineRead));
+          check("断网后首次打开带 ?card= 参数的复习卡仍进入复习中心", offlineCardNav.errs.length === 0 && offlineCardRead.isLearn && offlineCardRead.meta.includes('乡土中国') && offlineCardRead.q.length > 10, JSON.stringify(offlineCardRead));
+          check("断网后首次打开带 ?route= 参数的学习路线仍定位对应路线", offlineRouteNav.errs.length === 0 && offlineRouteRead.isLearn && offlineRouteRead.openRoute === 'think-clear' && offlineRouteRead.focus, JSON.stringify(offlineRouteRead));
         }
       }
 
@@ -1430,7 +1448,32 @@ async function main() {
           rateStatus: body.querySelector('[data-rate-status]')?.textContent || ''
         };
       })()`);
-      check("深度教程章节页：内嵌学习单、三选一、迁移保存与闭卷回忆", atomic.errs.length === 0 && deepFlow.found && deepFlow.summary.includes('本课学习单') && deepFlow.q.length > 10 && deepFlow.choices === 3 && deepFlow.revealShown && deepFlow.saved && deepFlow.savedLen >= 20 && deepFlow.read && deepFlow.cardBox === 1 && deepFlow.lastResult === 'correct' && deepFlow.readLabel.includes('已读') && deepFlow.transferStatus.includes('已保存'), JSON.stringify(deepFlow));
+      check("深度教程章节页：内嵌学习单、三选一、迁移保存与提前练习不误判已巩固", atomic.errs.length === 0 && deepFlow.found && deepFlow.summary.includes('本课学习单') && deepFlow.q.length > 10 && deepFlow.choices === 3 && deepFlow.revealShown && deepFlow.saved && deepFlow.savedLen >= 20 && deepFlow.read && deepFlow.cardBox === 0 && deepFlow.rateStatus.includes('提前练习') && deepFlow.readLabel.includes('已读') && deepFlow.transferStatus.includes('已保存'), JSON.stringify(deepFlow));
+
+      // 回归测试：原子习惯第 1 课复利实验台动态缩放、小倍数精度与坐标切换
+      const labCheck = await evalJs(`(() => {
+        const daily = document.getElementById('c01-daily');
+        const days = document.getElementById('c01-days');
+        daily.value = '1'; days.value = '30';
+        daily.dispatchEvent(new Event('input', { bubbles: true }));
+        days.dispatchEvent(new Event('input', { bubbles: true }));
+        const gap30 = document.getElementById('c01-gap').textContent;
+        const note30 = document.getElementById('c01-note').textContent;
+
+        daily.value = '2'; days.value = '365';
+        daily.dispatchEvent(new Event('input', { bubbles: true }));
+        days.dispatchEvent(new Event('input', { bubbles: true }));
+        const good2 = document.getElementById('c01-good').textContent;
+        const note2 = document.getElementById('c01-note').textContent;
+        const pathGood = document.querySelector('#c01-svg path[data-curve="good"]')?.getAttribute('d') || '';
+        const ys = pathGood.slice(1).split('L').map(pt => Number(pt.split(',')[1]));
+        const flatTop = ys.slice(-10).every(y => Math.abs(y - ys[ys.length - 1]) < 0.2);
+
+        document.querySelector('.c01-scale-btn[data-scale="linear"]')?.click();
+        const noteLin = document.getElementById('c01-note').textContent;
+        return { gap30, note30, good2, note2, flatTop, noteLin };
+      })()`);
+      check("原子习惯复利实验台：30天保留两位小数、±2%×365天不截平且说明同步", labCheck.gap30 === '1.82×' && labCheck.note30.includes('30 天') && labCheck.note30.includes('1.82×') && labCheck.good2.includes('1,377') && labCheck.note2.includes('2.0%') && !labCheck.note2.includes('37.78') && !labCheck.flatTop && labCheck.noteLin.includes('普通坐标'), JSON.stringify(labCheck));
 
       const nvc = await navigate(`${base}/books/${encodeURIComponent("非暴力沟通-交互式教程")}/index.html`, 1100);
       const appFlow = await evalJs(`(() => {
@@ -1440,14 +1483,245 @@ async function main() {
         const dlg = document.getElementById('ib-learn-dialog');
         const sel = dlg?.querySelector('.ib-l-select');
         const body = dlg?.querySelector('.ib-l-dialog-body');
+        const ta = body?.querySelector('[data-transfer]');
+        const draftText = '这是尚未提交的观察练习草稿，用来验证切换章节再切回后不会被清空。';
+        if (ta) {
+          ta.value = draftText;
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        sel.value = '1';
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        const otherVal = body?.querySelector('[data-transfer]')?.value || '';
+        sel.value = '0';
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        const restoredVal = body?.querySelector('[data-transfer]')?.value || '';
         return {
           found: true, open: !!dlg && (dlg.open || dlg.hasAttribute('open')),
           options: sel ? sel.options.length : 0,
           q: body?.querySelector('.ib-l-question')?.textContent || '',
-          choices: body?.querySelectorAll('.ib-l-choice').length || 0
+          choices: body?.querySelectorAll('.ib-l-choice').length || 0,
+          otherVal, restoredVal, draftKept: restoredVal === draftText
         };
       })()`);
-      check("单页应用书：提供学习单入口、8 站选择器与同一学习闭环", nvc.errs.length === 0 && appFlow.found && appFlow.open && appFlow.options === 8 && appFlow.q.length > 10 && appFlow.choices === 3, JSON.stringify(appFlow));
+      check("单页应用书：提供学习单入口、8 站选择器且切章保留未提交草稿", nvc.errs.length === 0 && appFlow.found && appFlow.open && appFlow.options === 8 && appFlow.q.length > 10 && appFlow.choices === 3 && appFlow.otherVal === '' && appFlow.draftKept, JSON.stringify(appFlow));
+
+      // 回归测试：两设备备份合并（不覆盖他书 + 冲突留双份 + 重复导入幂等 + 写入中断自动回滚）
+      await navigate(`${base}/index.html`, 800);
+      const mergeRegression = await evalJs(`(() => {
+        localStorage.removeItem('ib-learning-v1');
+        localStorage.removeItem('atom-progress');
+        const baseTs = 1770000000000;
+        const devA = {
+          version: 1,
+          cards: {
+            'commons-from-the-soil-ch1': {
+              box: 1, due: baseTs + 3 * 86400000, lastAt: baseTs, lastResult: 'correct',
+              seen: true, seededAt: baseTs - 86400000, reviews: 2, lapses: 0, weak: false,
+              history: [{ at: baseTs - 86400000, correct: true, kind: 'initial' }, { at: baseTs, correct: true, kind: 'due' }]
+            }
+          },
+          applications: {
+            '乡土中国-交互式教程#ch1': { text: '甲设备判断：应分领域考察该村乡土条件是否保留。', criteria: [true, false], at: '2026-12-20T08:00:00.000Z' }
+          },
+          reading: { '乡土中国-交互式教程#ch1': { at: '2026-12-20T07:00:00.000Z' } }
+        };
+        localStorage.setItem('ib-learning-v1', JSON.stringify(devA));
+
+        const devBPayload = {
+          'ib-learning-v1': JSON.stringify({
+            version: 1,
+            cards: {
+              '原子习惯-交互式教程:ch02': {
+                box: 0, due: baseTs + 86400000, lastAt: null, lastResult: null,
+                seen: true, seededAt: baseTs, reviews: 0, lapses: 0, weak: false, history: []
+              }
+            },
+            applications: {
+              '乡土中国-交互式教程#ch1': { text: '乙设备判断：熟人往来与市场交易在同一村庄可以并存。', criteria: [false, true], at: '2026-12-21T08:00:00.000Z' }
+            },
+            reading: { '原子习惯-交互式教程#ch02': { at: '2026-12-21T07:00:00.000Z' } }
+          })
+        };
+        const preview = IBExperiment.previewImport(devBPayload, 'merge');
+        const r1 = IBExperiment.applyImportData(devBPayload, 'merge');
+        const after1 = JSON.parse(localStorage.getItem('ib-learning-v1'));
+        const r2 = IBExperiment.applyImportData(devBPayload, 'merge');
+        const after2 = JSON.parse(localStorage.getItem('ib-learning-v1'));
+
+        // 测试写入中断自动回滚
+        const snapBeforeFail = localStorage.getItem('ib-learning-v1');
+        const failPayload = {
+          'voice-refit-note:rollback-test': 'should-not-stick',
+          'ib-learning-v1': JSON.stringify({ version: 1, cards: {}, applications: {}, reading: { '测试#ch1': { at: '2026-12-22T00:00:00.000Z' } } })
+        };
+        const origSet = Storage.prototype.setItem;
+        let writes = 0;
+        let failCaught = false;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'ib-learning-v1' && writes++ === 0) throw new Error('SimulatedQuotaError');
+          return origSet.call(this, k, v);
+        };
+        try {
+          IBExperiment.applyImportData(failPayload, 'merge');
+        } catch (_) {
+          failCaught = true;
+        } finally {
+          Storage.prototype.setItem = origSet;
+        }
+        const rolledBackOk = failCaught && localStorage.getItem('ib-learning-v1') === snapBeforeFail && localStorage.getItem('voice-refit-note:rollback-test') === null;
+
+        // 验收书架与复习中心口径一致：原子习惯 ch02 已读应使书架显示在读 >= 1 且总进度 >= 2
+        renderOverview();
+        renderGrid();
+        const shelfStatDone = Number(document.getElementById('statDone').textContent);
+        const shelfReading = Number(document.getElementById('statReading').textContent);
+        return {
+          conflicts: preview.conflicts.length,
+          hasBothBooks: !!(after1.cards['commons-from-the-soil-ch1'] && after1.cards['原子习惯-交互式教程:ch02']),
+          hasBothApps: after1.applications['乡土中国-交互式教程#ch1'].text.includes('甲设备判断') && after1.applications['乡土中国-交互式教程#ch1'].text.includes('乙设备判断'),
+          idempotentReviews: after1.cards['commons-from-the-soil-ch1'].reviews === 2 && after2.cards['commons-from-the-soil-ch1'].reviews === 2,
+          idempotentAppText: after1.applications['乡土中国-交互式教程#ch1'].text === after2.applications['乡土中国-交互式教程#ch1'].text,
+          rolledBackOk,
+          shelfStatDone, shelfReading
+        };
+      })()`);
+      check("备份合并：跨书不覆盖、冲突保留双份文本、重复导入幂等且写入中断自动回滚", mergeRegression.conflicts === 1 && mergeRegression.hasBothBooks && mergeRegression.hasBothApps && mergeRegression.idempotentReviews && mergeRegression.idempotentAppText && mergeRegression.rolledBackOk, JSON.stringify(mergeRegression));
+      check("书架与复习中心统计一致：深度教程点已读后书架同步计入在读与总进度", mergeRegression.shelfStatDone >= 2 && mergeRegression.shelfReading >= 1, JSON.stringify({ done: mergeRegression.shelfStatDone, reading: mergeRegression.shelfReading }));
+
+      // 回归测试：存储写入失败不伪造“已保存”，恢复后点重试成功并自动建复习卡
+      const soilUrl = `${base}/books/${encodeURIComponent("乡土中国-交互式教程")}/index.html`;
+      await navigate(soilUrl, 900);
+      const writeFailRes = await evalJs(`(() => {
+        localStorage.removeItem('ib-learning-v1');
+        localStorage.removeItem('commons-from-the-soil-progress');
+        const apply = document.querySelector('#ch2 .apply-task');
+        apply.open = true;
+        const ta = apply.querySelector('.apply-input');
+        const txt = '这是一个至少二十字的迁移判断测试文本，用来确认存储失败时不会提示已保存。';
+        ta.value = txt;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        apply.querySelector('[data-apply-check="0"]').click();
+        const origSet = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'ib-learning-v1') throw new DOMException('QuotaExceeded', 'QuotaExceededError');
+          return origSet.call(this, k, v);
+        };
+        apply.querySelector('.apply-save').click();
+        const failStatus = apply.querySelector('.apply-status').textContent;
+        const recoveryShown = !apply.querySelector('.apply-recovery').hidden;
+        const textKept = ta.value === txt;
+        Storage.prototype.setItem = origSet;
+        apply.querySelector('[data-apply-recover="retry"]').click();
+        const retryStatus = apply.querySelector('.apply-status').textContent;
+        const store = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const hasCard = !!(store.cards && store.cards['commons-from-the-soil-ch2']);
+        return { failStatus, recoveryShown, textKept, retryStatus, hasCard };
+      })()`);
+      check("存储写入失败：绝不提示已保存，保留输入并提供重试；恢复后重试落盘且自动建卡", !writeFailRes.failStatus.includes('已保存') && writeFailRes.failStatus.includes('失败') && writeFailRes.recoveryShown && writeFailRes.textKept && writeFailRes.retryStatus.includes('已保存') && writeFailRes.hasCard, JSON.stringify(writeFailRes));
+
+      // 回归测试：初答错入薄弱点、1秒内提前重答不进已巩固、到期后逐步恢复再巩固 + 回读直达原章节 + 选项洗牌
+      const spacedClock = await evalJs(`(() => {
+        const q1 = window.COMMONS_BOOK.chapters[0];
+        const wrongChoice = (q1.answer + 1) % 4;
+        const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
+        form.querySelector('input[value="' + wrongChoice + '"]').click();
+        form.requestSubmit();
+        const store = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const c = store.cards[q1.cardId];
+        return {
+          weak: c?.weak, lapses: c?.lapses, box: c?.box,
+          understood: document.getElementById('stageUnderstood').textContent,
+          solid: document.getElementById('stageSolid').textContent
+        };
+      })()`);
+      check("初答错立即记入薄弱点且未巩固", spacedClock.weak === true && spacedClock.lapses === 1 && spacedClock.box === 0 && spacedClock.understood === '0' && spacedClock.solid === '0', JSON.stringify(spacedClock));
+
+      await navigate(`${base}/learn.html?card=commons-from-the-soil-ch1`, 900);
+      const earlyRetryRes = await evalJs(`(() => {
+        const weakBefore = Number(document.getElementById('countWeak').textContent);
+        const card = IB_LEARNING_CATALOG.books['乡土中国-交互式教程'].cards.find(c => c.chapterId === 'ch1');
+        const order1 = [...document.querySelectorAll('.review-option')].map(b => Number(b.dataset.option));
+        document.querySelector('.review-option[data-option="' + card.answer + '"]').click();
+        const fbEarly = document.querySelector('.review-feedback')?.textContent || '';
+        const storeAfterEarly = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+        const cEarly = storeAfterEarly.cards[card.id];
+        const solidAfterEarly = document.getElementById('statSolid').textContent;
+
+        // 模拟 10 分钟到期后答对：移出薄弱点并排到明天，仍未直接进入已巩固
+        storeAfterEarly.cards[card.id].due = Date.now() - 1000;
+        localStorage.setItem('ib-learning-v1', JSON.stringify(storeAfterEarly));
+        const cRecovered = IBLearning.grade(card.id, true);
+
+        // 模拟次日到期后再答对：正式晋级为已巩固（box === 1）
+        const s2 = JSON.parse(localStorage.getItem('ib-learning-v1'));
+        s2.cards[card.id].due = Date.now() - 1000;
+        localStorage.setItem('ib-learning-v1', JSON.stringify(s2));
+        const cPromoted = IBLearning.grade(card.id, true);
+
+        // 检查单卡小结的“再读一遍相关章节”链接指向 #ch1，且 ch5 单卡指向 #ch5
+        document.querySelector('[data-action="next"]').click();
+        const rereadHref = document.querySelector('#reviewStage a[href*="#ch1"]')?.getAttribute('href') || '';
+        return {
+          weakBefore, order1, fbEarly, solidAfterEarly,
+          earlyBox: cEarly.box, earlyWeak: cEarly.weak,
+          recoveredOutcome: cRecovered.outcome, recoveredBox: cRecovered.box, recoveredWeak: cRecovered.weak,
+          promotedOutcome: cPromoted.outcome, promotedBox: cPromoted.box,
+          rereadHref
+        };
+      })()`);
+      check("刚答错后立即重答不计已巩固；到期恢复再经次日回忆才进入已巩固", earlyRetryRes.weakBefore >= 1 && earlyRetryRes.earlyBox === 0 && earlyRetryRes.earlyWeak === true && earlyRetryRes.solidAfterEarly === '0' && earlyRetryRes.fbEarly.includes('提前练习') && earlyRetryRes.recoveredOutcome === 'recovered' && earlyRetryRes.recoveredBox === 0 && earlyRetryRes.recoveredWeak === false && earlyRetryRes.promotedOutcome === 'promoted' && earlyRetryRes.promotedBox === 1 && earlyRetryRes.rereadHref.endsWith('#ch1'), JSON.stringify(earlyRetryRes));
+
+      await navigate(`${base}/learn.html?card=commons-from-the-soil-ch5`, 800);
+      const rereadCh5 = await evalJs(`(() => {
+        const card = IB_LEARNING_CATALOG.books['乡土中国-交互式教程'].cards.find(c => c.chapterId === 'ch5');
+        const orderA = [...document.querySelectorAll('.review-option')].map(b => b.dataset.option).join(',');
+        document.querySelector('.review-option[data-option="' + card.answer + '"]').click();
+        document.querySelector('[data-action="next"]').click();
+        const rereadHref = document.querySelector('#reviewStage a.ghost')?.getAttribute('href') || '';
+        const routeLink = document.querySelector('.route-step a.learn-btn')?.getAttribute('href') || '';
+        return { orderA, rereadHref, routeLink };
+      })()`);
+      check("复习回读与 15 分钟建议直达原章节，不再退回书目首页", rereadCh5.rereadHref.endsWith('#ch5') && (rereadCh5.routeLink.includes('#') || rereadCh5.routeLink.includes('/chapters/')), JSON.stringify(rereadCh5));
+
+      const routeLabels = await evalJs(`(() => {
+        const links = [...document.querySelectorAll('.route-step a.learn-btn:not(.ghost)')];
+        return ['light', 'dark'].map(theme => {
+          document.documentElement.dataset.theme = theme;
+          return links.filter(a => {
+            const style = getComputedStyle(a);
+            return a.textContent.trim() && style.color !== style.backgroundColor;
+          }).length;
+        });
+      })()`);
+      check("六条路线的 18 个起点链接在日夜主题下均有文字且与底色不同", routeLabels.every(n => n === 18), JSON.stringify(routeLabels));
+
+      // 回归测试：书架首页移动端 (390x844) 与桌面端 (1440x900) 首屏可见搜索框与首张书卡
+      await setViewport(390, 844, true);
+      await navigate(`${base}/index.html`, 800);
+      await evalJs(`localStorage.clear(); true`);
+      await navigate(`${base}/index.html`, 800);
+      const mobileShelfFold = await evalJs(`(() => {
+        const sr = document.getElementById('searchInput').getBoundingClientRect();
+        const card = document.querySelector('#bookGrid .card')?.getBoundingClientRect();
+        const todayOpen = document.getElementById('todayDetails')?.open;
+        const routesOpen = document.getElementById('routesDetails')?.open;
+        return {
+          searchTop: Math.round(sr.top), cardTop: card ? Math.round(card.top) : 9999,
+          vh: window.innerHeight, overflow: document.documentElement.scrollWidth - window.innerWidth,
+          todayOpen, routesOpen
+        };
+      })()`);
+      check("390×844 手机首屏：搜索框与首张书卡均在首屏内，热身与路线默认收起", mobileShelfFold.searchTop < 420 && mobileShelfFold.cardTop < mobileShelfFold.vh && mobileShelfFold.overflow <= 0 && !mobileShelfFold.todayOpen && !mobileShelfFold.routesOpen, JSON.stringify(mobileShelfFold));
+
+      await setViewport(1440, 900, false);
+      await navigate(`${base}/index.html`, 800);
+      const desktopShelfFold = await evalJs(`(() => {
+        const sr = document.getElementById('searchInput').getBoundingClientRect();
+        const card = document.querySelector('#bookGrid .card')?.getBoundingClientRect();
+        return { searchTop: Math.round(sr.top), cardTop: card ? Math.round(card.top) : 9999, vh: window.innerHeight };
+      })()`);
+      check("1440×900 桌面首屏：搜索框与首行书卡均在首屏内", desktopShelfFold.searchTop < 380 && desktopShelfFold.cardTop < 650, JSON.stringify(desktopShelfFold));
+
       await navigate(`${base}/index.html`, 800);
       await evalJs(`localStorage.removeItem('ib-learning-v1'); true`);
       const tailErrs = drainErrors("advanced-tail");

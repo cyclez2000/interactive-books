@@ -102,7 +102,7 @@
       height: 30px;
       border-radius: 8px;
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -137,60 +137,65 @@
     .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
     }
     .btn.primary:hover {
       opacity: 0.92;
-      color: #fff;
+      color: var(--on-accent);
     }
     .wrap {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 36px 20px 64px;
+      padding: 20px 20px 56px;
     }
-    .hero {
-      margin-bottom: 22px;
+    :root { --serif: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif; }
+    .hero { display: flex; align-items: center; gap: 12px; margin: 12px 0 22px; }
+    .hero h1 { margin: 0; font: bold 36px/1.3 var(--serif); }
+    .top-actions .btn, .more-tools summary {
+      padding: 0 10px; min-height: 44px; border: 0; background: none;
+      display: flex; align-items: center; cursor: pointer; font: inherit; font-size: 14px;
     }
-    .hero-kicker {
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 600;
-      margin: 0 0 8px;
+    .more-tools { position: relative; }
+    .more-tools summary::-webkit-details-marker { display: none; }
+    .more-tools summary::after, .book-guide summary::after {
+      content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg); margin: -3px 2px 0 8px;
     }
-    .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(28px, 4vw, 40px);
-      line-height: 1.22;
-      letter-spacing: -0.01em;
+    details[open].more-tools summary::after, .book-guide[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+    .more-tools div {
+      position: absolute; top: 100%; right: 0; min-width: 150px; padding: 6px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-hover);
     }
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      max-width: 720px;
-      font-size: 16px;
-    }
+    .more-tools .btn { width: 100%; border-radius: 6px; }
+    .more-tools .btn:hover { background: var(--accent-soft); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    :where(a,button,details,summary,input,select,section) { scroll-margin-top: 90px; }
     .status-banner {
       display: none;
-      margin: 22px 0 4px;
-      padding: 14px 18px;
+      margin: 12px 0 12px;
+      padding: 11px 15px;
       border-radius: var(--radius);
       border: 1px solid var(--line);
       background: var(--surface);
       box-shadow: var(--shadow);
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px 14px;
       flex-wrap: wrap;
     }
     .status-banner.show { display: flex; }
+    .status-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .status-stats {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .status-stats b {
@@ -198,7 +203,7 @@
       font-variant-numeric: tabular-nums;
     }
     .status-bar-wrap {
-      width: 130px;
+      width: 110px;
       height: 7px;
       border-radius: 999px;
       background: var(--badge-bg);
@@ -212,26 +217,12 @@
       border-radius: 999px;
       transition: width 0.25s ease;
     }
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin: 22px 0 24px;
-    }
-    .search-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 240px;
-    }
+    .search-wrap { position: relative; width: min(45%, 400px); margin-left: auto; }
+    .search-wrap svg { position: absolute; width: 19px; left: 14px; top: 13px; color: var(--muted); }
     .search-input {
+      height: 46px;
       width: 100%;
-      padding: 11px 42px 11px 16px;
+      padding: 11px 42px 11px 42px;
       border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -240,6 +231,7 @@
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .search-input::placeholder { color: var(--muted); opacity: 1; }
     .search-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
@@ -270,125 +262,48 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    #categoryTabs {
+      font: inherit; font-size: 14px; min-height: 44px; max-width: 48%;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 8px; padding: 0 10px; cursor: pointer;
     }
-    .tab {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab:hover {
-      color: var(--ink);
-      border-color: var(--accent);
-    }
-    .tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    .progress-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .progress-tabs { display: flex; gap: 12px; }
     .ptab {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      font: inherit; font-size: 14px; background: none; color: var(--muted);
+      min-height: 44px; min-width: 44px; border: none; border-bottom: 2px solid transparent; cursor: pointer;
     }
-    .ptab:hover { color: var(--ink); border-color: var(--accent); }
-    .ptab.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 600;
+    .ptab:hover, .ptab.active { color: var(--accent); }
+    .ptab.active { border-color: currentColor; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); column-gap: 36px; align-items: start; }
+    .card { padding: 24px 0 12px; border-top: 1px solid var(--line); min-width: 0; }
+    .book-link { display: grid; grid-template-columns: 30% 1fr; gap: 20px; color: inherit; text-decoration: none; }
+    .edition {
+      position: relative; display: block; overflow: hidden; aspect-ratio: 5/7;
+      border-radius: 3px 6px 6px 3px; color: #fff3d8; padding: 17% 9% 0 14%;
+      box-shadow: 1px 4px 7px #21150720, inset 6px 0 3px #0002, inset 8px 0 1px #ffffff22;
+      transition: transform .18s ease;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      display: flex;
-      flex-direction: column;
-      text-decoration: none;
-      color: inherit;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-hover);
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 12px;
-    }
-    .cat-tag {
-      background: var(--badge-bg);
-      color: var(--muted);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 500;
-    }
-    .ch-count {
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .ch-count.done {
-      color: var(--ok);
-      font-weight: 600;
-    }
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 19px;
-      line-height: 1.35;
-      color: var(--ink);
-    }
-    .card-sub {
-      margin: 0 0 10px;
-      font-size: 13px;
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .card-desc {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      flex: 1;
+    .edition span { display: block; font: bold clamp(13px,1.1vw,16px)/1.45 var(--serif); text-wrap: balance; }
+    .edition.long-title span { font-size: 12px; line-height: 1.35; }
+    .edition.long-title svg { top: 20%; }
+    .edition svg { position: absolute; inset: 0; width: 100%; opacity: .7; }
+    .book-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .cat-tag, .ch-count { color: var(--muted); font-size: 12px; }
+    .book-info h2 { margin: 0 0 0 -.5em; font: bold 21px/1.45 var(--serif); }
+    .card-author { margin: 0; color: var(--muted); font-size: 14px; }
+    .card-foot { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--accent); }
+    .book-guide summary { display: flex; width: fit-content; min-height: 44px; align-items: center; cursor: pointer; color: var(--muted); font-size: 13px; }
+    .book-guide summary::-webkit-details-marker { display: none; }
+    .card-learn-meta { font-size: 14px; line-height: 1.8; }
+    .card-learn-meta b { color: var(--accent); margin-right: .65em; }
+    .card-learn-meta p { margin: 0 0 10px; }
+    @media (hover: hover) {
+      .book-link:hover .edition { transform: translateY(-3px); }
+      .book-link:hover h2, .book-guide summary:hover { color: var(--accent); }
     }
     .card-prog {
-      margin-top: 14px;
+      width: 100%;
+      margin: 3px 0;
     }
     .card-prog-track {
       height: 5px;
@@ -404,17 +319,6 @@
     }
     .card-prog-track i.complete {
       background: var(--ok);
-    }
-    .card-foot {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--accent);
-      font-weight: 600;
     }
     .card-foot.complete {
       color: var(--ok);
@@ -478,9 +382,9 @@
     }
     footer a {
       color: var(--accent);
-      text-decoration: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
-    footer a:hover { text-decoration: underline; }
 
     .notes-badge {
       min-width: 19px;
@@ -488,7 +392,7 @@
       padding: 0 5px;
       border-radius: 999px;
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -496,12 +400,6 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       line-height: 1;
-    }
-    .card-author {
-      margin: -3px 0 9px;
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.45;
     }
     dialog.backup-dialog {
       max-width: 590px;
@@ -603,18 +501,10 @@
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
-    .notes-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 55;
-      background: rgba(12, 16, 22, 0.42);
-      backdrop-filter: blur(2px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .notes-backdrop.open { opacity: 1; pointer-events: auto; }
+    .notes-drawer::backdrop { background: rgba(15,18,24,.4); }
+    .notes-drawer:not([open]) { display: none; }
     .notes-drawer {
+      margin: 0 0 0 auto; max-width: none; max-height: none; padding: 0; border: none;
       position: fixed;
       top: 0;
       right: 0;
@@ -725,12 +615,48 @@
     .notes-foot .btn { justify-content: center; }
     .notes-foot .dialog-status { min-height: 18px; }
     body.notes-open { overflow: hidden; }
+    .top-actions .notes-badge { background: var(--accent-soft); color: var(--accent); }
+    .topbar-inner { padding-block: 10px; }
+    .top-actions { flex-wrap: nowrap; }
+
+    @media (max-width: 1040px) {
+      .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .book-link { grid-template-columns: 100px 1fr; }
+    }
     @media (max-width: 768px) {
-      .search-input,
-      .sync-textarea { font-size: 16px !important; }
-      .btn { min-height: 44px; }
-      .restore-modes label { min-height: 44px; }
-      .topbar-inner { padding-left: 14px; padding-right: 14px; }
+      .brand-sub, .kbd-hint { display: none; }
+      .topbar-inner { padding: 5px 14px; gap: 4px; }
+      .top-actions { gap: 2px; }
+      .top-actions .btn, .more-tools summary { padding: 0 6px; font-size: 13px; }
+      .brand { gap: 6px; font-size: 14px; }
+      .brand-mark { width: 26px; height: 26px; }
+      .wrap { padding: 18px 16px 44px; }
+      .hero { flex-wrap: wrap; margin: 0 0 10px; }
+      .hero h1 { font-size: 28px; }
+      .search-wrap { width: 100%; }
+      .search-input, .sync-textarea { font-size: 16px; }
+      .search-input { padding-right: 12px; }
+      .progress-tabs { gap: 2px; }
+      .ptab { padding-inline: 4px; }
+      .filter-row { flex-wrap: nowrap; gap: 4px; }
+      #categoryTabs { min-width: 0; padding: 0 5px; }
+      .status-bar-wrap { display: none; }
+      .restore-modes label, .dialog-actions button { min-height: 44px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 18px 0 4px; }
+      .book-link { grid-template-columns: 95px 1fr; gap: 16px; }
+      .book-info { gap: 2px; }
+      .book-info h2 { font-size: 20px; }
+    }
+    @media (max-width: 360px) { .brand-mark { display: none; } }
+    @media (max-width: 440px) {
+      .top-actions .notes-badge { display: none; }
+      .top-actions .btn, .more-tools summary { padding-inline: 4px; }
+      .topbar-inner { padding-inline: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .edition, .btn, .notes-drawer, .search-input, html, body { transition: none; }
+      .book-link:hover .edition { transform: none; }
     }
   </style>
   <link rel="stylesheet" href="./assets/learn-hub.css">
@@ -740,79 +666,99 @@
     <div class="topbar-inner">
       <a class="brand" href="./index.html">
         <span class="brand-mark">书</span>
-        <span>交互式书房 · Interactive Books</span>
+        <span>交互式书房<span class="brand-sub"> · Interactive Books</span></span>
       </a>
       <div class="top-actions">
-        <a class="btn" id="learnCenterBtn" href="./learn.html" title="进入复习中心、学习路线与能力档案">🎯 复习中心 <span class="notes-badge" id="dueBadge">0</span></a>
-        <button class="btn" id="randomBtn" type="button" title="随机打开一本教程">🎲 随机一本</button>
-        <button class="btn" id="notesBtn" type="button" title="汇总全部书籍的手记与档案">📓 手记 <span class="notes-badge" id="notesCount">0</span></button>
-        <button class="btn" id="backupBtn" type="button" title="导出或恢复全部书籍的本地进度与笔记">💾 备份</button>
-        <button class="btn" id="themeBtn" type="button">☾ 夜读</button>
-        <a class="btn" href="https://github.com/cyclez2000/interactive-books" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" id="learnCenterBtn" href="./learn.html">复习中心 <span class="notes-badge" id="dueBadge">0</span></a>
+        <button class="btn" id="notesBtn" type="button">手记 <span class="notes-badge" id="notesCount">0</span></button>
+        <button class="btn" id="themeBtn" type="button">夜读</button>
+        <details class="more-tools">
+          <summary>更多</summary>
+          <div>
+            <button class="btn" id="randomBtn" type="button">随机一本</button>
+            <button class="btn" id="backupBtn" type="button">备份与恢复</button>
+            <a class="btn" href="https://github.com/cyclez2000/interactive-books" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </details>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <p class="hero-kicker">AI-BUILT INTERACTIVE READING LAB</p>
-      <h1>从生活里的问题出发，把 66 本经典真正学会</h1>
-      <p>不再从抽象定义开始。通识精读先让你凭经验判断，再分三层读案例、机制与边界，每站配概念辨析、迁移练习和理解题；深度教程在实验台之外补上预测、示范、半独立练习和独立挑战。学习进度区分已阅读、已理解、能应用、已巩固，复习中心按间隔安排回忆。纯静态页面，零后端依赖，离线也能用。</p>
+      <h1>我的书架</h1>
+      <span class="count-pill" id="countPill" role="status"></span>
+      <div class="search-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input class="search-input" id="searchInput" type="search" aria-label="搜索书名、作者或关键词" placeholder="搜索书名、作者或关键词" autocomplete="off">
+        <span class="kbd-hint" aria-hidden="true">/</span>
+      </div>
     </section>
 
     <section class="status-banner" id="statusBanner" aria-label="学习进度概览">
       <div class="status-stats">
         <span>总进度：<b id="statDone">0</b> / <b id="statTotal">0</b> 站</span>
         <div class="status-bar-wrap" aria-hidden="true"><i id="statBar"></i></div>
+        <span>已读 <b id="statRead">0</b> · 通过测验/已练 <b id="statPassed">0</b></span>
         <span>在读 <b id="statReading">0</b> 本 · 已完成 <b id="statFinished">0</b> 本</span>
       </div>
-      <a class="btn primary" id="continueBtn" href="#" style="display:none;">继续阅读 →</a>
-    </section>
-
-    <section class="shelf-learn" id="todayPanel" aria-labelledby="todayTitle">
-      <div class="shelf-learn-head">
-        <div>
-          <p class="learn-eyebrow">TODAY · 5 MINUTES</p>
-          <h2 id="todayTitle">今天花 5 分钟，复习 3 个知识点</h2>
-          <p class="shelf-learn-desc" id="todayHint">先在心里回答，再点开核对；答完会自动安排下次复习。</p>
-        </div>
-        <a class="learn-cta" href="./learn.html">进入复习中心 →</a>
+      <div class="status-actions">
+        <a class="btn" id="statusDueBtn" href="./learn.html" style="display:none;">今日到期 <b id="statusDueCount">0</b> 题 →</a>
+        <a class="btn primary" id="continueBtn" href="#" style="display:none;">继续阅读 →</a>
       </div>
-      <div class="today-cards" id="todayCards" aria-live="polite"></div>
-      <p class="today-hint" id="todayFoot">每天先回忆 3 个，比重新读一遍更能留住知识；答得上来的会隔更久再见。</p>
-    </section>
-
-    <section class="shelf-learn" id="routesPanel" aria-labelledby="routesTitle">
-      <div class="shelf-learn-head">
-        <div>
-          <p class="learn-eyebrow">LEARNING ROUTES · 按目标选书</p>
-          <h2 id="routesTitle">不知道从哪本开始？先选一个想学会的目标</h2>
-          <p class="shelf-learn-desc">每条路线给出三本书的先后顺序、学完能做什么，以及只有 15 分钟时先学哪一节。</p>
-        </div>
-        <a class="learn-cta ghost" href="./learn.html#routes">查看完整路线 →</a>
-      </div>
-      <div class="route-grid" id="routeGrid" aria-live="polite"></div>
     </section>
 
     <section class="controls" aria-label="筛选与搜索">
-      <div class="search-row">
-        <div class="search-wrap">
-          <input class="search-input" id="searchInput" type="search" placeholder="搜索书名、别名、作者或关键词（如：习惯、掌控习惯、塔勒布、心理、历史）..." autocomplete="off">
-          <span class="kbd-hint" aria-hidden="true">/</span>
-        </div>
-        <span class="count-pill" id="countPill"></span>
-      </div>
       <div class="filter-row">
-        <div class="tabs" id="categoryTabs" role="tablist"></div>
+        <select id="categoryTabs" aria-label="按类别筛选"></select>
         <div class="progress-tabs" id="progressTabs" role="group" aria-label="按学习状态筛选">
-          <button class="ptab active" type="button" data-pfilter="all">全部状态</button>
+          <button class="ptab active" type="button" data-pfilter="all">全部</button>
           <button class="ptab" type="button" data-pfilter="reading">在读</button>
           <button class="ptab" type="button" data-pfilter="done">已完成</button>
         </div>
       </div>
     </section>
 
-    <section class="grid" id="bookGrid" aria-live="polite"></section>
+    <div class="shelf-hub-strip">
+      <section class="shelf-learn" id="routesPanel" aria-labelledby="routesTitle">
+        <details class="shelf-fold" id="routesDetails">
+          <summary>
+            <span class="shelf-fold-title">按目标选书 <b>6 条路线</b></span>
+          </summary>
+          <div class="shelf-fold-body">
+            <div class="shelf-learn-head">
+              <div>
+                <h2 id="routesTitle">不知道从哪本开始？先选一个想学会的目标</h2>
+                <p class="shelf-learn-desc">每条路线给出三本书的先后顺序、学完能做什么，以及只有 15 分钟时先学哪一节。</p>
+              </div>
+              <a class="learn-cta ghost" href="./learn.html#routes">查看完整路线 →</a>
+            </div>
+            <div class="route-grid" id="routeGrid" aria-live="polite"></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="shelf-learn" id="todayPanel" aria-labelledby="todayTitle">
+        <details class="shelf-fold" id="todayDetails">
+          <summary>
+            <span class="shelf-fold-title" id="todaySummaryTitle">今日复习 <b id="todaySummaryBadge">3 题热身</b></span>
+          </summary>
+          <div class="shelf-fold-body">
+            <div class="shelf-learn-head">
+              <div>
+                <h2 id="todayTitle">今天花 5 分钟，复习 3 个知识点</h2>
+                <p class="shelf-learn-desc" id="todayHint">先在心里回答，再点开核对；答完会自动安排下次复习。</p>
+              </div>
+              <a class="learn-cta" href="./learn.html">进入复习中心 →</a>
+            </div>
+            <div class="today-cards" id="todayCards" aria-live="polite"></div>
+            <p class="today-hint" id="todayFoot">每天先回忆 3 个，比重新读一遍更能留住知识；到期后答得上来的才会隔更久再见。</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <section class="grid" id="bookGrid" aria-label="书目"></section>
   </main>
 
   <dialog class="backup-dialog" id="backupDialog" aria-labelledby="backupTitle">
@@ -832,8 +778,11 @@
         <label><input type="radio" name="restoreMode" value="merge" checked><span><b>合并恢复</b>（推荐，不清空备份中未出现的本机记录）</span></label>
         <label><input type="radio" name="restoreMode" value="overwrite"><span><b>覆盖恢复</b>（用备份替换白名单内的本机数据，其他项目不受影响）</span></label>
       </div>
-      <p class="dialog-hint" id="importImpact">选择 JSON 文件后可预览将影响的记录条数。</p>
-      <button class="btn primary" id="confirmImportBtn" type="button" hidden>确认恢复</button>
+      <p class="dialog-hint" id="importImpact">选择 JSON 文件后可预览将影响的记录条数与冲突。</p>
+      <div class="dialog-actions">
+        <button class="btn primary" id="confirmImportBtn" type="button" hidden>确认恢复</button>
+        <button class="btn" id="rollbackImportBtn" type="button" hidden>↩ 撤销上次恢复</button>
+      </div>
     </section>
     <section class="backup-section">
       <h4>📱 跨设备接力同步</h4>
@@ -861,10 +810,9 @@
     <p class="dialog-status" id="backupStatus" aria-live="polite"></p>
   </dialog>
 
-  <div class="notes-backdrop" id="notesBackdrop"></div>
-  <aside class="notes-drawer" id="notesDrawer" role="dialog" aria-modal="true" aria-labelledby="notesTitle" aria-hidden="true">
+  <dialog class="notes-drawer" id="notesDrawer" role="dialog" aria-modal="true" aria-labelledby="notesTitle" aria-hidden="true">
     <div class="notes-head">
-      <h3 id="notesTitle">📓 我的手记本</h3>
+      <h3 id="notesTitle">我的手记本</h3>
       <button class="btn" id="closeNotesBtn" type="button" aria-label="关闭手记本">✕</button>
     </div>
     <p class="notes-sub" id="notesSummary">自动汇总本机全部书籍的手记、练习档案与对话卡片；只在本机处理，不上传任何内容。</p>
@@ -873,7 +821,7 @@
       <button class="btn primary" id="exportNotesBtn" type="button">⬇ 导出为 Markdown (.md)</button>
       <p class="dialog-status" id="notesStatus" aria-live="polite"></p>
     </div>
-  </aside>
+  </dialog>
 
   <footer>
     <span>由 <a href="https://github.com/cyclez2000" target="_blank" rel="noopener">cyclez2000</a> 开源整理 · MIT License</span>
@@ -923,28 +871,28 @@
       {"dir": "统计数字会撒谎-交互式教程", "name": "统计数字会撒谎", "author": "达莱尔·哈夫", "authorEn": "Darrell Huff", "alias": "统计数字会撒谎 达莱尔·哈夫 Darrell Huff 统计数字会撒谎 How to Lie with Statistics 达莱尔·哈夫 达雷尔·哈夫 统计 数据 图表 平均数 中位数 样本 偏差 相关 因果 概率 通识", "title": "《统计数字会撒谎》· 通识精读 — 八站识破数字的障眼法", "subtitle": "八站识破数字的障眼法", "desc": "八个深读章节看懂平均数、抽样、图表与相关、因果的常见误导，配 8 道理解题。", "category": "概率与复杂系统", "chapters": 8, "progressKey": "commons-stats-lies-progress", "quizVersion": "bb07312a29bd", "href": "./books/%E7%BB%9F%E8%AE%A1%E6%95%B0%E5%AD%97%E4%BC%9A%E6%92%92%E8%B0%8E-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "赤裸裸的统计学-交互式教程", "name": "赤裸裸的统计学", "author": "查尔斯·惠伦", "authorEn": "Charles Wheelan", "alias": "赤裸裸的统计学 查尔斯·惠伦 Charles Wheelan 赤裸裸的统计学 Naked Statistics 查尔斯·惠伦 惠伦 描述统计 均值 中位数 回归 相关 概率 显著性 中心极限定理 大数据 通识", "title": "《赤裸裸的统计学》· 通识精读 — 用直觉读懂数据与不确定性", "subtitle": "用直觉读懂数据与不确定性", "desc": "用最少公式理解描述统计、抽样推断、回归与显著性，学会先问数据从哪里来。", "category": "概率与复杂系统", "chapters": 8, "progressKey": "commons-naked-statistics-progress", "quizVersion": "bfa865fab356", "href": "./books/%E8%B5%A4%E8%A3%B8%E8%A3%B8%E7%9A%84%E7%BB%9F%E8%AE%A1%E5%AD%A6-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "女士品茶-交互式教程", "name": "女士品茶", "author": "戴维·萨尔斯伯格", "authorEn": "David Salsburg", "alias": "女士品茶 戴维·萨尔斯伯格 David Salsburg 女士品茶 The Lady Tasting Tea 戴维·萨尔斯伯格 大卫·萨尔斯伯格 萨尔斯伯格 统计史 假设检验 实验设计 费希尔 贝叶斯 小样本 随机化 通识", "title": "《女士品茶》· 通识精读 — 一杯茶里的二十世纪统计学", "subtitle": "一杯茶里的二十世纪统计学", "desc": "从一杯茶的盲测出发，看小样本、实验设计、两类错误与贝叶斯更新。", "category": "概率与复杂系统", "chapters": 8, "progressKey": "commons-lady-tasting-tea-progress", "quizVersion": "9a0dd286f334", "href": "./books/%E5%A5%B3%E5%A3%AB%E5%93%81%E8%8C%B6-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "薄世宁医学通识讲义-交互式教程", "name": "薄世宁医学通识讲义", "author": "薄世宁", "authorEn": "Bo Shining", "alias": "薄世宁医学通识讲义 薄世宁 Bo Shining 薄世宁医学通识讲义 薄世宁 医学通识 医学 免疫 循证医学 慢病 体检 疫苗 抗生素 医患沟通 健康 通识", "title": "《薄世宁医学通识讲义》· 通识精读 — 现代医学的底层逻辑与就医常识", "subtitle": "现代医学的底层逻辑与就医常识", "desc": "从免疫、循证到慢病管理与筛查用药，建立普通人能用的现代医学判断框架。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "commons-medical-literacy-progress", "quizVersion": "d43a3b524507", "href": "./books/%E8%96%84%E4%B8%96%E5%AE%81%E5%8C%BB%E5%AD%A6%E9%80%9A%E8%AF%86%E8%AE%B2%E4%B9%89-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "薄世宁医学通识讲义-交互式教程", "name": "薄世宁医学通识讲义", "author": "薄世宁", "authorEn": "Bo Shining", "alias": "薄世宁医学通识讲义 薄世宁 Bo Shining 薄世宁医学通识讲义 薄世宁 医学通识 医学 免疫 循证医学 慢病 体检 疫苗 抗生素 医患沟通 健康 通识", "title": "《薄世宁医学通识讲义》· 通识精读 — 现代医学的底层逻辑与就医常识", "subtitle": "现代医学的底层逻辑与就医常识", "desc": "从免疫、循证到慢病管理与筛查用药，建立普通人能用的现代医学判断框架。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "commons-medical-literacy-progress", "quizVersion": "d6fe3d82d29e", "href": "./books/%E8%96%84%E4%B8%96%E5%AE%81%E5%8C%BB%E5%AD%A6%E9%80%9A%E8%AF%86%E8%AE%B2%E4%B9%89-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "人体简史-交互式教程", "name": "人体简史", "author": "比尔·布莱森", "authorEn": "Bill Bryson", "alias": "人体简史 比尔·布莱森 Bill Bryson 人体简史 人体简史：你的身体30亿岁了 The Body: A Guide for Occupants 比尔·布莱森 布莱森 身体 微生物 肠道菌群 骨骼 骨重建 感知 记忆 免疫 炎症 疫苗 医学 通识", "title": "《人体简史》· 通识精读 — 一具身体里的协同与脆弱", "subtitle": "一具身体里的协同与脆弱", "desc": "从共生微生物、骨骼翻修到知觉与免疫，理解身体如何协作、又为何会出错。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "commons-body-brief-history-progress", "quizVersion": "15cd98675fb1", "href": "./books/%E4%BA%BA%E4%BD%93%E7%AE%80%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "我们为什么要睡觉-交互式教程", "name": "我们为什么要睡觉", "author": "马修·沃克", "authorEn": "Matthew Walker", "alias": "我们为什么要睡觉 马修·沃克 Matthew Walker 我们为什么要睡觉 Why We Sleep 马修·沃克 沃克 睡眠 失眠 昼夜节律 睡眠压力 腺苷 快速眼动 深睡 记忆巩固 情绪 咖啡因 酒精 补觉 睡眠债 健康 通识", "title": "《我们为什么要睡觉》· 通识精读 — 睡眠如何影响记忆、情绪与代谢", "subtitle": "睡眠如何影响记忆、情绪与代谢", "desc": "理解睡眠的双重调节、记忆巩固、健康风险与补觉边界，明白为什么周末补觉不能完全还债。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "commons-why-we-sleep-progress", "quizVersion": "9883cd47fa65", "href": "./books/%E6%88%91%E4%BB%AC%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%9D%A1%E8%A7%89-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "我们为什么要睡觉-交互式教程", "name": "我们为什么要睡觉", "author": "马修·沃克", "authorEn": "Matthew Walker", "alias": "我们为什么要睡觉 马修·沃克 Matthew Walker 我们为什么要睡觉 Why We Sleep 马修·沃克 沃克 睡眠 失眠 昼夜节律 睡眠压力 腺苷 快速眼动 深睡 记忆巩固 情绪 咖啡因 酒精 补觉 睡眠债 健康 通识", "title": "《我们为什么要睡觉》· 通识精读 — 睡眠如何影响记忆、情绪与代谢", "subtitle": "睡眠如何影响记忆、情绪与代谢", "desc": "理解睡眠的双重调节、记忆巩固、健康风险与补觉边界，明白为什么周末补觉不能完全还债。", "category": "习惯、成长与健康", "chapters": 8, "progressKey": "commons-why-we-sleep-progress", "quizVersion": "1565239d863a", "href": "./books/%E6%88%91%E4%BB%AC%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%9D%A1%E8%A7%89-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "社会性动物-交互式教程", "name": "社会性动物", "author": "埃利奥特·阿伦森", "authorEn": "Elliot Aronson", "alias": "社会性动物 埃利奥特·阿伦森 Elliot Aronson 社会性动物 The Social Animal 埃利奥特·阿伦森 阿伦森 社会心理学 从众 阿希 线段实验 信息性影响 规范性影响 认知失调 自我辩护 费斯汀格 偏见 刻板印象 歧视 刻板印象威胁 旁观者效应 责任分散 多元无知 通识", "title": "《社会性动物》· 通识精读 — 从从众、认知失调到偏见与旁观者效应", "subtitle": "从从众、认知失调到偏见与旁观者效应", "desc": "从从众、认知失调到偏见和旁观者效应，观察情境如何影响判断与行动。", "category": "心理学与沟通", "chapters": 8, "progressKey": "commons-social-animal-progress", "quizVersion": "eecb879d097f", "href": "./books/%E7%A4%BE%E4%BC%9A%E6%80%A7%E5%8A%A8%E7%89%A9-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "思考，快与慢-交互式教程", "name": "思考，快与慢", "author": "丹尼尔·卡尼曼", "authorEn": "Daniel Kahneman", "alias": "思考，快与慢 丹尼尔·卡尼曼 Daniel Kahneman 思考，快与慢 思考快与慢 Thinking, Fast and Slow 丹尼尔·卡尼曼 卡尼曼 系统一 系统二 系统1 系统2 启发式 偏见 锚定 可得性 代表性 损失厌恶 前景理论 框架效应 可重复性 通识", "title": "《思考，快与慢》· 通识精读 — 两套思维系统与可预期的偏见", "subtitle": "两套思维系统与可预期的偏见", "desc": "认识系统一与系统二、锚定、框架和损失厌恶，也了解这些偏差与经典发现的边界。", "category": "心理学与沟通", "chapters": 8, "progressKey": "commons-thinking-fast-slow-progress", "quizVersion": "be0d0b3e85a7", "href": "./books/%E6%80%9D%E8%80%83%EF%BC%8C%E5%BF%AB%E4%B8%8E%E6%85%A2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "金钱心理学-交互式教程", "name": "金钱心理学", "author": "摩根·豪泽尔", "authorEn": "Morgan Housel", "alias": "金钱心理学 摩根·豪泽尔 Morgan Housel 金钱心理学 The Psychology of Money 摩根·豪泽尔 豪泽尔 复利 经历 知足 足够 尾部事件 选择权 自由 储蓄 长期主义 金钱 通识", "title": "《金钱心理学》· 通识精读 — 经历、知足、复利与选择权", "subtitle": "经历、知足、复利与选择权", "desc": "从成长经历、知足、复利与选择权入手，理解金钱行为背后的常识与边界。", "category": "商业与投资", "chapters": 8, "progressKey": "commons-psychology-of-money-progress", "quizVersion": "611668c86920", "href": "./books/%E9%87%91%E9%92%B1%E5%BF%83%E7%90%86%E5%AD%A6-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "投资的常识-交互式教程", "name": "投资的常识", "author": "约翰·博格", "authorEn": "John C. Bogle", "alias": "投资的常识 约翰·博格 John C. Bogle 投资的常识 约翰·博格 约翰·C·博格 博格 指数基金 分散 成本 费率 长期投资 复利 被动投资 共同基金 通识", "title": "《投资的常识》· 通识精读 — 指数基金、分散、低成本与长期持有", "subtitle": "指数基金、分散、低成本与长期持有", "desc": "用指数基金、分散、低成本与长期持有，建立普通人的投资常识。", "category": "商业与投资", "chapters": 8, "progressKey": "commons-little-book-investing-progress", "quizVersion": "4708dd1cb1d7", "href": "./books/%E6%8A%95%E8%B5%84%E7%9A%84%E5%B8%B8%E8%AF%86-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "法治的细节-交互式教程", "name": "法治的细节", "author": "罗翔", "authorEn": "Luo Xiang", "alias": "法治的细节 罗翔 Luo Xiang 法治的细节 罗翔 法治 程序正义 实体正义 证据 刑法 谦抑 道德 法律 舆论 热点案件 通识", "title": "《法治的细节》· 通识精读 — 从案件细节里看见法治的边界", "subtitle": "从案件细节里看见法治的边界", "desc": "从具体案件与热点争议出发，理解法治细节、程序正义及法律与道德的边界。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-details-rule-of-law-progress", "quizVersion": "0b3eaa526eeb", "href": "./books/%E6%B3%95%E6%B2%BB%E7%9A%84%E7%BB%86%E8%8A%82-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "圆圈正义-交互式教程", "name": "圆圈正义", "author": "罗翔", "authorEn": "Luo Xiang", "alias": "圆圈正义 罗翔 Luo Xiang 圆圈正义 罗翔 法治 正义 道德 勇气 法律 权利 程序 理想 现实 通识", "title": "《圆圈正义》· 通识精读 — 在现实中靠近正义的圆圈", "subtitle": "在现实中靠近正义的圆圈", "desc": "在现实的不完美中，仍以正义为方向：读罗翔对法律、道德与勇气的追问。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-circle-justice-progress", "quizVersion": "53eabefd066f", "href": "./books/%E5%9C%86%E5%9C%88%E6%AD%A3%E4%B9%89-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "洞穴奇案-交互式教程", "name": "洞穴奇案", "author": "彼得·萨伯", "authorEn": "Peter Suber", "alias": "洞穴奇案 彼得·萨伯 Peter Suber 洞穴奇案 The Case of the Speluncean Explorers 彼得·萨伯 萨伯 富勒 法律推理 法哲学 形式主义 目的解释 法律现实主义 自然法 实证法 通识", "title": "《洞穴奇案》· 通识精读 — 一桩假想命案，几种法律推理", "subtitle": "一桩假想命案，几种法律推理", "desc": "假想命案引出几种互相冲突的法律推理，练习分清事实、道德与规则。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-cave-case-progress", "quizVersion": "a05a83970f24", "href": "./books/%E6%B4%9E%E7%A9%B4%E5%A5%87%E6%A1%88-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "法治的细节-交互式教程", "name": "法治的细节", "author": "罗翔", "authorEn": "Luo Xiang", "alias": "法治的细节 罗翔 Luo Xiang 法治的细节 罗翔 法治 程序正义 实体正义 证据 刑法 谦抑 道德 法律 舆论 热点案件 通识", "title": "《法治的细节》· 通识精读 — 从案件细节里看见法治的边界", "subtitle": "从案件细节里看见法治的边界", "desc": "从具体案件与热点争议出发，理解法治细节、程序正义及法律与道德的边界。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-details-rule-of-law-progress", "quizVersion": "bdb2ab59f007", "href": "./books/%E6%B3%95%E6%B2%BB%E7%9A%84%E7%BB%86%E8%8A%82-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "圆圈正义-交互式教程", "name": "圆圈正义", "author": "罗翔", "authorEn": "Luo Xiang", "alias": "圆圈正义 罗翔 Luo Xiang 圆圈正义 罗翔 法治 正义 道德 勇气 法律 权利 程序 理想 现实 通识", "title": "《圆圈正义》· 通识精读 — 在现实中靠近正义的圆圈", "subtitle": "在现实中靠近正义的圆圈", "desc": "在现实的不完美中，仍以正义为方向：读罗翔对法律、道德与勇气的追问。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-circle-justice-progress", "quizVersion": "31caf139839a", "href": "./books/%E5%9C%86%E5%9C%88%E6%AD%A3%E4%B9%89-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "洞穴奇案-交互式教程", "name": "洞穴奇案", "author": "彼得·萨伯", "authorEn": "Peter Suber", "alias": "洞穴奇案 彼得·萨伯 Peter Suber 洞穴奇案 The Case of the Speluncean Explorers 彼得·萨伯 萨伯 富勒 法律推理 法哲学 形式主义 目的解释 法律现实主义 自然法 实证法 通识", "title": "《洞穴奇案》· 通识精读 — 一桩假想命案，几种法律推理", "subtitle": "一桩假想命案，几种法律推理", "desc": "假想命案引出几种互相冲突的法律推理，练习分清事实、道德与规则。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-cave-case-progress", "quizVersion": "95fd8f64de19", "href": "./books/%E6%B4%9E%E7%A9%B4%E5%A5%87%E6%A1%88-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "一课经济学-交互式教程", "name": "一课经济学", "author": "亨利·黑兹利特", "authorEn": "Henry Hazlitt", "alias": "一课经济学 亨利·黑兹利特 Henry Hazlitt 一课经济学 Economics in One Lesson 亨利·黑兹利特 黑兹利特 经济学 机会成本 看得见与看不见 关税 税收 就业 价格 通识", "title": "《一课经济学》· 通识精读 — 看一件事，要看长远和全局", "subtitle": "看一件事，要看长远和全局", "desc": "学会看见政策的长远后果与全体人的影响，警惕只盯眼前和局部的经济谬误。", "category": "经济与公共事务", "chapters": 8, "progressKey": "commons-economics-one-lesson-progress", "quizVersion": "672474d1e71c", "href": "./books/%E4%B8%80%E8%AF%BE%E7%BB%8F%E6%B5%8E%E5%AD%A6-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "置身事内-交互式教程", "name": "置身事内", "author": "兰小欢", "authorEn": "Lan Xiaohuan", "alias": "置身事内 兰小欢 Lan Xiaohuan 置身事内 置身事内：中国政府与经济发展 兰小欢 地方政府 土地财政 财政 产业政策 城市化 债务 中国经济 通识", "title": "《置身事内》· 通识精读 — 地方政府如何参与经济发展", "subtitle": "地方政府如何参与经济发展", "desc": "从地方财政、土地融资到产业政策，理解中国政府与经济发展如何彼此塑造。", "category": "经济与公共事务", "chapters": 8, "progressKey": "commons-inside-the-system-progress", "quizVersion": "3d563dddc65e", "href": "./books/%E7%BD%AE%E8%BA%AB%E4%BA%8B%E5%86%85-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "经济学原理-交互式教程", "name": "经济学原理", "author": "曼昆", "authorEn": "N. Gregory Mankiw", "alias": "经济学原理 曼昆 N. Gregory Mankiw 经济学原理 Principles of Economics 曼昆 格里高利·曼昆 十大原理 供需 弹性 机会成本 边际 外部性 市场失灵 微观 宏观 通识", "title": "《经济学原理》· 通识精读 — 十大原理与供需直觉", "subtitle": "十大原理与供需直觉", "desc": "用十大原理串起取舍、边际、激励、贸易与市场失灵等基础概念。", "category": "经济与公共事务", "chapters": 8, "progressKey": "commons-principles-economics-progress", "quizVersion": "be53f6cec23b", "href": "./books/%E7%BB%8F%E6%B5%8E%E5%AD%A6%E5%8E%9F%E7%90%86-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "人类简史-交互式教程", "name": "人类简史", "author": "尤瓦尔·赫拉利", "authorEn": "Yuval Noah Harari", "alias": "人类简史 尤瓦尔·赫拉利 Yuval Noah Harari 人类简史 人类简史：从动物到上帝 Sapiens: A Brief History of Humankind 尤瓦尔·赫拉利 赫拉利 认知革命 农业革命 想象共同体 金钱 帝国 宗教 科学革命 智人 通识", "title": "《人类简史》· 通识精读 — 从认知革命到科学革命的压缩史", "subtitle": "从认知革命到科学革命的压缩史", "desc": "从认知革命、农业革命到科学革命，用一条大叙事理解智人的力量与代价。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-sapiens-progress", "quizVersion": "643c3c6071b7", "href": "./books/%E4%BA%BA%E7%B1%BB%E7%AE%80%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "全球通史-交互式教程", "name": "全球通史", "author": "斯塔夫里阿诺斯", "authorEn": "L. S. Stavrianos", "alias": "全球通史 斯塔夫里阿诺斯 L. S. Stavrianos 全球通史 A Global History 斯塔夫里阿诺斯 世界史 全球史 文明 互动 传播 欧亚 大航海 工业革命 通识", "title": "《全球通史》· 通识精读 — 把文明放回互动与传播的网络", "subtitle": "把文明放回互动与传播的网络", "desc": "跳出单一文明的视角，在全球互动、技术传播与制度变迁中看历史。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-global-history-progress", "quizVersion": "b576cb8a356b", "href": "./books/%E5%85%A8%E7%90%83%E9%80%9A%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "人类简史-交互式教程", "name": "人类简史", "author": "尤瓦尔·赫拉利", "authorEn": "Yuval Noah Harari", "alias": "人类简史 尤瓦尔·赫拉利 Yuval Noah Harari 人类简史 人类简史：从动物到上帝 Sapiens: A Brief History of Humankind 尤瓦尔·赫拉利 赫拉利 认知革命 农业革命 想象共同体 金钱 帝国 宗教 科学革命 智人 通识", "title": "《人类简史》· 通识精读 — 从认知革命到科学革命的压缩史", "subtitle": "从认知革命到科学革命的压缩史", "desc": "从认知革命、农业革命到科学革命，用一条大叙事理解智人的力量与代价。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-sapiens-progress", "quizVersion": "083036ab9de6", "href": "./books/%E4%BA%BA%E7%B1%BB%E7%AE%80%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "全球通史-交互式教程", "name": "全球通史", "author": "斯塔夫里阿诺斯", "authorEn": "L. S. Stavrianos", "alias": "全球通史 斯塔夫里阿诺斯 L. S. Stavrianos 全球通史 A Global History 斯塔夫里阿诺斯 世界史 全球史 文明 互动 传播 欧亚 大航海 工业革命 通识", "title": "《全球通史》· 通识精读 — 把文明放回互动与传播的网络", "subtitle": "把文明放回互动与传播的网络", "desc": "跳出单一文明的视角，在全球互动、技术传播与制度变迁中看历史。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-global-history-progress", "quizVersion": "a443cb0d8aca", "href": "./books/%E5%85%A8%E7%90%83%E9%80%9A%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "中国历代政治得失-交互式教程", "name": "中国历代政治得失", "author": "钱穆", "authorEn": "Qian Mu", "alias": "中国历代政治得失 钱穆 Qian Mu 中国历代政治得失 钱穆 汉代 唐代 宋代 明代 清代 官制 科举 赋税 兵制 制度史 通识", "title": "《中国历代政治得失》· 通识精读 — 汉唐宋明清的制度账本", "subtitle": "汉唐宋明清的制度账本", "desc": "以汉、唐、宋、明、清为线索，看官职、赋税、考试与兵制如何因时而变。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-china-political-institutions-progress", "quizVersion": "b5bea546a03d", "href": "./books/%E4%B8%AD%E5%9B%BD%E5%8E%86%E4%BB%A3%E6%94%BF%E6%B2%BB%E5%BE%97%E5%A4%B1-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "万物简史-交互式教程", "name": "万物简史", "author": "比尔·布莱森", "authorEn": "Bill Bryson", "alias": "万物简史 比尔·布莱森 Bill Bryson 万物简史 A Short History of Nearly Everything 比尔·布莱森 布莱森 宇宙 大爆炸 地球 地质 物理 化学 生物 演化 科学史 通识", "title": "《万物简史》· 通识精读 — 从宇宙年龄到生命起源，科学家如何寻找证据", "subtitle": "从宇宙年龄到生命起源，科学家如何寻找证据", "desc": "从宇宙年龄、地球演化到生命起源，看科学家如何寻找证据，也学着分辨故事与结论。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-short-history-nearly-everything-progress", "quizVersion": "744481d9657a", "href": "./books/%E4%B8%87%E7%89%A9%E7%AE%80%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "自私的基因-交互式教程", "name": "自私的基因", "author": "理查德·道金斯", "authorEn": "Richard Dawkins", "alias": "自私的基因 理查德·道金斯 Richard Dawkins 自私的基因 The Selfish Gene 理查德·道金斯 道金斯 基因 演化 进化 利他 合作 亲缘选择 博弈 模因 生物学 通识", "title": "《自私的基因》· 通识精读 — 从基因视角重看合作与利他", "subtitle": "从基因视角重看合作与利他", "desc": "从基因视角理解演化、合作、利他与文化，区分科学解释与道德主张。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-selfish-gene-progress", "quizVersion": "1eb20a57931f", "href": "./books/%E8%87%AA%E7%A7%81%E7%9A%84%E5%9F%BA%E5%9B%A0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "万物简史-交互式教程", "name": "万物简史", "author": "比尔·布莱森", "authorEn": "Bill Bryson", "alias": "万物简史 比尔·布莱森 Bill Bryson 万物简史 A Short History of Nearly Everything 比尔·布莱森 布莱森 宇宙 大爆炸 地球 地质 物理 化学 生物 演化 科学史 通识", "title": "《万物简史》· 通识精读 — 从宇宙年龄到生命起源，科学家如何寻找证据", "subtitle": "从宇宙年龄到生命起源，科学家如何寻找证据", "desc": "从宇宙年龄、地球演化到生命起源，看科学家如何寻找证据，也学着分辨故事与结论。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-short-history-nearly-everything-progress", "quizVersion": "795d7fc6424a", "href": "./books/%E4%B8%87%E7%89%A9%E7%AE%80%E5%8F%B2-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "自私的基因-交互式教程", "name": "自私的基因", "author": "理查德·道金斯", "authorEn": "Richard Dawkins", "alias": "自私的基因 理查德·道金斯 Richard Dawkins 自私的基因 The Selfish Gene 理查德·道金斯 道金斯 基因 演化 进化 利他 合作 亲缘选择 博弈 模因 生物学 通识", "title": "《自私的基因》· 通识精读 — 从基因视角重看合作与利他", "subtitle": "从基因视角重看合作与利他", "desc": "从基因视角理解演化、合作、利他与文化，区分科学解释与道德主张。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-selfish-gene-progress", "quizVersion": "06550fd9a0c2", "href": "./books/%E8%87%AA%E7%A7%81%E7%9A%84%E5%9F%BA%E5%9B%A0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "物理世界奇遇记-交互式教程", "name": "物理世界奇遇记", "author": "乔治·伽莫夫、罗素·斯坦纳德", "authorEn": "George Gamow; Russell Stannard", "alias": "物理世界奇遇记 乔治·伽莫夫、罗素·斯坦纳德 George Gamow; Russell Stannard 物理世界奇遇记 Mr Tompkins 乔治·伽莫夫 伽莫夫 罗素·斯坦纳德 斯坦纳德 增订版 汤普金斯 相对论 量子力学 光速 时间膨胀 等效原理 双缝实验 不确定性 物理 通识", "title": "《物理世界奇遇记》· 通识精读 — 跟着汤普金斯先生漫游相对论与量子世界", "subtitle": "跟着汤普金斯先生漫游相对论与量子世界", "desc": "跟着汤普金斯先生走进高速、引力与微观世界，借故事理解相对论和量子力学的基本直觉。", "category": "历史与生命科学", "chapters": 8, "progressKey": "commons-mr-tompkins-progress", "quizVersion": "fe39588cf458", "href": "./books/%E7%89%A9%E7%90%86%E4%B8%96%E7%95%8C%E5%A5%87%E9%81%87%E8%AE%B0-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "乡土中国-交互式教程", "name": "乡土中国", "author": "费孝通", "authorEn": "Fei Xiaotong", "alias": "乡土中国 费孝通 Fei Xiaotong 乡土中国 费孝通 乡土性 差序格局 团体格局 礼治 无讼 熟人社会 文字下乡 社会学 通识", "title": "《乡土中国》· 通识精读 — 熟人社会、差序格局与礼治秩序", "subtitle": "熟人社会、差序格局与礼治秩序", "desc": "从乡土性、差序格局、礼治秩序到文字下乡，理解中国乡土社会的结构与条件。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-from-the-soil-progress", "quizVersion": "07e81a09cead", "href": "./books/%E4%B9%A1%E5%9C%9F%E4%B8%AD%E5%9B%BD-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "乡土中国-交互式教程", "name": "乡土中国", "author": "费孝通", "authorEn": "Fei Xiaotong", "alias": "乡土中国 费孝通 Fei Xiaotong 乡土中国 费孝通 乡土性 差序格局 团体格局 礼治 无讼 熟人社会 文字下乡 社会学 通识", "title": "《乡土中国》· 通识精读 — 熟人社会、差序格局与礼治秩序", "subtitle": "熟人社会、差序格局与礼治秩序", "desc": "从乡土性、差序格局、礼治秩序到文字下乡，理解中国乡土社会的结构与条件。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-from-the-soil-progress", "quizVersion": "fe9a2fdb75ac", "href": "./books/%E4%B9%A1%E5%9C%9F%E4%B8%AD%E5%9B%BD-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "社会学的邀请-交互式教程", "name": "社会学的邀请", "author": "乔恩·威特", "authorEn": "Jon Witt", "alias": "社会学的邀请 乔恩·威特 Jon Witt 社会学的邀请 SOC 乔恩·威特 威特 社会学 社会结构 文化 阶层 性别 制度 越轨 社会变迁 通识", "title": "《社会学的邀请》· 通识精读 — 把个人烦恼放回社会结构", "subtitle": "把个人烦恼放回社会结构", "desc": "把个人烦恼放回社会结构，认识文化、阶层、性别、制度与社会变迁。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-sociology-invitation-progress", "quizVersion": "002988a58e65", "href": "./books/%E7%A4%BE%E4%BC%9A%E5%AD%A6%E7%9A%84%E9%82%80%E8%AF%B7-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
-      {"dir": "与社会学同游-交互式教程", "name": "与社会学同游", "author": "彼得·伯格", "authorEn": "Peter L. Berger", "alias": "与社会学同游 彼得·伯格 Peter L. Berger 与社会学同游 Invitation to Sociology 彼得·伯格 彼得·L·伯格 伯格 社会学 角色 角色内化 制度化 物化 社会结构 自由 通识", "title": "《与社会学同游》· 通识精读 — 看见日常秩序背后的人造性", "subtitle": "看见日常秩序背后的人造性", "desc": "看见日常秩序背后的人造性，理解角色内化、制度形成、物化与自由的张力。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-invitation-sociology-progress", "quizVersion": "e80b61e90b4e", "href": "./books/%E4%B8%8E%E7%A4%BE%E4%BC%9A%E5%AD%A6%E5%90%8C%E6%B8%B8-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
+      {"dir": "与社会学同游-交互式教程", "name": "与社会学同游", "author": "彼得·伯格", "authorEn": "Peter L. Berger", "alias": "与社会学同游 彼得·伯格 Peter L. Berger 与社会学同游 Invitation to Sociology 彼得·伯格 彼得·L·伯格 伯格 社会学 角色 角色内化 制度化 物化 社会结构 自由 通识", "title": "《与社会学同游》· 通识精读 — 看见日常秩序背后的人造性", "subtitle": "看见日常秩序背后的人造性", "desc": "看见日常秩序背后的人造性，理解角色内化、制度形成、物化与自由的张力。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-invitation-sociology-progress", "quizVersion": "6190e416bc26", "href": "./books/%E4%B8%8E%E7%A4%BE%E4%BC%9A%E5%AD%A6%E5%90%8C%E6%B8%B8-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "娱乐至死-交互式教程", "name": "娱乐至死", "author": "尼尔·波兹曼", "authorEn": "Neil Postman", "alias": "娱乐至死 尼尔·波兹曼 Neil Postman 娱乐至死 Amusing Ourselves to Death 尼尔·波兹曼 波兹曼 麦克卢汉 媒介 电视 印刷术 印刷文化 电报 图像 公共话语 娱乐 注意力 信息 躲猫猫的世界 赫胥黎 美丽新世界 通识", "title": "《娱乐至死》· 通识精读 — 媒介形式如何改写公共话语", "subtitle": "媒介形式如何改写公共话语", "desc": "从印刷、电报到电视，看媒介形式如何改写公共话语，以及娱乐成为唯一语言的风险。", "category": "社会与制度", "chapters": 8, "progressKey": "commons-amusing-ourselves-progress", "quizVersion": "bdba7601c902", "href": "./books/%E5%A8%B1%E4%B9%90%E8%87%B3%E6%AD%BB-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "存在主义咖啡馆-交互式教程", "name": "存在主义咖啡馆", "author": "莎拉·贝克韦尔", "authorEn": "Sarah Bakewell", "alias": "存在主义咖啡馆 莎拉·贝克韦尔 Sarah Bakewell 存在主义咖啡馆 At the Existentialist Cafe 莎拉·贝克韦尔 贝克韦尔 存在主义 现象学 胡塞尔 悬置 海德格尔 此在 梅洛-庞蒂 身体 萨特 波伏娃 自欺 自由 责任 加缪 荒诞 反抗 西西弗 团结 通识", "title": "《存在主义咖啡馆》· 通识精读 — 在咖啡馆里看自由、选择与责任", "subtitle": "在咖啡馆里看自由、选择与责任", "desc": "从现象学、自由与责任到荒诞与团结，在思想现场里认识存在主义。", "category": "哲学与思辨", "chapters": 8, "progressKey": "commons-existentialist-cafe-progress", "quizVersion": "36294135506a", "href": "./books/%E5%AD%98%E5%9C%A8%E4%B8%BB%E4%B9%89%E5%92%96%E5%95%A1%E9%A6%86-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
       {"dir": "苏菲的世界-交互式教程", "name": "苏菲的世界", "author": "乔斯坦·贾德", "authorEn": "Jostein Gaarder", "alias": "苏菲的世界 乔斯坦·贾德 Jostein Gaarder 苏菲的世界 Sophie's World 乔斯坦·贾德 贾德 哲学史 柏拉图 亚里士多德 笛卡尔 休谟 康德 萨特 理念 洞穴 白兔 物自身 现象 存在主义 哲学小说 通识", "title": "《苏菲的世界》· 通识精读 — 跟着两封神秘来信，走进哲学的追问", "subtitle": "跟着两封神秘来信，走进哲学的追问", "desc": "借助苏菲的来信与小说套层，认识柏拉图、亚里士多德、笛卡尔、休谟、康德和萨特的基本问题。", "category": "哲学与思辨", "chapters": 8, "progressKey": "commons-sophies-world-progress", "quizVersion": "21cbe94dd4ff", "href": "./books/%E8%8B%8F%E8%8F%B2%E7%9A%84%E4%B8%96%E7%95%8C-%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%95%99%E7%A8%8B/index.html"},
@@ -970,8 +918,12 @@
     const statDoneEl = document.getElementById("statDone");
     const statTotalEl = document.getElementById("statTotal");
     const statBarEl = document.getElementById("statBar");
+    const statReadEl = document.getElementById("statRead");
+    const statPassedEl = document.getElementById("statPassed");
     const statReadingEl = document.getElementById("statReading");
     const statFinishedEl = document.getElementById("statFinished");
+    const statusDueBtn = document.getElementById("statusDueBtn");
+    const statusDueCountEl = document.getElementById("statusDueCount");
     const continueBtn = document.getElementById("continueBtn");
     const progressTabBtns = Array.from(document.querySelectorAll("#progressTabs [data-pfilter]"));
 
@@ -1055,20 +1007,71 @@
       } catch (_) {}
     }
 
+    function readBookLearning(book, st) {
+      const prefix = book.dir + "#";
+      const readIds = Object.keys(st.reading || {}).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length));
+      const appIds = Object.keys(st.applications || {}).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length));
+      return {
+        readIds,
+        read: Math.min(book.chapters, readIds.length),
+        applied: Math.min(book.chapters, appIds.length)
+      };
+    }
+
+    function readBookProgress(book, state) {
+      const passed = readBookDone(book);
+      const learn = readBookLearning(book, state);
+      let active = Math.min(book.chapters, Math.max(passed, learn.read));
+      if (String(book.progressKey || "").startsWith("commons-")) {
+        try {
+          const raw = localStorage.getItem(book.progressKey);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && parsed.schema === 4 && String(parsed.quizVersion || "") === String(book.quizVersion || "") && parsed.answers) {
+            const union = new Set(learn.readIds);
+            Object.keys(parsed.answers).forEach(k => {
+              if (parsed.answers[k] && parsed.answers[k].correct === true) union.add(k);
+            });
+            active = Math.min(book.chapters, union.size);
+          }
+        } catch (_) {}
+      }
+      return { passed, read: learn.read, applied: learn.applied, active };
+    }
+
+    function countDueCards() {
+      const learning = window.IBLearning;
+      const state = learning && typeof learning.getState === "function" ? learning.getState() : { cards: {} };
+      const now = Date.now();
+      let count = 0;
+      Object.keys(LEARNING_CATALOG.books || {}).forEach(dir => {
+        const book = LEARNING_CATALOG.books[dir];
+        (book.cards || []).forEach(card => {
+          if (state.cards[card.id] && state.cards[card.id].due <= now) count++;
+        });
+      });
+      return count;
+    }
+
     function renderOverview() {
       let totalCh = 0;
-      let totalDone = 0;
+      let totalActive = 0;
+      let totalRead = 0;
+      let totalPassed = 0;
       let readingBooks = 0;
       let finishedBooks = 0;
 
+      const state = window.IBLearning?.getState() || {};
       BOOKS.forEach(b => {
-        const done = readBookDone(b);
+        const prog = readBookProgress(b, state);
         totalCh += b.chapters;
-        totalDone += done;
-        if (done >= b.chapters) finishedBooks++;
-        else if (done > 0) readingBooks++;
+        totalActive += prog.active;
+        totalRead += prog.read;
+        totalPassed += prog.passed;
+        if (prog.passed >= b.chapters) finishedBooks++;
+        else if (prog.active > 0 || prog.applied > 0) readingBooks++;
       });
 
+      const dueCount = countDueCards();
       const lastRead = readLastRead();
       let lastDir = lastRead ? lastRead.dir : null;
       if (!lastDir) {
@@ -1076,13 +1079,19 @@
       }
       const lastBook = lastDir ? BOOKS.find(b => b.dir === lastDir) : null;
 
-      if (totalDone > 0 || lastBook) {
+      if (totalActive > 0 || totalRead > 0 || totalPassed > 0 || readingBooks > 0 || dueCount > 0 || lastBook) {
         statusBanner.classList.add("show");
-        statDoneEl.textContent = String(totalDone);
+        statDoneEl.textContent = String(totalActive);
         statTotalEl.textContent = String(totalCh);
-        statBarEl.style.width = `${totalCh ? Math.round((totalDone / totalCh) * 100) : 0}%`;
+        if (statReadEl) statReadEl.textContent = String(totalRead);
+        if (statPassedEl) statPassedEl.textContent = String(totalPassed);
+        statBarEl.style.width = `${totalCh ? Math.round((totalActive / totalCh) * 100) : 0}%`;
         statReadingEl.textContent = String(readingBooks);
         statFinishedEl.textContent = String(finishedBooks);
+        if (statusDueBtn && statusDueCountEl) {
+          statusDueCountEl.textContent = String(dueCount);
+          statusDueBtn.style.display = dueCount > 0 ? "inline-flex" : "none";
+        }
         if (lastBook) {
           continueBtn.style.display = "inline-flex";
           const recHref = lastRead && lastRead.dir === lastBook.dir ? safeRelativeHref(lastRead.relativeHref) : "";
@@ -1100,30 +1109,27 @@
     }
 
     function renderTabs() {
-      tabsEl.innerHTML = "";
-      CATEGORIES.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab" + (cat === activeCategory ? " active" : "");
-        const n = cat === "全部" ? BOOKS.length : BOOKS.filter(b => b.category === cat).length;
-        btn.textContent = `${cat} (${n})`;
-        btn.addEventListener("click", () => {
-          activeCategory = cat;
-          syncUrl();
-          renderTabs();
-          renderGrid();
-        });
-        tabsEl.appendChild(btn);
-      });
+      tabsEl.replaceChildren(...CATEGORIES.map(cat =>
+        new Option(cat === "全部" ? "全部分类" : cat, cat)));
+      tabsEl.value = activeCategory;
+      progressTabBtns.forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.pfilter === progressFilter));
     }
 
-    function getFiltered() {
+    tabsEl.addEventListener("change", () => {
+      activeCategory = tabsEl.value;
+      syncUrl();
+      renderGrid();
+    });
+
+    function getFiltered(progress = new Map()) {
+      const state = window.IBLearning?.getState() || {};
       const q = query.trim().toLowerCase();
       return BOOKS.filter(b => {
         if (activeCategory !== "全部" && b.category !== activeCategory) return false;
-        const done = readBookDone(b);
-        if (progressFilter === "reading" && !(done > 0 && done < b.chapters)) return false;
-        if (progressFilter === "done" && done < b.chapters) return false;
+        const prog = readBookProgress(b, state);
+        progress.set(b, prog);
+        if (progressFilter === "reading" && !(prog.passed < b.chapters && (prog.active > 0 || prog.applied > 0))) return false;
+        if (progressFilter === "done" && prog.passed < b.chapters) return false;
         if (!q) return true;
         return (
           b.name.toLowerCase().includes(q) ||
@@ -1137,9 +1143,27 @@
       });
     }
 
+    // Small clothbound editions. The motif stays with the book when filters change.
+    const cloth = ["#264566", "#765035", "#28615e", "#853d34", "#384662", "#59613c", "#644055"];
+    function bookCover(book) {
+      const n = BOOKS.indexOf(book);
+      const motif = Array.from({ length: 13 }, (_, i) => [
+        `<path d="M6 ${130-i*3} Q${81-i*3} 115 103 ${45+i*4}"/>`,
+        `<circle cx="${49+i*2}" cy="109" r="${8+i*3}"/>`,
+        `<path d="M5 ${75+i*4} L42 ${112+i*3} L104 ${62+i*4}"/>`,
+        `<ellipse cx="56" cy="104" rx="16" ry="43" transform="rotate(${i*14} 56 104)"/>`,
+        `<path d="M6 ${100+i*3} Q32 ${49+i*6} 57 ${93+i*3} T108 ${81+i*3}"/>`
+      ][n % 5]).join("");
+      return `<span class="edition${book.name.length > 8 ? " long-title" : ""}" style="background-color:${cloth[n % cloth.length]}" aria-hidden="true">
+        <span>${escapeHtml(book.name)}</span>
+        <svg viewBox="0 0 100 140" fill="none" stroke="currentColor" stroke-width=".85">${motif}</svg>
+      </span>`;
+    }
+
     function renderGrid() {
-      const list = getFiltered();
-      countEl.textContent = `显示 ${list.length} / ${BOOKS.length} 本`;
+      const progress = new Map();
+      const list = getFiltered(progress);
+      countEl.textContent = list.length === BOOKS.length ? `共 ${list.length} 本` : `${list.length} / ${BOOKS.length} 本`;
       gridEl.innerHTML = "";
 
       if (list.length === 0) {
@@ -1151,47 +1175,57 @@
       list.forEach(b => {
         const isLightweight = typeof b.progressKey === "string" && b.progressKey.startsWith("commons-");
         const learnMeta = learningBook(b.dir);
-        const done = readBookDone(b);
+        const prog = progress.get(b);
+        const done = prog.passed;
+        const read = prog.read;
         const review = isLightweight ? commonsProgress(b).review : 0;
-        const pct = Math.round((done / b.chapters) * 100);
+        const pct = Math.round((prog.active / b.chapters) * 100);
         const complete = done >= b.chapters;
         const a = document.createElement("a");
-        a.className = "card";
+        a.className = "book-link";
         a.href = b.href;
         a.addEventListener("click", () => {
           try { localStorage.setItem("ib-last-book", b.dir); } catch (_) {}
         });
         const lightLabel = done > 0
-          ? `已理解 ${done} / ${b.chapters} 章${review > 0 ? ` · 待复习 ${review}` : ""}`
-          : (review > 0 ? `待复习 ${review} 章` : `${b.chapters} 站深读 · ${b.chapters} 道题`);
-        const countLabel = isLightweight ? lightLabel : (done > 0 ? `已练 ${done} / ${b.chapters} 站` : `${b.chapters} 个互动站`);
-        const footText = complete ? "✓ 已完成 · 再次回顾" : (done > 0 ? `继续学习（${pct}%）` : (isLightweight && review > 0 ? "新版已就绪 · 从待复习开始" : "进入交互式教程"));
-        const progBar = done > 0
+          ? `已理解 ${done} / ${b.chapters} 章${read > 0 ? ` · 已读 ${read}` : ""}${review > 0 ? ` · 待复习 ${review}` : ""}`
+          : (read > 0
+            ? `已读 ${read} / ${b.chapters} 站${review > 0 ? ` · 待复习 ${review}` : ""}`
+            : (review > 0 ? `待复习 ${review} 章` : `${b.chapters} 站深读 · ${b.chapters} 道题`));
+        const deepLabel = done > 0
+          ? `已练 ${done} / ${b.chapters} 站${read > 0 ? ` · 已读 ${read}` : ""}`
+          : (read > 0 ? `已读 ${read} / ${b.chapters} 课` : `${b.chapters} 个互动站`);
+        const countLabel = isLightweight ? lightLabel : deepLabel;
+        const footText = complete ? "✓ 已完成 · 再次回顾" : (prog.active > 0 ? `继续学习（${pct}%）` : (isLightweight && review > 0 ? "新版已就绪 · 从待复习开始" : "开始阅读"));
+        const progBar = prog.active > 0
           ? `<div class="card-prog"><div class="card-prog-track"><i class="${complete ? "complete" : ""}" style="width:${pct}%"></i></div></div>`
           : "";
-        const learnRows = learnMeta ? `
-          <div class="card-learn-meta">
-            <p title="${escapeHtml(learnMeta.outcomes.join("；"))}"><b>学完能</b><span>${escapeHtml(learnMeta.outcomes[0])}${learnMeta.outcomes.length > 1 ? " 等" : ""}</span></p>
-            <p title="${escapeHtml(learnMeta.prerequisites.join("；"))}"><b>开始前</b><span>${escapeHtml(learnMeta.prerequisites.join("；"))}</span></p>
-            <p title="${escapeHtml(learnMeta.first15)}"><b>15 分钟</b><span>${escapeHtml(learnMeta.first15)}</span></p>
-          </div>` : "";
+        const item = document.createElement("article");
+        item.className = "card";
         a.innerHTML = `
-          <div class="card-meta">
-            <span class="cat-tag">${b.category}</span>
-            <span class="ch-count${complete ? " done" : ""}">${countLabel}</span>
-          </div>
-          <h2>《${b.name}》</h2>
-          ${b.author ? `<p class="card-author">${b.author}</p>` : ""}
-          <p class="card-sub">${b.subtitle}</p>
-          <p class="card-desc">${b.desc}</p>
-          ${learnRows}
-          ${progBar}
-          <div class="card-foot${complete ? " complete" : ""}">
-            <span>${footText}</span>
-            <span aria-hidden="true">→</span>
-          </div>
-        `;
-        frag.appendChild(a);
+          ${bookCover(b)}
+          <div class="book-info">
+            <div class="cat-tag">${b.category}</div>
+            <h2>《${b.name}》</h2>
+            ${b.author ? `<p class="card-author">${b.author}</p>` : ""}
+            <span class="ch-count">${countLabel}</span>
+            ${progBar}
+            <span class="card-foot${complete ? " complete" : ""}">${footText} →</span>
+          </div>`;
+        item.appendChild(a);
+        if (learnMeta) {
+          const guide = document.createElement("details");
+          guide.className = "book-guide";
+          guide.innerHTML = `<summary aria-label="《${b.name}》15 分钟导读">15 分钟导读</summary>
+            <div class="card-learn-meta">
+              <p><b>学完能</b>${escapeHtml(learnMeta.outcomes.join("；"))}</p>
+              <p><b>开始前</b>${escapeHtml(learnMeta.prerequisites.join("；"))}</p>
+              <p><b>15 分钟</b>${escapeHtml(learnMeta.first15)}</p>
+              <div>${escapeHtml(b.desc)}</div>
+            </div>`;
+          item.appendChild(guide);
+        }
+        frag.appendChild(item);
       });
       gridEl.appendChild(frag);
     }
@@ -1203,6 +1237,7 @@
     });
 
     document.addEventListener("keydown", e => {
+      if (document.querySelector("dialog[open]")) return;
       if (e.key === "/" && document.activeElement !== searchEl && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
         e.preventDefault();
         searchEl.focus();
@@ -1221,9 +1256,23 @@
     progressTabBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         progressFilter = btn.dataset.pfilter;
-        progressTabBtns.forEach(b => b.classList.toggle("active", b === btn));
+        progressTabBtns.forEach(b => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", b === btn);
+        });
         renderGrid();
       });
+    });
+
+    const toolsMenu = document.querySelector(".more-tools");
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".more-tools summary")) toolsMenu.open = false;
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && toolsMenu.open) {
+        toolsMenu.open = false;
+        toolsMenu.querySelector("summary").focus();
+      }
     });
 
     randomBtn.addEventListener("click", () => {
@@ -1239,7 +1288,7 @@
       document.documentElement.setAttribute("data-ib-theme", theme);
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#14171c" : "#2c5282");
-      themeBtn.textContent = theme === "dark" ? "☀ 日间" : "☾ 夜读";
+      themeBtn.textContent = theme === "dark" ? "日间" : "夜读";
       try { localStorage.setItem("ib-theme", theme); } catch (_) {}
     }
 
@@ -1320,34 +1369,231 @@
       return { clean, ignored };
     }
 
+    let lastImportSnapshot = null;
+
+    function isJsonStructuredKey(key) {
+      return key === "ib-learning-v1" ||
+        key === "ib-last-read" ||
+        key === "sl-progress-v2" ||
+        key.endsWith("-progress") ||
+        key.endsWith("-notes") ||
+        key.endsWith("-portfolio");
+    }
+
+    function parseJsonObjectSafe(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function validateStructuredKey(key, rawValue) {
+      if (key === "ib-learning-v1") {
+        const parsed = parseJsonObjectSafe(rawValue);
+        if (!parsed) return { ok: false, error: "ib-learning-v1 不是有效的 JSON 对象" };
+        if (window.IBLearning && typeof window.IBLearning.validateStateObject === "function") {
+          return window.IBLearning.validateStateObject(parsed);
+        }
+        return { ok: true, error: null };
+      }
+      if (key.startsWith("commons-") && key.endsWith("-progress")) {
+        const parsed = parseJsonObjectSafe(rawValue);
+        if (!parsed) return { ok: false, error: `${key} 不是有效的 JSON 对象` };
+      }
+      return { ok: true, error: null };
+    }
+
+    function mergeStructuredKey(key, localRaw, incomingRaw) {
+      if (localRaw == null || localRaw === incomingRaw) {
+        return { value: incomingRaw, conflicts: [], learningStats: null };
+      }
+      if (key === "ib-learning-v1") {
+        const localObj = parseJsonObjectSafe(localRaw);
+        const incObj = parseJsonObjectSafe(incomingRaw);
+        if (localObj && incObj && window.IBLearning && typeof window.IBLearning.mergeStates === "function") {
+          const merged = window.IBLearning.mergeStates(localObj, incObj);
+          return {
+            value: JSON.stringify(merged.state),
+            conflicts: merged.conflicts || [],
+            learningStats: merged.stats || null
+          };
+        }
+      }
+      if (key.startsWith("commons-") && key.endsWith("-progress")) {
+        const a = parseJsonObjectSafe(localRaw);
+        const b = parseJsonObjectSafe(incomingRaw);
+        if (a && b && a.schema === 4 && b.schema === 4 && String(a.quizVersion || "") === String(b.quizVersion || "")) {
+          const mergedAnswers = Object.assign({}, a.answers || {});
+          const conflicts = [];
+          Object.keys(b.answers || {}).forEach(chId => {
+            const inc = b.answers[chId];
+            const cur = mergedAnswers[chId];
+            if (!cur) {
+              mergedAnswers[chId] = inc;
+            } else if (JSON.stringify(cur) !== JSON.stringify(inc)) {
+              const incAtt = Number(inc.attempts) || 0;
+              const curAtt = Number(cur.attempts) || 0;
+              if (incAtt > curAtt || (incAtt === curAtt && inc.correct && !cur.correct)) {
+                mergedAnswers[chId] = inc;
+              }
+              conflicts.push({ key: `${key}#${chId}`, kind: "quiz" });
+            }
+          });
+          const mergedHistory = Object.assign({}, a.history || {}, b.history || {});
+          const done = Object.keys(mergedAnswers).filter(id => mergedAnswers[id] && mergedAnswers[id].correct === true);
+          return {
+            value: JSON.stringify(Object.assign({}, a, { answers: mergedAnswers, history: mergedHistory, done })),
+            conflicts,
+            learningStats: null
+          };
+        }
+      }
+      if (key === "sl-progress-v2" || key.endsWith("-progress")) {
+        const a = parseJsonObjectSafe(localRaw);
+        const b = parseJsonObjectSafe(incomingRaw);
+        if (a && b) {
+          if (Array.isArray(a.done) && Array.isArray(b.done)) {
+            const mergedDone = Array.from(new Set(a.done.concat(b.done)));
+            return {
+              value: JSON.stringify(Object.assign({}, a, b, { done: mergedDone })),
+              conflicts: [],
+              learningStats: null
+            };
+          }
+          return {
+            value: JSON.stringify(Object.assign({}, a, b)),
+            conflicts: [],
+            learningStats: null
+          };
+        }
+      }
+      if (key.endsWith("-notes") || key.endsWith("-portfolio")) {
+        const a = parseJsonObjectSafe(localRaw);
+        const b = parseJsonObjectSafe(incomingRaw);
+        if (a && b) {
+          const merged = Object.assign({}, a);
+          const conflicts = [];
+          Object.keys(b).forEach(entryKey => {
+            const cur = merged[entryKey];
+            const inc = b[entryKey];
+            if (cur == null || cur === "") {
+              merged[entryKey] = inc;
+            } else if (typeof cur === "string" && typeof inc === "string") {
+              const ca = cur.trim(), cb = inc.trim();
+              if (!cb || ca === cb || ca.includes(cb)) merged[entryKey] = cur;
+              else if (!ca || cb.includes(ca)) merged[entryKey] = inc;
+              else {
+                merged[entryKey] = `${ca}\n\n---\n[合并自另一份备份]\n${cb}`;
+                conflicts.push({ key: `${key}#${entryKey}`, kind: "note" });
+              }
+            } else if (JSON.stringify(cur) !== JSON.stringify(inc)) {
+              merged[entryKey] = inc;
+            }
+          });
+          return { value: JSON.stringify(merged), conflicts, learningStats: null };
+        }
+      }
+      return { value: incomingRaw, conflicts: [], learningStats: null };
+    }
+
     function previewImport(raw, mode) {
       const { clean, ignored } = sanitizeBackupData(raw);
       const keys = Object.keys(clean);
-      const existing = Object.keys(collectAllowedData());
+      const existingMap = collectAllowedData();
+      const existing = Object.keys(existingMap);
       const existingSet = new Set(existing);
       const backupSet = new Set(keys);
       const overwritten = keys.filter(k => existingSet.has(k)).length;
       const added = keys.length - overwritten;
       const removed = mode === "overwrite" ? existing.filter(k => !backupSet.has(k)).length : 0;
       const affected = mode === "overwrite" ? new Set([...existing, ...keys]).size : keys.length;
-      return { clean, keys, ignored, overwritten, added, removed, affected };
+      const validationErrors = [];
+      const conflicts = [];
+      const mergedValues = {};
+      let learningStats = null;
+      keys.forEach(k => {
+        const v = validateStructuredKey(k, clean[k]);
+        if (!v.ok) validationErrors.push(v.error);
+        if (mode === "merge" && existingSet.has(k) && isJsonStructuredKey(k)) {
+          const m = mergeStructuredKey(k, existingMap[k], clean[k]);
+          mergedValues[k] = m.value;
+          if (m.conflicts && m.conflicts.length) conflicts.push(...m.conflicts);
+          if (m.learningStats) learningStats = m.learningStats;
+        } else {
+          mergedValues[k] = clean[k];
+        }
+      });
+      return {
+        clean, keys, ignored, overwritten, added, removed, affected,
+        conflicts, learningStats, validationErrors, mergedValues
+      };
+    }
+
+    function restoreSnapshotToStorage(snapshot) {
+      const current = collectAllowedData();
+      Object.keys(current).forEach(k => {
+        if (!Object.prototype.hasOwnProperty.call(snapshot, k)) {
+          try { localStorage.removeItem(k); } catch (_) {}
+        }
+      });
+      Object.keys(snapshot).forEach(k => {
+        try { localStorage.setItem(k, snapshot[k]); } catch (_) {}
+      });
     }
 
     function applyImportData(raw, mode) {
       const plan = previewImport(raw, mode);
       if (!plan.keys.length) throw new Error("没有可恢复的书房记录");
-      let removed = 0;
-      if (mode === "overwrite") {
-        const keep = new Set(plan.keys);
-        Object.keys(collectAllowedData()).forEach(k => {
-          if (!keep.has(k)) {
-            localStorage.removeItem(k);
-            removed++;
-          }
-        });
+      if (plan.validationErrors.length) {
+        throw new Error("备份校验失败：" + plan.validationErrors[0]);
       }
-      plan.keys.forEach(k => localStorage.setItem(k, plan.clean[k]));
-      return { written: plan.keys.length, removed, affected: plan.affected };
+      const beforeSnapshot = collectAllowedData();
+      const keysToRemove = mode === "overwrite"
+        ? Object.keys(beforeSnapshot).filter(k => !Object.prototype.hasOwnProperty.call(plan.mergedValues, k))
+        : [];
+      let removed = 0;
+      try {
+        keysToRemove.forEach(k => {
+          localStorage.removeItem(k);
+          removed++;
+        });
+        plan.keys.forEach(k => {
+          const val = plan.mergedValues[k];
+          localStorage.setItem(k, val);
+          if (localStorage.getItem(k) !== val) throw new Error("storage_verify_mismatch");
+        });
+      } catch (err) {
+        /* 写入中断时立即回滚到导入前快照，避免半成品数据覆盖本机记录 */
+        restoreSnapshotToStorage(beforeSnapshot);
+        throw new Error("写入中断，已自动恢复到导入前状态：" + String(err && (err.message || err.name) || "storage_error"));
+      }
+      lastImportSnapshot = beforeSnapshot;
+      if (rollbackImportBtn) rollbackImportBtn.hidden = false;
+      try {
+        window.dispatchEvent(new CustomEvent("ib-learning-change", { detail: { source: "import" } }));
+      } catch (_) {}
+      return {
+        written: plan.keys.length,
+        removed,
+        affected: plan.affected,
+        conflicts: plan.conflicts,
+        learningStats: plan.learningStats,
+        canRollback: true
+      };
+    }
+
+    function rollbackLastImport() {
+      if (!lastImportSnapshot) return false;
+      restoreSnapshotToStorage(lastImportSnapshot);
+      lastImportSnapshot = null;
+      if (rollbackImportBtn) rollbackImportBtn.hidden = true;
+      renderOverview();
+      renderGrid();
+      renderTodayPanel();
+      updateNotesBadge();
+      return true;
     }
 
     function downloadBlob(blob, filename) {
@@ -1473,6 +1719,7 @@
     const importBtn = document.getElementById("importBtn");
     const importFile = document.getElementById("importFile");
     const confirmImportBtn = document.getElementById("confirmImportBtn");
+    const rollbackImportBtn = document.getElementById("rollbackImportBtn");
     const importImpact = document.getElementById("importImpact");
     const restoreModeInputs = Array.from(document.querySelectorAll('input[name="restoreMode"]'));
     const syncExportBtn = document.getElementById("syncExportBtn");
@@ -1523,11 +1770,22 @@
         importImpact.textContent = "这份 JSON 中没有可恢复的书房记录。";
         return;
       }
+      if (plan.validationErrors.length) {
+        confirmImportBtn.hidden = true;
+        importImpact.textContent = "备份校验未通过：" + plan.validationErrors.join("；");
+        return;
+      }
       confirmImportBtn.hidden = false;
       if (mode === "overwrite") {
-        importImpact.textContent = `覆盖恢复：将写入 ${plan.keys.length} 条（更新 ${plan.overwritten}、新增 ${plan.added}），并清除白名单内另外 ${plan.removed} 条本机记录，共影响 ${plan.affected} 条。`;
+        importImpact.textContent = `覆盖恢复：将写入 ${plan.keys.length} 条（更新 ${plan.overwritten}、新增 ${plan.added}），并清除白名单内另外 ${plan.removed} 条本机记录，共影响 ${plan.affected} 条。导入前会保留可撤销快照。`;
       } else {
-        importImpact.textContent = `合并恢复：将写入/更新 ${plan.keys.length} 条（更新 ${plan.overwritten}、新增 ${plan.added}），保留本机其余白名单记录；不影响其他项目。`;
+        const detail = plan.learningStats
+          ? `（学习记录新增 ${plan.learningStats.cardsAdded} 卡 / ${plan.learningStats.readingAdded} 读 / ${plan.learningStats.appsAdded} 练习，合并 ${plan.learningStats.cardsMerged} 张已有卡）`
+          : "";
+        importImpact.textContent = `合并恢复：将按章节与卡片合并 ${plan.keys.length} 条（更新 ${plan.overwritten}、新增 ${plan.added}）${detail}，保留本机其他书目记录。`;
+        if (plan.conflicts.length) {
+          importImpact.textContent += ` 检测到 ${plan.conflicts.length} 处同章内容冲突（${plan.conflicts.slice(0, 3).map(c => c.key).join("、")}），合并时将同时保留两份文本。`;
+        }
       }
       if (plan.ignored) importImpact.textContent += ` 已忽略 ${plan.ignored} 个不在白名单内的键。`;
     }
@@ -1588,16 +1846,27 @@
       if (!pendingImportData) return;
       try {
         const result = applyImportData(pendingImportData, currentRestoreMode());
-        backupStatus.textContent = `✓ 已恢复 ${result.written} 条记录${result.removed ? `，清除 ${result.removed} 条本机记录` : ""}，书架与手记已刷新`;
+        const conflictNote = result.conflicts && result.conflicts.length
+          ? `（保留 ${result.conflicts.length} 处冲突文本）`
+          : "";
+        backupStatus.textContent = `✓ 已恢复 ${result.written} 条记录${conflictNote}${result.removed ? `，清除 ${result.removed} 条本机记录` : ""}，书架与手记已刷新（可点击“撤销上次恢复”回退）`;
         pendingImportData = null;
         updateImportPreview();
         renderOverview();
         renderGrid();
+        renderTodayPanel();
         updateNotesBadge();
       } catch (err) {
-        backupStatus.textContent = "恢复失败：没有可用的书房记录。";
+        backupStatus.textContent = "恢复失败：" + String(err && err.message || "没有可用的书房记录。");
       }
     });
+    if (rollbackImportBtn) {
+      rollbackImportBtn.addEventListener("click", () => {
+        if (rollbackLastImport()) {
+          backupStatus.textContent = "✓ 已回退到导入前的本机记录";
+        }
+      });
+    }
 
     syncExportBtn.addEventListener("click", async () => {
       try {
@@ -1632,10 +1901,12 @@
         const parsed = await decodeSyncToken(token);
         const clean = extractSyncData(parsed);
         const result = applyImportData(clean, "merge");
-        backupStatus.textContent = `✓ 已合并恢复 ${result.written} 条记录，书架与手记已刷新`;
+        const conflictNote = result.conflicts && result.conflicts.length ? `（保留 ${result.conflicts.length} 处冲突文本）` : "";
+        backupStatus.textContent = `✓ 已合并恢复 ${result.written} 条记录${conflictNote}，书架与手记已刷新`;
         clearSyncHash();
         renderOverview();
         renderGrid();
+        renderTodayPanel();
         updateNotesBadge();
       } catch (err) {
         backupStatus.textContent = "同步口令无效或已损坏，请确认两端都是完整的口令文本。";
@@ -1751,7 +2022,6 @@
     const notesBtn = document.getElementById("notesBtn");
     const notesCountEl = document.getElementById("notesCount");
     const notesDrawer = document.getElementById("notesDrawer");
-    const notesBackdrop = document.getElementById("notesBackdrop");
     const closeNotesBtn = document.getElementById("closeNotesBtn");
     const notesBody = document.getElementById("notesBody");
     const notesSummary = document.getElementById("notesSummary");
@@ -2033,17 +2303,17 @@
     function openNotes() {
       notesBody.innerHTML = '<div class="notes-empty">正在汇总本机手记…</div>';
       notesDrawer.classList.add("open");
-      notesBackdrop.classList.add("open");
+      notesDrawer.showModal();
       notesDrawer.setAttribute("aria-hidden", "false");
       document.body.classList.add("notes-open");
       notesStatus.textContent = "";
       loadNotes();
-      setTimeout(() => closeNotesBtn.focus(), 50);
+      closeNotesBtn.focus();
     }
 
     function closeNotes() {
       notesDrawer.classList.remove("open");
-      notesBackdrop.classList.remove("open");
+      notesDrawer.close();
       notesDrawer.setAttribute("aria-hidden", "true");
       document.body.classList.remove("notes-open");
       notesBtn.focus();
@@ -2051,7 +2321,10 @@
 
     notesBtn.addEventListener("click", openNotes);
     closeNotesBtn.addEventListener("click", closeNotes);
-    notesBackdrop.addEventListener("click", closeNotes);
+    notesDrawer.addEventListener("cancel", e => { e.preventDefault(); closeNotes(); });
+    notesDrawer.addEventListener("click", e => {
+      if (e.clientX < notesDrawer.getBoundingClientRect().left) closeNotes();
+    });
 
     function buildNotesMarkdown(entries) {
       const lines = ["# 交互式书房 · 我的手记", "", `> 导出时间：${new Date().toLocaleString("zh-CN")} · 共 ${entries.length} 条`, ""];
@@ -2142,6 +2415,10 @@
         badge.textContent = String(due.length);
         badge.title = due.length ? `${due.length} 个知识点今天到期` : "今天没有到期卡片";
       }
+      const summaryBadge = document.getElementById("todaySummaryBadge");
+      if (summaryBadge) {
+        summaryBadge.textContent = due.length ? `${due.length} 张到期` : "3 题热身";
+      }
       if (!picks.length) {
         wrap.innerHTML = '<p class="today-hint">学习卡片正在准备中，先打开任意一本书开始吧。</p>';
         return;
@@ -2185,6 +2462,8 @@
     }
 
     window.addEventListener("ib-learning-change", () => {
+      renderOverview();
+      renderGrid();
       renderTodayPanel();
     });
 
@@ -2214,10 +2493,23 @@
     renderRoutes();
     updateNotesBadge();
     initOffline();
+    function openFoldFromHash() {
+      if (location.hash === "#routesPanel") {
+        const d = document.getElementById("routesDetails");
+        if (d) d.open = true;
+      } else if (location.hash === "#todayPanel") {
+        const d = document.getElementById("todayDetails");
+        if (d) d.open = true;
+      }
+    }
+    openFoldFromHash();
     handleHashSync();
-    window.addEventListener("hashchange", handleHashSync);
+    window.addEventListener("hashchange", () => {
+      openFoldFromHash();
+      handleHashSync();
+    });
     window.IBExperiment = {
-      isAllowedKey, collectAllowedData, previewImport, applyImportData,
+      isAllowedKey, collectAllowedData, previewImport, applyImportData, rollbackLastImport,
       encodeSyncToken, decodeSyncToken, buildProgressData,
       collectNotesSync, prepareNotesEntries, buildNotesMarkdown
     };

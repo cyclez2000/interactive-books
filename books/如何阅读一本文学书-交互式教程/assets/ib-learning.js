@@ -2,30 +2,28 @@
    INTERACTIVE BOOKS · 学习闭环与间隔复习引擎
    由 tools/sync_experience.py 同步至全部书籍 assets/ib-learning.js
    - 统一保存：已阅读 / 迁移练习 / 间隔复习卡（localStorage: ib-learning-v1）
+   - 显式持久化回报（失败不伪造“已保存”，提供复制/导出/重试）
+   - 统一复习规则：初答错入薄弱点；提前练习不晋级，到期回忆才巩固
+   - 按章节保留未提交草稿，切换章节不丢失输入
    - 为主要章节注入「先猜 → 辨析 → 示范 → 半独立 → 独立 → 回忆」学习单
-   - 为单页应用书提供固定入口与章节选择
    ============================================================ */
 (function () {
   "use strict";
   var STORAGE_KEY = "ib-learning-v1";
+  var DRAFT_KEY = "ib-learning-drafts-v1";
   var DAY = 24 * 60 * 60 * 1000;
   var MIN = 60 * 1000;
   var INTERVAL_DAYS = [1, 3, 7, 14, 30, 60, 90];
+  var MERGE_MARKER = "[合并自另一份备份";
   var pack = window.IB_LEARNING_PACK || null;
   var catalog = window.IB_LEARNING_CATALOG || null;
   var memory = null;
-  var storageOk = true;
-  var uidCounter = 0;
-
-  try {
-    localStorage.setItem("__ib_learning_probe__", "1");
-    localStorage.removeItem("__ib_learning_probe__");
-  } catch (e) {
-    storageOk = false;
-  }
+  var drafts = {};
+  var lastWrite = { ok: true, mode: "persisted", error: null };
 
   function now() { return Date.now(); }
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function isPlainObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 
   function emptyState() {
     return { version: 1, cards: {}, applications: {}, reading: {} };
@@ -36,37 +34,63 @@
     return isFinite(n) ? n : fallback;
   }
 
+  function validKind(k) {
+    return k === "initial" || k === "early" || k === "due" || k === "retry" ? k : "due";
+  }
+
   function normalizeCard(raw) {
-    var c = raw && typeof raw === "object" ? raw : {};
+    var c = isPlainObject(raw) ? raw : {};
+    var box = Math.max(0, Math.floor(asNumber(c.box, 0)));
+    var lapses = Math.max(0, Math.floor(asNumber(c.lapses, 0)));
+    var lastResult = c.lastResult === "correct" || c.lastResult === "wrong" ? c.lastResult : null;
+    var weak = typeof c.weak === "boolean"
+      ? c.weak
+      : (lastResult === "wrong" || (lapses > 0 && box === 0));
+    var history = Array.isArray(c.history) ? c.history.filter(function (item) {
+      return isPlainObject(item) && isFinite(Number(item.at));
+    }).map(function (item) {
+      return {
+        at: Number(item.at),
+        correct: item.correct === true,
+        kind: validKind(item.kind)
+      };
+    }).slice(-30) : [];
     return {
-      box: Math.max(0, Math.floor(asNumber(c.box, 0))),
+      box: box,
       due: asNumber(c.due, now()),
       lastAt: c.lastAt == null ? null : asNumber(c.lastAt, null),
-      lastResult: c.lastResult === "correct" || c.lastResult === "wrong" ? c.lastResult : null,
+      lastResult: lastResult,
       seen: c.seen === true,
       seededAt: c.seededAt == null ? null : asNumber(c.seededAt, null),
       reviews: Math.max(0, Math.floor(asNumber(c.reviews, 0))),
-      lapses: Math.max(0, Math.floor(asNumber(c.lapses, 0))),
-      history: Array.isArray(c.history) ? c.history.filter(function (item) {
-        return item && typeof item === "object" && isFinite(Number(item.at));
-      }).map(function (item) {
-        return { at: Number(item.at), correct: item.correct === true };
-      }).slice(-30) : []
+      lapses: lapses,
+      weak: weak,
+      earlyCorrects: Math.max(0, Math.floor(asNumber(c.earlyCorrects, 0))),
+      lastPracticedAt: c.lastPracticedAt == null ? null : asNumber(c.lastPracticedAt, null),
+      history: history
     };
+  }
+
+  function validateStateObject(raw) {
+    if (!isPlainObject(raw)) return { ok: false, error: "学习数据必须是 JSON 对象" };
+    if (raw.cards !== undefined && !isPlainObject(raw.cards)) return { ok: false, error: "cards 字段格式无效" };
+    if (raw.applications !== undefined && !isPlainObject(raw.applications)) return { ok: false, error: "applications 字段格式无效" };
+    if (raw.reading !== undefined && !isPlainObject(raw.reading)) return { ok: false, error: "reading 字段格式无效" };
+    return { ok: true, error: null };
   }
 
   function normalizeState(raw) {
     var next = emptyState();
-    if (!raw || typeof raw !== "object") return next;
-    if (raw.cards && typeof raw.cards === "object") {
+    if (!isPlainObject(raw)) return next;
+    if (isPlainObject(raw.cards)) {
       Object.keys(raw.cards).forEach(function (key) {
-        next.cards[key] = normalizeCard(raw.cards[key]);
+        if (isPlainObject(raw.cards[key])) next.cards[key] = normalizeCard(raw.cards[key]);
       });
     }
-    if (raw.applications && typeof raw.applications === "object") {
+    if (isPlainObject(raw.applications)) {
       Object.keys(raw.applications).forEach(function (key) {
         var item = raw.applications[key];
-        if (!item || typeof item !== "object") return;
+        if (!isPlainObject(item)) return;
         next.applications[key] = {
           text: String(item.text || ""),
           criteria: Array.isArray(item.criteria) ? item.criteria.map(Boolean) : [],
@@ -74,7 +98,7 @@
         };
       });
     }
-    if (raw.reading && typeof raw.reading === "object") {
+    if (isPlainObject(raw.reading)) {
       Object.keys(raw.reading).forEach(function (key) {
         var item = raw.reading[key];
         if (!item) return;
@@ -84,33 +108,252 @@
     return next;
   }
 
-  function readState() {
-    if (storageOk) {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        memory = normalizeState(raw ? JSON.parse(raw) : emptyState());
-        return clone(memory);
-      } catch (e) { /* fall through to memory */ }
-    }
-    return clone(memory || emptyState());
+  function isCardWeak(card) {
+    if (!card || typeof card !== "object") return false;
+    return !!(card.weak === true || card.lastResult === "wrong" || ((card.lapses || 0) > 0 && (card.box || 0) === 0));
   }
 
-  function emitChange(source) {
+  function isCardConsolidated(card) {
+    if (!card || typeof card !== "object") return false;
+    return !!((card.box || 0) >= 1 && card.lastResult === "correct" && !card.weak);
+  }
+
+  function readState() {
     try {
-      window.dispatchEvent(new CustomEvent("ib-learning-change", { detail: { source: source || "local" } }));
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw != null) {
+        memory = normalizeState(raw ? JSON.parse(raw) : emptyState());
+        return clone(memory);
+      }
+      if (memory) return clone(memory);
+      memory = emptyState();
+      return clone(memory);
+    } catch (e) {
+      return clone(memory || emptyState());
+    }
+  }
+
+  function emitChange(source, persistence) {
+    try {
+      window.dispatchEvent(new CustomEvent("ib-learning-change", {
+        detail: { source: source || "local", persistence: persistence || lastWrite }
+      }));
     } catch (e) { /* very old browser */ }
   }
 
   function writeState(state) {
     memory = normalizeState(state);
-    if (storageOk) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memory)); } catch (e) { /* private mode */ }
+    var serialized = JSON.stringify(memory);
+    var result = { ok: false, mode: "temporary", error: null };
+    try {
+      localStorage.setItem(STORAGE_KEY, serialized);
+      var verify = localStorage.getItem(STORAGE_KEY);
+      if (verify !== serialized) {
+        throw new Error("storage_verify_mismatch");
+      }
+      result = { ok: true, mode: "persisted", error: null };
+    } catch (e) {
+      result = {
+        ok: false,
+        mode: "temporary",
+        error: String(e && (e.name || e.message) || "storage_write_failed")
+      };
     }
-    emitChange("local");
+    lastWrite = result;
+    emitChange("local", result);
+    return result;
   }
 
-  function delayDays(days) { return days * DAY; }
+  function attachPersistence(record, persistence) {
+    var out = clone(record);
+    out.persisted = !!(persistence && persistence.ok);
+    out.storageMode = persistence ? persistence.mode : "failed";
+    out.storageError = persistence ? persistence.error : "unknown";
+    return out;
+  }
 
+  /* ---------- 按章节合并两个学习状态（供备份合并恢复调用，保证幂等） ---------- */
+  function isoTime(iso) {
+    var t = Date.parse(String(iso || ""));
+    return isFinite(t) ? t : 0;
+  }
+
+  function formatShortDate(iso) {
+    var t = isoTime(iso);
+    if (!t) return "另一设备";
+    var d = new Date(t);
+    return (d.getMonth() + 1) + "/" + d.getDate();
+  }
+
+  function mergeHistory(a, b) {
+    var seen = {};
+    var combined = [];
+    (a || []).concat(b || []).forEach(function (ev) {
+      if (!isPlainObject(ev) || !isFinite(Number(ev.at))) return;
+      var k = String(Number(ev.at)) + "|" + (ev.correct ? "1" : "0") + "|" + validKind(ev.kind);
+      if (seen[k]) return;
+      seen[k] = true;
+      combined.push({ at: Number(ev.at), correct: ev.correct === true, kind: validKind(ev.kind) });
+    });
+    combined.sort(function (x, y) { return x.at - y.at; });
+    return combined.slice(-30);
+  }
+
+  function mergeCards(localCard, incomingCard) {
+    var a = normalizeCard(localCard);
+    var b = normalizeCard(incomingCard);
+    if (JSON.stringify(a) === JSON.stringify(b)) return { card: a, changed: false };
+    var history = mergeHistory(a.history, b.history);
+    var aAt = a.lastAt == null ? -1 : a.lastAt;
+    var bAt = b.lastAt == null ? -1 : b.lastAt;
+    var primary = aAt >= bAt ? a : b;
+    var secondary = primary === a ? b : a;
+    if (aAt === -1 && bAt === -1) {
+      primary = a.due <= b.due ? a : b;
+      secondary = primary === a ? b : a;
+    }
+    var dueReviewsInHistory = history.filter(function (ev) { return ev.kind !== "initial" && ev.kind !== "early"; }).length;
+    var lapsesInHistory = history.filter(function (ev) { return !ev.correct; }).length;
+    var earlyInHistory = history.filter(function (ev) { return ev.correct && ev.kind === "early"; }).length;
+    var seededCandidates = [a.seededAt, b.seededAt].filter(function (v) { return typeof v === "number" && isFinite(v); });
+    var practicedCandidates = [a.lastPracticedAt, b.lastPracticedAt].filter(function (v) { return typeof v === "number" && isFinite(v); });
+    var merged = {
+      box: primary.box,
+      due: primary.due,
+      lastAt: primary.lastAt != null ? primary.lastAt : secondary.lastAt,
+      lastResult: primary.lastResult != null ? primary.lastResult : secondary.lastResult,
+      seen: a.seen || b.seen,
+      seededAt: seededCandidates.length ? Math.min.apply(null, seededCandidates) : null,
+      reviews: Math.max(a.reviews, b.reviews, dueReviewsInHistory),
+      lapses: Math.max(a.lapses, b.lapses, lapsesInHistory),
+      weak: primary.lastAt != null ? primary.weak : (a.weak || b.weak),
+      earlyCorrects: Math.max(a.earlyCorrects || 0, b.earlyCorrects || 0, earlyInHistory),
+      lastPracticedAt: practicedCandidates.length ? Math.max.apply(null, practicedCandidates) : null,
+      history: history
+    };
+    return { card: merged, changed: JSON.stringify(a) !== JSON.stringify(merged) };
+  }
+
+  function mergeCriteria(a, b) {
+    var len = Math.max(Array.isArray(a) ? a.length : 0, Array.isArray(b) ? b.length : 0);
+    var out = [];
+    for (var i = 0; i < len; i++) out.push(!!((a && a[i]) || (b && b[i])));
+    return out;
+  }
+
+  function mergeStates(localRaw, incomingRaw) {
+    var local = normalizeState(localRaw);
+    var incoming = normalizeState(incomingRaw);
+    var out = clone(local);
+    var conflicts = [];
+    var stats = {
+      cardsAdded: 0,
+      cardsMerged: 0,
+      readingAdded: 0,
+      appsAdded: 0,
+      appsConflicts: 0
+    };
+
+    Object.keys(incoming.cards).forEach(function (id) {
+      if (!out.cards[id]) {
+        out.cards[id] = clone(incoming.cards[id]);
+        stats.cardsAdded += 1;
+      } else {
+        var res = mergeCards(out.cards[id], incoming.cards[id]);
+        out.cards[id] = res.card;
+        if (res.changed) stats.cardsMerged += 1;
+      }
+    });
+
+    Object.keys(incoming.reading).forEach(function (key) {
+      if (!out.reading[key]) {
+        out.reading[key] = clone(incoming.reading[key]);
+        stats.readingAdded += 1;
+      } else {
+        var lt = isoTime(out.reading[key].at);
+        var rt = isoTime(incoming.reading[key].at);
+        if (rt && (!lt || rt < lt)) out.reading[key] = clone(incoming.reading[key]);
+      }
+    });
+
+    Object.keys(incoming.applications).forEach(function (key) {
+      var inc = incoming.applications[key];
+      if (!out.applications[key]) {
+        out.applications[key] = clone(inc);
+        stats.appsAdded += 1;
+        return;
+      }
+      var cur = out.applications[key];
+      var a = String(cur.text || "").trim();
+      var b = String(inc.text || "").trim();
+      var newerAt = isoTime(inc.at) > isoTime(cur.at) ? inc.at : cur.at;
+      var mergedCrit = mergeCriteria(cur.criteria, inc.criteria);
+      if (!b || a === b || a.indexOf(b) !== -1) {
+        out.applications[key] = { text: a || b, criteria: mergedCrit, at: newerAt };
+      } else if (!a || b.indexOf(a) !== -1) {
+        out.applications[key] = { text: b, criteria: mergedCrit, at: newerAt };
+      } else {
+        var tag = MERGE_MARKER + " · " + formatShortDate(inc.at) + "]";
+        out.applications[key] = {
+          text: a + "\n\n---\n" + tag + "\n" + b,
+          criteria: mergedCrit,
+          at: newerAt
+        };
+        stats.appsConflicts += 1;
+        conflicts.push({
+          key: key,
+          kind: "application",
+          localAt: cur.at,
+          incomingAt: inc.at
+        });
+      }
+    });
+
+    return { state: out, conflicts: conflicts, stats: stats };
+  }
+
+  /* ---------- 按章节草稿保护（内存 + sessionStorage 尽力留存） ---------- */
+  function loadDraftsFromSession() {
+    try {
+      var raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (isPlainObject(parsed)) {
+        Object.keys(parsed).forEach(function (k) {
+          if (isPlainObject(parsed[k]) && !drafts[k]) drafts[k] = parsed[k];
+        });
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function persistDraftsToSession() {
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch (e) { /* ignore */ }
+  }
+
+  function setDraft(dir, chapterId, text, criteria) {
+    var key = dir + "#" + chapterId;
+    drafts[key] = {
+      text: String(text == null ? "" : text),
+      criteria: Array.isArray(criteria) ? criteria.map(Boolean) : []
+    };
+    persistDraftsToSession();
+  }
+
+  function getDraft(dir, chapterId) {
+    loadDraftsFromSession();
+    var key = dir + "#" + chapterId;
+    return drafts[key] ? clone(drafts[key]) : null;
+  }
+
+  function clearDraft(dir, chapterId) {
+    var key = dir + "#" + chapterId;
+    delete drafts[key];
+    persistDraftsToSession();
+  }
+
+  loadDraftsFromSession();
+
+  /* ---------- 间隔复习核心调度 ---------- */
   function dueForBox(box) {
     var idx = Math.min(Math.max(0, box), INTERVAL_DAYS.length - 1);
     return INTERVAL_DAYS[idx] * DAY;
@@ -119,8 +362,18 @@
   function seededCard(dueAt) {
     var t = now();
     return {
-      box: 0, due: dueAt, lastAt: null, lastResult: null, seen: true,
-      seededAt: t, reviews: 0, lapses: 0, history: []
+      box: 0,
+      due: dueAt,
+      lastAt: null,
+      lastResult: null,
+      seen: true,
+      seededAt: t,
+      reviews: 0,
+      lapses: 0,
+      weak: false,
+      earlyCorrects: 0,
+      lastPracticedAt: null,
+      history: []
     };
   }
 
@@ -153,61 +406,126 @@
   function noteInitialAttempt(cardId, correct) {
     var st = readState();
     var t = now();
-    var existing = st.cards[cardId];
-    if (!existing) {
-      st.cards[cardId] = seededCard(t + (correct ? DAY : 10 * MIN));
-    } else if ((existing.reviews || 0) === 0 && existing.box === 0) {
+    var existing = st.cards[cardId] ? normalizeCard(st.cards[cardId]) : null;
+    if (!correct) {
+      /* 初答错：记入错题与薄弱点，10 分钟后可重测，且降回未巩固 */
+      var cWrong = existing || seededCard(t + 10 * MIN);
+      cWrong.box = 0;
+      cWrong.due = t + 10 * MIN;
+      cWrong.seen = true;
+      cWrong.seededAt = cWrong.seededAt || t;
+      cWrong.lastAt = t;
+      cWrong.lastResult = "wrong";
+      cWrong.weak = true;
+      cWrong.lapses = (cWrong.lapses || 0) + 1;
+      cWrong.history = (cWrong.history || []).concat([{ at: t, correct: false, kind: "initial" }]).slice(-30);
+      st.cards[cardId] = cWrong;
+    } else if (!existing) {
+      /* 初次答对：排到次日检验，不直接计为已巩固 */
+      var cFresh = seededCard(t + DAY);
+      cFresh.history = [{ at: t, correct: true, kind: "initial" }];
+      st.cards[cardId] = cFresh;
+    } else {
+      /* 已有卡片：若刚答错过（weak），不因当场改选而清除薄弱点或直接晋级 */
       existing.seen = true;
       existing.seededAt = existing.seededAt || t;
-      existing.due = t + (correct ? DAY : 10 * MIN);
+      if (existing.weak) {
+        existing.lastPracticedAt = t;
+        existing.due = Math.max(existing.due, t + 10 * MIN);
+        existing.history = (existing.history || []).concat([{ at: t, correct: true, kind: "early" }]).slice(-30);
+      } else if ((existing.reviews || 0) === 0 && existing.box === 0) {
+        existing.due = Math.max(existing.due, t + DAY);
+        existing.history = (existing.history || []).concat([{ at: t, correct: true, kind: "initial" }]).slice(-30);
+      }
+      st.cards[cardId] = existing;
     }
-    writeState(st);
-    return clone(st.cards[cardId]);
+    var wr = writeState(st);
+    return attachPersistence(st.cards[cardId], wr);
   }
 
   function grade(cardId, correct) {
     var st = readState();
     var t = now();
-    var existing = st.cards[cardId];
+    var existing = st.cards[cardId] ? normalizeCard(st.cards[cardId]) : null;
     var wasSeen = !!(existing && existing.seen);
     var priorReviews = existing ? (existing.reviews || 0) : 0;
     var priorResult = existing ? existing.lastResult : null;
-    var c = existing ? normalizeCard(existing) : {
+    var isDue = !!(existing && wasSeen && existing.due <= t);
+    var c = existing || {
       box: 0, due: t, lastAt: null, lastResult: null, seen: false,
-      seededAt: null, reviews: 0, lapses: 0, history: []
+      seededAt: null, reviews: 0, lapses: 0, weak: false,
+      earlyCorrects: 0, lastPracticedAt: null, history: []
     };
+    var outcome = "lapsed";
+
     if (correct) {
       if (!wasSeen) {
-        /* 第一次接触就答对：先排到明天，不冒充「间隔后仍记得」。 */
+        /* 第一次接触就答对：先排到明天，不冒充「间隔后仍记得」 */
         c.box = 0;
         c.due = t + DAY;
-      } else if (priorReviews === 0 && priorResult === null) {
-        /* 已阅读并进入排期，隔时回忆正确 → 首次巩固。 */
-        c.box = 1;
-        c.due = t + dueForBox(1);
-      } else if (priorResult === "wrong") {
-        /* 刚答错又答对：先回到明天的一档，下一次仍答对才算巩固。 */
+        c.lastResult = "correct";
+        c.weak = false;
+        c.reviews = priorReviews + 1;
+        c.earlyCorrects = (c.earlyCorrects || 0) + 1;
+        c.lastPracticedAt = t;
+        c.lastAt = t;
+        c.history = (c.history || []).concat([{ at: t, correct: true, kind: "initial" }]).slice(-30);
+        outcome = "seeded";
+      } else if (!isDue) {
+        /* 提前练习（未到复习时间）：仅记练习次数，不晋级、不延后排期、不消除薄弱点 */
+        c.earlyCorrects = (c.earlyCorrects || 0) + 1;
+        c.lastPracticedAt = t;
+        c.lastAt = t;
+        c.history = (c.history || []).concat([{ at: t, correct: true, kind: "early" }]).slice(-30);
+        outcome = "early";
+      } else if (c.weak || priorResult === "wrong") {
+        /* 曾答错且已过间隔期：先回到明天的一档，下次到期再答对才计为已巩固 */
         c.box = 0;
         c.due = t + DAY;
+        c.weak = false;
+        c.lastResult = "correct";
+        c.reviews = priorReviews + 1;
+        c.lastAt = t;
+        c.history = (c.history || []).concat([{ at: t, correct: true, kind: "due" }]).slice(-30);
+        outcome = "recovered";
       } else {
+        /* 已过间隔期的正式回忆正确 → 晋级并拉长间隔 */
         c.box = Math.min(INTERVAL_DAYS.length - 1, Math.max(1, c.box + 1));
         c.due = t + dueForBox(c.box);
+        c.weak = false;
+        c.lastResult = "correct";
+        c.reviews = priorReviews + 1;
+        c.lastAt = t;
+        c.history = (c.history || []).concat([{ at: t, correct: true, kind: "due" }]).slice(-30);
+        outcome = "promoted";
       }
-      c.lastResult = "correct";
     } else {
       c.box = 0;
       c.due = t + 10 * MIN;
-      c.lapses += 1;
+      c.lapses = (c.lapses || 0) + 1;
+      c.weak = true;
       c.lastResult = "wrong";
+      c.reviews = priorReviews + 1;
+      c.lastAt = t;
+      c.history = (c.history || []).concat([{ at: t, correct: false, kind: isDue ? "due" : "early" }]).slice(-30);
+      outcome = "lapsed";
     }
     c.seen = true;
     if (!c.seededAt) c.seededAt = t;
-    c.reviews = priorReviews + 1;
-    c.lastAt = t;
-    c.history = (c.history || []).concat([{ at: t, correct: !!correct }]).slice(-30);
     st.cards[cardId] = c;
-    writeState(st);
-    return clone(c);
+    var wr = writeState(st);
+    var out = attachPersistence(c, wr);
+    out.outcome = outcome;
+    out.wasDue = isDue;
+    return out;
+  }
+
+  function ensureCard(st, dir, chapterId, t) {
+    var cardId = chapterIdForCard(dir, chapterId, "");
+    if (cardId && !st.cards[cardId]) {
+      st.cards[cardId] = seededCard(t + DAY);
+    }
+    return cardId;
   }
 
   function markRead(dir, chapterId) {
@@ -215,24 +533,27 @@
     var key = dir + "#" + chapterId;
     var t = now();
     if (!st.reading[key]) st.reading[key] = { at: new Date(t).toISOString() };
-    var cardId = chapterIdForCard(dir, chapterId, "");
-    if (cardId && !st.cards[cardId]) st.cards[cardId] = seededCard(t + DAY);
-    writeState(st);
-    return clone(st.reading[key]);
+    ensureCard(st, dir, chapterId, t);
+    var wr = writeState(st);
+    return attachPersistence(st.reading[key], wr);
   }
 
   function saveApplication(dir, chapterId, payload) {
     var st = readState();
     var key = dir + "#" + chapterId;
-    var data = payload && typeof payload === "object" ? payload : {};
+    var t = now();
+    var data = isPlainObject(payload) ? payload : {};
     var rec = {
       text: String(data.text || ""),
       criteria: Array.isArray(data.criteria) ? data.criteria.map(Boolean) : [],
-      at: new Date().toISOString()
+      at: new Date(t).toISOString()
     };
     st.applications[key] = rec;
-    writeState(st);
-    return clone(rec);
+    /* 两类书提交练习后均检查复习卡：缺卡则建卡，已有卡保留原到期时间 */
+    ensureCard(st, dir, chapterId, t);
+    var wr = writeState(st);
+    if (wr.ok) clearDraft(dir, chapterId);
+    return attachPersistence(rec, wr);
   }
 
   function getApplication(dir, chapterId) {
@@ -248,7 +569,8 @@
     return {
       read: !!st.reading[key],
       applied: !!st.applications[key],
-      consolidated: !!(c && c.box >= 1 && c.lastResult === "correct"),
+      consolidated: isCardConsolidated(c),
+      weak: isCardWeak(c),
       card: c ? clone(c) : null
     };
   }
@@ -269,23 +591,77 @@
     return dueText(card) + "（" + md + "）";
   }
 
+  function copyPlainText(text) {
+    if (!text) return Promise.resolve(false);
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var el = document.createElement("textarea");
+      el.value = text;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(el);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function downloadTextFile(filename, content) {
+    try {
+      var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   window.IBLearning = {
     key: STORAGE_KEY,
     getState: readState,
     getCard: function (cardId) { return readState().cards[cardId] || null; },
+    getLastWrite: function () { return clone(lastWrite); },
+    isCardWeak: isCardWeak,
+    isCardConsolidated: isCardConsolidated,
+    validateStateObject: validateStateObject,
+    mergeStates: mergeStates,
     noteInitialAttempt: noteInitialAttempt,
     grade: grade,
     markRead: markRead,
     saveApplication: saveApplication,
     getApplication: getApplication,
     getChapterStatus: getChapterStatus,
+    getDraft: getDraft,
+    setDraft: setDraft,
+    clearDraft: clearDraft,
     dueText: dueText,
-    formatDue: formatDue
+    formatDue: formatDue,
+    copyPlainText: copyPlainText,
+    downloadTextFile: downloadTextFile
   };
 
   window.addEventListener("storage", function (event) {
     if (event.key !== STORAGE_KEY) return;
-    memory = normalizeState(event.newValue ? JSON.parse(event.newValue) : emptyState());
+    try {
+      memory = normalizeState(event.newValue ? JSON.parse(event.newValue) : emptyState());
+    } catch (e) { /* ignore malformed storage event */ }
     emitChange("storage");
   });
 
@@ -296,6 +672,10 @@
     });
   }
 
+  function stripPrefix(text, regex) {
+    return String(text == null ? "" : text).replace(regex, "").trim();
+  }
+
   function formatSaved(iso) {
     try {
       var d = new Date(iso);
@@ -304,7 +684,7 @@
     } catch (e) { return "已保存"; }
   }
 
-  function sheetHtml(ch, index, p, uid, saved) {
+  function sheetHtml(ch, index, p, uid, saved, draft) {
     var opening = ch.opening || {};
     var choices = Array.isArray(opening.choices) ? opening.choices : [];
     var compare = ch.compare || {};
@@ -312,8 +692,14 @@
     var criteria = Array.isArray(practice.criteria) ? practice.criteria : [];
     var retrieval = ch.retrieval || {};
     var read = getChapterStatus(p.dir, ch.id, ch.cardId).read;
-    var savedCriteria = saved && Array.isArray(saved.criteria) ? saved.criteria : [];
+    var activeText = draft ? draft.text : (saved ? saved.text : "");
+    var activeCriteria = draft ? draft.criteria : (saved && Array.isArray(saved.criteria) ? saved.criteria : []);
     var evidence = Array.isArray(p.evidence) ? p.evidence : [];
+    var plainText = stripPrefix(ch.plain, /^一句话先看懂[：:]\s*/);
+    var demoText = stripPrefix(practice.demo, /^完整示范[：:]\s*/);
+    var guidedText = stripPrefix(practice.guided, /^半独立练习[：:]\s*/);
+    var transferText = stripPrefix(practice.transfer, /^独立挑战[：:]\s*/);
+
     var cards = [];
     choices.forEach(function (label, i) {
       cards.push('<button type="button" class="ib-l-choice" data-pick="' + i + '" aria-pressed="false">' + esc(label) + "</button>");
@@ -321,12 +707,15 @@
     var checks = [];
     criteria.forEach(function (criterion, i) {
       checks.push(
-        '<label class="ib-l-check"><input type="checkbox" data-criterion="' + i + '"' + (savedCriteria[i] ? " checked" : "") + "><span>" + esc(criterion) + "</span></label>"
+        '<label class="ib-l-check"><input type="checkbox" data-criterion="' + i + '"' + (activeCriteria[i] ? " checked" : "") + "><span>" + esc(criterion) + "</span></label>"
       );
     });
     var ev = evidence.map(function (item) {
       return "<li><b>" + esc(item.kind) + "：</b>" + esc(item.text) + "</li>";
     }).join("");
+    var initialStatus = draft
+      ? "已保留未提交草稿（切换章节不丢失），写完后请点击保存。"
+      : (saved ? formatSaved(saved.at) + "，仍可修改后重新保存。" : "");
     return (
       '<div class="ib-l-head">' +
         '<span class="ib-l-progress">' + (index + 1) + " / " + (p.chapterCount || p.chapters.length) + " · 本课学习单</span>" +
@@ -336,7 +725,7 @@
         '<p class="ib-l-kicker">开始前 · 先凭生活经验判断</p>' +
         '<h3 class="ib-l-question">' + esc(opening.question) + "</h3>" +
         '<div class="ib-l-choices" role="group" aria-label="凭直觉选一个，没有标准答案">' + cards.join("") + "</div>" +
-        '<div class="ib-l-reveal" hidden><p>' + esc(opening.reveal) + '</p><p class="ib-l-plain"><b>一句话先看懂：</b>' + esc(ch.plain) + "</p></div>" +
+        '<div class="ib-l-reveal" hidden><p>' + esc(opening.reveal) + '</p><p class="ib-l-plain"><b>一句话先看懂：</b>' + esc(plainText) + "</p></div>" +
       "</div>" +
       '<div class="ib-l-card ib-l-compare">' +
         '<p class="ib-l-kicker">这两个有什么区别？</p>' +
@@ -348,16 +737,21 @@
         '<p class="ib-l-distinction" hidden><b>判准：</b>' + esc(compare.distinction) + "</p>" +
       "</div>" +
       '<div class="ib-l-practice">' +
-        '<div class="ib-l-step"><span class="ib-l-stepno">①</span><div><h4>完整示范</h4><p>' + esc(practice.demo) + "</p></div></div>" +
-        '<div class="ib-l-step"><span class="ib-l-stepno">②</span><div><h4>半独立练习</h4><p>' + esc(practice.guided) + "</p>" +
+        '<div class="ib-l-step"><span class="ib-l-stepno">①</span><div><h4>完整示范</h4><p>' + esc(demoText) + "</p></div></div>" +
+        '<div class="ib-l-step"><span class="ib-l-stepno">②</span><div><h4>半独立练习</h4><p>' + esc(guidedText) + "</p>" +
           '<details class="ib-l-sub"><summary>补完后，对照参考</summary><p>' + esc(practice.guidedReference) + "</p></details></div></div>" +
-        '<div class="ib-l-step"><span class="ib-l-stepno">③</span><div><h4>独立挑战</h4><p>' + esc(practice.transfer) + "</p>" +
+        '<div class="ib-l-step"><span class="ib-l-stepno">③</span><div><h4>独立挑战</h4><p>' + esc(transferText) + "</p>" +
           '<label class="ib-l-sr" for="ib-l-transfer-' + uid + '">我的独立判断</label>' +
-          '<textarea class="ib-l-textarea" id="ib-l-transfer-' + uid + '" data-transfer rows="3" placeholder="先写判断，再写理由和成立条件……">' + esc(saved ? saved.text : "") + "</textarea>" +
+          '<textarea class="ib-l-textarea" id="ib-l-transfer-' + uid + '" data-transfer rows="3" placeholder="先写判断，再写理由和成立条件……">' + esc(activeText) + "</textarea>" +
           '<fieldset class="ib-l-criteria"><legend>写完后自检（先勾选你确实做到的，再看参考）</legend>' + checks.join("") + "</fieldset>" +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-save-transfer>保存我的判断</button>' +
           '<button type="button" class="ib-l-link" data-ref-toggle aria-expanded="false">对照参考思路</button></div>' +
-          '<p class="ib-l-status" data-transfer-status role="status">' + (saved ? formatSaved(saved.at) + "，仍可修改后重新保存。" : "") + "</p>" +
+          '<p class="ib-l-status" data-transfer-status role="status">' + esc(initialStatus) + "</p>" +
+          '<div class="ib-l-recovery" data-transfer-recovery hidden>' +
+            '<button type="button" class="ib-l-mini-btn" data-recover="copy">复制内容</button>' +
+            '<button type="button" class="ib-l-mini-btn" data-recover="export">导出 .txt</button>' +
+            '<button type="button" class="ib-l-mini-btn" data-recover="retry">重试保存</button>' +
+          "</div>" +
           '<div class="ib-l-reference" data-ref hidden><b>参考思路：</b>' + esc(practice.transferReference) + "</div>" +
         "</div></div>" +
       "</div>" +
@@ -366,7 +760,7 @@
         '<p class="ib-l-recall-q">' + esc(retrieval.q) + "</p>" +
         '<div class="ib-l-actions"><button type="button" class="ib-l-link" data-answer-toggle aria-expanded="false">先回忆，再看要点</button></div>' +
         '<div class="ib-l-answer" data-answer hidden><p>' + esc(retrieval.a) + "</p>" +
-          '<p class="ib-l-note">刚才答出来了吗？如实标记：<b>答对</b>会进入更长的复习间隔，<b>没答上来</b>会让它更快回来。</p>' +
+          '<p class="ib-l-note">刚才答出来了吗？如实标记：到复习时间后答对才会进入已巩固，提前练习只做记录，没答上来会更快回来。</p>' +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-rate="correct">我答对了</button>' +
           '<button type="button" class="ib-l-link" data-rate="wrong">没答上来</button></div>' +
           '<p class="ib-l-status" data-rate-status role="status"></p>' +
@@ -376,11 +770,31 @@
     );
   }
 
+  function gradeMessage(card, correct) {
+    if (!card.persisted) {
+      return "本次记录写入本机存储失败（仅暂存当前页面内存，刷新后会丢失），请清理空间后重试。";
+    }
+    if (!correct) {
+      return "已记录：这次没答上来，已加入错题与薄弱点。下次复习：" + formatDue(card) + "。";
+    }
+    if (card.outcome === "early") {
+      return "已记录本次提前练习（未到复习时间，暂不计入已巩固）。原定复习时间仍是：" + formatDue(card) + "。";
+    }
+    if (card.outcome === "seeded") {
+      return "已记录首次答对，复习卡排到明天；隔时回忆仍答对才会进入已巩固。下次复习：" + formatDue(card) + "。";
+    }
+    if (card.outcome === "recovered") {
+      return "已记录：到期回忆答对了，已移出薄弱点并排到明天；明天再答对即计为已巩固。下次复习：" + formatDue(card) + "。";
+    }
+    return "已记录：间隔后仍能回忆，已进入已巩固。下次复习：" + formatDue(card) + "。";
+  }
+
   function mountSheet(container, p, index, uid) {
     var ch = p.chapters[index];
     if (!ch) return;
     var saved = getApplication(p.dir, ch.id);
-    container.innerHTML = sheetHtml(ch, index, p, uid, saved);
+    var draft = getDraft(p.dir, ch.id);
+    container.innerHTML = sheetHtml(ch, index, p, uid, saved, draft);
     var opening = container.querySelector(".ib-l-opening");
     var reveal = container.querySelector(".ib-l-reveal");
     Array.prototype.slice.call(container.querySelectorAll("[data-pick]")).forEach(function (btn) {
@@ -410,8 +824,10 @@
     var refBtn = container.querySelector("[data-ref-toggle]");
     var ref = container.querySelector("[data-ref]");
     var transferStatus = container.querySelector("[data-transfer-status]");
+    var recoveryBox = container.querySelector("[data-transfer-recovery]");
     var readBtn = container.querySelector("[data-mark-read]");
     var rateStatus = container.querySelector("[data-rate-status]");
+
     function setStatus(el, text, tone) {
       if (!el) return;
       el.textContent = text;
@@ -423,41 +839,87 @@
       readBtn.classList.toggle("is-read", isRead);
       readBtn.textContent = isRead ? "✓ 已读" : "标记本课已读";
     }
+    function syncDraft() {
+      if (!transfer) return;
+      setDraft(p.dir, ch.id, transfer.value, savedChecks.map(function (c) { return c.checked; }));
+    }
+
     if (readBtn) {
       readBtn.addEventListener("click", function () {
-        markRead(p.dir, ch.id);
+        var rec = markRead(p.dir, ch.id);
         updateReadButton();
-        setStatus(transferStatus, "已记下本课已读，复习卡排到明天。", "ok");
+        if (rec.persisted) {
+          setStatus(transferStatus, "已记下本课已读，复习卡排到明天。", "ok");
+        } else {
+          setStatus(transferStatus, "写入本机存储失败：已读状态仅暂存当前页面，刷新后会丢失。", "bad");
+        }
       });
     }
     if (transfer) {
-      transfer.addEventListener("input", function () { setStatus(transferStatus, "有未保存的修改。", ""); });
-    }
-    savedChecks.forEach(function (c) {
-      c.addEventListener("change", function () { setStatus(transferStatus, "有未保存的修改。", ""); });
-    });
-    if (saveBtn) {
-      saveBtn.addEventListener("click", function () {
-        var text = transfer ? transfer.value.trim() : "";
-        if (text.length < 20) {
-          setStatus(transferStatus, "先写下判断、理由或成立条件（至少 20 字），再保存。", "bad");
-          if (transfer) transfer.focus();
-          return;
-        }
-        if (!savedChecks.some(function (c) { return c.checked; })) {
-          setStatus(transferStatus, "先自检：至少勾选一条你确实做到的，再保存。", "bad");
-          if (savedChecks[0]) savedChecks[0].focus();
-          return;
-        }
-        var rec = saveApplication(p.dir, ch.id, {
-          text: text,
-          criteria: savedChecks.map(function (c) { return c.checked; })
-        });
-        markRead(p.dir, ch.id);
-        updateReadButton();
-        setStatus(transferStatus, formatSaved(rec.at) + "。隔天到复习中心再检验一次。", "ok");
+      transfer.addEventListener("input", function () {
+        syncDraft();
+        if (recoveryBox) recoveryBox.hidden = true;
+        setStatus(transferStatus, "有未保存的修改（已保留草稿）。", "");
       });
     }
+    savedChecks.forEach(function (c) {
+      c.addEventListener("change", function () {
+        syncDraft();
+        setStatus(transferStatus, "有未保存的修改（已保留草稿）。", "");
+      });
+    });
+
+    function doSaveTransfer() {
+      var text = transfer ? transfer.value.trim() : "";
+      if (text.length < 20) {
+        setStatus(transferStatus, "先写下判断、理由或成立条件（至少 20 字），再保存。", "bad");
+        if (transfer) transfer.focus();
+        return;
+      }
+      if (!savedChecks.some(function (c) { return c.checked; })) {
+        setStatus(transferStatus, "先自检：至少勾选一条你确实做到的，再保存。", "bad");
+        if (savedChecks[0]) savedChecks[0].focus();
+        return;
+      }
+      var crit = savedChecks.map(function (c) { return c.checked; });
+      var rec = saveApplication(p.dir, ch.id, { text: text, criteria: crit });
+      if (!rec.persisted) {
+        setDraft(p.dir, ch.id, transfer ? transfer.value : text, crit);
+        if (recoveryBox) recoveryBox.hidden = false;
+        setStatus(transferStatus, "写入本机存储失败（未持久保存）：你的内容已保留在输入框，请先复制、导出或重试。", "bad");
+        return;
+      }
+      var readRec = markRead(p.dir, ch.id);
+      updateReadButton();
+      if (recoveryBox) recoveryBox.hidden = true;
+      if (readRec && !readRec.persisted) {
+        setStatus(transferStatus, "应用练习写入完成，但已读标记写入失败，请稍后重试。", "bad");
+      } else {
+        setStatus(transferStatus, formatSaved(rec.at) + "。隔天到复习中心再检验一次。", "ok");
+      }
+    }
+
+    if (saveBtn) saveBtn.addEventListener("click", doSaveTransfer);
+    if (recoveryBox) {
+      Array.prototype.slice.call(recoveryBox.querySelectorAll("[data-recover]")).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var act = btn.getAttribute("data-recover");
+          var text = transfer ? transfer.value : "";
+          if (act === "copy") {
+            copyPlainText(text).then(function (ok) {
+              setStatus(transferStatus, ok ? "已复制到剪贴板，可粘贴保存后再试。" : "未能自动复制，请手动全选输入框内容复制。", ok ? "ok" : "bad");
+            });
+          } else if (act === "export") {
+            var header = "《" + (p.name || p.dir) + "》 · " + (ch.title || ch.id) + "\n\n";
+            var ok = downloadTextFile((p.name || "note") + "-" + ch.id + ".txt", header + text + "\n");
+            setStatus(transferStatus, ok ? "已导出为 .txt 文件。" : "当前环境无法下载文件，请点击复制内容。", ok ? "ok" : "bad");
+          } else if (act === "retry") {
+            doSaveTransfer();
+          }
+        });
+      });
+    }
+
     if (refBtn && ref) {
       refBtn.addEventListener("click", function () {
         var show = ref.hidden;
@@ -482,8 +944,10 @@
       btn.addEventListener("click", function () {
         var correct = btn.getAttribute("data-rate") === "correct";
         var card = grade(ch.cardId, correct);
-        rateBtns.forEach(function (other) { other.disabled = true; });
-        setStatus(rateStatus, (correct ? "已记录：这次答对了。" : "已记录：这次没答上来。") + "下次复习：" + formatDue(card) + "。", correct ? "ok" : "bad");
+        if (card.persisted) {
+          rateBtns.forEach(function (other) { other.disabled = true; });
+        }
+        setStatus(rateStatus, gradeMessage(card, correct), (card.persisted && correct) ? "ok" : "bad");
       });
     });
     if (opening) opening.classList.add("is-ready");
@@ -553,11 +1017,27 @@
     var savedIdx = NaN;
     try { savedIdx = parseInt(localStorage.getItem("ib-learning-selected:" + p.dir), 10); } catch (e) { /* ignore */ }
     if (!(savedIdx >= 0 && savedIdx < p.chapters.length)) savedIdx = guessChapterIndex(p);
-    select.value = String(savedIdx);
-    mountSheet(body, p, savedIdx, "dialog");
+    var activeIdx = savedIdx;
+    select.value = String(activeIdx);
+    mountSheet(body, p, activeIdx, "dialog");
     select.addEventListener("change", function () {
+      var prevCh = p.chapters[activeIdx];
+      if (prevCh) {
+        var prevTa = body.querySelector("[data-transfer]");
+        var prevChecks = Array.prototype.slice.call(body.querySelectorAll("[data-criterion]"));
+        if (prevTa) {
+          var prevSaved = getApplication(p.dir, prevCh.id);
+          var prevText = prevTa.value;
+          var prevCrit = prevChecks.map(function (c) { return c.checked; });
+          var differs = prevSaved
+            ? (prevText !== String(prevSaved.text || "") || JSON.stringify(prevCrit) !== JSON.stringify(prevSaved.criteria || []))
+            : (prevText.trim().length > 0 || prevCrit.some(Boolean));
+          if (differs) setDraft(p.dir, prevCh.id, prevText, prevCrit);
+        }
+      }
       var idx = parseInt(select.value, 10);
       if (!(idx >= 0 && idx < p.chapters.length)) return;
+      activeIdx = idx;
       try { localStorage.setItem("ib-learning-selected:" + p.dir, String(idx)); } catch (e) { /* ignore */ }
       mountSheet(body, p, idx, "dialog");
     });
@@ -575,6 +1055,12 @@
   }
 
   function guessChapterIndex(p) {
+    var h = location.hash || "";
+    var m = h.match(/^#(?:\/ch\/|lab\/|lenses\/m|q)(\d+)/i);
+    if (m) {
+      var n = parseInt(m[1], 10);
+      if (n >= 1 && n <= p.chapters.length) return n - 1;
+    }
     var text = "";
     var candidates = ["main h1", ".hero-title", ".question-title", ".stage-title", ".view-title", "h1"];
     for (var i = 0; i < candidates.length; i++) {

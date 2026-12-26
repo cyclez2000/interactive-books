@@ -66,18 +66,35 @@
   }
   .c01-lab-h {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
     flex-wrap: wrap;
     margin-bottom: 12px;
   }
   .c01-lab-h h4 { margin: 0; font-size: 15.5px; }
-  .c01-lab-h span {
+  .c01-scale-toggle {
     margin-left: auto;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: .12em;
+    display: inline-flex;
+    gap: 4px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+  }
+  .c01-scale-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
     color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .c01-scale-btn[aria-pressed="true"] {
+    background: var(--indigo);
+    color: #fff;
   }
   .c01-chart { margin: 6px 0 4px; }
   .c01-chart svg { display: block; width: 100%; height: auto; }
@@ -182,7 +199,7 @@
 
 <div class="toolcard">
 <h3>工具卡：复利实验台</h3>
-<p class="mini">两个滑杆：每天改变多少、坚持多少天。曲线随滑杆实时重画，纵轴是对数刻度——图上同样的高度差，代表同样的倍数变化。先把「每天改变」放在 1%，把天数从 30 拖到 365，记下三块读数；数字是数学事实，怎么用它判断自己的日子，是正文的事。</p>
+<p class="mini">两个滑杆：每天改变多少、坚持多少天。纵轴随当前数值自动缩放，可在「普通坐标」（直观看到指数越往后越陡）与「对数坐标」（固定比例增长呈直线，方便同时看清两端量级）之间切换。先把「每天改变」放在 1%，把天数从 30 拖到 365，记下三块读数；数字是数学事实，怎么用它判断自己的日子，是正文的事。</p>
 </div>
 
 <div class="case">
@@ -227,18 +244,24 @@
   </div>
 
   <div class="c01-item" data-correct="b">
-    <div class="c01-head"><span class="c01-no">03</span><p class="c01-line">「每天 1%」的复利曲线，更接近下面哪一种形状？</p></div>
+    <div class="c01-head"><span class="c01-no">03</span><p class="c01-line">在普通纵轴上，「每天 +1%」的复利曲线更接近下面哪一种形状？</p></div>
     <div class="c01-opts" role="group" aria-label="第 3 题的判断">
       <button class="c01-opt" type="button" data-k="a" aria-pressed="false">一条匀速上升的直线</button>
       <button class="c01-opt" type="button" data-k="b" aria-pressed="false">前慢后陡的曲线</button>
       <button class="c01-opt" type="button" data-k="c" aria-pressed="false">先快后慢的曲线</button>
     </div>
-    <div class="c01-fb"><b>前慢后陡。</b>前期几乎贴着地面，后面才抬头。这正是它最反人性的地方：回报来得晚，而人对「晚」没有耐心。</div>
+    <div class="c01-fb"><b>在普通坐标里前慢后陡，在对数坐标里是直线。</b>因为每天按固定比例相乘，绝对增量越往后越大；前期绝对变化小，正是它容易让人误判的地方。</div>
   </div>
 </div>
 
 <div class="c01-lab" id="c01-lab">
-  <div class="c01-lab-h"><h4>第二关 · 拉一拉，看看曲线</h4><span>LOG SCALE</span></div>
+  <div class="c01-lab-h">
+    <h4>第二关 · 拉一拉，看看曲线</h4>
+    <div class="c01-scale-toggle" role="group" aria-label="切换纵轴坐标">
+      <button class="c01-scale-btn" type="button" data-scale="linear" aria-pressed="false">普通坐标</button>
+      <button class="c01-scale-btn" type="button" data-scale="log" aria-pressed="true">对数坐标</button>
+    </div>
+  </div>
   <div class="range-row">
     <label for="c01-daily">每天改变</label>
     <input type="range" id="c01-daily" min="0.1" max="2" step="0.1" value="1">
@@ -258,10 +281,10 @@
   </figure>
   <div class="c01-readout">
     <div class="c01-cell"><span class="c01-ck" id="c01-good-label">每天 +1.0% × 365 天</span><span class="c01-cv good" id="c01-good">37.78×</span></div>
-    <div class="c01-cell"><span class="c01-ck" id="c01-bad-label">每天 −1.0% × 365 天</span><span class="c01-cv bad" id="c01-bad">0.03×</span></div>
+    <div class="c01-cell"><span class="c01-ck" id="c01-bad-label">每天 −1.0% × 365 天</span><span class="c01-cv bad" id="c01-bad">0.026×</span></div>
     <div class="c01-cell"><span class="c01-ck">两者差距</span><span class="c01-cv" id="c01-gap">1,481×</span></div>
   </div>
-  <p class="c01-note">纵轴是对数刻度：图中同样的高度差，代表同样的倍数变化。所以上面那条线「看起来」只是缓慢上行，实际上它到第 365 天已经是起点的 37 倍；下面那条线看起来只是缓慢下沉，实际上只剩 2.6%。</p>
+  <p class="c01-note" id="c01-note">当前参数：每天 ±1.0%、持续 365 天。纵轴为动态对数刻度：固定比例增长呈直线，终点分别达到起点的 37.78× 与 0.026×（约 2.6%），两端比值 1,481×；切到「普通坐标」可直观看到前期平缓、后期陡升的绝对增量差异。</p>
 </div>
 
 <div class="wb-feedback" id="c01-feedback" aria-live="polite"></div>
@@ -274,7 +297,7 @@
 
 <div class="wb-conclusion" id="c01-conclusion">
 <span class="wc-label">观察结论</span>
-<p class="wc-text">前 30 天两条线几乎重合，分叉从第 90 天后才明显。</p>
+<p class="wc-text">差距从第 1 天起就按固定比例累积；把天数从 30 拖到 90，再选可观察指标看变化。</p>
 </div>
 <p class="station-note"><b>关键区分：</b>「每天 1%」说的是在昨天的底子上多 1%，不是每天多干 1% 的活。前者会累积，后者只是加班；把复利当成加班的理由，是最常见的误用。</p>
 </div>
@@ -283,20 +306,20 @@
 <!-- ============ 正文 ============ -->
 <section class="prose">
 <h2><span class="h2no">1.1</span>先读懂两条曲线</h2>
-<p>回到实验台，把「每天改变」定在 1%、「坚持天数」拉到 365，三块读数是 37.78×、0.03× 和 1,481×；把天数缩回 30，两条线几乎贴在一起。图上那条缓慢上行的线，终点已经是起点的 37 倍多；下滑的线只剩 2.6%。第一次算的人常以为是程序错了。</p>
-<p>错的是直觉：它把 1% 当成加法，一天加一个点，一年加 365 个点。复利是乘法，今天的 1% 加在昨天的基础上，昨天的底子又比前天厚一点。乘法在短时间里安静得几乎看不见，时间一长就换了一个量级。把滑杆停在 30 天和 90 天各看一眼，差别比任何口号都清楚：</p>
+<p>回到实验台，把「每天改变」定在 1%、「坚持天数」拉到 365，三块读数是 37.78×、0.026× 和 1,481×；把天数缩回 30，读数是 1.35×、0.740×，两者差距 1.82×。切到普通坐标看，前段增长贴近横轴、后段才陡然抬起；切回对数坐标，两条线从第一天起就是两条笔直的分叉直线。</p>
+<p>按固定比例相乘时，两端比值每天都乘上同一个因子，数学上并不存在某个「第 90 天突然拐弯」的特殊奇点。错的是线性直觉：它把 1% 当成加法，一天加一个点，一年加 365 个点；而复利是乘法，绝对增量随底数一起长大。把滑杆停在 30 天和 90 天各看一眼，就能明白为什么前期很难察觉：</p>
 <div class="table-wrap">
 <table class="data-table">
-<thead><tr><th>天数</th><th>每天 +1%</th><th>每天 −1%</th><th>读法</th></tr></thead>
+<thead><tr><th>天数</th><th>每天 +1%</th><th>每天 −1%</th><th>两端比值</th><th>读法</th></tr></thead>
 <tbody>
-<tr><td class="num">30</td><td class="num">1.35</td><td class="num">0.74</td><td>一个月：几乎看不出来</td></tr>
-<tr><td class="num">90</td><td class="num">2.45</td><td class="num">0.40</td><td>三个月：一倍多的差距</td></tr>
-<tr><td class="num">180</td><td class="num">5.99</td><td class="num">0.16</td><td>半年：六倍与六分之一</td></tr>
-<tr><td class="num">365</td><td class="num">37.78</td><td class="num">0.026</td><td>一年：差三个数量级</td></tr>
+<tr><td class="num">30</td><td class="num">1.35</td><td class="num">0.74</td><td class="num">1.82×</td><td>一个月：变化小，日常难察觉</td></tr>
+<tr><td class="num">90</td><td class="num">2.45</td><td class="num">0.40</td><td class="num">6.05×</td><td>三个月：绝对差额开始醒目</td></tr>
+<tr><td class="num">180</td><td class="num">5.99</td><td class="num">0.16</td><td class="num">36.6×</td><td>半年：六倍与六分之一</td></tr>
+<tr><td class="num">365</td><td class="num">37.78</td><td class="num">0.026</td><td class="num">1,481×</td><td>一年：差出三个数量级</td></tr>
 </tbody>
 </table>
 </div>
-<p>前 30 天，1.35 对 0.74。都还在「生活里看不出区别」的范围里，而人恰好在第 30 天前后最容易放弃。真正的分叉发生在 90 天以后——这是后文「潜能蓄积期」的算术底子。</p>
+<p>前 30 天，1.35 对 0.74，比值只有 1.82×，落在日常波动容易掩盖的区间里，人也常在这个阶段失去耐心。到第 90 天，比值已经累积到约 6.05×——这说明差距始终在累积，只是跨过某个可感知的门槛后才显得刺眼。</p>
 <p>原书开篇讲了英国自行车队的故事：教练把每个细节改进 1% 当作方法，从车座到洗手方式都抠一遍，几年后成绩出现跃升。故事常被讲成「细节决定成败」，更准确的读法是：单次改进看不出来，累积才看得出来。</p>
 <p>还有一个提醒。把每天做好 1% 理解成「每天多干 1% 的活」，只会得到更长的工作日；它原本说的是在同一个动作上比昨天好一点。方向选对、强度可持续，乘法才会替你做功。</p>
 
@@ -354,47 +377,47 @@
 
 <hr class="rule">
 
-<section class="prose"><h2><span class="h2no">1.Q</span>读图复核：两条曲线在哪一段分叉</h2></section>
+<section class="prose"><h2><span class="h2no">1.Q</span>读图复核：两条曲线怎样拉开差距</h2></section>
 
 <div class="quiz" data-answer="a">
 <span class="qno">第 1 题</span>
 <p class="q-text">把实验台的「每天改变」定在 1%、「坚持天数」定在 30 天，三块读数最接近下面哪一组？<span class="mark"></span></p>
-<button class="opt" type="button" data-k="a"><span class="k">A</span><span>1.35× 与 0.74×，差距还不到两倍</span></button>
-<button class="opt" type="button" data-k="b"><span class="k">B</span><span>37.78× 与 0.03×，差出三个数量级</span></button>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>1.35× 与 0.74×，差距 1.82×</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>37.78× 与 0.026×，差出三个数量级</span></button>
 <button class="opt" type="button" data-k="c"><span class="k">C</span><span>1.01× 与 0.99×，差距约 1.02 倍</span></button>
-<button class="opt" type="button" data-k="d"><span class="k">D</span><span>3.00× 与 0.33×，差距约 9 倍</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>2.45× 与 0.40×，差距约六倍多</span></button>
 <p class="explain">
-<span class="ex-step"><b>误判｜</b>把 365 天的 37.78× 与 0.03× 直接搬到 30 天，或把每天 1% 当成只加一次，都会读错。</span>
-<span class="ex-step"><b>判准｜</b>复利逐日相乘：1.01 自乘 30 次约 1.35，0.99 自乘 30 次约 0.74，两者差约 1.8 倍；关键在乘了多少次。</span>
-<span class="ex-step"><b>回看｜</b>回看实验台，把天数从 365 拖回 30、每日保持 ±1%，读数正是 1.35× 与 0.74×，两条线在图上几乎重合。</span>
+<span class="ex-step"><b>误判｜</b>把 365 天的 37.78× 与 0.026× 直接搬到 30 天，或把 90 天的读数当成 30 天，都会读错。</span>
+<span class="ex-step"><b>判准｜</b>复利逐日相乘：1.01 自乘 30 次约 1.35，0.99 自乘 30 次约 0.74，两者比值约 1.82×（还不到两倍）；关键在乘了多少次。</span>
+<span class="ex-step"><b>回看｜</b>回看实验台，把天数从 365 拖回 30、每日保持 ±1%，读数正是 1.35×、0.740× 与 1.82×。</span>
 </p>
 </div>
 
 <div class="quiz" data-answer="c">
 <span class="qno">第 2 题</span>
 <p class="q-text">关于「潜能蓄积期」，下面哪一种理解最经得起本课推敲？<span class="mark"></span></p>
-<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要熬得够久，任何习惯都会在某天突然兑现</span></button>
-<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它说明努力还不够，需要把每天的强度翻倍</span></button>
-<button class="opt" type="button" data-k="c"><span class="k">C</span><span>动作已经在发生、结果尚有滞后，要看轨迹与参照</span></button>
-<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它只适用于学习和训练，存钱与睡眠并不适用</span></button>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>只要熬得够久，任何方向上的习惯都会在某天突然兑现</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>它说明前期动作强度还不够，需要尽快把每日投入翻倍</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>动作已发生而结果尚有滞后，要结合轨迹与先例判断</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>它只出现在学习与体能训练里，储蓄和睡眠并无时差</span></button>
 <p class="explain">
 <span class="ex-step"><b>误判｜</b>把潜能蓄积期当成成功保证，或把看不见变化都归为不够努力，是两种常见误判。</span>
 <span class="ex-step"><b>判准｜</b>它描述的是一段时差，不是承诺；依据要查三处：动作是否发生、同类方法有无先例、身体生活信号是否报警。</span>
-<span class="ex-step"><b>回看｜</b>回看实验台，把天数停在 30 天：两条线几乎重合；拖到 90 天，读数才变成 2.45× 与 0.40×。</span>
+<span class="ex-step"><b>回看｜</b>回看实验台：30 天时比值为 1.82×，90 天时累积到 6.05×；差距从第一天起就在放大，只是前期不易肉眼察觉。</span>
 </p>
 </div>
 
 <div class="quiz" data-answer="d">
 <span class="qno">第 3 题</span>
 <p class="q-text">一位读者每天写 200 字、连续 90 天没涨粉，想停下来。按本课的判断顺序，他最先该做什么？<span class="mark"></span></p>
-<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把每天的字数翻倍，用更大的量证明自己能坚持</span></button>
-<button class="opt" type="button" data-k="b"><span class="k">B</span><span>再报一门写作课，换一种更有效的方法从头开始</span></button>
-<button class="opt" type="button" data-k="c"><span class="k">C</span><span>告诉自己复利一定有效，把粉丝数暂时删掉不看</span></button>
-<button class="opt" type="button" data-k="d"><span class="k">D</span><span>先查动作是否发生、方向和轨迹有没有证据，再定去留</span></button>
+<button class="opt" type="button" data-k="a"><span class="k">A</span><span>把每天的字数翻倍到 400 字，用更大的产出量倒逼结果</span></button>
+<button class="opt" type="button" data-k="b"><span class="k">B</span><span>立刻停掉写作并报一门新课，换一套更有效的方法从头再来</span></button>
+<button class="opt" type="button" data-k="c"><span class="k">C</span><span>坚信复利一定有效，把粉丝数删掉不看，先咬牙硬扛满一年</span></button>
+<button class="opt" type="button" data-k="d"><span class="k">D</span><span>核查动作是否稳定发生、方向与轨迹有无证据，再定去留</span></button>
 <p class="explain">
 <span class="ex-step"><b>误判｜</b>要么把复利当保证硬扛，要么一没结果就换方法；两种做法都跳过了检查这一步。</span>
 <span class="ex-step"><b>判准｜</b>判准是先看动作是否发生、同类方法有无先例、身体与生活是否报警，再看时间预算撑不撑得到抬头。</span>
-<span class="ex-step"><b>回看｜</b>回看实验台：把每日 +1% 的天数从 30 拖到 90，读数才从 1.35× 走到 2.45×；30 天没变化，本来就在曲线的左段。</span>
+<span class="ex-step"><b>回看｜</b>回看实验台：把每日 ±1% 从 30 天拖到 90 天，两端比值从 1.82× 走到 6.05×；决定等或改前，先看能直接观察的动作轨迹。</span>
 </p>
 </div>
 
@@ -532,7 +555,7 @@
   submitBtn.addEventListener("click", submit);
   resetBtn.addEventListener("click", reset);
 
-  /* ---------- 第二关：复利曲线 ---------- */
+  /* ---------- 第二关：复利曲线（动态纵轴 + 普通/对数切换） ---------- */
   var dailyEl = document.getElementById("c01-daily");
   var daysEl = document.getElementById("c01-days");
   var dailyV = document.getElementById("c01-daily-v");
@@ -541,17 +564,16 @@
   var goodEl = document.getElementById("c01-good");
   var badEl = document.getElementById("c01-bad");
   var gapEl = document.getElementById("c01-gap");
+  var noteEl = document.getElementById("c01-note");
   var legGood = document.getElementById("c01-leg-good");
   var legBad = document.getElementById("c01-leg-bad");
   var goodLabel = document.getElementById("c01-good-label");
   var badLabel = document.getElementById("c01-bad-label");
+  var scaleBtns = Array.prototype.slice.call(document.querySelectorAll(".c01-scale-btn"));
+  var scaleMode = "log";
 
   var NS = "http://www.w3.org/2000/svg";
-  var W = 640, HGT = 320;
-  var L = 58, R = 614, T = 26, B = 274;
-  var LOG_MAX = Math.log10(40);
-  var LOG_MIN = Math.log10(0.02);
-  var LOG_SPAN = LOG_MAX - LOG_MIN;
+  var L = 66, R = 614, T = 26, B = 274;
 
   function make(tag, attrs, text) {
     var el = document.createElementNS(NS, tag);
@@ -562,16 +584,104 @@
     return el;
   }
 
+  function formatMultiple(val) {
+    if (!isFinite(val)) return "—";
+    if (val >= 1000) return Math.round(val).toLocaleString("en-US") + "×";
+    if (val >= 100) return val.toFixed(1) + "×";
+    if (val >= 10) return val.toFixed(2) + "×";
+    if (val >= 0.1) return val.toFixed(2) + "×";
+    if (val >= 0.005) return val.toFixed(3) + "×";
+    return val.toFixed(4) + "×";
+  }
+
+  function formatRatio(ratio) {
+    if (!isFinite(ratio)) return "—";
+    if (ratio < 10) return ratio.toFixed(2) + "×";
+    if (ratio < 100) return ratio.toFixed(1) + "×";
+    return Math.round(ratio).toLocaleString("en-US") + "×";
+  }
+
+  function formatPct(val) {
+    var pct = val * 100;
+    if (pct >= 10) return pct.toFixed(1) + "%";
+    if (pct >= 1) return pct.toFixed(1) + "%";
+    if (pct >= 0.1) return pct.toFixed(2) + "%";
+    return pct.toFixed(3) + "%";
+  }
+
+  function formatTickLabel(v) {
+    if (v === 1) return "1.0 起点";
+    if (v >= 1000) return v.toLocaleString("en-US");
+    if (v >= 10) return String(Math.round(v));
+    if (v >= 1) return v % 1 === 0 ? String(v) : v.toFixed(1);
+    if (v >= 0.01) return String(Number(v.toFixed(2)));
+    if (v >= 0.001) return String(Number(v.toFixed(3)));
+    return String(Number(v.toFixed(4)));
+  }
+
   function xPos(day, days) {
     return L + (day / days) * (R - L);
   }
-  function yPos(value) {
-    var lv = Math.log10(Math.min(40, Math.max(0.02, value)));
-    return T + ((LOG_MAX - lv) / LOG_SPAN) * (B - T);
+
+  function buildLogScale(goodVal, badVal) {
+    var rawMax = Math.max(goodVal * 1.35, 2.2);
+    var rawMin = Math.min(badVal * 0.72, 0.45);
+    var logMax = Math.log10(rawMax);
+    var logMin = Math.log10(Math.max(1e-5, rawMin));
+    var span = Math.max(0.4, logMax - logMin);
+    var candidates = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000, 3000];
+    var ticks = candidates.filter(function (v) {
+      var lv = Math.log10(v);
+      return lv >= logMin + span * 0.02 && lv <= logMax - span * 0.02;
+    });
+    if (ticks.indexOf(1) === -1) ticks.push(1);
+    ticks.sort(function (a, b) { return a - b; });
+    if (ticks.length > 8) {
+      var powers = [0.001, 0.01, 0.1, 1, 10, 100, 1000];
+      ticks = powers.filter(function (v) {
+        var lv = Math.log10(v);
+        return lv >= logMin && lv <= logMax;
+      });
+      if (ticks.indexOf(1) === -1) ticks.push(1);
+      ticks.sort(function (a, b) { return a - b; });
+    }
+    return {
+      ticks: ticks,
+      yPos: function (value) {
+        var lv = Math.log10(Math.max(1e-5, value));
+        return T + ((logMax - lv) / span) * (B - T);
+      }
+    };
+  }
+
+  function buildLinearScale(goodVal) {
+    var topRaw = Math.max(goodVal * 1.12, 1.5);
+    var exp = Math.pow(10, Math.floor(Math.log10(topRaw)));
+    var norm = topRaw / exp;
+    var step = norm <= 1.5 ? 0.25 * exp : (norm <= 3 ? 0.5 * exp : (norm <= 7 ? 1 * exp : 2 * exp));
+    var yMax = Math.ceil(topRaw / step) * step;
+    var ticks = [];
+    for (var v = 0; v <= yMax + step * 0.01; v += step) {
+      ticks.push(Number(v.toFixed(4)));
+    }
+    if (yMax <= 10 && ticks.every(function (t) { return Math.abs(t - 1) > 0.01; })) {
+      ticks.push(1);
+      ticks.sort(function (a, b) { return a - b; });
+    }
+    return {
+      ticks: ticks,
+      yPos: function (value) {
+        return T + ((yMax - Math.max(0, value)) / yMax) * (B - T);
+      }
+    };
   }
 
   function draw(daily, days) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var goodVal = Math.pow(1 + daily, days);
+    var badVal = Math.pow(1 - daily, days);
+    var scale = scaleMode === "linear" ? buildLinearScale(goodVal) : buildLogScale(goodVal, badVal);
 
     /* 背景与坐标框 */
     svg.appendChild(make("rect", {
@@ -579,10 +689,9 @@
       fill: "var(--card)", stroke: "var(--line)", "stroke-width": 1, rx: 6
     }));
 
-    /* 横向网格：对数刻度 */
-    var yTicks = [0.03, 0.1, 0.3, 1, 3, 10, 30];
-    yTicks.forEach(function (v) {
-      var y = yPos(v);
+    /* 横向网格（动态缩放，不截平曲线） */
+    scale.ticks.forEach(function (v) {
+      var y = scale.yPos(v);
       svg.appendChild(make("line", {
         x1: L, y1: y, x2: R, y2: y,
         stroke: v === 1 ? "var(--line-strong)" : "var(--line)",
@@ -592,7 +701,7 @@
       svg.appendChild(make("text", {
         x: L - 8, y: y + 3.5, "text-anchor": "end",
         fill: "var(--muted)", "font-size": 9.5, style: "font-family:var(--mono)"
-      }, v === 0.03 ? "0.03" : (v === 1 ? "1.0 起点" : String(v))));
+      }, formatTickLabel(v)));
     });
 
     /* 纵向网格与天数刻度 */
@@ -609,33 +718,30 @@
       }, d + " 天"));
     });
 
-    /* 两条曲线（每日采样，保证平滑） */
+    /* 两条曲线（按当前动态坐标绘制，绝不触顶截平） */
     function pathFor(rate) {
       var pts = [];
       var step = Math.max(1, Math.round(days / 160));
       for (var d = 0; d <= days; d += step) {
         var v = Math.pow(1 + rate, d);
-        pts.push(xPos(d, days).toFixed(1) + "," + yPos(v).toFixed(1));
+        pts.push(xPos(d, days).toFixed(1) + "," + scale.yPos(v).toFixed(1));
       }
-      pts.push(xPos(days, days).toFixed(1) + "," + yPos(Math.pow(1 + rate, days)).toFixed(1));
+      pts.push(xPos(days, days).toFixed(1) + "," + scale.yPos(Math.pow(1 + rate, days)).toFixed(1));
       return "M" + pts.join("L");
     }
 
-    var goodVal = Math.pow(1 + daily, days);
-    var badVal = Math.pow(1 - daily, days);
-
     svg.appendChild(make("path", {
       d: pathFor(-daily), fill: "none", stroke: "var(--rust)",
-      "stroke-width": 2.2, "stroke-linecap": "round"
+      "stroke-width": 2.2, "stroke-linecap": "round", "data-curve": "bad"
     }));
     svg.appendChild(make("path", {
       d: pathFor(daily), fill: "none", stroke: "var(--indigo)",
-      "stroke-width": 2.6, "stroke-linecap": "round"
+      "stroke-width": 2.6, "stroke-linecap": "round", "data-curve": "good"
     }));
 
     /* 端点读数 */
-    var gx = xPos(days, days), gy = yPos(goodVal);
-    var bx = xPos(days, days), by = yPos(badVal);
+    var gx = xPos(days, days), gy = scale.yPos(goodVal);
+    var bx = xPos(days, days), by = scale.yPos(badVal);
     svg.appendChild(make("circle", { cx: gx, cy: gy, r: 4, fill: "var(--indigo)", stroke: "var(--card)", "stroke-width": 1.5 }));
     svg.appendChild(make("circle", { cx: bx, cy: by, r: 4, fill: "var(--rust)", stroke: "var(--card)", "stroke-width": 1.5 }));
 
@@ -643,24 +749,30 @@
     svg.appendChild(make("text", {
       x: L, y: T - 10, fill: "var(--muted)", "font-size": 9.5,
       style: "font-family:var(--mono)", "letter-spacing": "0.08em"
-    }, "倍数 / LOG SCALE"));
+    }, scaleMode === "linear" ? "倍数 / LINEAR SCALE" : "倍数 / LOG SCALE（动态缩放）"));
     svg.appendChild(make("text", {
       x: R, y: B + 32, "text-anchor": "end", fill: "var(--muted)",
       "font-size": 9.5, style: "font-family:var(--mono)"
     }, "坚持天数 →"));
 
-    /* 读数 */
+    /* 读数与同步说明 */
     var pctTxt = (daily * 100).toFixed(1) + "%";
+    var goodTxt = formatMultiple(goodVal);
+    var badTxt = formatMultiple(badVal);
+    var ratioVal = goodVal / badVal;
+    var ratioTxt = daily > 0 ? formatRatio(ratioVal) : "1.00×";
     legGood.textContent = "每天 +" + pctTxt + " 的曲线";
     legBad.textContent = "每天 −" + pctTxt + " 的曲线";
     goodLabel.textContent = "每天 +" + pctTxt + " × " + days + " 天";
     badLabel.textContent = "每天 −" + pctTxt + " × " + days + " 天";
-    goodEl.textContent = goodVal.toFixed(goodVal >= 10 ? 1 : 2) + "×";
-    badEl.textContent = badVal.toFixed(badVal >= 1 ? 2 : 3) + "×";
-    if (daily > 0) {
-      gapEl.textContent = Math.round(goodVal / badVal).toLocaleString("en-US") + "×";
-    } else {
-      gapEl.textContent = "—";
+    goodEl.textContent = goodTxt;
+    badEl.textContent = badTxt;
+    gapEl.textContent = ratioTxt;
+    if (noteEl) {
+      var modeDesc = scaleMode === "linear"
+        ? "当前为普通坐标：纵轴按实际倍数自动缩放，直观显示前期绝对增量小、后期抬升更陡；切到「对数坐标」可见每天固定比例变化是一条直线。"
+        : "当前为动态对数坐标：同样的垂直距离代表相同的倍数变化，因此固定比例增长呈直线，不会在大参数下被截平；切到「普通坐标」可直观看到前慢后陡的绝对差额。";
+      noteEl.textContent = "当前参数：每天 ±" + pctTxt + "、持续 " + days + " 天。正向终点为 " + goodTxt + "，负向终点为 " + badTxt + "（剩起点的 " + formatPct(badVal) + "），两端比值 " + ratioTxt + "。" + modeDesc;
     }
   }
 
@@ -671,6 +783,16 @@
     daysV.textContent = days + " 天";
     draw(daily, days);
   }
+
+  scaleBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      scaleMode = btn.getAttribute("data-scale") === "linear" ? "linear" : "log";
+      scaleBtns.forEach(function (other) {
+        other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+      });
+      render();
+    });
+  });
 
   dailyEl.addEventListener("input", render);
   daysEl.addEventListener("input", render);

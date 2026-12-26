@@ -253,6 +253,12 @@
       if (/^#field/.test(h)) return "随身提问卡";
       if (/^#(?:hook)?$/.test(h)) return "";
     }
+    if (dir === "大问题-交互式教程") {
+      m = h.match(/^#q(\d+)/i);
+      if (m) return "第 " + m[1] + " 问";
+      if (/^#dossier/.test(h)) return "哲学档案";
+      if (/^#(?:agora)?$/.test(h)) return "";
+    }
     return null;
   }
 

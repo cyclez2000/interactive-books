@@ -1,6 +1,6 @@
 /* 自动生成，请勿手改。来源：tools/build_sw_manifest.py */
 self.IB_SW_MANIFEST = {
-  "version": "29336ef964dd457d",
+  "version": "12a1cc165f2add04",
   "books": 66,
   "shell": [
     "./index.html",
@@ -9,6 +9,7 @@ self.IB_SW_MANIFEST = {
     "./assets/ib-qr.js",
     "./assets/ib-note-index.js",
     "./assets/ib-learning.js",
+    "./assets/learning-catalog.js",
     "./assets/learn-hub.css",
     "./assets/icons/icon.svg",
     "./assets/icons/icon-192.png",
