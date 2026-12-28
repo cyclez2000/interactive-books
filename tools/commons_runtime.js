@@ -298,9 +298,9 @@
     }).length;
     var text = "已阅读 " + read + " / " + total +
       " · 已理解 " + understood + " / " + total +
-      " · 已提交应用 " + applied + " / " + total +
+      " · 已交练习 " + applied + " / " + total +
       " · 已巩固 " + solid + " / " + total + "。";
-    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「已提交应用」记录完成自检的迁移练习；「已巩固」需在间隔到期后的回忆中仍能答对。";
+    text += "理解题以最近一次作答为准。首次提交答对 " + firstTry + " 题。自检并保存后，练习才计入「已交练习」。到了复习时间还能答对，才算「已巩固」。";
     if (historical.length) {
       text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留）";
       text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
@@ -361,7 +361,7 @@
     if (retry) retry.hidden = false;
     showExplanationButton(form, false);
     setExplanation(form, "");
-    var lead = saved && saved.attempts > 1 ? "答对了，这是你第 " + saved.attempts + " 次提交。" : "答对了。";
+    var lead = saved && saved.attempts > 1 ? "答对了！这是你第 " + saved.attempts + " 次提交。" : "答对了。";
     setFeedback(form, "ok", lead + item.explain);
   }
 
@@ -431,7 +431,7 @@
       var id = form.dataset.chapter;
       var picked = form.querySelector('input[type="radio"]:checked');
       if (!picked) {
-        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        setFeedback(form, "hint", "请先选一个答案，再提交。");
         return;
       }
       var choice = Number(picked.value);
@@ -671,7 +671,7 @@
         var show = answer.hidden;
         answer.hidden = !show;
         btn.setAttribute("aria-expanded", show ? "true" : "false");
-        btn.textContent = show ? "收起判准" : "先判断：两者差在哪？";
+        btn.textContent = show ? "收起对比说明" : "看看两者差在哪儿";
       });
     });
   }
@@ -744,7 +744,7 @@
           return;
         }
         if (!checks.some(function (c) { return c.checked; })) {
-          status.textContent = "先对照参考或自检：至少勾选一条你确实做到的，再保存。";
+          status.textContent = "请先检查自己的回答，至少勾选一项已经做到的内容，再保存。";
           status.style.color = "var(--bad)";
           if (checks[0]) checks[0].focus();
           return;
@@ -760,7 +760,7 @@
             return;
           }
           if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好，隔天到复习中心再检验一次。";
+          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
           status.style.color = "var(--ok)";
           renderMastery();
         } else {

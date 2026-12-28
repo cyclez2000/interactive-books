@@ -24,6 +24,14 @@ def _text(errors: list[str], where: str, value: object, lo: int, hi: int) -> Non
         errors.append(f"{where} 含占位符")
 
 
+def _no_evidence_label_prefix(errors: list[str], where: str, value: object) -> None:
+    s = str(value or "").strip()
+    for label in EVIDENCE_ALLOWED:
+        if re.match(rf"^{re.escape(label)}\s*(?:[（(][^）)]*[）)])?\s*[：:]", s):
+            errors.append(f"{where} 开头重复左列分类标签「{label}」")
+            return
+
+
 def validate_book_meta(data: dict[str, Any], errors: list[str], prefix: str = "") -> None:
     outcomes = data.get("outcomes")
     if not isinstance(outcomes, list) or len(outcomes) != 3:
@@ -54,7 +62,9 @@ def validate_book_meta(data: dict[str, Any], errors: list[str], prefix: str = ""
             errors.append(f"{prefix}evidence[{i}].kind 不在允许值中：{kind!r}")
             continue
         kinds.append(kind)
-        _text(errors, f"{prefix}evidence[{i}].text", item.get("text"), 18, 95)
+        evidence_text = item.get("text")
+        _text(errors, f"{prefix}evidence[{i}].text", evidence_text, 18, 95)
+        _no_evidence_label_prefix(errors, f"{prefix}evidence[{i}].text", evidence_text)
     if len(set(kinds)) != len(kinds):
         errors.append(f"{prefix}evidence.kind 不得重复")
     for need in EVIDENCE_REQUIRED:
@@ -126,6 +136,7 @@ def validate_commons_upgrade(book: dict[str, Any]) -> list[str]:
         else:
             _text(errors, f"{where}.apply.prompt", apply.get("prompt"), 24, 100)
             _text(errors, f"{where}.apply.reference", apply.get("reference"), 36, 135)
+            _no_redundant_prefix(errors, f"{where}.apply.reference", apply.get("reference"), ("参考判断", "参考思路", "参考"))
             validate_criteria(apply.get("criteria"), errors, f"{where}.apply")
     return errors
 

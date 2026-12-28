@@ -733,17 +733,17 @@
           '<div class="ib-l-case"><span class="ib-l-tag">' + esc(compare.aLabel) + "</span><p>" + esc(compare.aCase) + "</p></div>" +
           '<div class="ib-l-case"><span class="ib-l-tag">' + esc(compare.bLabel) + "</span><p>" + esc(compare.bCase) + "</p></div>" +
         "</div>" +
-        '<button type="button" class="ib-l-link" data-compare-toggle aria-expanded="false">先判断：两者差在哪？</button>' +
+        '<button type="button" class="ib-l-link" data-compare-toggle aria-expanded="false">看看两者差在哪儿</button>' +
         '<p class="ib-l-distinction" hidden><b>判准：</b>' + esc(compare.distinction) + "</p>" +
       "</div>" +
       '<div class="ib-l-practice">' +
         '<div class="ib-l-step"><span class="ib-l-stepno">①</span><div><h4>完整示范</h4><p>' + esc(demoText) + "</p></div></div>" +
         '<div class="ib-l-step"><span class="ib-l-stepno">②</span><div><h4>半独立练习</h4><p>' + esc(guidedText) + "</p>" +
-          '<details class="ib-l-sub"><summary>补完后，对照参考</summary><p>' + esc(practice.guidedReference) + "</p></details></div></div>" +
+          '<details class="ib-l-sub"><summary>填完再看参考答案</summary><p>' + esc(practice.guidedReference) + "</p></details></div></div>" +
         '<div class="ib-l-step"><span class="ib-l-stepno">③</span><div><h4>独立挑战</h4><p>' + esc(transferText) + "</p>" +
           '<label class="ib-l-sr" for="ib-l-transfer-' + uid + '">我的独立判断</label>' +
           '<textarea class="ib-l-textarea" id="ib-l-transfer-' + uid + '" data-transfer rows="3" placeholder="先写判断，再写理由和成立条件……">' + esc(activeText) + "</textarea>" +
-          '<fieldset class="ib-l-criteria"><legend>写完后自检（先勾选你确实做到的，再看参考）</legend>' + checks.join("") + "</fieldset>" +
+          '<fieldset class="ib-l-criteria"><legend>对照自己的回答，勾选已经做到的项</legend>' + checks.join("") + "</fieldset>" +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-save-transfer>保存我的判断</button>' +
           '<button type="button" class="ib-l-link" data-ref-toggle aria-expanded="false">对照参考思路</button></div>' +
           '<p class="ib-l-status" data-transfer-status role="status">' + esc(initialStatus) + "</p>" +
@@ -756,11 +756,11 @@
         "</div></div>" +
       "</div>" +
       '<div class="ib-l-recall">' +
-        '<p class="ib-l-kicker">合上内容 · 先回忆</p>' +
+        '<p class="ib-l-kicker">先不看原文，试着回答</p>' +
         '<p class="ib-l-recall-q">' + esc(retrieval.q) + "</p>" +
         '<div class="ib-l-actions"><button type="button" class="ib-l-link" data-answer-toggle aria-expanded="false">先回忆，再看要点</button></div>' +
         '<div class="ib-l-answer" data-answer hidden><p>' + esc(retrieval.a) + "</p>" +
-          '<p class="ib-l-note">刚才答出来了吗？如实标记：到复习时间后答对才会进入已巩固，提前练习只做记录，没答上来会更快回来。</p>' +
+          '<p class="ib-l-note">对照要点，选出刚才的作答情况。提前练习只做记录。到了复习时间还能答对，才算“已巩固”。没答上来的题会提前安排复习。</p>' +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-rate="correct">我答对了</button>' +
           '<button type="button" class="ib-l-link" data-rate="wrong">没答上来</button></div>' +
           '<p class="ib-l-status" data-rate-status role="status"></p>' +
@@ -781,12 +781,12 @@
       return "已记录本次提前练习（未到复习时间，暂不计入已巩固）。原定复习时间仍是：" + formatDue(card) + "。";
     }
     if (card.outcome === "seeded") {
-      return "已记录首次答对，复习卡排到明天；隔时回忆仍答对才会进入已巩固。下次复习：" + formatDue(card) + "。";
+      return "第一次就答对了！明天复习时再答对，就算“已巩固”。下次复习：" + formatDue(card) + "。";
     }
     if (card.outcome === "recovered") {
-      return "已记录：到期回忆答对了，已移出薄弱点并排到明天；明天再答对即计为已巩固。下次复习：" + formatDue(card) + "。";
+      return "这次答对了，已从薄弱点中移除。明天复习时再答对，就算“已巩固”。下次复习：" + formatDue(card) + "。";
     }
-    return "已记录：间隔后仍能回忆，已进入已巩固。下次复习：" + formatDue(card) + "。";
+    return "复习时又答对了，这道题已标为“已巩固”。下次复习：" + formatDue(card) + "。";
   }
 
   function mountSheet(container, p, index, uid) {
@@ -815,7 +815,7 @@
         var show = distinction.hidden;
         distinction.hidden = !show;
         compareBtn.setAttribute("aria-expanded", show ? "true" : "false");
-        compareBtn.textContent = show ? "收起判准" : "先判断：两者差在哪？";
+        compareBtn.textContent = show ? "收起对比说明" : "看看两者差在哪儿";
       });
     }
     var transfer = container.querySelector("[data-transfer]");
@@ -893,7 +893,7 @@
       updateReadButton();
       if (recoveryBox) recoveryBox.hidden = true;
       if (readRec && !readRec.persisted) {
-        setStatus(transferStatus, "应用练习写入完成，但已读标记写入失败，请稍后重试。", "bad");
+        setStatus(transferStatus, "已保存应用练习，但没能标记为已读。请稍后重试。", "bad");
       } else {
         setStatus(transferStatus, formatSaved(rec.at) + "。隔天到复习中心再检验一次。", "ok");
       }

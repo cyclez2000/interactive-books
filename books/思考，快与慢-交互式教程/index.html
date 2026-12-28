@@ -172,10 +172,20 @@ textarea:focus-visible {
   padding: 0 20px;
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-areas:
+    "cover main"
+    "cover brief";
+  column-gap: 32px;
+  row-gap: 0;
   align-items: center;
 }
+.hero-main {
+  grid-area: main;
+  min-width: 0;
+}
 .cover {
+  grid-area: cover;
+  align-self: center;
   position: relative;
   width: 136px;
   height: 178px;
@@ -246,11 +256,22 @@ textarea:focus-visible {
   line-height: 1.75;
 }
 .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
   margin: 8px 0 0;
   color: var(--accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+.hero-meta span { white-space: nowrap; }
+.hero-meta span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--muted);
+  font-weight: 400;
 }
 .layout {
   max-width: 1120px;
@@ -412,6 +433,8 @@ textarea:focus-visible {
 .hero .mastery-note b { color: var(--ink); }
 .hero-start { margin-top: 11px; text-decoration: none; display: inline-flex; align-items: center; }
 .hero-brief {
+  grid-area: brief;
+  min-width: 0;
   margin: 9px 0 0;
   padding: 8px 11px;
   border: 1px solid var(--line);
@@ -1067,10 +1090,14 @@ details.apply-task {
     margin-top: 16px;
     padding: 0 16px;
     grid-template-columns: 78px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-areas:
+      "cover main"
+      "brief brief";
+    column-gap: 14px;
+    row-gap: 10px;
     align-items: start;
   }
-  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover { grid-area: cover; align-self: start; width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
   .cover::before { left: 6px; }
   .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
   .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
@@ -1079,7 +1106,8 @@ details.apply-task {
   .hero .desc { display: none; }
   .hero .byline { margin-top: 5px; font-size: 12.5px; }
   .hero .subtitle { margin-top: 4px; }
-  .hero .hero-meta { margin-top: 4px; font-size: 12px; }
+  .hero .hero-meta { gap: 2px 10px; margin-top: 4px; font-size: 12px; }
+  .hero-meta span + span::before { display: none; }
   .layout { padding: 0 14px 48px; gap: 12px; }
   .toc { padding: 10px 13px; }
   .toc-box:not([open]) { padding-bottom: 10px; }
@@ -1092,8 +1120,20 @@ details.apply-task {
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
   .hero-start { margin-top: 8px; min-height: 42px; padding: 6px 15px; font-size: 13px; }
-  .hero-brief { margin-top: 6px; padding: 3px 9px; }
-  .hero-brief > summary { min-height: 30px; font-size: 12px; line-height: 1.55; }
+  .hero-brief { margin-top: 0; padding: 4px 12px 12px; }
+  .hero-brief > summary { min-height: 36px; padding: 4px 0; font-size: 12.5px; line-height: 1.6; }
+  .hero-brief[open] > summary { margin-bottom: 2px; }
+  .hero-brief .mastery-note { margin: 8px 0 0; line-height: 1.75; }
+  .evidence-block { margin-top: 10px; padding-top: 10px; }
+  .evidence-title { margin-bottom: 8px; font-size: 12.5px; }
+  .evidence-list { gap: 9px; }
+  .evidence-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .evidence-list b { display: block; font-size: 12px; }
   .hero-stages {
     flex-wrap: wrap;
     gap: 5px;
@@ -1250,37 +1290,37 @@ details.apply-task {
 <main id="main">
   <section class="hero" aria-labelledby="book-title">
     <div class="cover" aria-hidden="true">思</div>
-    <div>
+    <div class="hero-main">
       <p class="eyebrow">通识精读 · 从问题出发的八站深读</p>
       <h1 id="book-title">《思考，快与慢》</h1>
       <p class="byline">丹尼尔·卡尼曼 著 · Daniel Kahneman</p>
       <p class="subtitle">两套思维系统与可预期的偏见</p>
-      <p class="hero-meta">8 站深读 · 8 道理解题 · 8 个迁移练习 · 约 35 分钟</p>
+      <p class="hero-meta"><span>8 站深读</span><span>8 道理解题</span><span>8 个迁移练习</span><span class="hero-time">约 35 分钟</span></p>
       <p class="desc">认识系统一与系统二、锚定、框架和损失厌恶，也了解这些偏差与经典发现的边界。 每站先遇到一个生活问题，再逐层看案例、机制与边界，最后把判断用到新场景；不替代原著。</p>
       <div class="hero-stages" id="masteryStages" aria-label="四层学习状态">
         <span class="stage-chip" data-stage="read">已阅读 <b id="stageRead">0</b> / 8</span>
         <span class="stage-chip" data-stage="understood">已理解 <b id="stageUnderstood">0</b> / 8</span>
-        <span class="stage-chip" data-stage="apply">已提交应用 <b id="stageApply">0</b> / 8</span>
+        <span class="stage-chip" data-stage="apply">已交练习 <b id="stageApply">0</b> / 8</span>
         <span class="stage-chip" data-stage="solid">已巩固 <b id="stageSolid">0</b> / 8</span>
       </div>
       <button class="primary-btn hero-start" type="button" data-go="ch1">先看第 1 个生活问题 →</button>
-      <details class="hero-brief">
-        <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
-        <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>能用系统一、系统二解释一次日常误判，并指出可以核查的环节。；能分清锚定、可得性与代表性，在具体估计中说出是哪一种在起作用。；能依据重复检验与适用条件，判断一项行为发现该信几分、该用在哪。</p>
-        <p class="mastery-note"><b>开始前：</b>愿意拿自己的一次判断或消费经历来对照，无需心理学专业背景。；接触过基础概率常识，如百分比、平均值与随机波动的大致含义。</p>
-        <p class="mastery-note"><b>只有 15 分钟：</b>时间有限，先读第1章认识两套加工，再读第4章给偏差结论定分寸，最后用第2、3章核对一次自己的日常误判。</p>
-        <div class="evidence-block">
-          <p class="evidence-title">读的时候，分清这几种说法</p>
-          <ul class="evidence-list">
+    </div>
+    <details class="hero-brief">
+      <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
+      <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>能用系统一、系统二解释一次日常误判，并指出可以核查的环节；能分清锚定、可得性与代表性，在具体估计中说出是哪一种在起作用；能依据重复检验与适用条件，判断一项行为发现该信几分、该用在哪。</p>
+      <p class="mastery-note"><b>开始前：</b>愿意拿自己的一次判断或消费经历来对照，无需心理学专业背景；接触过基础概率常识，如百分比、平均值与随机波动的大致含义。</p>
+      <p class="mastery-note"><b>只有 15 分钟：</b>先读第1章，看直觉和仔细推算各在什么时候派上用场。再读第4章，想想关于偏差的结论在什么条件下适用。最后回到第2、3章，分析一次自己的误判。</p>
+      <div class="evidence-block">
+        <p class="evidence-title">读的时候，分清这几种说法</p>
+        <ul class="evidence-list">
               <li><b>作者主张</b><span>卡尼曼主张，人在不确定下常依赖快速启发式，判断因此会出现可预测、系统性的偏差。</span></li>
               <li><b>支持依据</b><span>前景理论的选择实验显示，同一方案改写为救活人数或死亡人数后，受试者的风险偏好会随参照点翻转。</span></li>
               <li><b>适用条件</b><span>这些偏差主要在信息有限、单次判断、参照点明确的任务中测得，效应大小随任务版本与人群变化。</span></li>
               <li><b>不同观点</b><span>吉格伦泽等生态理性研究者认为，节俭启发式在信息有限、线索可靠的真实环境中可以表现良好，偏差的普遍性被高估。</span></li>
-              <li><b>教学模拟</b><span>教学模拟：把同一治疗方案分别写成存活率与死亡率，请两组人选；概率完全一致，观察措辞是否移动参照点。这只是课堂演示，不能当作新证据。</span></li>
-          </ul>
-        </div>
-      </details>
-    </div>
+              <li><b>教学模拟</b><span>把同一治疗方案分别写成存活率与死亡率，请两组人选；概率完全一致，观察措辞是否移动参照点。这只是课堂演示，不能当作新证据。</span></li>
+        </ul>
+      </div>
+    </details>
   </section>
   <div class="layout">
     <aside class="toc" aria-label="章节目录">
@@ -1298,7 +1338,7 @@ details.apply-task {
         <li><a href="#ch8" data-toc="ch8"><span class="num">08</span><span class="toc-title">偏差，还是适应？给“非理性”清单做一次复核</span><span class="tick" aria-hidden="true">○</span></a></li>
           <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
         </ol>
-        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与已提交应用（提交自己的判断）；间隔到期后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
+        <p class="toc-note">每站从一个问题开始。看过例子和正文，再试试理解题。第一次答错会有提示，再答错就能查看解析。阅读、答对理解题和保存应用练习分别记录。到了复习时间还能答对，才算“已巩固”。手记和练习只保存在本机。</p>
       </details>
     </aside>
     <article class="reading">
@@ -1312,7 +1352,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">为什么熟练的司机能边聊天边换挡，刚学车的人却连看路都紧张？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">练成了自动反应</button>
@@ -1321,33 +1361,33 @@ details.apply-task {
             </div>
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
-              <p>不管你刚才选了什么，这里要看的是加工方式的分工：重复练习会把动作交给快速、省力的系统一，新手却要靠费力的系统二逐步核对。慢思考也未必清醒，它常会直接接受现成答案。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>系统一是快速、自动、几乎不费力的加工；系统二缓慢费力，负责计算、逻辑与核查。要让系统二介入，需要先给它留出注意力、时间和核查动机。</p>
+              <p>新手换挡得一步步想，练熟了，手上就能自动完成。这是费力的系统二和省力的系统一在分工。可别以为只要系统二出场就不会错，它有时也会照单全收，直接采纳直觉给出的答案。</p>
+              <p class="opening-plain"><span>先抓住要点</span>系统一是快速、自动、几乎不费力的加工；系统二缓慢费力，负责计算、逻辑与核查。要让系统二介入，需要先给它留出注意力、时间和核查动机。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>球拍和球一共一点一元，球拍比球贵一元，球多少钱？脱口而出的答案常为零点一元。可若球是零点一元，球拍就是一点一元，合计一点二元，不符。设球价为未知数，答案是零点零五元。难的不是算术，而是让慢思考启动来核查那个已经冒出来的直觉答案。把题换一种问法、提醒人复核，出现的错误率会变化，说明慢思考并非随时上线。</p></aside>
-            <p class="lead">看到一张严厉的脸，你几乎立刻觉得对方不好惹；算一道简单加法却要费点力气。快与慢的思考怎样分工，又在哪里出错？</p>
+            <p class="lead">一看见对方板着脸，你马上觉得这人不好惹。可要在心里算出十七乘二十四，就得费点劲了。这两种思考怎样分工？各自又容易在哪里出错？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">卡尼曼用“系统一”和“系统二”区分两种加工模式。系统一快速、自动、联想式，持续运转且几乎不费力，负责认出熟悉的面孔、读出母语词义、对危险迅速反应；系统二缓慢、费力、需要专注，负责复杂计算、逻辑核查和抑制冲动。系统一擅长在熟悉情境中给出高效判断，但也会靠直觉填补信息空白，生成连贯的故事，让我们被眼前信息打动。系统二并非永远清醒的监督者，它常常省力，倾向于接受系统一递来的现成答案。这种分工在多数时候让我们高效，也让判断在特定条件下有可预测的失误。两者是理解的比喻，不是大脑里两套独立器官；直觉也可在长期练习和及时反馈的领域里变得很准，如国际象棋或消防救援。关键不是“别信直觉”，而是判断它在这件事上靠不靠谱，以及有没有机会被慢思考核查。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>双过程说法有不同版本：有的强调自动与受控，有的强调快速与缓慢，也有理论提出不止两套系统。卡尼曼的用法偏重两种加工方式如何互动，而非严格的分类学。一个常见误读是把系统一等同于情绪、系统二等同于理性；实际上系统一处理大量熟练技能与语言理解，系统二的运算也可能只是“执行一个错误的直觉”。还有“认知吝啬鬼”的比喻：人倾向少费力，这本身是合理适应，多数日常决策靠这种省力方式处理得很好。只有在环境变了、任务要求精确或反馈很慢时，默认加工才更容易系统出错。实验也可以改变答案：提醒复核、换一种呈现方式、给出核对时间，表现常会变化。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">训练有素的直觉</span><p>急诊护士扫一眼病人的呼吸和面色，马上想到缺氧并按流程处置；她说不出推理步骤，但多年有反馈的训练让这个判断通常可靠。</p></div>
                   <div class="compare-case"><span class="compare-label">未经核对的冲动</span><p>小周第一次买二手车，听卖家说车况好、看车漆亮便当场交了定金；他也说不出推理过程，此前却没有同类交易经验和及时反馈。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch1-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch1-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch1-compare-answer" hidden><b>判准：</b>两者都快得说不清过程，判定按来源与条件：训练有素的直觉经过长期练习、处在有及时反馈的领域，还能被事后核查；未经核对的冲动缺少这种训练与反馈，更像把一时印象当结论。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>系统一、系统二不是脑区，也不是说人只有两种思维。“快”“慢”只是方便描述；贴标签会抹掉情境、技能和动机。直觉并非都不可靠，专家在有效反馈中练出的模式识别很准。慢思考也不保证正确：它可能只为一时的直觉找理由。更该问：线索是否可靠、反馈是否及时、能否停下来核对。</p></aside>
@@ -1363,7 +1403,7 @@ details.apply-task {
             <label class="choice" for="q-ch1-3"><input type="radio" id="q-ch1-3" name="q-ch1" value="3"><span><b>D.</b>系统一给出初判后，系统二会主动接管并纠正错误，不需要医生刻意调动注意。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1371,13 +1411,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">新来的客服小林处理退款时，第一反应是‘这顾客在骗人’，同事提醒她先查订单和聊天记录。请判断她此刻该信哪种加工，并说明怎样安排核查。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我明确指出哪种加工先启动了</span></label>
                 <label class="criteria-check" for="apply-ch1-c1"><input type="checkbox" id="apply-ch1-c1" data-apply-check="1"><span>我说明了对直觉该信到什么程度</span></label>
                 <label class="criteria-check" for="apply-ch1-c2"><input type="checkbox" id="apply-ch1-c2" data-apply-check="2"><span>我写出了需要核查的条件或反例</span></label>
@@ -1387,7 +1427,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch1-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch1-apply-ref" hidden><b>参考思路：</b>参考判断：最初的怀疑可当作系统一提供的假设，不宜直接照办；理由是她刚上岗，对这类退款模式缺少有反馈的练习，而单据能低成本核对。条件：若她处理过大量同类案例且核对记录长期吻合，第一反应才更值得先采信。</div>
+              <div class="apply-reference" id="ch1-apply-ref" hidden><b>参考思路：</b>最初的怀疑可当作系统一提供的假设，不宜直接照办；理由是她刚上岗，对这类退款模式缺少有反馈的练习，而单据能低成本核对。条件：若她处理过大量同类案例且核对记录长期吻合，第一反应才更值得先采信。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1406,7 +1446,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">同一杯咖啡，菜单先标‘原价四十元’，再写‘现价二十二元’，为什么现价突然显得便宜？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">原价先把标准抬高了</button>
@@ -1416,32 +1456,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>选哪项都说得通。这里要看最先出现的数字怎样成为锚，把后续估计拉向它；可得性会借容易想起的画面判断频率，代表性则借典型画像归类。三种捷径都省力，也各有触发条件。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>锚定是先出现的数字牵动后续估计；可得性按相关事例想起的难易判断频率；代表性按像不像典型判断归属。三种捷径都省力，但在信息有限、反馈慢的任务里更容易偏离。</p>
+              <p class="opening-plain"><span>先抓住要点</span>锚定是先出现的数字牵动后续估计；可得性按相关事例想起的难易判断频率；代表性按像不像典型判断归属。三种捷径都省力，但在信息有限、反馈慢的任务里更容易偏离。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>一位关心社会议题、参加过相关集会的女士。她更可能是“银行职员”，还是“银行职员且积极参与女权运动”？许多人选后者，因为更像心中画像。但两个条件同时成立，只会比满足其中一个更少见；生动的“像”压过概率上的“有多少”。这种合取谬误常与基础比率忽视同在：银行职员基数大，即使比例不高，绝对人数也可能更多。</p></aside>
             <p class="lead">先听到一个数字，估价就围着它转；新闻里常见的事，被当成更常发生的事。这些不是愚蠢，而是快捷方式留下的系统性偏差。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">卡尼曼与特沃斯基研究判断中的启发式：面对难答的问题，大脑常把它换成一个更容易回答的问题，再根据后者的感受作答。被替换后的答案常显得合理，于是偏差随之而来。锚定是抓住最先出现的数字，即使与题目无关，也会牵动后续估计；可得性是根据“能想起多少例子、想起来多容易”判断频率或概率，因此鲜明、近期、被反复报道的事更容易被高估；代表性是按“像不像某个典型”判断归属，容易忽略基础比率与样本量：越是生动的细节越像真的，反而可能降低概率。卡尼曼还强调“所见即全部”：我们常凭手头有限信息就编织完整故事，而没有意识到缺了什么。这些偏差在统计上可预期，但不意味着每次判断都错，也不意味着提醒自己就一定能纠正；提醒仍需费力，未必每次生效。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>三种启发式常被混成一串标签，其实各有触发条件。锚定在不确定的数量估计中最明显，尤其当锚有某种表面理由时；它不等同于“先入为主的意见”，也不是任何数字都能同样有效。可得性依赖记忆的易得性：亲身经历、情绪强烈、近期发生的事权重更高，媒体覆盖因此能歪曲风险感。代表性则会与“小数定律”联手：人们把少数样本看成总体的缩影，期待小样本也严格接近比例。需要坦白的是，这些研究的可重复性并不一致：锚定、合取谬误等有较多重复支持，但效应大小随任务与样本变化；可得性的许多具体预测也难以稳定验证。把它们当作待检验的规律，而不是读心术。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">可得性</span><p>老李最近总在短视频里刷到飞机失事新闻，便觉得坐飞机危险得多，出门宁愿开长途车；他能想起的全是空难画面，尽管日常驾车的事故并不少。</p></div>
                   <div class="compare-case"><span class="compare-label">代表性</span><p>听说邻居家孩子爱穿格子衫、戴眼镜、很少出门，老李猜他是程序员，没考虑销售或教师的人数多得多；他按脑中画像归类，忽略了基础比例。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch2-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch2-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch2-compare-answer" hidden><b>判准：</b>两者都靠直觉填补概率问题，判定看依据：可得性用相关事例在记忆里是否容易浮现来估计频率或概率；代表性用对象符合某典型画像的程度来猜类别，常忽略基础比率与样本大小。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>这不是给人贴“容易上当”标签。启发式在信息少时往往有用，偏差也只在特定任务中较稳，同一个人换情境判断就会变。还要小心措辞与样本：受试者可能按“什么更被期待”响应，实验室效应能否推广到真实选择，需外部效度证据。媒体常说效应人人皆然，它可能只对某些任务和人群成立。</p></aside>
@@ -1457,7 +1497,7 @@ details.apply-task {
             <label class="choice" for="q-ch2-3"><input type="radio" id="q-ch2-3" name="q-ch2" value="3"><span><b>D.</b>居民知道媒体会放大风险，于是有意把估计调得比官方统计更高，以便抵消报道的影响。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1465,13 +1505,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">小区准备办亲子活动，微信群里一条抱怨场地差的语音被反复转发，报名人数骤降。请帮组织者判断居民可能受了哪种捷径影响，并给出一种补救办法。</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我判断了起作用的启发式</span></label>
                 <label class="criteria-check" for="apply-ch2-c1"><input type="checkbox" id="apply-ch2-c1" data-apply-check="1"><span>我写出了理由与被忽略的信息</span></label>
                 <label class="criteria-check" for="apply-ch2-c2"><input type="checkbox" id="apply-ch2-c2" data-apply-check="2"><span>我提出了改变信息呈现的补救</span></label>
@@ -1481,7 +1521,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch2-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch2-apply-ref" hidden><b>参考思路：</b>参考判断：具体抱怨被反复转发、容易想起，更适合用可得性解释，居民可能高估问题普遍程度；理由是鲜活语音压过了整体信息。可公布可核实的场地情况、邀请实地查看；若大家在拿其他失败活动作类比，则要检查代表性线索。</div>
+              <div class="apply-reference" id="ch2-apply-ref" hidden><b>参考思路：</b>具体抱怨被反复转发、容易想起，更适合用可得性解释，居民可能高估问题普遍程度；理由是鲜活语音压过了整体信息。可公布可核实的场地情况、邀请实地查看；若大家在拿其他失败活动作类比，则要检查代表性线索。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1500,7 +1540,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">同一台手术，医生说‘成功率九成’家属安心，改说‘每十人有一个人失败’家属却犹豫。两种说法差别在哪？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">措辞把重点变了</button>
@@ -1510,33 +1550,33 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>不管刚才怎么选，这里要看参照点：同一结果被表述为获得或失去，会落在价值函数的不同一侧，让人对确定得失的偏好发生翻转。金额与概率相同，措辞一变，选择也可能跟着变。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>前景理论认为，人按参照点把结果编成‘得’或‘失’，同等损失带来的痛苦常重于同等收益的快乐；面对确定收益与确定损失，风险偏好因此不同。这是统计倾向，不能推成每人每次都如此。</p>
+              <p class="opening-plain"><span>先抓住要点</span>前景理论认为，人按参照点把结果编成‘得’或‘失’，同等损失带来的痛苦常重于同等收益的快乐；面对确定收益与确定损失，风险偏好因此不同。这是统计倾向，不能推成每人每次都如此。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>某疾病有两种方案。表述为“救活多少人”时，甲方案给出确定结果，乙方案以概率换取可能救活更多人，也承担无人获救的风险；多数人偏向确定方案。把结果改述为“有多少人会死”，多数人转而选择有风险的方案。客观概率没变，变的是参照点。但选择比例会随金额、概率、措辞和是否提醒一致性而变；同一决策者也未必每次翻转。</p></aside>
             <p class="lead">面对确定的收益，我们往往见好就收；面对确定的损失，却可能孤注一掷。可如果两种说法描述的是同一件事呢？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">卡尼曼与特沃斯基的前景理论指出，人评价结果时不是看最终财富的绝对水平，而是相对于某个参照点看“赚了”还是“亏了”。得失并不是结果的客观属性，而是相对参照点算出来的。价值函数有几个重要特征：收益一侧通常凹，意味着确定好处的边际吸引力递减；损失一侧通常凸，且同等数额的损失带来的痛苦常大于收益带来的快乐，这被称为损失厌恶。人还会高估小概率、低估中等概率，于是既买彩票又买保险。面对确定的损失，人们可能偏好赌一把以避免兑现亏损；面对确定的收益，则更愿落袋为安。把两种方案中的“救活多少人”改写成“死亡多少人”，参照点随之变，偏好就可能反转，这就是框架效应。它提醒你注意措辞，但损失厌恶是统计上的常见倾向，不是每个人、每笔交易都固定不变的系数。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>前景理论是描述性理论：它试图说明人实际怎样选，而不是规定怎样选才理性。与期望效用理论相比，它允许感受依赖参照点、对得失不对称，也允许概率被扭曲；但它不是万物皆可套的“人性公式”。当金额很小、决策由机构按规则作出、或参照点不明确时，损失厌恶和框架效应会减弱，甚至不出现。学界对损失厌恶的普遍性也有争论：有不少研究支持它，但它的大小受测量方式影响，有些所谓证据可能主要反映现状偏好和惯性。更稳妥的说法是：在存在明确参照点、结果被编码为得失的许多任务中，它是一种可重复的倾向；把它推成“一切选择都为避免损失”就太满了。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
-                  <div class="compare-case"><span class="compare-label">损失厌恶</span><p>小林持有的股票跌了两成，卖出等于兑现亏损，他宁可继续持有等回本，也不愿现在认赔；家人劝他换掉亏损多年的店铺，他也同样抵触。</p></div>
+                  <div class="compare-case"><span class="compare-label">损失厌恶</span><p>小林捡到一张百元钞票，挺高兴。后来丢了同样多的钱，却懊恼了好几天。他说，丢掉一百元的难受，远远盖过捡到一百元的高兴。</p></div>
                   <div class="compare-case"><span class="compare-label">现状偏好</span><p>物业征集是否更换用了多年的旧门禁，新方案更方便，老周却觉得维持现状最省心，连第二年费用更低的方案也懒得比较，只想一切照旧。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch3-compare-answer">先判断：两者差在哪？</button>
-                <p class="compare-answer" id="ch3-compare-answer" hidden><b>判准：</b>两者都表现为不愿改变，判定看动机来源：损失厌恶是相对某个参照点，把改变编码成损失而抗拒；现状偏好是单纯把现状当默认基准，哪怕改变未必带来损失、甚至更有利，也倾向维持原状。</p>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch3-compare-answer">看看两者差在哪儿</button>
+                <p class="compare-answer" id="ch3-compare-answer" hidden><b>判准：</b>损失厌恶看同样数额的得失哪一边分量更重。现状偏好看人是否格外偏爱已有安排，即使换个方案未必有损失。两者可以一起出现，单凭“不愿换”还分不出来。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>前景理论不是为冒险或保守找借口。损失厌恶不代表人不会冒险：面对确定亏损，人反而可能更肯赌；收益面前可能保守。参照点可以是现状、目标、预期或承诺，改变它会改变决策。单次选择与重复市场不同：市场会训练人，竞争会淘汰长期犯错者。指出框架效应，不等于所有说服都是操纵。</p></aside>
             </div>
@@ -1551,7 +1591,7 @@ details.apply-task {
             <label class="choice" for="q-ch3-3"><input type="radio" id="q-ch3-3" name="q-ch3" value="3"><span><b>D.</b>他继续投入反映损失厌恶让人更愿接受确定亏损，追加冒险纯属表面。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1559,13 +1599,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">小许用八十八元套餐，客服先推荐‘加二十元升级’，他拒绝；改说‘不升级每月白丢二十元的流量’，他动心了。请判断客观得失有没有变，并解释他的选择为何可能变化。</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我指出两种说法下客观得失相同</span></label>
                 <label class="criteria-check" for="apply-ch3-c1"><input type="checkbox" id="apply-ch3-c1" data-apply-check="1"><span>我说明了参照点怎样改变感受</span></label>
                 <label class="criteria-check" for="apply-ch3-c2"><input type="checkbox" id="apply-ch3-c2" data-apply-check="2"><span>我补充了可能改变结论的条件</span></label>
@@ -1575,7 +1615,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch3-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch3-apply-ref" hidden><b>参考思路：</b>参考判断：两种说法下实际支出与流量相同，变化的是参照点和措辞；‘白丢’把原套餐说成损失，可能让他更愿多付二十元。这不证明他每次都会翻转；若他本就需要更多流量，或二十元对其预算很重要，选择当然可以不同，要先核对需求与预算。</div>
+              <div class="apply-reference" id="ch3-apply-ref" hidden><b>参考思路：</b>两种说法下实际支出与流量相同，变化的是参照点和措辞；‘白丢’把原套餐说成损失，可能让他更愿多付二十元。这不证明他每次都会翻转；若他本就需要更多流量，或二十元对其预算很重要，选择当然可以不同，要先核对需求与预算。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1594,7 +1634,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">你在网上看到‘一个眼神就能改变消费决定’的趣实验，还附了名校教授名字。你会据此调整门店话术吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">会，名校研究可信</button>
@@ -1604,33 +1644,33 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>不管刚才选了哪项，这里要看证据的强度：单项研究、样本规模、效应大小和独立重复，分别能支持多大范围的结论。故事动人、期刊有名，都替代不了对可重复性的核对。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>可重复性指独立研究能否在相近条件下再次得到相近结果。心理学经历过大规模重复后效应缩小的检验潮，所以读到一个有趣实验，要先问它被重复检验过几次、效应有多大、样本来自哪些人。</p>
+              <p class="opening-plain"><span>先抓住要点</span>可重复性指独立研究能否在相近条件下再次得到相近结果。心理学经历过大规模重复后效应缩小的检验潮，所以读到一个有趣实验，要先问它被重复检验过几次、效应有多大、样本来自哪些人。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>某机构声称，员工看几张励志图片后效率显著提高，依据只是一项小样本实验。该立刻推广吗？若后续大样本重复看不到效果，或换个操作就消失，就应降低信心。判断这类结论，别只看故事多动人；预注册、样本量、效应量、独立重复与情境范围更有分量。也要警惕：一次重复失败不等于原效应为零，应看累计证据，而非单篇研究。</p></aside>
             <p class="lead">行为经济学揭示的偏差值得重视，但一本畅销书里的每个有趣实验，都未必在后续重复中稳健成立。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">《思考，快与慢》出版后，心理学经历了被称作“可重复性危机”的检验潮。2015年，一项大规模合作重复项目在预注册方案下重做了若干已发表心理学研究，发现得到显著结果的比例和平均效应量都低于原始报告。书中一些关于社会启动（例如先接触某些词语是否会影响后续行为）和“意志力像肌肉一样会耗尽”的著名发现，在后续重复中表现不佳。这不等于所有结论都被推翻：锚定、框架、损失厌恶等现象在多种任务中仍被观察到，但效应大小可能随情境、任务版本和人群而变弱，乃至在某些条件下消失。许多偏差实验来自有限、往往是学生和西方工业化地区的样本；把特定任务中的均值差异推广成“人类天生如此”，证据并不充分。更稳妥的读法是把它们当作有条件、需要校准的发现，而不是定律。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>这不是“心理学全是假的”，但它暴露了几种做法：样本小、统计功效低；看到结果后再选分析路径、只报告显著的检验；期刊偏好新鲜显著的结果；把单次发现当成定论。应对包括预注册、报告全部结果、更大与更多样的样本、独立重复，以及看效应量而非星号。可重复也不是唯一标准：重复失败可能是原发现本就不稳，也可能是新研究的情境、测量或执行不同；大样本重复提供的是更强的校准证据，而非“真理投票”。读一本书时，更有用的是分清哪些结论有稳健复现，哪些停在初步证据，哪些是作者串联的解释框架——框架有启发力，不等于每条证据都同样结实。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">一次重复失败</span><p>某实验室按原方案重做一项助人实验，更大样本却没有得到显著差异；团队认为原效应可能需要继续累积证据，也先检查执行与情境差异。</p></div>
-                  <div class="compare-case"><span class="compare-label">效应已被证伪</span><p>另一项效应在多项预注册大样本重复中要么消失、要么远小于原报告，不同团队与设置下都难稳定复现；学界因此普遍降低对其稳健性的判断。</p></div>
+                  <div class="compare-case"><span class="compare-label">多次复现削弱原结论</span><p>另一项效应在多项预注册大样本重复中要么消失、要么远小于原报告，不同团队与设置下都难稳定复现；学界因此普遍降低对其稳健性的判断。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch4-compare-answer">先判断：两者差在哪？</button>
-                <p class="compare-answer" id="ch4-compare-answer" hidden><b>判准：</b>看证据是否累积：单项重复失败可能受功效、情境或执行影响，只能降低信心；当多个高质量、独立、预注册的重复一致削弱效应，才谈得上较有把握的否定。还要看效应大小，不能只数显著星号。</p>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch4-compare-answer">看看两者差在哪儿</button>
+                <p class="compare-answer" id="ch4-compare-answer" hidden><b>判准：</b>一次没能复现，先查样本量、执行和情境差异。多个独立团队事先登记方案，用大样本反复检验，仍看不到原先那么大的效应，就更有理由怀疑它是否稳健。效应可能更小，不能就此断言它不存在。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>可重复性危机不是要读者不信心理学。很多认知现象和判断偏差有独立证据；问题在于强度参差，且“统计显著”本身不保证可重复。也不能因一次重复就盖棺定论：重复研究也可能低功效、走样或有发表偏倚。对个体而言，更实用的是把结论当作有边界、需更新的规律，而非标签或定律。</p></aside>
             </div>
@@ -1645,7 +1685,7 @@ details.apply-task {
             <label class="choice" for="q-ch4-3"><input type="radio" id="q-ch4-3" name="q-ch4" value="3"><span><b>D.</b>把它当作待验证的线索，先看独立大样本重复与效应量，再考虑门店应用。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1653,13 +1693,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">一家教育公司推‘三分钟专注力训练’，仅凭一项十余名儿童的未预注册小实验宣传提分效果。请评估证据，并提出上线前应补什么。</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我区分了初步线索与可靠结论</span></label>
                 <label class="criteria-check" for="apply-ch4-c1"><input type="checkbox" id="apply-ch4-c1" data-apply-check="1"><span>我点出了样本或研究设计的问题</span></label>
                 <label class="criteria-check" for="apply-ch4-c2"><input type="checkbox" id="apply-ch4-c2" data-apply-check="2"><span>我提出了可执行的验证步骤</span></label>
@@ -1669,7 +1709,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch4-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch4-apply-ref" hidden><b>参考思路：</b>参考判断：现有证据不足以支持对外承诺，理由是小样本、未预注册、缺少独立重复，还可能受家长期待与偶然波动影响。可先当作待验证方案，检查原始数据和效应量，再做更大样本的预注册对照；即便有效，也要说明对哪些孩子、在什么条件下有效。</div>
+              <div class="apply-reference" id="ch4-apply-ref" hidden><b>参考思路：</b>现有证据不足以支持对外承诺，理由是小样本、未预注册、缺少独立重复，还可能受家长期待与偶然波动影响。可先当作待验证方案，检查原始数据和效应量，再做更大样本的预注册对照；即便有效，也要说明对哪些孩子、在什么条件下有效。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1688,7 +1728,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">装修前你估三个月能完工，结果拖到半年；下次再装一套，凭什么觉得这回能估准？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">这次我会更小心</button>
@@ -1698,32 +1738,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>选哪项都能理解。这里要看估算从哪儿出发：只设想自己的顺利流程，属于内部视角；先查同类项目实际花了多久、为何超支，再调整本项目的特殊处，才可能跳出‘这次不一样’的乐观。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>规划谬误是人们低估完成时间与成本，因为只按最顺利的内部流程推演。要校正，需要先取得同类项目实际耗时与花费的分布，再结合本项目的特殊之处调整。</p>
+              <p class="opening-plain"><span>先抓住要点</span>规划谬误是人们低估完成时间与成本，因为只按最顺利的内部流程推演。要校正，需要先取得同类项目实际耗时与花费的分布，再结合本项目的特殊之处调整。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>一位自由职业者估计新设计稿两周能完成，于是接了三个并行项目。她不是骗人，只是按最顺利的流程估算，没把反复改稿、客户迟回、软件故障和临时急单算进去。若查最近十个相似项目，实际用时中位数可能是五周。更稳妥的规划先从历史分布出发，再问这次有何不同，并列出最可能致延期的原因。这不是悲观，而是把计划放回现实。</p></aside>
             <p class="lead">装修、写论文、修路，为什么总是超期又超支？我们并非故意说谎，而是太容易相信自己那个连贯的故事。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">人对自己判断的自信，常常高于实际准确率。部分原因是“所见即全部”：我们依据手头片面的信息编织出连贯解释，却几乎感觉不到缺失的信息，这种主观流畅感被误读为确定。自信与准确是两件事：某人在一个领域反复得到校准反馈，可能知道自己何时不懂；但在低反馈、低可预测性的领域，自信更容易脱离实际。规划谬误则特别常见：计划者从自己的具体项目出发，设想一切顺利的步骤，忽略同类项目的历史耗时与成本，这叫内部视角。一个写论文的人只算“顺利写完要几天”，没算设备故障、审稿延误、自己拖延与别的工作插入。竞争者也常在规划中出现：人容易忘记对手也在争取同一机会，从而高估中标或成功概率。即使知道别人总超支，轮到自己的项目仍会乐观。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>怎么校正？最直接的是外部视角：先问“和我类似的计划过去实际用了多久、花了多少”，以参照类别的分布为起点，再按本项目的特殊之处调整。成本估算会参考同类工程的历史分布，而不是只问团队“这次要多久”。事前验尸是另一招：在方案尚未启动时假装它已经失败，请参与者写出失败原因，以打破单一连贯故事并暴露被忽略的风险。但别把它们当自动解药：人仍可能只做形式化的外部视角，仍会为自己的项目找特殊理由；过度自信也不是所有任务都一样，在困难、反馈慢的任务里更常见，简单任务上反而可能低估自己。评价一个人，还该看他所在环境是否给过及时反馈。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">规划谬误</span><p>小吴写毕业论文，按自己状态最好那天估算三周能写完，没把查资料返工、导师返修和生病算进去；到期未完成，他确实一直相信自己能按时交。</p></div>
-                  <div class="compare-case"><span class="compare-label">策略性低报</span><p>承包商明知同类工程通常要一年，却向业主报价半年，打算开工后再以变更追加费用；他内部早就算过真实工期，只对业主报了个更短的数。</p></div>
+                  <div class="compare-case"><span class="compare-label">策略性低报</span><p>承包商明知同类工程通常要一年，却对业主承诺半年完工，打算开工后再借变更追加费用。内部进度表上，他早已留足一年。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch5-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch5-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch5-compare-answer" hidden><b>判准：</b>判定看估算者是否真信那些乐观数字：规划谬误是只看顺利流程、没把同类历史纳入的无意偏差；明知会超期仍报低，属于策略性隐瞒或承诺，不能用认知偏差开脱。前者要靠外部视角与事前验尸纠偏，后者要靠合同与监督。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>规划谬误能解释常见超支，却不能给管理失误开脱：激励、故意低估、隐瞒信息也会造成延期。外部视角有限：没有可比参照类别，或项目史无前例时，历史分布未必适用。过度自信不等于“人人自大”，即时反馈的任务里，人也能校准得很好。团队能用清单减少错误，也可能因压力放大自信。</p></aside>
@@ -1739,7 +1779,7 @@ details.apply-task {
             <label class="choice" for="q-ch5-3"><input type="radio" id="q-ch5-3" name="q-ch5" value="3"><span><b>D.</b>在九亿元、三年的基础上统一上浮一成作为正式预算，不再额外调查同类工程。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1747,13 +1787,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">部门要上线新报销系统，主管说‘照最顺的流程六周足够’，团队此前五个类似项目平均耗时四个月却没人提起。作为负责人，请设计一个降低估算失误的做法。</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我识别了内部视角的乐观估算</span></label>
                 <label class="criteria-check" for="apply-ch5-c1"><input type="checkbox" id="apply-ch5-c1" data-apply-check="1"><span>我用了同类项目的历史信息</span></label>
                 <label class="criteria-check" for="apply-ch5-c2"><input type="checkbox" id="apply-ch5-c2" data-apply-check="2"><span>我写出了一项具体的纠偏安排</span></label>
@@ -1763,7 +1803,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch5-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch5-apply-ref" hidden><b>参考思路：</b>参考判断：六周只是内部视角下的乐观估计，不能直接当作计划基线。可先查过去五个系统的实际工期与超支原因，以历史分布为起点，再列出本项目的特殊处；上线前补一次‘事前验尸’，假设已经延期，让成员写出最可能的原因，并预留应对余量。</div>
+              <div class="apply-reference" id="ch5-apply-ref" hidden><b>参考思路：</b>六周只是内部视角下的乐观估计，不能直接当作计划基线。可先查过去五个系统的实际工期与超支原因，以历史分布为起点，再列出本项目的特殊处；上线前补一次‘事前验尸’，假设已经延期，让成员写出最可能的原因，并预留应对余量。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1782,7 +1822,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">彩票中奖机会微乎其微，很多人仍愿意花几块钱买一张；面对几乎不会发生的灾难，他们又舍得买保险。为什么？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">都想赌一把大的</button>
@@ -1792,32 +1832,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>不管刚才怎么选，这里要区分收益端与损失端：前景理论认为，人对小概率收益与小概率损失都可能赋予过高权重，于是愿为‘中奖梦’和‘灾难保障’付钱；到了高概率得失面前，偏好又可能转过来。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>前景理论认为，人对概率的感受不按线性：小概率被赋予过高权重，确定性受偏爱，形成四种风险偏好模式。心理账户则按来源与用途把钱分账，让同额的钱在不同账本里显得价值不同。</p>
+              <p class="opening-plain"><span>先抓住要点</span>前景理论认为，人对概率的感受不按线性：小概率被赋予过高权重，确定性受偏爱，形成四种风险偏好模式。心理账户则按来源与用途把钱分账，让同额的钱在不同账本里显得价值不同。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>某抽奖花十元买一张票，有一百分之一的机会中五百元。只按期望值算，这张票值五元，长期买会亏；可许多人愿买，因为那百分之一像“真有希望”。若把同一概率放到后果严重、可花小钱预防的风险上，人们又愿付高于期望损失的保费。彩票和保险并不矛盾：它们都在小概率的一端，只是前者买的是“做梦”，后者买的是确定安心。</p></aside>
             <p class="lead">人们会为几乎不可能中奖的彩票排长队，也会为概率很小的灾难买保险。为什么对小概率，我们有时痴迷、有时又过度担心？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">在前景理论里，人不仅按参照点评价金额，也对概率进行扭曲。典型模式是：对小概率赋予过高权重，对中等到较大概率则相对低估，同时人们对“确定”有特别强的偏好。于是同样是一百分之一，放在中奖机会里让人愿意花小钱买梦，放在灾难风险里又让人愿意支付高于期望损失的保费；而高概率的确定收益，人怕生变，宁愿锁定稍小的数额。这组合形成了所谓“四重模式”：高概率收益前风险厌恶，高概率损失前风险偏好，低概率收益前风险偏好，低概率损失前风险厌恶。另一个补充是心理账户：人会按来源与用途把钱分进不同“账本”，例如把年终奖当“额外之财”花得更大方，或把已投入的钱与未来收益分开算，导致沉没成本继续拖住决定。这些机制让同一笔钱在不同情境下显得价值不同。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>前景理论不是“人不会算期望”。在简单、重复、反馈及时的任务里，人常对概率和频率有不错判断；扭曲更多出现在单次、复杂、带情绪的抉择里。它并非声称每个概率都被高估或低估：小概率的“可能性效应”与高概率的“确定性效应”被同时强调，中等概率的权重往往偏低，但这些模式随任务和个体变化。损失厌恶的大小同样受参照点、金额和测量方法影响，并非所有研究都稳健测得统一的“损失厌恶系数”；有些行为，如持有亏损股太久、过早卖出盈利股，可用参照点解释，也受税费、流动性与组合管理约束。把前景理论当条件性描述，而非解释所有经济行为的万能钥匙。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">低概率收益前冒险</span><p>某创新药主题基金只有很低概率跑出爆款，多数人觉得希望渺茫，小郑却愿拿出一小笔钱押注，图的是那个很小概率的高回报。</p></div>
                   <div class="compare-case"><span class="compare-label">高概率损失前冒险</span><p>老何的店铺已连续亏损，再拖下去几乎肯定关店收场；他反而借新债追加投入，宁可赌一把翻盘，也不愿接受几乎确定的大额损失。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch6-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch6-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch6-compare-answer" hidden><b>判准：</b>两者都表现为明知风险仍下注，判定看概率与得失落在哪一格：低概率收益端是花钱买一个很小的中大奖机会；高概率损失端是为了回避几乎确定的亏损而孤注一掷。同样冒险，触发机制相反。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>别用前景理论替一切乱花钱辩护。人可能对小概率敏感，但不代表他们总错：保险转移难以承受的损失，价值可超出期望赔付；彩票也可能是娱乐。心理账户有时帮人守预算，有时又导致“专款专用”的僵硬。框架与概率权重研究依赖任务设计，效应大小会变，别把某种选择说成大脑注定的。</p></aside>
@@ -1833,7 +1873,7 @@ details.apply-task {
             <label class="choice" for="q-ch6-3"><input type="radio" id="q-ch6-3" name="q-ch6" value="3"><span><b>D.</b>客户把最高收益单独记进‘意外之财’账户，难免忽略它发生的概率有多低。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1841,13 +1881,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">小唐拿到两万元年终奖，觉得‘反正是白来的’，请朋友吃大餐、买了平时舍不得的耳机，却仍为几块钱配送费犹豫。请用本章两个概念解释这种差别，并指出一个可能风险。</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我指出了两个概念各自的作用</span></label>
                 <label class="criteria-check" for="apply-ch6-c1"><input type="checkbox" id="apply-ch6-c1" data-apply-check="1"><span>我说明了同额金钱被区别对待的原因</span></label>
                 <label class="criteria-check" for="apply-ch6-c2"><input type="checkbox" id="apply-ch6-c2" data-apply-check="2"><span>我评价了这种分账的利与弊</span></label>
@@ -1857,7 +1897,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch6-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch6-apply-ref" hidden><b>参考思路：</b>参考判断：奖金被单独记进‘意外之财’账户，花起来更宽松；几块钱配送费落在日常开销账本，就显得更值钱。风险在于把奖金当随便花的钱，可能挤掉储蓄或还款安排。分账未必都坏，若他事先给奖金定好用途，心理账户也能帮人守预算。</div>
+              <div class="apply-reference" id="ch6-apply-ref" hidden><b>参考思路：</b>奖金被单独记进‘意外之财’账户，花起来更宽松；几块钱配送费落在日常开销账本，就显得更值钱。风险在于把奖金当随便花的钱，可能挤掉储蓄或还款安排。分账未必都坏，若他事先给奖金定好用途，心理账户也能帮人守预算。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1876,7 +1916,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">自助餐结账时，收银台默认配好中杯饮料，想换小杯得主动开口；不少人就这样付了中杯的钱。他们真的更想喝中杯吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">可能只是懒得换</button>
@@ -1886,32 +1926,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>不管刚才选了什么，这里要看选择架构：默认选项利用了人的惰性与惯性，能提高某种选择的占比，却未必改变深层偏好；评价它还要问更换是否容易、规则是否透明、默认内容是否合理。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>助推是在保留选择自由的前提下，调整默认项、信息顺序或流程，改变人更容易做出的选择。它的作用依赖人愿意沿用默认、又缺少精力逐项比较；评价它需同时看效果、透明度与退出成本。</p>
+              <p class="opening-plain"><span>先抓住要点</span>助推是在保留选择自由的前提下，调整默认项、信息顺序或流程，改变人更容易做出的选择。它的作用依赖人愿意沿用默认、又缺少精力逐项比较；评价它需同时看效果、透明度与退出成本。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>一家公司想提高补充养老金参保率。方案一是发邮件说明；方案二是自动加入，每月从工资转一小笔，可随时退出或调高比例，年初有提醒。方案二可能提高参保率，因为它绕开“以后再说”的惰性。但它是否合适，还要看员工是否理解、默认比例是否合理、低收入者会不会被挤占开支、退出是否同样简单。默认不等于禁令，却也不中立。</p></aside>
             <p class="lead">把器官捐献改成默认同意、把养老金改成自动加入，参与率真的会提高。可“助推”是巧妙的赋能，还是不动声色的操控？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">行为经济学从偏差走向应用，就有了“助推”：不禁止任何选择、也不大幅改变经济激励，而是调整选择架构，让人更容易做出某个选择。最常见的工具是默认选项：在养老金计划里自动加入、允许退出，参保率通常高于要求主动申请；在器官捐献里有“选择加入”与“选择退出”两种制度，理论上默认同意能减少惰性与拖延。其他工具包括简化表格、及时提醒、把健康食品放在更显眼处、预先承诺储蓄。它们的共同假设是：人并非每次都费力比较所有选项，因而呈现方式会影响结果。支持者认为，只要保留退出权、公开规则，被助推者仍能自由选择，而且常能帮人实现自己长期认可的目标。批评者则问：谁来决定什么算“更好”？默认是否利用了人的惰性？效果是否只是短暂、微小，或只对某些人群有效？</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>别把助推神化为“改个默认就成功”。自动加入退休计划确有较强证据，但国家、计划设计、退出成本与转换摩擦会让效果差很多；有些助推重复后减弱，有些只改变行为而未改变偏好。公共政策若只靠小把戏，可能让政府回避教育、税制、供给等结构性问题。伦理焦点是操纵与说服的界线：提供信息、改变呈现顺序、设定默认，对自主性的影响不同；公开、可退出、与长期目标一致，是支持者常提的条件，但需要制度保障。还应警惕“助推”变成“sludge”——故意增加麻烦阻止人退出或行使权利。评估助推要看预注册、独立评估、效应量与持续度，而非成功的个案故事。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">助推</span><p>学校把健康餐设为默认配餐，学生可在当天中午前用手机免费改选，最多两步，规则写进新生手册并在食堂公示。</p></div>
                   <div class="compare-case"><span class="compare-label">淤泥式阻碍</span><p>某公司名义上允许退出自动续费会员，却要求用户在工作日到指定门店填纸质申请表并复印身份证，客服还反复挽留，许多人只好放弃退出。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch7-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch7-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch7-compare-answer" hidden><b>判准：</b>两者都保留了名义上的选择权，判定按退出成本与透明程度：助推让改选容易、规则事先公开，仍有实际自主；故意设置繁琐障碍让人放弃退出，就滑向‘淤泥’，用‘可退出’为自己辩护已站不住脚。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>助推不是万能钥匙，保留自由选择也不自动正当。收入、住房、医保等问题，不太可能靠改默认解决；只盯小习惯，有时会转移对制度原因的追问。批评助推也不该变成“人知道自己要什么，呈现方式就无所谓”：选择总在架构中发生。合理方向是公开目标、独立评估、保障退出。</p></aside>
@@ -1927,7 +1967,7 @@ details.apply-task {
             <label class="choice" for="q-ch7-3"><input type="radio" id="q-ch7-3" name="q-ch7" value="3"><span><b>D.</b>默认设置能影响行为，但退出障碍太重，偏离了透明、易退出且尊重自主的助推要求。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1935,13 +1975,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">社区食堂想减少居民剩饭，计划把默认份量调小，居民可免费加饭；另一种做法是吃不完罚款。请判断哪种更符合助推，并说明这项安排要接受哪些检验。</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我区分了助推与强制罚款</span></label>
                 <label class="criteria-check" for="apply-ch7-c1"><input type="checkbox" id="apply-ch7-c1" data-apply-check="1"><span>我写出了退出容易与规则透明两项条件</span></label>
                 <label class="criteria-check" for="apply-ch7-c2"><input type="checkbox" id="apply-ch7-c2" data-apply-check="2"><span>我提出了一种检验实际效果的方法</span></label>
@@ -1951,7 +1991,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch7-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch7-apply-ref" hidden><b>参考思路：</b>参考判断：默认小份、可免费加饭且容易改选，更接近助推；罚款带强制处罚，超出了助推范围。即便用前者，也要公开规则，确认小份不会让食量较大者多花钱或不好意思加饭，并用实际剩饭量与满意度检验效果是否持续。</div>
+              <div class="apply-reference" id="ch7-apply-ref" hidden><b>参考思路：</b>默认小份、可免费加饭且容易改选，更接近助推；罚款带强制处罚，超出了助推范围。即便用前者，也要公开规则，确认小份不会让食量较大者多花钱或不好意思加饭，并用实际剩饭量与满意度检验效果是否持续。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1970,7 +2010,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">在常去的菜市场，你只看哪家排队最长就进去买，多数时候挑得不错。换到陌生旅游区照搬这条经验，还灵吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">灵的，人多总不会差</button>
@@ -1980,32 +2020,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>选哪项都值得追问线索。这里要看启发式与环境的匹配：稳定环境里，排队长短可能是有效的节俭线索；到了游客区，人群构成和店家策略都变了，同一条规则可能失灵。偏差与环境适应要放在一起评判。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>生态理性认为，快速节俭的启发式是否合理，要看它依赖的线索在具体环境中是否有效。环境稳定、线索可靠时，少看一些信息反而可能判断更好；环境变化后，同样的规则会失灵。</p>
+              <p class="opening-plain"><span>先抓住要点</span>生态理性认为，快速节俭的启发式是否合理，要看它依赖的线索在具体环境中是否有效。环境稳定、线索可靠时，少看一些信息反而可能判断更好；环境变化后，同样的规则会失灵。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">情境实验</span><p>在陌生城市找餐厅：复杂策略是收集菜单、价格、评价，逐一算效用；节俭策略是看哪家排队、进门是否干净。环境稳定、线索有效时，后者常够好；到了游客陷阱或刷评环境，同样线索可能失灵。启发式不是非理性，也不永远正确；它灵不灵取决于线索是否可信、反馈是否及时。少问“够不够理性”，多问“这捷径何时灵、何时失灵”。</p></aside>
             <p class="lead">卡尼曼让我们看到判断的系统性偏差；另一些学者却问：若把人放回真实环境，这些“捷径”会不会恰恰是聪明的？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">面对“人有多理性”这个问题，卡尼曼与特沃斯基传统常从偏离规范的实验出发：与期望效用或概率规则相比，人的答案有稳定的偏差，于是归纳出启发式与偏向。另一条路线以吉格伦泽等为代表：人是“生态理性”的，会用快速而节俭的启发式，在特定环境中以很少信息作出不错判断。例如“再认启发式”只用是否认得某对象来推断大小或优劣；在品牌、城市等有相关线索的环境里，简单规则可能胜过复杂模型。所谓“少即是多”，指当额外信息带来的噪声超过其贡献时，忽略它反而更好。他们还指出，很多偏差来自信息呈现方式：把概率换成自然频率，人们对基础比率的利用会改善。关键争论不是“人理性还是非理性”，而是用什么标准衡量、在什么环境里、为谁的任务服务。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">再推一层</span><p>这场争论也互相纠偏。启发式与偏见传统提醒我们：真实决策确有可预测的系统偏差，不能因为故事好听就替任何错误辩护；而生态理性路线提醒：实验中的“错误”可能建立在题目假设不现实、答案不明确或受试者误解规则之上，规范性模型也不是唯一可能的合理性标准。双方都同意环境与反馈很重要，分歧在于偏差的普遍性、简单启发式的适用范围，以及实验结论能外推到多远。还有方法与样本上的共同问题：实验室发现要面对可重复性检验，受试者长期集中在少数地区，任务常以单次选择呈现。把这些争论都扣成“心理学不科学”或“人其实完全理性”，都走得太快。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">生态适应</span><p>在常去的菜市场，王阿姨只挑排队最长的那家买肉，多年下来很少买到不新鲜的；那里居民买得多的摊位周转快，新鲜度与排队长短一向关系紧密。</p></div>
                   <div class="compare-case"><span class="compare-label">系统性偏差</span><p>小李在外地景区照搬‘哪家排队长就进哪家’，吃到的店价格高、味道普通；那里排队来自旅行团固定路线，与饭菜质量关系不大，他几次踩坑仍照旧。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch8-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch8-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch8-compare-answer" hidden><b>判准：</b>按线索有效性与反馈判断：同一规则在稳定环境中与好结果相关，能节省信息成本，属于对环境的适应；换到线索失效、反馈又慢的环境仍照用，才更可能表现为系统性偏差。别只看规则简单，也别只看一次成败。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">反例与边界</span><p>生态理性不为所有偏见洗白。启发式在某环境有效，换环境就可能系统出错；可重复的偏差，也不能因找到适应故事就否定。另一方面，“偏差”标签别贴太快：若反馈慢、信息首次出现或规则让人误解，错误里可能混着学习与信息不足。该同时问表现与环境：与什么比、哪些任务、哪些人群。</p></aside>
@@ -2021,7 +2061,7 @@ details.apply-task {
             <label class="choice" for="q-ch8-3"><input type="radio" id="q-ch8-3" name="q-ch8" value="3"><span><b>D.</b>用一两条线索是认知偏差，短期表现不错也无非运气，难算适应。</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -2029,13 +2069,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">一位老人在老家县城买药，总认准门口排队最多的药店；搬到陌生大城市后仍用同一招，却常买贵。请用生态理性的视角解释前后差别，并提醒他怎样调整。</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我说明了线索在旧环境为何有效</span></label>
                 <label class="criteria-check" for="apply-ch8-c1"><input type="checkbox" id="apply-ch8-c1" data-apply-check="1"><span>我指出了新环境里线索失灵的原因</span></label>
                 <label class="criteria-check" for="apply-ch8-c2"><input type="checkbox" id="apply-ch8-c2" data-apply-check="2"><span>我提出了低成本的替代核对办法</span></label>
@@ -2045,7 +2085,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch8-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch8-apply-ref" hidden><b>参考思路：</b>参考判断：在老家，排队人数可能反映口碑和药品周转，是有效线索；到大城市，排队或许来自外来客流、促销或单一特供药，线索与可靠性脱钩。可提醒他补一两条低成本线索，如核对价格、询问药师或看评价，并留意新环境里的反馈；不必否定经验，也别把排队当万能标准。</div>
+              <div class="apply-reference" id="ch8-apply-ref" hidden><b>参考思路：</b>在老家，排队人数可能反映口碑和药品周转，是有效线索；到大城市，排队或许来自外来客流、促销或单一特供药，线索与可靠性脱钩。可提醒他补一两条低成本线索，如核对价格、询问药师或看评价，并留意新环境里的反馈；不必否定经验，也别把排队当万能标准。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -2398,9 +2438,9 @@ details.apply-task {
     }).length;
     var text = "已阅读 " + read + " / " + total +
       " · 已理解 " + understood + " / " + total +
-      " · 已提交应用 " + applied + " / " + total +
+      " · 已交练习 " + applied + " / " + total +
       " · 已巩固 " + solid + " / " + total + "。";
-    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「已提交应用」记录完成自检的迁移练习；「已巩固」需在间隔到期后的回忆中仍能答对。";
+    text += "理解题以最近一次作答为准。首次提交答对 " + firstTry + " 题。自检并保存后，练习才计入「已交练习」。到了复习时间还能答对，才算「已巩固」。";
     if (historical.length) {
       text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留）";
       text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
@@ -2461,7 +2501,7 @@ details.apply-task {
     if (retry) retry.hidden = false;
     showExplanationButton(form, false);
     setExplanation(form, "");
-    var lead = saved && saved.attempts > 1 ? "答对了，这是你第 " + saved.attempts + " 次提交。" : "答对了。";
+    var lead = saved && saved.attempts > 1 ? "答对了！这是你第 " + saved.attempts + " 次提交。" : "答对了。";
     setFeedback(form, "ok", lead + item.explain);
   }
 
@@ -2531,7 +2571,7 @@ details.apply-task {
       var id = form.dataset.chapter;
       var picked = form.querySelector('input[type="radio"]:checked');
       if (!picked) {
-        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        setFeedback(form, "hint", "请先选一个答案，再提交。");
         return;
       }
       var choice = Number(picked.value);
@@ -2771,7 +2811,7 @@ details.apply-task {
         var show = answer.hidden;
         answer.hidden = !show;
         btn.setAttribute("aria-expanded", show ? "true" : "false");
-        btn.textContent = show ? "收起判准" : "先判断：两者差在哪？";
+        btn.textContent = show ? "收起对比说明" : "看看两者差在哪儿";
       });
     });
   }
@@ -2844,7 +2884,7 @@ details.apply-task {
           return;
         }
         if (!checks.some(function (c) { return c.checked; })) {
-          status.textContent = "先对照参考或自检：至少勾选一条你确实做到的，再保存。";
+          status.textContent = "请先检查自己的回答，至少勾选一项已经做到的内容，再保存。";
           status.style.color = "var(--bad)";
           if (checks[0]) checks[0].focus();
           return;
@@ -2860,7 +2900,7 @@ details.apply-task {
             return;
           }
           if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好，隔天到复习中心再检验一次。";
+          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
           status.style.color = "var(--ok)";
           renderMastery();
         } else {

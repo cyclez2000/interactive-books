@@ -1,6 +1,6 @@
 /* 自动生成，请勿手改。来源：tools/build_sw_manifest.py */
 self.IB_SW_MANIFEST = {
-  "version": "12a1cc165f2add04",
+  "version": "1d4093771f448394",
   "books": 66,
   "shell": [
     "./index.html",

@@ -482,7 +482,7 @@
         html += '<div class="grey-case"><span class="gc-label">' + esc(q.greyCase.label || "灰区案例") + "</span>" +
           "<p><b>情形：</b>" + esc(q.greyCase.situation) + "</p>" +
           "<p><b>难点：</b>" + esc(q.greyCase.hard) + "</p>" +
-          "<p><b>判准怎么拉扯：</b>" + esc(q.greyCase.tension) + "</p></div>";
+          "<p><b>分歧在哪里：</b>" + esc(q.greyCase.tension) + "</p></div>";
       }
       if (q.provenance) {
         html += '<p class="provenance"><b>出处与口径：</b>' + esc(q.provenance) + "</p>";

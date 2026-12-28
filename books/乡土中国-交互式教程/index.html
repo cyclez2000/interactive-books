@@ -172,10 +172,20 @@ textarea:focus-visible {
   padding: 0 20px;
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-areas:
+    "cover main"
+    "cover brief";
+  column-gap: 32px;
+  row-gap: 0;
   align-items: center;
 }
+.hero-main {
+  grid-area: main;
+  min-width: 0;
+}
 .cover {
+  grid-area: cover;
+  align-self: center;
   position: relative;
   width: 136px;
   height: 178px;
@@ -246,11 +256,22 @@ textarea:focus-visible {
   line-height: 1.75;
 }
 .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
   margin: 8px 0 0;
   color: var(--accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+.hero-meta span { white-space: nowrap; }
+.hero-meta span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--muted);
+  font-weight: 400;
 }
 .layout {
   max-width: 1120px;
@@ -412,6 +433,8 @@ textarea:focus-visible {
 .hero .mastery-note b { color: var(--ink); }
 .hero-start { margin-top: 11px; text-decoration: none; display: inline-flex; align-items: center; }
 .hero-brief {
+  grid-area: brief;
+  min-width: 0;
   margin: 9px 0 0;
   padding: 8px 11px;
   border: 1px solid var(--line);
@@ -1067,10 +1090,14 @@ details.apply-task {
     margin-top: 16px;
     padding: 0 16px;
     grid-template-columns: 78px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-areas:
+      "cover main"
+      "brief brief";
+    column-gap: 14px;
+    row-gap: 10px;
     align-items: start;
   }
-  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover { grid-area: cover; align-self: start; width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
   .cover::before { left: 6px; }
   .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
   .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
@@ -1079,7 +1106,8 @@ details.apply-task {
   .hero .desc { display: none; }
   .hero .byline { margin-top: 5px; font-size: 12.5px; }
   .hero .subtitle { margin-top: 4px; }
-  .hero .hero-meta { margin-top: 4px; font-size: 12px; }
+  .hero .hero-meta { gap: 2px 10px; margin-top: 4px; font-size: 12px; }
+  .hero-meta span + span::before { display: none; }
   .layout { padding: 0 14px 48px; gap: 12px; }
   .toc { padding: 10px 13px; }
   .toc-box:not([open]) { padding-bottom: 10px; }
@@ -1092,8 +1120,20 @@ details.apply-task {
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
   .hero-start { margin-top: 8px; min-height: 42px; padding: 6px 15px; font-size: 13px; }
-  .hero-brief { margin-top: 6px; padding: 3px 9px; }
-  .hero-brief > summary { min-height: 30px; font-size: 12px; line-height: 1.55; }
+  .hero-brief { margin-top: 0; padding: 4px 12px 12px; }
+  .hero-brief > summary { min-height: 36px; padding: 4px 0; font-size: 12.5px; line-height: 1.6; }
+  .hero-brief[open] > summary { margin-bottom: 2px; }
+  .hero-brief .mastery-note { margin: 8px 0 0; line-height: 1.75; }
+  .evidence-block { margin-top: 10px; padding-top: 10px; }
+  .evidence-title { margin-bottom: 8px; font-size: 12.5px; }
+  .evidence-list { gap: 9px; }
+  .evidence-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .evidence-list b { display: block; font-size: 12px; }
   .hero-stages {
     flex-wrap: wrap;
     gap: 5px;
@@ -1163,37 +1203,37 @@ details.apply-task {
 <main id="main">
   <section class="hero" aria-labelledby="book-title">
     <div class="cover" aria-hidden="true">土</div>
-    <div>
+    <div class="hero-main">
       <p class="eyebrow">通识精读 · 从问题出发的八站深读</p>
       <h1 id="book-title">《乡土中国》</h1>
       <p class="byline">费孝通 著 · Fei Xiaotong</p>
       <p class="subtitle">熟人社会、差序格局与礼治秩序</p>
-      <p class="hero-meta">8 站深读 · 8 道理解题 · 8 个迁移练习 · 约 35 分钟</p>
+      <p class="hero-meta"><span>8 站深读</span><span>8 道理解题</span><span>8 个迁移练习</span><span class="hero-time">约 35 分钟</span></p>
       <p class="desc">从乡土性、差序格局、礼治秩序到文字下乡，理解中国乡土社会的结构与条件。 每站先遇到一个生活问题，再逐层看案例、机制与边界，最后把判断用到新场景；不替代原著。</p>
       <div class="hero-stages" id="masteryStages" aria-label="四层学习状态">
         <span class="stage-chip" data-stage="read">已阅读 <b id="stageRead">0</b> / 8</span>
         <span class="stage-chip" data-stage="understood">已理解 <b id="stageUnderstood">0</b> / 8</span>
-        <span class="stage-chip" data-stage="apply">已提交应用 <b id="stageApply">0</b> / 8</span>
+        <span class="stage-chip" data-stage="apply">已交练习 <b id="stageApply">0</b> / 8</span>
         <span class="stage-chip" data-stage="solid">已巩固 <b id="stageSolid">0</b> / 8</span>
       </div>
       <button class="primary-btn hero-start" type="button" data-go="ch1">先看第 1 个生活问题 →</button>
-      <details class="hero-brief">
-        <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
-        <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>能用乡土性、差序格局和礼治的概念解释一个熟人社区的具体安排；能分辨礼治、法治与人治在具体纠纷中各自起作用的环节；能为一个关于乡土社会的判断列出条件，并用日常观察检验</p>
-        <p class="mastery-note"><b>开始前：</b>能读普通叙述文，愿意从一个村庄或社区的例子出发；不要求社会学或法学基础，但需耐心区分概念和个案</p>
-        <p class="mastery-note"><b>只有 15 分钟：</b>时间有限就先读第2章，用“差序格局”画一张自己家人情往来的圈层图，再回读第1章；这条主线能帮你把后面各章串联起来。</p>
-        <div class="evidence-block">
-          <p class="evidence-title">读的时候，分清这几种说法</p>
-          <ul class="evidence-list">
+    </div>
+    <details class="hero-brief">
+      <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
+      <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>能用乡土性、差序格局和礼治的概念解释一个熟人社区的具体安排；能分辨礼治、法治与人治在具体纠纷中各自起作用的环节；能为一个关于乡土社会的判断列出条件，并用日常观察检验。</p>
+      <p class="mastery-note"><b>开始前：</b>能读普通叙述文，愿意从一个村庄或社区的例子出发；不要求社会学或法学基础，但需耐心区分概念和个案。</p>
+      <p class="mastery-note"><b>只有 15 分钟：</b>时间有限就先读第2章，用“差序格局”画一张自己家人情往来的圈层图，再回读第1章；这条主线能帮你把后面各章串联起来。</p>
+      <div class="evidence-block">
+        <p class="evidence-title">读的时候，分清这几种说法</p>
+        <ul class="evidence-list">
               <li><b>作者主张</b><span>费孝通主张，乡土社会的关系格局、礼治秩序与文字使用方式，都受定居农业和有限流动这些条件塑造。</span></li>
               <li><b>支持依据</b><span>全书由二十世纪四十年代的讲稿整理，主要依托费孝通早年的田野经验和中西社会比较，属于解释性概括，未做现代抽样检验。</span></li>
               <li><b>适用条件</b><span>这套分析适合定居较久、交往对象较稳定、交易多发生在熟人之间的社区；人口大量流出、陌生人交易增多时，要逐项重估。</span></li>
               <li><b>不同观点</b><span>学界对“差序格局”的操作化有争议，认为它边界较宽；把中国社会整体说成只讲人情，也会遮蔽市场与法治。</span></li>
               <li><b>教学模拟</b><span>可用一场乡村婚礼作模拟：按亲疏排出座次、随礼和帮工分工，再找出不合圈层的例外，检查差序格局能解释到哪里。</span></li>
-          </ul>
-        </div>
-      </details>
-    </div>
+        </ul>
+      </div>
+    </details>
   </section>
   <div class="layout">
     <aside class="toc" aria-label="章节目录">
@@ -1210,7 +1250,7 @@ details.apply-task {
         <li><a href="#ch8" data-toc="ch8"><span class="num">08</span><span class="toc-title">用差序格局解释一切，会错在哪？</span><span class="tick" aria-hidden="true">○</span></a></li>
           <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
         </ol>
-        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与已提交应用（提交自己的判断）；间隔到期后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
+        <p class="toc-note">每站从一个问题开始。看过例子和正文，再试试理解题。第一次答错会有提示，再答错就能查看解析。阅读、答对理解题和保存应用练习分别记录。到了复习时间还能答对，才算“已巩固”。手记和练习只保存在本机。</p>
       </details>
     </aside>
     <article class="reading">
@@ -1224,7 +1264,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">在老家赶集时，卖菜的不问你是谁就肯赊你一把葱；换到大超市，还赊得成吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">赊得成，都是熟面孔</button>
@@ -1234,32 +1274,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>能不能赊，关键不在老板心肠软硬；要看双方是否长期见面、下次还会不会相遇、赖账会不会传开。把这些条件摊开，乡土性的来处与边界才清楚。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>乡土性是土地、定居和有限流动共同塑造的关系方式；只有人们在可预期的长期共处中反复打交道，熟悉和声誉才能成为合作的凭据。</p>
+              <p class="opening-plain"><span>先抓住要点</span>乡土性是土地、定居和有限流动共同塑造的关系方式；只有人们在可预期的长期共处中反复打交道，熟悉和声誉才能成为合作的凭据。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>设想同一户农家在两种交通条件下卖菜。以前山路难行，菜只能挑到邻村，谁家有多少劳力、是否守信用，买卖双方都清楚；后来公路通往县城，外地收购商、电商平台和外地雇工进入，交易常发生在互不了解的人之间。社会联系方式变了，人们未必变得更自私，只是需要称重、合同、支付记录等让陌生人也能合作的装置。</p></aside>
-            <p class="lead">把传统中国称为“乡土社会”，不是在说农民天生保守，而是在指出一套由土地、定居与有限流动支撑的生活方式。它的条件一旦松动，结论也要重新检验。</p>
+            <p class="lead">费孝通说传统中国是“乡土社会”，说的是人们依靠土地生活，世代定居，很少流动。把它理解成农民天生保守就读偏了。生活条件变了，这个判断还适用吗？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">费孝通所说的“乡土性”，首先是一种社会结构的概括，而不是给农民性格贴标签。传统农业主要依靠土地和世代积累的地方经验，耕种、灌溉、建房与婚丧都需要长期定居；交通和谋生机会有限，许多人一生大部分时间与相近的一群人相处。空间上的不流动，使人与人彼此熟悉，交往可以依赖面对面观察、共同记忆和长期往来的预期。这样的社会并非没有规则，而是许多规则不必写成现代法律条文，也能靠习俗、家教和熟人舆论维持。反过来，当灌溉方式、产业、交通或人口流动发生大变化，人们面对更多陌生人和未知选择，原有的熟人机制就不够用了，书面契约、正式组织和普遍法律会变得更重要。因此，乡土性是特定历史条件下的结构类型：理解它，要同时问土地怎样使用、人口怎样流动、生活面向哪些人；离开这些条件，概念就不能机械套用。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>这里用的是理想类型的方法：把最突出的特征提炼出来，形成便于比较的模型，而不是说每个村庄都完全符合。现实中的乡土社会也会有集市、诉讼、迁移和外部市场；只是这些因素在传统乡村不占主导，书中便着重突出定居与熟悉的一面。也正因如此，“乡土性”不能被当成某个地方的全部真相，更不能被改写成“城市人理性、农村人感性”这类性格二分。费孝通写作于二十世纪四十年代后期，面对的是当时中国基层社会的结构与转型问题；他提炼的是分析工具，不是给后代中国人规定不变的文化基因。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">乡土性</span><p>老周一家世代在同一个村种地，子女多在邻村成家，买菜和借农具都靠多年见面的信用。</p></div>
                   <div class="compare-case"><span class="compare-label">乡土气息</span><p>一个古镇保留老屋、方言和庙会，居民却多外出打工，买卖走平台合同，婚丧也请婚庆公司操办。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch1-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch1-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch1-compare-answer" hidden><b>判准：</b>判断乡土性要看土地依赖、定居程度和交往范围：人们长期靠本地土地生活、彼此反复打交道，关系才按乡土方式组织；只剩方言、庙会和老屋的古镇，留下的只有乡土气息。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>但不能从“乡土性”推出“农民天生淳朴”或“乡村不需要法治”。熟人社会也可能有排斥、遮蔽和私力报复，陌生人社会同样存在信任与互助。更不要因为今天的农村通网、通商、村民外出务工，就宣布概念完全失效；要看新的社会关系里，哪些仍靠长期熟悉运作，哪些已经依靠正式规则。</p></aside>
@@ -1275,7 +1315,7 @@ details.apply-task {
             <label class="choice" for="q-ch1-3"><input type="radio" id="q-ch1-3" name="q-ch1" value="3"><span><b>D.</b>户籍还在村里，足见其他变化不影响乡土性的判断</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1283,13 +1323,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">城市新建安置小区里，住户多是同村拆迁搬来的，物业又推行线上缴费和租客合同登记。请判断哪些关系仍按乡土方式运作，并说明理由。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我点明了一个仍按乡土方式运作的具体关系</span></label>
                 <label class="criteria-check" for="apply-ch1-c1"><input type="checkbox" id="apply-ch1-c1" data-apply-check="1"><span>我按定居、交往范围或规则依据说明了理由</span></label>
                 <label class="criteria-check" for="apply-ch1-c2"><input type="checkbox" id="apply-ch1-c2" data-apply-check="2"><span>我标出了判断成立的条件或反例</span></label>
@@ -1299,7 +1339,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch1-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch1-apply-ref" hidden><b>参考思路：</b>参考判断：同村老住户之间的互助、红白事仍可能靠熟悉和舆论维持；物业缴费、租客合同则更依赖普遍规则。还要核对交往是否长期、违约是否会被熟人知道，以及新规实际怎样执行。</div>
+              <div class="apply-reference" id="ch1-apply-ref" hidden><b>参考思路：</b>同村老住户之间的互助、红白事仍可能靠熟悉和舆论维持；物业缴费、租客合同则更依赖普遍规则。还要核对交往是否长期、违约是否会被熟人知道，以及新规实际怎样执行。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1318,7 +1358,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">亲戚开口借一笔钱，借不借？你的答案会随哪几层关系变化？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">至亲就借</button>
@@ -1328,32 +1368,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>同一笔钱，借与不借常随亲疏、往来和未来相处的预期变化。这里要看的是义务如何被关系距离组织，以及这种圈层为何有伸缩性。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>差序格局以自己为中心，像水波纹一样按亲疏推开，越近的关系往往附带越强的义务；只有持续往来、彼此有所期待，亲疏才会转化成实际义务。</p>
+              <p class="opening-plain"><span>先抓住要点</span>差序格局以自己为中心，像水波纹一样按亲疏推开，越近的关系往往附带越强的义务；只有持续往来、彼此有所期待，亲疏才会转化成实际义务。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>假设一名村民急需借钱做手术。他先找兄妹，再找一起长大的邻居，最后才托人问镇上一位远亲；对方愿借多少，不只取决于是否相识，也取决于过去的人情往来和将来如何回报。若同一笔手术费改为医疗保险报销或银行小额贷款，人仍需要亲友陪护，但谁有义务出钱、按什么规则出，已经发生了明显变化。</p></aside>
             <p class="lead">同样是伸出援手，对至亲、邻居和陌生人，我们感到的义务常常不同。费孝通要解释的不是人心偏私，而是社会关系怎样组织出这种差别。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">费孝通把传统中国基层社会的关系结构称为“差序格局”。他打了个比方：每个人像一块石头投入水中，以自己为中心形成一圈圈波纹，血缘、姻亲、地缘、交情由近及远，亲疏不同，义务也随之伸缩。起作用的不只是“我认识谁”，还有双方如何定义彼此的位置：亲兄弟、同村人、同事、老朋友，各有不同的往来规范；同一个人在不同关系里，也可能同时是施助者与求助者。这种网络具有伸缩性：人情好时，远亲也能像近亲；地位、财富和交往频率会改变圈子的实际大小。与它对照，费孝通把一些现代西方社会概括为“团体格局”：成员像一捆捆柴，归属边界和共同规则较清楚，权利与义务更容易按成员身份普遍适用。但两者是理想类型，用来比较社会整合方式，不是用来判定哪一人群更高尚或更落后。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>差序格局的要点不只是“重视关系”，而是规范随关系距离而变。在团体格局的理想模型里，我先承认你是成员，再按共同规则对待你；在差序格局的理想模型里，我常先看你是我的什么人，再决定该尽多少义务。前者并非没有私心，后者也并非没有普遍道德，只是道德评价更容易随亲疏伸缩。费孝通还指出，这种结构可能让公共规则在熟人面前打折扣，也让“公”与“私”的边界变得模糊。今天用这个概念，要避免把一切走后门、拉关系都美化成传统文化，也要看到现代组织、契约和权利观念如何与关系网并存、冲突或相互利用。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
-                  <div class="compare-case"><span class="compare-label">差序格局</span><p>老李借钱先问亲兄妹，再找同村发小，最后才托人找远亲；他愿意出的数目也按这几层递减。</p></div>
+                  <div class="compare-case"><span class="compare-label">差序格局</span><p>老李愿意借钱给亲兄妹，也愿意借给同村的发小和远亲。手头的钱有限，越是亲近的人，他愿意借出的数目就越大。</p></div>
                   <div class="compare-case"><span class="compare-label">团体格局</span><p>一家工厂按工会章程收取同一会费，加班费和申诉权按统一规章办理，跟与主管熟不熟无关。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch2-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch2-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch2-compare-answer" hidden><b>判准：</b>差序格局看义务是否随亲疏伸缩、以自己为中心推开圈层；团体格局看成员资格和共同规则是否先划出清晰边界，成员按同一标准享有权利、承担义务。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>但不能把差序格局说成中国人独有的“民族性”，仿佛西方只有普遍规则、中国只有人情关系。任何社会都有亲疏与圈内圈外，只是组织和制度约束不同。差序格局不是对现实所有关系的完整描述：同一社会里还有市场、法律、官僚组织和陌生人协作，它们与关系网交错，而非简单的此消彼长。</p></aside>
@@ -1369,7 +1409,7 @@ details.apply-task {
             <label class="choice" for="q-ch2-3"><input type="radio" id="q-ch2-3" name="q-ch2" value="3"><span><b>D.</b>一人一票与私人推荐并存，证明两种格局未见差异，可合成一种模式</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1377,13 +1417,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">新成立的项目组规定同岗同酬、匿名评审，但报销和调休常找熟人通融。请判断哪些环节更接近团体格局，哪些环节带有差序色彩，并说明依据。</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我明确区分了两种规则或格局</span></label>
                 <label class="criteria-check" for="apply-ch2-c1"><input type="checkbox" id="apply-ch2-c1" data-apply-check="1"><span>我引用了分配依据和实际做法说明理由</span></label>
                 <label class="criteria-check" for="apply-ch2-c2"><input type="checkbox" id="apply-ch2-c2" data-apply-check="2"><span>我指出了判断所依据的具体条件</span></label>
@@ -1393,7 +1433,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch2-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch2-apply-ref" hidden><b>参考思路：</b>参考判断：同岗同酬、匿名评审按统一的成员规则办，更接近团体格局；报销、调休若随交情和往来松紧而变，则出现差序色彩。还要核对这些安排是否普遍执行，以及私人关系有没有影响正式结果。</div>
+              <div class="apply-reference" id="ch2-apply-ref" hidden><b>参考思路：</b>同岗同酬、匿名评审按统一的成员规则办，更接近团体格局；报销、调休若随交情和往来松紧而变，则出现差序色彩。还要核对这些安排是否普遍执行，以及私人关系有没有影响正式结果。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1412,7 +1452,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">楼上邻居深夜太吵，你是先上门说理、找物业，还是直接报警？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">先上门，留点情面</button>
@@ -1422,32 +1462,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>选哪条路，常取决于你们以后还要不要天天见面、社区里谁能评理、正式规则管不管用。这里要看礼治如何借传统与舆论维持秩序，又在哪些条件下让位于法律。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>礼治靠世代沿袭的规矩、家教和邻里舆论让人守分寸；只有社会相对稳定、成员长期共处，这套传统才能省下执法成本。</p>
+              <p class="opening-plain"><span>先抓住要点</span>礼治靠世代沿袭的规矩、家教和邻里舆论让人守分寸；只有社会相对稳定、成员长期共处，这套传统才能省下执法成本。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>假设两户村民因屋后排水沟改道争执。常见做法是请族中长辈和村干部看旧例、讲情分，劝双方各让一步，免得日后不好见面。若一方坚持正式渠道，调解成果最好写成书面协议、明确边界。这个场景说明礼治机制如何降低冲突成本，也显示它可能压着受冤的一方“顾全大局”；程序化记录与法律审查，是对弱者的保护而不是多余的手续。</p></aside>
             <p class="lead">在没有全天候警察、也不事事上法庭的乡土社会，秩序靠什么维持？它不靠某个强人说了算，更依赖一套内化于人的传统与舆论压力。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">费孝通把依靠传统、教化和人情舆论维持的秩序称为“礼治”。礼并非统治者临时的命令，它更像世代沿袭、被视为合宜的行为规范：婚丧嫁娶怎么安排，长幼之间怎样相处，纠纷时如何让步，都有大家熟悉的标准。它主要通过家庭和社区的社会化进入个人内心：从小被教导、被评价，人渐渐把“应当怎样”当成自己的责任感；同时，乡邻的目光、闲话和面子也构成外部压力，使偏离者付出关系上的代价。礼治之所以在没有密集正式执法的情况下也能生效，是因为社会相对稳定、成员长期共处，传统所依赖的熟人环境没有大变。由此也产生“无讼”的理想：纠纷先请长辈、乡绅或邻里有威望者调解，尽量不撕破脸，让双方继续在共同生活中相处。礼治因此既不是随心所欲的人治，也不是没有强制，而是一种以传统和关系为机制的秩序。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>礼治与法治不是简单的“坏与好”或“旧与新”。礼治能提供高效、低成本的秩序，也可能把不平等的性别、辈分和家族利益写进“天理人情”，让弱者难以拒绝调解；法治则能提供普遍规则和正式救济，却也可能语言晦涩、程序昂贵，对不熟悉的人不友好。还要区分“礼”与“人治”：人治是权力者个人意志高于规则，礼治依据的是共享传统，哪怕它维护的规范并不公正。现代社会的纠纷更频繁地发生在陌生人之间，价值也更分化，所以不能梦想回到同质熟人社会；但社区调解、行业惯例等非正式规范仍有位置，前提是不违反法律底线，并保障弱势方的知情与反悔权。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">礼治</span><p>村里两家为屋檐滴水争执，长辈按多年旧例劝双方各退一步，邻里的议论也帮着施压。</p></div>
                   <div class="compare-case"><span class="compare-label">人治</span><p>村主任不顾多年旧例和公开评议，凭个人好恶分配救济款，还说“这里我说了算”。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch3-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch3-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch3-compare-answer" hidden><b>判准：</b>礼治依据世代共享的传统、教化和舆论；人治凭掌权者当下的个人意志，可随意另立标准。判断要看服从的依据是共同认可的旧例，还是某个人的临时命令。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>不能把礼治浪漫化为“人人自觉、没有冲突”。它依赖低流动、强共识和有效舆论；当村庄分化、人口外流、利益复杂化，单靠面子和长辈权威就难处理纠纷。也不能把它等同“人治”，或认为传统社会完全没有诉讼。现实中的调解、诉讼与地方权威常交错，并被不同位置的人不平等地使用。</p></aside>
@@ -1463,7 +1503,7 @@ details.apply-task {
             <label class="choice" for="q-ch3-3"><input type="radio" id="q-ch3-3" name="q-ch3" value="3"><span><b>D.</b>这户人家拒守旧例只算性格孤僻，与规范秩序如何约束人无涉</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1471,13 +1511,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">一个骑行俱乐部没有执法权，却靠老队员评议和群公告约束乱丢垃圾、爽约等行为；新成员要求建立罚款规则。请判断哪些做法仍在礼治轨道上，哪些需要正式制度。</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我区分了传统舆论与正式处罚</span></label>
                 <label class="criteria-check" for="apply-ch3-c1"><input type="checkbox" id="apply-ch3-c1" data-apply-check="1"><span>我说明了礼治机制在何处适用</span></label>
                 <label class="criteria-check" for="apply-ch3-c2"><input type="checkbox" id="apply-ch3-c2" data-apply-check="2"><span>我指出了新规则须满足的边界</span></label>
@@ -1487,7 +1527,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch3-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch3-apply-ref" hidden><b>参考思路：</b>参考判断：老队员依据长期惯例评议、靠群内声誉施压，属于礼治式约束；涉及罚款、除名等强制处分时，应走章程和法律允许的正式程序。还要核对评议是否有申辩机会、是否歧视新成员。</div>
+              <div class="apply-reference" id="ch3-apply-ref" hidden><b>参考思路：</b>老队员依据长期惯例评议、靠群内声誉施压，属于礼治式约束；涉及罚款、除名等强制处分时，应走章程和法律允许的正式程序。还要核对评议是否有申辩机会、是否歧视新成员。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1506,7 +1546,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">一位种了四十年地的老农，不识几个字，却能根据土色和风向决定何时下种；他算有知识吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">算，经验就是知识</button>
@@ -1516,32 +1556,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>识不识字与有没有知识，得分开看。乡土生活里，许多判断靠口耳相传和当面示范；当契约、学校与跨地区交易需要文字，读写才显出另一类必要。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>文字用来跨越时空、让不在场的人也能核对同一信息；乡土社会靠长期共处和当面示范节省了文字，只有制度和交易走向陌生人时，读写的必要性才凸显。</p>
+              <p class="opening-plain"><span>先抓住要点</span>文字用来跨越时空、让不在场的人也能核对同一信息；乡土社会靠长期共处和当面示范节省了文字，只有制度和交易走向陌生人时，读写的必要性才凸显。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>设想老周能凭土色和手感判断稻苗缺什么肥，村人遇事爱找他评理，但他不识字。过去靠口碑把技术传给邻里；如今合作社要求看检测报告、签供货合同，银行贷款也要看电子申请。他的经验并未突然失效，失效的是只靠当面沟通获得信息、完成交易的旧场景。补齐读写与数字工具，并未否定他的知识，只让他能继续使用自己的判断。</p></aside>
             <p class="lead">在一个几乎人人见面、生活变化缓慢的社区，不识字的人也可能把日子过得很明白。费孝通要问的是：文字究竟为怎样的交流难题而生？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">费孝通讨论“文字下乡”，先反对把不识字直接等同于愚昧。文字是传递符号，长处在于跨越时间与空间：话可以不是当面说，事情可以记给多年后的陌生人看。传统乡土社会中，大量知识并不以书面形式存在：种田看节气、看水土，手艺靠师傅示范，规矩靠长辈身教和日常纠正，村庄历史靠口耳相传。人们在同一个地方长期相处，许多信息不必写下来，因为对方就在眼前，事情可以在共同的语境里补全。因此，不识字的农民在自己的生活世界里，完全可能具备丰富的判断力和有效知识。但是，这绝不意味着文字无用，更不是主张农村应当保持文盲状态。现代分工、契约、法律、学校、金融和跨地区流动，都要求人处理不在场的他人与抽象规则；在这些场景中，读写能力从“可有可无”变成进入公共生活和保护权利的入口。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>要区分“不需要”与“学不会”，也要区分“乡土社会中的功能”与“个人的发展权”。人类学常区分口述传统中的记忆技术：靠韵律、故事、仪式和反复练习保存知识；文字则把记忆外化，降低遗忘和解释漂移，并让陌生人得以核对同一份记录。乡村并非绝对没有文字，契约、账本、书信和官府文书一直存在；费孝通的要点是，文字此前主要处理跨出熟人圈的事务，而非日常生活的一切。现代化也不会把口语文化一扫而空：微信语音、短视频和当面示范仍在传递大量知识。真正的变化是，越来越多事务被放进需要读写、检索和书面凭证的制度里，不会这些工具的人更容易被排除。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">地方性知识</span><p>老船工凭水色、风向和号子判断航道，把经验传给徒弟，虽不识字也一直有效。</p></div>
                   <div class="compare-case"><span class="compare-label">书面知识</span><p>农技员照着农技手册和检测公式计算施肥量，换到一个陌生村庄仍能按书面记录指导生产。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch4-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch4-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch4-compare-answer" hidden><b>判准：</b>地方性知识来自长期在地实践和口耳示范，靠本地反馈校正；书面知识以文字、公式和记录保存，能脱离具体的人与地点传递。判断看知识从哪来、靠什么验证、能否跨地迁移。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>不要把“文字下乡”误读为“多建学校、多发书本就能现代化”。若教学脱离生活、识字没有用场，动机和效果都会受限；若制度越来越依赖书面材料，却不给不识字者保留口头告知、代理等辅助渠道，责任反落在受教育不足者身上。文字下乡不是往脑子里塞字，而是让教育、制度与生活接上。</p></aside>
@@ -1557,7 +1597,7 @@ details.apply-task {
             <label class="choice" for="q-ch4-3"><input type="radio" id="q-ch4-3" name="q-ch4" value="3"><span><b>D.</b>水色、风向与号子承载着有效的本地知识，补齐读写和数字工具才可接入新制度</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1565,13 +1605,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">社区要教老人用手机预约挂号，发了操作手册，效果却不好。请从文字与当面示范各有何用出发，设计一种更可行的教法并说明理由。</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我提出了能用上文字或当面示范长处的教法</span></label>
                 <label class="criteria-check" for="apply-ch4-c1"><input type="checkbox" id="apply-ch4-c1" data-apply-check="1"><span>我说明了这种安排为何适合该场景</span></label>
                 <label class="criteria-check" for="apply-ch4-c2"><input type="checkbox" id="apply-ch4-c2" data-apply-check="2"><span>我标出了仍有识读门槛或需要核查的环节</span></label>
@@ -1581,7 +1621,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch4-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch4-apply-ref" hidden><b>参考思路：</b>参考判断：保留手册供复习，同时安排志愿者当面演示，让老人用自己的手机走一遍预约流程，并把常见卡点记成图解。还要核对哪些步骤依赖识字，哪些可以靠语音、二维码或人工窗口替代。</div>
+              <div class="apply-reference" id="ch4-apply-ref" hidden><b>参考思路：</b>保留手册供复习，同时安排志愿者当面演示，让老人用自己的手机走一遍预约流程，并把常见卡点记成图解。还要核对哪些步骤依赖识字，哪些可以靠语音、二维码或人工窗口替代。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1600,7 +1640,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">家里换新电器、装新软件时，你更愿意先问长辈，还是自己搜教程？什么时候长辈的老办法反而更可靠？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">先问长辈，吃过见过</button>
@@ -1610,32 +1650,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>老经验值钱，常常因为环境稳定、同类问题反复出现，年长者手里的样本更多。这里要看经验、辈分与权威怎样互相加固，环境一变，又怎样松动。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>在变化缓慢的环境里，老人积累的试错经验往往更能预测明天；只有环境保持稳定，经验、教化与辈分汇成的权威才不容易被质疑。</p>
+              <p class="opening-plain"><span>先抓住要点</span>在变化缓慢的环境里，老人积累的试错经验往往更能预测明天；只有环境保持稳定，经验、教化与辈分汇成的权威才不容易被质疑。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>设想村里推广一种新品种：老农记得本地倒春寒的年份与应对办法，年轻技术员带来抗冻性强的种子和气象群消息。若只按“长辈说不行”或“新技术一定好”作决定，都可能看错。较好的做法是小面积试种、记录天气与收成，再看结果；老农的地方知识因此不是被淘汰，而是与现实反馈一起接受检验。</p></aside>
             <p class="lead">在变化很慢的乡村，老人知道的事常常正是年轻人明天要用的；在变化很快的社会，昨天的经验却可能迅速过期。权威为何随时代翻转？</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">传统乡土社会里，老年人的权威往往不只来自年龄，而来自经验的有效性。种子何时播、雨水怎样看、田界如何记、邻里纠纷怎样化解，这些知识要在具体土地上反复试错才能得到；如果环境几十年变化不大，经历过更多周期的老人，就比年轻人更可能给出管用的答案。年轻人从小跟随长辈劳动，接受的不只是技术，还有对长幼次序与做人道理的认同。于是，经验、教化与辈分相互加强：听老人的话，通常既省事又安全，挑战权威则要付出关系代价。这种机制在稳定条件下是合理的信息分配，不必假设老人天生更聪明或年轻人天生服从。可一旦技术、市场、制度和环境变化加快，同类问题的答案可能在几年内失效，年轻世代掌握的新信息更多，权威的基础就会松动，创新也从“不安分的冒险”变成生存所需。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>这里有两层要分开。第一层是知识论：过去的样本能否预测未来，取决于环境的稳定程度；这不是说老人一定保守、青年一定先进，而是说任何人的经验都有适用边界。第二层是权力：即便长辈的判断不再可靠，家族、村社和制度仍可能维护其权威，于是“尊重经验”容易变成压制质疑。反过来，现代社会也容易陷入“新的就是对的”：年轻不是洞见，技术工具也不是答案本身。较稳妥的态度，是把代际差异看成不同信息与生活处境的碰撞：年轻人可以提供新工具和新情况，长辈可以提供长期后果和本地知识；关键不在听谁，而在谁的依据能被检验。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">经验权威</span><p>老木匠给村里盖了几十年房，熟悉本地木料与雨水，年轻人动手前都先问他。</p></div>
                   <div class="compare-case"><span class="compare-label">年龄权威</span><p>族里一位年长伯父不大懂农机，也没种过几年地，却因辈分最高，遇事大家仍等他先拍板。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch5-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch5-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch5-compare-answer" hidden><b>判准：</b>经验权威来自过去判断被反复验证的效用，年龄只是它的常见载体；年龄权威凭年长或辈分本身要求服从。判断要看人们听的是可核验的本地经验，还是仅因对方年长。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>不要把长老统治美化成和谐无冲突。经验一旦与辈分、性别和财产结合，就可能成为排除年轻人、女性和外来者的门槛；也不要把今天的青年吹成天然进步。真正该警惕的是未经检验的权威，不论它披着传统还是创新的外衣。乡土经验擅长常见、慢变的问题，对没见过的新风险未必有效。</p></aside>
@@ -1651,7 +1691,7 @@ details.apply-task {
             <label class="choice" for="q-ch5-3"><input type="radio" id="q-ch5-3" name="q-ch5" value="3"><span><b>D.</b>两人各有道理，不需试制比较，按资历分批次各自生产就行</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1659,13 +1699,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">一家小餐馆的老师傅坚持凭手感调味，新店长带回标准化配方。请判断在哪些菜、哪些客流条件下，老师傅的经验更可靠，又该怎样检验。</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我判断了哪方经验在何种条件下更可靠</span></label>
                 <label class="criteria-check" for="apply-ch5-c1"><input type="checkbox" id="apply-ch5-c1" data-apply-check="1"><span>我用反馈来源或变化程度说明了理由</span></label>
                 <label class="criteria-check" for="apply-ch5-c2"><input type="checkbox" id="apply-ch5-c2" data-apply-check="2"><span>我提出了可以核验两种做法的办法</span></label>
@@ -1675,7 +1715,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch5-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch5-apply-ref" hidden><b>参考思路：</b>参考判断：老师傅对本地食材和老客口味的判断有长期反馈，旺季稳定批次下可能更可靠；新店长配方便于新人复制，但须试菜比对。还要核对食材来源、客流变化和卫生标准，必要时小批量试做。</div>
+              <div class="apply-reference" id="ch5-apply-ref" hidden><b>参考思路：</b>老师傅对本地食材和老客口味的判断有长期反馈，旺季稳定批次下可能更可靠；新店长配方便于新人复制，但须试菜比对。还要核对食材来源、客流变化和卫生标准，必要时小批量试做。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1694,7 +1734,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">老同学口头借了你两万块，拖了一年不还。你手里只有聊天记录，下一步会先做什么？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">先找共同朋友说和</button>
@@ -1704,32 +1744,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>先找熟人还是走法律途径，要看证据、金额、关系能否维持以及当地哪些渠道真正能用。这里要看普法如何从发条文变成让人会取证、找得到门。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>法治要落地，既要有可依的规则，也要让人看懂处境、找到受理机关、拿得出证据；在农村，国家法律还常与村规民约、人情调解并存。</p>
+              <p class="opening-plain"><span>先抓住要点</span>法治要落地，既要有可依的规则，也要让人看懂处境、找到受理机关、拿得出证据；在农村，国家法律还常与村规民约、人情调解并存。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>假想两户村民口头约定以土地入股种植合作社，几年后收益分配起争议，只有一张字迹模糊的收据。若只告诉他们“依法维权”，双方都不知道从何入手。更管用的做法是：法律援助者梳理出资、劳动与分红事实，调解组织促成书面协议，必要时再诉诸法院。关键不是用调解替代法律，而是让每一种途径都有清楚的入口、证据和底线。</p></aside>
             <p class="lead">正式法律要进入乡村，不能只靠把条文印成小册子。村民如何理解权利、找谁解决、证据怎样形成，决定了纸面规则能不能变成可用的救济。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">现代国家要把普遍法律落实到基层，常会开展普法、设巡回法庭、建设调解和公共法律服务。但法律知识不是把法条背下来就会使用。一个人要保护权利，至少得知道：自己的处境可能涉及什么法律，应向哪个机关或法院提出，需要哪些证据，期限多长，交不起费用怎么办，对方的势力或关系会不会影响处理。在乡村，熟人关系、地方习惯与正式法律可能同时存在，人们会在不同规范之间选择、组合，甚至先用关系调解，再把调解结果写成合同或申请司法确认。若普法只发抽象条文，不解释具体办事路径，不培养本地的法律帮助者，不回应土地、婚姻、借贷和务工纠纷的实际问题，法律就难以被有效使用。相反，若只迎合地方习惯而不坚持法定权利，弱势者又可能在“和气”名义下被牺牲。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>法学与人类学常把这种现象称为法律多元：国家法律并不是社会中唯一的规范体系，宗族伦理、村规民约、行业惯例和社区调解也在发挥作用。承认法律多元，不是说地方习惯可以凌驾于法律，也不是说国家法应该退场；它提醒我们，正式制度会经过地方意义与权力关系的翻译。例如，一份看似中立的调解协议，可能是在长辈压力下签成；一个看似普遍适用的举证要求，可能让没有保存书面记录的老年人无法主张权利。因此，法治下乡既要让群众知道法律是什么，也要改造让法律难以接近的条件：便民立案、法律援助、通俗说明、对基层执法和调解的监督，缺一不可。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">法律多元</span><p>一桩土地租赁纠纷先请村里长辈调解，调解不成再拿着合同去法院；两套规范都在场，只是各有适用的环节。</p></div>
                   <div class="compare-case"><span class="compare-label">法律虚无</span><p>某地解决纠纷只看家族长辈的态度和人情，国家法被当成摆设，村民签了合同也被告知不能去法院主张。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch6-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch6-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch6-compare-answer" hidden><b>判准：</b>法律多元指国家法与村规民约、习惯调解并存并相互影响，国家法保有底线；法律虚无则否认正式法律的有效性，让地方权力任意取代法律。判断看正式救济渠道与法定权利是否仍被承认和执行。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>但也不能把乡村想象成只讲人情、不懂法律的地方，仿佛必须由外来者启蒙。村民会主动学习规则，也会用合同、诉讼和媒体维权；地方知识不等于落后。反过来，送法下乡也不能变成送负担：只要求填表、挂牌、留痕，却不解决真实纠纷，形式上的普法只会增加不信任。</p></aside>
@@ -1745,7 +1785,7 @@ details.apply-task {
             <label class="choice" for="q-ch6-3"><input type="radio" id="q-ch6-3" name="q-ch6" value="3"><span><b>D.</b>仅要求村干部填好普法台账、逐项拍照留痕并上报，就算完成法治下乡的考核任务</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1753,13 +1793,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">一个打工青年在工地受伤，老板想私下赔钱了事，老乡劝他“别撕破脸”。请判断他应先弄清哪些法律权利与证据，又该怎样运用调解。</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我判断了调解与正式救济的顺序</span></label>
                 <label class="criteria-check" for="apply-ch6-c1"><input type="checkbox" id="apply-ch6-c1" data-apply-check="1"><span>我列出了需要固定的关键证据</span></label>
                 <label class="criteria-check" for="apply-ch6-c2"><input type="checkbox" id="apply-ch6-c2" data-apply-check="2"><span>我标出了权利底线和可求助渠道</span></label>
@@ -1769,7 +1809,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch6-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch6-apply-ref" hidden><b>参考思路：</b>参考判断：可以先谈赔偿，但先核实工伤认定、医疗票据、劳动关系证据和申请期限；调解协议应写清赔付款项与违约责任，并确认是否影响后续治疗。还要核对当地法律援助和受理渠道，必要时申请工伤认定或仲裁。</div>
+              <div class="apply-reference" id="ch6-apply-ref" hidden><b>参考思路：</b>可以先谈赔偿，但先核实工伤认定、医疗票据、劳动关系证据和申请期限；调解协议应写清赔付款项与违约责任，并确认是否影响后续治疗。还要核对当地法律援助和受理渠道，必要时申请工伤认定或仲裁。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1788,7 +1828,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">找工作时，一个内推机会和一份公开招聘启事同时出现。你会怎么选？内推算公平竞争吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">用内推，机会难得</button>
@@ -1798,32 +1838,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>内推既可能传递真实能力信息，也可能把机会留给关系圈。市场扩张会削弱某些关系的作用，同时让信任以新的方式进入招聘、融资和合作。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>市场把许多交易交给陌生人之间的合同与价格；当信息不对称、履约成本高时，信任仍能降低风险，旧关系可能退到引荐、筹资等环节，并与契约长期并用。</p>
+              <p class="opening-plain"><span>先抓住要点</span>市场把许多交易交给陌生人之间的合同与价格；当信息不对称、履约成本高时，信任仍能降低风险，旧关系可能退到引荐、筹资等环节，并与契约长期并用。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>假设两名返乡青年想开民宿。甲靠父亲熟人很快拿到合作，却没签书面合同；乙无关系，只能准备资质逐家拜访。行情变化后，甲与熟人因分红闹翻，乙却凭合同拿到贷款。关系可以打开第一扇门，却不能替代规则；更可取的，是让机会向没有关系的人同样开放。</p></aside>
             <p class="lead">人口外流、合同普及和城市就业，看起来会把关系社会冲散。但市场并不只靠冷冰冰的契约运转，旧关系会变形，新关系也会长出来。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">在城镇化、工业化和大规模人口流动中，越来越多交易不再依靠同村熟人：求职通过招聘平台，买卖依据合同与电子支付，维权诉诸法律。法学家梅因曾用“从身份到契约”概括一种转变：人们正从由出身和身份决定义务，转向由自愿约定安排关系。这确实削弱了差序格局的部分基础：当交易对方是陌生人，普遍规则、可核验记录和正式执行就比“给不给面子”更可靠。但市场没有让个人关系消失，而是让它们换了位置。熟人介绍仍可能降低求职和找合作方的信息成本，同乡网络可以帮助新移民落脚，老同学关系有助于建立初始信任；同时，关系也可能带来圈内优待、走后门和排挤外来者。更常见的是“关系”与“契约”并用：先靠熟人找到机会，再把合作写成合同；出了纠纷既谈情面，也看证据。这说明社会转型不是从传统到现代的单线替换，而是不同协调机制在新的条件下重组。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>市场与社会关系并非天然对立。经济学提醒，若信息不对称、执行合同很贵，长期往来和信任可以降低机会主义风险；因此，哪怕在成熟市场经济中，熟人网络、行业协会和商誉常见。但网络也有阴暗面：它可能把资源优先给“自己人”，让没有关系的人难以进入；个人也可能被亲情债务、人情面子绑住，难以拒绝不合理请托。判断一种关系机制，不能只问它“传统”还是“现代”，还要看它是否自愿、是否对外部人公平、是否触犯法律底线。费孝通的比较提醒我们：法律与发展不是让所有关系都市场化，而是让普遍规则逐步扩大，同时保留不伤害他人、确能增进合作的信任纽带。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">关系与契约并用</span><p>小刘靠同乡介绍进厂，入职时仍按厂里统一合同签工时和工资，出了争议按合同与考勤处理。</p></div>
                   <div class="compare-case"><span class="compare-label">纯粹人情交易</span><p>表姐把闲置房低价租给表弟，两人不签租约、不写付款期限，只说“一家人不计较”，维修和退租全凭情面。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch7-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch7-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch7-compare-answer" hidden><b>判准：</b>关系与契约并用时，熟人引荐或让价之外仍有合同、价格、记录和第三方执行；纯粹人情交易只凭关系、情面和未来互惠，不立书面规则。判断看交易靠什么保证、出纠纷时能否找到可核验依据。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>不能简单宣布差序格局已经过时，也不能把市场化等同于进步。只要资源仍靠私人关系，人情就会继续影响义务感；契约和法律也会被关系扭曲，如借熟人钱不写借据、出事先找关系而非留证据。但不能用“这是传统”为不公正辩护。判断应看具体行为：尊重自由、平等对待陌生人、保护弱者。</p></aside>
@@ -1839,7 +1879,7 @@ details.apply-task {
             <label class="choice" for="q-ch7-3"><input type="radio" id="q-ch7-3" name="q-ch7" value="3"><span><b>D.</b>熟人关系与平台契约共同起作用，应看口头供货是否公平、平台规则能否保护双方权益</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1847,13 +1887,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">两个大学同学合伙开咖啡店，一个出钱、一个出技术，起初只说“信得过”。请指出哪些环节需要把关系约定转成书面规则，并说明这样做的理由。</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我指出了需要写成规则的合伙环节</span></label>
                 <label class="criteria-check" for="apply-ch7-c1"><input type="checkbox" id="apply-ch7-c1" data-apply-check="1"><span>我说明了熟人合作也需可执行约定的理由</span></label>
                 <label class="criteria-check" for="apply-ch7-c2"><input type="checkbox" id="apply-ch7-c2" data-apply-check="2"><span>我留下了仍需核查的登记或责任条件</span></label>
@@ -1863,7 +1903,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch7-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch7-apply-ref" hidden><b>参考思路：</b>参考判断：出资比例、分工、利润分配、退出与亏损承担都应写进合伙协议；日常进货、收款和账目也要有可查记录。熟人合作能降低沟通成本，但口头信任扛不住经营变化，还要核对工商登记与责任形式。</div>
+              <div class="apply-reference" id="ch7-apply-ref" hidden><b>参考思路：</b>出资比例、分工、利润分配、退出与亏损承担都应写进合伙协议；日常进货、收款和账目也要有可查记录。熟人合作能降低沟通成本，但口头信任扛不住经营变化，还要核对工商登记与责任形式。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -1882,7 +1922,7 @@ details.apply-task {
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">你在朋友圈帮谁转发、不帮谁转发，真能用来解释整个中国社会吗？</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
               <button class="opening-choice" type="button" data-choice="0" aria-pressed="false">能，身边处处都这样</button>
@@ -1892,32 +1932,32 @@ details.apply-task {
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>从几个群里的亲疏跳到解释一切，问题在结论超出了例子。这里要看概念如何被一个个具体观察检验，又在哪里该被限定或修正。</p>
-              <p class="opening-plain"><span>一句话先看懂</span>乡土中国用的是理想类型，即抽出典型特征便于比较的分析模型；它靠条件说明与经验检验成立，不能被当成解释一切或贴在人群身上的标签。</p>
+              <p class="opening-plain"><span>先抓住要点</span>乡土中国用的是理想类型，即抽出典型特征便于比较的分析模型；它靠条件说明与经验检验成立，不能被当成解释一切或贴在人群身上的标签。</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">制度现场</span><p>假设一名大学生想用“差序格局”解释宿舍矛盾：室友与老乡更亲近，普通同学得到的帮助较少。若直接断言“中国人就是这样”，研究就停止了。更有效的做法是具体观察：帮忙取快递、借钱、小组分工是否随亲疏变化？其他同学是否也如此？正式规则有没有制衡？当证据显示亲疏不影响某些事务，概念才真正被检验和修正。</p></aside>
             <p class="lead">一个概念之所以有用，正因为它能解释一些事，也能被事实反驳。若把“乡土中国”变成万能钥匙，我们可能看不见作者最想教的分析方法。</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">《乡土中国》由费孝通在二十世纪四十年代后期的讲稿整理，1948年结集出版。它面对的是当时中国基层社会的结构问题，不是对今天每一个城市社区或乡村的实地调查报告。全书用“乡土性”“差序格局”“礼治”“无讼”“文字下乡”等概念作比较：先把一种社会形态的典型特征提炼出来，再以另一类社会作对照。这种写法有很强的概括力，也容易被误用。最常见的错误有三种：把传统社会的“理想型”当成现实每一位农民的心理；把特定历史阶段的特征说成永恒的民族性；拿一两个身边故事去证明整个中国都如此。后来的现代化进程已经深刻改变了城乡结构，既有契约、法治和公共交通的扩展，也有人情关系、地方习俗和家庭责任的重组。读这本书，不是找一把解释一切的万能钥匙，而是学它怎样提出可比较的问题、怎样把日常经验上升为结构分析。</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">结构透视</span><p>“理想类型”是一种分析建构，不是统计平均值，也不是应追求的规范理想。它的价值在让差异可比较：用“差序格局”和“团体格局”对照，我们才更清楚关系边界如何组织义务；但理想类型不能代替对具体地区、阶层和年代的调查。用得过宽，会出现概念拉伸：把公司派系、粉丝群一概叫作差序格局，什么都能解释，也就什么都解释不了；用得过死，又会把现实的人当成模型的复制品。更有成果的是提出可检验的问题：在具体场景里，亲疏是否改变义务？正式规则与关系网络谁在何种条件下占上风？哪些变化会强化或削弱机制？只有能被证据修正，才配得上“概念工具”四个字。</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">理想类型</span><p>用“差序格局”与“团体格局”两个提纯模型对照，看义务按亲疏还是按成员资格分配。</p></div>
                   <div class="compare-case"><span class="compare-label">统计平均</span><p>研究者给村民发问卷，把“亲疏打几分、借钱意愿几分”加总算出全村均值，再用这个平均值代表全村关系。</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch8-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="ch8-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="ch8-compare-answer" hidden><b>判准：</b>理想类型是提纯典型特征制成的比较标尺，不要求现实中人人符合，也不能用均值证实；统计平均描述样本的集中趋势。判断看它在提炼可供对照的机制，还是在汇总可计算的观测值。</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">争议边界</span><p>警惕概念滥用不等于否定这本书。它提醒我们制度不只由法条构成，也由关系、习俗与共同记忆支撑；现代化不能只看城市与精英，也要看普通人。尊重作者的最好方式，不是把概念背成教条，而是带着历史感、证据意识和自省去用。读到最后，我们应比打开书时更会提问，而非更会下结论。</p></aside>
@@ -1933,7 +1973,7 @@ details.apply-task {
             <label class="choice" for="q-ch8-3"><input type="radio" id="q-ch8-3" name="q-ch8" value="3"><span><b>D.</b>把结论扩大到虚拟社群，证明差序格局已取代团体格局，进而成为普遍规律</span></label>
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1941,13 +1981,13 @@ details.apply-task {
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">你想用“差序格局”解释宿舍里谁帮谁带饭、谁借钱不还，却只观察了一个学期、一间宿舍。请提出一个能让结论被证据检验的改进方案。</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我明确了要检验的关系或行为</span></label>
                 <label class="criteria-check" for="apply-ch8-c1"><input type="checkbox" id="apply-ch8-c1" data-apply-check="1"><span>我提出了可对照的观察或反例</span></label>
                 <label class="criteria-check" for="apply-ch8-c2"><input type="checkbox" id="apply-ch8-c2" data-apply-check="2"><span>我限定了结论能覆盖的范围</span></label>
@@ -1957,7 +1997,7 @@ details.apply-task {
                 <button class="text-btn apply-reference-btn" type="button" aria-expanded="false" aria-controls="ch8-apply-ref">对照参考思路</button>
               </div>
               <p class="apply-status" role="status" aria-live="polite"></p>
-              <div class="apply-reference" id="ch8-apply-ref" hidden><b>参考思路：</b>参考判断：先明确亲疏按什么指标看，如一起吃饭、同乡或室友；再观察不同事务是否都按同一亲疏排序，并找不随亲疏变化的例子。还要比较其他宿舍或正式规则的作用，避免拿一间宿舍推出全民族的特征。</div>
+              <div class="apply-reference" id="ch8-apply-ref" hidden><b>参考思路：</b>先明确亲疏按什么指标看，如一起吃饭、同乡或室友；再观察不同事务是否都按同一亲疏排序，并找不随亲疏变化的例子。还要比较其他宿舍或正式规则的作用，避免拿一间宿舍推出全民族的特征。</div>
             </div>
           </details>
           <nav class="station-nav" aria-label="学习导航">
@@ -2291,9 +2331,9 @@ details.apply-task {
     }).length;
     var text = "已阅读 " + read + " / " + total +
       " · 已理解 " + understood + " / " + total +
-      " · 已提交应用 " + applied + " / " + total +
+      " · 已交练习 " + applied + " / " + total +
       " · 已巩固 " + solid + " / " + total + "。";
-    text += "「已理解」按最近一次理解题作答，其中首次提交答对 " + firstTry + " 题；「已提交应用」记录完成自检的迁移练习；「已巩固」需在间隔到期后的回忆中仍能答对。";
+    text += "理解题以最近一次作答为准。首次提交答对 " + firstTry + " 题。自检并保存后，练习才计入「已交练习」。到了复习时间还能答对，才算「已巩固」。";
     if (historical.length) {
       text += " 题目更新前已完成 " + historical.length + " 章（历史进度已保留）";
       text += pending.length ? "，其中 " + pending.length + " 章待复习。" : "。";
@@ -2354,7 +2394,7 @@ details.apply-task {
     if (retry) retry.hidden = false;
     showExplanationButton(form, false);
     setExplanation(form, "");
-    var lead = saved && saved.attempts > 1 ? "答对了，这是你第 " + saved.attempts + " 次提交。" : "答对了。";
+    var lead = saved && saved.attempts > 1 ? "答对了！这是你第 " + saved.attempts + " 次提交。" : "答对了。";
     setFeedback(form, "ok", lead + item.explain);
   }
 
@@ -2424,7 +2464,7 @@ details.apply-task {
       var id = form.dataset.chapter;
       var picked = form.querySelector('input[type="radio"]:checked');
       if (!picked) {
-        setFeedback(form, "hint", "先选一个答案，再检查理解。");
+        setFeedback(form, "hint", "请先选一个答案，再提交。");
         return;
       }
       var choice = Number(picked.value);
@@ -2664,7 +2704,7 @@ details.apply-task {
         var show = answer.hidden;
         answer.hidden = !show;
         btn.setAttribute("aria-expanded", show ? "true" : "false");
-        btn.textContent = show ? "收起判准" : "先判断：两者差在哪？";
+        btn.textContent = show ? "收起对比说明" : "看看两者差在哪儿";
       });
     });
   }
@@ -2737,7 +2777,7 @@ details.apply-task {
           return;
         }
         if (!checks.some(function (c) { return c.checked; })) {
-          status.textContent = "先对照参考或自检：至少勾选一条你确实做到的，再保存。";
+          status.textContent = "请先检查自己的回答，至少勾选一项已经做到的内容，再保存。";
           status.style.color = "var(--bad)";
           if (checks[0]) checks[0].focus();
           return;
@@ -2753,7 +2793,7 @@ details.apply-task {
             return;
           }
           if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好，隔天到复习中心再检验一次。";
+          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
           status.style.color = "var(--ok)";
           renderMastery();
         } else {

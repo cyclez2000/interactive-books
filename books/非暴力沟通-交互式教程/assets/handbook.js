@@ -53,10 +53,10 @@
           '<p class="frame-skeleton">' + (active.skeleton || []).map(function (line) { return esc(line); }).join("<br>") + '</p>' +
         '</div>' +
         '<details class="note-example frame-example-details">' +
-          '<summary>连起来是什么样 · 展开看范例与病文对照</summary>' +
+          '<summary>把几步连起来说，听听两种说法的区别</summary>' +
           '<div class="ne-grid">' +
             '<div class="ne-good"><b>合格范例</b><p>' + esc(active.example) + '</p></div>' +
-            '<div class="ne-bad"><b>常见病文</b><p>' + esc(active.bad || "") + '</p><p class="ne-why">病在哪：' + esc(active.why || "") + '</p></div>' +
+            '<div class="ne-bad"><b>有待改进的写法</b><p>' + esc(active.bad || "") + '</p><p class="ne-why">病在哪：' + esc(active.why || "") + '</p></div>' +
           '</div>' +
         '</details>' +
         '<button class="link-btn frame-switch" type="button" id="frameSwitch">换成「' + esc(other.label) + '」的视角 ' + icon("arrow-right", 14) + '</button>' +

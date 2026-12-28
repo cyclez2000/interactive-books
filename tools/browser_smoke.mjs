@@ -162,7 +162,7 @@ async function main() {
 
   try {
     const targets = await waitJson(`http://127.0.0.1:${dbgPort}/json/list`);
-    const page = targets.find((t) => t.type === "page");
+    const page = targets.find((t) => t.type === "page" && t.url === "about:blank");
     if (!page) throw new Error("Browser did not expose a page target");
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {

@@ -237,10 +237,20 @@ textarea:focus-visible {
   padding: 0 20px;
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-areas:
+    "cover main"
+    "cover brief";
+  column-gap: 32px;
+  row-gap: 0;
   align-items: center;
 }
+.hero-main {
+  grid-area: main;
+  min-width: 0;
+}
 .cover {
+  grid-area: cover;
+  align-self: center;
   position: relative;
   width: 136px;
   height: 178px;
@@ -311,11 +321,22 @@ textarea:focus-visible {
   line-height: 1.75;
 }
 .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
   margin: 8px 0 0;
   color: var(--accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+.hero-meta span { white-space: nowrap; }
+.hero-meta span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--muted);
+  font-weight: 400;
 }
 .layout {
   max-width: 1120px;
@@ -477,6 +498,8 @@ textarea:focus-visible {
 .hero .mastery-note b { color: var(--ink); }
 .hero-start { margin-top: 11px; text-decoration: none; display: inline-flex; align-items: center; }
 .hero-brief {
+  grid-area: brief;
+  min-width: 0;
   margin: 9px 0 0;
   padding: 8px 11px;
   border: 1px solid var(--line);
@@ -1132,10 +1155,14 @@ details.apply-task {
     margin-top: 16px;
     padding: 0 16px;
     grid-template-columns: 78px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-areas:
+      "cover main"
+      "brief brief";
+    column-gap: 14px;
+    row-gap: 10px;
     align-items: start;
   }
-  .cover { width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
+  .cover { grid-area: cover; align-self: start; width: 78px; height: 106px; font-size: 40px; border-radius: 7px 10px 10px 7px; }
   .cover::before { left: 6px; }
   .cover::after { font-size: 8px; right: 6px; bottom: 6px; letter-spacing: 0.04em; }
   .hero h1 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
@@ -1144,7 +1171,8 @@ details.apply-task {
   .hero .desc { display: none; }
   .hero .byline { margin-top: 5px; font-size: 12.5px; }
   .hero .subtitle { margin-top: 4px; }
-  .hero .hero-meta { margin-top: 4px; font-size: 12px; }
+  .hero .hero-meta { gap: 2px 10px; margin-top: 4px; font-size: 12px; }
+  .hero-meta span + span::before { display: none; }
   .layout { padding: 0 14px 48px; gap: 12px; }
   .toc { padding: 10px 13px; }
   .toc-box:not([open]) { padding-bottom: 10px; }
@@ -1157,8 +1185,20 @@ details.apply-task {
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
   .hero-start { margin-top: 8px; min-height: 42px; padding: 6px 15px; font-size: 13px; }
-  .hero-brief { margin-top: 6px; padding: 3px 9px; }
-  .hero-brief > summary { min-height: 30px; font-size: 12px; line-height: 1.55; }
+  .hero-brief { margin-top: 0; padding: 4px 12px 12px; }
+  .hero-brief > summary { min-height: 36px; padding: 4px 0; font-size: 12.5px; line-height: 1.6; }
+  .hero-brief[open] > summary { margin-bottom: 2px; }
+  .hero-brief .mastery-note { margin: 8px 0 0; line-height: 1.75; }
+  .evidence-block { margin-top: 10px; padding-top: 10px; }
+  .evidence-title { margin-bottom: 8px; font-size: 12.5px; }
+  .evidence-list { gap: 9px; }
+  .evidence-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .evidence-list b { display: block; font-size: 12px; }
   .hero-stages {
     flex-wrap: wrap;
     gap: 5px;
@@ -1566,7 +1606,7 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             </div>
           </header>
           <div class="opening" data-opening>
-            <p class="opening-kicker">先凭直觉 · 从你的生活经验出发</p>
+            <p class="opening-kicker">凭直觉选一项，没有标准答案</p>
             <h3 class="opening-question">{esc(hook["question"])}</h3>
             <div class="opening-choices" role="group" aria-label="凭直觉选一个，没有标准答案">
 {opening_choices}
@@ -1574,32 +1614,32 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             <button class="text-btn opening-peek" type="button">不想先选？直接看提示</button>
             <div class="opening-reveal" hidden>
               <p>{esc(hook["reveal"])}</p>
-              <p class="opening-plain"><span>一句话先看懂</span>{esc(plain_text)}</p>
+              <p class="opening-plain"><span>先抓住要点</span>{esc(plain_text)}</p>
               <div class="opening-actions">
-                <button class="primary-btn opening-continue" type="button">带着这个直觉，看生活片段 ↓</button>
+                <button class="primary-btn opening-continue" type="button">接着看例子 ↓</button>
               </div>
             </div>
           </div>
           <div class="layer layer-first">
-            <p class="layer-label"><span>第一层</span>先看懂 · 生活里的样子</p>
+            <p class="layer-label"><span>第一层</span>从例子读起</p>
             <aside class="example"><span class="example-tag">{esc(lens["example"])}</span><p>{esc(chapter["example"])}</p></aside>
             <p class="lead">{esc(chapter["lead"])}</p>
           </div>
           <details class="layer layer-second" open>
-            <summary><span class="layer-badge">第二层</span><b>弄明白</b>：机制怎样运作<span class="layer-hint">读完试着合上页面，用自己的话讲出因果</span></summary>
+            <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
             <p class="body-text">{esc(chapter["body"])}</p>
           </details>
           <details class="layer layer-third">
-            <summary><span class="layer-badge">第三层</span><b>想更深</b>：机制、反例与易混点<span class="layer-hint">需要追根究底、准备讨论或写作时再展开</span></summary>
+            <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
               <div class="deep-dive"><span class="deep-dive-tag">{esc(lens["deep"])}</span><p>{esc(chapter["deepDive"])}</p></div>
               <div class="compare" data-compare>
-                <p class="compare-kicker">这两个有什么区别？</p>
+                <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">
                   <div class="compare-case"><span class="compare-label">{esc(compare["aLabel"])}</span><p>{esc(compare["aCase"])}</p></div>
                   <div class="compare-case"><span class="compare-label">{esc(compare["bLabel"])}</span><p>{esc(compare["bCase"])}</p></div>
                 </div>
-                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="{cid}-compare-answer">先判断：两者差在哪？</button>
+                <button class="text-btn compare-reveal" type="button" aria-expanded="false" aria-controls="{cid}-compare-answer">看看两者差在哪儿</button>
                 <p class="compare-answer" id="{cid}-compare-answer" hidden><b>判准：</b>{esc(compare["distinction"])}</p>
               </div>
               <aside class="boundary"><span class="boundary-tag">{esc(lens["boundary"])}</span><p>{esc(chapter["boundary"])}</p></aside>
@@ -1612,7 +1652,7 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
 {chr(10).join(options)}
             </fieldset>
             <div class="check-actions">
-              <button class="primary-btn" type="submit">检查理解</button>
+              <button class="primary-btn" type="submit">提交答案</button>
               <button class="text-btn retry-btn" type="button" hidden>再试一次</button>
               <button class="text-btn explain-btn" type="button" hidden>查看解析</button>
             </div>
@@ -1620,13 +1660,13 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
             <p class="explanation" hidden></p>
           </form>
           <details class="apply-task" data-apply-task>
-            <summary><span class="apply-badge">迁移练习</span><b>应用练习</b>：换一个陌生场景，先独立判断<span class="layer-hint">先写完再对照参考；自检用来发现还缺哪一步</span></summary>
+            <summary><span class="apply-badge">应用练习</span><b>换个情境，自己试试</b><span class="layer-hint">写完后逐项检查，再看看参考思路</span></summary>
             <div class="apply-body">
               <p class="apply-prompt">{esc(apply["prompt"])}</p>
               <label class="sr-only" for="apply-{cid}">我的独立判断</label>
-              <textarea class="apply-input" id="apply-{cid}" data-apply="{cid}" rows="4" placeholder="我的判断是……；因为……；成立条件是……"></textarea>
+              <textarea class="apply-input" id="apply-{cid}" data-apply="{cid}" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
-                <legend>写完后自检（先勾选你确实做到的，再看参考）</legend>
+                <legend>对照自己的回答，勾选已经做到的项</legend>
 {chr(10).join(criteria)}
               </fieldset>
               <div class="check-actions">
@@ -1642,6 +1682,10 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
 {next_btn}
           </nav>
         </section>'''
+
+
+def join_goals(items: list[str]) -> str:
+    return "；".join(item.strip().rstrip("。；") for item in items) + "。"
 
 
 def render_html(book: dict) -> str:
@@ -1736,33 +1780,33 @@ def render_html(book: dict) -> str:
 <main id="main">
   <section class="hero" aria-labelledby="book-title">
     <div class="cover" aria-hidden="true">{esc(book["glyph"])}</div>
-    <div>
+    <div class="hero-main">
       <p class="eyebrow">通识精读 · 从问题出发的八站深读</p>
       <h1 id="book-title">《{esc(book["name"])}》</h1>
       <p class="byline">{esc(book["author"])} 著{(' · ' + esc(book["authorEn"])) if book.get("authorEn") else ''}</p>
       <p class="subtitle">{esc(book["subtitle"])}</p>
-      <p class="hero-meta">{n_chapters} 站深读 · {n_chapters} 道理解题 · {n_chapters} 个迁移练习 · 约 {EXPECTED_MINUTES} 分钟</p>
+      <p class="hero-meta"><span>{n_chapters} 站深读</span><span>{n_chapters} 道理解题</span><span>{n_chapters} 个迁移练习</span><span class="hero-time">约 {EXPECTED_MINUTES} 分钟</span></p>
       <p class="desc">{esc(book["desc"])} 每站先遇到一个生活问题，再逐层看案例、机制与边界，最后把判断用到新场景；不替代原著。</p>
       <div class="hero-stages" id="masteryStages" aria-label="四层学习状态">
         <span class="stage-chip" data-stage="read">已阅读 <b id="stageRead">0</b> / {n_chapters}</span>
         <span class="stage-chip" data-stage="understood">已理解 <b id="stageUnderstood">0</b> / {n_chapters}</span>
-        <span class="stage-chip" data-stage="apply">已提交应用 <b id="stageApply">0</b> / {n_chapters}</span>
+        <span class="stage-chip" data-stage="apply">已交练习 <b id="stageApply">0</b> / {n_chapters}</span>
         <span class="stage-chip" data-stage="solid">已巩固 <b id="stageSolid">0</b> / {n_chapters}</span>
       </div>
       <button class="primary-btn hero-start" type="button" data-go="{esc(book["chapters"][0]["id"])}">先看第 1 个生活问题 →</button>
-      <details class="hero-brief">
-        <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
-        <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>{esc("；".join(book["outcomes"]))}</p>
-        <p class="mastery-note"><b>开始前：</b>{esc("；".join(book["prerequisites"]))}</p>
-        <p class="mastery-note"><b>只有 15 分钟：</b>{esc(book["first15"])}</p>
-        <div class="evidence-block">
-          <p class="evidence-title">读的时候，分清这几种说法</p>
-          <ul class="evidence-list">
-{evidence_items}
-          </ul>
-        </div>
-      </details>
     </div>
+    <details class="hero-brief">
+      <summary>学完能做什么 · 开始前需要什么 · 15 分钟起点 · 作者主张与证据边界</summary>
+      <p class="mastery-note" id="heroGoal"><b>学完能做什么：</b>{esc(join_goals(book["outcomes"]))}</p>
+      <p class="mastery-note"><b>开始前：</b>{esc(join_goals(book["prerequisites"]))}</p>
+      <p class="mastery-note"><b>只有 15 分钟：</b>{esc(book["first15"])}</p>
+      <div class="evidence-block">
+        <p class="evidence-title">读的时候，分清这几种说法</p>
+        <ul class="evidence-list">
+{evidence_items}
+        </ul>
+      </div>
+    </details>
   </section>
   <div class="layout">
     <aside class="toc" aria-label="章节目录">
@@ -1772,7 +1816,7 @@ def render_html(book: dict) -> str:
 {toc}
           <li><a href="#notes" data-toc="notes"><span class="num">✎</span><span class="toc-title">合上书写三句话</span><span class="tick" aria-hidden="true">·</span></a></li>
         </ol>
-        <p class="toc-note">每站先回答一个生活问题，再逐层读案例、机制、边界与易混概念辨析，用一道理解题和一次迁移练习检验。进度区分已阅读、已理解（答对）与已提交应用（提交自己的判断）；间隔到期后仍能回忆，才算已巩固。首次答错先看提示，再错可查看解析。手记与练习只保存在本机。</p>
+        <p class="toc-note">每站从一个问题开始。看过例子和正文，再试试理解题。第一次答错会有提示，再答错就能查看解析。阅读、答对理解题和保存应用练习分别记录。到了复习时间还能答对，才算“已巩固”。手记和练习只保存在本机。</p>
       </details>
     </aside>
     <article class="reading">
