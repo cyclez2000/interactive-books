@@ -1240,8 +1240,139 @@ def esc(value: object) -> str:
     return html.escape(str(value), quote=True)
 
 
+def render_paragraphs(value: str, indent: str = "            ", cls: str = "body-text") -> str:
+    """把长正文按空行拆成多个 <p class="body-text">；单段输出与旧的单个 <p> 逐字节一致。"""
+    parts = [part for part in split_paragraph_segments(value) if WHITESPACE_RE.sub("", part)]
+    if not parts:
+        parts = [value]
+    if cls:
+        return "\n".join(f'{indent}<p class="{cls}">{esc(part)}</p>' for part in parts)
+    return "\n".join(f"{indent}<p>{esc(part)}</p>" for part in parts)
+
+
 def text_len(value: str) -> int:
     return len(re.sub(r"\s+", "", value))
+
+
+# 通识精读的长正文（body / deepDive）允许用空行分段：\n\n（含 \r\n\r\n）。
+PARAGRAPH_FIELDS = ("body", "deepDive")
+# 原有“去空白”定义：\s 含 \n、\r、空格、全角空格等；用它判空行/空段，分段与计长口径一致。
+WHITESPACE_RE = re.compile(r"\s+")
+# 非法控制符：C0 里除 \t、\n、\r 之外的字符（\x0b、\x0c 也按控制符拦截），以及 DEL、C1。
+CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+PARAGRAPH_CONNECTIVE = "，。；：、！？,.;:!?）)」』”’》"
+
+
+def _has_blank_line(value: str) -> bool:
+    return any(WHITESPACE_RE.sub("", line) == "" for line in value.splitlines())
+
+
+def split_paragraphs(value: str) -> list[str]:
+    """把长正文按空行（连续两个及以上换行）拆成段落；单段时返回 [原值]，保证旧单段输出逐字节不变。"""
+    if not _has_blank_line(value):
+        return [value]
+    parts: list[str] = []
+    current: list[str] = []
+    for line in value.splitlines(keepends=True):
+        if WHITESPACE_RE.sub("", line) == "":
+            if current:
+                parts.append("".join(current))
+                current = []
+            continue
+        current.append(line)
+    if current:
+        parts.append("".join(current))
+    return parts or [value]
+
+
+def _trim_block_edges(parts: list[str]) -> list[str]:
+    """去掉段落与空行交界处的换行（段内软换行保留），仅用于确实分段的情况。"""
+    out = [part.rstrip("\r\n") for part in parts]
+    if out:
+        out[0] = out[0].lstrip("\r\n")
+        out[-1] = out[-1].rstrip("\r\n")
+    return out
+
+
+def split_paragraph_segments(value: str) -> list[str]:
+    """渲染用：按空行分段后，去掉段落与空行交界处的换行符（进入 <p> 的文本更干净）。"""
+    if len(split_paragraphs(value)) <= 1:
+        return [value]
+    return _trim_block_edges(split_paragraphs(value))
+
+
+def paragraph_issues(value: str) -> list[str]:
+    """分段与字符合法性：返回问题描述（空列表表示可用）。"""
+    issues: list[str] = []
+    if not isinstance(value, str) or not value:
+        return ["内容为空"]
+    lines = value.splitlines(keepends=True)
+    blanks = [i for i, line in enumerate(lines) if WHITESPACE_RE.sub("", line) == ""]
+    if blanks:
+        first_nonblank = next(i for i, line in enumerate(lines) if WHITESPACE_RE.sub("", line) != "")
+        last_nonblank = max(i for i, line in enumerate(lines) if WHITESPACE_RE.sub("", line) != "")
+        if blanks[0] < first_nonblank or blanks[-1] > last_nonblank:
+            issues.append("首尾存在多余空行（空行只能放在段落之间）")
+        runs: list[int] = []
+        run = 0
+        for i in range(first_nonblank, last_nonblank + 1):
+            if i in blanks:
+                run += 1
+            elif run:
+                runs.append(run)
+                run = 0
+        if run:
+            runs.append(run)
+        if any(r > 1 for r in runs):
+            issues.append("存在连续空行（段与段之间只能有一个空行）")
+        if re.search(r"[ \t\u3000]+[\r\n]+[ \t\u3000]*[\r\n]+", value):
+            issues.append("空行行内含多余空白（分隔行应为纯换行）")
+    if not issues and CONTROL_CHAR_RE.search(value):
+        issues.append("含异常控制符")
+    return issues
+
+
+def split_paragraph_spans(value: str) -> list[tuple[str, bool]]:
+    """返回 [(段落文本, 该段与下一段之间是否隔着空行)]。"""
+    lines = value.splitlines(keepends=True)
+    spans: list[tuple[str, bool]] = []
+    current: list[str] = []
+    pending_break = False
+    for line in lines:
+        if WHITESPACE_RE.sub("", line) == "":
+            if current:
+                spans.append(("".join(current), False))
+                current = []
+            pending_break = True
+            continue
+        if pending_break and spans:
+            spans[-1] = (spans[-1][0], True)
+            pending_break = False
+        current.append(line)
+    if current:
+        spans.append(("".join(current), False))
+    return spans
+
+
+PARAGRAPH_END = "。！？!?…—：；.”’」』）)》"
+
+
+def paragraph_warnings(value: str, field: str) -> list[str]:
+    """仅提示不拦截：段落接缝处像是一句话被空行断开。"""
+    spans = split_paragraph_spans(value)
+    if len(spans) < 2:
+        return []
+    warnings: list[str] = []
+    for i, (text, _linked) in enumerate(spans[:-1]):
+        body = text.strip()
+        if not body:
+            continue
+        if not body.endswith(tuple(PARAGRAPH_END)):
+            warnings.append(
+                f"{field} 第 {i + 1} 段末尾「{body[-12:]}」没有句末标点：请确认是有意分段（该段请以标点收尾），"
+                "还是软换行后误留了空行"
+            )
+    return warnings
 
 
 def validate_book(book: dict) -> tuple[list[str], list[str]]:
@@ -1315,6 +1446,11 @@ def validate_book(book: dict) -> tuple[list[str], list[str]]:
             n = text_len(value)
             if n < lo or n > hi:
                 errors.append(f"{prefix} {key} 长度 {n} 不在 {lo}–{hi} 字之间")
+            if key in PARAGRAPH_FIELDS:
+                for issue in paragraph_issues(value):
+                    errors.append(f"{prefix} {key} {issue}")
+                for note in paragraph_warnings(value, key):
+                    warnings.append(f"{prefix} {note}")
         title = str(chapter.get("title", ""))
         if title in seen_titles:
             errors.append(f"{prefix} 标题重复：{title}")
@@ -1627,12 +1763,12 @@ def render_chapter(chapter: dict, index: int, total: int, category: str = "") ->
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>读懂这一章</b><span class="layer-hint">读完收起这一段，试着用自己的话讲一遍</span></summary>
-            <p class="body-text">{esc(chapter["body"])}</p>
+            {render_paragraphs(chapter["body"])}
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">比较容易混淆的说法，看看结论在什么情况下成立</span></summary>
             <div class="layer-third-body">
-              <div class="deep-dive"><span class="deep-dive-tag">{esc(lens["deep"])}</span><p>{esc(chapter["deepDive"])}</p></div>
+              <div class="deep-dive"><span class="deep-dive-tag">{esc(lens["deep"])}</span>{render_paragraphs(chapter["deepDive"], indent="", cls=None)}</div>
               <div class="compare" data-compare>
                 <p class="compare-kicker">对比下面两个例子</p>
                 <div class="compare-cases">

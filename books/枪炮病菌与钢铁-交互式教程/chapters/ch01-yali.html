@@ -32,6 +32,7 @@
 .c01-hit { color: var(--dian); font-weight: 700; }
 .c01-miss { color: var(--zhu); font-weight: 700; }
 .c01-off { display: none; }
+.c01-conclusion:not(.c01-off) { display: block; }
 .c01-conclusion { margin-top: 16px; padding: 15px 16px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--jin-soft) 30%, var(--card)); }
 .c01-conclusion h4 { margin: 0 0 8px; font-size: 15px; }
 .c01-conclusion p { margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
@@ -92,13 +93,13 @@
 
 <div class="toolcard" data-label="工具卡">
 <h3>两本账：近因与终极因</h3>
-<p class="mini">戴蒙德全书的核心动作，是把「近因」和「终极因」分开。近因是事件现场直接起作用的东西：钢刀、马匹、火器、病菌、情报、组织。终极因是让这些东西出现在现场、并且只出现在一方的长期条件：可驯化的动植物、大陆轴线、人口规模、人畜共处。分拣时请反复问一句：<b>如果没有更早的那一层条件，这一项还会存在吗？</b></p>
+<p class="mini">分拣前只记一条规则：<b>近因</b>是现场直接起作用的因素，<b>终极因</b>是让它在现场长期只出现在一方的条件。分不清时问一句：没有更早的那一层条件，这一项还会在场吗？</p>
 </div>
 
 <div class="case">
 <div class="case-meta"><span>本案卷宗</span><span>EXHIBIT 01 · 教学转述</span></div>
 <p class="quote">1532 年 11 月 16 日，秘鲁高原的卡哈马卡广场。皮萨罗带着约 168 名西班牙人，面对刚刚赢下内战、统率数万军队的印加皇帝阿塔瓦尔帕。</p>
-<p>几小时后，皇帝成了俘虏，西班牙人几乎没有损失。现场起作用的是钢剑、钢甲、马匹与火器——但这些东西为什么在西班牙人手里，而不在印加人手里？</p>
+<p>几小时后，皇帝成了俘虏，西班牙人几乎没有损失。钢剑、钢甲、战马、火器与天花都倒向了同一边。</p>
 </div>
 
 <div class="predict-prompt">
@@ -153,7 +154,7 @@
 </div>
 </div>
 
-<div class="wb-conclusion c01-off" id="c01-conclusion"><span class="wc-label">观察结论</span><p class="wc-text">近因八张、终极因四张；两组并不互斥，后者解释前者从哪来。</p></div>
+<div class="wb-conclusion" id="c01-conclusion"><span class="wc-label">观察结论</span><p class="wc-text">近因八张、终极因四张；两组并不互斥，后者解释前者从哪来。</p></div>
 
 <p class="station-note"><b>关键区分：</b>「近因」不是假原因——钢剑确实杀了人，病菌确实杀了更多人；它只是不完整。反过来，「终极因」也不是唯一原因，更不是宿命：地理设定的是概率与约束，不是剧本。把终极因当借口，和把近因当全部解释，是同一种懒惰。</p>
 </div>
@@ -305,7 +306,7 @@
     var m = item.querySelector(".c01-mark");
     if (m) m.parentNode.removeChild(m);
   }
-  function clearAllMarks() { items().forEach(clearMarks); feedback.className = "wb-feedback"; feedback.innerHTML = ""; conclusion.classList.add("c01-off"); }
+  function clearAllMarks() { items().forEach(clearMarks); feedback.className = "wb-feedback"; feedback.innerHTML = ""; conclusion.classList.remove("c01-off"); }
   function refreshButtons() { submit.disabled = countPlaced() < items().length; }
   function clearSelection() {
     items().forEach(function (it) { it.classList.remove("picked"); });
@@ -391,7 +392,7 @@
       conclusion.classList.remove("c01-off");
       hint.textContent = "全部分对。看一眼观察结论，再进正文。";
     } else {
-      conclusion.classList.add("c01-off");
+      conclusion.classList.remove("c01-off");
       hint.textContent = "可以先取回标红的卡，重新判断。";
     }
   });

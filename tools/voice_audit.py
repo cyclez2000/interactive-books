@@ -273,7 +273,11 @@ def audit_commons(book_dir: Path) -> ChapterResult:
             res.add("critical", "commons_chapter_title", f"{cid} 缺少章节标题")
         for key, xp, minimum, label in part_checks:
             nodes = sec.xpath(xp)
-            n = compact_len(nodes[0]) if nodes else 0
+            # 通识长正文允许拆成多个 .body-text / .deep-dive 段落：累计该部件全部段落的去空白字数。
+            if key in ("body", "deep") and len(nodes) > 1:
+                n = sum(compact_len(node) for node in nodes)
+            else:
+                n = compact_len(nodes[0]) if nodes else 0
             if n < minimum:
                 res.add("critical", "commons_part", f"{cid} 缺少或过短：{label}（{n} 字，至少 {minimum}）")
         deep_count += int(bool(sec.xpath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' deep-dive ')]")))
