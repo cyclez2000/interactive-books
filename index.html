@@ -294,8 +294,8 @@
     .card-foot { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--accent); }
     .book-guide summary { display: flex; width: fit-content; min-height: 44px; align-items: center; cursor: pointer; color: var(--muted); font-size: 13px; }
     .book-guide summary::-webkit-details-marker { display: none; }
-    .card-learn-meta { font-size: 14px; line-height: 1.8; }
-    .card-learn-meta b { color: var(--accent); margin-right: .65em; }
+    .card-learn-meta { font-size: 0.9375rem; line-height: 1.8; }
+    .card-learn-meta b { display: block; color: var(--accent); font-size: 0.875rem; }
     .card-learn-meta p { margin: 0 0 10px; }
     @media (hover: hover) {
       .book-link:hover .edition { transform: translateY(-3px); }
@@ -1225,13 +1225,14 @@
           </div>`;
         item.appendChild(a);
         if (learnMeta) {
+          const formatGoals = items => escapeHtml(items.map(item => item.trim().replace(/[。；]+$/, "")).join("；") + "。");
           const guide = document.createElement("details");
           guide.className = "book-guide";
           guide.innerHTML = `<summary aria-label="《${b.name}》15 分钟导读"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 2 2 4V18Q7 16 12 20Q17 16 22 18V4Q17 2 12 6V20"/></svg>15 分钟导读</summary>
             <div class="card-learn-meta">
-              <p><b>学完能</b>${escapeHtml(learnMeta.outcomes.join("；"))}</p>
-              <p><b>开始前</b>${escapeHtml(learnMeta.prerequisites.join("；"))}</p>
-              <p><b>15 分钟</b>${escapeHtml(learnMeta.first15)}</p>
+              <p><b>学完能做什么</b>${formatGoals(learnMeta.outcomes)}</p>
+              <p><b>开始前的准备</b>${formatGoals(learnMeta.prerequisites)}</p>
+              <p><b>只有 15 分钟怎么读</b>${escapeHtml(learnMeta.first15)}</p>
               <div>${escapeHtml(b.desc)}</div>
             </div>`;
           item.appendChild(guide);

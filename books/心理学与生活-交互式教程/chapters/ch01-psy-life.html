@@ -40,8 +40,10 @@
       <h2 class="fig-title">六视角棱镜 — 同一段行为，六种解释</h2>
       <span class="fig-sub">BIOLOGICAL · EVOLUTIONARY · PSYCHODYNAMIC · BEHAVIORAL · COGNITIVE · SOCIOCULTURAL</span>
     </div>
-    <div class="predict-prompt"><span class="pp-label">先猜后拉</span><p>先选「夜路上的脚步声」，只看<b>生物</b>观点，记下它最先提到的那套生理反应；再猜：切到<b>认知</b>观点，它会把同一阵心跳归给身体，还是归给你脑中那句「有人跟着我」？逐一点开六个视角，再核对你的猜测。</p></div><div class="fig-body">
+    <div class="predict-prompt"><span class="pp-label">先猜再试</span><p>选「夜路上的脚步声」，看看<b>生物</b>观点提到了哪些身体反应。再猜一猜，换成<b>认知</b>观点，它会怎样解释同一阵心跳？点选下方的六种观点，比较它们各自关心的问题。</p></div>
+    <div class="fig-body prism-body">
       <canvas id="prism" aria-label="三维棱镜：一束光从左面射入，折射成六道不同颜色的光线，代表六种心理学观点；光脉冲沿光路循环，点某一道光或拖动可换视角"></canvas>
+      <output id="prismSelection"></output>
       <div class="fig-ctl" style="border-top:0;padding-top:16px">
         <div class="pills" id="behRow" role="group" aria-label="选择一段行为">
           <button class="pill" type="button" data-b="b1" aria-pressed="true">夜路上的脚步声</button>
@@ -59,7 +61,7 @@
       </div>
       <div class="callout" id="perspCard" style="max-width:46em;margin:8px auto 16px">
         <span class="tag" id="pcTag">生物观点 · Biological</span>
-        <p id="pcB" style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0 0 8px"></p>
+        <p id="pcB" style="font-family:var(--font-mono);font-size:14px;color:var(--ink-2);margin:0 0 8px"></p>
         <p><b id="pcQ">核心提问：—</b></p>
         <p id="pcText">—</p>
       </div>
@@ -325,12 +327,13 @@
     const p = PERSPECTIVES.filter(function (x) { return x.id === per; })[0];
     const b = BEHAVIORS.filter(function (x) { return x.id === beh; })[0];
     card.style.borderLeftColor = p.color;
-    pcTag.style.color = p.color;
+    pcTag.style.color = "color-mix(in srgb, " + p.color + " 35%, var(--ink))";
     pcTag.textContent = p.name + " · " + p.en;
     pcB.textContent = "当前行为：" + b.short;
     pcQ.textContent = "核心提问：" + p.q;
     pcText.textContent = TEXT[beh][per];
     labBeh.text(b.short);
+    document.getElementById("prismSelection").textContent = b.label + " · " + p.name;
     rays.forEach(function (r, i) {
       const on = r.p.id === per;
       r.ray.material.opacity = on ? 0.95 : 0.2;

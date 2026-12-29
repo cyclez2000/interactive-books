@@ -173,6 +173,7 @@ def validate_pack(pack: dict[str, Any], expected_dir: str, expected_chapters: in
             _text(errors, f"{where}.practice.guided", practice.get("guided"), 25, 105)
             _no_redundant_prefix(errors, f"{where}.practice.guided", practice.get("guided"), ("半独立练习", "半独立"))
             _text(errors, f"{where}.practice.guidedReference", practice.get("guidedReference"), 30, 115)
+            _no_redundant_prefix(errors, f"{where}.practice.guidedReference", practice.get("guidedReference"), ("参考补全", "参考答案", "参考"))
             _text(errors, f"{where}.practice.transfer", practice.get("transfer"), 28, 110)
             _no_redundant_prefix(errors, f"{where}.practice.transfer", practice.get("transfer"), ("独立挑战", "独立"))
             _text(errors, f"{where}.practice.transferReference", practice.get("transferReference"), 40, 135)

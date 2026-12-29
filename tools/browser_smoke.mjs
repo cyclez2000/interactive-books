@@ -483,7 +483,10 @@ async function main() {
             checks: document.querySelectorAll('.quickcheck').length,
             deepDives: document.querySelectorAll('.deep-dive').length,
             boundaries: document.querySelectorAll('.boundary').length,
-            deepFilled: [...document.querySelectorAll('.deep-dive p')].every(el => el.textContent.trim().length >= 80),
+            deepFilled: [...document.querySelectorAll('.deep-dive')].every(section => {
+              const paragraphs = [...section.querySelectorAll('p')].map(el => el.textContent.trim());
+              return paragraphs.every(Boolean) && paragraphs.join('').replace(/\\s/g, '').length >= 100;
+            }),
             boundaryFilled: [...document.querySelectorAll('.boundary p')].every(el => el.textContent.trim().length >= 30),
             chip: document.getElementById('progressChip')?.textContent || '',
             shelf: !!document.querySelector('[data-ib-shelf-link]'),
@@ -1293,7 +1296,10 @@ async function main() {
         const choices = [...opening.querySelectorAll('.opening-choice')];
         choices[0].click();
         const reveal = opening.querySelector('.opening-reveal');
+        const example = document.querySelector('#ch1 .layer-first');
+        const topbar = document.querySelector('.topbar');
         return {
+          exampleClearance: parseFloat(getComputedStyle(example).scrollMarginTop) - topbar.getBoundingClientRect().height,
           found: !!opening, qTop: Math.round(qr.top), vh: window.innerHeight, tocOpen: toc.open, visible,
           choiceCount: choices.length, revealShown: !reveal.hidden,
           plain: opening.querySelector('.opening-plain')?.textContent || '',
@@ -1302,6 +1308,7 @@ async function main() {
       })()`);
       check("390px 通识精读首屏：一个问题三选一、目录收起、只聚焦一站且问题在首屏", cl.errs.length === 0 && mobileEntry.found && mobileEntry.qTop < mobileEntry.vh && mobileEntry.choiceCount === 3 && mobileEntry.revealShown && mobileEntry.plain.length > 15 && !mobileEntry.tocOpen && mobileEntry.visible.length === 1 && mobileEntry.visible[0] === 'ch1' && mobileEntry.overflow <= 0, JSON.stringify(mobileEntry));
 
+      check("接着看例子：首行与吸顶导航之间保留空隙", mobileEntry.exampleClearance >= 11, JSON.stringify(mobileEntry));
       const commonState = await evalJs(`(() => {
         const q = window.COMMONS_BOOK.chapters[0];
         const form = document.querySelector('.quickcheck[data-chapter="ch1"]');
@@ -1335,7 +1342,7 @@ async function main() {
         };
       })()`);
       check("通识精读：答对理解题记为已理解，提交迁移练习记为能应用", commonState.applied && commonState.textLen >= 20 && commonState.criteria.filter(Boolean).length === 2 && commonState.stages.understood === '1' && commonState.stages.apply === '1' && commonState.stages.read === '0' && commonState.stages.solid === '0' && commonState.understoodChip.includes('1 / 8') && commonState.saveStatus.includes('已保存'), JSON.stringify(commonState));
-      check("通识精读：辨析判准可展开，答对后复习卡排到次日且不冒充已巩固", commonState.compareShown && commonState.compareText.includes('判准') && commonState.cardReviews === 0 && commonState.cardDueIn > 20 * 3600 * 1000 && commonState.cardDueIn < 28 * 3600 * 1000, JSON.stringify({ compareShown: commonState.compareShown, dueIn: commonState.cardDueIn, reviews: commonState.cardReviews }));
+      check("通识精读：辨析判准可展开，答对后复习卡排到次日且不冒充已巩固", commonState.compareShown && commonState.compareText.startsWith('判断依据：') && commonState.compareText.length > 30 && commonState.cardReviews === 0 && commonState.cardDueIn > 20 * 3600 * 1000 && commonState.cardDueIn < 28 * 3600 * 1000, JSON.stringify({ compareShown: commonState.compareShown, dueIn: commonState.cardDueIn, reviews: commonState.cardReviews }));
 
       const readStep = await evalJs(`(() => {
         document.querySelector('#ch1 .station-next').click();

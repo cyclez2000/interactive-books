@@ -8,9 +8,11 @@
   --ibl-bg: #fffdf8;
   --ibl-soft: #f6f1e7;
   --ibl-ink: #24282e;
-  --ibl-muted: #6b7280;
+  --ibl-muted: #555e6a;
   --ibl-line: #e4dccd;
-  --ibl-accent: var(--accent, var(--gold, var(--indigo, #8a5a2b)));
+  /* 部分书用浅金色做装饰。文字和实心按钮向本主题的墨色靠拢。 */
+  --ibl-brand: var(--accent, var(--gold, var(--indigo, #8a5a2b)));
+  --ibl-accent: color-mix(in srgb, var(--ibl-brand) 45%, var(--ibl-ink));
   --ibl-accent-bg: rgba(138, 90, 43, 0.09);
   --ibl-ok: #256b4a;
   --ibl-ok-bg: #e7f3ec;
@@ -37,7 +39,7 @@
   --ibl-ink: #e8eaed;
   --ibl-muted: #9ca7b3;
   --ibl-line: #353e4a;
-  --ibl-accent: var(--accent, #d6a35c);
+  --ibl-accent: color-mix(in srgb, var(--ibl-brand) 36%, var(--ibl-ink));
   --ibl-accent-bg: rgba(214, 163, 92, 0.13);
   --ibl-ok: #6acb99;
   --ibl-ok-bg: #173126;
@@ -53,7 +55,7 @@
 }
 .ib-l-sheet {
   margin: 0 auto 24px;
-  width: min(100%, 940px);
+  width: min(100%, 52rem);
   border: 1px solid color-mix(in srgb, var(--ibl-accent) 34%, var(--ibl-line));
   border-radius: 14px;
   background:
@@ -70,7 +72,7 @@
   min-height: 50px;
   padding: 12px 16px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 0.9375rem;
   font-weight: 750;
   list-style: none;
 }
@@ -79,7 +81,7 @@
   content: "展开";
   margin-left: auto;
   color: var(--ibl-accent);
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .ib-l-sheet[open] > summary::after { content: "收起"; }
@@ -96,12 +98,20 @@
 }
 .ib-l-summary-stages {
   color: var(--ibl-muted);
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 450;
 }
 .ib-l-sheet-body,
-.ib-l-dialog-body { padding: 16px; }
-.ib-l-body { display: grid; gap: 14px; }
+.ib-l-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.ib-l-sheet :is(.ib-l-opening, .ib-l-compare, .ib-l-step, .ib-l-recall) {
+  scroll-margin-top: calc(var(--ib-topbar-height, 60px) + 12px);
+}
 .ib-l-head {
   display: flex;
   align-items: center;
@@ -111,7 +121,7 @@
 }
 .ib-l-progress {
   color: var(--ibl-accent);
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -123,7 +133,7 @@
   background: var(--ibl-bg);
   color: var(--ibl-ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 .ib-l-read-btn.is-read {
@@ -140,9 +150,9 @@
 .ib-l-kicker {
   margin: 0 0 5px;
   color: var(--ibl-accent);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
 }
 .ib-l-question {
   margin: 0;
@@ -166,7 +176,7 @@
   background: var(--ibl-bg);
   color: var(--ibl-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -182,7 +192,7 @@
   padding-top: 11px;
   border-top: 1px dashed var(--ibl-line);
 }
-.ib-l-reveal p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.85; }
+.ib-l-reveal p { margin: 0 0 8px; font-size: max(1rem, 16px); line-height: 1.85; }
 .ib-l-plain {
   padding: 9px 11px;
   border-left: 3px solid var(--ibl-accent);
@@ -212,12 +222,12 @@
   border-radius: 9px;
   background: var(--ibl-bg);
 }
-.ib-l-case p { margin: 0; font-size: 13px; line-height: 1.75; }
+.ib-l-case p { margin: 0; font-size: max(1rem, 16px); line-height: 1.75; }
 .ib-l-tag {
   display: block;
   margin-bottom: 3px;
   color: var(--ibl-accent);
-  font-size: 11.5px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .ib-l-link {
@@ -228,7 +238,7 @@
   background: transparent;
   color: var(--ibl-accent);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 0.9375rem;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -241,11 +251,10 @@
   border-left: 3px solid var(--ibl-ok);
   border-radius: 0 8px 8px 0;
   background: var(--ibl-ok-bg);
-  font-size: 13px;
+  font-size: max(1rem, 16px);
   line-height: 1.8;
 }
-.ib-l-distinction b { color: var(--ibl-ok); }
-.ib-l-practice { display: grid; gap: 12px; }
+.ib-l-practice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ib-l-step {
   display: flex;
   align-items: flex-start;
@@ -272,16 +281,16 @@
 .ib-l-step h4 {
   margin: 0 0 4px;
   color: var(--ibl-ink);
-  font-size: 13.5px;
+  font-size: max(1rem, 16px);
   font-weight: 800;
 }
-.ib-l-step p { margin: 0 0 7px; font-size: 13.5px; line-height: 1.85; }
+.ib-l-step p { margin: 0 0 7px; font-size: max(1rem, 16px); line-height: 1.85; }
 .ib-l-sub { margin: 4px 0 0; }
 .ib-l-sub summary {
   min-height: 34px;
   padding: 3px 0;
   color: var(--ibl-accent);
-  font-size: 12.5px;
+  font-size: 0.9375rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -302,7 +311,7 @@
   background: var(--ibl-soft);
   color: var(--ibl-ink);
   font: inherit;
-  font-size: 14px;
+  font-size: max(1rem, 16px);
   line-height: 1.8;
   resize: vertical;
 }
@@ -327,7 +336,7 @@
   margin-bottom: 4px;
   padding: 0;
   color: var(--ibl-muted);
-  font-size: 11.5px;
+  font-size: 0.875rem;
 }
 .ib-l-check {
   display: flex;
@@ -335,7 +344,7 @@
   gap: 7px;
   min-height: 30px;
   padding: 3px 0;
-  font-size: 13px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   cursor: pointer;
 }
@@ -361,7 +370,7 @@
   background: var(--ibl-accent);
   color: var(--ibl-bg);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -373,7 +382,7 @@
   min-height: 1.4em;
   margin: 6px 0 0;
   color: var(--ibl-muted);
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1.65;
 }
 .ib-l-status.is-ok { color: var(--ibl-ok); }
@@ -397,7 +406,7 @@
   background: var(--ibl-bg);
   color: var(--ibl-ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -408,7 +417,7 @@
   border-left: 3px solid var(--ibl-accent);
   border-radius: 0 8px 8px 0;
   background: var(--ibl-accent-bg);
-  font-size: 13px;
+  font-size: max(1rem, 16px);
   line-height: 1.8;
 }
 .ib-l-reference b { color: var(--ibl-accent); }
@@ -418,7 +427,7 @@
 }
 .ib-l-recall-q {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: max(1rem, 16px);
   font-weight: 650;
   line-height: 1.75;
 }
@@ -427,8 +436,8 @@
   padding-top: 9px;
   border-top: 1px dashed var(--ibl-line);
 }
-.ib-l-answer p { margin: 0 0 7px; font-size: 13.5px; line-height: 1.85; }
-.ib-l-note { color: var(--ibl-muted); font-size: 12px !important; }
+.ib-l-answer p { margin: 0 0 7px; font-size: max(1rem, 16px); line-height: 1.85; }
+.ib-l-note { color: var(--ibl-muted); font-size: 0.875rem !important; }
 .ib-l-evidence {
   padding: 0 2px;
 }
@@ -436,13 +445,13 @@
   min-height: 36px;
   padding: 6px 0;
   color: var(--ibl-muted);
-  font-size: 12px;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 .ib-l-evidence ul {
   margin: 4px 0 0;
   padding-left: 18px;
-  font-size: 12.5px;
+  font-size: 0.9375rem;
   line-height: 1.8;
 }
 .ib-l-evidence li { margin-bottom: 4px; }
@@ -526,10 +535,16 @@
 }
 
 @media (max-width: 680px) {
-  .ib-l-sheet { margin-left: 12px; margin-right: 12px; width: auto; border-radius: 12px; }
+  .ib-l-sheet { width: 100%; border-radius: 12px; }
   .ib-l-sheet-body,
-  .ib-l-dialog-body { padding: 12px; }
-  .ib-l-summary-stages { flex-basis: 100%; }
+  .ib-l-dialog-body { padding: 10px; }
+  .ib-l-card, .ib-l-practice, .ib-l-recall { padding: 12px; }
+  .ib-l-compare { background: none; border: 0; padding: 0; }
+  .ib-l-case { background: var(--ibl-soft); }
+  .ib-l-step { display: block; }
+  .ib-l-stepno { float: left; margin: 2px 8px 0 0; }
+  .ib-l-step h4 { line-height: 1.75; margin-bottom: 8px; }
+  .ib-l-summary-stages { flex-basis: 100%; order: 1; }
   .ib-l-opening { padding: 12px; }
   .ib-l-choices { flex-direction: column; align-items: stretch; }
   .ib-l-choice { width: 100%; min-height: 44px; }
@@ -553,8 +568,8 @@
     border-radius: 14px;
   }
   .ib-l-dialog-head { padding: 11px 12px 10px; }
-  .ib-l-select { width: 100%; max-width: 72vw; font-size: 16px; }
-  .ib-l-textarea { font-size: 16px; }
+  .ib-l-dialog-head > div { min-width: 0; flex: 1; }
+  .ib-l-select { width: 100%; font-size: max(1rem, 16px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ib-l-sheet,

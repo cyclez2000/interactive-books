@@ -722,28 +722,28 @@
         '<button type="button" class="ib-l-read-btn' + (read ? " is-read" : "") + '" data-mark-read>' + (read ? "✓ 已读" : "标记本课已读") + "</button>" +
       "</div>" +
       '<div class="ib-l-opening">' +
-        '<p class="ib-l-kicker">开始前 · 先凭生活经验判断</p>' +
+        '<p class="ib-l-kicker">凭直觉选一项，这题不计分</p>' +
         '<h3 class="ib-l-question">' + esc(opening.question) + "</h3>" +
-        '<div class="ib-l-choices" role="group" aria-label="凭直觉选一个，没有标准答案">' + cards.join("") + "</div>" +
-        '<div class="ib-l-reveal" hidden><p>' + esc(opening.reveal) + '</p><p class="ib-l-plain"><b>一句话先看懂：</b>' + esc(plainText) + "</p></div>" +
+        '<div class="ib-l-choices" role="group" aria-label="凭直觉选一项，不计分">' + cards.join("") + "</div>" +
+        '<div class="ib-l-reveal" hidden><p>' + esc(opening.reveal) + '</p><p class="ib-l-plain"><b>要点：</b>' + esc(plainText) + "</p></div>" +
       "</div>" +
       '<div class="ib-l-card ib-l-compare">' +
-        '<p class="ib-l-kicker">这两个有什么区别？</p>' +
+        '<p class="ib-l-kicker">对比下面两个例子</p>' +
         '<div class="ib-l-compare-grid">' +
           '<div class="ib-l-case"><span class="ib-l-tag">' + esc(compare.aLabel) + "</span><p>" + esc(compare.aCase) + "</p></div>" +
           '<div class="ib-l-case"><span class="ib-l-tag">' + esc(compare.bLabel) + "</span><p>" + esc(compare.bCase) + "</p></div>" +
         "</div>" +
         '<button type="button" class="ib-l-link" data-compare-toggle aria-expanded="false">看看两者差在哪儿</button>' +
-        '<p class="ib-l-distinction" hidden><b>判准：</b>' + esc(compare.distinction) + "</p>" +
+        '<p class="ib-l-distinction" hidden>' + esc(compare.distinction) + "</p>" +
       "</div>" +
       '<div class="ib-l-practice">' +
-        '<div class="ib-l-step"><span class="ib-l-stepno">①</span><div><h4>完整示范</h4><p>' + esc(demoText) + "</p></div></div>" +
-        '<div class="ib-l-step"><span class="ib-l-stepno">②</span><div><h4>半独立练习</h4><p>' + esc(guidedText) + "</p>" +
-          '<details class="ib-l-sub"><summary>填完再看参考答案</summary><p>' + esc(practice.guidedReference) + "</p></details></div></div>" +
-        '<div class="ib-l-step"><span class="ib-l-stepno">③</span><div><h4>独立挑战</h4><p>' + esc(transferText) + "</p>" +
+        '<div class="ib-l-step"><span class="ib-l-stepno">1</span><div><h4>先看示范</h4><p>' + esc(demoText) + "</p></div></div>" +
+        '<div class="ib-l-step"><span class="ib-l-stepno">2</span><div><h4>跟着提示想一想</h4><p>' + esc(guidedText) + "</p>" +
+          '<details class="ib-l-sub"><summary>想好后，看看参考答案</summary><p>' + esc(practice.guidedReference) + "</p></details></div></div>" +
+        '<div class="ib-l-step"><span class="ib-l-stepno">3</span><div><h4>换个情境，自己试试</h4><p>' + esc(transferText) + "</p>" +
           '<label class="ib-l-sr" for="ib-l-transfer-' + uid + '">我的独立判断</label>' +
           '<textarea class="ib-l-textarea" id="ib-l-transfer-' + uid + '" data-transfer rows="3" placeholder="先写判断，再写理由和成立条件……">' + esc(activeText) + "</textarea>" +
-          '<fieldset class="ib-l-criteria"><legend>对照自己的回答，勾选已经做到的项</legend>' + checks.join("") + "</fieldset>" +
+          '<fieldset class="ib-l-criteria"><legend>对照你的回答，至少勾选符合的一项。</legend>' + checks.join("") + "</fieldset>" +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-save-transfer>保存我的判断</button>' +
           '<button type="button" class="ib-l-link" data-ref-toggle aria-expanded="false">对照参考思路</button></div>' +
           '<p class="ib-l-status" data-transfer-status role="status">' + esc(initialStatus) + "</p>" +
@@ -758,9 +758,9 @@
       '<div class="ib-l-recall">' +
         '<p class="ib-l-kicker">先不看原文，试着回答</p>' +
         '<p class="ib-l-recall-q">' + esc(retrieval.q) + "</p>" +
-        '<div class="ib-l-actions"><button type="button" class="ib-l-link" data-answer-toggle aria-expanded="false">先回忆，再看要点</button></div>' +
+        '<div class="ib-l-actions"><button type="button" class="ib-l-link" data-answer-toggle aria-expanded="false">查看要点</button></div>' +
         '<div class="ib-l-answer" data-answer hidden><p>' + esc(retrieval.a) + "</p>" +
-          '<p class="ib-l-note">对照要点，选出刚才的作答情况。提前练习只做记录。到了复习时间还能答对，才算“已巩固”。没答上来的题会提前安排复习。</p>' +
+          '<p class="ib-l-note">对照要点，选出刚才的作答情况。到期复习时答对，才算“已巩固”。提前答对只做记录，没答上来会提前复习。</p>' +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-rate="correct">我答对了</button>' +
           '<button type="button" class="ib-l-link" data-rate="wrong">没答上来</button></div>' +
           '<p class="ib-l-status" data-rate-status role="status"></p>' +
@@ -935,7 +935,7 @@
         var show = answer.hidden;
         answer.hidden = !show;
         answerBtn.setAttribute("aria-expanded", show ? "true" : "false");
-        answerBtn.textContent = show ? "收起要点" : "先回忆，再看要点";
+        answerBtn.textContent = show ? "收起要点" : "查看要点";
         answerBtn.hidden = show;
       });
     }
@@ -975,7 +975,7 @@
     details.id = "ib-learn-sheet";
     details.innerHTML =
       '<summary><span class="ib-l-sheet-icon" aria-hidden="true">✎</span><span>本课学习单</span>' +
-      '<span class="ib-l-summary-stages">先猜 → 辨析 → 示范 → 独立挑战 → 回忆</span></summary>' +
+      '<span class="ib-l-summary-stages">对比例子，练习判断，回忆要点</span></summary>' +
       '<div class="ib-l-sheet-body"></div>';
     if (opener && opener.parentNode === main) opener.insertAdjacentElement("afterend", details);
     else if (opener && opener.parentNode) opener.parentNode.insertBefore(details, opener.nextSibling);
