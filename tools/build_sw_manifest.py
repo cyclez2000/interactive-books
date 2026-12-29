@@ -20,6 +20,10 @@ ASSET_ROOT = ROOT / "assets"
 TEXT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".md", ".webmanifest", ".xml"}
 
 SHELL = [
+    "./assets/shelf-landscape.png",
+    "./assets/three-css.min.js",
+    "./assets/shelf.js",
+    "./assets/shelf.css",
     "./index.html",
     "./learn.html",
     "./manifest.webmanifest",

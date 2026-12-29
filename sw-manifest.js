@@ -1,8 +1,12 @@
 /* 自动生成，请勿手改。来源：tools/build_sw_manifest.py */
 self.IB_SW_MANIFEST = {
-  "version": "1d4093771f448394",
+  "version": "9a6b518841a989da",
   "books": 66,
   "shell": [
+    "./assets/shelf-landscape.png",
+    "./assets/three-css.min.js",
+    "./assets/shelf.js",
+    "./assets/shelf.css",
     "./index.html",
     "./learn.html",
     "./manifest.webmanifest",
@@ -26,6 +30,11 @@ self.IB_SW_MANIFEST = {
     "./assets/icons/icon.svg",
     "./assets/learn-hub.css",
     "./assets/learning-catalog.js",
+    "./assets/shelf-landscape.png",
+    "./assets/shelf.css",
+    "./assets/shelf.js",
+    "./assets/three-LICENSE.txt",
+    "./assets/three-css.min.js",
     "./books/一课经济学-交互式教程/README.md",
     "./books/一课经济学-交互式教程/assets/ib-bridge.js",
     "./books/一课经济学-交互式教程/assets/ib-experience.css",

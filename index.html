@@ -660,18 +660,26 @@
     }
   </style>
   <link rel="stylesheet" href="./assets/learn-hub.css">
+  <link rel="stylesheet" href="./assets/shelf.css">
+  <script src="./assets/three-css.min.js"></script>
+  <script src="./assets/shelf.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./index.html">
-        <span class="brand-mark">书</span>
-        <span>交互式书房<span class="brand-sub"> · Interactive Books</span></span>
+        <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 2 2 4V18Q7 16 12 20Q17 16 22 18V4Q17 2 12 6V20M5 8L9 9.5M19 8L15 9.5"/></svg>
+        <span>交互式书房</span>
       </a>
+      <div class="search-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input class="search-input" id="searchInput" type="search" aria-label="搜索书名、作者或关键词" placeholder="搜索书名、作者或关键词" autocomplete="off">
+        <span class="kbd-hint" aria-hidden="true">/</span>
+      </div>
       <div class="top-actions">
-        <a class="btn" id="learnCenterBtn" href="./learn.html">复习中心 <span class="notes-badge" id="dueBadge">0</span></a>
-        <button class="btn" id="notesBtn" type="button">手记 <span class="notes-badge" id="notesCount">0</span></button>
-        <button class="btn" id="themeBtn" type="button">夜读</button>
+        <a class="btn" id="learnCenterBtn" href="./learn.html"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5V10H8M3.5 10A9 9 0 1 1 4 16M12 7V12L16 14"/></svg>复习中心 <span class="notes-badge" id="dueBadge">0</span></a>
+        <button class="btn" id="notesBtn" type="button"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V12M17 4L20 7M10 11L18 3Q21 1 22 5L13 14L9 15Z"/></svg>手记 <span class="notes-badge" id="notesCount">0</span></button>
+        <button class="btn" id="themeBtn" type="button"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"/></svg><span>夜读</span></button>
         <details class="more-tools">
           <summary>更多</summary>
           <div>
@@ -685,45 +693,17 @@
   </header>
 
   <main class="wrap">
+    <div class="shelf-heading">
     <section class="hero">
       <h1>我的书架</h1>
       <span class="count-pill" id="countPill" role="status"></span>
-      <div class="search-wrap">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input class="search-input" id="searchInput" type="search" aria-label="搜索书名、作者或关键词" placeholder="搜索书名、作者或关键词" autocomplete="off">
-        <span class="kbd-hint" aria-hidden="true">/</span>
-      </div>
-    </section>
-
-    <section class="status-banner" id="statusBanner" aria-label="学习进度概览">
-      <div class="status-stats">
-        <span>总进度：<b id="statDone">0</b> / <b id="statTotal">0</b> 站</span>
-        <div class="status-bar-wrap" aria-hidden="true"><i id="statBar"></i></div>
-        <span>已读 <b id="statRead">0</b> · 通过测验/已练 <b id="statPassed">0</b></span>
-        <span>在读 <b id="statReading">0</b> 本 · 已完成 <b id="statFinished">0</b> 本</span>
-      </div>
-      <div class="status-actions">
-        <a class="btn" id="statusDueBtn" href="./learn.html" style="display:none;">今日到期 <b id="statusDueCount">0</b> 题 →</a>
-        <a class="btn primary" id="continueBtn" href="#" style="display:none;">继续阅读 →</a>
-      </div>
-    </section>
-
-    <section class="controls" aria-label="筛选与搜索">
-      <div class="filter-row">
-        <select id="categoryTabs" aria-label="按类别筛选"></select>
-        <div class="progress-tabs" id="progressTabs" role="group" aria-label="按学习状态筛选">
-          <button class="ptab active" type="button" data-pfilter="all">全部</button>
-          <button class="ptab" type="button" data-pfilter="reading">在读</button>
-          <button class="ptab" type="button" data-pfilter="done">已完成</button>
-        </div>
-      </div>
     </section>
 
     <div class="shelf-hub-strip">
       <section class="shelf-learn" id="routesPanel" aria-labelledby="routesTitle">
         <details class="shelf-fold" id="routesDetails">
           <summary>
-            <span class="shelf-fold-title">按目标选书 <b>6 条路线</b></span>
+            <span class="shelf-fold-title"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10L10 14L9 15L10 10L15 9L14 14L9 15M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 1 1 21.5 12Z"/></svg>按目标选书 <b>6 条路线</b></span>
           </summary>
           <div class="shelf-fold-body">
             <div class="shelf-learn-head">
@@ -741,7 +721,7 @@
       <section class="shelf-learn" id="todayPanel" aria-labelledby="todayTitle">
         <details class="shelf-fold" id="todayDetails">
           <summary>
-            <span class="shelf-fold-title" id="todaySummaryTitle">今日复习 <b id="todaySummaryBadge">3 题热身</b></span>
+            <span class="shelf-fold-title" id="todaySummaryTitle"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M9 15L11 17L15 13"/></svg>今日复习 <b id="todaySummaryBadge">3 题热身</b></span>
           </summary>
           <div class="shelf-fold-body">
             <div class="shelf-learn-head">
@@ -757,6 +737,35 @@
         </details>
       </section>
     </div>
+    </div>
+
+    <section class="status-banner" id="statusBanner" aria-label="学习进度概览">
+      <div class="status-stats">
+        <span>总进度：<b id="statDone">0</b> / <b id="statTotal">0</b> 站</span>
+        <div class="status-bar-wrap" aria-hidden="true"><i id="statBar"></i></div>
+        <span>已读 <b id="statRead">0</b> · 通过测验/已练 <b id="statPassed">0</b></span>
+        <span>在读 <b id="statReading">0</b> 本 · 已完成 <b id="statFinished">0</b> 本</span>
+      </div>
+      <div class="status-actions">
+        <a class="btn" id="statusDueBtn" href="./learn.html" style="display:none;">今日到期 <b id="statusDueCount">0</b> 题 →</a>
+        <a class="btn primary" id="continueBtn" href="#" style="display:none;">继续阅读 →</a>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="筛选与搜索">
+      <div class="filter-row">
+        <select id="categoryTabs" aria-label="按类别筛选"></select>
+        <div hidden id="viewMode" role="group" aria-label="视图切换">
+          <button type="button" aria-label="3D 书架" title="3D 书架"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4H7V20H3ZM10 4H13V20H10ZM15 5L18 4L22 19L19 20Z"/></svg><span>书架</span></button>
+          <button type="button" aria-label="列表视图" title="列表视图"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H5M9 5H21M3 12H5M9 12H21M3 19H5M9 19H21"/></svg><span>列表</span></button>
+        </div>
+        <div class="progress-tabs" id="progressTabs" role="group" aria-label="按学习状态筛选">
+          <button class="ptab active" type="button" data-pfilter="all">全部藏书</button>
+          <button class="ptab" type="button" data-pfilter="reading">在读</button>
+          <button class="ptab" type="button" data-pfilter="done">已完成</button>
+        </div>
+      </div>
+    </section>
 
     <section class="grid" id="bookGrid" aria-label="书目"></section>
   </main>
@@ -1154,7 +1163,7 @@
         `<ellipse cx="56" cy="104" rx="16" ry="43" transform="rotate(${i*14} 56 104)"/>`,
         `<path d="M6 ${100+i*3} Q32 ${49+i*6} 57 ${93+i*3} T108 ${81+i*3}"/>`
       ][n % 5]).join("");
-      return `<span class="edition${book.name.length > 8 ? " long-title" : ""}" style="background-color:${cloth[n % cloth.length]}" aria-hidden="true">
+      return `<span data-edition="${n}" class="edition${book.name.length > 8 ? " long-title" : ""}" style="background-color:${cloth[n % cloth.length]}" aria-hidden="true">
         <span>${escapeHtml(book.name)}</span>
         <svg viewBox="0 0 100 140" fill="none" stroke="currentColor" stroke-width=".85">${motif}</svg>
       </span>`;
@@ -1167,6 +1176,7 @@
       gridEl.innerHTML = "";
 
       if (list.length === 0) {
+        window.mountShelf?.(gridEl);
         gridEl.innerHTML = '<div class="empty">没有找到匹配的书目，试试换个关键词或切换筛选状态吧。</div>';
         return;
       }
@@ -1202,6 +1212,7 @@
           : "";
         const item = document.createElement("article");
         item.className = "card";
+        if (prog.active) item.classList.add("started");
         a.innerHTML = `
           ${bookCover(b)}
           <div class="book-info">
@@ -1216,7 +1227,7 @@
         if (learnMeta) {
           const guide = document.createElement("details");
           guide.className = "book-guide";
-          guide.innerHTML = `<summary aria-label="《${b.name}》15 分钟导读">15 分钟导读</summary>
+          guide.innerHTML = `<summary aria-label="《${b.name}》15 分钟导读"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 2 2 4V18Q7 16 12 20Q17 16 22 18V4Q17 2 12 6V20"/></svg>15 分钟导读</summary>
             <div class="card-learn-meta">
               <p><b>学完能</b>${escapeHtml(learnMeta.outcomes.join("；"))}</p>
               <p><b>开始前</b>${escapeHtml(learnMeta.prerequisites.join("；"))}</p>
@@ -1228,6 +1239,7 @@
         frag.appendChild(item);
       });
       gridEl.appendChild(frag);
+      window.mountShelf?.(gridEl);
     }
 
     searchEl.addEventListener("input", e => {
@@ -1288,7 +1300,10 @@
       document.documentElement.setAttribute("data-ib-theme", theme);
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#14171c" : "#2c5282");
-      themeBtn.textContent = theme === "dark" ? "日间" : "夜读";
+      themeBtn.querySelector("path").setAttribute("d", theme === "dark"
+        ? "M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"
+        : "M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z");
+      themeBtn.querySelector("span").textContent = theme === "dark" ? "日间" : "夜读";
       try { localStorage.setItem("ib-theme", theme); } catch (_) {}
     }
 
@@ -2201,6 +2216,7 @@
 
     function updateNotesBadge() {
       const n = collectNotesSync().length;
+      notesCountEl.classList.toggle("has-count", n > 0);
       notesCountEl.textContent = n > 99 ? "99+" : String(n);
     }
 
@@ -2412,6 +2428,7 @@
         });
       }
       if (badge) {
+        badge.classList.toggle("has-count", due.length > 0);
         badge.textContent = String(due.length);
         badge.title = due.length ? `${due.length} 个知识点今天到期` : "今天没有到期卡片";
       }
