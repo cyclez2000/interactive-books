@@ -370,6 +370,34 @@ textarea:focus-visible {
   min-width: 0;
   --reading-size: clamp(1rem, 0.94rem + 0.2vw, 1.0625rem);
 }
+/* 通识本机保存失败提示：位于 .reading 顶部、全部 .chapter 之外，翻页后依然可见；不遮挡正文/目录。 */
+.ib-commons-save-alert {
+  position: sticky;
+  top: calc(var(--ib-topbar-height, 64px) + 10px);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 42%, var(--line));
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  box-shadow: var(--shadow);
+}
+.ib-commons-save-alert[hidden] { display: none !important; }
+.ib-commons-save-alert-text { margin: 0; }
+.ib-commons-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .chapter :is(.layer, .takeaway, .opening-reveal, .apply-body) {
   font-size: var(--reading-size);
   overflow-wrap: anywhere;
@@ -736,6 +764,34 @@ details.apply-task {
   line-height: 1.8;
   resize: vertical;
 }
+/* 应用练习：提交前即显示的规则提示（至少 20 字 + 至少勾一项自检），附带实时字数。 */
+.apply-rule-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.apply-rule-hint.is-ready { color: var(--ok); }
+.apply-rule-count {
+  margin-left: auto;
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.apply-rule-count.is-ready { color: var(--ok); }
+/* 应用练习保存失败后的恢复按钮组：显隐由 hidden 属性控制，避免内联 display 覆盖 [hidden]。 */
+.apply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.apply-recovery[hidden] { display: none !important; }
 .apply-criteria {
   min-width: 0;
   margin: 12px 0 0;
@@ -1147,6 +1203,7 @@ details.apply-task {
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 20px clamp(10px, 3.6vw, 18px); border-radius: 16px; }
+  .ib-commons-save-alert { padding: 9px 12px; font-size: 0.875rem; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
@@ -1328,7 +1385,9 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">《美的历程》写于二十世纪八十年代初，知识界正在重提人性与文化。李泽厚把远古图腾、青铜器、魏晋诗文、唐宋山水到明清小说的漫长材料，编成一部审美趣味变迁史，钥匙是他造的概念“积淀”。</p>
-            <p class="body-text">具体看：仰韶文化的彩陶上，游鱼、鸟兽、水波经过无数遍描摹提炼，变成旋转的弧线、反复的网格和同心圆；纹样不再照着实物画，却越看越顺眼。李泽厚解释说，原始人反复摹写、跳舞、祭祀，把恐惧、祈愿和节奏感一层层刻进这些线条；到后来的人手里，历史内容褪去了实用意义，只留下可亲的形式。所以“积淀”不是颜料堆在器物表面，也不是个人练成的手感；它说的是社会历史、理性与情感经过漫长实践，沉入人的感官和形式，让某些东西显得“本来就很美”。</p>
+            <p class="body-text">具体看：仰韶文化的彩陶上，游鱼、鸟兽、水波经过无数遍描摹提炼，变成旋转的弧线、反复的网格和同心圆；纹样不再照着实物画，却越看越顺眼。</p>
+            <p class="body-text">李泽厚解释说，原始人反复摹写、跳舞、祭祀，把恐惧、祈愿和节奏感一层层刻进这些线条；到后来的人手里，历史内容褪去了实用意义，只留下可亲的形式。</p>
+            <p class="body-text">所以“积淀”不是颜料堆在器物表面，也不是个人练成的手感；它说的是社会历史、理性与情感经过漫长实践，沉入人的感官和形式，让某些东西显得“本来就很美”。</p>
             <p class="body-text">这套框架借了马克思主义实践论和德国古典哲学的资源，是一种带哲学色彩的宏观解释，不是中立的史料汇编。它擅长把“天然的美感”历史化，代价是概念跨度极大，难以逐项验证。读它要同时听懂两件事：大线索和追问证据。</p>
           </details>
           <details class="layer layer-third">
@@ -1370,7 +1429,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">婚庆公司发现，新人无论懂不懂传统，大多仍觉得大红喜字、锣鼓点子“就该这样”。请用第一章解释这份自然感，并指出个人差异能从哪些地方看出来。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch1-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" aria-describedby="apply-ch1-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我解释了这种自然感背后的历史实践</span></label>
@@ -1424,7 +1484,9 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">“青铜饕餮”一章里，李泽厚不把青铜器只看成精美工艺。他盯着的是商代那些厚重礼器上的兽面纹：巨目突出，獠牙外露，云雷纹铺满器身，对称得近乎森严。按他的解释，这种恐怖感并不只是暴力展示，它凝结着一个时代集体性的权威和难以抗拒的历史力量；人在祭祀与礼制中面对它，恐惧与敬畏、压迫与崇高混在一起，于是有了不同于愉悦的崇高感，他称之为“狞厉的美”。于是青铜器把令人震慑的秩序做成了可感的形象；厚重器身、对称布局和重复纹样，又让这种力量显得稳定、持续。</p>
+                        <p class="body-text">“青铜饕餮”一章里，李泽厚不把青铜器只看成精美工艺。他盯着的是商代那些厚重礼器上的兽面纹：巨目突出，獠牙外露，云雷纹铺满器身，对称得近乎森严。</p>
+            <p class="body-text">按他的解释，这种恐怖感并不只是暴力展示，它凝结着一个时代集体性的权威和难以抗拒的历史力量；人在祭祀与礼制中面对它，恐惧与敬畏、压迫与崇高混在一起，于是有了不同于愉悦的崇高感，他称之为“狞厉的美”。</p>
+            <p class="body-text">于是青铜器把令人震慑的秩序做成了可感的形象；厚重器身、对称布局和重复纹样，又让这种力量显得稳定、持续。</p>
             <p class="body-text">读到周代，调子就变了。西周礼器的兽面纹渐渐褪去利爪巨目，走向规整、理智与人间秩序；春秋战国的器形则更加轻巧灵动，纹饰里涌进了蟠螭、宴乐、攻战的新题材。李泽厚把这条线读成从氏族共同体到理性文明的过程：早期的畏怖与神秘被历史化为礼仪，狞厉随之退场。所以，“狞厉”更像是他给特定时段、特定器物起的一个审美范畴名，而非对残酷的偏爱。</p>
             <p class="body-text">读到这里不必把畏惧误认成崇拜暴力：美感在仪式距离中形成，观看者面对的是高于个体的力量，而不只是一只会吃人的怪兽。</p>
           </details>
@@ -1467,7 +1529,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">学校话剧社要排一场古代祭典的戏，社长想用刺眼白光和突然尖啸吓观众，认为越害怕越有崇高感。按第二章，你会怎样调整并说明理由？</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch2-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" aria-describedby="apply-ch2-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我区分了有形式的敬畏与突袭式惊吓</span></label>
@@ -1522,7 +1585,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">“魏晋风度”一章，李泽厚把目光从器物移向人。汉末以来政局翻覆，礼教权威松动，玄学清谈（围绕老庄与名教的思辨风气）兴起，士人更看重一个人的神采、气度、才情与个性。人物品评成了风尚，《世说新语》常以孤松、玉山、清风、朗月比拟人的风姿，评相貌、评谈吐、评“竹林”中的放达。人物品评又常与乡里声望和仕进机会相连，所以风度并非纯私人趣味。</p>
-            <p class="body-text">书法与诗歌也开始更自觉地追求情感、个性与形式之美。李泽厚用“人的觉醒”和“文的自觉”概括这种变化：人不再只是礼法秩序里的一个身份，也可以成为被欣赏的审美对象；文艺也从教化工具里逐渐显出自身的语言与滋味。魏晋到梁陈的诗文里，感时、伤逝、寄情山水，都比两汉说得更贴近个人。但“觉醒”不是现代个人主义提前到来。它发生在政治险恶、生命短促的处境里，带着逃避、焦虑与无奈；其依据又主要来自士大夫文献，受益者多是精英。把魏晋风度浪漫化成潇洒无忧，会漏掉乱世这一面情绪底色。</p>
+            <p class="body-text">书法与诗歌也开始更自觉地追求情感、个性与形式之美。李泽厚用“人的觉醒”和“文的自觉”概括这种变化：人不再只是礼法秩序里的一个身份，也可以成为被欣赏的审美对象；文艺也从教化工具里逐渐显出自身的语言与滋味。魏晋到梁陈的诗文里，感时、伤逝、寄情山水，都比两汉说得更贴近个人。</p>
+            <p class="body-text">但“觉醒”并不等于现代个人主义提前到来。它发生在政治险恶、生命短促的处境里，带着逃避、焦虑与无奈；其依据又主要来自士大夫文献，受益者多是精英。把魏晋风度浪漫化成潇洒无忧，会漏掉乱世这一面情绪底色。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1563,7 +1627,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">公司茶水间里，同事热议一位新来的设计师“穿搭有品味、说话有趣，一看就有灵气”，却很少有人提他的方案内容。用第三章，你会怎样分析这种对“人”的欣赏？</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch3-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" aria-describedby="apply-ch3-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我指出这种欣赏像魏晋品评的地方</span></label>
@@ -1618,7 +1683,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">书的后半继续铺陈一条长线：盛唐的诗与书法里有开阔、昂扬的音乐性；宋元山水把文人的心境与宇宙感放进丘壑烟云；明清戏曲小说则让人间世的欲望、感伤与批判浮上台面。李泽厚力图说明，这些审美风貌的转变与政治格局、阶层兴替、思想潮流相关，而非天才灵感的偶然后果。</p>
-            <p class="body-text">拿一件作品就能感到这条线怎样被“用”：霍去病墓前的石雕。一块浑圆的巨石稍加雕凿，便成了卧伏的马、匍匐的虎，人物与动物都嵌在山石之中，筋骨粗放，气象雄浑。李泽厚把它读作汉初那股生机勃勃、尚武扩张的时代精神在雕塑上的凝结——就石取材，略加雕琢，恰好显出一种朴拙而有力的美。而同一段历史，他接着从商周的巫术、先秦的理性，一路讲到楚汉的浪漫、盛唐的青春、宋元的文气与明清的世俗感伤。</p>
+            <p class="body-text">拿一件作品就能感到这条线怎样被“用”：霍去病墓前的石雕。一块浑圆的巨石稍加雕凿，便成了卧伏的马、匍匐的虎，人物与动物都嵌在山石之中，筋骨粗放，气象雄浑。李泽厚把它读作汉初那股生机勃勃、尚武扩张的时代精神在雕塑上的凝结——就石取材，略加雕琢，恰好显出一种朴拙而有力的美。</p>
+            <p class="body-text">而同一段历史，他接着从商周的巫术、先秦的理性，一路讲到楚汉的浪漫、盛唐的青春、宋元的文气与明清的世俗感伤。</p>
             <p class="body-text">这份整体感是它的魅力，也是它的风险：几百年、无数媒介的材料被收进一条“历程”，容易让复杂的因果显得过于顺滑。经济、社会的变化很少直接决定某一种风格，中间还有画院、科举、市场、出版、赞助与读者等环节。他的“积淀”是哲学上的总体提法，不是可逐项验证的因果机制。把它当一张有洞见的路线图，再用具体历史研究校正，比当定论更有收获。</p>
           </details>
           <details class="layer layer-third">
@@ -1660,7 +1726,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">公司发现近半年加班时长上升，老板准备发一封“共克时艰”的公开信。若借用第四章对待宏大叙事的态度，你会怎样把“行业寒冬”这个解释变成可查的问题链？</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch4-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" aria-describedby="apply-ch4-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我把宏观说辞拆成了至少三个可查环节</span></label>
@@ -1714,7 +1781,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">李泽厚用“盛唐之音”概括一种开阔、舒展、带着青春气息的审美基调。它不是凭空出现：帝国扩张与南北交流、科举带来的流动、胡乐与歌舞汇入中原，诗可以入乐传唱，都让诗与书法更讲究节奏、气势与情绪的铺展。他为“盛唐之音”挑出的代表很清楚：张旭与怀素的草书，笔走龙蛇、痛快淋漓，被唐人比作“惊蛇入草”“飞鸟出林”；李白的诗恣肆奔放，像随口喷出的长歌；杜甫则把沉郁顿挫写进律诗，从盛世的豪气一直写到安史之乱后的流离与衰败，像一座读不尽的“诗史”。</p>
+                        <p class="body-text">李泽厚用“盛唐之音”概括一种开阔、舒展、带着青春气息的审美基调。它并非凭空出现：帝国扩张与南北交流、科举带来的流动、胡乐与歌舞汇入中原，诗可以入乐传唱，都让诗与书法更讲究节奏、气势与情绪的铺展。</p>
+            <p class="body-text">他为“盛唐之音”挑出的代表很清楚：张旭与怀素的草书，笔走龙蛇、痛快淋漓，被唐人比作“惊蛇入草”“飞鸟出林”；李白的诗恣肆奔放，像随口喷出的长歌；杜甫则把沉郁顿挫写进律诗，从盛世的豪气一直写到安史之乱后的流离与衰败，像一座读不尽的“诗史”。</p>
             <p class="body-text">但“时代基调”不能代替细读。同一时期，有人写边塞豪情，有人写宫廷应制，有人长期漂泊、亲历战乱，也有人向往山林与禅寂。李白式的恣肆、杜甫式的沉郁、王维式的清静，并不在同一情绪频道；安史之乱之后，盛世的乐观破裂，诗里出现更多流离、追忆与感伤。</p>
             <p class="body-text">更重要的是，这些差异并不表示谁在“反盛唐”；他们写的仍是相近的格律、意象与士人关怀，只是同一套语汇在不同生活里发出不同声音。与其说唐代只有一个“昂扬的盛唐”，不如说有一套共享的诗歌与书法资源，被不同处境的人拿去答不同的题。</p>
           </details>
@@ -1757,7 +1825,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">学校合唱节要求各班唱同一首曲子，音乐老师鼓励各班改编。初一（3）班有人提议全部用同一速度唱，认为“整齐就是班级精神”。按第五章，你怎样评估这个提议？</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch5-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" aria-describedby="apply-ch5-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我把共享曲调比作可辨识的时代基调</span></label>
@@ -1811,8 +1880,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">宋元山水在中国艺术史上被说得十分重要，不只是因为画得“像自然”。对许多文人而言，画山水与观山水是一种精神栖居：在朝堂与科举的压力之外，山林提供退隐、清高与自我修养的想象；山水长卷又让不能在旅途久留的人，借展卷与卧游获得神游其间的经验。范宽《溪山行旅图》的正立巨峰，占满立轴的大半，山脚一线飞瀑与驮队小到几乎看不见，站在画前先感到的是被山压住；北宋画院讲究经营位置与理法，文人却更强调笔墨、胸中丘壑与画外之意。</p>
-            <p class="body-text">到了元代，部分文人在异族统治与仕途失意中寄情书画，更看重写意、笔墨趣味与个人心境。倪瓒的疏林坡岸，往往一水两岸、大片留白、几株枯树和一座空亭，不画人也不画云，逸笔草草却境界清寒。山水因此并非一面被动反射自然的镜子，而是由观看位置、笔墨训练、社会身份和隐逸理想共同塑造的经验世界。同一座山，因观看者的身份和目的不同，会被画成可供游历、可供隐居或可供寄托的空间。</p>
+                        <p class="body-text">宋元山水在中国艺术史上被说得十分重要，不只是因为画得“像自然”。对许多文人而言，画山水与观山水是一种精神栖居：在朝堂与科举的压力之外，山林提供退隐、清高与自我修养的想象；山水长卷又让不能在旅途久留的人，借展卷与卧游获得神游其间的经验。</p>
+            <p class="body-text">范宽《溪山行旅图》的正立巨峰，占满立轴的大半，山脚一线飞瀑与驮队小到几乎看不见，站在画前先感到的是被山压住；北宋画院讲究经营位置与理法，文人却更强调笔墨、胸中丘壑与画外之意。</p>
+            <p class="body-text">到了元代，部分文人在异族统治与仕途失意中寄情书画，更看重写意、笔墨趣味与个人心境。倪瓒的疏林坡岸，往往一水两岸、大片留白、几株枯树和一座空亭，不画人也不画云，逸笔草草却境界清寒。</p>
+            <p class="body-text">山水因此并非一面被动反射自然的镜子，而是由观看位置、笔墨训练、社会身份和隐逸理想共同塑造的经验世界。同一座山，因观看者的身份和目的不同，会被画成可供游历、可供隐居或可供寄托的空间。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1853,7 +1924,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">一家互联网公司把会议室布置成“森林冥想舱”，员工午休可戴耳机看海浪、听白噪音，但工作日时长不变。按第六章，你会怎样评价这种“职场精神栖居”？</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch6-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" aria-describedby="apply-ch6-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我承认了这种安排可能的安顿作用</span></label>
@@ -1907,8 +1979,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">明代中后期到清代，城市、出版与商业娱乐一起改变了文艺的传播方式。书坊大量刻印通俗小说、戏曲脚本、日用类书与画谱；戏台、茶馆和庙会则让故事以说唱、表演的方式进入更多人的生活。读者与观众不再只是宫廷或高阶文士，商人、市民、女性读者乃至识字有限的听书者，都可能参与同一故事的流通。于是审美出现新的拉扯：一边是文人的雅趣仍以山水、书法和清赏自居；一边是小说戏曲写商人、妓女、仆役、家庭纠纷和情欲，争夺注意力。</p>
-            <p class="body-text">《红楼梦》是最能说明问题的一例：它借贵族家庭的盛衰，写宝黛爱情和无数女子的命运，把个人情感的细腻描摹与对科举功名、家族礼法的批判放进同一部书里。它又被当时的书坊以抄本、刻本流传，续书和评点层出不穷。所谓“雅”与“俗”并非两座不通往来的孤岛，它们互相借用题材、语言与印刷市场；版本、刻本与演出场合的差异，也使同一故事拥有不同面貌。李泽厚从这变动里读出个体情感与批判意识的成长，同时也要看到，作品的思想倾向并不总与它的商业成功一致。</p>
+                        <p class="body-text">明代中后期到清代，城市、出版与商业娱乐一起改变了文艺的传播方式。书坊大量刻印通俗小说、戏曲脚本、日用类书与画谱；戏台、茶馆和庙会则让故事以说唱、表演的方式进入更多人的生活。读者与观众不再只是宫廷或高阶文士，商人、市民、女性读者乃至识字有限的听书者，都可能参与同一故事的流通。</p>
+            <p class="body-text">于是审美出现新的拉扯：一边是文人的雅趣仍以山水、书法和清赏自居；一边是小说戏曲写商人、妓女、仆役、家庭纠纷和情欲，争夺注意力。</p>
+            <p class="body-text">《红楼梦》是最能说明问题的一例：它借贵族家庭的盛衰，写宝黛爱情和无数女子的命运，把个人情感的细腻描摹与对科举功名、家族礼法的批判放进同一部书里。它又被当时的书坊以抄本、刻本流传，续书和评点层出不穷。</p>
+            <p class="body-text">所谓“雅”与“俗”并非两座不通往来的孤岛，它们互相借用题材、语言与印刷市场；版本、刻本与演出场合的差异，也使同一故事拥有不同面貌。李泽厚从这变动里读出个体情感与批判意识的成长，同时也要看到，作品的思想倾向并不总与它的商业成功一致。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1949,7 +2023,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">学校戏剧节想排一部由学生投票选出的爆款网文改编剧，赞助商要求增加感情线并删掉对补课班的讽刺，演员里有人担心变了味。按第七章，你会怎样分析改编中的各方力量，并提出一条可操作的原则？</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch7-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" aria-describedby="apply-ch7-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我列出了作者、赞助方与读者各自的力量</span></label>
@@ -2003,8 +2078,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">《美的历程》让读者看见青铜、书法、山水、小说之间的长时段联系，但它主要追随文人、士大夫和经典作品的线索。那些没有留下名字的工匠、在家庭与市场里劳作的女性、边疆与非汉族群的创作者，以及民间宗教、年画、剪纸、刺绣、日用器物和出口瓷器，往往只能站在这条“美的历程”的边缘。李泽厚并未完全忽略工艺与民间，只是全书的价值重心仍放在可以形成精英文化连续性的作品上；提起汉墓帛画，他多半选马王堆、金雀山这类名迹，织女与画工的手工很少进入叙述。</p>
-            <p class="body-text">追问缺席，重点在考察分类本身怎样运作，而不在机械地给每个时代添几个名字：为什么画家的题跋比陶工的手艺更进入“艺术史”？为什么文人的清赏被写成精神高峰，织女的纹样却归入“工艺”？又比如宋代五大名窑的名声，背后有宫廷选样、文人品评与古董市场的层层筛选，而大量烧造日常碗盘的地方窑口，几乎不被当作审美对象来谈。这些问题会改变证据与叙述，让审美史不只记录被命名的高峰，也记录日常劳动与权力秩序。</p>
+                        <p class="body-text">《美的历程》让读者看见青铜、书法、山水、小说之间的长时段联系，但它主要追随文人、士大夫和经典作品的线索。那些没有留下名字的工匠、在家庭与市场里劳作的女性、边疆与非汉族群的创作者，以及民间宗教、年画、剪纸、刺绣、日用器物和出口瓷器，往往只能站在这条“美的历程”的边缘。</p>
+            <p class="body-text">李泽厚并未完全忽略工艺与民间，只是全书的价值重心仍放在可以形成精英文化连续性的作品上；提起汉墓帛画，他多半选马王堆、金雀山这类名迹，织女与画工的手工很少进入叙述。</p>
+            <p class="body-text">追问缺席，重点在考察分类本身怎样运作，而不在机械地给每个时代添几个名字：为什么画家的题跋比陶工的手艺更进入“艺术史”？为什么文人的清赏被写成精神高峰，织女的纹样却归入“工艺”？又比如宋代五大名窑的名声，背后有宫廷选样、文人品评与古董市场的层层筛选，而大量烧造日常碗盘的地方窑口，几乎不被当作审美对象来谈。</p>
+            <p class="body-text">这些问题会改变证据与叙述，让审美史不只记录被命名的高峰，也记录日常劳动与权力秩序。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -2045,7 +2122,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">电商平台准备推出“非遗手作”专区，页面只放匠人穿民族服装的摆拍，商品署名一律写“大山里的神秘技艺”，不标具体村落、传承人与传承谱系。按第八章，你会怎样提出批评与改版办法？</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch8-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" aria-describedby="apply-ch8-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我指出了展示方式如何把匠人变得无名</span></label>
@@ -2661,13 +2739,42 @@ details.apply-task {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
 
-  function scrollToReading() {
-    var target = layout || document.getElementById(currentStation);
+  /* 手机（窄屏）默认收起目录，避免目录把正文顶到首屏之外；桌面端保持展开。 */
+  function isNarrowViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function collapseTocOnNarrow() {
+    if (tocBox && isNarrowViewport() && tocBox.open) tocBox.open = false;
+  }
+
+  /* 滚动到当前站正文：不再滚到包着目录的 .layout，而是当前站自身；偏移取粘性顶栏真实高度。 */
+  function scrollToReading(options) {
+    var target = document.getElementById(currentStation) || document.querySelector(".reading") || layout;
     if (!target) return;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var offset = 72;
+    var bar = document.querySelector(".topbar") || document.querySelector(".studio-bar");
+    if (bar) {
+      var barRect = bar.getBoundingClientRect();
+      if (barRect && barRect.height > 0) offset = barRect.height + 12;
+    }
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    /* 把焦点移到目标章标题（不触发二次滚动），方便键盘与读屏用户接续阅读。 */
+    if (options && options.focus) focusStationHeading(currentStation);
+  }
+
+  function focusStationHeading(id) {
+    var section = id ? document.getElementById(id) : null;
+    if (!section) return;
+    var heading = section.querySelector("h2");
+    if (!heading) return;
+    try {
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } catch (e) { /* very old browser: focus without options */ }
   }
 
   function showStation(id, options) {
@@ -2685,22 +2792,26 @@ details.apply-task {
       /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
       try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
     }
-    if (options && options.scroll) scrollToReading();
+    if (options && options.scroll) scrollToReading(options);
   }
 
   function initStations() {
+    /* 预先挂载隐藏的 role="alert" 容器（遵循 ARIA live-region 最佳实践），并绑定重试/关闭事件。 */
+    ensureReadSaveAlert();
     var initialHash = stationFromHash();
-    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+    if (tocBox && isNarrowViewport()) {
+      /* 手机端无论是否带锚点都默认收起目录（可手动展开）；带锚点时直接显示该站并对齐视口。 */
       tocBox.open = false;
     }
     showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    if (initialHash) scrollToReading({ focus: true });
     tocLinks.forEach(function (a) {
       a.addEventListener("click", function (event) {
         var id = a.dataset.toc;
         if (!validStation(id)) return;
         event.preventDefault();
-        showStation(id, { hash: true, scroll: true });
-        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+        collapseTocOnNarrow();
+        showStation(id, { hash: true, scroll: true, focus: true });
       });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
@@ -2709,16 +2820,117 @@ details.apply-task {
         var mark = btn.dataset.markRead;
         var lib = learning();
         if (mark && lib && typeof lib.markRead === "function") {
-          lib.markRead(DIR, mark);
+          var markRes = lib.markRead(DIR, mark);
+          showReadSaveAlert(mark, markRes);
           renderMastery();
         }
-        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+        if (validStation(target)) {
+          collapseTocOnNarrow();
+          showStation(target, { hash: true, scroll: true, focus: true });
+        }
       });
     });
     window.addEventListener("hashchange", function () {
       var id = stationFromHash();
-      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+      if (id && id !== currentStation) {
+        collapseTocOnNarrow();
+        showStation(id, { hash: false, scroll: true, focus: true });
+      }
     });
+  }
+
+  /* ---------- 已读保存失败提示：固定在 .reading 顶部、所有 .chapter 之外，翻页后依然可见 ---------- */
+  var readSaveAlert = null;
+
+  function stationLabel(id) {
+    var order = stationOrder.indexOf(id);
+    if (order === -1) return "";
+    var item = answers[id];
+    if (item && item.title) return "第 " + (order + 1) + " 站「" + item.title + "」";
+    if (id === "notes") return "「合上书写三句话」";
+    return "第 " + (order + 1) + " 站";
+  }
+
+  function attachReadSaveAlert(el) {
+    if (!el || el.getAttribute("data-read-save-wired") === "1") return el;
+    el.setAttribute("data-read-save-wired", "1");
+    /* 事件委托到提示条容器：无论提示条是脚本创建还是模板已输出，重试与关闭按钮都能生效。 */
+    el.addEventListener("click", function (event) {
+      var node = event.target && event.target.closest ? event.target.closest("[data-retry-read-save], [data-dismiss-read-save]") : null;
+      if (!node || !el.contains(node)) return;
+      if (node.hasAttribute("data-retry-read-save")) retryReadSave();
+      else el.hidden = true;
+    });
+    return el;
+  }
+
+  function ensureReadSaveAlert() {
+    if (readSaveAlert && readSaveAlert.parentNode) return readSaveAlert;
+    var host = document.querySelector(".reading");
+    if (!host) return null;
+    var el = host.querySelector(".ib-commons-save-alert");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ib-commons-save-alert";
+      el.setAttribute("role", "alert");
+      el.hidden = true;
+      el.innerHTML =
+        '<p class="ib-commons-save-alert-text"></p>' +
+        '<div class="ib-commons-save-alert-actions">' +
+          '<button type="button" class="text-btn" data-retry-read-save>重试保存</button>' +
+          '<button type="button" class="text-btn" data-dismiss-read-save aria-label="关闭保存失败提示">关闭</button>' +
+        '</div>';
+      host.insertBefore(el, host.firstChild);
+    }
+    readSaveAlert = attachReadSaveAlert(el);
+    return readSaveAlert;
+  }
+
+  function readSaveFailed(res) {
+    /* 同步实现返回 { persisted } 记录；异步实现返回 Promise 时无法判定，按未失败处理避免误报。 */
+    if (!res) return true;
+    if (typeof res.then === "function") return false;
+    return res.persisted === false;
+  }
+
+  function showReadSaveAlert(id, res) {
+    if (!readSaveFailed(res)) return;
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    el.dataset.readSaveStation = id || "";
+    el.dataset.readSaveState = "failed";
+    var label = stationLabel(id);
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    if (text) text.textContent = (label ? label : "本页") + "「已读」未能写入本机存储（刷新后可能丢失）。";
+    var retry = el.querySelector("[data-retry-read-save]");
+    if (retry) {
+      retry.disabled = false;
+      retry.textContent = "重试保存";
+    }
+    el.hidden = false;
+  }
+
+  function retryReadSave() {
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    var id = el.dataset.readSaveStation || "";
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    var retry = el.querySelector("[data-retry-read-save]");
+    var lib = learning();
+    if (!id || !lib || typeof lib.markRead !== "function") return;
+    var res = null;
+    try { res = lib.markRead(DIR, id); } catch (e) { res = null; }
+    renderMastery();
+    if (readSaveFailed(res)) {
+      el.dataset.readSaveState = "failed";
+      if (text) text.textContent = stationLabel(id) + "「已读」未能写入本机存储（刷新后可能丢失）。";
+      if (retry) retry.textContent = "仍失败，再试一次";
+      el.hidden = false;
+      return;
+    }
+    el.dataset.readSaveState = "saved";
+    if (text) text.textContent = stationLabel(id) + "「已读」已重新写入本机存储。";
+    if (retry) retry.disabled = true;
   }
 
   /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
@@ -2777,6 +2989,77 @@ details.apply-task {
     } catch (e) { return "已保存"; }
   }
 
+  /* 应用练习：保存成功后的复习排期提示动态读取复习卡 due，不写死固定间隔文案。 */
+  var REVIEW_DAY = 24 * 60 * 60 * 1000;
+
+  function dueRelativeText(dueAt) {
+    var diff = Number(dueAt) - Date.now();
+    if (!isFinite(diff)) return "";
+    if (diff <= 0) return "现在到期";
+    if (diff < 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 1000))) + " 分钟后";
+    if (diff < 40 * 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 60 * 1000))) + " 小时后";
+    return Math.ceil(diff / REVIEW_DAY) + " 天后";
+  }
+
+  function formatDueCard(card) {
+    if (!card || card.due == null) return "";
+    var lib = learning();
+    if (lib && typeof lib.formatDue === "function") {
+      var viaLib = lib.formatDue(card);
+      if (viaLib) return viaLib;
+    }
+    try {
+      var d = new Date(card.due);
+      if (isNaN(d.getTime())) return dueRelativeText(card.due);
+      return dueRelativeText(card.due) + "（" + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日）";
+    } catch (e) { return dueRelativeText(card.due); }
+  }
+
+  function applyCardOf(cardId) {
+    var lib = learning();
+    if (!lib || !cardId) return null;
+    try {
+      if (typeof lib.getCard === "function") {
+        var card = lib.getCard(cardId);
+        if (card) return card;
+      }
+    } catch (e) { /* ignore broken learning state */ }
+    try {
+      if (typeof lib.getState === "function") {
+        var st = lib.getState();
+        var fromState = st && st.cards ? st.cards[cardId] : null;
+        if (fromState) return fromState;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof lib.getChapterStatus === "function") {
+        var status = lib.getChapterStatus(DIR, cardId.replace(/^commons-[^-]*-/, ""), cardId);
+        if (status && status.card) return status.card;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function applySavedMessage(saved, id) {
+    var item = answers[id] || {};
+    var lib = learning();
+    var card = applyCardOf(item.cardId);
+    var due = card ? formatDueCard(card) : "";
+    /* 兼容：仅当学习库没有 getCard 等读取接口时才用保存记录里的归属章节兜底。 */
+    if (!due && saved && saved.chapterDue != null && (!lib || typeof lib.getCard !== "function")) {
+      due = formatDueCard({ due: saved.chapterDue });
+    }
+    if (due) return formatSavedAt(saved.at) + "。复习卡已建好，下次复习：" + due + "，到复习中心再试一次。";
+    return formatSavedAt(saved.at) + "。复习卡已建好，到复习中心按排期再试一次。";
+  }
+
+  /* 统一用 hidden 属性控制显隐；样式（flex 布局等）交给模板内联 CSS，避免内联 display 盖掉 [hidden]。 */
+  function setRecoveryVisible(el, visible) {
+    if (!el) return;
+    if (el.classList) el.classList.toggle("is-visible", !!visible);
+    el.hidden = !visible;
+  }
+
   function initApply() {
     Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
       var ta = details.querySelector(".apply-input");
@@ -2788,17 +3071,34 @@ details.apply-task {
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var ruleHint = details.querySelector("[data-apply-rule-hint]");
+      var ruleCount = details.querySelector("[data-apply-rule-count]");
       var recovery = details.querySelector(".apply-recovery");
       if (!recovery && status && status.parentNode) {
         recovery = document.createElement("div");
         recovery.className = "apply-recovery";
         recovery.hidden = true;
-        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
         recovery.innerHTML =
           '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
           '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
           '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
         status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
+      function updateRuleHint() {
+        if (!ruleHint && !ruleCount) return;
+        var len = ta.value.trim().length;
+        var enough = len >= 20;
+        var anyChecked = checks.some(function (c) { return c.checked; });
+        if (ruleHint) ruleHint.classList.toggle("is-ready", enough && anyChecked);
+        if (ruleCount) {
+          ruleCount.textContent = enough ? "已写 " + len + " 字" : "还差 " + (20 - len) + " 字";
+          ruleCount.classList.toggle("is-ready", enough);
+        }
+      }
+      if (ruleHint || ruleCount) {
+        updateRuleHint();
+        ta.addEventListener("input", updateRuleHint);
+        checks.forEach(function (c) { c.addEventListener("change", updateRuleHint); });
       }
       function restore() {
         if (!lib) return;
@@ -2818,11 +3118,12 @@ details.apply-task {
         status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
       }
       restore();
+      updateRuleHint();
       function markDirty() {
         if (lib && typeof lib.setDraft === "function") {
           lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
         }
-        if (recovery) recovery.hidden = true;
+        setRecoveryVisible(recovery, false);
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
@@ -2847,17 +3148,17 @@ details.apply-task {
           var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
           if (!saved || saved.persisted === false) {
             if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
-            if (recovery) recovery.hidden = false;
+            setRecoveryVisible(recovery, true);
             status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
             status.style.color = "var(--bad)";
             return;
           }
-          if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
+          setRecoveryVisible(recovery, false);
+          status.textContent = applySavedMessage(saved, id);
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          if (recovery) recovery.hidden = false;
+          setRecoveryVisible(recovery, true);
           status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }

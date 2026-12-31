@@ -520,12 +520,15 @@
     return out;
   }
 
+  /* 返回 { cardId, created }：created 表示本次调用新建了复习卡（已有卡则保留原排期不动） */
   function ensureCard(st, dir, chapterId, t) {
     var cardId = chapterIdForCard(dir, chapterId, "");
+    var created = false;
     if (cardId && !st.cards[cardId]) {
       st.cards[cardId] = seededCard(t + DAY);
+      created = true;
     }
-    return cardId;
+    return { cardId: cardId, created: created };
   }
 
   function markRead(dir, chapterId) {
@@ -533,9 +536,12 @@
     var key = dir + "#" + chapterId;
     var t = now();
     if (!st.reading[key]) st.reading[key] = { at: new Date(t).toISOString() };
-    ensureCard(st, dir, chapterId, t);
+    var ensured = ensureCard(st, dir, chapterId, t);
     var wr = writeState(st);
-    return attachPersistence(st.reading[key], wr);
+    var out = attachPersistence(st.reading[key], wr);
+    out.card = ensured.cardId && st.cards[ensured.cardId] ? clone(st.cards[ensured.cardId]) : null;
+    out.cardCreated = ensured.created;
+    return out;
   }
 
   function saveApplication(dir, chapterId, payload) {
@@ -550,10 +556,13 @@
     };
     st.applications[key] = rec;
     /* 两类书提交练习后均检查复习卡：缺卡则建卡，已有卡保留原到期时间 */
-    ensureCard(st, dir, chapterId, t);
+    var ensured = ensureCard(st, dir, chapterId, t);
     var wr = writeState(st);
     if (wr.ok) clearDraft(dir, chapterId);
-    return attachPersistence(rec, wr);
+    var out = attachPersistence(rec, wr);
+    out.card = ensured.cardId && st.cards[ensured.cardId] ? clone(st.cards[ensured.cardId]) : null;
+    out.cardCreated = ensured.created;
+    return out;
   }
 
   function getApplication(dir, chapterId) {
@@ -589,6 +598,28 @@
     var d = new Date(card.due);
     var md = (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
     return dueText(card) + "（" + md + "）";
+  }
+
+  /* 统一复习排期提示文案：完全由 card.due / 卡片状态推导，不写死固定当天数 */
+  function cardScheduleHint(card, created) {
+    if (!card || typeof card !== "object" || !isFinite(Number(card.due))) {
+      return "复习排期已在复习中心记录，到期即可检验。";
+    }
+    var due = formatDue(card);
+    var weak = isCardWeak(card);
+    if (created) {
+      return "已新建复习卡：下次复习 " + due + (weak ? "（待加强）" : "") + "。";
+    }
+    if (weak) {
+      return "保留原复习排期：" + due + "（待加强）。";
+    }
+    if (isCardConsolidated(card)) {
+      return "保留原复习排期：" + due + "（已巩固，到期再检验）。";
+    }
+    if (card.seen) {
+      return "保留原复习排期：" + due + "。";
+    }
+    return "复习卡保留原排期：" + due + "，到复习中心再检验。";
   }
 
   function copyPlainText(text) {
@@ -653,6 +684,7 @@
     clearDraft: clearDraft,
     dueText: dueText,
     formatDue: formatDue,
+    cardScheduleHint: cardScheduleHint,
     copyPlainText: copyPlainText,
     downloadTextFile: downloadTextFile
   };
@@ -718,8 +750,14 @@
       : (saved ? formatSaved(saved.at) + "，仍可修改后重新保存。" : "");
     return (
       '<div class="ib-l-head">' +
-        '<span class="ib-l-progress">' + (index + 1) + " / " + (p.chapterCount || p.chapters.length) + " · 本课学习单</span>" +
-        '<button type="button" class="ib-l-read-btn' + (read ? " is-read" : "") + '" data-mark-read>' + (read ? "✓ 已读" : "标记本课已读") + "</button>" +
+        '<div class="ib-l-head-main">' +
+          '<span class="ib-l-progress">' + (index + 1) + " / " + (p.chapterCount || p.chapters.length) + " · 本课学习单</span>" +
+          '<span class="ib-l-chapter-title" data-sheet-chapter-title>第 ' + (index + 1) + " 章 · " + esc(ch.title || ch.id) + "</span>" +
+        "</div>" +
+        '<div class="ib-l-head-actions">' +
+          '<button type="button" class="ib-l-read-btn' + (read ? " is-read" : "") + '" data-mark-read>' + (read ? "✓ 已读" : "标记本课已读") + "</button>" +
+          '<p class="ib-l-read-status" data-read-status role="status" hidden></p>' +
+        "</div>" +
       "</div>" +
       '<div class="ib-l-opening">' +
         '<p class="ib-l-kicker">凭直觉选一项，这题不计分</p>' +
@@ -742,7 +780,8 @@
           '<details class="ib-l-sub"><summary>想好后，看看参考答案</summary><p>' + esc(practice.guidedReference) + "</p></details></div></div>" +
         '<div class="ib-l-step"><span class="ib-l-stepno">3</span><div><h4>换个情境，自己试试</h4><p>' + esc(transferText) + "</p>" +
           '<label class="ib-l-sr" for="ib-l-transfer-' + uid + '">我的独立判断</label>' +
-          '<textarea class="ib-l-textarea" id="ib-l-transfer-' + uid + '" data-transfer rows="3" placeholder="先写判断，再写理由和成立条件……">' + esc(activeText) + "</textarea>" +
+          '<textarea class="ib-l-textarea" id="ib-l-transfer-' + uid + '" data-transfer rows="3" aria-describedby="ib-l-rule-' + uid + '" placeholder="先写判断，再写理由和成立条件……">' + esc(activeText) + "</textarea>" +
+          '<p class="ib-l-rule-hint" id="ib-l-rule-' + uid + '" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="ib-l-rule-count" data-apply-count></span></p>' +
           '<fieldset class="ib-l-criteria"><legend>对照你的回答，至少勾选符合的一项。</legend>' + checks.join("") + "</fieldset>" +
           '<div class="ib-l-actions"><button type="button" class="ib-l-btn" data-save-transfer>保存我的判断</button>' +
           '<button type="button" class="ib-l-link" data-ref-toggle aria-expanded="false">对照参考思路</button></div>' +
@@ -795,6 +834,8 @@
     var saved = getApplication(p.dir, ch.id);
     var draft = getDraft(p.dir, ch.id);
     container.innerHTML = sheetHtml(ch, index, p, uid, saved, draft);
+    /* 每次渲染（含弹层内切换章节）立即回到顶部，避免停留在上一章的滚动位置 */
+    try { container.scrollTop = 0; } catch (e) { /* ignore */ }
     var opening = container.querySelector(".ib-l-opening");
     var reveal = container.querySelector(".ib-l-reveal");
     Array.prototype.slice.call(container.querySelectorAll("[data-pick]")).forEach(function (btn) {
@@ -826,12 +867,40 @@
     var transferStatus = container.querySelector("[data-transfer-status]");
     var recoveryBox = container.querySelector("[data-transfer-recovery]");
     var readBtn = container.querySelector("[data-mark-read]");
+    var readStatus = container.querySelector("[data-read-status]");
     var rateStatus = container.querySelector("[data-rate-status]");
+    var ruleHint = container.querySelector("[data-apply-rule-hint]");
+    var applyCount = container.querySelector("[data-apply-count]");
 
     function setStatus(el, text, tone) {
       if (!el) return;
-      el.textContent = text;
       el.className = "ib-l-status" + (tone ? " is-" + tone : "");
+      el.textContent = text;
+    }
+    /* 已读按钮旁的状态提示：独立于下方应用练习的 transferStatus，避免互相污染 */
+    function setReadStatus(text, tone) {
+      if (!readStatus) return;
+      readStatus.className = "ib-l-read-status" + (tone ? " is-" + tone : "");
+      readStatus.textContent = text;
+      readStatus.hidden = !text;
+    }
+    /* 应用练习前置规则：提交前即显示 20 字与勾选要求，并随输入实时反馈字数 */
+    function updateApplyRule() {
+      var len = transfer ? transfer.value.trim().length : 0;
+      var anyChecked = savedChecks.some(function (c) { return c.checked; });
+      if (ruleHint) {
+        var phrase = "至少 20 字，保存前请勾选一项自检内容。";
+        var rest = ruleHint.textContent || "";
+        var text = phrase + rest.replace(phrase, "");
+        if (ruleHint.textContent !== text) ruleHint.textContent = text;
+        ruleHint.classList.toggle("is-ready", len >= 20 && anyChecked);
+      }
+      if (applyCount) {
+        applyCount.className = "ib-l-rule-count" + (len >= 20 ? " is-ok" : " is-short");
+        applyCount.textContent = len >= 20
+          ? "已写 " + len + " 字（达标）"
+          : "已写 " + len + " / 20 字";
+      }
     }
     function updateReadButton() {
       if (!readBtn) return;
@@ -849,9 +918,9 @@
         var rec = markRead(p.dir, ch.id);
         updateReadButton();
         if (rec.persisted) {
-          setStatus(transferStatus, "已记下本课已读，复习卡排到明天。", "ok");
+          setReadStatus("已记下本课已读。" + cardScheduleHint(rec.card, rec.cardCreated), "ok");
         } else {
-          setStatus(transferStatus, "写入本机存储失败：已读状态仅暂存当前页面，刷新后会丢失。", "bad");
+          setReadStatus("写入本机存储失败：已读状态仅暂存当前页面，刷新后会丢失。", "bad");
         }
       });
     }
@@ -859,15 +928,18 @@
       transfer.addEventListener("input", function () {
         syncDraft();
         if (recoveryBox) recoveryBox.hidden = true;
+        updateApplyRule();
         setStatus(transferStatus, "有未保存的修改（已保留草稿）。", "");
       });
     }
     savedChecks.forEach(function (c) {
       c.addEventListener("change", function () {
         syncDraft();
+        updateApplyRule();
         setStatus(transferStatus, "有未保存的修改（已保留草稿）。", "");
       });
     });
+    updateApplyRule();
 
     function doSaveTransfer() {
       var text = transfer ? transfer.value.trim() : "";
@@ -895,7 +967,7 @@
       if (readRec && !readRec.persisted) {
         setStatus(transferStatus, "已保存应用练习，但没能标记为已读。请稍后重试。", "bad");
       } else {
-        setStatus(transferStatus, formatSaved(rec.at) + "。隔天到复习中心再检验一次。", "ok");
+        setStatus(transferStatus, formatSaved(rec.at) + "。" + cardScheduleHint(rec.card || (readRec && readRec.card), !!rec.cardCreated) + "到期到复习中心再检验。", "ok");
       }
     }
 
@@ -989,78 +1061,33 @@
     });
   }
 
-  function openDialog(p) {
-    var existing = document.getElementById("ib-learn-dialog");
-    if (existing) {
-      if (typeof existing.showModal === "function") { try { existing.showModal(); } catch (e) { existing.setAttribute("open", ""); } }
-      else existing.setAttribute("open", "");
-      return;
+  /* 精确解析 URL hash 中的章节路由：命中返回 0..n-1 的章节下标，否则返回 -1。
+     覆盖：统计学习方法 #/ch/N、非暴力沟通等 #lab/N、学会提问 #lenses/mNN、大问题 #qN。
+     注意上述书切章使用 history.replaceState（不触发 hashchange），因此每次打开弹窗都必须重新调用本函数。 */
+  function routeChapterIndex(p) {
+    if (!p || !Array.isArray(p.chapters) || !p.chapters.length) return -1;
+    var h = "";
+    try { h = String(location.hash || ""); } catch (e) { h = ""; }
+    var m = h.match(/^#\/?ch\/(\d+)(?=$|\/|\?)/i);
+    var n = -1;
+    if (m) {
+      n = parseInt(m[1], 10);
+    } else if ((m = h.match(/^#\/?lab\/(\d+)(?=$|\/|\?)/i))) {
+      /* #lab/N 为 1 起始的站序 */
+      n = parseInt(m[1], 10);
+    } else if ((m = h.match(/^#\/?lenses\/m(\d+)(?=$|\/|\?)/i))) {
+      /* 学会提问 #lenses/m01 → 第 1 个模块 */
+      n = parseInt(m[1], 10);
+    } else if ((m = h.match(/^#\/?q(\d+)(?=$|\/|\?)/i))) {
+      /* 大问题 #q1 → 第 1 问 */
+      n = parseInt(m[1], 10);
     }
-    var dlg = document.createElement("dialog");
-    dlg.id = "ib-learn-dialog";
-    dlg.className = "ib-l-dialog";
-    dlg.setAttribute("aria-label", "本课学习单");
-    var options = p.chapters.map(function (ch, i) {
-      return '<option value="' + i + '">' + (i + 1) + ". " + esc(ch.title || ch.id) + "</option>";
-    }).join("");
-    dlg.innerHTML =
-      '<div class="ib-l-dialog-head">' +
-        '<div><p class="ib-l-kicker">《' + esc(p.name) + "》 · 本课学习单</p>" +
-        '<label class="ib-l-sr" for="ib-l-chapter-select">选择章节</label>' +
-        '<select id="ib-l-chapter-select" class="ib-l-select">' + options + "</select></div>" +
-        '<button type="button" class="ib-l-close" aria-label="关闭学习单">✕</button>' +
-      "</div>" +
-      '<div class="ib-l-dialog-body"></div>';
-    document.body.appendChild(dlg);
-    var select = dlg.querySelector(".ib-l-select");
-    var body = dlg.querySelector(".ib-l-dialog-body");
-    var savedIdx = NaN;
-    try { savedIdx = parseInt(localStorage.getItem("ib-learning-selected:" + p.dir), 10); } catch (e) { /* ignore */ }
-    if (!(savedIdx >= 0 && savedIdx < p.chapters.length)) savedIdx = guessChapterIndex(p);
-    var activeIdx = savedIdx;
-    select.value = String(activeIdx);
-    mountSheet(body, p, activeIdx, "dialog");
-    select.addEventListener("change", function () {
-      var prevCh = p.chapters[activeIdx];
-      if (prevCh) {
-        var prevTa = body.querySelector("[data-transfer]");
-        var prevChecks = Array.prototype.slice.call(body.querySelectorAll("[data-criterion]"));
-        if (prevTa) {
-          var prevSaved = getApplication(p.dir, prevCh.id);
-          var prevText = prevTa.value;
-          var prevCrit = prevChecks.map(function (c) { return c.checked; });
-          var differs = prevSaved
-            ? (prevText !== String(prevSaved.text || "") || JSON.stringify(prevCrit) !== JSON.stringify(prevSaved.criteria || []))
-            : (prevText.trim().length > 0 || prevCrit.some(Boolean));
-          if (differs) setDraft(p.dir, prevCh.id, prevText, prevCrit);
-        }
-      }
-      var idx = parseInt(select.value, 10);
-      if (!(idx >= 0 && idx < p.chapters.length)) return;
-      activeIdx = idx;
-      try { localStorage.setItem("ib-learning-selected:" + p.dir, String(idx)); } catch (e) { /* ignore */ }
-      mountSheet(body, p, idx, "dialog");
-    });
-    var closeBtn = dlg.querySelector(".ib-l-close");
-    function closeDialog() {
-      if (typeof dlg.close === "function") { try { dlg.close(); } catch (e) { dlg.removeAttribute("open"); } }
-      else dlg.removeAttribute("open");
-    }
-    if (closeBtn) closeBtn.addEventListener("click", closeDialog);
-    dlg.addEventListener("click", function (event) {
-      if (event.target === dlg) closeDialog();
-    });
-    if (typeof dlg.showModal === "function") { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
-    else dlg.setAttribute("open", "");
+    if (n >= 1 && n <= p.chapters.length) return n - 1;
+    return -1;
   }
 
   function guessChapterIndex(p) {
-    var h = location.hash || "";
-    var m = h.match(/^#(?:\/ch\/|lab\/|lenses\/m|q)(\d+)/i);
-    if (m) {
-      var n = parseInt(m[1], 10);
-      if (n >= 1 && n <= p.chapters.length) return n - 1;
-    }
+    /* 路由已由 routeChapterIndex 处理；此处仅做 DOM 兜底 */
     var text = "";
     var candidates = ["main h1", ".hero-title", ".question-title", ".stage-title", ".view-title", "h1"];
     for (var i = 0; i < candidates.length; i++) {
@@ -1076,6 +1103,138 @@
       if (core && text.indexOf(core) !== -1) return j;
     }
     return 0;
+  }
+
+  /* 章节下拉中当前学习单与正文路由的同步提示（仅在正文处于明确章节路由时显示） */
+  function syncRouteNotice(p, activeIdx, routeIdx, notice, how) {
+    if (!notice) return;
+    var hasRoute = routeIdx >= 0 && routeIdx < p.chapters.length;
+    var strayed = hasRoute && activeIdx !== routeIdx;
+    var text = "";
+    if (hasRoute) {
+      var activeNo = activeIdx + 1;
+      var routeNo = routeIdx + 1;
+      var routeCh = p.chapters[routeIdx] || {};
+      var activeCh = p.chapters[activeIdx] || {};
+      text = strayed
+        ? "当前查看：第 " + activeNo + " 章 · " + (activeCh.title || activeCh.id) + "（正文在第 " + routeNo + " 章 · " + (routeCh.title || routeCh.id) + "）"
+        : "与正文同步：第 " + routeNo + " 章 · " + (routeCh.title || routeCh.id);
+    }
+    notice.textContent = "";
+    if (!text) { notice.hidden = true; return; }
+    notice.hidden = false;
+    notice.className = "ib-l-route-notice" + (strayed ? " is-strayed" : " is-synced");
+    var span = document.createElement("span");
+    span.textContent = text;
+    notice.appendChild(span);
+    if (strayed) {
+      var back = document.createElement("button");
+      back.type = "button";
+      back.className = "ib-l-link ib-l-route-back";
+      back.setAttribute("data-back-to-route", "");
+      back.textContent = "切回正文第 " + (routeIdx + 1) + " 章";
+      back.addEventListener("click", function () { if (typeof how === "function") how(routeIdx); });
+      notice.appendChild(back);
+    }
+  }
+
+  function openDialog(p) {
+    /* 每次打开（含复用已有 #ib-learn-dialog）都重新计算正文路由章节：replaceState 不会触发 hashchange */
+    function routeIdxNow() { return routeChapterIndex(p); }
+
+    var existing = document.getElementById("ib-learn-dialog");
+    if (existing && existing.__iblOpen) {
+      existing.__iblOpen(routeIdxNow());
+      return;
+    }
+    var dlg = document.createElement("dialog");
+    dlg.id = "ib-learn-dialog";
+    dlg.className = "ib-l-dialog";
+    dlg.setAttribute("aria-label", "本课学习单");
+    var options = p.chapters.map(function (ch, i) {
+      return '<option value="' + i + '">' + (i + 1) + ". " + esc(ch.title || ch.id) + "</option>";
+    }).join("");
+    dlg.innerHTML =
+      '<div class="ib-l-dialog-head">' +
+        '<div><p class="ib-l-kicker">《' + esc(p.name) + "》 · 本课学习单</p>" +
+        '<label class="ib-l-sr" for="ib-l-chapter-select">选择章节</label>' +
+        '<select id="ib-l-chapter-select" class="ib-l-select">' + options + "</select>" +
+        '<p class="ib-l-route-notice" data-sheet-route-notice role="status" hidden></p></div>' +
+        '<button type="button" class="ib-l-close" aria-label="关闭学习单">✕</button>' +
+      "</div>" +
+      '<div class="ib-l-dialog-body"></div>';
+    document.body.appendChild(dlg);
+    var select = dlg.querySelector(".ib-l-select");
+    var body = dlg.querySelector(".ib-l-dialog-body");
+    var notice = dlg.querySelector("[data-sheet-route-notice]");
+    var activeIdx = -1;
+
+    function readSavedIdx() {
+      var savedIdx = NaN;
+      try { savedIdx = parseInt(localStorage.getItem("ib-learning-selected:" + p.dir), 10); } catch (e) { /* ignore */ }
+      if (!(savedIdx >= 0 && savedIdx < p.chapters.length)) savedIdx = guessChapterIndex(p);
+      return savedIdx;
+    }
+    function rememberIdx(idx) {
+      try { localStorage.setItem("ib-learning-selected:" + p.dir, String(idx)); } catch (e) { /* ignore */ }
+    }
+    /* 切换/打开前先保存当前正在编辑章的草稿，保证未提交输入不丢失 */
+    function saveCurrentDraft() {
+      var prevCh = p.chapters[activeIdx];
+      if (!prevCh) return;
+      var prevTa = body.querySelector("[data-transfer]");
+      var prevChecks = Array.prototype.slice.call(body.querySelectorAll("[data-criterion]"));
+      if (!prevTa) return;
+      var prevSaved = getApplication(p.dir, prevCh.id);
+      var prevText = prevTa.value;
+      var prevCrit = prevChecks.map(function (c) { return c.checked; });
+      var differs = prevSaved
+        ? (prevText !== String(prevSaved.text || "") || JSON.stringify(prevCrit) !== JSON.stringify(prevSaved.criteria || []))
+        : (prevText.trim().length > 0 || prevCrit.some(Boolean));
+      if (differs) setDraft(p.dir, prevCh.id, prevText, prevCrit);
+    }
+    function mount(idx, routeIdx) {
+      if (!(idx >= 0 && idx < p.chapters.length)) return;
+      activeIdx = idx;
+      select.value = String(idx);
+      mountSheet(body, p, idx, "dialog");
+      try { body.scrollTop = 0; } catch (e) { /* ignore */ }
+      syncRouteNotice(p, idx, routeIdx, notice, function (target) {
+        rememberIdx(target);
+        mount(target, routeIdxNow());
+      });
+    }
+    function openAt(routeIdx) {
+      if (activeIdx >= 0) saveCurrentDraft();
+      /* 正文处于明确章节路由时强制同步到正文；仅首页/封面（routeIdx < 0）回退到已记忆或 DOM 兜底 */
+      var target = routeIdx >= 0 ? routeIdx : readSavedIdx();
+      rememberIdx(target);
+      mount(target, routeIdx);
+      if (!dlg.open) {
+        if (typeof dlg.showModal === "function") { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+        else dlg.setAttribute("open", "");
+      }
+    }
+
+    select.addEventListener("change", function () {
+      var idx = parseInt(select.value, 10);
+      if (!(idx >= 0 && idx < p.chapters.length)) return;
+      saveCurrentDraft();
+      rememberIdx(idx);
+      mount(idx, routeIdxNow());
+    });
+    var closeBtn = dlg.querySelector(".ib-l-close");
+    function closeDialog() {
+      saveCurrentDraft();
+      if (typeof dlg.close === "function") { try { dlg.close(); } catch (e) { dlg.removeAttribute("open"); } }
+      else dlg.removeAttribute("open");
+    }
+    if (closeBtn) closeBtn.addEventListener("click", closeDialog);
+    dlg.addEventListener("click", function (event) {
+      if (event.target === dlg) closeDialog();
+    });
+    dlg.__iblOpen = openAt;
+    openAt(routeIdxNow());
   }
 
   function insertLauncher(p) {

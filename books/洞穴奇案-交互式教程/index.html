@@ -370,6 +370,34 @@ textarea:focus-visible {
   min-width: 0;
   --reading-size: clamp(1rem, 0.94rem + 0.2vw, 1.0625rem);
 }
+/* 通识本机保存失败提示：位于 .reading 顶部、全部 .chapter 之外，翻页后依然可见；不遮挡正文/目录。 */
+.ib-commons-save-alert {
+  position: sticky;
+  top: calc(var(--ib-topbar-height, 64px) + 10px);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 42%, var(--line));
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  box-shadow: var(--shadow);
+}
+.ib-commons-save-alert[hidden] { display: none !important; }
+.ib-commons-save-alert-text { margin: 0; }
+.ib-commons-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .chapter :is(.layer, .takeaway, .opening-reveal, .apply-body) {
   font-size: var(--reading-size);
   overflow-wrap: anywhere;
@@ -736,6 +764,34 @@ details.apply-task {
   line-height: 1.8;
   resize: vertical;
 }
+/* 应用练习：提交前即显示的规则提示（至少 20 字 + 至少勾一项自检），附带实时字数。 */
+.apply-rule-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.apply-rule-hint.is-ready { color: var(--ok); }
+.apply-rule-count {
+  margin-left: auto;
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.apply-rule-count.is-ready { color: var(--ok); }
+/* 应用练习保存失败后的恢复按钮组：显隐由 hidden 属性控制，避免内联 display 覆盖 [hidden]。 */
+.apply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.apply-recovery[hidden] { display: none !important; }
 .apply-criteria {
   min-width: 0;
   margin: 12px 0 0;
@@ -1147,6 +1203,7 @@ details.apply-task {
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 20px clamp(10px, 3.6vw, 18px); border-radius: 16px; }
+  .ib-commons-save-alert { padding: 9px 12px; font-size: 0.875rem; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
@@ -1474,7 +1531,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">表姐正在打劳动仲裁，家人在短视频里看到一位“大法官”的金句，想写进仲裁申请书当法律依据。你会怎样帮她分辨这段金句能不能用？</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch1-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" aria-describedby="apply-ch1-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我查明了这段金句的原始出处与文本性质</span></label>
@@ -1528,8 +1586,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">原案里几位法官对事实没有争议：生还者确实杀了威特莫尔。特鲁派尼首席法官强调条文清楚、法院无权另造例外，立场是文本加上权力分工；福斯特法官给出两层论证：要么洞穴中的众人已处于自然状态、整套实定法不适用，要么从刑法的主要目的（威慑）看，绝境中的杀人没有一般威慑意义；基恩法官则拒绝目的解释，理由是立法者为何写下这条规定根本无从而知，法官不能把未经证实的目的塞进法律。</p>
-            <p class="body-text">同一套语言，两边各有一个真实判例作注脚。1889年，纽约州上诉法院在里格斯诉帕尔默案中，面对条文清楚的遗嘱继承情形，仍以“任何人不得从自己的违法行为中获利”为理由，拦住了杀害立遗嘱人的继承人；格雷法官在异议里主张，法院无权用道德考虑到条文之外再加一层惩罚。1884年，英国王座法庭在女王诉达德利与斯蒂芬斯案中拒绝把饥饿当作杀人的辩护。字面解释守住可预期性与立法至上，目的解释防止机械适用造成荒谬，两者都可能被滥用；分歧落在解释者的权力该受什么约束。</p>
+                        <p class="body-text">原案里几位法官对事实没有争议：生还者确实杀了威特莫尔。特鲁派尼首席法官强调条文清楚、法院无权另造例外，立场是文本加上权力分工。</p>
+            <p class="body-text">福斯特法官给出两层论证：要么洞穴中的众人已处于自然状态、整套实定法不适用，要么从刑法的主要目的（威慑）看，绝境中的杀人没有一般威慑意义；基恩法官则拒绝目的解释，理由是立法者为何写下这条规定根本无从而知，法官不能把未经证实的目的塞进法律。</p>
+            <p class="body-text">同一套语言，两边各有一个真实判例作注脚。1889年，纽约州上诉法院在里格斯诉帕尔默案中，面对条文清楚的遗嘱继承情形，仍以“任何人不得从自己的违法行为中获利”为理由，拦住了杀害立遗嘱人的继承人；格雷法官在异议里主张，法院无权用道德考虑到条文之外再加一层惩罚。</p>
+            <p class="body-text">1884年，英国王座法庭在女王诉达德利与斯蒂芬斯案中拒绝把饥饿当作杀人的辩护。字面解释守住可预期性与立法至上，目的解释防止机械适用造成荒谬，两者都可能被滥用；分歧落在解释者的权力该受什么约束。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1570,7 +1630,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">物业规定“装修垃圾须装袋后投放”，一位老人把拆下的旧木门靠在垃圾点旁，说木门装不进袋。物业该按字面处罚，还是按目的处理？</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch2-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" aria-describedby="apply-ch2-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我指出了规定想防止的具体问题</span></label>
@@ -1625,7 +1686,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">洞穴案把这个问题推到眼前：没有人认为杀人在通常意义上是对的，却很难心平气和地让四名生还者去死。富勒原案中，福斯特用自然法色彩的论证质疑实定法在此是否仍有拘束力；汉迪法官则公开诉诸常识、公共舆论和“实际智慧”，指出九成公众希望轻判或释放，法院若全然无视这种同情，只会损耗法律的公信；基恩坚持法官只应适用法律，个人道德留在法院门外，赦免属于行政机关。</p>
-            <p class="body-text">汉迪的论证本身就是法律现实主义式的一票：他不迷信抽象法理，也不回避一个事实——法院每天都要适用白纸黑字的规则，却又活在规则要公众点头的世界里。法律若长期与基本是非脱节，很难获得服从；民意也常被叙事与情绪塑造，法官若自认代表人民良心，就可能把自己的偏好包装成普遍价值。分歧的要点在于把道德判断转成公开、可争议、可一般化的法律理由。这正是页底「动手实验：法官立场模拟」里汉迪这一支的考题：当你把常识放在抽象法理之前，是否也接受它的风险？</p>
+            <p class="body-text">汉迪的论证本身就是法律现实主义式的一票：他不迷信抽象法理，也不回避一个事实——法院每天都要适用白纸黑字的规则，却又活在规则要公众点头的世界里。法律若长期与基本是非脱节，很难获得服从；民意也常被叙事与情绪塑造，法官若自认代表人民良心，就可能把自己的偏好包装成普遍价值。</p>
+            <p class="body-text">分歧的要点在于把道德判断转成公开、可争议、可一般化的法律理由。这正是页底「动手实验：法官立场模拟」里汉迪这一支的考题：当你把常识放在抽象法理之前，是否也接受它的风险？</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1666,7 +1728,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">业主群里有人发短视频，说广场舞“吵得孩子没法写作业”，邻居们跟帖要求把场地锁起来。物业经理该直接照办吗？</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch3-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" aria-describedby="apply-ch3-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我先区分了群里的说法与可核实的事实</span></label>
@@ -1720,8 +1783,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">《洞穴奇案》呈现分歧，并不证明“怎么判都行”。富勒与萨伯让持不同前见的人充分说理，正好显示：在疑难案件中，事实相对确定，规则、原则、目的与制度角色却可能拉扯出不同答案。这接近法律理论常说的“疑难案件”：规则不能像自动售货机那样直接吐出唯一结果，法官必须解释、权衡并承担说理责任。但不确定性是有限的：法条仍划出语义边界，先例与体系提供约束，法官不能只凭眼泪或掌声。</p>
-            <p class="body-text">对读者而言，价值在于练习三件事：把结论和理由分开，检查理由是否自洽，再问它在类似案件中会引出什么后果。萨伯在前言里提醒：九份意见并不与九个学派一一对应，许多立场被混合，同一种思想也可能由不同法官分担。页底「动手实验：法官立场模拟」的两步选择因此有用：它不把你归进某个学派，而是照出你与富勒原案哪位法官接近、在哪个环节分道扬镳。能说服你的意见不一定是论证最强的那个；你最不喜欢的意见，也可能提出了最难回答的问题。</p>
+                        <p class="body-text">《洞穴奇案》呈现分歧，并不证明“怎么判都行”。富勒与萨伯让持不同前见的人充分说理，正好显示：在疑难案件中，事实相对确定，规则、原则、目的与制度角色却可能拉扯出不同答案。这接近法律理论常说的“疑难案件”：规则不能像自动售货机那样直接吐出唯一结果，法官必须解释、权衡并承担说理责任。</p>
+            <p class="body-text">但不确定性是有限的：法条仍划出语义边界，先例与体系提供约束，法官不能只凭眼泪或掌声。</p>
+            <p class="body-text">对读者而言，价值在于练习三件事：把结论和理由分开，检查理由是否自洽，再问它在类似案件中会引出什么后果。萨伯在前言里提醒：九份意见并不与九个学派一一对应，许多立场被混合，同一种思想也可能由不同法官分担。</p>
+            <p class="body-text">页底「动手实验：法官立场模拟」的两步选择因此有用：它不把你归进某个学派，而是照出你与富勒原案哪位法官接近、在哪个环节分道扬镳。能说服你的意见不一定是论证最强的那个；你最不喜欢的意见，也可能提出了最难回答的问题。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1762,7 +1827,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">朋友想报一门昂贵职业课，销售引名人金句力证有效，朋友却说网上评价两极、没有标准答案。朋友怕被牵着走，你会教他怎样检验双方论证？</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch4-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" aria-describedby="apply-ch4-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我要求把结论与支持理由分开</span></label>
@@ -1816,8 +1882,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">紧急避险，是指面对正在发生的危险，为保护较大的合法利益而不得已损害另一较小利益。若套进洞穴案，支持者会说：不杀一人，五人都可能饿死；杀一人救四人，是两害相权取其轻。反对者则追问：危险是否真的紧迫到别无选择？威特莫尔已撤回同意，公平抽签是否还成立？更关键的是，紧急避险能否以牺牲一个无辜者的生命为代价。多数刑法讨论对此极为谨慎：若只要牺牲少数能救多数就正当，任何弱者都可能被算成“较小代价”。</p>
-            <p class="body-text">萨伯续写的两位法官把这条线拉向相反方向。伯纳姆列出六点，认为威特莫尔想再等一周就说明杀人并非十万火急，况且抽签受撤回影响，选择受害人的程序有欠公平；斯普林厄姆则说，专家已断言等不了十天，拿“再等一周”反过来质疑被告，是事后诸葛。原案里，塔丁也否掉了福斯特的自我防卫类比：威特莫尔并未威胁任何人。这个争论的分野在于对事实的合理确信与对免责条件的理解：一层是事实判断，是否真无其他合理办法；另一层是规范判断，即使真无办法，是否就赋予杀人权利。</p>
+                        <p class="body-text">紧急避险，是指面对正在发生的危险，为保护较大的合法利益而不得已损害另一较小利益。若套进洞穴案，支持者会说：不杀一人，五人都可能饿死；杀一人救四人，是两害相权取其轻。</p>
+            <p class="body-text">反对者则追问：危险是否真的紧迫到别无选择？威特莫尔已撤回同意，公平抽签是否还成立？更关键的是，紧急避险能否以牺牲一个无辜者的生命为代价。多数刑法讨论对此极为谨慎：若只要牺牲少数能救多数就正当，任何弱者都可能被算成“较小代价”。</p>
+            <p class="body-text">萨伯续写的两位法官把这条线拉向相反方向。伯纳姆列出六点，认为威特莫尔想再等一周就说明杀人并非十万火急，况且抽签受撤回影响，选择受害人的程序有欠公平；斯普林厄姆则说，专家已断言等不了十天，拿“再等一周”反过来质疑被告，是事后诸葛。</p>
+            <p class="body-text">原案里，塔丁也否掉了福斯特的自我防卫类比：威特莫尔并未威胁任何人。这个争论的分野在于对事实的合理确信与对免责条件的理解：一层是事实判断，是否真无其他合理办法；另一层是规范判断，即使真无办法，是否就赋予杀人权利。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1858,7 +1926,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">海边有人溺水，救生员手边只有游客挂在小店门口的救生圈，店主不在。他能否先取下救人，事后要承担什么？</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch5-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" aria-describedby="apply-ch5-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我分开了事实紧迫性与法律允许的范围</span></label>
@@ -1912,8 +1981,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">法律现实主义提醒我们，不要只看判决书上写的规则，还要看法院实际上怎样运作。规则常常需要解释，而在疑难案件中，几种解释都能找到文本或先例支持；法官对事实的取舍、对当事人处境的想象、对后果的预期，都会影响结论。洞穴案尤其适合观察这一点：同样同情被告的人，可能出于威慑无效、民意压力或对自身处境的反思而选择无罪；同样尊重法律的人，也可能因权限或解释方法不同而选择有罪。</p>
-            <p class="body-text">萨伯续写的弗兰克法官把这一面摊得更开：他坦言换作自己身处洞中也会为求生而杀人，因此法官没有资格惩罚一个不比自己更坏的人。雷肯法官立刻回敬：法官应当前后一贯地适用法律，把个人感情与良心搁在一边。现实主义的提醒有分寸：它是清醒剂，滑向犬儒就过了头——若规则、先例与复核毫无作用，便无法解释法官为何还要费力写长理由。页底「动手实验：法官立场模拟」里，你在“法条清楚”与“两套理由打架”之间怎么走，正好测出你信司法有多少自主空间。</p>
+                        <p class="body-text">法律现实主义提醒我们，不要只看判决书上写的规则，还要看法院实际上怎样运作。规则常常需要解释，而在疑难案件中，几种解释都能找到文本或先例支持；法官对事实的取舍、对当事人处境的想象、对后果的预期，都会影响结论。</p>
+            <p class="body-text">洞穴案尤其适合观察这一点：同样同情被告的人，可能出于威慑无效、民意压力或对自身处境的反思而选择无罪；同样尊重法律的人，也可能因权限或解释方法不同而选择有罪。</p>
+            <p class="body-text">萨伯续写的弗兰克法官把这一面摊得更开：他坦言换作自己身处洞中也会为求生而杀人，因此法官没有资格惩罚一个不比自己更坏的人。雷肯法官立刻回敬：法官应当前后一贯地适用法律，把个人感情与良心搁在一边。</p>
+            <p class="body-text">现实主义的提醒有分寸：它是清醒剂，滑向犬儒就过了头——若规则、先例与复核毫无作用，便无法解释法官为何还要费力写长理由。页底「动手实验：法官立场模拟」里，你在“法条清楚”与“两套理由打架”之间怎么走，正好测出你信司法有多少自主空间。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1954,7 +2025,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">法院公开数据表明，审理外地商户的合同纠纷时败诉率明显更高，有人立刻说“地方保护主义坐实了”。你会怎样检验这一说法？</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch6-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" aria-describedby="apply-ch6-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我把统计差异先当作待检验的线索</span></label>
@@ -2008,8 +2080,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">赦免是国家元首或有权机关依法免除或减轻已确定刑罚的制度。洞穴案中，特鲁派尼面对严苛的死刑规定，认为法院的职责是定罪，宽恕则应由行政首长斟酌；他甚至愿意联名请求赦免。这样分工有其道理：法律要保持一般性与可预期，极端同情由政治过程吸收。但它也埋着暗礁：赦免通常是裁量的、可能不公开理由，也可能随政治气候转向；若法官在每一宗严苛案件中都指望赦免补救，法律就变成“宣判时冷酷，事后靠恩典”的两段式。</p>
-            <p class="body-text">更麻烦的是，特鲁派尼设想的行政宽赦针对已判处的刑罚，并不撤销有罪认定；一个本不该被刑法评价为犯罪的人，仍背着罪名。基恩干脆反对以法院名义求情：把道德同情带进自己的角色，就是越界。福斯特与汉迪想在裁判阶段直接作无罪处理，就必须说明为何这不算凭同情改写法律；萨伯续写的戈德说法更冷：并非每一种恶行都是犯罪，也并非每一种美德都要成为法律义务。两条路把纠正权放在不同机关、不同理由、不同时间点——页底「动手实验：法官立场模拟」第二步问的正是这个：判了有罪之后，你会不会联名求情？</p>
+                        <p class="body-text">赦免是国家元首或有权机关依法免除或减轻已确定刑罚的制度。洞穴案中，特鲁派尼面对严苛的死刑规定，认为法院的职责是定罪，宽恕则应由行政首长斟酌；他甚至愿意联名请求赦免。这样分工有其道理：法律要保持一般性与可预期，极端同情由政治过程吸收。</p>
+            <p class="body-text">但它也埋着暗礁：赦免通常是裁量的、可能不公开理由，也可能随政治气候转向；若法官在每一宗严苛案件中都指望赦免补救，法律就变成“宣判时冷酷，事后靠恩典”的两段式。</p>
+            <p class="body-text">更麻烦的是，特鲁派尼设想的行政宽赦针对已判处的刑罚，并不撤销有罪认定；一个本不该被刑法评价为犯罪的人，仍背着罪名。基恩干脆反对以法院名义求情：把道德同情带进自己的角色，就是越界。福斯特与汉迪想在裁判阶段直接作无罪处理，就必须说明为何这不算凭同情改写法律；萨伯续写的戈德说法更冷：并非每一种恶行都是犯罪，也并非每一种美德都要成为法律义务。</p>
+            <p class="body-text">两条路把纠正权放在不同机关、不同理由、不同时间点——页底「动手实验：法官立场模拟」第二步问的正是这个：判了有罪之后，你会不会联名求情？</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -2050,7 +2124,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">气温骤降，学校仍规定不穿校服就扣班级分，校长打算悄悄给提出意见的一个班免扣，其他班照旧。你是年级主任，会建议怎样处理？</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch7-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" aria-describedby="apply-ch7-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我指出了只给一个班特批的不公平</span></label>
@@ -2104,8 +2179,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">读《洞穴奇案》最大的诱惑，是带着自己偏爱的结论离场，然后把它直接套到真实案件上。但真实案件首先受制于现实有效的法律：主权、制定法、先例与法院权限各不相同，不能把虚构联邦的法条、赦免安排或某位法官的观点，当成今天任何国家法律的内容。其次，事实要按证据认定：谁实施了什么行为、是否真的处于绝境、有无其他救援可能、是否自愿参与，这些在假想案里被设定，在现实中却可能争议激烈。</p>
-            <p class="body-text">再次，真实制度会问程序与角色：谁有权起诉、谁承担证明责任、被告人如何辩护、被害人如何参与、裁判能否上诉。1841年，“威廉·布朗号”上的大副把十多名乘客推下超载救生艇，陪审团判他过失杀人而非谋杀；1884年女王诉达德利与斯蒂芬斯案的达德利与斯蒂芬斯同样被定谋杀，后来才由内政部改押短期。真实判例提醒：恐惧、饥饿、同意，都要先被证据和程序过滤。页底「动手实验：法官立场模拟」只覆盖富勒原案五位法官，萨伯续写的九位不在决策树中；回到现实，类比把问题照亮，结论仍须由本地法与证据定下来。</p>
+                        <p class="body-text">读《洞穴奇案》最大的诱惑，是带着自己偏爱的结论离场，然后把它直接套到真实案件上。但真实案件首先受制于现实有效的法律：主权、制定法、先例与法院权限各不相同，不能把虚构联邦的法条、赦免安排或某位法官的观点，当成今天任何国家法律的内容。</p>
+            <p class="body-text">其次，事实要按证据认定：谁实施了什么行为、是否真的处于绝境、有无其他救援可能、是否自愿参与，这些在假想案里被设定，在现实中却可能争议激烈。</p>
+            <p class="body-text">再次，真实制度会问程序与角色：谁有权起诉、谁承担证明责任、被告人如何辩护、被害人如何参与、裁判能否上诉。1841年，“威廉·布朗号”上的大副把十多名乘客推下超载救生艇，陪审团判他过失杀人而非谋杀；1884年女王诉达德利与斯蒂芬斯案的达德利与斯蒂芬斯同样被定谋杀，后来才由内政部改押短期。</p>
+            <p class="body-text">真实判例提醒：恐惧、饥饿、同意，都要先被证据和程序过滤。页底「动手实验：法官立场模拟」只覆盖富勒原案五位法官，萨伯续写的九位不在决策树中；回到现实，类比把问题照亮，结论仍须由本地法与证据定下来。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -2146,7 +2223,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">村里修水渠要占用两户人家的菜地，村民大会表决通过了补偿最少的方案，理由是“少数服从多数”。村支书想用洞穴案证明这样分配很合理，你会怎样提醒他？</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch8-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" aria-describedby="apply-ch8-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我说明了虚构意见不能作为现行法依据</span></label>
@@ -2781,13 +2859,42 @@ details.apply-task {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
 
-  function scrollToReading() {
-    var target = layout || document.getElementById(currentStation);
+  /* 手机（窄屏）默认收起目录，避免目录把正文顶到首屏之外；桌面端保持展开。 */
+  function isNarrowViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function collapseTocOnNarrow() {
+    if (tocBox && isNarrowViewport() && tocBox.open) tocBox.open = false;
+  }
+
+  /* 滚动到当前站正文：不再滚到包着目录的 .layout，而是当前站自身；偏移取粘性顶栏真实高度。 */
+  function scrollToReading(options) {
+    var target = document.getElementById(currentStation) || document.querySelector(".reading") || layout;
     if (!target) return;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var offset = 72;
+    var bar = document.querySelector(".topbar") || document.querySelector(".studio-bar");
+    if (bar) {
+      var barRect = bar.getBoundingClientRect();
+      if (barRect && barRect.height > 0) offset = barRect.height + 12;
+    }
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    /* 把焦点移到目标章标题（不触发二次滚动），方便键盘与读屏用户接续阅读。 */
+    if (options && options.focus) focusStationHeading(currentStation);
+  }
+
+  function focusStationHeading(id) {
+    var section = id ? document.getElementById(id) : null;
+    if (!section) return;
+    var heading = section.querySelector("h2");
+    if (!heading) return;
+    try {
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } catch (e) { /* very old browser: focus without options */ }
   }
 
   function showStation(id, options) {
@@ -2805,22 +2912,26 @@ details.apply-task {
       /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
       try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
     }
-    if (options && options.scroll) scrollToReading();
+    if (options && options.scroll) scrollToReading(options);
   }
 
   function initStations() {
+    /* 预先挂载隐藏的 role="alert" 容器（遵循 ARIA live-region 最佳实践），并绑定重试/关闭事件。 */
+    ensureReadSaveAlert();
     var initialHash = stationFromHash();
-    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+    if (tocBox && isNarrowViewport()) {
+      /* 手机端无论是否带锚点都默认收起目录（可手动展开）；带锚点时直接显示该站并对齐视口。 */
       tocBox.open = false;
     }
     showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    if (initialHash) scrollToReading({ focus: true });
     tocLinks.forEach(function (a) {
       a.addEventListener("click", function (event) {
         var id = a.dataset.toc;
         if (!validStation(id)) return;
         event.preventDefault();
-        showStation(id, { hash: true, scroll: true });
-        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+        collapseTocOnNarrow();
+        showStation(id, { hash: true, scroll: true, focus: true });
       });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
@@ -2829,16 +2940,117 @@ details.apply-task {
         var mark = btn.dataset.markRead;
         var lib = learning();
         if (mark && lib && typeof lib.markRead === "function") {
-          lib.markRead(DIR, mark);
+          var markRes = lib.markRead(DIR, mark);
+          showReadSaveAlert(mark, markRes);
           renderMastery();
         }
-        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+        if (validStation(target)) {
+          collapseTocOnNarrow();
+          showStation(target, { hash: true, scroll: true, focus: true });
+        }
       });
     });
     window.addEventListener("hashchange", function () {
       var id = stationFromHash();
-      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+      if (id && id !== currentStation) {
+        collapseTocOnNarrow();
+        showStation(id, { hash: false, scroll: true, focus: true });
+      }
     });
+  }
+
+  /* ---------- 已读保存失败提示：固定在 .reading 顶部、所有 .chapter 之外，翻页后依然可见 ---------- */
+  var readSaveAlert = null;
+
+  function stationLabel(id) {
+    var order = stationOrder.indexOf(id);
+    if (order === -1) return "";
+    var item = answers[id];
+    if (item && item.title) return "第 " + (order + 1) + " 站「" + item.title + "」";
+    if (id === "notes") return "「合上书写三句话」";
+    return "第 " + (order + 1) + " 站";
+  }
+
+  function attachReadSaveAlert(el) {
+    if (!el || el.getAttribute("data-read-save-wired") === "1") return el;
+    el.setAttribute("data-read-save-wired", "1");
+    /* 事件委托到提示条容器：无论提示条是脚本创建还是模板已输出，重试与关闭按钮都能生效。 */
+    el.addEventListener("click", function (event) {
+      var node = event.target && event.target.closest ? event.target.closest("[data-retry-read-save], [data-dismiss-read-save]") : null;
+      if (!node || !el.contains(node)) return;
+      if (node.hasAttribute("data-retry-read-save")) retryReadSave();
+      else el.hidden = true;
+    });
+    return el;
+  }
+
+  function ensureReadSaveAlert() {
+    if (readSaveAlert && readSaveAlert.parentNode) return readSaveAlert;
+    var host = document.querySelector(".reading");
+    if (!host) return null;
+    var el = host.querySelector(".ib-commons-save-alert");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ib-commons-save-alert";
+      el.setAttribute("role", "alert");
+      el.hidden = true;
+      el.innerHTML =
+        '<p class="ib-commons-save-alert-text"></p>' +
+        '<div class="ib-commons-save-alert-actions">' +
+          '<button type="button" class="text-btn" data-retry-read-save>重试保存</button>' +
+          '<button type="button" class="text-btn" data-dismiss-read-save aria-label="关闭保存失败提示">关闭</button>' +
+        '</div>';
+      host.insertBefore(el, host.firstChild);
+    }
+    readSaveAlert = attachReadSaveAlert(el);
+    return readSaveAlert;
+  }
+
+  function readSaveFailed(res) {
+    /* 同步实现返回 { persisted } 记录；异步实现返回 Promise 时无法判定，按未失败处理避免误报。 */
+    if (!res) return true;
+    if (typeof res.then === "function") return false;
+    return res.persisted === false;
+  }
+
+  function showReadSaveAlert(id, res) {
+    if (!readSaveFailed(res)) return;
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    el.dataset.readSaveStation = id || "";
+    el.dataset.readSaveState = "failed";
+    var label = stationLabel(id);
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    if (text) text.textContent = (label ? label : "本页") + "「已读」未能写入本机存储（刷新后可能丢失）。";
+    var retry = el.querySelector("[data-retry-read-save]");
+    if (retry) {
+      retry.disabled = false;
+      retry.textContent = "重试保存";
+    }
+    el.hidden = false;
+  }
+
+  function retryReadSave() {
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    var id = el.dataset.readSaveStation || "";
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    var retry = el.querySelector("[data-retry-read-save]");
+    var lib = learning();
+    if (!id || !lib || typeof lib.markRead !== "function") return;
+    var res = null;
+    try { res = lib.markRead(DIR, id); } catch (e) { res = null; }
+    renderMastery();
+    if (readSaveFailed(res)) {
+      el.dataset.readSaveState = "failed";
+      if (text) text.textContent = stationLabel(id) + "「已读」未能写入本机存储（刷新后可能丢失）。";
+      if (retry) retry.textContent = "仍失败，再试一次";
+      el.hidden = false;
+      return;
+    }
+    el.dataset.readSaveState = "saved";
+    if (text) text.textContent = stationLabel(id) + "「已读」已重新写入本机存储。";
+    if (retry) retry.disabled = true;
   }
 
   /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
@@ -2897,6 +3109,77 @@ details.apply-task {
     } catch (e) { return "已保存"; }
   }
 
+  /* 应用练习：保存成功后的复习排期提示动态读取复习卡 due，不写死固定间隔文案。 */
+  var REVIEW_DAY = 24 * 60 * 60 * 1000;
+
+  function dueRelativeText(dueAt) {
+    var diff = Number(dueAt) - Date.now();
+    if (!isFinite(diff)) return "";
+    if (diff <= 0) return "现在到期";
+    if (diff < 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 1000))) + " 分钟后";
+    if (diff < 40 * 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 60 * 1000))) + " 小时后";
+    return Math.ceil(diff / REVIEW_DAY) + " 天后";
+  }
+
+  function formatDueCard(card) {
+    if (!card || card.due == null) return "";
+    var lib = learning();
+    if (lib && typeof lib.formatDue === "function") {
+      var viaLib = lib.formatDue(card);
+      if (viaLib) return viaLib;
+    }
+    try {
+      var d = new Date(card.due);
+      if (isNaN(d.getTime())) return dueRelativeText(card.due);
+      return dueRelativeText(card.due) + "（" + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日）";
+    } catch (e) { return dueRelativeText(card.due); }
+  }
+
+  function applyCardOf(cardId) {
+    var lib = learning();
+    if (!lib || !cardId) return null;
+    try {
+      if (typeof lib.getCard === "function") {
+        var card = lib.getCard(cardId);
+        if (card) return card;
+      }
+    } catch (e) { /* ignore broken learning state */ }
+    try {
+      if (typeof lib.getState === "function") {
+        var st = lib.getState();
+        var fromState = st && st.cards ? st.cards[cardId] : null;
+        if (fromState) return fromState;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof lib.getChapterStatus === "function") {
+        var status = lib.getChapterStatus(DIR, cardId.replace(/^commons-[^-]*-/, ""), cardId);
+        if (status && status.card) return status.card;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function applySavedMessage(saved, id) {
+    var item = answers[id] || {};
+    var lib = learning();
+    var card = applyCardOf(item.cardId);
+    var due = card ? formatDueCard(card) : "";
+    /* 兼容：仅当学习库没有 getCard 等读取接口时才用保存记录里的归属章节兜底。 */
+    if (!due && saved && saved.chapterDue != null && (!lib || typeof lib.getCard !== "function")) {
+      due = formatDueCard({ due: saved.chapterDue });
+    }
+    if (due) return formatSavedAt(saved.at) + "。复习卡已建好，下次复习：" + due + "，到复习中心再试一次。";
+    return formatSavedAt(saved.at) + "。复习卡已建好，到复习中心按排期再试一次。";
+  }
+
+  /* 统一用 hidden 属性控制显隐；样式（flex 布局等）交给模板内联 CSS，避免内联 display 盖掉 [hidden]。 */
+  function setRecoveryVisible(el, visible) {
+    if (!el) return;
+    if (el.classList) el.classList.toggle("is-visible", !!visible);
+    el.hidden = !visible;
+  }
+
   function initApply() {
     Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
       var ta = details.querySelector(".apply-input");
@@ -2908,17 +3191,34 @@ details.apply-task {
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var ruleHint = details.querySelector("[data-apply-rule-hint]");
+      var ruleCount = details.querySelector("[data-apply-rule-count]");
       var recovery = details.querySelector(".apply-recovery");
       if (!recovery && status && status.parentNode) {
         recovery = document.createElement("div");
         recovery.className = "apply-recovery";
         recovery.hidden = true;
-        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
         recovery.innerHTML =
           '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
           '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
           '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
         status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
+      function updateRuleHint() {
+        if (!ruleHint && !ruleCount) return;
+        var len = ta.value.trim().length;
+        var enough = len >= 20;
+        var anyChecked = checks.some(function (c) { return c.checked; });
+        if (ruleHint) ruleHint.classList.toggle("is-ready", enough && anyChecked);
+        if (ruleCount) {
+          ruleCount.textContent = enough ? "已写 " + len + " 字" : "还差 " + (20 - len) + " 字";
+          ruleCount.classList.toggle("is-ready", enough);
+        }
+      }
+      if (ruleHint || ruleCount) {
+        updateRuleHint();
+        ta.addEventListener("input", updateRuleHint);
+        checks.forEach(function (c) { c.addEventListener("change", updateRuleHint); });
       }
       function restore() {
         if (!lib) return;
@@ -2938,11 +3238,12 @@ details.apply-task {
         status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
       }
       restore();
+      updateRuleHint();
       function markDirty() {
         if (lib && typeof lib.setDraft === "function") {
           lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
         }
-        if (recovery) recovery.hidden = true;
+        setRecoveryVisible(recovery, false);
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
@@ -2967,17 +3268,17 @@ details.apply-task {
           var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
           if (!saved || saved.persisted === false) {
             if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
-            if (recovery) recovery.hidden = false;
+            setRecoveryVisible(recovery, true);
             status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
             status.style.color = "var(--bad)";
             return;
           }
-          if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
+          setRecoveryVisible(recovery, false);
+          status.textContent = applySavedMessage(saved, id);
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          if (recovery) recovery.hidden = false;
+          setRecoveryVisible(recovery, true);
           status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }

@@ -370,6 +370,34 @@ textarea:focus-visible {
   min-width: 0;
   --reading-size: clamp(1rem, 0.94rem + 0.2vw, 1.0625rem);
 }
+/* 通识本机保存失败提示：位于 .reading 顶部、全部 .chapter 之外，翻页后依然可见；不遮挡正文/目录。 */
+.ib-commons-save-alert {
+  position: sticky;
+  top: calc(var(--ib-topbar-height, 64px) + 10px);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 42%, var(--line));
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  box-shadow: var(--shadow);
+}
+.ib-commons-save-alert[hidden] { display: none !important; }
+.ib-commons-save-alert-text { margin: 0; }
+.ib-commons-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .chapter :is(.layer, .takeaway, .opening-reveal, .apply-body) {
   font-size: var(--reading-size);
   overflow-wrap: anywhere;
@@ -736,6 +764,34 @@ details.apply-task {
   line-height: 1.8;
   resize: vertical;
 }
+/* 应用练习：提交前即显示的规则提示（至少 20 字 + 至少勾一项自检），附带实时字数。 */
+.apply-rule-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.apply-rule-hint.is-ready { color: var(--ok); }
+.apply-rule-count {
+  margin-left: auto;
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.apply-rule-count.is-ready { color: var(--ok); }
+/* 应用练习保存失败后的恢复按钮组：显隐由 hidden 属性控制，避免内联 display 覆盖 [hidden]。 */
+.apply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.apply-recovery[hidden] { display: none !important; }
 .apply-criteria {
   min-width: 0;
   margin: 12px 0 0;
@@ -1147,6 +1203,7 @@ details.apply-task {
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 20px clamp(10px, 3.6vw, 18px); border-radius: 16px; }
+  .ib-commons-save-alert { padding: 9px 12px; font-size: 0.875rem; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
@@ -1370,7 +1427,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某地宣布“不直接补贴企业”，却以低于市场价供地、由城投代建厂房，还帮企业申请贴息贷款。请判断这更接近哪类政府，并说明理由。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch1-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" aria-describedby="apply-ch1-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我明确判断了政府的实际角色</span></label>
@@ -1468,7 +1526,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某开发区把一块工业地几乎免租给企业，同时把旁边住宅地高价拍出，城投再借钱修污水处理厂。请画出这三步的资金关系，并指出循环在什么条件下会断。</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch2-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" aria-describedby="apply-ch2-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我画出了土地、融资与基建之间的往来</span></label>
@@ -1565,7 +1624,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">邻市靠某条产业赛道发展得很好，本市准备免地价、补电费复制一个园区。请用“基础、信息、退出”三项检查这套方案，并提出更稳妥的一步。</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch3-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" aria-describedby="apply-ch3-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我逐项检查了起点条件、信息与退出机制</span></label>
@@ -1620,7 +1680,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">旧模式在基础设施稀缺、劳动力充足、城镇化迅速时效率很高：路修好了，企业来了，地价和税收一起上涨，平台借的钱也有项目现金流和土地升值支撑。书里提醒，靠出让土地积累原始资本、再投入建设的做法，在城市化快速推进的阶段确实有效。</p>
-            <p class="body-text">但条件会变。投资多了，新增产出会递减；人口增速放缓、老龄化加深，住房需求不再像过去那样扩张；地价房价已经很高，靠它们再融资的空间也收窄，而债务利息是刚性的。与此同时，高房价和公共服务不均让居民多存钱、少消费，也阻碍了进城人口真正落户。书里把这种模式概括为三个特点：城市化过程中“重土地、轻人”，招商引资中“重规模、重扩张”，经济结构上“重投资、重生产、轻消费”。</p>
+            <p class="body-text">但条件会变。投资多了，新增产出会递减；人口增速放缓、老龄化加深，住房需求不再像过去那样扩张；地价房价已经很高，靠它们再融资的空间也收窄，而债务利息是刚性的。</p>
+            <p class="body-text">与此同时，高房价和公共服务不均让居民多存钱、少消费，也阻碍了进城人口真正落户。书里把这种模式概括为三个特点：城市化过程中“重土地、轻人”，招商引资中“重规模、重扩张”，经济结构上“重投资、重生产、轻消费”。</p>
             <p class="body-text">作者主张的转型是改变政府做事的方式：从生产投资型政府转向服务型政府，财政上给地方更稳定的收入，划清支出责任，理顺沉淀的债务和资产。</p>
           </details>
           <details class="layer layer-third">
@@ -1662,7 +1723,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某新区盖了大片住宅和宽敞马路，入住率却很低，平台贷款陆续到期。请给出“继续上项目”之外的两条转型办法，并比较各自代价。</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch4-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" aria-describedby="apply-ch4-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我提出了两条不同的转型路径</span></label>
@@ -1759,7 +1821,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">相邻两县同时宣布打造“电商直播基地”，都承诺免租和补贴。请提出三项指标判断它们是良性竞争还是重复建设，并说明每项能看出什么。</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch5-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" aria-describedby="apply-ch5-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我提出了可比较的指标</span></label>
@@ -1855,7 +1918,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某工业城市缺工人，打算放宽落户，却不增加公办学位和医院。请预测这项政策会怎样落实，并提出两项配套安排，说明钱从哪里来。</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch6-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" aria-describedby="apply-ch6-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我预测了只放落户的实际后果</span></label>
@@ -1909,7 +1973,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">地方建设缺钱，但预算对政府直接举债有约束，于是各地通过融资平台（城投公司）借钱：平台以土地、项目收益或政府支持为信用，向银行贷款、发债，修建道路、管网、园区和安置房。转折点在2008年：为应对全球金融危机，各地大举融资，国开行等政策性银行给出长期贷款，短短几年，地方政府积累了天量债务。书里提到，2018年末中国债务总量达到GDP的258%，与美国基本持平，十年间增加了五倍多。</p>
+                        <p class="body-text">地方建设缺钱，但预算对政府直接举债有约束，于是各地通过融资平台（城投公司）借钱：平台以土地、项目收益或政府支持为信用，向银行贷款、发债，修建道路、管网、园区和安置房。</p>
+            <p class="body-text">转折点在2008年：为应对全球金融危机，各地大举融资，国开行等政策性银行给出长期贷款，短短几年，地方政府积累了天量债务。书里提到，2018年末中国债务总量达到GDP的258%，与美国基本持平，十年间增加了五倍多。</p>
             <p class="body-text">链条的关键有三处：期限错配、隐性担保、软预算约束。放贷者相信“政府不会让平台倒”，利率里没有充分反映风险，平台更容易借，地方也更敢借。区域差异很明显：中西部债务负担和风险远高于东部。</p>
             <p class="body-text">改革的方向是把地方政府直接举债纳入预算和限额，用期限更长、利率约4%的地方公债，置换融资平台7%到8%的贷款和城投债，降低利息负担和期限错配；推动平台转型，硬化预算，处置隐性债务。</p>
           </details>
@@ -1952,7 +2017,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">一些县城投用短期贷款修一座回本很慢的展览馆，土地出让收入下滑，贷款即将到期。请列出三项风险信号，并说明哪一项最需优先核对。</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch7-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" aria-describedby="apply-ch7-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我列出了可核对的风险信号</span></label>
@@ -2007,7 +2073,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">《置身事内》的力量在于把财政、土地、金融、产业和城市化放进同一个制度框架里看：地方政府的任务和激励，怎样通过土地与借债变成投资，投资又怎样反过来改变地方的行为。书末指出，未来不可知，对中国经济的观察者而言，真正重要的是培养“发展”的观念：理解发展目的不等于理解发展过程，发达国家今天的一些政策和理论不一定能解决我们发展中面临的问题。</p>
-            <p class="body-text">读它时要记住几件事。第一，它是机制解释，不是严格的因果识别：一个地方长得快，可能是政府做对了，也可能本来就有区位、企业和人才优势。第二，案例多来自有代表性或成功的地区，失败的地方不一定被同样记录。第三，地方差异很大，同一政策在不同财政能力、产业基础、人口条件下效果不同。第四，书出版于2021年，制度在变，数据有滞后。第五，作者的“局内人”视角能看见干部面对的约束，却较少呈现居民、环境与司法层面的代价。</p>
+            <p class="body-text">读它时要记住几件事。第一，它是机制解释，不是严格的因果识别：一个地方长得快，可能是政府做对了，也可能本来就有区位、企业和人才优势。第二，案例多来自有代表性或成功的地区，失败的地方不一定被同样记录。第三，地方差异很大，同一政策在不同财政能力、产业基础、人口条件下效果不同。</p>
+            <p class="body-text">第四，书出版于2021年，制度在变，数据有滞后。第五，作者的“局内人”视角能看见干部面对的约束，却较少呈现居民、环境与司法层面的代价。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -2048,7 +2115,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">你看到一则报道：某地引进龙头后税收大增，证明产业政策成功。请列出三种可能让这个结论站不住脚的解释，并说出你会查什么。</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch8-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" aria-describedby="apply-ch8-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我提出了至少两种竞争解释</span></label>
@@ -2664,13 +2732,42 @@ details.apply-task {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
 
-  function scrollToReading() {
-    var target = layout || document.getElementById(currentStation);
+  /* 手机（窄屏）默认收起目录，避免目录把正文顶到首屏之外；桌面端保持展开。 */
+  function isNarrowViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function collapseTocOnNarrow() {
+    if (tocBox && isNarrowViewport() && tocBox.open) tocBox.open = false;
+  }
+
+  /* 滚动到当前站正文：不再滚到包着目录的 .layout，而是当前站自身；偏移取粘性顶栏真实高度。 */
+  function scrollToReading(options) {
+    var target = document.getElementById(currentStation) || document.querySelector(".reading") || layout;
     if (!target) return;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var offset = 72;
+    var bar = document.querySelector(".topbar") || document.querySelector(".studio-bar");
+    if (bar) {
+      var barRect = bar.getBoundingClientRect();
+      if (barRect && barRect.height > 0) offset = barRect.height + 12;
+    }
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    /* 把焦点移到目标章标题（不触发二次滚动），方便键盘与读屏用户接续阅读。 */
+    if (options && options.focus) focusStationHeading(currentStation);
+  }
+
+  function focusStationHeading(id) {
+    var section = id ? document.getElementById(id) : null;
+    if (!section) return;
+    var heading = section.querySelector("h2");
+    if (!heading) return;
+    try {
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } catch (e) { /* very old browser: focus without options */ }
   }
 
   function showStation(id, options) {
@@ -2688,22 +2785,26 @@ details.apply-task {
       /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
       try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
     }
-    if (options && options.scroll) scrollToReading();
+    if (options && options.scroll) scrollToReading(options);
   }
 
   function initStations() {
+    /* 预先挂载隐藏的 role="alert" 容器（遵循 ARIA live-region 最佳实践），并绑定重试/关闭事件。 */
+    ensureReadSaveAlert();
     var initialHash = stationFromHash();
-    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+    if (tocBox && isNarrowViewport()) {
+      /* 手机端无论是否带锚点都默认收起目录（可手动展开）；带锚点时直接显示该站并对齐视口。 */
       tocBox.open = false;
     }
     showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    if (initialHash) scrollToReading({ focus: true });
     tocLinks.forEach(function (a) {
       a.addEventListener("click", function (event) {
         var id = a.dataset.toc;
         if (!validStation(id)) return;
         event.preventDefault();
-        showStation(id, { hash: true, scroll: true });
-        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+        collapseTocOnNarrow();
+        showStation(id, { hash: true, scroll: true, focus: true });
       });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
@@ -2712,16 +2813,117 @@ details.apply-task {
         var mark = btn.dataset.markRead;
         var lib = learning();
         if (mark && lib && typeof lib.markRead === "function") {
-          lib.markRead(DIR, mark);
+          var markRes = lib.markRead(DIR, mark);
+          showReadSaveAlert(mark, markRes);
           renderMastery();
         }
-        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+        if (validStation(target)) {
+          collapseTocOnNarrow();
+          showStation(target, { hash: true, scroll: true, focus: true });
+        }
       });
     });
     window.addEventListener("hashchange", function () {
       var id = stationFromHash();
-      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+      if (id && id !== currentStation) {
+        collapseTocOnNarrow();
+        showStation(id, { hash: false, scroll: true, focus: true });
+      }
     });
+  }
+
+  /* ---------- 已读保存失败提示：固定在 .reading 顶部、所有 .chapter 之外，翻页后依然可见 ---------- */
+  var readSaveAlert = null;
+
+  function stationLabel(id) {
+    var order = stationOrder.indexOf(id);
+    if (order === -1) return "";
+    var item = answers[id];
+    if (item && item.title) return "第 " + (order + 1) + " 站「" + item.title + "」";
+    if (id === "notes") return "「合上书写三句话」";
+    return "第 " + (order + 1) + " 站";
+  }
+
+  function attachReadSaveAlert(el) {
+    if (!el || el.getAttribute("data-read-save-wired") === "1") return el;
+    el.setAttribute("data-read-save-wired", "1");
+    /* 事件委托到提示条容器：无论提示条是脚本创建还是模板已输出，重试与关闭按钮都能生效。 */
+    el.addEventListener("click", function (event) {
+      var node = event.target && event.target.closest ? event.target.closest("[data-retry-read-save], [data-dismiss-read-save]") : null;
+      if (!node || !el.contains(node)) return;
+      if (node.hasAttribute("data-retry-read-save")) retryReadSave();
+      else el.hidden = true;
+    });
+    return el;
+  }
+
+  function ensureReadSaveAlert() {
+    if (readSaveAlert && readSaveAlert.parentNode) return readSaveAlert;
+    var host = document.querySelector(".reading");
+    if (!host) return null;
+    var el = host.querySelector(".ib-commons-save-alert");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ib-commons-save-alert";
+      el.setAttribute("role", "alert");
+      el.hidden = true;
+      el.innerHTML =
+        '<p class="ib-commons-save-alert-text"></p>' +
+        '<div class="ib-commons-save-alert-actions">' +
+          '<button type="button" class="text-btn" data-retry-read-save>重试保存</button>' +
+          '<button type="button" class="text-btn" data-dismiss-read-save aria-label="关闭保存失败提示">关闭</button>' +
+        '</div>';
+      host.insertBefore(el, host.firstChild);
+    }
+    readSaveAlert = attachReadSaveAlert(el);
+    return readSaveAlert;
+  }
+
+  function readSaveFailed(res) {
+    /* 同步实现返回 { persisted } 记录；异步实现返回 Promise 时无法判定，按未失败处理避免误报。 */
+    if (!res) return true;
+    if (typeof res.then === "function") return false;
+    return res.persisted === false;
+  }
+
+  function showReadSaveAlert(id, res) {
+    if (!readSaveFailed(res)) return;
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    el.dataset.readSaveStation = id || "";
+    el.dataset.readSaveState = "failed";
+    var label = stationLabel(id);
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    if (text) text.textContent = (label ? label : "本页") + "「已读」未能写入本机存储（刷新后可能丢失）。";
+    var retry = el.querySelector("[data-retry-read-save]");
+    if (retry) {
+      retry.disabled = false;
+      retry.textContent = "重试保存";
+    }
+    el.hidden = false;
+  }
+
+  function retryReadSave() {
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    var id = el.dataset.readSaveStation || "";
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    var retry = el.querySelector("[data-retry-read-save]");
+    var lib = learning();
+    if (!id || !lib || typeof lib.markRead !== "function") return;
+    var res = null;
+    try { res = lib.markRead(DIR, id); } catch (e) { res = null; }
+    renderMastery();
+    if (readSaveFailed(res)) {
+      el.dataset.readSaveState = "failed";
+      if (text) text.textContent = stationLabel(id) + "「已读」未能写入本机存储（刷新后可能丢失）。";
+      if (retry) retry.textContent = "仍失败，再试一次";
+      el.hidden = false;
+      return;
+    }
+    el.dataset.readSaveState = "saved";
+    if (text) text.textContent = stationLabel(id) + "「已读」已重新写入本机存储。";
+    if (retry) retry.disabled = true;
   }
 
   /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
@@ -2780,6 +2982,77 @@ details.apply-task {
     } catch (e) { return "已保存"; }
   }
 
+  /* 应用练习：保存成功后的复习排期提示动态读取复习卡 due，不写死固定间隔文案。 */
+  var REVIEW_DAY = 24 * 60 * 60 * 1000;
+
+  function dueRelativeText(dueAt) {
+    var diff = Number(dueAt) - Date.now();
+    if (!isFinite(diff)) return "";
+    if (diff <= 0) return "现在到期";
+    if (diff < 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 1000))) + " 分钟后";
+    if (diff < 40 * 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 60 * 1000))) + " 小时后";
+    return Math.ceil(diff / REVIEW_DAY) + " 天后";
+  }
+
+  function formatDueCard(card) {
+    if (!card || card.due == null) return "";
+    var lib = learning();
+    if (lib && typeof lib.formatDue === "function") {
+      var viaLib = lib.formatDue(card);
+      if (viaLib) return viaLib;
+    }
+    try {
+      var d = new Date(card.due);
+      if (isNaN(d.getTime())) return dueRelativeText(card.due);
+      return dueRelativeText(card.due) + "（" + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日）";
+    } catch (e) { return dueRelativeText(card.due); }
+  }
+
+  function applyCardOf(cardId) {
+    var lib = learning();
+    if (!lib || !cardId) return null;
+    try {
+      if (typeof lib.getCard === "function") {
+        var card = lib.getCard(cardId);
+        if (card) return card;
+      }
+    } catch (e) { /* ignore broken learning state */ }
+    try {
+      if (typeof lib.getState === "function") {
+        var st = lib.getState();
+        var fromState = st && st.cards ? st.cards[cardId] : null;
+        if (fromState) return fromState;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof lib.getChapterStatus === "function") {
+        var status = lib.getChapterStatus(DIR, cardId.replace(/^commons-[^-]*-/, ""), cardId);
+        if (status && status.card) return status.card;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function applySavedMessage(saved, id) {
+    var item = answers[id] || {};
+    var lib = learning();
+    var card = applyCardOf(item.cardId);
+    var due = card ? formatDueCard(card) : "";
+    /* 兼容：仅当学习库没有 getCard 等读取接口时才用保存记录里的归属章节兜底。 */
+    if (!due && saved && saved.chapterDue != null && (!lib || typeof lib.getCard !== "function")) {
+      due = formatDueCard({ due: saved.chapterDue });
+    }
+    if (due) return formatSavedAt(saved.at) + "。复习卡已建好，下次复习：" + due + "，到复习中心再试一次。";
+    return formatSavedAt(saved.at) + "。复习卡已建好，到复习中心按排期再试一次。";
+  }
+
+  /* 统一用 hidden 属性控制显隐；样式（flex 布局等）交给模板内联 CSS，避免内联 display 盖掉 [hidden]。 */
+  function setRecoveryVisible(el, visible) {
+    if (!el) return;
+    if (el.classList) el.classList.toggle("is-visible", !!visible);
+    el.hidden = !visible;
+  }
+
   function initApply() {
     Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
       var ta = details.querySelector(".apply-input");
@@ -2791,17 +3064,34 @@ details.apply-task {
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var ruleHint = details.querySelector("[data-apply-rule-hint]");
+      var ruleCount = details.querySelector("[data-apply-rule-count]");
       var recovery = details.querySelector(".apply-recovery");
       if (!recovery && status && status.parentNode) {
         recovery = document.createElement("div");
         recovery.className = "apply-recovery";
         recovery.hidden = true;
-        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
         recovery.innerHTML =
           '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
           '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
           '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
         status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
+      function updateRuleHint() {
+        if (!ruleHint && !ruleCount) return;
+        var len = ta.value.trim().length;
+        var enough = len >= 20;
+        var anyChecked = checks.some(function (c) { return c.checked; });
+        if (ruleHint) ruleHint.classList.toggle("is-ready", enough && anyChecked);
+        if (ruleCount) {
+          ruleCount.textContent = enough ? "已写 " + len + " 字" : "还差 " + (20 - len) + " 字";
+          ruleCount.classList.toggle("is-ready", enough);
+        }
+      }
+      if (ruleHint || ruleCount) {
+        updateRuleHint();
+        ta.addEventListener("input", updateRuleHint);
+        checks.forEach(function (c) { c.addEventListener("change", updateRuleHint); });
       }
       function restore() {
         if (!lib) return;
@@ -2821,11 +3111,12 @@ details.apply-task {
         status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
       }
       restore();
+      updateRuleHint();
       function markDirty() {
         if (lib && typeof lib.setDraft === "function") {
           lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
         }
-        if (recovery) recovery.hidden = true;
+        setRecoveryVisible(recovery, false);
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
@@ -2850,17 +3141,17 @@ details.apply-task {
           var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
           if (!saved || saved.persisted === false) {
             if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
-            if (recovery) recovery.hidden = false;
+            setRecoveryVisible(recovery, true);
             status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
             status.style.color = "var(--bad)";
             return;
           }
-          if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
+          setRecoveryVisible(recovery, false);
+          status.textContent = applySavedMessage(saved, id);
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          if (recovery) recovery.hidden = false;
+          setRecoveryVisible(recovery, true);
           status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }

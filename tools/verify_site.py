@@ -123,7 +123,8 @@ def check_js() -> list[str]:
     js_files: list[Path] = []
     for p in sorted(BOOKS_DIR.rglob("*.js")):
         js_files.append(p)
-    for rel in ("sw.js", "sw-manifest.js", "assets/ib-qr.js", "assets/ib-note-index.js", "tools/voice-notes.js", "tools/ib-bridge.js"):
+    for rel in ("sw.js", "sw-manifest.js", "assets/ib-qr.js", "assets/ib-note-index.js", "assets/ib-bridge.js",
+                "tools/voice-notes.js", "tools/ib-bridge.js"):
         p = ROOT / rel
         if p.exists():
             js_files.append(p)
@@ -238,6 +239,57 @@ def check_refit_assets() -> list[str]:
     note_index = ROOT / "assets" / "ib-note-index.js"
     if not note_index.exists() or note_index.stat().st_size < 1000:
         errs.append("assets/ib-note-index.js 缺失或为空")
+    errs.extend(check_root_shared_assets(masters))
+    return errs
+
+
+def check_root_shared_assets(masters: dict[str, str]) -> list[str]:
+    """首页（index.html）与复习中心（learn.html）共用根 assets/ 下的桥接脚本与体验样式。"""
+    errs: list[str] = []
+    for name in ("ib-bridge.js", "ib-experience.css"):
+        dest = ROOT / "assets" / name
+        if not dest.exists():
+            errs.append(f"根 assets/{name} 缺失（运行 python tools/sync_experience.py 同步）")
+        elif dest.read_text(encoding="utf-8", errors="ignore") != masters[name]:
+            errs.append(f"根 assets/{name} 与 tools/ 主本不一致")
+    for rel in ("index.html", "learn.html"):
+        p = ROOT / rel
+        if not p.exists():
+            errs.append(f"缺少 {rel}")
+            continue
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        if "./assets/ib-bridge.js" not in text:
+            errs.append(f"{rel}: 缺少 ib-bridge.js 引用")
+        if "./assets/ib-experience.css" not in text:
+            errs.append(f"{rel}: 缺少 ib-experience.css 引用")
+        if "ib-reading-prefs-v1" not in text:
+            errs.append(f"{rel}: 缺少阅读偏好首帧脚本（ib-reading-prefs-v1）")
+    bridge = (ROOT / "tools" / "ib-bridge.js").read_text(encoding="utf-8", errors="ignore")
+    for needle in ('ib-reading-prefs-v1', 'ib-last-read-map', 'ib-pref-btn', 'ib-pref-panel', 'ib-focus-exit',
+                   'data-pref-size', 'data-pref-bg', 'data-pref-focus'):
+        if needle not in bridge:
+            errs.append(f"tools/ib-bridge.js 缺少阅读偏好/续读标记: {needle}")
+    css = (ROOT / "tools" / "ib-experience.css").read_text(encoding="utf-8", errors="ignore")
+    for needle in ('data-ib-bg="white"', 'data-ib-bg="warm"', 'data-ib-bg="green"', 'data-ib-bg="night"',
+                   "ib-pref-panel", "ib-focus-exit", "data-ib-focus", "data-ib-size", "data-ib-font", "data-ib-leading"):
+        if needle not in css:
+            errs.append(f"tools/ib-experience.css 缺少标记: {needle}")
+    # 不允许整体反色（会破坏公式 / 图表可读性）
+    if re.search(r"filter\s*:\s*invert", css):
+        errs.append("tools/ib-experience.css 不得使用 filter: invert()")
+    root_index = (ROOT / "index.html").read_text(encoding="utf-8", errors="ignore")
+    for needle in ('ib-last-read-map', 'ib-reading-prefs-v1', 'book-start-over', '?from=start'):
+        if needle not in root_index:
+            errs.append(f"index.html 缺少续读/偏好标记: {needle}")
+    # 契约：ib-reading-prefs-v1 严格 5 字段；data-ib-bg 严格等于所选 bg；上次浅色记忆独立 key。
+    if "ib-reading-last-light" not in bridge:
+        errs.append("tools/ib-bridge.js 缺少独立上次浅色记忆 key: ib-reading-last-light")
+    if re.search(r"\bout\.lastLight\b|displayBg", bridge) or re.search(r"displayBg|prefs\.lastLight", root_index):
+        errs.append("阅读偏好契约被破坏：prefs 对象/首页首帧不得携带 lastLight 或 displayBg 视觉替换")
+    for rel in ("index.html", "learn.html"):
+        text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"displayBg|prefs\.lastLight", text):
+            errs.append(f"{rel}: 首帧脚本不得用 lastLight 替换 data-ib-bg（必须严格等于所选 bg）")
     return errs
 
 
@@ -283,6 +335,11 @@ def check_pwa() -> list[str]:
     for rel in ("sw.js", "sw-manifest.js"):
         if not (ROOT / rel).exists():
             errs.append(f"缺少 {rel}")
+    # 根共享资产需进入 SW 预缓存清单（SHELL）
+    manifest_js = (ROOT / "sw-manifest.js").read_text(encoding="utf-8", errors="ignore")
+    for rel in ("./assets/ib-bridge.js", "./assets/ib-experience.css"):
+        if rel not in manifest_js:
+            errs.append(f"sw-manifest.js 未将 {rel} 纳入 SHELL 清单（运行 python tools/build_sw_manifest.py）")
     root_html = (ROOT / "index.html").read_text(encoding="utf-8", errors="ignore")
     for needle in ('rel="manifest"', 'assets/icons/icon.svg', 'apple-touch-icon.png', 'assets/ib-qr.js', 'assets/ib-note-index.js'):
         if needle not in root_html:

@@ -1,10 +1,11 @@
 /* ============================================================
    INTERACTIVE BOOKS · 全站体验桥接
    1. 统一全局夜读（ib-theme）与各书本地主题键
-   2. 补齐「← 书房总览」返回入口
-   3. 记录章节级继续阅读（ib-last-read / ib-last-book）
-   4. 为 .quiz 动态附加「↺ 重做本题」
-   5. 适配移动端顶栏高度、触屏状态反馈
+   2. 按书独立续读映射（ib-last-read-map），兼容旧键 ib-last-read / ib-last-book
+   3. 全书房共享阅读偏好（ib-reading-prefs-v1）：首帧防闪烁 + 设置面板 + 专注模式
+   4. 补齐「← 书房总览」返回入口
+   5. 为 .quiz 动态附加「↺ 重做本题」
+   6. 适配移动端顶栏高度、触屏状态反馈
    ============================================================ */
 (function () {
   "use strict";
@@ -124,11 +125,103 @@
     return null;
   }
 
+  /* ---------- 阅读偏好（ib-reading-prefs-v1）：首帧防闪烁 ---------- */
+  var PREFS_KEY = "ib-reading-prefs-v1";
+  var PREFS_DEFAULT = { size: 16, font: "sans", leading: "normal", bg: "default", focus: false };
+  var PREF_SIZES = [16, 18, 20, 22];
+  var PREF_FONTS = ["sans", "serif"];
+  var PREF_LEADINGS = ["compact", "normal", "relaxed"];
+  var PREF_BGS = ["default", "white", "warm", "green", "night"];
+  var SERIF_STACK = '"Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif';
+  var SANS_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+  var LEADING_VALUES = { compact: "1.5", normal: "1.8", relaxed: "2.05" };
+
+  function sanitizePrefs(raw) {
+    var obj = raw;
+    if (typeof raw === "string") {
+      try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+    }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) obj = {};
+    var size = Number(obj.size);
+    if (PREF_SIZES.indexOf(size) < 0) size = PREFS_DEFAULT.size;
+    return {
+      size: size,
+      font: PREF_FONTS.indexOf(obj.font) >= 0 ? obj.font : PREFS_DEFAULT.font,
+      leading: PREF_LEADINGS.indexOf(obj.leading) >= 0 ? obj.leading : PREFS_DEFAULT.leading,
+      bg: PREF_BGS.indexOf(obj.bg) >= 0 ? obj.bg : PREFS_DEFAULT.bg,
+      focus: obj.focus === true
+    };
+  }
+
+  function loadPrefs() {
+    return sanitizePrefs(STORE.get(PREFS_KEY));
+  }
+
+  /* 对损坏/非法存储做安全清洗并写回严格 5 字段的完整对象。 */
+  function renormalizePrefs(rawObj) {
+    var clean = sanitizePrefs(rawObj == null ? STORE.get(PREFS_KEY) : rawObj);
+    var out = { size: clean.size, font: clean.font, leading: clean.leading, bg: clean.bg, focus: clean.focus };
+    var text = JSON.stringify(out);
+    if (STORE.get(PREFS_KEY) !== text) STORE.set(PREFS_KEY, text);
+    return clean;
+  }
+
+  /* 上次浅色记忆（独立 key，不放入 ib-reading-prefs-v1）：值为 white|warm|green|default。 */
+  var LAST_LIGHT_KEY = "ib-reading-last-light";
+
+  function readLastLightStore() {
+    var raw = STORE.get(LAST_LIGHT_KEY);
+    if (raw === "white" || raw === "warm" || raw === "green" || raw === "default") return raw;
+    return "";
+  }
+
+  function writeLastLightStore(value) {
+    var v = value === "white" || value === "warm" || value === "green" ? value : "default";
+    if (STORE.get(LAST_LIGHT_KEY) !== v) STORE.set(LAST_LIGHT_KEY, v);
+  }
+
+  function savePrefs(prefs) {
+    var clean = sanitizePrefs(prefs);
+    var out = { size: clean.size, font: clean.font, leading: clean.leading, bg: clean.bg, focus: clean.focus };
+    STORE.set(PREFS_KEY, JSON.stringify(out));
+    if (clean.bg !== "night") writeLastLightStore(clean.bg);
+    return clean;
+  }
+
+  /* 把阅读偏好写到 <html> 属性与 CSS 变量上；只动阅读相关变量，不覆盖各书主题键。
+     data-ib-bg 严格等于 prefs.bg（default|white|warm|green|night），不做视觉替换。 */
+  function applyPrefsToDom(prefs) {
+    if (!prefs) return;
+    docEl.setAttribute("data-ib-size", String(prefs.size));
+    docEl.setAttribute("data-ib-font", prefs.font);
+    docEl.setAttribute("data-ib-leading", prefs.leading);
+    docEl.setAttribute("data-ib-bg", prefs.bg);
+    docEl.setAttribute("data-ib-focus", prefs.focus ? "on" : "off");
+    var radius = prefs.size >= 20 ? "14px" : "12px";
+    docEl.style.setProperty("--ib-read-font-size", prefs.size + "px");
+    docEl.style.setProperty("--ib-read-leading", LEADING_VALUES[prefs.leading] || LEADING_VALUES.normal);
+    docEl.style.setProperty("--ib-read-radius", radius);
+    docEl.style.setProperty("--ib-read-font", prefs.font === "serif" ? SERIF_STACK : SANS_STACK);
+    docEl.style.setProperty("--ib-read-serif", SERIF_STACK);
+  }
+
   /* ---------- 首屏主题：在正文绘制前写入正确状态，避免闪白 ---------- */
   (function initTheme() {
+    var prefs = loadPrefs();
+    var storedRaw = null;
+    try { storedRaw = JSON.parse(STORE.get(PREFS_KEY) || "null"); } catch (e) { storedRaw = null; }
+    renormalizePrefs(storedRaw);
+    /* 兼容旧实验字段：旧存储若带 lastLight 字段，迁移到独立 key；其后对象只保留 5 个契约字段。 */
+    if (storedRaw && typeof storedRaw === "object" && !readLastLightStore()) {
+      var legacy = storedRaw.lastLight;
+      if (legacy === "white" || legacy === "warm" || legacy === "green") writeLastLightStore(legacy);
+    }
+    applyPrefsToDom(prefs);
+    /* 首帧仅按 bg 本身映射主题：night→dark；white/warm/green→light；default 保持现有中性回退（ib-theme/本地主题/系统）。 */
+    var bgMode = prefs.bg === "night" ? "dark" : (prefs.bg === "default" ? null : "light");
     var globalMode = validMode(STORE.get("ib-theme"));
     var localMode = readLocalTheme(current.config);
-    var mode = globalMode || localMode ||
+    var mode = bgMode || globalMode || localMode ||
       ((window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
     STORE.set("ib-theme", mode);
     docEl.setAttribute("data-ib-theme", mode);
@@ -138,21 +231,118 @@
     }
   })();
 
+  /* 各书本地 themeKey：只当做显式切换读取，不回写，避免与全局 ib-theme 互相打架。 */
+  var lastThemeApplied = 0;
+  var bootedAt = 0;
+  var prefsBgState = "default";
+  var docThemeState = "";
+  var syncingFromStorage = false;
+  var storageGuardUntil = 0;
+  (function rememberBootState() {
+    try { prefsBgState = loadPrefs().bg; } catch (e) { prefsBgState = "default"; }
+    try { docThemeState = modeFromDom() || ""; } catch (e) { docThemeState = ""; }
+  })();
+  /* 页面完全加载（含各书 app.js）后才把 data-theme 变化视为「用户/脚本主动切换」。 */
+  function markBooted() {
+    bootedAt = Date.now();
+    try { docThemeState = modeFromDom() || docThemeState; } catch (e) { /* ignore */ }
+  }
+  function ensureBooted() {
+    if (bootedAt) return;
+    markBooted();
+    /* 某些书的 app.js 可能在 load 之后仍二次初始化主题：给一个很短的稳定窗口。 */
+    if (!ensureBooted._t) ensureBooted._t = setTimeout(function () { bootedAt = Date.now(); try { docThemeState = modeFromDom() || docThemeState; } catch (e) {} }, 50);
+  }
+  if (document.readyState === "complete") markBooted();
+
+  /* 上次浅色（white/warm/green/default）：优先独立 key，其次当前 bg（若为浅色或 default）。 */
+  function lastLightOf(prefs) {
+    var stored = readLastLightStore();
+    if (stored) return stored;
+    var p = prefs || loadPrefs();
+    if (p && (p.bg === "white" || p.bg === "warm" || p.bg === "green" || p.bg === "default")) return p.bg;
+    return "default";
+  }
+
+  /* 用于区分跨标签同步落地 vs 用户点击原书夜读按钮：当 data-theme 变为与偏好 bg 对应的亮/暗时，
+     不把它理解为原书按钮切换（原书按钮切换会同时改 data-theme 为相反值，因此不受此判断影响）。 */
+  function modeMatchesPrefsBg(mode) {
+    if (!mode) return false;
+    var bg = loadPrefs().bg;
+    if (bg === "night") return mode === "dark";
+    return mode === "light";
+  }
+
+  /* 仅当 data-theme 变化为「与偏好 bg 相反」时才视为原书夜读按钮切换。 */
+  function isBookToggle(mode) {
+    if (!mode) return false;
+    var bg = loadPrefs().bg;
+    if (mode === "dark") return bg !== "night";
+    return bg === "night";
+  }
+
   function syncThemeFromDom() {
+    /* 跨标签 storage 同步也可能触发 data-theme 变化（偏好 bg 已在另一页写入）；此时不做按钮切换推断。 */
+    if (syncingFromStorage) { return; }
     if (!current.config) return;
     var mode = modeFromDom();
     if (!mode) return;
+    var now = Date.now();
+    if (now - lastThemeApplied < 800) {
+      docEl.setAttribute("data-ib-theme", mode);
+      return;
+    }
+    if (now - syncThemeFromDom._last < 50) return;
+    syncThemeFromDom._last = now;
+    /* 只有 DOM 的 data-theme 真正变化（各书自身 toggle 改了 data-theme）才响应；
+       data-ib-theme/偏好同步触发的 MutationObserver 回调（data-theme 未变）一律忽略。 */
+    var prefs = loadPrefs();
+    if (mode === docThemeState) return;
+    if (now < storageGuardUntil || modeMatchesPrefsBg(mode)) {
+      /* 跨标签偏好同步（storageGuardUntil 保护）或当前 bg 已决定亮/暗：data-theme 变化只是落地，
+         不是原书夜读按钮切换。 */
+      docThemeState = mode;
+      if (STORE.get("ib-theme") !== mode) STORE.set("ib-theme", mode);
+      return;
+    }
+    if (!bootedAt || now - bootedAt < 600) {
+      /* 初始化阶段（页面完全加载前，app.js 的 initTheme 会重设 data-theme）忽略脚本初始化抖动，
+         避免把用户已保存的 bg/主题误判为“原书夜读按钮切换”而改写存储。 */
+      docThemeState = mode;
+      docEl.setAttribute("data-ib-theme", mode);
+      return;
+    }
+    docThemeState = mode;
     if (STORE.get("ib-theme") !== mode) STORE.set("ib-theme", mode);
     docEl.setAttribute("data-ib-theme", mode);
+    /* 原书夜读按钮切换：偏好 bg 在 night 与上次浅色之间同步（default 也可作为“上次浅色”）。 */
+    var wantBg = mode === "dark" ? "night" : lastLightOf(prefs);
+    if (prefs.bg !== wantBg) {
+      if (mode === "dark" && prefs.bg !== "night") {
+        /* 记住切暗前的浅色选择，供再次切回亮色时恢复（不写入 prefs 对象）。 */
+        if (prefs.bg === "white" || prefs.bg === "warm" || prefs.bg === "green") writeLastLightStore(prefs.bg);
+        else if (prefs.bg === "default") writeLastLightStore("default");
+      }
+      prefs.bg = wantBg;
+      savePrefs(prefs);
+      prefsBgState = wantBg;
+      applyPrefsToDom(prefs);
+      refreshPrefUI();
+    }
   }
+  syncThemeFromDom._last = 0;
 
   function applyGlobalTheme(mode) {
     if (!validMode(mode)) return;
+    lastThemeApplied = Date.now();
+    prefsBgState = mode === "dark" ? "night" : lastLightOf(loadPrefs());
+    docThemeState = mode;
     docEl.setAttribute("data-ib-theme", mode);
     if (current.config) {
       writeLocalTheme(current.config, mode);
       setDomTheme(current.config, mode);
     }
+    setTimeout(function () { lastThemeApplied = 0; }, 120);
   }
 
   if (window.MutationObserver) {
@@ -167,8 +357,22 @@
       applyGlobalTheme(e.newValue);
     }
   });
+  /* 跨标签存储写入后短保护窗口：避免其他页偏好同步触发的 data-theme 更新被误当成原书按钮点击。 */
+  window.addEventListener("storage", function (e) {
+    if (e.key === PREFS_KEY || e.key === "ib-theme") {
+      storageGuardUntil = Date.now() + 250;
+    }
+  });
+  /* 跨标签同步上次浅色记忆（独立 key）：更新本页面板后下次夜读切换按新值恢复。 */
+  window.addEventListener("storage", function (e) {
+    if (e.key === LAST_LIGHT_KEY) {
+      refreshPrefUI();
+    }
+  });
+  /* 同步滚动防抖：脚本若在 <head> 加载，boundAtHead 为真时等待 DOMContentLoaded 再记录。 */
+  var boundAtHead = document.readyState === "loading";
 
-  /* ---------- 返回总书架 ---------- */
+  /* ---------- 导航与路径工具 ---------- */
   function shelfUrl() {
     if (scriptSrc) {
       try { return new URL("../../../index.html", scriptSrc).href; } catch (e) { /* fallback */ }
@@ -181,6 +385,41 @@
       var u = new URL(a.getAttribute("href"), location.href);
       return u.href.split("#")[0] === target.split("#")[0];
     } catch (e) { return false; }
+  }
+
+  function safeRelativeHref(href) {
+    if (typeof href !== "string") return "";
+    var s = href.trim();
+    if (!s.startsWith("books/")) return "";
+    if (s.includes("..") || s.includes("\\") || /^[a-z][a-z0-9+.-]*:/i.test(s)) return "";
+    return s;
+  }
+
+  function readLastReadMap() {
+    var raw = STORE.get("ib-last-read-map");
+    if (!raw) return {};
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      var out = {};
+      Object.keys(parsed).forEach(function (dir) {
+        var item = parsed[dir];
+        if (!item || typeof item !== "object") return;
+        var relativeHref = safeRelativeHref(item.relativeHref);
+        if (!relativeHref) return;
+        out[dir] = {
+          bookName: typeof item.bookName === "string" ? item.bookName : dir,
+          chapterTitle: typeof item.chapterTitle === "string" ? item.chapterTitle : "",
+          relativeHref: relativeHref,
+          updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : ""
+        };
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+
+  function writeLastReadMap(map) {
+    STORE.set("ib-last-read-map", JSON.stringify(map));
   }
 
   function ensureShelfLink() {
@@ -324,10 +563,12 @@
 
   function chapterTitleFor(dir, relPath) {
     if (dir === "大问题-交互式教程") {
+      var bqRouted = routeLabel(dir);
+      if (bqRouted === "") return "";
       var bq = document.querySelector(".stage-title, .question-title, .view-title, main h1, h1");
       var bqt = cleanText(bq && bq.textContent);
       if (bqt && bqt !== "大问题") return bqt;
-      return "";
+      return bqRouted || "";
     }
     var routed = routeLabel(dir);
     if (routed !== null) return routed;
@@ -342,13 +583,76 @@
     return "";
   }
 
+  /* 判断一个指向同书的地址是否代表「首页/第 1 站」（覆盖安全的起点）。 */
+  function isHomeTarget(dir, href) {
+    if (!href) return true;
+    var s = String(href);
+    var bang = s.indexOf("#");
+    var before = bang >= 0 ? s.slice(0, bang) : s;
+    var hash = bang >= 0 ? s.slice(bang) : "";
+    var base = "books/" + dir + "/";
+    if (before !== base + "index.html") return false;
+    if (!hash) return true;
+    if (dir === "统计学习方法-交互式教程") return /^#\/(?:home)?$/.test(hash);
+    if (dir === "非暴力沟通-交互式教程") return /^#(?:home)?$/.test(hash);
+    if (dir === "学会提问-交互式教程") return /^#(?:hook)?$/.test(hash);
+    if (dir === "大问题-交互式教程") return /^#(?:agora)?$/.test(hash);
+    return /^#(?:ch1|q1)$/i.test(hash);
+  }
+
+  function hasQueryFromStart() {
+    try {
+      var p = new URLSearchParams(location.search);
+      return p.get("from") === "start";
+    } catch (e) { return false; }
+  }
+
+  /* 读完 ?from=start 后清除 URL 参数，避免刷新时反复覆盖。 */
+  function consumeFromStart() {
+    try {
+      var url = new URL(location.href);
+      if (url.searchParams.get("from") === "start") {
+        url.searchParams.delete("from");
+        history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  var titleReadTimer = null;
+  var pendingTitleHref = "";
+
+  function commitPendingTitle(href, title) {
+    if (!current.dir) return;
+    var cleanTitle = cleanText(title);
+    if (!cleanTitle) return;
+    var map = readLastReadMap();
+    var rec = map[current.dir];
+    if (!rec || rec.relativeHref !== href) return;
+    if (cleanTitle === rec.chapterTitle) return;
+    rec.chapterTitle = cleanTitle;
+    rec.updatedAt = new Date().toISOString();
+    map[current.dir] = rec;
+    writeLastReadMap(map);
+    if (STORE.get("ib-last-book") === current.dir) {
+      STORE.set("ib-last-read", JSON.stringify({
+        dir: current.dir,
+        bookName: rec.bookName,
+        chapterTitle: rec.chapterTitle,
+        relativeHref: rec.relativeHref,
+        updatedAt: rec.updatedAt
+      }));
+    }
+  }
+
   function recordVisit() {
     if (!current.dir) return;
     var rel = logicalPath();
     var title;
     var href;
+    var commonSection = null;
     if (isCommonsPage()) {
       var section = hashTarget ? document.getElementById(hashTarget) : commonsActiveSection();
+      commonSection = section;
       title = commonsSectionTitle(section);
       href = rel + (section ? "#" + section.id : "");
     } else {
@@ -357,6 +661,61 @@
     }
     var prev = null;
     try { prev = JSON.parse(STORE.get("ib-last-read") || "null"); } catch (e) { prev = null; }
+    var map = readLastReadMap();
+    var existing = map[current.dir] || null;
+
+    /* 防误覆盖：深度书封面（无章节标题）绝不覆盖已有具体章节记录。 */
+    if (!isCommonsPage() && !title) {
+      if (existing && existing.relativeHref !== href) return;
+    }
+    /* 防误覆盖：通识书无 hash 打开首页，且已有更深章时，不把 #ch3 覆盖成 #ch1（除非 ?from=start）。 */
+    if (isCommonsPage()) {
+      var commonBookHref = "";
+      if (commonSection && !location.hash && !hasQueryFromStart() && existing) {
+        var m = String(existing.relativeHref).match(/#([A-Za-z0-9_-]+)$/);
+        if (m && m[1] !== commonSection.id) {
+          var priorHome = existing.relativeHref.split("#")[0] === rel;
+          if (priorHome) return;
+        }
+      }
+      if (hasQueryFromStart() && !location.hash) {
+        var first = commonsSections()[0];
+        if (first) {
+          commonSection = first;
+          title = commonsSectionTitle(first);
+          href = rel + "#" + first.id;
+        }
+      }
+      commonBookHref = rel;
+      if (commonBookHref && href && href.indexOf("#") >= 0) {
+        /* 通识书章节记录：给首页/第 1 站提供安全起点 */
+      }
+    }
+    /* 防误覆盖：SPA/通识首页从书架跳回时，不覆盖已有更深章（?from=start 除外）。 */
+    if (!hasQueryFromStart() && existing && existing.relativeHref !== href && isHomeTarget(current.dir, href) && !isHomeTarget(current.dir, existing.relativeHref)) {
+      return;
+    }
+    /* 再次回到同书已记录章节时，刷新最近阅读指针与时间（避免切回旧书后续读停留在上一本书） */
+    if (existing && existing.relativeHref === href) {
+      var needTitle = !!(title && existing.chapterTitle !== title);
+      var needLast = !prev || prev.dir !== current.dir || prev.relativeHref !== href || (needTitle && prev.chapterTitle !== title);
+      if (needTitle || needLast) {
+        if (needTitle) existing.chapterTitle = title;
+        existing.updatedAt = new Date().toISOString();
+        map[current.dir] = existing;
+        writeLastReadMap(map);
+        STORE.set("ib-last-read", JSON.stringify({
+          dir: current.dir,
+          bookName: existing.bookName,
+          chapterTitle: existing.chapterTitle,
+          relativeHref: existing.relativeHref,
+          updatedAt: existing.updatedAt
+        }));
+      }
+      if (STORE.get("ib-last-book") !== current.dir) STORE.set("ib-last-book", current.dir);
+      if (hasQueryFromStart()) consumeFromStart();
+      return;
+    }
     if (prev && prev.dir === current.dir && prev.relativeHref === href && prev.chapterTitle === title) {
       if (STORE.get("ib-last-book") !== current.dir) STORE.set("ib-last-book", current.dir);
       return;
@@ -368,8 +727,80 @@
       relativeHref: href,
       updatedAt: new Date().toISOString()
     };
+    map[current.dir] = {
+      bookName: rec.bookName,
+      chapterTitle: rec.chapterTitle,
+      relativeHref: rec.relativeHref,
+      updatedAt: rec.updatedAt
+    };
+    writeLastReadMap(map);
     STORE.set("ib-last-book", current.dir);
     STORE.set("ib-last-read", JSON.stringify(rec));
+
+    /* SPA 路由章节名是异步渲染的：短延迟后补全 */
+    if (!title && routeLabel(current.dir) === "" && isSpaRouteHref(current.dir, href)) {
+      scheduleRouteTitle(0);
+    }
+    if (hasQueryFromStart()) {
+      consumeFromStart();
+      /* 下一次记录不应再把首页写回；保留当前章节 */
+    }
+  }
+
+  function isSpaRouteHref(dir, href) {
+    if (dir === "统计学习方法-交互式教程") return /^books\/[^/]+\/index\.html#\/ch\//.test(href);
+    if (dir === "学会提问-交互式教程") return /^books\/[^/]+\/index\.html#(?:lenses|cases)\//.test(href);
+    if (dir === "非暴力沟通-交互式教程") return /^books\/[^/]+\/index\.html#lab\//.test(href);
+    if (dir === "大问题-交互式教程") return /^books\/[^/]+\/index\.html#q\d+/i.test(href);
+    return false;
+  }
+
+  /* SPA 学习页（统计学习方法 / 学会提问 / 非暴力沟通 / 大问题）：路由章节名由 JS 渲染，稍后补记章节名。 */
+  function titleFromRoute(dir) {
+    var h = location.hash || "";
+    var m;
+    if (dir === "统计学习方法-交互式教程") {
+      m = h.match(/^#\/ch\/(\d+)/);
+      if (m) {
+        var t = document.querySelector(".chapter-title");
+        var tt = cleanText(t && t.textContent);
+        return tt || routeLabel(dir);
+      }
+      return routeLabel(dir);
+    }
+    if (dir === "学会提问-交互式教程" || dir === "非暴力沟通-交互式教程" || dir === "大问题-交互式教程") {
+      return routeLabel(dir);
+    }
+    return null;
+  }
+
+  function scheduleRouteTitle(attempt) {
+    attempt = attempt || 0;
+    if (attempt > 12) return;
+    setTimeout(function () {
+      if (!current.dir) return;
+      var title = titleFromRoute(current.dir);
+      if (!title) {
+        var active = document.querySelector("nav a.is-active, .chapter-nav a.active, .side-nav a.active, [aria-current='page']");
+        var at = cleanText(active && active.textContent);
+        if (at) title = at;
+      }
+      if (!title) { scheduleRouteTitle(attempt + 1); return; }
+      var map = readLastReadMap();
+      var rec = map[current.dir];
+      if (!rec || rec.chapterTitle) return;
+      rec.chapterTitle = title;
+      rec.updatedAt = new Date().toISOString();
+      map[current.dir] = rec;
+      writeLastReadMap(map);
+      var last = null;
+      try { last = JSON.parse(STORE.get("ib-last-read") || "null"); } catch (e) { last = null; }
+      if (last && last.dir === current.dir) {
+        last.chapterTitle = title;
+        last.updatedAt = rec.updatedAt;
+        STORE.set("ib-last-read", JSON.stringify(last));
+      }
+    }, 180 + attempt * 180);
   }
 
   var readTimer = null;
@@ -443,6 +874,246 @@
     quizTimer = setTimeout(function () { quizTimer = null; syncQuizzes(); }, 40);
   }
 
+  /* ---------- 阅读偏好 UI（触发按钮 / 面板 / 专注退出浮标） ---------- */
+  var prefBtn = null;
+  var prefPanel = null;
+  var focusExitBtn = null;
+  var panelOpen = false;
+
+  function ensurePrefUI() {
+    if (prefBtn && prefPanel) return;
+    var bar = document.querySelector(".topbar, .studio-bar, .learn-topbar, header[role='banner']");
+    var host = bar ? (bar.querySelector(".topbar-inner, .studio-bar-inner, .learn-topbar-inner, .topbar-right, .top-actions, .learn-top-actions") || bar) : null;
+
+    prefBtn = document.querySelector("button.ib-pref-btn");
+    if (!prefBtn) {
+      prefBtn = document.createElement("button");
+      prefBtn.type = "button";
+      prefBtn.className = "ib-pref-btn";
+      prefBtn.textContent = "Aa";
+      prefBtn.setAttribute("aria-label", "阅读偏好设置");
+      prefBtn.setAttribute("title", "阅读偏好设置");
+      prefBtn.setAttribute("aria-haspopup", "true");
+      prefBtn.setAttribute("aria-expanded", "false");
+      prefBtn.setAttribute("aria-controls", "ib-pref-panel");
+      prefBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        togglePrefPanel();
+      });
+      if (host) host.appendChild(prefBtn);
+      else {
+        prefBtn.classList.add("ib-pref-float");
+        document.body.appendChild(prefBtn);
+      }
+    }
+
+    prefPanel = document.querySelector(".ib-pref-panel");
+    if (!prefPanel) {
+      prefPanel = document.createElement("div");
+      prefPanel.className = "ib-pref-panel";
+      prefPanel.id = "ib-pref-panel";
+      prefPanel.setAttribute("role", "dialog");
+      prefPanel.setAttribute("aria-label", "阅读偏好设置");
+      prefPanel.hidden = true;
+      prefPanel.innerHTML = [
+        '<div class="ib-pref-head"><b>阅读偏好</b><button type="button" class="ib-pref-close" aria-label="关闭阅读偏好">✕</button></div>',
+        '<div class="ib-pref-row"><span class="ib-pref-label">字号</span><div class="ib-pref-opts" role="group" aria-label="阅读字号">',
+        '<button type="button" data-pref-size="16" aria-pressed="false">16</button>',
+        '<button type="button" data-pref-size="18" aria-pressed="false">18</button>',
+        '<button type="button" data-pref-size="20" aria-pressed="false">20</button>',
+        '<button type="button" data-pref-size="22" aria-pressed="false">22</button>',
+        '</div></div>',
+        '<div class="ib-pref-row"><span class="ib-pref-label">字体</span><div class="ib-pref-opts" role="group" aria-label="阅读字体">',
+        '<button type="button" data-pref-font="sans" aria-pressed="false">无衬线</button>',
+        '<button type="button" data-pref-font="serif" aria-pressed="false">衬线</button>',
+        '</div></div>',
+        '<div class="ib-pref-row"><span class="ib-pref-label">行距</span><div class="ib-pref-opts" role="group" aria-label="正文行距">',
+        '<button type="button" data-pref-leading="compact" aria-pressed="false">紧凑</button>',
+        '<button type="button" data-pref-leading="normal" aria-pressed="false">标准</button>',
+        '<button type="button" data-pref-leading="relaxed" aria-pressed="false">宽松</button>',
+        '</div></div>',
+        '<div class="ib-pref-row"><span class="ib-pref-label">背景</span><div class="ib-pref-opts" role="group" aria-label="阅读背景">',
+        '<button type="button" data-pref-bg="default" aria-pressed="false">跟随主题</button>',
+        '<button type="button" data-pref-bg="white" aria-pressed="false">纯白</button>',
+        '<button type="button" data-pref-bg="warm" aria-pressed="false">暖纸</button>',
+        '<button type="button" data-pref-bg="green" aria-pressed="false">浅绿</button>',
+        '<button type="button" data-pref-bg="night" aria-pressed="false">夜读</button>',
+        '</div></div>',
+        '<div class="ib-pref-row"><span class="ib-pref-label">专注</span><div class="ib-pref-opts" role="group" aria-label="专注阅读模式">',
+        '<button type="button" data-pref-focus aria-pressed="false">专注阅读</button>',
+        '</div></div>',
+        '<div class="ib-pref-foot"><button type="button" class="ib-pref-reset">恢复默认</button></div>'
+      ].join("");
+      prefPanel.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var b;
+        if ((b = t.closest("[data-pref-size]"))) return updatePrefs({ size: Number(b.getAttribute("data-pref-size")) });
+        if ((b = t.closest("[data-pref-font]"))) return updatePrefs({ font: b.getAttribute("data-pref-font") });
+        if ((b = t.closest("[data-pref-leading]"))) return updatePrefs({ leading: b.getAttribute("data-pref-leading") });
+        if ((b = t.closest("[data-pref-bg]"))) return updatePrefs({ bg: b.getAttribute("data-pref-bg") });
+        if ((b = t.closest("[data-pref-focus]"))) {
+          var cur = loadPrefs();
+          var nextFocus = !cur.focus;
+          updatePrefs({ focus: nextFocus });
+          if (nextFocus) closePrefPanel();
+          return;
+        }
+        if (t.closest(".ib-pref-close") || t.closest(".ib-pref-reset")) {
+          if (t.closest(".ib-pref-reset")) {
+            updatePrefs({ size: 16, font: "sans", leading: "normal", bg: "default", focus: false });
+          }
+          closePrefPanel();
+        }
+      });
+      document.body.appendChild(prefPanel);
+    }
+
+    focusExitBtn = document.querySelector("button.ib-focus-exit");
+    if (!focusExitBtn) {
+      focusExitBtn = document.createElement("button");
+      focusExitBtn.type = "button";
+      focusExitBtn.className = "ib-focus-exit";
+      focusExitBtn.textContent = "退出专注";
+      focusExitBtn.setAttribute("aria-label", "退出专注阅读模式");
+      focusExitBtn.setAttribute("title", "退出专注阅读（Esc）");
+      focusExitBtn.hidden = true;
+      focusExitBtn.addEventListener("click", function () {
+        updatePrefs({ focus: false });
+      });
+      document.body.appendChild(focusExitBtn);
+    }
+  }
+
+  function refreshPrefUI() {
+    if (!prefPanel) return;
+    var prefs = loadPrefs();
+    var items = prefPanel.querySelectorAll("[data-pref-size]");
+    for (var i = 0; i < items.length; i++) {
+      var v = items[i].getAttribute("data-pref-size");
+      items[i].setAttribute("aria-pressed", Number(v) === prefs.size ? "true" : "false");
+    }
+    items = prefPanel.querySelectorAll("[data-pref-font]");
+    for (var j = 0; j < items.length; j++) {
+      items[j].setAttribute("aria-pressed", items[j].getAttribute("data-pref-font") === prefs.font ? "true" : "false");
+    }
+    items = prefPanel.querySelectorAll("[data-pref-leading]");
+    for (var k = 0; k < items.length; k++) {
+      items[k].setAttribute("aria-pressed", items[k].getAttribute("data-pref-leading") === prefs.leading ? "true" : "false");
+    }
+    items = prefPanel.querySelectorAll("[data-pref-bg]");
+    for (var l = 0; l < items.length; l++) {
+      items[l].setAttribute("aria-pressed", items[l].getAttribute("data-pref-bg") === prefs.bg ? "true" : "false");
+    }
+    var focusBtn = prefPanel.querySelector("[data-pref-focus]");
+    if (focusBtn) focusBtn.setAttribute("aria-pressed", prefs.focus ? "true" : "false");
+    if (prefBtn) prefBtn.setAttribute("aria-expanded", panelOpen ? "true" : "false");
+    if (focusExitBtn) {
+      focusExitBtn.hidden = !prefs.focus;
+      focusExitBtn.setAttribute("aria-hidden", prefs.focus ? "false" : "true");
+    }
+  }
+
+  function openPrefPanel() {
+    if (!prefPanel) return;
+    panelOpen = true;
+    prefPanel.hidden = false;
+    refreshPrefUI();
+    if (prefBtn) prefBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closePrefPanel() {
+    if (!prefPanel) return;
+    panelOpen = false;
+    prefPanel.hidden = true;
+    if (prefBtn) prefBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function togglePrefPanel() {
+    if (panelOpen) closePrefPanel();
+    else openPrefPanel();
+  }
+
+  /* 主题双向同步：night→暗色；white/warm/green/default→亮色（default 按契约同步亮色主题并按默认纸面变量回落）。 */
+  function syncThemeToBg(bg) {
+    var mode = bg === "night" ? "dark" : "light";
+    lastThemeApplied = Date.now();
+    prefsBgState = bg;
+    docThemeState = mode;
+    docEl.setAttribute("data-ib-theme", mode);
+    STORE.set("ib-theme", mode);
+    if (current.config) {
+      writeLocalTheme(current.config, mode);
+      setDomTheme(current.config, mode);
+    }
+    setTimeout(function () { lastThemeApplied = 0; }, 120);
+  }
+
+  function updatePrefs(patch, opts) {
+    opts = opts || {};
+    var next = loadPrefs();
+    Object.keys(patch).forEach(function (k) { next[k] = patch[k]; });
+    var clean = savePrefs(next);
+    applyPrefsToDom(clean);
+    if (!opts.skipTheme) syncThemeToBg(clean.bg);
+    if (!opts.skipSync) {
+      try { window.dispatchEvent(new CustomEvent("ib-prefs-change", { detail: clean })); } catch (e) { /* ignore */ }
+      document.dispatchEvent(new CustomEvent("ib-read-prefs-change", { detail: clean }));
+    }
+    refreshPrefUI();
+    return clean;
+  }
+
+  /* 跨标签同步：收到其他标签页写入的偏好后重新应用 */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== PREFS_KEY) return;
+    var raw = null;
+    try { raw = JSON.parse(e.newValue || "null"); } catch (err) { raw = null; }
+    var prefs = sanitizePrefs(raw);
+    storageGuardUntil = Date.now() + 300;
+    syncingFromStorage = true;
+    try {
+      applyPrefsToDom(prefs);
+      syncThemeToBg(prefs.bg);
+      refreshPrefUI();
+      try { window.dispatchEvent(new CustomEvent("ib-prefs-change", { detail: prefs })); } catch (err) { /* ignore */ }
+    } finally {
+      setTimeout(function () { syncingFromStorage = false; }, 30);
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (prefPanel && !prefPanel.contains(t) && !(prefBtn && prefBtn.contains(t))) {
+      closePrefPanel();
+    }
+  }, false);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" && e.key !== "Esc") return;
+    if (panelOpen) {
+      closePrefPanel();
+      if (e.preventDefault) e.preventDefault();
+      return;
+    }
+    var prefs = loadPrefs();
+    if (prefs.focus) updatePrefs({ focus: false });
+  });
+
+  /* 把偏好应用到无顶栏页面（已通过首帧脚本写入属性）。 */
+  function initPrefs() {
+    ensurePrefUI();
+    refreshPrefUI();
+    var prefs = loadPrefs();
+    /* 若 URL 由“从头阅读”进入，仅确保首页记录不被覆盖，不强制跳转。 */
+    if (hasQueryFromStart()) {
+      consumeFromStart();
+    }
+    return prefs;
+  }
+
   function init() {
     ensureShelfLink();
     syncTopbarHeight();
@@ -452,16 +1123,44 @@
     if (bar && window.ResizeObserver) {
       try { new ResizeObserver(scheduleTopbarHeight).observe(bar); } catch (e) { /* ignore */ }
     }
+    ensurePrefUI();
+    refreshPrefUI();
     syncQuizzes();
     recordVisit();
+    /* 若 recordVisit 未消费 ?from=start（如首页或无章节页），这里补消费一次 */
+    if (hasQueryFromStart()) consumeFromStart();
+  }
+
+  function syncFromUserThemeToggle() {
+    var mode = modeFromDom() || validMode(docEl.getAttribute("data-ib-theme"));
+    if (!mode) return;
+    docThemeState = mode;
+    docEl.setAttribute("data-ib-theme", mode);
+    if (STORE.get("ib-theme") !== mode) STORE.set("ib-theme", mode);
+    if (current.config) writeLocalTheme(current.config, mode);
+    var prefs = loadPrefs();
+    var wantBg = mode === "dark" ? "night" : lastLightOf(prefs);
+    if (prefs.bg !== wantBg) {
+      if (mode === "dark" && prefs.bg !== "night") {
+        writeLastLightStore(prefs.bg);
+      }
+      prefs.bg = wantBg;
+      savePrefs(prefs);
+    }
+    prefsBgState = prefs.bg;
+    applyPrefsToDom(prefs);
+    refreshPrefUI();
   }
 
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     var themeBtn = t.closest("[data-theme-toggle], #themeToggle, #themeToggleBtn, #themeBtn");
-    if (themeBtn) setTimeout(syncThemeFromDom, 0);
-  }, true);
+    if (themeBtn) {
+      syncFromUserThemeToggle();
+      setTimeout(syncFromUserThemeToggle, 0);
+    }
+  }, false);
 
   window.addEventListener("hashchange", function () {
     if (isCommonsPage()) {
@@ -489,8 +1188,8 @@
     syncTopbarHeight();
   });
   /* 滚动防抖可能恰逢关页/切后台：隐藏或退出前同步落一次最终位置，避免丢失。 */
-  window.addEventListener("pagehide", flushRead);
-  window.addEventListener("beforeunload", flushRead);
+  window.addEventListener("pagehide", function () { if (!boundAtHead) flushRead(); });
+  window.addEventListener("beforeunload", function () { if (!boundAtHead) flushRead(); });
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") flushRead();
   });
@@ -500,12 +1199,15 @@
   } else {
     init();
   }
+  window.addEventListener("load", markBooted);
+  if (document.readyState === "complete") markBooted();
 
   if (window.MutationObserver) {
     new MutationObserver(function () {
       scheduleRead();
       scheduleQuizzes();
       scheduleTopbarHeight();
+      if (!prefBtn) ensurePrefUI();
     }).observe(docEl, { childList: true, subtree: true });
   }
 
@@ -517,6 +1219,18 @@
     applyGlobalTheme: applyGlobalTheme,
     recordVisit: recordVisit,
     shelfUrl: shelfUrl,
-    syncQuizzes: syncQuizzes
+    syncQuizzes: syncQuizzes,
+    prefs: {
+      key: PREFS_KEY,
+      lastLightKey: LAST_LIGHT_KEY,
+      defaults: PREFS_DEFAULT,
+      load: loadPrefs,
+      save: function (p) { var c = savePrefs(p); applyPrefsToDom(c); return c; },
+      update: updatePrefs,
+      reset: function () { return updatePrefs({ size: 16, font: "sans", leading: "normal", bg: "default", focus: false }); },
+      apply: function (p) { var c = sanitizePrefs(p); applyPrefsToDom(c); syncThemeToBg(c.bg); refreshPrefUI(); return c; }
+    },
+    readLastReadMap: readLastReadMap,
+    isHomeTarget: isHomeTarget
   };
 })();

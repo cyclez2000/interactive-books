@@ -370,6 +370,34 @@ textarea:focus-visible {
   min-width: 0;
   --reading-size: clamp(1rem, 0.94rem + 0.2vw, 1.0625rem);
 }
+/* 通识本机保存失败提示：位于 .reading 顶部、全部 .chapter 之外，翻页后依然可见；不遮挡正文/目录。 */
+.ib-commons-save-alert {
+  position: sticky;
+  top: calc(var(--ib-topbar-height, 64px) + 10px);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 42%, var(--line));
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  box-shadow: var(--shadow);
+}
+.ib-commons-save-alert[hidden] { display: none !important; }
+.ib-commons-save-alert-text { margin: 0; }
+.ib-commons-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .chapter :is(.layer, .takeaway, .opening-reveal, .apply-body) {
   font-size: var(--reading-size);
   overflow-wrap: anywhere;
@@ -736,6 +764,34 @@ details.apply-task {
   line-height: 1.8;
   resize: vertical;
 }
+/* 应用练习：提交前即显示的规则提示（至少 20 字 + 至少勾一项自检），附带实时字数。 */
+.apply-rule-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.apply-rule-hint.is-ready { color: var(--ok); }
+.apply-rule-count {
+  margin-left: auto;
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.apply-rule-count.is-ready { color: var(--ok); }
+/* 应用练习保存失败后的恢复按钮组：显隐由 hidden 属性控制，避免内联 display 覆盖 [hidden]。 */
+.apply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.apply-recovery[hidden] { display: none !important; }
 .apply-criteria {
   min-width: 0;
   margin: 12px 0 0;
@@ -1147,6 +1203,7 @@ details.apply-task {
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 20px clamp(10px, 3.6vw, 18px); border-radius: 16px; }
+  .ib-commons-save-alert { padding: 9px 12px; font-size: 0.875rem; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
@@ -1327,8 +1384,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">汤普金斯先生是位银行职员，假日去听教授的物理讲座，眼皮一沉，醒来已在一个光速只有每小时十几英里的世界。街上的骑车人被他看成压扁的薄片，他自己的自行车在路人眼里也只剩一条线：沿运动方向缩短的比例，取决于速度与 c 的比值。狭义相对论的出发点只有两条——物理规律在所有惯性系中同样成立，真空光速不随光源或观察者的匀速运动改变。两条并在一起，就逼出反直觉的结果：彼此相距的两件事是否同时发生，取决于所选参照系。</p>
-            <p class="body-text">回到闪电的例子。站台系测得车头、车尾同时遭雷击，站在中间的观察者同时收到两束光。列车正朝车头方向行驶，车上的乘客会先撞见来自车头的那束光，再按列车系对好的钟扣掉光行时，于是判车头先被击中。两人测的都是真的，差异来自各自系里的同时标准。若坚持同时是绝对的，又让速度按日常方式相加，运动观察者量到的光速便会随运动状态改变，与第二条公设冲突。爱因斯坦的办法是保住两条公设，改为修改时间与长度；洛伦兹变换把不同惯性系的读数接起来。日常察觉不到，只因光速太快。</p>
+                        <p class="body-text">汤普金斯先生是位银行职员，假日去听教授的物理讲座，眼皮一沉，醒来已在一个光速只有每小时十几英里的世界。街上的骑车人被他看成压扁的薄片，他自己的自行车在路人眼里也只剩一条线：沿运动方向缩短的比例，取决于速度与 c 的比值。</p>
+            <p class="body-text">狭义相对论的出发点只有两条——物理规律在所有惯性系中同样成立，真空光速不随光源或观察者的匀速运动改变。两条并在一起，就逼出反直觉的结果：彼此相距的两件事是否同时发生，取决于所选参照系。</p>
+            <p class="body-text">回到闪电的例子。站台系测得车头、车尾同时遭雷击，站在中间的观察者同时收到两束光。列车正朝车头方向行驶，车上的乘客会先撞见来自车头的那束光，再按列车系对好的钟扣掉光行时，于是判车头先被击中。两人测的都是真的，差异来自各自系里的同时标准。</p>
+            <p class="body-text">若坚持同时是绝对的，又让速度按日常方式相加，运动观察者量到的光速便会随运动状态改变，与第二条公设冲突。爱因斯坦的办法是保住两条公设，改为修改时间与长度；洛伦兹变换把不同惯性系的读数接起来。日常察觉不到，只因光速太快。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1369,7 +1428,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">山顶和山脚各放一台钟，约定正午同时敲响，两地记录员按本地时间记下敲钟时刻。有人说“扣掉信号延迟，两边记录一定一致”。请用同时性的相对性判断：这句话在什么条件下才靠得住。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch1-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" aria-describedby="apply-ch1-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我先分清了信号延迟与对钟标准</span></label>
@@ -1423,8 +1483,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">狭义相对论里，每个物体都带着自己的钟。沿它运动轨迹累计的时间叫固有时，就是它随身携带的计时记录。相对于某惯性系高速运动的钟，在该系观察者看来相邻两次滴答隔得更久，这就是时间膨胀。μ子在大气高层产生，寿命很短，按经典估算多半来不及到达海面；但它们几乎以光速飞行，地面系测得它们的衰变被放慢，于是能穿过厚厚的大气。换到 μ子自身系，则是大气因长度收缩而变薄，两种描述算的是同一批到达事件。</p>
-            <p class="body-text">汤普金斯在梦中扒着飞驰的火车车窗，看车上的钟像被拖住一样走慢；车上的乘客回头望月台的钟，同样觉得它慢。两种说法各自成立，比较的却是不同地点、按各自同时标准对齐的读数。双生子效应也走这条路：远行那位要经历加速、转向和返航，世界线不同，累计的固有时更短，回来时更年轻。钟在自身静止系里始终正常走时，它的机械结构不会因此坏掉；它只是被另一位观察者拿来与自己的钟比，相邻滴答的间隔才显得更长。</p>
+                        <p class="body-text">狭义相对论里，每个物体都带着自己的钟。沿它运动轨迹累计的时间叫固有时，就是它随身携带的计时记录。相对于某惯性系高速运动的钟，在该系观察者看来相邻两次滴答隔得更久，这就是时间膨胀。</p>
+            <p class="body-text">μ子在大气高层产生，寿命很短，按经典估算多半来不及到达海面；但它们几乎以光速飞行，地面系测得它们的衰变被放慢，于是能穿过厚厚的大气。换到 μ子自身系，则是大气因长度收缩而变薄，两种描述算的是同一批到达事件。</p>
+            <p class="body-text">汤普金斯在梦中扒着飞驰的火车车窗，看车上的钟像被拖住一样走慢；车上的乘客回头望月台的钟，同样觉得它慢。两种说法各自成立，比较的却是不同地点、按各自同时标准对齐的读数。</p>
+            <p class="body-text">双生子效应也走这条路：远行那位要经历加速、转向和返航，世界线不同，累计的固有时更短，回来时更年轻。钟在自身静止系里始终正常走时，它的机械结构不会因此坏掉；它只是被另一位观察者拿来与自己的钟比，相邻滴答的间隔才显得更长。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1465,7 +1527,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">林博士要派探测器以接近光速往返邻近恒星，团队争论该给探测器装哪种时钟。请说明发射方与探测器各自会怎样记录这段旅程，为什么返航后的比较有唯一答案。</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch2-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" aria-describedby="apply-ch2-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我说明双方各自按本系同时性比较</span></label>
@@ -1561,7 +1624,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">一架飞机做抛物线飞行，乘客感到失重，桌上的笔飘了起来。有人说“这里没有引力”，也有人说“失重说明引力消失了”。请用等效原理解释，并指出在更大范围内松开两个自由物体，会出现什么。</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch3-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" aria-describedby="apply-ch3-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我区分了失重与没有引力</span></label>
@@ -1657,7 +1721,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">有科普文章说：“电子双缝实验说明，只要没人看，电子就能同时走两条路；一旦有人看，它才选一条。”请指出这段说法中哪些地方需要修正，并说明路径信息来自哪里、波函数起什么作用。</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch4-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" aria-describedby="apply-ch4-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我指出“有人看”的说法错在哪</span></label>
@@ -1711,7 +1776,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">狭义相对论里，能量与质量不再是两本独立的账。一个孤立系统在自身静止系里的总能量 E 与质量 m 满足 E=mc²，其中 c 是光速。因为 c² 极大，哪怕很小的质量也对应巨大能量；反过来，系统每增减一份能量，其惯性质量也随之改变。原子核中，质子与中子结合成核时会释放结合能，生成核的质量比自由核子总质量略小，这份“质量亏损”正对应放出的能量；核裂变与聚变之所以能放能，是因为生成物总质量比反应物略小，并非把质量凭空变成能量。</p>
+                        <p class="body-text">狭义相对论里，能量与质量不再是两本独立的账。一个孤立系统在自身静止系里的总能量 E 与质量 m 满足 E=mc²，其中 c 是光速。因为 c² 极大，哪怕很小的质量也对应巨大能量；反过来，系统每增减一份能量，其惯性质量也随之改变。</p>
+            <p class="body-text">原子核中，质子与中子结合成核时会释放结合能，生成核的质量比自由核子总质量略小，这份“质量亏损”正对应放出的能量；核裂变与聚变之所以能放能，是因为生成物总质量比反应物略小，并非把质量凭空变成能量。</p>
             <p class="body-text">日常燃烧也涉及微小的质量变化，只是太难测；在核反应里，这份质量差按 E=mc² 折算成放出的能量，数值与观测一致。能量守恒与质量守恒由此统一为质能守恒：对孤立系统，总能量不变，总质量也不变；能量只是换了形式，仍带着对应的质量。</p>
           </details>
           <details class="layer layer-third">
@@ -1753,7 +1819,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某公司声称发明一种装置，能把一批普通垃圾完全变成能量，给一座小镇供电。请用质能等价指出它至少还需解释什么，并说明放能反应效率为何有限。</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch5-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" aria-describedby="apply-ch5-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我区分了静质量亏损与系统总质量</span></label>
@@ -1807,7 +1874,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">量子纠缠是指两个或多个量子组成整体时，整体状态不能用各自独立状态的乘积来描写。比如一对纠缠粒子，测得其中一个自旋向上，另一个沿同一方向的自旋结果就确定地相反；若把两边测量方向独立改变，双方各自的结果仍是随机的，只是统计上高度相关。贝尔在 1964 年指出：如果这种关联能由“每个粒子出发时就带着隐藏的确定答案”的局域实在论解释，相关程度就必须满足某个不等式；后来的实验在越来越严格的漏洞控制下，测得相关性违反贝尔不等式，支持量子力学，而非局域隐变量解释。</p>
+                        <p class="body-text">量子纠缠是指两个或多个量子组成整体时，整体状态不能用各自独立状态的乘积来描写。比如一对纠缠粒子，测得其中一个自旋向上，另一个沿同一方向的自旋结果就确定地相反；若把两边测量方向独立改变，双方各自的结果仍是随机的，只是统计上高度相关。</p>
+            <p class="body-text">贝尔在 1964 年指出：如果这种关联能由“每个粒子出发时就带着隐藏的确定答案”的局域实在论解释，相关程度就必须满足某个不等式；后来的实验在越来越严格的漏洞控制下，测得相关性违反贝尔不等式，支持量子力学，而非局域隐变量解释。</p>
             <p class="body-text">关键限定是：测量结果的联合统计需要两边数据比对，单看一边毫无信号，因此纠缠不能用来超光速传递消息。爱因斯坦“鬼魅般的超距作用”是早年对量子力学是否完备的保留，他怀疑的是量子描述并不完备，此后的贝尔实验接住了这个质疑。</p>
           </details>
           <details class="layer layer-third">
@@ -1849,7 +1917,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某公司说他们的量子“心灵感应耳环”能让一对恋人实时感到对方心情，并宣称利用了纠缠。请写两点质疑：从物理结论应问什么，从证据应要什么。</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch6-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" aria-describedby="apply-ch6-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我指出单边结果仍随机</span></label>
@@ -1903,7 +1972,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">广义相对论预言，加速运动的质量会扰动时空几何，并以光速向外传播，这就是引力波。它穿过时空本身，不靠某种介质来传：一束引力波经过时，垂直于传播方向的两个自由质点间距离会交替拉长、缩短，应变随距离增加而显著。直接探测极难，因为应变极其微小，且地面受地震、热噪声和激光噪声干扰。激光干涉引力波天文台把数千米长的干涉臂当作尺子，让两束相干激光沿两条互相垂直的长臂往返，再在探测器处叠加；引力波引起臂长差的变化，从而改变干涉光强。</p>
+                        <p class="body-text">广义相对论预言，加速运动的质量会扰动时空几何，并以光速向外传播，这就是引力波。它穿过时空本身，不靠某种介质来传：一束引力波经过时，垂直于传播方向的两个自由质点间距离会交替拉长、缩短，应变随距离增加而显著。直接探测极难，因为应变极其微小，且地面受地震、热噪声和激光噪声干扰。</p>
+            <p class="body-text">激光干涉引力波天文台把数千米长的干涉臂当作尺子，让两束相干激光沿两条互相垂直的长臂往返，再在探测器处叠加；引力波引起臂长差的变化，从而改变干涉光强。</p>
             <p class="body-text">2015 年，LIGO 首次直接记录到一个双黑洞并合信号；此后多处探测器联合观测到更多并合事件。2017 年一次双中子星并合还伴随电磁波对应体，开启了多信使天文学。</p>
           </details>
           <details class="layer layer-third">
@@ -1945,7 +2015,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">班会上有人提议给学校买一台“引力波探测器”当作地震仪，说它能提前几十秒预警震动。请用引力波的性质判断这项提议，并说明探测它需要什么条件。</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch7-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" aria-describedby="apply-ch7-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我区分了引力波与地震机械波</span></label>
@@ -2041,7 +2112,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">校刊文章写道：“薛定谔的猫证明猫能既死又活；只要打开盒子看一眼，意识就会决定它的死活。”请用退相干与测量问题写一段纠正，并说明宏观系统要保持叠加需要克服什么。</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch8-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" aria-describedby="apply-ch8-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我指出猫思想实验的性质</span></label>
@@ -2657,13 +2729,42 @@ details.apply-task {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
 
-  function scrollToReading() {
-    var target = layout || document.getElementById(currentStation);
+  /* 手机（窄屏）默认收起目录，避免目录把正文顶到首屏之外；桌面端保持展开。 */
+  function isNarrowViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function collapseTocOnNarrow() {
+    if (tocBox && isNarrowViewport() && tocBox.open) tocBox.open = false;
+  }
+
+  /* 滚动到当前站正文：不再滚到包着目录的 .layout，而是当前站自身；偏移取粘性顶栏真实高度。 */
+  function scrollToReading(options) {
+    var target = document.getElementById(currentStation) || document.querySelector(".reading") || layout;
     if (!target) return;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var offset = 72;
+    var bar = document.querySelector(".topbar") || document.querySelector(".studio-bar");
+    if (bar) {
+      var barRect = bar.getBoundingClientRect();
+      if (barRect && barRect.height > 0) offset = barRect.height + 12;
+    }
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    /* 把焦点移到目标章标题（不触发二次滚动），方便键盘与读屏用户接续阅读。 */
+    if (options && options.focus) focusStationHeading(currentStation);
+  }
+
+  function focusStationHeading(id) {
+    var section = id ? document.getElementById(id) : null;
+    if (!section) return;
+    var heading = section.querySelector("h2");
+    if (!heading) return;
+    try {
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } catch (e) { /* very old browser: focus without options */ }
   }
 
   function showStation(id, options) {
@@ -2681,22 +2782,26 @@ details.apply-task {
       /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
       try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
     }
-    if (options && options.scroll) scrollToReading();
+    if (options && options.scroll) scrollToReading(options);
   }
 
   function initStations() {
+    /* 预先挂载隐藏的 role="alert" 容器（遵循 ARIA live-region 最佳实践），并绑定重试/关闭事件。 */
+    ensureReadSaveAlert();
     var initialHash = stationFromHash();
-    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+    if (tocBox && isNarrowViewport()) {
+      /* 手机端无论是否带锚点都默认收起目录（可手动展开）；带锚点时直接显示该站并对齐视口。 */
       tocBox.open = false;
     }
     showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    if (initialHash) scrollToReading({ focus: true });
     tocLinks.forEach(function (a) {
       a.addEventListener("click", function (event) {
         var id = a.dataset.toc;
         if (!validStation(id)) return;
         event.preventDefault();
-        showStation(id, { hash: true, scroll: true });
-        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+        collapseTocOnNarrow();
+        showStation(id, { hash: true, scroll: true, focus: true });
       });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
@@ -2705,16 +2810,117 @@ details.apply-task {
         var mark = btn.dataset.markRead;
         var lib = learning();
         if (mark && lib && typeof lib.markRead === "function") {
-          lib.markRead(DIR, mark);
+          var markRes = lib.markRead(DIR, mark);
+          showReadSaveAlert(mark, markRes);
           renderMastery();
         }
-        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+        if (validStation(target)) {
+          collapseTocOnNarrow();
+          showStation(target, { hash: true, scroll: true, focus: true });
+        }
       });
     });
     window.addEventListener("hashchange", function () {
       var id = stationFromHash();
-      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+      if (id && id !== currentStation) {
+        collapseTocOnNarrow();
+        showStation(id, { hash: false, scroll: true, focus: true });
+      }
     });
+  }
+
+  /* ---------- 已读保存失败提示：固定在 .reading 顶部、所有 .chapter 之外，翻页后依然可见 ---------- */
+  var readSaveAlert = null;
+
+  function stationLabel(id) {
+    var order = stationOrder.indexOf(id);
+    if (order === -1) return "";
+    var item = answers[id];
+    if (item && item.title) return "第 " + (order + 1) + " 站「" + item.title + "」";
+    if (id === "notes") return "「合上书写三句话」";
+    return "第 " + (order + 1) + " 站";
+  }
+
+  function attachReadSaveAlert(el) {
+    if (!el || el.getAttribute("data-read-save-wired") === "1") return el;
+    el.setAttribute("data-read-save-wired", "1");
+    /* 事件委托到提示条容器：无论提示条是脚本创建还是模板已输出，重试与关闭按钮都能生效。 */
+    el.addEventListener("click", function (event) {
+      var node = event.target && event.target.closest ? event.target.closest("[data-retry-read-save], [data-dismiss-read-save]") : null;
+      if (!node || !el.contains(node)) return;
+      if (node.hasAttribute("data-retry-read-save")) retryReadSave();
+      else el.hidden = true;
+    });
+    return el;
+  }
+
+  function ensureReadSaveAlert() {
+    if (readSaveAlert && readSaveAlert.parentNode) return readSaveAlert;
+    var host = document.querySelector(".reading");
+    if (!host) return null;
+    var el = host.querySelector(".ib-commons-save-alert");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ib-commons-save-alert";
+      el.setAttribute("role", "alert");
+      el.hidden = true;
+      el.innerHTML =
+        '<p class="ib-commons-save-alert-text"></p>' +
+        '<div class="ib-commons-save-alert-actions">' +
+          '<button type="button" class="text-btn" data-retry-read-save>重试保存</button>' +
+          '<button type="button" class="text-btn" data-dismiss-read-save aria-label="关闭保存失败提示">关闭</button>' +
+        '</div>';
+      host.insertBefore(el, host.firstChild);
+    }
+    readSaveAlert = attachReadSaveAlert(el);
+    return readSaveAlert;
+  }
+
+  function readSaveFailed(res) {
+    /* 同步实现返回 { persisted } 记录；异步实现返回 Promise 时无法判定，按未失败处理避免误报。 */
+    if (!res) return true;
+    if (typeof res.then === "function") return false;
+    return res.persisted === false;
+  }
+
+  function showReadSaveAlert(id, res) {
+    if (!readSaveFailed(res)) return;
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    el.dataset.readSaveStation = id || "";
+    el.dataset.readSaveState = "failed";
+    var label = stationLabel(id);
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    if (text) text.textContent = (label ? label : "本页") + "「已读」未能写入本机存储（刷新后可能丢失）。";
+    var retry = el.querySelector("[data-retry-read-save]");
+    if (retry) {
+      retry.disabled = false;
+      retry.textContent = "重试保存";
+    }
+    el.hidden = false;
+  }
+
+  function retryReadSave() {
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    var id = el.dataset.readSaveStation || "";
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    var retry = el.querySelector("[data-retry-read-save]");
+    var lib = learning();
+    if (!id || !lib || typeof lib.markRead !== "function") return;
+    var res = null;
+    try { res = lib.markRead(DIR, id); } catch (e) { res = null; }
+    renderMastery();
+    if (readSaveFailed(res)) {
+      el.dataset.readSaveState = "failed";
+      if (text) text.textContent = stationLabel(id) + "「已读」未能写入本机存储（刷新后可能丢失）。";
+      if (retry) retry.textContent = "仍失败，再试一次";
+      el.hidden = false;
+      return;
+    }
+    el.dataset.readSaveState = "saved";
+    if (text) text.textContent = stationLabel(id) + "「已读」已重新写入本机存储。";
+    if (retry) retry.disabled = true;
   }
 
   /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
@@ -2773,6 +2979,77 @@ details.apply-task {
     } catch (e) { return "已保存"; }
   }
 
+  /* 应用练习：保存成功后的复习排期提示动态读取复习卡 due，不写死固定间隔文案。 */
+  var REVIEW_DAY = 24 * 60 * 60 * 1000;
+
+  function dueRelativeText(dueAt) {
+    var diff = Number(dueAt) - Date.now();
+    if (!isFinite(diff)) return "";
+    if (diff <= 0) return "现在到期";
+    if (diff < 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 1000))) + " 分钟后";
+    if (diff < 40 * 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 60 * 1000))) + " 小时后";
+    return Math.ceil(diff / REVIEW_DAY) + " 天后";
+  }
+
+  function formatDueCard(card) {
+    if (!card || card.due == null) return "";
+    var lib = learning();
+    if (lib && typeof lib.formatDue === "function") {
+      var viaLib = lib.formatDue(card);
+      if (viaLib) return viaLib;
+    }
+    try {
+      var d = new Date(card.due);
+      if (isNaN(d.getTime())) return dueRelativeText(card.due);
+      return dueRelativeText(card.due) + "（" + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日）";
+    } catch (e) { return dueRelativeText(card.due); }
+  }
+
+  function applyCardOf(cardId) {
+    var lib = learning();
+    if (!lib || !cardId) return null;
+    try {
+      if (typeof lib.getCard === "function") {
+        var card = lib.getCard(cardId);
+        if (card) return card;
+      }
+    } catch (e) { /* ignore broken learning state */ }
+    try {
+      if (typeof lib.getState === "function") {
+        var st = lib.getState();
+        var fromState = st && st.cards ? st.cards[cardId] : null;
+        if (fromState) return fromState;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof lib.getChapterStatus === "function") {
+        var status = lib.getChapterStatus(DIR, cardId.replace(/^commons-[^-]*-/, ""), cardId);
+        if (status && status.card) return status.card;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function applySavedMessage(saved, id) {
+    var item = answers[id] || {};
+    var lib = learning();
+    var card = applyCardOf(item.cardId);
+    var due = card ? formatDueCard(card) : "";
+    /* 兼容：仅当学习库没有 getCard 等读取接口时才用保存记录里的归属章节兜底。 */
+    if (!due && saved && saved.chapterDue != null && (!lib || typeof lib.getCard !== "function")) {
+      due = formatDueCard({ due: saved.chapterDue });
+    }
+    if (due) return formatSavedAt(saved.at) + "。复习卡已建好，下次复习：" + due + "，到复习中心再试一次。";
+    return formatSavedAt(saved.at) + "。复习卡已建好，到复习中心按排期再试一次。";
+  }
+
+  /* 统一用 hidden 属性控制显隐；样式（flex 布局等）交给模板内联 CSS，避免内联 display 盖掉 [hidden]。 */
+  function setRecoveryVisible(el, visible) {
+    if (!el) return;
+    if (el.classList) el.classList.toggle("is-visible", !!visible);
+    el.hidden = !visible;
+  }
+
   function initApply() {
     Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
       var ta = details.querySelector(".apply-input");
@@ -2784,17 +3061,34 @@ details.apply-task {
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var ruleHint = details.querySelector("[data-apply-rule-hint]");
+      var ruleCount = details.querySelector("[data-apply-rule-count]");
       var recovery = details.querySelector(".apply-recovery");
       if (!recovery && status && status.parentNode) {
         recovery = document.createElement("div");
         recovery.className = "apply-recovery";
         recovery.hidden = true;
-        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
         recovery.innerHTML =
           '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
           '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
           '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
         status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
+      function updateRuleHint() {
+        if (!ruleHint && !ruleCount) return;
+        var len = ta.value.trim().length;
+        var enough = len >= 20;
+        var anyChecked = checks.some(function (c) { return c.checked; });
+        if (ruleHint) ruleHint.classList.toggle("is-ready", enough && anyChecked);
+        if (ruleCount) {
+          ruleCount.textContent = enough ? "已写 " + len + " 字" : "还差 " + (20 - len) + " 字";
+          ruleCount.classList.toggle("is-ready", enough);
+        }
+      }
+      if (ruleHint || ruleCount) {
+        updateRuleHint();
+        ta.addEventListener("input", updateRuleHint);
+        checks.forEach(function (c) { c.addEventListener("change", updateRuleHint); });
       }
       function restore() {
         if (!lib) return;
@@ -2814,11 +3108,12 @@ details.apply-task {
         status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
       }
       restore();
+      updateRuleHint();
       function markDirty() {
         if (lib && typeof lib.setDraft === "function") {
           lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
         }
-        if (recovery) recovery.hidden = true;
+        setRecoveryVisible(recovery, false);
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
@@ -2843,17 +3138,17 @@ details.apply-task {
           var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
           if (!saved || saved.persisted === false) {
             if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
-            if (recovery) recovery.hidden = false;
+            setRecoveryVisible(recovery, true);
             status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
             status.style.color = "var(--bad)";
             return;
           }
-          if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
+          setRecoveryVisible(recovery, false);
+          status.textContent = applySavedMessage(saved, id);
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          if (recovery) recovery.hidden = false;
+          setRecoveryVisible(recovery, true);
           status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }

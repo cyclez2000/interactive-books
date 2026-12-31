@@ -1731,6 +1731,990 @@ async function main() {
 
       await navigate(`${base}/index.html`, 800);
       await evalJs(`localStorage.removeItem('ib-learning-v1'); true`);
+
+      /* =====================================================================
+         本轮 7 项 Bug 修复 + Feature 8（全书房阅读偏好设置）浏览器端到端回归
+         与开发1 锁定的统一契约：
+         - 续读映射 localStorage["ib-last-read-map"]：{ [dir]: { bookName, chapterTitle, relativeHref, updatedAt } }
+         - 书卡从头阅读链接 .book-start-over（href 含 ?from=start）
+         - 阅读偏好 localStorage["ib-reading-prefs-v1"]：
+           { size: 16|18|20|22, font: "sans"|"serif", leading: "compact"|"normal"|"relaxed",
+             bg: "default"|"white"|"warm"|"green"|"night", focus: true|false }
+         - <html> 属性：data-ib-size / data-ib-font / data-ib-leading / data-ib-bg / data-ib-focus="on|off"
+         - UI：.ib-pref-btn / .ib-pref-panel / [data-pref-size|font|leading|bg|focus] / .ib-focus-exit /
+           .ib-l-read-status / .ib-l-recovery / .ib-commons-save-alert[role="alert"] [data-retry-read-save] /
+           [data-apply-rule-hint]
+         说明：统一构建落盘后由统筹执行完整 smoke；编写阶段只做静态核对与 node --check。
+         ===================================================================== */
+
+      /* 回归辅助：路由识别 / 轮询等待 / 真实输入 / 触屏滑动 */
+      const SPA_ROUTE_RE = /^#(?:\/ch\/|lab\/|lenses\/m|q)0?(\d+)/i;
+      const isSpaRoute = (hash, n) => {
+        const m = String(hash || "").match(SPA_ROUTE_RE);
+        return !!m && Number(m[1]) === n;
+      };
+      const waitUntil = async (fn, timeout = 6000, interval = 70) => {
+        const started = Date.now();
+        let last;
+        while (Date.now() - started < timeout) {
+          try {
+            last = await fn();
+            if (last) return last;
+          } catch (_) { /* 页面切换中偶发异常，继续轮询 */ }
+          await sleep(interval);
+        }
+        return last;
+      };
+      const evalWait = (expr, timeout = 6000, interval = 70) => waitUntil(async () => (await evalJs(expr)) || null, timeout, interval);
+      /* 用 CDP Input 发出真实鼠标点击（带 userGesture），卸载拦截与前台下发给页面一致。 */
+      const realClick = async (selector) => {
+        const pt = await evalJs(`(() => {
+          const el = document.querySelector(${JSON.stringify(selector)});
+          if (!el) return null;
+          try { el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); } catch (_) { try { el.scrollIntoView(); } catch (e) {} }
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+        })()`);
+        if (!pt || !(pt.w > 0 && pt.h > 0)) {
+          const err = new Error(`realClick: 元素不存在或不可见 ${selector}`);
+          err.code = "CLICK_TARGET";
+          throw err;
+        }
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y });
+        await send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
+        await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
+        await sleep(120);
+        return true;
+      };
+      const realKey = async (key, code, vk) => {
+        await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: code || key, windowsVirtualKeyCode: vk || 0 });
+        await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: code || key, windowsVirtualKeyCode: vk || 0 });
+        await sleep(120);
+      };
+      const swipeUp = async (x, y, distance) => {
+        const endY = Math.max(8, y - distance);
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        for (let i = 1; i <= 4; i++) {
+          await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: Math.round(y + (endY - y) * (i / 4)) }] });
+          await sleep(16);
+        }
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await sleep(120);
+      };
+      const isCommonsBook = (dir) => {
+        const fp = path.join(ROOT, "books", dir, "index.html");
+        try { return /data-ib-kind="commons"/.test(fs.readFileSync(fp, "utf8")); } catch (_) { return false; }
+      };
+      const firstChapterOf = (dir) => {
+        const cdir = path.join(ROOT, "books", dir, "chapters");
+        if (!fs.existsSync(cdir)) return null;
+        const files = fs.readdirSync(cdir).filter((f) => f.endsWith(".html")).sort();
+        return files[0] || null;
+      };
+      const SOIL = "乡土中国-交互式教程";
+      const SOIL_URL = `${base}/books/${encodeURIComponent(SOIL)}/index.html`;
+      const PREF_KEY = "ib-reading-prefs-v1";
+      const READ_MAP_KEY = "ib-last-read-map";
+
+      /* ---------- Bug 1：4 本 SPA 学习单与正文同步 ---------- */
+      {
+        const SPA_CASES = [
+          { dir: "统计学习方法-交互式教程", label: "统计学习方法", route: (n) => `#/ch/${n}`, n5: 5 },
+          { dir: "学会提问-交互式教程", label: "学会提问", route: (n) => `#lenses/m${String(n).padStart(2, "0")}`, n5: 5 },
+          { dir: "大问题-交互式教程", label: "大问题", route: (n) => `#q${n}`, n5: 5 },
+          { dir: "非暴力沟通-交互式教程", label: "非暴力沟通", route: (n) => `#lab/${n}`, n5: 5 }
+        ];
+        const openDialog = async () => {
+          try { await realClick(".ib-l-fab"); } catch (_) { await evalJs(`document.querySelector('.ib-l-fab')?.click(); true`); }
+          await evalWait(`document.getElementById('ib-learn-dialog')?.querySelector('.ib-l-select')?.options?.length > 0`, 4000);
+        };
+        const dialogState = () => evalJs(`(() => {
+          const d = document.getElementById('ib-learn-dialog');
+          const sel = d && d.querySelector('.ib-l-select');
+          const body = d && d.querySelector('.ib-l-dialog-body');
+          return {
+            present: !!d,
+            open: !!d && (d.open || d.hasAttribute('open')),
+            value: sel ? sel.value : null,
+            selectedLabel: sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '',
+            count: sel ? sel.options.length : 0,
+            title: d ? ((d.querySelector('.ib-l-dialog-head')?.textContent || '') + ' ' + (d.querySelector('.ib-l-progress')?.textContent || '')) : '',
+            bodyLen: body ? body.textContent.length : 0,
+            scrollTop: body ? Math.round(body.scrollTop) : -1,
+            routeNotice: document.getElementById('ib-learn-dialog')?.querySelector('[data-sheet-route-notice]')?.textContent || ''
+          };
+        })()`);
+        const closeDialog = () => evalJs(`(() => {
+          const d = document.getElementById('ib-learn-dialog');
+          if (!d) return true;
+          const b = d.querySelector('.ib-l-close');
+          if (b) b.click();
+          else {
+            if (typeof d.close === 'function') { try { d.close(); } catch (_) { d.removeAttribute('open'); } }
+            d.removeAttribute('open');
+          }
+          return true;
+        })()`);
+        const routeHash = (h) => { const m = String(h || "").match(SPA_ROUTE_RE); return m ? Number(m[1]) : -1; };
+        for (const c of SPA_CASES) {
+          const encDir = encodeURIComponent(c.dir);
+          const bookUrl = `${base}/books/${encDir}/index.html`;
+          const checks = [
+            ["Bug1 · 先在第 2 章关闭学习单，正文切到第 5 章再打开 → 学习单自动同步第 5 章", (d) => !!d],
+            ["Bug1 · 学习单点已读写入 ch05（非 ch02），刷新后仍第 5 章", (d) => !!d],
+            ["Bug1 · 学习单切章后弹窗内 scrollTop 归零", (d) => !!d]
+          ];
+          try {
+            /* 定位到第 2 章路由并清空学习记录（避免上次运行残留 reading 影响判定） */
+            await navigate(`${bookUrl}${c.route(2)}`, 1700);
+            await evalWait(`(() => {
+              const body = document.querySelector('#view, #appMain, #mainApp, #main, main');
+              return location.hash.length > 1 && document.body.innerText.length > 300 && (body ? body.innerText.length > 200 : true);
+            })()`, 3000);
+            if (routeHash(await evalJs(`location.hash`)) !== 2) {
+              await evalJs(`location.hash = ${JSON.stringify(c.route(2))}; true`);
+              await sleep(700);
+            }
+            await evalJs(`(() => {
+              localStorage.removeItem('ib-learning-v1');
+              localStorage.removeItem('ib-learning-drafts-v1');
+              localStorage.removeItem('ib-learning-selected:' + ${JSON.stringify(c.dir)});
+              return true;
+            })()`);
+            await send("Page.reload", { ignoreCache: true });
+            await sleep(1300);
+            const route2 = await evalJs(`location.hash`);
+            await openDialog();
+            const dlg2 = await dialogState();
+            await closeDialog();
+            await sleep(180);
+            /* 正文切到第 5 章（站内路由切换） */
+            await evalJs(`location.hash = ${JSON.stringify(c.route(c.n5))}; true`);
+            await evalWait(`location.hash === ${JSON.stringify(c.route(c.n5))}`, 3000);
+            await sleep(700);
+            const route5 = await evalJs(`location.hash`);
+            /* 再打开学习单：应自动同步到第 5 章 */
+            await openDialog();
+            const dlg5 = await dialogState();
+            /* 点「标记本课已读」：应写入第 5 章（ch05），而非第 2 章 */
+            const beforeMark = await evalJs(`Object.keys(JSON.parse(localStorage.getItem('ib-learning-v1') || '{}').reading || {})`);
+            await evalJs(`(() => { const b = document.querySelector('#ib-learn-dialog [data-mark-read]'); if (b) { try { b.scrollIntoView({ block: 'center' }); } catch (_) {} b.click(); } return true; })()`);
+            await sleep(280);
+            const markRes = await evalJs(`(() => {
+              const st = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+              const keys = Object.keys(st.reading || {});
+              return { keys, ch05: keys.includes(${JSON.stringify(c.dir)} + '#ch05'), ch02: keys.some((k) => /#ch0?2$/.test(k)), label: document.querySelector('#ib-learn-dialog [data-mark-read]')?.textContent || '' };
+            })()`);
+            await closeDialog();
+            await sleep(150);
+            /* 刷新：正文与学习单仍停在第 5 章 */
+            await send("Page.reload", { ignoreCache: true });
+            await sleep(1500);
+            const reloadHash = await evalJs(`location.hash`);
+            await openDialog();
+            const dlgReload = await dialogState();
+            /* 在弹窗内滚到底部后切换章节：弹窗内容滚动位置必须归零 */
+            const scrollBefore = await evalJs(`(() => {
+              const d = document.getElementById('ib-learn-dialog');
+              const body = d && d.querySelector('.ib-l-dialog-body');
+              if (body) { body.scrollTop = body.scrollHeight; }
+              return body ? Math.round(body.scrollTop) : -1;
+            })()`);
+            await sleep(120);
+            const otherValue = dlgReload.value === "0" ? "1" : "0";
+            const switched = await evalJs(`(() => {
+              const d = document.getElementById('ib-learn-dialog');
+              const sel = d && d.querySelector('.ib-l-select');
+              if (!sel) return false;
+              sel.value = ${JSON.stringify(otherValue)};
+              sel.dispatchEvent(new Event('input', { bubbles: true }));
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              return sel.value === ${JSON.stringify(otherValue)};
+            })()`);
+            if (!switched) {
+              await evalJs(`(() => {
+                const sel = document.querySelector('#ib-learn-dialog .ib-l-select');
+                if (!sel) return true;
+                sel.selectedIndex = ${Number(otherValue) || 0};
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+              })()`);
+            }
+            await sleep(250);
+            const dlgSwitched = await dialogState();
+            await closeDialog();
+            await sleep(120);
+
+            check(
+              checks[0][0] + `（《${c.label}》）`,
+              dlg2.present && dlg2.open && dlg2.value === "1" && dlg2.count >= 5 && String(dlg2.title).includes("2 / ") && isSpaRoute(route2, 2) && route5 === c.route(c.n5) && dlg5.open && dlg5.value === "4" && String(dlg5.selectedLabel).includes("5.") && dlg5.bodyLen > 50 && !/查看：第 2 章|正文在第 2 章/.test(String(dlg5.routeNotice || "")),
+              JSON.stringify({ route2, afterOpen2: dlg2, route5, dlg5 })
+            );
+            check(
+              checks[1][0] + `（《${c.label}》）`,
+              markRes.ch05 === true && markRes.ch02 === false && !beforeMark.some((k) => /#ch0?2$/.test(k)) && dlgReload.value === "4" && reloadHash === c.route(c.n5),
+              JSON.stringify({ beforeMark, markRes, reloadHash, dlgReload, route5 })
+            );
+            check(
+              checks[2][0] + `（《${c.label}》）`,
+              scrollBefore > 0 && dlgSwitched.open && dlgSwitched.scrollTop === 0 && dlgSwitched.value === otherValue,
+              JSON.stringify({ scrollBefore, dlgSwitched, otherValue })
+            );
+          } catch (e) {
+            for (const [name] of checks) check(name + `（《${c.label}》）`, false, `异常：${e?.message || e}`);
+          }
+        }
+      }
+
+      /* ---------- Bug 2：书卡续读与从头阅读 ---------- */
+      {
+        const SOIL_ENC = encodeURIComponent(SOIL);
+        const soilRec = () => evalJs(`(() => { try { const m = JSON.parse(localStorage.getItem(${JSON.stringify(READ_MAP_KEY)}) || '{}'); return m && typeof m === 'object' ? m[${JSON.stringify(SOIL)}] || null : null; } catch (_) { return null; } })()`);
+        const cardInfo = () => evalJs(`(() => {
+          const card = [...document.querySelectorAll('#bookGrid .card')].find((el) => el.querySelector('h2')?.textContent.includes('乡土中国'));
+          const cont = document.getElementById('continueBtn');
+          const hrefOf = (a) => { try { return a ? new URL(a.getAttribute('href'), location.href).href : ''; } catch (_) { return ''; } };
+          return {
+            contShown: !!cont && getComputedStyle(cont).display !== 'none',
+            contHref: hrefOf(cont),
+            contText: cont ? cont.textContent : '',
+            cardFound: !!card,
+            cardMainHref: hrefOf(card ? card.querySelector('a:not(.book-start-over)') : null),
+            startFound: !!(card && card.querySelector('.book-start-over')),
+            startHref: hrefOf(card && card.querySelector('.book-start-over'))
+          };
+        })()`);
+        /* 1) 《乡土中国》切到 #ch3 后回首页 */
+        await navigate(`${base}/index.html`, 800);
+        await evalJs(`(() => { localStorage.removeItem('ib-last-read'); localStorage.removeItem(${JSON.stringify(READ_MAP_KEY)}); localStorage.removeItem('ib-last-book'); return true; })()`);
+        /* 真实路径：带 #ch1 打开《乡土中国》，经目录点进第 3 章（站点切换 → hash 变为 #ch3） */
+        await navigate(`${base}/books/${SOIL_ENC}/index.html#ch1`, 1200);
+        await evalJs(`(() => { const a = document.querySelector('.toc a[data-toc="ch3"]'); if (a) { try { a.scrollIntoView({ block: 'center' }); } catch (_) {} a.click(); } return !!a; })()`);
+        await evalWait(`location.hash === '#ch3'`, 4000);
+        await waitUntil(async () => { const r = await soilRec(); return r && String(r.relativeHref || "").endsWith("#ch3"); }, 5000);
+        await sleep(1100);
+        await navigate(`${base}/index.html`, 1100);
+        const rec3 = await soilRec();
+        const home3 = await cardInfo();
+        check(
+          "Bug2 · 《乡土中国》切到 #ch3 回首页：续读映射 ib-last-read-map 按 dir 键保存 {bookName,chapterTitle,relativeHref,updatedAt}；顶部「继续阅读」与书卡主链接均指向 #ch3，书卡含 .book-start-over（?from=start）",
+          !!rec3 && typeof rec3 === "object"
+            && typeof rec3.bookName === "string" && rec3.bookName.length > 0
+            && typeof rec3.chapterTitle === "string" && /第\s*3\s*[章站]/.test(rec3.chapterTitle)
+            && typeof rec3.relativeHref === "string" && rec3.relativeHref.endsWith("#ch3") && rec3.relativeHref.includes(`books/${SOIL}/`)
+            && typeof rec3.updatedAt === "string" && rec3.updatedAt.length > 0
+            && home3.contShown && home3.contHref.endsWith("#ch3") && home3.contText.includes("乡土中国")
+            && home3.cardFound && home3.cardMainHref.endsWith("#ch3")
+            && home3.startFound && /[?&]from=start(?:&|#|$)/.test(home3.startHref),
+          JSON.stringify({ rec3, home3 })
+        );
+        /* 2) 点书卡主链接回 #ch3，且不把续读覆写回 #ch1 */
+        const cardPt = await evalJs(`(() => {
+          const card = [...document.querySelectorAll('#bookGrid .card')].find((el) => el.querySelector('h2')?.textContent.includes('乡土中国'));
+          const a = card ? card.querySelector('a:not(.book-start-over)') : null;
+          if (!a) return null;
+          a.scrollIntoView({ block: 'center' });
+          const r = a.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        })()`);
+        if (cardPt) {
+          await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardPt.x, y: cardPt.y });
+          await send("Input.dispatchMouseEvent", { type: "mousePressed", x: cardPt.x, y: cardPt.y, button: "left", clickCount: 1 });
+          await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cardPt.x, y: cardPt.y, button: "left", clickCount: 1 });
+        }
+        await sleep(1300);
+        const afterCard = await evalJs(`(() => {
+          const ch3 = document.getElementById('ch3');
+          const cur = document.querySelector('.chapter.is-current') || ch3;
+          const r = cur ? cur.getBoundingClientRect() : null;
+          return { url: location.href, hash: location.hash, activeId: cur ? cur.id : '', activeVisible: !!r && r.top < window.innerHeight && r.bottom > 0 };
+        })()`);
+        const afterCardRec = await soilRec();
+        check(
+          "Bug2 · 点书卡主链接回到 #ch3 且不覆写为 #ch1",
+          /#ch3$/.test(String(afterCard.url)) && afterCard.activeId === "ch3" && afterCard.activeVisible
+            && !!afterCardRec && String(afterCardRec.relativeHref).endsWith("#ch3") && !String(afterCardRec.relativeHref).endsWith("#ch1") && /第\s*3\s*[章站]/.test(String(afterCardRec.chapterTitle)),
+          JSON.stringify({ afterCard, afterCardRec })
+        );
+        /* 3) 点「从头开始」书卡链接 .book-start-over 才回到第 1 站 */
+        await navigate(`${base}/index.html`, 1100);
+        const startHref = await evalJs(`(() => {
+          const card = [...document.querySelectorAll('#bookGrid .card')].find((el) => el.querySelector('h2')?.textContent.includes('乡土中国'));
+          const a = card ? card.querySelector('.book-start-over') : null;
+          return a ? new URL(a.getAttribute('href'), location.href).href : '';
+        })()`);
+        if (startHref) await navigate(startHref, 1400);
+        await sleep(400);
+        const afterStart = await evalJs(`(() => {
+          const cur = document.querySelector('.chapter.is-current') || document.getElementById('ch1');
+          const r = cur ? cur.getBoundingClientRect() : null;
+          return { url: location.href, activeId: cur ? cur.id : '', activeVisible: !!r && r.top < window.innerHeight && r.bottom > 0, chHash: location.hash };
+        })()`);
+        await waitUntil(async () => { const r = await soilRec(); return r && String(r.relativeHref || "").endsWith("#ch1"); }, 5000);
+        const startRec = await soilRec();
+        check(
+          "Bug2 · 点 .book-start-over（href 含 ?from=start）才回到第 1 站并更新续读为 #ch1",
+          /[?&]from=start/.test(startHref) && afterStart.activeId === "ch1" && afterStart.activeVisible
+            && !!startRec && String(startRec.relativeHref).endsWith("#ch1") && /第\s*1\s*[章站]/.test(String(startRec.chapterTitle)),
+          JSON.stringify({ startHref, afterStart, startRec })
+        );
+        /* 4) 多本书续读位置互不覆盖：ib-last-read-map 各 dir 独立保存 */
+        await navigate(`${base}/index.html`, 800);
+        await evalJs(`(() => { localStorage.removeItem('ib-last-read'); localStorage.removeItem(${JSON.stringify(READ_MAP_KEY)}); localStorage.removeItem('ib-last-book'); return true; })()`);
+        const atomDir = "原子习惯-交互式教程";
+        const atomFirst = firstChapterOf(atomDir);
+        const bqDir = "大问题-交互式教程";
+        await navigate(`${base}/books/${SOIL_ENC}/index.html#ch3`, 1300);
+        await waitUntil(async () => { const r = await soilRec(); return r && String(r.relativeHref || "").endsWith("#ch3"); }, 5000);
+        await navigate(`${base}/books/${encodeURIComponent(atomDir)}/${atomFirst ? "chapters/" + encodeURIComponent(atomFirst) : "index.html"}`, 1000);
+        await waitUntil(async () => evalJs(`(() => { try { const m = JSON.parse(localStorage.getItem(${JSON.stringify(READ_MAP_KEY)}) || '{}'); return !!m[${JSON.stringify(atomDir)}]; } catch (_) { return false; } })()`), 5000);
+        await navigate(`${base}/books/${encodeURIComponent(bqDir)}/index.html#q5`, 1500);
+        await waitUntil(async () => evalJs(`(() => { try { const m = JSON.parse(localStorage.getItem(${JSON.stringify(READ_MAP_KEY)}) || '{}'); return !!(m[${JSON.stringify(bqDir)}] && String(m[${JSON.stringify(bqDir)}].relativeHref || '').includes('#q5')); } catch (_) { return false; } })()`), 5000);
+        await sleep(350);
+        const mapRes = await evalJs(`(() => { try { return JSON.parse(localStorage.getItem(${JSON.stringify(READ_MAP_KEY)}) || '{}'); } catch (_) { return {}; } })()`);
+        const soilM = mapRes[SOIL] || null;
+        const atomM = mapRes[atomDir] || null;
+        const bqM = mapRes[bqDir] || null;
+        check(
+          "Bug2 · 多本书续读位置互不覆盖：ib-last-read-map 各 dir 独立保存（乡土中国 #ch3 / 原子习惯章节 / 大问题 #q5）",
+          !!soilM && String(soilM.relativeHref).endsWith("#ch3") && String(soilM.relativeHref).includes(`books/${SOIL}/`)
+            && !!atomM && String(atomM.relativeHref).includes(`books/${atomDir}/chapters/`) && !!atomM.updatedAt
+            && !!bqM && String(bqM.relativeHref).includes(`books/${bqDir}/`) && String(bqM.relativeHref).includes("#q5")
+            && Object.keys(mapRes).length >= 3,
+          JSON.stringify({ soil: soilM, atom: atomM, bq: bqM, keys: Object.keys(mapRes) })
+        );
+      }
+
+      /* ---------- Bug 3：保存状态反馈 ---------- */
+      {
+        const deepDirs = ["原子习惯-交互式教程", "随他们去-交互式教程"];
+        let allHidden = true;
+        const details = [];
+        for (const dir of deepDirs) {
+          const ch = firstChapterOf(dir);
+          if (!ch) { allHidden = false; details.push({ dir, error: "no chapter" }); continue; }
+          const chUrl = `${base}/books/${encodeURIComponent(dir)}/chapters/${encodeURIComponent(ch)}`;
+          await navigate(`${base}/index.html`, 600);
+          await evalJs(`(() => { localStorage.removeItem('ib-learning-v1'); localStorage.removeItem('ib-learning-drafts-v1'); return true; })()`);
+          await navigate(chUrl, 1100);
+          await evalJs(`(() => { const d = document.getElementById('ib-learn-sheet'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } return true; })()`);
+          await evalWait(`!!document.querySelector('#ib-learn-sheet .ib-l-sheet-body [data-transfer]')`, 3500);
+          const initialRec = await evalJs(`(() => {
+            const box = document.querySelector('#ib-learn-sheet .ib-l-recovery, [data-transfer-recovery], .ib-l-recovery');
+            if (!box) return { found: false };
+            return { found: true, hidden: box.hidden, display: getComputedStyle(box).display };
+          })()`);
+          const saveOk = await evalJs(`(() => {
+            const body = document.getElementById('ib-learn-sheet')?.querySelector('.ib-l-sheet-body');
+            if (!body) return { ok: false };
+            const ta = body.querySelector('[data-transfer]');
+            ta.value = '我会把每天读两页书改成睡前把书放到枕边，只读一页就合上；连续七天记录是否做到，再根据被打断的原因调整环境。';
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+            const checks = [...body.querySelectorAll('[data-criterion]')];
+            if (checks[0]) checks[0].click();
+            const save = body.querySelector('[data-save-transfer]');
+            if (save) save.click();
+            const box = body.querySelector('.ib-l-recovery');
+            const status = body.querySelector('[data-transfer-status]')?.textContent || '';
+            return { ok: true, saved: status.includes('已保存'), hidden: box ? box.hidden : null, display: box ? getComputedStyle(box).display : 'missing', status };
+          })()`);
+          if (!(initialRec.found && initialRec.display === "none" && saveOk.ok && saveOk.saved && (saveOk.display === "none" || saveOk.display === null))) allHidden = false;
+          details.push({ dir, initialRec, saveOk });
+          /* 模拟 localStorage.setItem 抛错 → 保存失败不显示已保存，.ib-l-recovery 可见 */
+          await send("Page.reload", { ignoreCache: true });
+          await sleep(1100);
+          await evalJs(`(() => { const d = document.getElementById('ib-learn-sheet'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } return true; })()`);
+          await evalWait(`!!document.querySelector('#ib-learn-sheet .ib-l-sheet-body [data-transfer]')`, 3500);
+          const failRec = await evalJs(`(() => {
+            const body = document.getElementById('ib-learn-sheet')?.querySelector('.ib-l-sheet-body');
+            if (!body) return { ok: false };
+            const ta = body.querySelector('[data-transfer]');
+            const txt = '存储写入失败时不应显示已保存，并且必须显示可重试的恢复区，输入内容完整保留在文本框中。';
+            ta.value = txt;
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+            const checks = [...body.querySelectorAll('[data-criterion]')];
+            if (checks[0] && !checks[0].checked) checks[0].click();
+            const orig = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (k, v) {
+              if (k === 'ib-learning-v1' && this === window.localStorage) throw new DOMException('QuotaExceeded', 'QuotaExceededError');
+              return orig.call(this, k, v);
+            };
+            try { body.querySelector('[data-save-transfer]')?.click(); } finally { Storage.prototype.setItem = orig; }
+            const box = body.querySelector('.ib-l-recovery');
+            const status = body.querySelector('[data-transfer-status]')?.textContent || '';
+            return { ok: true, recoveryVisible: !!box && !box.hidden && getComputedStyle(box).display !== 'none', status, textKept: ta.value === txt, retryBtn: !!body.querySelector('.ib-l-recovery [data-recover="retry"]') };
+          })()`);
+          details.push({ dir: dir + "/fail", failRec });
+          if (!(failRec.ok && failRec.recoveryVisible && failRec.textKept && failRec.status.includes("失败") && !failRec.status.includes("已保存") && failRec.retryBtn)) allHidden = false;
+        }
+        check(
+          "Bug3 · 320px 抽检多本深度书（原子习惯/随他们去）：初始与保存成功时 .ib-l-recovery 为 display:none；模拟 setItem 抛错后 .ib-l-recovery 可见且不提示已保存",
+          allHidden,
+          JSON.stringify(details)
+        );
+        /* 通识书：模拟写失败后点「下一站」→ .ib-commons-save-alert[role=alert] 可见；[data-retry-read-save] 重试恢复后提示消失且写入成功 */
+        await navigate(`${SOIL_URL}#ch5`, 1100);
+        await evalJs(`(() => { localStorage.removeItem('ib-learning-v1'); return true; })()`);
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(1300);
+        const alertInit = await evalJs(`(() => {
+          const a = document.querySelector('.ib-commons-save-alert[role="alert"]');
+          return { present: !!a, visible: !!a && getComputedStyle(a).display !== 'none' && a.getClientRects().length > 0 };
+        })()`);
+        const alertRes = await evalJs(`(() => {
+          const cur = document.querySelector('.chapter.is-current') || document.getElementById('ch5');
+          const next = (cur && cur.querySelector('.station-next')) || [...document.querySelectorAll('.station-next')].find((b) => b.getClientRects().length > 0);
+          if (!next) return { found: false };
+          const orig = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (k, v) {
+            if (this === window.localStorage && /ib-learning/.test(String(k))) throw new DOMException('QuotaExceeded', 'QuotaExceededError');
+            return orig.call(this, k, v);
+          };
+          try { next.click(); } catch (_) {}
+          Storage.prototype.setItem = orig;
+          const alert = document.querySelector('.ib-commons-save-alert[role="alert"]');
+          const retry = alert && alert.querySelector('[data-retry-read-save]');
+          const before = {
+            visible: !!alert && getComputedStyle(alert).display !== 'none' && alert.getClientRects().length > 0,
+            text: alert ? alert.innerText : '',
+            hasRetry: !!retry,
+            current: document.querySelector('.chapter.is-current')?.id || ''
+          };
+          return { found: true, before };
+        })()`);
+        const retryRes = await evalJs(`(() => {
+          const alert = document.querySelector('.ib-commons-save-alert[role="alert"]');
+          const retry = alert && alert.querySelector('[data-retry-read-save]');
+          if (!retry) return { clicked: false };
+          try { retry.scrollIntoView({ block: 'center' }); } catch (_) {}
+          retry.click();
+          const nowAlert = document.querySelector('.ib-commons-save-alert[role="alert"]');
+          const visible = !!nowAlert && getComputedStyle(nowAlert).display !== 'none' && nowAlert.getClientRects().length > 0;
+          const st = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+          const reading = st.reading || {};
+          const readingKeys = Object.keys(reading);
+          return { clicked: true, alertVisibleAfter: visible, alertText: nowAlert ? nowAlert.innerText : '', readingKeys, wroteAny: readingKeys.some((k) => k.endsWith('#ch5') || k.endsWith('ch5')) };
+        })()`);
+        let alertGone = false;
+        for (let i = 0; i < 20 && !alertGone; i++) {
+          await sleep(100);
+          alertGone = await evalJs(`(() => { const a = document.querySelector('.ib-commons-save-alert[role="alert"]'); return !a || getComputedStyle(a).display === 'none' || a.getClientRects().length === 0; })()`);
+        }
+        check(
+          "Bug3 · 通识书《乡土中国》320px：模拟写失败后点「下一站」→ .ib-commons-save-alert[role=alert] 可见；点 [data-retry-read-save] 重试后写入成功（提示消失或转为已保存说明）",
+          alertInit.present === true && !alertInit.visible && alertRes.found && alertRes.before.visible && alertRes.before.hasRetry && alertRes.before.current === "ch6"
+            && retryRes.clicked && retryRes.wroteAny && (!retryRes.alertVisibleAfter || alertGone || /已重新写入/.test(String(retryRes.alertText || ""))),
+          JSON.stringify({ alertInit, alertRes, retryRes, alertGone })
+        );
+      }
+
+      /* ---------- Bug 4：小字号与无溢出（390px 与 320px） ---------- */
+      for (const viewport of [{ w: 390, h: 844 }, { w: 320, h: 720 }]) {
+        await setViewport(viewport.w, viewport.h, true);
+        /* 《非暴力沟通》.tuner-hint ≥ 14px（先定位到含调节台的站） */
+        const nvcDir = "非暴力沟通-交互式教程";
+        let tuner = { found: false };
+        for (const hash of ["", "#lab/5", "#lab/6", "#lab/4", "#lab/3", "#lab/2", "#lab/1"]) {
+          await navigate(`${base}/books/${encodeURIComponent(nvcDir)}/index.html${hash}`, 1500);
+          const t = await evalJs(`(() => {
+            const els = [...document.querySelectorAll('.tuner-hint')].filter((x) => x.getClientRects().length > 0);
+            return { found: els.length > 0, count: els.length, fontSize: els.length ? Math.min(...els.map((x) => parseFloat(getComputedStyle(x).fontSize))) : 0, overflow: document.documentElement.scrollWidth - window.innerWidth };
+          })()`);
+          if (t.found) { tuner = { ...t, hash }; break; }
+        }
+        check(
+          `Bug4 · ${viewport.w}px 《非暴力沟通》.tuner-hint computed font-size ≥ 14px 且无横向溢出`,
+          tuner.found && tuner.fontSize >= 14 && tuner.overflow <= 0,
+          JSON.stringify(tuner)
+        );
+        /* 《随他们去》.station-body p.small ≥ 14px 且无横向溢出 */
+        const letDir = "随他们去-交互式教程";
+        const letCh = firstChapterOf(letDir) || "ch01-control.html";
+        await navigate(`${base}/books/${encodeURIComponent(letDir)}/chapters/${encodeURIComponent(letCh)}`, 1000);
+        await evalJs(`(() => { const d = document.querySelector('details[open]'); return true; })()`);
+        const letRes = await evalJs(`(() => {
+          const els = [...document.querySelectorAll('.station-body p.small')].filter((x) => x.getClientRects().length > 0);
+          return { count: els.length, fontSize: els.length ? Math.min(...els.map((x) => parseFloat(getComputedStyle(x).fontSize))) : 0, overflow: document.documentElement.scrollWidth - window.innerWidth };
+        })()`);
+        check(
+          `Bug4 · ${viewport.w}px 《随他们去》.station-body p.small ≥ 14px 且页面无横向溢出（发现 ${letRes.count} 个）`,
+          letRes.count > 0 && letRes.fontSize >= 14 && letRes.overflow <= 0,
+          JSON.stringify(letRes)
+        );
+        /* 《原子习惯》.c01-note ≥ 15px；.panel-note/.figcap/.lab-note ≥ 14px（真实存在的元素） */
+        const atomDir = "原子习惯-交互式教程";
+        const atomCh = firstChapterOf(atomDir) || "ch01-fuli.html";
+        await navigate(`${base}/books/${encodeURIComponent(atomDir)}/chapters/${encodeURIComponent(atomCh)}`, 1000);
+        const atomRes = await evalJs(`(() => {
+          const note = document.querySelector('.c01-note');
+          const smalls = [...document.querySelectorAll('.panel-note, .figcap, .lab-note')].filter((x) => x.getClientRects().length > 0);
+          return {
+            noteFound: !!note,
+            noteFont: note ? parseFloat(getComputedStyle(note).fontSize) : 0,
+            smallCount: smalls.length,
+            smallMin: smalls.length ? Math.min(...smalls.map((x) => parseFloat(getComputedStyle(x).fontSize))) : null,
+            overflow: document.documentElement.scrollWidth - window.innerWidth
+          };
+        })()`);
+        check(
+          `Bug4 · ${viewport.w}px 《原子习惯》.c01-note ≥ 15px；.panel-note/.figcap/.lab-note ≥ 14px（该页存在 ${atomRes.smallCount} 个）且无横向溢出`,
+          atomRes.noteFound && atomRes.noteFont >= 15 && (atomRes.smallCount === 0 || atomRes.smallMin >= 14) && atomRes.overflow <= 0,
+          JSON.stringify(atomRes)
+        );
+        /* 跨书抽查 .panel-note / .figcap / .lab-note ≥ 14px（在真实存在的深度书里取元素） */
+        const noteBook = { dir: "非对称风险-交互式教程", ch: firstChapterOf("非对称风险-交互式教程") || "ch01-antaeus.html" };
+        await navigate(`${base}/books/${encodeURIComponent(noteBook.dir)}/chapters/${encodeURIComponent(noteBook.ch)}`, 1000);
+        const notesRes = await evalJs(`(() => {
+          const out = {};
+          for (const sel of ['.panel-note', '.figcap', '.lab-note']) {
+            const els = [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length > 0);
+            out[sel] = { count: els.length, min: els.length ? Math.min(...els.map((x) => parseFloat(getComputedStyle(x).fontSize))) : null };
+          }
+          out.overflow = document.documentElement.scrollWidth - window.innerWidth;
+          return out;
+        })()`);
+        const present = [".panel-note", ".figcap", ".lab-note"].filter((s) => notesRes[s].count > 0);
+        check(
+          `Bug4 · ${viewport.w}px 《非对称风险》.panel-note/.figcap/.lab-note ≥ 14px（存在 ${present.join("/") || "无"}）且无横向溢出`,
+          present.length > 0 && present.every((s) => notesRes[s].min >= 14) && notesRes.overflow <= 0,
+          JSON.stringify(notesRes)
+        );
+        /* 通识书与 SPA 同视口：无横向溢出，小字抽查 ≥ 14px */
+        await navigate(`${SOIL_URL}#ch3`, 1100);
+        const soilSmall = await evalJs(`(() => {
+          const out = {};
+          for (const sel of ['.opening-question', '.layer-hint', '.apply-status', '.takeaway p', '.compare-answer']) {
+            const els = [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length > 0);
+            out[sel] = els.length ? Math.min(...els.map((x) => parseFloat(getComputedStyle(x).fontSize))) : null;
+          }
+          out.overflow = document.documentElement.scrollWidth - window.innerWidth;
+          return out;
+        })()`);
+        const soilKeys = Object.keys(soilSmall).filter((k) => k !== "overflow" && soilSmall[k] !== null);
+        check(
+          `Bug4 · ${viewport.w}px 《乡土中国》#ch3 无横向溢出且正文小字 ≥ 14px 抽查`,
+          soilSmall.overflow <= 0 && soilKeys.length > 0 && soilKeys.every((k) => soilSmall[k] >= 14),
+          JSON.stringify(soilSmall)
+        );
+        await navigate(`${base}/books/${encodeURIComponent("统计学习方法-交互式教程")}/index.html#/ch/5`, 1500);
+        const spaSmall = await evalJs(`(() => {
+          const out = {};
+          for (const sel of ['.chapter-lead', '.chapter-meta .tag', '.meta-time', '.quiz-section .q-text']) {
+            const els = [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length > 0);
+            out[sel] = els.length ? Math.min(...els.map((x) => parseFloat(getComputedStyle(x).fontSize))) : null;
+          }
+          out.overflow = document.documentElement.scrollWidth - window.innerWidth;
+          return out;
+        })()`);
+        const spaKeys = Object.keys(spaSmall).filter((k) => k !== "overflow" && spaSmall[k] !== null);
+        check(
+          `Bug4 · ${viewport.w}px 《统计学习方法》#/ch/5 无横向溢出且正文小字 ≥ 14px 抽查`,
+          spaSmall.overflow <= 0 && spaKeys.length > 0 && spaKeys.every((k) => spaSmall[k] >= 14),
+          JSON.stringify(spaSmall)
+        );
+      }
+      await setViewport(1366, 920, false);
+
+      /* ---------- Bug 5：应用练习提前 20 字提示 ---------- */
+      {
+        const hintOf = (sel) => evalJs(`(() => {
+          const h = document.querySelector(${JSON.stringify(sel)});
+          if (!h) return { found: false };
+          try { h.scrollIntoView({ block: 'center' }); } catch (_) {}
+          const txt = h.textContent;
+          return {
+            found: true,
+            text: txt,
+            visible: getComputedStyle(h).display !== 'none' && h.getClientRects().length > 0,
+            has20: txt.includes('20 字') || txt.includes('20字'),
+            hasCheck: txt.includes('勾选')
+          };
+        })()`);
+        const deepCases = [
+          { label: "原子习惯（深度书内嵌学习单）", url: `${base}/books/${encodeURIComponent("原子习惯-交互式教程")}/chapters/${encodeURIComponent(firstChapterOf("原子习惯-交互式教程") || "ch01-fuli.html")}`, open: `(() => { const d = document.getElementById('ib-learn-sheet'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } return true; })()`, hintSel: "#ib-learn-sheet .ib-l-sheet-body [data-apply-rule-hint]" },
+          { label: "非暴力沟通（SPA 弹窗学习单）", url: `${base}/books/${encodeURIComponent("非暴力沟通-交互式教程")}/index.html#lab/1`, open: `(() => { document.querySelector('.ib-l-fab')?.click(); return true; })()`, hintSel: "#ib-learn-dialog .ib-l-dialog-body [data-apply-rule-hint]" }
+        ];
+        for (const dc of deepCases) {
+          await navigate(dc.url, 1500);
+          await evalJs(dc.open);
+          await evalWait(`!!document.querySelector(${JSON.stringify(dc.hintSel)})`, 4000);
+          const hint = await hintOf(dc.hintSel);
+          check(
+            `Bug5 · ${dc.label}：提交前即可见 [data-apply-rule-hint]，文本同时含「20 字」与「勾选」`,
+            hint.found && hint.visible && hint.has20 && hint.hasCheck,
+            JSON.stringify(hint)
+          );
+        }
+        /* 通识书：展开应用练习（不填写、不提交、不保存），前置提示即应可见 */
+        await navigate(`${SOIL_URL}#ch3`, 1200);
+        await evalJs(`(() => {
+          const apply = document.querySelector('#ch3 .apply-task');
+          const summary = apply && apply.querySelector('summary');
+          if (summary) { try { summary.scrollIntoView({ block: 'center' }); } catch (_) {} summary.click(); }
+          return true;
+        })()`);
+        await sleep(200);
+        const commonsHint = await hintOf("#ch3 [data-apply-rule-hint]");
+        const commonsOpened = await evalJs(`(() => { const a = document.querySelector('#ch3 .apply-task'); return { open: !!a && a.open, status: a?.querySelector('.apply-status')?.textContent || '', ta: a?.querySelector('.apply-input')?.value || '' }; })()`);
+        check(
+          "Bug5 · 《乡土中国》通识书应用练习：展开后、提交前即可见 [data-apply-rule-hint]，文本含「20 字」与「勾选」",
+          commonsOpened.open && commonsHint.found && commonsHint.visible && commonsHint.has20 && commonsHint.hasCheck && commonsOpened.status === "" && commonsOpened.ta === "",
+          JSON.stringify({ commonsHint, commonsOpened })
+        );
+      }
+
+      /* ---------- Bug 6：手机翻页顺畅（390×844，《乡土中国》直接带 #ch5 打开） ---------- */
+      await setViewport(390, 844, true);
+      {
+        await navigate(`${SOIL_URL}#ch5`, 1300);
+        await evalWait(`!!(document.querySelector('.chapter.is-current') || document.getElementById('ch5')?.getClientRects().length)`, 4000);
+        const tocState = await evalJs(`(() => {
+          const toc = document.querySelector('details.toc, details.toc-box, #tocBox, details[class*="toc"]');
+          return { found: !!toc, tag: toc ? toc.tagName : '', isDetails: !!toc && toc.tagName === 'DETAILS', open: toc && toc.tagName === 'DETAILS' ? toc.open : null, cls: toc ? toc.className : '' };
+        })()`);
+        check(
+          "Bug6 · 390×844 直接带 #ch5 打开《乡土中国》：TOC 默认收起（details.toc / .toc / details.toc-box open === false）",
+          tocState.found && tocState.isDetails && tocState.open === false,
+          JSON.stringify(tocState)
+        );
+        const nextRes = await evalJs(`(async () => {
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const cur = document.querySelector('.chapter.is-current') || document.getElementById('ch5');
+          const btn = (cur && cur.querySelector('.station-next')) || [...document.querySelectorAll('.station-next')].find((b) => b.getClientRects().length > 0);
+          if (!btn) return { found: false };
+          btn.click();
+          for (let i = 0; i < 80 && !document.getElementById('ch6')?.classList.contains('is-current'); i++) await wait(50);
+          await wait(250);
+          const ch6 = document.getElementById('ch6');
+          if (!ch6) return { found: true, ch6: false };
+          const title = ch6.querySelector('h2, .chapter-title, .chapter-head h2');
+          const q = ch6.querySelector('.opening-question, .opening .opening-question');
+          const tr = title ? title.getBoundingClientRect() : null;
+          const qr = q ? q.getBoundingClientRect() : null;
+          return {
+            found: true,
+            hash: location.hash,
+            ch6Current: ch6.classList.contains('is-current'),
+            currentId: document.querySelector('.chapter.is-current')?.id || '',
+            titleText: title ? title.textContent.trim() : '',
+            qText: q ? q.textContent.trim() : '',
+            titleTop: tr ? Math.round(tr.top) : null,
+            qTop: qr ? Math.round(qr.top) : null,
+            vh: window.innerHeight,
+            overflow: document.documentElement.scrollWidth - window.innerWidth
+          };
+        })()`);
+        const inTitleFold = (v) => typeof v === "number" && v >= 0 && v < 220;
+        const inQuestionFold = (v) => typeof v === "number" && v >= 0 && v < Math.min(440, nextRes.vh * 0.55);
+        check(
+          "Bug6 · 点「下一站」后进入 #ch6，标题与开篇问题元素在首屏可视区（标题 top < 220、开篇问题位于首屏上半区）",
+          nextRes.found && nextRes.ch6Current && nextRes.currentId === "ch6" && nextRes.hash === "#ch6" && nextRes.titleText.length > 4 && nextRes.qText.length > 6 && inTitleFold(nextRes.titleTop) && inQuestionFold(nextRes.qTop) && nextRes.overflow <= 0,
+          JSON.stringify(nextRes)
+        );
+        /* 触屏上滑：页面可正常滚动、无横向溢出、下一站按钮仍可点到（翻页不卡死） */
+        const beforeSwipe = await evalJs(`Math.round(window.scrollY || 0)`);
+        await swipeUp(195, 640, 360);
+        const afterSwipe = await evalJs(`(() => {
+          const y = Math.round(window.scrollY || 0);
+          const btn = document.querySelector('.chapter.is-current .station-next') || document.querySelector('.station-next');
+          if (btn) { try { btn.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) { btn.scrollIntoView(); } }
+          const r = btn ? btn.getBoundingClientRect() : null;
+          return { y, scrolled: y !== ${beforeSwipe}, btnVisible: !!btn && !!r && r.width > 0 && r.height > 0, hit: !!(r && document.elementFromPoint(Math.min(window.innerWidth - 4, Math.max(4, r.left + r.width / 2)), Math.min(window.innerHeight - 4, Math.max(4, r.top + r.height / 2)))?.closest?.('.station-next')), overflow: document.documentElement.scrollWidth - window.innerWidth };
+        })()`);
+        check(
+          "Bug6 · 390×844 触摸上滑翻页：页面可正常滚动且无横向溢出，下一站按钮可见可点",
+          afterSwipe.scrolled && afterSwipe.btnVisible && afterSwipe.hit && afterSwipe.overflow <= 0,
+          JSON.stringify({ beforeSwipe, afterSwipe })
+        );
+        await setViewport(1366, 920, false);
+      }
+
+      /* ---------- Bug 7：复习排期文案不矛盾（原子习惯） ---------- */
+      {
+        const atomCh = firstChapterOf("原子习惯-交互式教程") || "ch01-fuli.html";
+        await navigate(`${base}/index.html`, 600);
+        await evalJs(`(() => { localStorage.removeItem('ib-learning-v1'); localStorage.removeItem('ib-learning-drafts-v1'); return true; })()`);
+        await navigate(`${base}/books/${encodeURIComponent("原子习惯-交互式教程")}/chapters/${encodeURIComponent(atomCh)}`, 1100);
+        await evalJs(`(() => { const d = document.getElementById('ib-learn-sheet'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } return true; })()`);
+        await evalWait(`!!document.querySelector('#ib-learn-sheet .ib-l-sheet-body [data-answer-toggle]')`, 3500);
+        const bug7 = await evalJs(`(async () => {
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const body = document.getElementById('ib-learn-sheet')?.querySelector('.ib-l-sheet-body');
+          if (!body) return { found: false };
+          body.querySelector('[data-answer-toggle]')?.click();
+          await wait(120);
+          const rateWrong = body.querySelector('[data-rate="wrong"]');
+          if (!rateWrong) return { found: false, reason: 'no rate-wrong' };
+          rateWrong.click();
+          await wait(180);
+          const rateStatusBeforeRead = body.querySelector('[data-rate-status]')?.textContent || '';
+          const st1 = JSON.parse(localStorage.getItem('ib-learning-v1') || '{}');
+          const cards = Object.values(st1.cards || {});
+          const card = cards[0] || {};
+          const dueInMin = card.due ? Math.round((card.due - Date.now()) / 60000) : null;
+          const readBtn = body.querySelector('[data-mark-read]');
+          const readLabelBefore = readBtn ? readBtn.textContent : '';
+          readBtn?.click();
+          await wait(200);
+          const status = body.querySelector('.ib-l-read-status');
+          const statusText = status ? status.textContent : '';
+          const below = [...body.querySelectorAll('[data-transfer-status], [data-rate-status]')].map((el) => ({ kind: el.hasAttribute('data-transfer-status') ? 'transfer' : 'rate', text: el.textContent.trim() }));
+          return {
+            found: true,
+            rateStatusBeforeRead,
+            cardCount: cards.length,
+            dueInMin,
+            readLabelBefore,
+            readLabelAfter: readBtn ? readBtn.textContent : '',
+            statusFound: !!status,
+            statusVisible: !!status && getComputedStyle(status).display !== 'none' && status.getClientRects().length > 0,
+            statusText,
+            hasMinute: statusText.includes('分钟'),
+            hasTomorrow: statusText.includes('明天'),
+            below
+          };
+        })()`);
+        const rateBelow = Array.isArray(bug7.below) ? bug7.below.find((x) => x.kind === "rate") : null;
+        const belowClean = Array.isArray(bug7.below)
+          && bug7.below.every((x) => !/已记下本课已读|明天/.test(String(x.text || "")))
+          && !!rateBelow && rateBelow.text === String(bug7.rateStatusBeforeRead || "").trim();
+        check(
+          "Bug7 · 《原子习惯》学习单：查看要点 → 没答上来（10 分钟后到期）→ 标记本课已读 → .ib-l-read-status 可见、含「分钟」不含「明天」且不污染下方状态区",
+          bug7.found && bug7.dueInMin !== null && bug7.dueInMin >= 8 && bug7.dueInMin <= 12 && bug7.statusFound && bug7.statusVisible && bug7.hasMinute && !bug7.hasTomorrow && String(bug7.readLabelAfter).includes("已读") && belowClean,
+          JSON.stringify(bug7)
+        );
+      }
+
+      /* ---------- Feature 8：全书房阅读偏好设置 ---------- */
+      {
+        const snapPrefs = () => evalJs(`(() => {
+          const root = document.documentElement;
+          const raw = localStorage.getItem(${JSON.stringify(PREF_KEY)});
+          let stored = null;
+          try { stored = raw ? JSON.parse(raw) : null; } catch (_) { stored = null; }
+          const btn = document.querySelector('.ib-pref-btn');
+          return {
+            attrs: { size: root.getAttribute('data-ib-size'), font: root.getAttribute('data-ib-font'), leading: root.getAttribute('data-ib-leading'), bg: root.getAttribute('data-ib-bg'), focus: root.getAttribute('data-ib-focus') },
+            stored,
+            raw,
+            themeData: root.getAttribute('data-ib-theme'),
+            hasBtn: !!btn,
+            btnVisible: !!btn && getComputedStyle(btn).display !== 'none' && btn.getClientRects().length > 0
+          };
+        })()`);
+        const panelOpen = () => evalJs(`(() => { const p = document.querySelector('.ib-pref-panel'); return !!p && getComputedStyle(p).display !== 'none' && p.getClientRects().length > 0; })()`);
+        const ensurePanel = async () => {
+          if (await panelOpen()) return true;
+          try { await realClick(".ib-pref-btn"); } catch (_) { await evalJs(`document.querySelector('.ib-pref-btn')?.click(); true`); }
+          await waitUntil(panelOpen, 3000);
+          return !!(await panelOpen());
+        };
+        const closePanel = () => evalJs(`(() => { const p = document.querySelector('.ib-pref-panel'); if (p && getComputedStyle(p).display !== 'none') { const c = p.querySelector('[data-pref-close], .ib-pref-close, button[aria-label*="关闭"]'); if (c) c.click(); else document.querySelector('.ib-pref-btn')?.click(); } return true; })()`);
+        const pick = async (attr, value) => {
+          await ensurePanel();
+          const sel = attr === "focus" ? `[data-pref-focus="${value}"], [data-pref-focus]` : `[data-pref-${attr}="${value}"]`;
+          const clicked = await evalJs(`(() => {
+            const b = document.querySelector(${JSON.stringify(sel)});
+            if (!b) return null;
+            try { b.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (_) {}
+            b.click();
+            return true;
+          })()`);
+          if (clicked === null) {
+            try { await realClick(sel); } catch (_) { /* 元素不存在时由断言失败暴露 */ }
+          }
+          await sleep(220);
+          return clicked;
+        };
+
+        /* 1) 通识书《乡土中国》：默认值与面板入口 */
+        await navigate(SOIL_URL, 1200);
+        await evalJs(`(() => { localStorage.removeItem(${JSON.stringify(PREF_KEY)}); return true; })()`);
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(1300);
+        const initial = await snapPrefs();
+        check(
+          "Feature8 · 阅读偏好初始态（通识书《乡土中国》）：.ib-pref-btn 可见，<html> data-ib-* 与 localStorage[\"ib-reading-prefs-v1\"] 为默认 16/sans/normal/default/off",
+          initial.hasBtn && initial.btnVisible && initial.attrs.size === "16" && initial.attrs.font === "sans" && initial.attrs.leading === "normal" && initial.attrs.bg === "default" && initial.attrs.focus === "off"
+            && !!initial.stored && initial.stored.size === 16 && initial.stored.font === "sans" && initial.stored.leading === "normal" && initial.stored.bg === "default" && initial.stored.focus === false,
+          JSON.stringify(initial)
+        );
+        /* 2) 通识书：逐项/组合切换字号、字体、行距、背景 */
+        const seq = [];
+        for (const v of [16, 18, 20, 22]) { await pick("size", v); seq.push({ kind: "size", v, snap: await snapPrefs() }); }
+        for (const v of ["sans", "serif"]) { await pick("font", v); seq.push({ kind: "font", v, snap: await snapPrefs() }); }
+        for (const v of ["compact", "normal", "relaxed"]) { await pick("leading", v); seq.push({ kind: "leading", v, snap: await snapPrefs() }); }
+        for (const v of ["white", "warm", "green", "night", "default"]) { await pick("bg", v); seq.push({ kind: "bg", v, snap: await snapPrefs(), token: await evalJs(`localStorage.getItem('ib-theme')`) }); }
+        /* 组合终态：字号 22、宋体、宽松、暖纸 */
+        await pick("size", 22);
+        await pick("font", "serif");
+        await pick("leading", "relaxed");
+        await pick("bg", "warm");
+        const warm = await snapPrefs();
+        const seqOk = seq.every((x) => {
+          if (!x.snap || !x.snap.stored) return false;
+          if (x.kind === "size") return x.snap.attrs.size === String(x.v) && x.snap.stored.size === x.v;
+          if (x.kind === "font") return x.snap.attrs.font === x.v && x.snap.stored.font === x.v;
+          if (x.kind === "leading") return x.snap.attrs.leading === x.v && x.snap.stored.leading === x.v;
+          if (x.kind === "bg") return x.snap.attrs.bg === x.v && x.snap.stored.bg === x.v;
+          return true;
+        });
+        check(
+          "Feature8 · 通识书《乡土中国》：依次/组合切换字号 16/18/20/22、黑体/宋体、紧凑/标准/宽松、纯白/暖纸/浅绿/夜读/默认（[data-pref-size]/[data-pref-font]/[data-pref-leading]/[data-pref-bg]）→ <html> data-ib-* 与 localStorage 值逐一正确",
+          seqOk && warm.attrs.size === "22" && warm.attrs.font === "serif" && warm.attrs.leading === "relaxed" && warm.attrs.bg === "warm"
+            && warm.stored.size === 22 && warm.stored.font === "serif" && warm.stored.leading === "relaxed" && warm.stored.bg === "warm",
+          JSON.stringify({ last: warm, sequence: seq.map((x) => `${x.kind}:${x.v}`) })
+        );
+        /* 3) 与既有夜读按钮（通识书 #themeToggle）同步，不互相打架 */
+        const nightSync = await evalJs(`(() => {
+          const root = document.documentElement;
+          const toggle = document.getElementById('themeToggle');
+          if (!toggle) return { found: false, bg: root.getAttribute('data-ib-bg') };
+          const before = { bg: root.getAttribute('data-ib-bg'), ibTheme: root.getAttribute('data-ib-theme'), token: localStorage.getItem('ib-theme') };
+          toggle.click();
+          const afterNight = { bg: root.getAttribute('data-ib-bg'), ibTheme: root.getAttribute('data-ib-theme'), token: localStorage.getItem('ib-theme'), storedBg: (JSON.parse(localStorage.getItem(${JSON.stringify(PREF_KEY)}) || '{}') || {}).bg };
+          toggle.click();
+          const afterLight = { bg: root.getAttribute('data-ib-bg'), ibTheme: root.getAttribute('data-ib-theme'), token: localStorage.getItem('ib-theme'), storedBg: (JSON.parse(localStorage.getItem(${JSON.stringify(PREF_KEY)}) || '{}') || {}).bg };
+          return { found: true, before, afterNight, afterLight };
+        })()`);
+        check(
+          "Feature8 · 与既有夜读按钮同步：夜读 → bg=night（data-ib-theme=dark、ib-theme=dark）；切回日间 → 恢复上次浅色 bg=warm（data-ib-theme=light、ib-theme=light），两者不互相打架",
+          nightSync.found && nightSync.before.bg === "warm" && nightSync.before.ibTheme === "light" && nightSync.before.token === "light"
+            && nightSync.afterNight.bg === "night" && nightSync.afterNight.storedBg === "night" && nightSync.afterNight.ibTheme === "dark" && nightSync.afterNight.token === "dark"
+            && nightSync.afterLight.bg === "warm" && nightSync.afterLight.storedBg === "warm" && nightSync.afterLight.ibTheme === "light" && nightSync.afterLight.token === "light",
+          JSON.stringify(nightSync)
+        );
+        /* 4) 跨页持久化：刷新后仍生效 */
+        await send("Page.reload", { ignoreCache: true });
+        await sleep(1300);
+        const reloaded = await snapPrefs();
+        check(
+          "Feature8 · 阅读偏好跨页持久化：刷新后 <html> data-ib-* 与 localStorage 仍与切换值一致（22/serif/relaxed/warm/off）",
+          reloaded.attrs.size === "22" && reloaded.attrs.font === "serif" && reloaded.attrs.leading === "relaxed" && reloaded.attrs.bg === "warm" && reloaded.attrs.focus === "off"
+            && !!reloaded.stored && reloaded.stored.size === 22 && reloaded.stored.font === "serif" && reloaded.stored.leading === "relaxed" && reloaded.stored.bg === "warm" && reloaded.stored.focus === false,
+          JSON.stringify(reloaded)
+        );
+        /* 5) 专注模式：进入 / .ib-focus-exit 退出 / Escape 退出 */
+        await pick("focus", "true");
+        await sleep(200);
+        const focusOn = await snapPrefs();
+        const exitInfo = await evalJs(`(() => { const b = document.querySelector('.ib-focus-exit'); return { found: !!b, visible: !!b && getComputedStyle(b).display !== 'none' && b.getClientRects().length > 0 }; })()`);
+        let afterExitBtn = null;
+        if (exitInfo.visible) {
+          try { await realClick(".ib-focus-exit"); } catch (_) { await evalJs(`document.querySelector('.ib-focus-exit')?.click(); true`); }
+          await sleep(260);
+        }
+        afterExitBtn = await snapPrefs();
+        await pick("focus", "true");
+        await sleep(200);
+        const focusOn2 = await snapPrefs();
+        await realKey("Escape", "Escape", 27);
+        await sleep(260);
+        const afterEsc = await snapPrefs();
+        check(
+          "Feature8 · 专注模式：点 [data-pref-focus] 进入后 data-ib-focus=\"on\" 且 focus:true；.ib-focus-exit 可退出专注，Escape 也可退出 → 退出后 data-ib-focus=\"off\" 且 focus:false",
+          focusOn.attrs.focus === "on" && focusOn.stored && focusOn.stored.focus === true
+            && exitInfo.found && exitInfo.visible && afterExitBtn.attrs.focus === "off" && afterExitBtn.stored && afterExitBtn.stored.focus === false
+            && focusOn2.attrs.focus === "on" && focusOn2.stored && focusOn2.stored.focus === true
+            && afterEsc.attrs.focus === "off" && afterEsc.stored && afterEsc.stored.focus === false,
+          JSON.stringify({ focusOn, exitInfo, afterExitBtn, focusOn2, afterEsc })
+        );
+        /* 6) 深度分章（含《心理学与生活》）：切书后偏好仍生效，并可在该书写入偏好 */
+        const psychDir = "心理学与生活-交互式教程";
+        const psychCh = firstChapterOf(psychDir) || "ch01-psy-life.html";
+        await navigate(`${base}/books/${encodeURIComponent(psychDir)}/chapters/${encodeURIComponent(psychCh)}`, 1300);
+        const psych = await snapPrefs();
+        check(
+          "Feature8 · 深度分章《心理学与生活》：切书后阅读偏好仍生效（font/leading/bg/size 与 localStorage 一致）且 .ib-pref-btn 可见",
+          psych.hasBtn && psych.btnVisible && psych.attrs.font === "serif" && psych.attrs.leading === "relaxed" && psych.attrs.bg === "warm"
+            && !!psych.stored && psych.stored.font === "serif" && psych.stored.leading === "relaxed" && psych.stored.bg === "warm",
+          JSON.stringify(psych)
+        );
+        await pick("bg", "green");
+        await pick("font", "sans");
+        await pick("size", 16);
+        const psychAfter = await snapPrefs();
+        check(
+          "Feature8 · 深度分章《心理学与生活》：切换底色/字体/字号 → data-ib-* 与 localStorage 同步更新",
+          psychAfter.attrs.bg === "green" && psychAfter.attrs.font === "sans" && psychAfter.attrs.size === "16"
+            && !!psychAfter.stored && psychAfter.stored.bg === "green" && psychAfter.stored.font === "sans" && psychAfter.stored.size === 16,
+          JSON.stringify(psychAfter)
+        );
+        /* 7) SPA（含《统计学习方法》）：切换字体后 .katex computed font 未被篡改 */
+        await navigate(`${base}/books/${encodeURIComponent("统计学习方法-交互式教程")}/index.html#/ch/5`, 1900);
+        await evalWait(`!!document.querySelector('.katex')`, 6000);
+        const readKatex = () => evalJs(`(() => {
+          const k = document.querySelector('.katex');
+          if (!k) return { found: false };
+          const fonts = [...k.querySelectorAll('.katex-html, .katex-mathml, .mord')].slice(0, 4).map((el) => getComputedStyle(el).fontFamily);
+          const cs = getComputedStyle(k);
+          return { found: true, fontFamily: cs.fontFamily, mathFont: cs.getPropertyValue('font-family'), innerFonts: fonts, size: parseFloat(cs.fontSize), attrs: { font: document.documentElement.getAttribute('data-ib-font'), size: document.documentElement.getAttribute('data-ib-size') } };
+        })()`);
+        await pick("font", "sans");
+        const katexSans = await readKatex();
+        await pick("font", "serif");
+        const katexSerif = await readKatex();
+        const katexSame = katexSans.found && katexSerif.found && katexSans.fontFamily === katexSerif.fontFamily && JSON.stringify(katexSans.innerFonts) === JSON.stringify(katexSerif.innerFonts);
+        check(
+          "Feature8 · SPA《统计学习方法》：切换黑体/宋体后 .katex computed font 未被篡改（仍为 KaTeX 字体）且偏好写入成功",
+          katexSame && /katex/i.test(String(katexSans.fontFamily)) && katexSerif.attrs.font === "serif" && katexSans.attrs.font === "sans",
+          JSON.stringify({ katexSans, katexSerif })
+        );
+        /* SPA 切章后偏好持续生效 */
+        await evalJs(`location.hash = '#/ch/2'; true`);
+        await sleep(900);
+        const spaOther = await snapPrefs();
+        check(
+          "Feature8 · SPA《统计学习方法》切章后阅读偏好仍生效（data-ib-* 与 localStorage 一致）",
+          spaOther.attrs.font === "serif" && spaOther.attrs.bg === "green" && spaOther.attrs.size === "16" && spaOther.attrs.leading === "relaxed"
+            && !!spaOther.stored && spaOther.stored.font === "serif" && spaOther.stored.bg === "green" && spaOther.stored.size === 16 && spaOther.stored.leading === "relaxed",
+          JSON.stringify(spaOther)
+        );
+        /* 其余 SPA 书抽查：面板入口可见且偏好生效；SPA 夜读按钮与 bg 同步 */
+        for (const dir of ["学会提问-交互式教程", "大问题-交互式教程", "非暴力沟通-交互式教程"]) {
+          const route = dir.startsWith("学会提问") ? "#lenses/m05" : dir.startsWith("大问题") ? "#q5" : "#lab/5";
+          await navigate(`${base}/books/${encodeURIComponent(dir)}/index.html${route}`, 1700);
+          const s = await snapPrefs();
+          check(
+            `Feature8 · SPA《${dir.replace("-交互式教程", "")}》：切书后阅读偏好仍生效且 .ib-pref-btn 可见`,
+            s.hasBtn && s.btnVisible && s.attrs.font === "serif" && s.attrs.bg === "green" && s.attrs.size === "16" && !!s.stored && s.stored.font === "serif" && s.stored.bg === "green" && s.stored.size === 16,
+            JSON.stringify(s)
+          );
+        }
+        await navigate(`${base}/books/${encodeURIComponent("非暴力沟通-交互式教程")}/index.html#lab/5`, 1700);
+        /* 先把底色复位为 default，再点页面自带夜读按钮：夜读 → bg=night；切回日间 → bg=default（与主题一致、不互相打架） */
+        await pick("bg", "default");
+        await sleep(250);
+        const spaNight = await evalJs(`(() => {
+          const root = document.documentElement;
+          const btn = document.querySelector('#themeToggle, [data-theme-toggle], #themeToggleBtn, #themeBtn');
+          const readPrefs = () => { try { return JSON.parse(localStorage.getItem(${JSON.stringify(PREF_KEY)}) || '{}') || {}; } catch (_) { return {}; } };
+          if (!btn) return { found: false, bg: root.getAttribute('data-ib-bg') };
+          const before = { bg: root.getAttribute('data-ib-bg'), stored: readPrefs().bg, token: localStorage.getItem('ib-theme'), ibTheme: root.getAttribute('data-ib-theme') };
+          btn.click();
+          const night = { bg: root.getAttribute('data-ib-bg'), stored: readPrefs().bg, token: localStorage.getItem('ib-theme'), ibTheme: root.getAttribute('data-ib-theme') };
+          btn.click();
+          const light = { bg: root.getAttribute('data-ib-bg'), stored: readPrefs().bg, token: localStorage.getItem('ib-theme'), ibTheme: root.getAttribute('data-ib-theme') };
+          return { found: true, before, night, light };
+        })()`);
+        check(
+          "Feature8 · SPA 夜读按钮与 bg 同步：夜读 → bg=night（ib-theme=dark、ib-theme token=dark）；切回日间 → bg=default（ib-theme=light、token=light），两套状态一致不互相打架",
+          spaNight.found && spaNight.before.bg === "default" && spaNight.before.token === "light"
+            && spaNight.night.bg === "night" && spaNight.night.stored === "night" && spaNight.night.token === "dark" && spaNight.night.ibTheme === "dark"
+            && spaNight.light.bg === "default" && spaNight.light.stored === "default" && spaNight.light.token === "light" && spaNight.light.ibTheme === "light",
+          JSON.stringify(spaNight)
+        );
+        /* 清理：恢复默认偏好与主题，避免影响后续/其它冒烟 */
+        await evalJs(`(() => {
+          localStorage.removeItem(${JSON.stringify(PREF_KEY)});
+          const root = document.documentElement;
+          ['data-ib-size', 'data-ib-font', 'data-ib-leading', 'data-ib-bg', 'data-ib-focus'].forEach((a) => root.removeAttribute(a));
+          localStorage.setItem('ib-theme', 'light');
+          return true;
+        })()`);
+      }
+
       const tailErrs = drainErrors("advanced-tail");
       if (tailErrs.length) errors.push(...tailErrs);
     }

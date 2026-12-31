@@ -1,6 +1,7 @@
 /* ============================================================
    INTERACTIVE BOOKS · 全站触屏 / 移动端体验共享样式
    由 tools/sync_experience.py 同步至各书 assets/ib-experience.css
+   以及根 assets/ib-experience.css（首页 / 复习中心）
    ============================================================ */
 
 /* 返回总书架：贴合各书顶栏，小屏收短 */
@@ -264,4 +265,595 @@ details.note-example p,
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   .ib-shelf-home, .ib-l-choice, .ib-l-btn { transition: none; }
+  .ib-pref-panel, .ib-focus-exit, .ib-pref-btn { transition: none; }
+}
+
+/* ============================================================
+   IV. 阅读偏好（Feature 8）+ 公共小字号兜底（Bug 4）
+   所有规则位于本文件（各书 HTML 最末层叠位）之后，且不使用 !important
+   去破坏用户 16/18/20/22 字号设置；面板固定 14px。
+   ============================================================ */
+
+/* ---------- 1. 偏好变量（默认值；js 会在 <head> 首帧写入同值） ---------- */
+html {
+  --ib-read-font-size: 16px;
+  --ib-read-leading: 1.8;
+  --ib-read-radius: 12px;
+  --ib-read-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --ib-read-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
+}
+
+/* ---------- 2. 公共小字号兜底（Bug 4） ----------
+   这些选择器在各书私有样式之后声明，同特异性时覆盖私有规则；
+   与 Feature 8 的正文规则互不重叠（Feature 8 的 • 正文/字号在更后，只作用于正文段落）。 */
+.panel-note,
+.figcap,
+.fig-note,
+.voice-note .small,
+.workbench.voice-note .small,
+.lab-intro,
+.lab-note,
+.lab-foot .hint,
+.lab-foot-note,
+.station-body p.small,
+.wrap > p.small,
+.station > p.station-note,
+.portfolio .p-note,
+.wb-foot .hint,
+.wb-body p[class$="-note"]:not(.c01-note):not(.c06-note):not(.c07-note),
+.wb-body p[class$="-pnote"],
+.voyage-note,
+.distance-note,
+.pagefoot p.small,
+.chapter-card-desc,
+.how-item p,
+.preview-lab,
+.layer-desc {
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+/* Field/Road 笔记正文：15px 阅读密度 */
+.field-notes-body p {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+[class$="-verdict"] p,
+[class$="-conclusion"] p {
+  font-size: 0.9375rem;
+  line-height: 1.85;
+}
+
+/* 页脚允许换行，避免窄屏溢出 */
+.wb-foot,
+.lab-foot,
+.pagefoot,
+.pagefoot-top,
+.panel-foot,
+.panel-foot .row,
+.panel-foot .row .ctl {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.wb-foot .hint,
+.lab-foot .hint {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---------- 3. 阅读偏好：排版（字号 / 字体 / 行距） ---------- */
+/* 3.1 正文段落：默认 16px，界面设置 18/20/22 生效。
+   面板、按钮、导航、图表刻度一律排除；KaTeX 公式保持原样。
+   规则会同时命中各书章节正文容器（.chapter-body/.prose/.wb-body/.station-body 等）
+   与「大问题」的 .question 容器。
+   注意：本文件由 sync_experience.py 内联到各书 HTML 的 </head> 之前（早于页面私有 <style>），
+   所以这里有 !important 的只有「正文级段落字号/行距」这一小撮属性，避免被页面私有规则覆盖； */
+:root:root :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body, .question, .stage, .stage-body, .reading, .reading-body, .chapter-content, .learn-wrap, .learn-section, .review-card, .profile-card) > p[class*="lede"],
+:root:root :is(.hero, .hero-main, .hero-copy, .opener, .agora-preview-card, .chapter-header, .chapter-head) > :is(p[class*="lede"], p[class*="-desc"], p.lede),
+:root:root .agora-preview-card > .preview-question {
+  font-size: var(--ib-read-font-size) !important;
+  line-height: var(--ib-read-leading) !important;
+}
+html:not([data-ib-kind="commons"]) :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body) > p:not([class]),
+html:not([data-ib-kind="commons"]) :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body) > p[class*="lede"],
+html:not([data-ib-kind="commons"]) :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .article-body, .content-body, .read-body) > ul > li,
+html:not([data-ib-kind="commons"]) :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body) > ol > li,
+html:not([data-ib-kind="commons"]) :is(.question, .stage, .stage-body, .reading, .reading-body, .chapter-content, .learn-wrap, .learn-section, .review-card, .profile-card) > p:not([class]):not([class*="-note"]):not([class*="-hint"]):not([class*="meta"]),
+html:not([data-ib-kind="commons"]) :is(.question, .stage, .stage-body, .reading, .reading-body, .chapter-content, .learn-wrap, .learn-section, .review-card, .profile-card) > ul > li,
+html[data-ib-kind="commons"] :is(.chapter .prose, .closing .prose, .chapter .body, .closing .body) > p:not([class]),
+html[data-ib-kind="commons"] :is(.chapter .prose, .closing .prose, .chapter .body, .closing .body) > ul > li,
+html[data-ib-kind="commons"] :is(.chapter .prose, .closing .prose) > ol > li,
+html[data-ib-kind="commons"] :is(.prose, .body) > p:not([class]),
+html[data-ib-kind="commons"] :is(.prose, .body) > ul > li,
+html[data-ib-kind="commons"] :is(.prose, .body) > ol > li,
+html[data-ib-kind="commons"] :is(.layer, .takeaway, .opening-reveal) > p:not([class]):not([class*="-label"]):not([class*="-hint"]):not([class*="-num"]),
+html[data-ib-kind="commons"] :is(.example, .deep-dive, .apply-body) > p,
+html[data-ib-kind="commons"] .chapter .closing > p:not([class]) {
+  font-size: var(--ib-read-font-size) !important;
+  line-height: var(--ib-read-leading) !important;
+  max-width: 44em;
+}
+html[data-ib-kind="commons"] :is(.chapter .prose, .closing .prose, .chapter .body, .closing .body, .prose, .body) > p[class*="lede"] {
+  font-size: var(--ib-read-font-size) !important;
+  line-height: var(--ib-read-leading) !important;
+}
+html[data-ib-kind="commons"] :is(.layer, .takeaway, .opening-reveal, .example, .deep-dive, .apply-body) > p {
+  line-height: var(--ib-read-leading);
+}
+/* 行距三档：正文与容器内未加类名的正文段落（排除导语 / 注释 / 提示 / 图注等小文本） */
+html[data-ib-leading="compact"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body, .question, .stage-body, .learn-wrap, .learn-section, .review-card, .profile-card) > p:not([class]),
+html[data-ib-leading="normal"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body, .question, .stage-body, .learn-wrap, .learn-section, .review-card, .profile-card) > p:not([class]),
+html[data-ib-leading="relaxed"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body, .question, .stage-body, .learn-wrap, .learn-section, .review-card, .profile-card) > p:not([class]) {
+  line-height: var(--ib-read-leading);
+}
+html[data-ib-leading="compact"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .article-body, .content-body) > ul > li,
+html[data-ib-leading="normal"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .article-body, .content-body) > ul > li,
+html[data-ib-leading="relaxed"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .article-body, .content-body) > ul > li,
+html[data-ib-leading="compact"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body) > ol > li,
+html[data-ib-leading="normal"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body) > ol > li,
+html[data-ib-leading="relaxed"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body) > ol > li {
+  line-height: var(--ib-read-leading);
+}
+
+/* 3.2 通识书（.chapter / .closing 内段落）的段落间距与行距档 */
+html[data-ib-kind="commons"] :is(.prose, .body) > p:not([class]) + p:not([class]) { margin-top: 0.85em; }
+html[data-ib-kind="commons"][data-ib-leading="compact"] :is(.prose, .body) > p:not([class]),
+html[data-ib-kind="commons"][data-ib-leading="compact"] :is(.prose, .body) > li { line-height: 1.5; }
+html[data-ib-kind="commons"][data-ib-leading="normal"] :is(.prose, .body) > p:not([class]),
+html[data-ib-kind="commons"][data-ib-leading="normal"] :is(.prose, .body) > li { line-height: 1.8; }
+html[data-ib-kind="commons"][data-ib-leading="relaxed"] :is(.prose, .body) > p:not([class]),
+html[data-ib-kind="commons"][data-ib-leading="relaxed"] :is(.prose, .body) > li { line-height: 2.05; }
+
+/* 3.3 字体：sans / serif（正文文本；KaTeX 例外）
+   只作用于阅读正文容器内的段落/列表；各书局部容器仍可有自己的小字号，不放大界面控件。 */
+html[data-ib-font="sans"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body, .body, .question, .stage-body) :where(p, li, dd, dt, blockquote):not(.katex):not(.katex *) {
+  font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif);
+}
+html[data-ib-font="serif"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .chapter-main, .lesson-body, .wb-body, .station-body, .panel-body, .article-body, .content-body, .read-body, .body, .question, .stage-body) :where(p, li, dd, dt, blockquote):not(.katex):not(.katex *) {
+  font-family: var(--serif, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif);
+}
+
+/* 3.4 KaTeX 绝对保护：公式字号/字体/行距保持 KaTeX 自身样式（不受 data-ib-size/font/leading 影响）。
+   注意统计学习方法页内联的 katex.min.css 自带 !important 的 1.21em；这里把 .katex 固定为 KaTeX 原生 1.21em
+   并让内部元素继承，确保 22px 正文模式下公式仍按原比例渲染、且不被正文 serif 字体替换。 */
+html[data-ib-size] .katex,
+html[data-ib-font] .katex,
+html[data-ib-leading] .katex {
+  font-family: KaTeX_Main, "Times New Roman", serif !important;
+  font-size: 1.21em !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal;
+}
+html[data-ib-size] :where(.katex *, .katex .katex-mathml),
+html[data-ib-font] :where(.katex *, .katex .katex-mathml),
+html[data-ib-leading] :where(.katex *, .katex .katex-mathml) {
+  font-family: inherit;
+  font-size: 1em !important;
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+html[data-ib-size] :where(.katex-display),
+html[data-ib-font] :where(.katex-display),
+html[data-ib-leading] :where(.katex-display) {
+  font-size: 1em;
+  line-height: 1.2;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+/* ---------- 4. 背景 / 纸张四套主题 + 夜读 ----------
+   色值与 WCAG 对比度：纯白 ffffff/1b2128=16.0；暖纸 f6efe0/27211a=14.0；
+   浅绿 e6f0e6/1a281e=13.4；夜读 14181d/e8edf2=15.6（≥11:1 全部达标）。
+   变量覆盖挂在 html[data-ib-bg] 上，特异性高于各书 :root / [data-theme] 规则；
+   暗色示波器 .panel-screen 与实验控制台 --panel/--panel-ink/--dark-ink/--screen-ink 不改。 */
+html[data-ib-bg="white"] {
+  color-scheme: light;
+  --paper: #ffffff;
+  --paper-2: #f4f6f8;
+  --paper-3: #e9edf1;
+  --paper-4: #dde3e9;
+  --card: #ffffff;
+  --card-2: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #f6f9fb;
+  --surface-hover: #ffffff;
+  --bg: #ffffff;
+  --bg-2: #f4f7fa;
+  --bg-3: #e9eef3;
+  --bg-subtle: #f2f5f8;
+  --field: #ffffff;
+  --field-2: #f5f7f9;
+  --field-3: #e9edf0;
+  --sheet: #ffffff;
+  --sheet-2: #f4f7f9;
+  --ink: #1b2128;
+  --ink-2: #333c46;
+  --ink-3: #4d5762;
+  --ink-soft: #333c46;
+  --muted: #5a6470;
+  --line: #d8dee4;
+  --line-2: #c5ced6;
+  --line-strong: #b6c0ca;
+  --line-soft: #e6eaee;
+  --grid: rgba(27, 33, 40, 0.035);
+  --grid-major: rgba(27, 33, 40, 0.06);
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+}
+html[data-ib-bg="warm"] {
+  color-scheme: light;
+  --paper: #f6efe0;
+  --paper-2: #efe5d1;
+  --paper-3: #e6d9c1;
+  --paper-4: #dccbb0;
+  --card: #fbf5e8;
+  --card-2: #f2e8d5;
+  --surface: #fbf5e8;
+  --surface-2: #f4ebd9;
+  --surface-hover: #fffaf0;
+  --bg: #f6efe0;
+  --bg-2: #efe5d1;
+  --bg-3: #e6d9c1;
+  --bg-subtle: #f0e6d4;
+  --field: #f6efe0;
+  --field-2: #efe5d1;
+  --field-3: #e6d9c1;
+  --sheet: #fbf5e8;
+  --sheet-2: #f1e7d4;
+  --ink: #27211a;
+  --ink-2: #40382e;
+  --ink-3: #584f43;
+  --ink-soft: #40382e;
+  --muted: #665c50;
+  --line: #d8cab0;
+  --line-2: #c9b99c;
+  --line-strong: #b8a583;
+  --line-soft: #e8dcc6;
+  --grid: rgba(39, 33, 26, 0.035);
+  --grid-major: rgba(39, 33, 26, 0.06);
+  --topbar-bg: rgba(246, 239, 224, 0.92);
+}
+html[data-ib-bg="green"] {
+  color-scheme: light;
+  --paper: #e6f0e6;
+  --paper-2: #dbe7dc;
+  --paper-3: #cfdccf;
+  --paper-4: #c1d1c2;
+  --card: #f1f7f1;
+  --card-2: #e3eede;
+  --surface: #f1f7f1;
+  --surface-2: #e6f0e5;
+  --surface-hover: #f8fbf7;
+  --bg: #e6f0e6;
+  --bg-2: #dbe7dc;
+  --bg-3: #cfdccf;
+  --bg-subtle: #e1ede1;
+  --field: #e6f0e6;
+  --field-2: #dbe7dc;
+  --field-3: #cfdccf;
+  --sheet: #f1f7f1;
+  --sheet-2: #e6f0e5;
+  --ink: #1a281e;
+  --ink-2: #334a3a;
+  --ink-3: #465d4c;
+  --ink-soft: #334a3a;
+  --muted: #4f6355;
+  --line: #bccdbe;
+  --line-2: #a8bcaa;
+  --line-strong: #93ab95;
+  --line-soft: #d5e2d6;
+  --grid: rgba(26, 40, 30, 0.035);
+  --grid-major: rgba(26, 40, 30, 0.06);
+  --topbar-bg: rgba(230, 240, 230, 0.92);
+}
+html[data-ib-bg="night"] {
+  color-scheme: dark;
+  --paper: #14181d;
+  --paper-2: #1b2128;
+  --paper-3: #222a33;
+  --paper-4: #2b3540;
+  --card: #1c222a;
+  --card-2: #232b34;
+  --surface: #1c222a;
+  --surface-2: #232b34;
+  --surface-hover: #262f39;
+  --bg: #14181d;
+  --bg-2: #1a2027;
+  --bg-3: #212831;
+  --bg-subtle: #1c222a;
+  --field: #14181d;
+  --field-2: #1a2027;
+  --field-3: #212831;
+  --sheet: #1c222a;
+  --sheet-2: #232b34;
+  --ink: #e8edf2;
+  --ink-2: #c9d1da;
+  --ink-3: #a8b3bf;
+  --ink-soft: #c9d1da;
+  --muted: #98a4b1;
+  --line: #2c3540;
+  --line-2: #3b4552;
+  --line-strong: #4d5967;
+  --line-soft: #252d36;
+  --grid: rgba(232, 237, 242, 0.03);
+  --grid-major: rgba(232, 237, 242, 0.05);
+  --topbar-bg: rgba(20, 24, 29, 0.92);
+}
+
+/* 4.1 未显式指定 bg：跟随各书主题（通识/通勤/工作台/仪表等）但不覆盖夜读 */
+html[data-ib-bg="default"][data-ib-theme="dark"] {
+  --paper: #14181d;
+  --card: #1c222a;
+  --bg: #14181d;
+  --field: #14181d;
+  --sheet: #1c222a;
+  --ink: #e8edf2;
+  --ink-2: #c9d1da;
+  --line: #2c3540;
+  --line-strong: #4d5967;
+}
+
+/* 4.2 心理学与生活：默认深色舱体 / data-theme="light" 为日光；按 bg 映射（仅 bg 明确时覆盖） */
+html[data-ib-bg="white"][data-theme], html[data-ib-bg="warm"][data-theme], html[data-ib-bg="green"][data-theme], html[data-ib-bg="night"][data-theme] {
+  --bg: var(--paper, var(--bg));
+}
+html[data-ib-bg="white"] body, html[data-ib-bg="warm"] body, html[data-ib-bg="green"] body, html[data-ib-bg="night"] body {
+  background-color: var(--bg, var(--paper, var(--field)));
+}
+
+/* 4.3 SPA（统计 / 学会提问 / 非暴力沟通 / 大问题）：正文与表面已由通用块覆盖，这里补齐 body 背景 */
+html[data-ib-bg] :is(.panel, .panel-screen, .console, .lab-screen, .screen, .dark, .dark-2, .dark-3) {
+  --paper: var(--panel, var(--dark, #0d1218));
+  --card: var(--panel-2, var(--dark-2, #131b24));
+  --bg: var(--panel, var(--dark, #0d1218));
+  --line: var(--panel-line, var(--dark-line, #223040));
+  --line-strong: var(--panel-line-strong, var(--dark-line-strong, #3b4a5a));
+}
+html[data-ib-bg] :is(.panel, .panel-screen, .console, .lab-screen, .screen) {
+  color: var(--panel-ink, var(--dark-ink, var(--screen-ink)));
+}
+html[data-ib-bg] :is(.panel, .panel-screen, .console, .lab-screen, .screen) :where(p, li, dd, dt, span, div, label, h2, h3, h4) {
+  color: inherit;
+}
+html[data-ib-bg="white"] .app, html[data-ib-bg="warm"] .app, html[data-ib-bg="green"] .app, html[data-ib-bg="night"] .app {
+  background-color: var(--paper, var(--bg));
+}
+
+/* 4.4 暗色固定区域保护：示波器 / 屏幕 / 实验面板与 Console 保持深色 */
+html[data-ib-bg] :is(.panel-screen, .screen, .console, .lab-screen, .panel) {
+  color-scheme: dark;
+}
+html[data-ib-bg] :is(.panel-screen, .screen, .console, .lab-screen, .panel) {
+  --ink: var(--panel-ink, var(--dark-ink, var(--screen-ink)));
+  --ink-2: var(--panel-muted, var(--dark-ink-2, var(--screen-ink)));
+}
+html[data-ib-bg] .panel-screen .figcap { color: inherit; opacity: 0.9; }
+
+/* 4.5 夜读下保持各书深色机制（不覆盖示波器与仪表面板） */
+html[data-ib-bg="night"] body { color-scheme: dark; }
+
+/* ---------- 5. 阅读偏好 UI（固定 14px，不被 22px 撑破） ---------- */
+button.ib-pref-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 34px;
+  padding: 4px 10px;
+  margin: 0 2px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+button.ib-pref-btn:hover,
+button.ib-pref-btn:focus-visible {
+  border-color: currentColor;
+  outline: none;
+}
+button.ib-pref-btn.ib-pref-float {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 80;
+  min-height: 40px;
+  padding: 6px 12px;
+  background: var(--card, var(--surface, #fffdf8));
+  color: var(--ink, #1e242b);
+  border-color: var(--line, #d8dee4);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.ib-pref-panel {
+  position: fixed;
+  z-index: 120;
+  top: 64px;
+  right: 14px;
+  width: min(300px, calc(100vw - 20px));
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line, #d8dee4);
+  border-radius: 12px;
+  background: var(--card, var(--surface, #fffdf8));
+  color: var(--ink, #1e242b);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.24);
+  -webkit-text-size-adjust: 100%;
+}
+.ib-pref-panel[hidden] { display: none; }
+.ib-pref-panel * { font-size: 14px; line-height: 1.45; letter-spacing: 0; }
+.ib-pref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.ib-pref-head b { font-size: 14px; font-weight: 700; }
+.ib-pref-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line, #d8dee4);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ib-pref-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--line, #e2e8ee);
+}
+.ib-pref-label {
+  flex: 0 0 34px;
+  color: var(--muted, var(--ink-2, #5a6470));
+  font-size: 13px;
+}
+.ib-pref-opts {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.ib-pref-opts button {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line, #d8dee4);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ib-pref-opts button[aria-pressed="true"] {
+  border-color: var(--accent, #2c5282);
+  background: var(--accent-soft, #e8eff7);
+  color: var(--accent, #2c5282);
+  font-weight: 700;
+}
+.ib-pref-opts button:hover,
+.ib-pref-opts button:focus-visible {
+  border-color: var(--accent, #2c5282);
+  outline: none;
+}
+.ib-pref-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line, #e2e8ee);
+}
+.ib-pref-reset {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line, #d8dee4);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, #5a6470);
+  cursor: pointer;
+}
+
+/* ---------- 6. 专注阅读模式 ---------- */
+/* 默认关闭时浮标隐藏 */
+button.ib-focus-exit[hidden] { display: none; }
+button.ib-focus-exit {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 130;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  background: rgba(20, 24, 29, 0.82);
+  color: #f4f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  -webkit-tap-highlight-color: transparent;
+}
+button.ib-focus-exit:hover,
+button.ib-focus-exit:focus-visible {
+  background: rgba(20, 24, 29, 0.95);
+  border-color: #f4f7fa;
+  outline: none;
+}
+
+html[data-ib-focus="on"] {
+  --ib-focus-max: 44rem;
+}
+/* 隐藏非必要外壳：顶栏 / 目录 / 侧栏 / 学习单 / 页脚 / 其他浮动控件 */
+html[data-ib-focus="on"] :is(
+  .topbar, .studio-bar, .learn-topbar, header[role='banner'],
+  .toc, #toc, .toc-list, .toc-panel, .toc-panel-scroll, .toc-head,
+  .sidebar, #sidebar, .side-panel, .nav-drawer, .drawer, .mnav, .mobile-nav, .mobile-bottom-nav, .main-nav,
+  .site-footer, footer.site-footer, .learn-footer, .pagefoot, .wb-foot, .lab-foot, .tk-foot, .home-foot,
+  .breadcrumb, .crumbs, .top-crumbs, .read-toolbar, .progress-chip, .scroll-progress, .scroll-line,
+  .chapter-footer, .bottom-bar, .qbar, .submit-bar, .drawer-backdrop, .modal-backdrop,
+  .back-to-top, .to-top, .ib-pref-float, .hero-meta, .hero-brief, .bookmap, .toc-note,
+  .status-banner, .shelf-hub-strip, .controls, .hero, .review-modes, .toc-panel .toc-note,
+  .sources, .provenance, .related, .sidebar-scrim, .nav-open,
+  .learn-topbar-inner .learn-nav, .learn-topbar .learn-brand, .learn-topbar .learn-top-actions
+) { display: none !important; }
+/* 保留与阅读节奏相关的最小控件（翻页） */
+html[data-ib-focus="on"] :is(.station-nav, .pager) { display: flex !important; }
+html[data-ib-focus="on"] body { padding-bottom: 64px; }
+html[data-ib-focus="on"] :is(main, .wrap, .main, .app, .content, .article, .chapter-body, #view, .learn-wrap) {
+  max-width: var(--ib-focus-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+html[data-ib-focus="on"] :is(main, #view, .wrap) { padding-inline: clamp(14px, 4vw, 28px); }
+html[data-ib-focus="on"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .wb-body, .article-body, .content-body) {
+  max-width: var(--ib-focus-max);
+}
+html[data-ib-focus="on"] .app { grid-template-columns: minmax(0, 1fr); }
+html[data-ib-focus="on"] .app > .main { margin-left: 0; }
+html[data-ib-focus="on"] .topbar ~ main, html[data-ib-focus="on"] .studio-bar ~ main { margin-top: 0; }
+@media (max-width: 760px) {
+  html[data-ib-focus="on"] :is(main, #view, .wrap) { padding-inline: 12px; }
+  html[data-ib-focus="on"] :is(.prose, .opener, .key-thesis, .grey-case, .predict-prompt, .chapter-body, .wb-body, .article-body, .content-body) {
+    max-width: 100%;
+  }
+  button.ib-focus-exit { right: 10px; bottom: 10px; min-height: 44px; }
+  .ib-pref-panel { right: 8px; top: 56px; width: calc(100vw - 16px); }
+}
+
+/* 首页（index.html）与复习中心（learn.html）：只应用主题与设置面板，不缩放书架卡片 / 复习卡片 */
+html[data-ib-home] :is(.card, .book-link, .edition, .book-info, .card-foot, .card-resume, .shelf-learn, .shelf-fold, .review-card, .review-stage, .route-block, .profile-card, .learn-section, .learn-hero) :where(p, li, dd, dt) {
+  font-family: inherit;
+}
+
+/* 词汇表 / 术语表页面：条目释义跟随偏好字号（不影响公式） */
+html:not([data-ib-kind="commons"]) :is(.glossary-list, .lexicon-list, .glossary-item, .lex-item, .term-card) :where(p, li, dd) {
+  font-size: var(--ib-read-font-size);
+  line-height: var(--ib-read-leading);
+}
+
+/* 打印时恢复干净 */
+@media print {
+  button.ib-pref-btn, .ib-pref-panel, button.ib-focus-exit { display: none !important; }
 }

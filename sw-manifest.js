@@ -1,6 +1,6 @@
 /* 自动生成，请勿手改。来源：tools/build_sw_manifest.py */
 self.IB_SW_MANIFEST = {
-  "version": "d9a2de2b2aa2152b",
+  "version": "2a0779efaacd7477",
   "books": 66,
   "shell": [
     "./assets/shelf-landscape.png",
@@ -13,6 +13,8 @@ self.IB_SW_MANIFEST = {
     "./assets/ib-qr.js",
     "./assets/ib-note-index.js",
     "./assets/ib-learning.js",
+    "./assets/ib-bridge.js",
+    "./assets/ib-experience.css",
     "./assets/learning-catalog.js",
     "./assets/learn-hub.css",
     "./assets/icons/icon.svg",
@@ -21,6 +23,8 @@ self.IB_SW_MANIFEST = {
     "./assets/icons/apple-touch-icon.png"
   ],
   "full": [
+    "./assets/ib-bridge.js",
+    "./assets/ib-experience.css",
     "./assets/ib-learning.js",
     "./assets/ib-note-index.js",
     "./assets/ib-qr.js",

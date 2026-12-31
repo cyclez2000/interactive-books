@@ -370,6 +370,34 @@ textarea:focus-visible {
   min-width: 0;
   --reading-size: clamp(1rem, 0.94rem + 0.2vw, 1.0625rem);
 }
+/* 通识本机保存失败提示：位于 .reading 顶部、全部 .chapter 之外，翻页后依然可见；不遮挡正文/目录。 */
+.ib-commons-save-alert {
+  position: sticky;
+  top: calc(var(--ib-topbar-height, 64px) + 10px);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 42%, var(--line));
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  box-shadow: var(--shadow);
+}
+.ib-commons-save-alert[hidden] { display: none !important; }
+.ib-commons-save-alert-text { margin: 0; }
+.ib-commons-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .chapter :is(.layer, .takeaway, .opening-reveal, .apply-body) {
   font-size: var(--reading-size);
   overflow-wrap: anywhere;
@@ -736,6 +764,34 @@ details.apply-task {
   line-height: 1.8;
   resize: vertical;
 }
+/* 应用练习：提交前即显示的规则提示（至少 20 字 + 至少勾一项自检），附带实时字数。 */
+.apply-rule-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.apply-rule-hint.is-ready { color: var(--ok); }
+.apply-rule-count {
+  margin-left: auto;
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.apply-rule-count.is-ready { color: var(--ok); }
+/* 应用练习保存失败后的恢复按钮组：显隐由 hidden 属性控制，避免内联 display 覆盖 [hidden]。 */
+.apply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.apply-recovery[hidden] { display: none !important; }
 .apply-criteria {
   min-width: 0;
   margin: 12px 0 0;
@@ -1147,6 +1203,7 @@ details.apply-task {
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 20px clamp(10px, 3.6vw, 18px); border-radius: 16px; }
+  .ib-commons-save-alert { padding: 9px 12px; font-size: 0.875rem; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
@@ -1328,7 +1385,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">《万物简史》从宇宙起源讲起。现代宇宙学的主流图景是：宇宙在大约138亿年前从极热、极密的状态开始膨胀、冷却，这就是常说的“大爆炸”。它不像炸弹那样在已有空间里炸开，而是空间本身在膨胀，因此没有哪个地点是特殊中心，远处星系退行得越快，也不意味着我们处在爆炸的中心。</p>
-            <p class="body-text">我们无法回到过去观看，却能通过观测推演：远处星系的光谱普遍红移，且距离越远红移越大；宇宙微波背景辐射是早期高温宇宙留下的余晖，在各个方向上都相当均匀；太空中氢、氦等轻元素的丰度也与理论预言大致吻合。不同来源的证据指向同一幅图景，才让大爆炸模型站得住脚。但具体年龄随观测和模型参数不断修正，早期人们曾估出小得多甚至与地球年龄冲突的数值，后来才逐步改善；大爆炸之前是什么、为什么会开始，物理学仍无定论。</p>
+            <p class="body-text">我们无法回到过去观看，却能通过观测推演：远处星系的光谱普遍红移，且距离越远红移越大；宇宙微波背景辐射是早期高温宇宙留下的余晖，在各个方向上都相当均匀；太空中氢、氦等轻元素的丰度也与理论预言大致吻合。不同来源的证据指向同一幅图景，才让大爆炸模型站得住脚。</p>
+            <p class="body-text">但具体年龄随观测和模型参数不断修正，早期人们曾估出小得多甚至与地球年龄冲突的数值，后来才逐步改善；大爆炸之前是什么、为什么会开始，物理学仍无定论。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1369,7 +1427,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">学校用“葡萄干面包发酵”演示宇宙膨胀：面团里每颗葡萄干都看到别的葡萄干远去。小明说“烤盘就是宇宙边界，面包中心就是大爆炸点”。请评价他的理解，并指出类比能说明与不能说明什么。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch1-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" aria-describedby="apply-ch1-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我指出了类比中“没有中心”的合理部分</span></label>
@@ -1423,7 +1482,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">放射性被认识以前，人们对地球年龄的估计差异很大。十九世纪的开尔文根据地球冷却速率推算，得出只有几千万年的年龄，远不足以让达尔文的演化慢慢展开。但开尔文不知道地球内部还有放射性生热，也低估了内部运动传热的复杂。放射性元素像按稳定节奏衰变的钟：铀、钍等母体按固定半衰期变成铅等子体，只要矿物形成后没有遭受破坏或重置，测出母体与子体的比例，就能推算它结晶以来经过的时间。</p>
+                        <p class="body-text">放射性被认识以前，人们对地球年龄的估计差异很大。十九世纪的开尔文根据地球冷却速率推算，得出只有几千万年的年龄，远不足以让达尔文的演化慢慢展开。但开尔文不知道地球内部还有放射性生热，也低估了内部运动传热的复杂。</p>
+            <p class="body-text">放射性元素像按稳定节奏衰变的钟：铀、钍等母体按固定半衰期变成铅等子体，只要矿物形成后没有遭受破坏或重置，测出母体与子体的比例，就能推算它结晶以来经过的时间。</p>
             <p class="body-text">不同同位素体系与矿物互相校验，陨石和古老锆石等证据共同把地球年龄定在约45.4亿年。另一条重要线索是板块：魏格纳从大西洋两岸海岸线、地层与化石的相似性提出大陆漂移，却缺少解释大陆如何移动的机制，长期未获主流接受。后来海底扩张、古地磁条带与地震分布等证据汇集，板块构造成为统领地球科学的理论：大陆并非固定不动，地震、火山与造山带往往与板块边界有关。</p>
           </details>
           <details class="layer layer-third">
@@ -1465,7 +1525,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某河床捡到一枚牙齿化石，测年显示三万年；有人据此说“这条河只有三万年历史”。请判断这种推理是否可靠，并说明还需哪些样品或证据。</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch2-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" aria-describedby="apply-ch2-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我指出了测年对象记录的是哪个事件</span></label>
@@ -1561,7 +1622,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某科普展把“在模拟早期地球条件下合成出氨基酸”当作“生命可以从无生命物质自然发生的证明”。请指出这个论证缺了什么，并说明该实验真正支持了什么。</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch3-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" aria-describedby="apply-ch3-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我区分了有机原料与自持细胞系统</span></label>
@@ -1616,7 +1678,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">《万物简史》挑选了科学史上的许多人物故事：学者们互相竞争、犯错、被忽视，也有人靠机缘得到启发。这些故事说明科学由人来做，制度、经费、同行评价和偶然都在起作用，也能让抽象知识变得可亲。但要把《万物简史》当作一本“科学史定论”来读，就会走偏：布莱森是面向大众的写作者，不是给每一项结论做系统综述的教科书作者。</p>
-            <p class="body-text">他用生动人物与戏剧性转折把知识串起来，叙事选择会放大某些“灵光一闪”和孤独英雄，省略大量渐进的试验、争论与合作。科学家的怪癖与轶事能帮我们理解和记忆，却不等于证据本身。更重要的是，科学知识会更新：宇宙年龄的测定、早期地球大气、小行星撞击与恐龙灭绝的原因、人类演化的时间线，这些在布莱森执笔时仍相对简化的表述，后来都有新证据与修正。可靠的读法是记住大图景，遇到关键事实再查更专业、更新的来源，并留意结论的不确定程度。</p>
+            <p class="body-text">他用生动人物与戏剧性转折把知识串起来，叙事选择会放大某些“灵光一闪”和孤独英雄，省略大量渐进的试验、争论与合作。科学家的怪癖与轶事能帮我们理解和记忆，却不等于证据本身。</p>
+            <p class="body-text">更重要的是，科学知识会更新：宇宙年龄的测定、早期地球大气、小行星撞击与恐龙灭绝的原因、人类演化的时间线，这些在布莱森执笔时仍相对简化的表述，后来都有新证据与修正。可靠的读法是记住大图景，遇到关键事实再查更专业、更新的来源，并留意结论的不确定程度。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1657,7 +1720,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某健康公众号讲了一位老人靠偏方恢复的故事，末尾写“科学就是敢于打破常规”。家人想停掉医生开的药。请用本章的读法判断这篇文章，并给出更可靠的求证步骤。</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch4-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" aria-describedby="apply-ch4-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我区分了人物轶事与疗效证据</span></label>
@@ -1711,7 +1775,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">布莱森笔下的地球并非一开始就温柔宜居。它诞生于熔融的太阳星云，早期经历了剧烈撞击、岩浆海洋与强烈紫外线；后来磁场、大气和海洋逐渐形成，才为生命提供了可能。今天的宜居条件是一组相互牵制的变量：日地距离适中，允许水以液态存在；大气保温又不像金星那样失控；板块运动与硅酸盐风化长期调节二氧化碳，使地表温度在太阳逐渐变亮的漫长岁月里没有一路升到失控的温室；磁场与臭氧层分别削弱高能带电粒子和紫外线。它们彼此嵌套，任何一环变化都可能放大或抵消别的影响。</p>
+                        <p class="body-text">布莱森笔下的地球并非一开始就温柔宜居。它诞生于熔融的太阳星云，早期经历了剧烈撞击、岩浆海洋与强烈紫外线；后来磁场、大气和海洋逐渐形成，才为生命提供了可能。</p>
+            <p class="body-text">今天的宜居条件是一组相互牵制的变量：日地距离适中，允许水以液态存在；大气保温又不像金星那样失控；板块运动与硅酸盐风化长期调节二氧化碳，使地表温度在太阳逐渐变亮的漫长岁月里没有一路升到失控的温室；磁场与臭氧层分别削弱高能带电粒子和紫外线。它们彼此嵌套，任何一环变化都可能放大或抵消别的影响。</p>
             <p class="body-text">但宜居不等于“为生命准备”：地球历史上多次大灭绝与极端气候表明，系统容许生命存在，并不表示它对已有物种特别仁慈。许多条件也不需要越稳定越好，而是要找到合适的反馈强度与时间尺度。</p>
           </details>
           <details class="layer layer-third">
@@ -1753,7 +1818,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某景区温室为热带植物保持恒温恒湿，游客赞叹“设计得刚好”。后来空调故障，湿度骤升，霉菌暴发。请用地球宜居性的反馈视角，评价“刚刚好”这一说法，并说明温室与地球系统的异同。</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch5-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" aria-describedby="apply-ch5-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我把液态水、温度等条件与反馈机制连起来</span></label>
@@ -1807,7 +1873,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">约6600万年前的白垩纪—古近纪界线，是地球生命史上最著名的大灭绝之一：非鸟恐龙、翼龙、菊石和大量海洋爬行动物消失，许多浮游生物与植物也遭受重创。最早的有力线索来自地层：世界多地的界线黏土里，铱等铂族元素异常富集，而地壳中这些元素稀少，小型天体陨石却富含它们。随后，墨西哥尤卡坦半岛发现了巨大的希克苏鲁伯陨石坑；石英受冲击形成的变形、玻璃质小球与全球散布的撞击沉积物等证据，把撞击的时间与规模锁定在这一界线。</p>
+                        <p class="body-text">约6600万年前的白垩纪—古近纪界线，是地球生命史上最著名的大灭绝之一：非鸟恐龙、翼龙、菊石和大量海洋爬行动物消失，许多浮游生物与植物也遭受重创。</p>
+            <p class="body-text">最早的有力线索来自地层：世界多地的界线黏土里，铱等铂族元素异常富集，而地壳中这些元素稀少，小型天体陨石却富含它们。随后，墨西哥尤卡坦半岛发现了巨大的希克苏鲁伯陨石坑；石英受冲击形成的变形、玻璃质小球与全球散布的撞击沉积物等证据，把撞击的时间与规模锁定在这一界线。</p>
             <p class="body-text">与此同时，印度德干高原的大规模火山喷发也在附近时期发生，曾被视为竞争对手。如今主流认为，小行星撞击是这次大灭绝的主要触发因素：尘埃与硫酸盐遮蔽阳光、光合作用受挫、食物链崩溃，可能还伴随野火、酸雨与海啸。但细节仍有争论，例如火山先期排放是否削弱了生态系统、撞击后生物如何复苏。</p>
           </details>
           <details class="layer layer-third">
@@ -1849,7 +1916,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某小区多家住户同时腹泻，有人在业主群说“只有一栋楼水箱检出细菌，所以全是水箱惹的祸，不用再查了”。请借用恐龙灭绝争论中科学共识形成的思路，提出调查建议并说明理由。</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch6-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" aria-describedby="apply-ch6-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我区分了单项线索与多条独立证据</span></label>
@@ -1903,7 +1971,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">地震的发生与板块运动紧密相关。地壳与上地幔顶部组成刚性的岩石圈板块，在软流圈上缓慢移动；板块边界受挤压、拉张或错动，断层两侧的岩石被摩擦暂时锁住，板块继续推挤，应变便在断层附近不断积累。当应力超过岩石或断层的承受极限，岩石突然错动，积累的弹性能以地震波形式释放，这就是构造地震常见的“弹性回跳”图景。震源在地下，地震波向外传播，地表震动强弱还取决于震源深度、断层距离、场地土质与建筑抗震性能。震级衡量释放能量的大小，烈度描述某地实际震动的强弱，同一次地震在不同地方烈度不同。</p>
+                        <p class="body-text">地震的发生与板块运动紧密相关。地壳与上地幔顶部组成刚性的岩石圈板块，在软流圈上缓慢移动；板块边界受挤压、拉张或错动，断层两侧的岩石被摩擦暂时锁住，板块继续推挤，应变便在断层附近不断积累。</p>
+            <p class="body-text">当应力超过岩石或断层的承受极限，岩石突然错动，积累的弹性能以地震波形式释放，这就是构造地震常见的“弹性回跳”图景。震源在地下，地震波向外传播，地表震动强弱还取决于震源深度、断层距离、场地土质与建筑抗震性能。震级衡量释放能量的大小，烈度描述某地实际震动的强弱，同一次地震在不同地方烈度不同。</p>
             <p class="body-text">地震学家能依据断层几何、历史地震与地壳形变估计某区域未来若干十年发生强震的概率，并划定危险区；也能利用地震波跑得比破坏性震动快的时差，发出数秒到数十秒的预警。但中期与短临预测——精确说出时间、地点与震级——至今没有可靠方法。</p>
           </details>
           <details class="layer layer-third">
@@ -1945,7 +2014,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某博主称“连续几晚狗叫、蚂蚁搬家，我判断后天地震，赶紧把地震保险退掉”。请区分他声称的预报、手机地震预警与政府长期风险区划，说明各自依据与可采取的行动。</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch7-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" aria-describedby="apply-ch7-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我区分了预警、预报与长期概率</span></label>
@@ -2041,7 +2111,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某公司财报说“我们九成价值来自未入账的无形资产：品牌、团队士气与未来创新”。投资者问这些资产到底值多少。请用暗物质、暗能量案例中的证据标准，评价这份财报说法，并列出还需要什么信息。</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch8-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" aria-describedby="apply-ch8-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我说明了暗物质、暗能量各靠哪些观测</span></label>
@@ -2657,13 +2728,42 @@ details.apply-task {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
 
-  function scrollToReading() {
-    var target = layout || document.getElementById(currentStation);
+  /* 手机（窄屏）默认收起目录，避免目录把正文顶到首屏之外；桌面端保持展开。 */
+  function isNarrowViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function collapseTocOnNarrow() {
+    if (tocBox && isNarrowViewport() && tocBox.open) tocBox.open = false;
+  }
+
+  /* 滚动到当前站正文：不再滚到包着目录的 .layout，而是当前站自身；偏移取粘性顶栏真实高度。 */
+  function scrollToReading(options) {
+    var target = document.getElementById(currentStation) || document.querySelector(".reading") || layout;
     if (!target) return;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var offset = 72;
+    var bar = document.querySelector(".topbar") || document.querySelector(".studio-bar");
+    if (bar) {
+      var barRect = bar.getBoundingClientRect();
+      if (barRect && barRect.height > 0) offset = barRect.height + 12;
+    }
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    /* 把焦点移到目标章标题（不触发二次滚动），方便键盘与读屏用户接续阅读。 */
+    if (options && options.focus) focusStationHeading(currentStation);
+  }
+
+  function focusStationHeading(id) {
+    var section = id ? document.getElementById(id) : null;
+    if (!section) return;
+    var heading = section.querySelector("h2");
+    if (!heading) return;
+    try {
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } catch (e) { /* very old browser: focus without options */ }
   }
 
   function showStation(id, options) {
@@ -2681,22 +2781,26 @@ details.apply-task {
       /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
       try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
     }
-    if (options && options.scroll) scrollToReading();
+    if (options && options.scroll) scrollToReading(options);
   }
 
   function initStations() {
+    /* 预先挂载隐藏的 role="alert" 容器（遵循 ARIA live-region 最佳实践），并绑定重试/关闭事件。 */
+    ensureReadSaveAlert();
     var initialHash = stationFromHash();
-    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+    if (tocBox && isNarrowViewport()) {
+      /* 手机端无论是否带锚点都默认收起目录（可手动展开）；带锚点时直接显示该站并对齐视口。 */
       tocBox.open = false;
     }
     showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    if (initialHash) scrollToReading({ focus: true });
     tocLinks.forEach(function (a) {
       a.addEventListener("click", function (event) {
         var id = a.dataset.toc;
         if (!validStation(id)) return;
         event.preventDefault();
-        showStation(id, { hash: true, scroll: true });
-        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+        collapseTocOnNarrow();
+        showStation(id, { hash: true, scroll: true, focus: true });
       });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
@@ -2705,16 +2809,117 @@ details.apply-task {
         var mark = btn.dataset.markRead;
         var lib = learning();
         if (mark && lib && typeof lib.markRead === "function") {
-          lib.markRead(DIR, mark);
+          var markRes = lib.markRead(DIR, mark);
+          showReadSaveAlert(mark, markRes);
           renderMastery();
         }
-        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+        if (validStation(target)) {
+          collapseTocOnNarrow();
+          showStation(target, { hash: true, scroll: true, focus: true });
+        }
       });
     });
     window.addEventListener("hashchange", function () {
       var id = stationFromHash();
-      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+      if (id && id !== currentStation) {
+        collapseTocOnNarrow();
+        showStation(id, { hash: false, scroll: true, focus: true });
+      }
     });
+  }
+
+  /* ---------- 已读保存失败提示：固定在 .reading 顶部、所有 .chapter 之外，翻页后依然可见 ---------- */
+  var readSaveAlert = null;
+
+  function stationLabel(id) {
+    var order = stationOrder.indexOf(id);
+    if (order === -1) return "";
+    var item = answers[id];
+    if (item && item.title) return "第 " + (order + 1) + " 站「" + item.title + "」";
+    if (id === "notes") return "「合上书写三句话」";
+    return "第 " + (order + 1) + " 站";
+  }
+
+  function attachReadSaveAlert(el) {
+    if (!el || el.getAttribute("data-read-save-wired") === "1") return el;
+    el.setAttribute("data-read-save-wired", "1");
+    /* 事件委托到提示条容器：无论提示条是脚本创建还是模板已输出，重试与关闭按钮都能生效。 */
+    el.addEventListener("click", function (event) {
+      var node = event.target && event.target.closest ? event.target.closest("[data-retry-read-save], [data-dismiss-read-save]") : null;
+      if (!node || !el.contains(node)) return;
+      if (node.hasAttribute("data-retry-read-save")) retryReadSave();
+      else el.hidden = true;
+    });
+    return el;
+  }
+
+  function ensureReadSaveAlert() {
+    if (readSaveAlert && readSaveAlert.parentNode) return readSaveAlert;
+    var host = document.querySelector(".reading");
+    if (!host) return null;
+    var el = host.querySelector(".ib-commons-save-alert");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ib-commons-save-alert";
+      el.setAttribute("role", "alert");
+      el.hidden = true;
+      el.innerHTML =
+        '<p class="ib-commons-save-alert-text"></p>' +
+        '<div class="ib-commons-save-alert-actions">' +
+          '<button type="button" class="text-btn" data-retry-read-save>重试保存</button>' +
+          '<button type="button" class="text-btn" data-dismiss-read-save aria-label="关闭保存失败提示">关闭</button>' +
+        '</div>';
+      host.insertBefore(el, host.firstChild);
+    }
+    readSaveAlert = attachReadSaveAlert(el);
+    return readSaveAlert;
+  }
+
+  function readSaveFailed(res) {
+    /* 同步实现返回 { persisted } 记录；异步实现返回 Promise 时无法判定，按未失败处理避免误报。 */
+    if (!res) return true;
+    if (typeof res.then === "function") return false;
+    return res.persisted === false;
+  }
+
+  function showReadSaveAlert(id, res) {
+    if (!readSaveFailed(res)) return;
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    el.dataset.readSaveStation = id || "";
+    el.dataset.readSaveState = "failed";
+    var label = stationLabel(id);
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    if (text) text.textContent = (label ? label : "本页") + "「已读」未能写入本机存储（刷新后可能丢失）。";
+    var retry = el.querySelector("[data-retry-read-save]");
+    if (retry) {
+      retry.disabled = false;
+      retry.textContent = "重试保存";
+    }
+    el.hidden = false;
+  }
+
+  function retryReadSave() {
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    var id = el.dataset.readSaveStation || "";
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    var retry = el.querySelector("[data-retry-read-save]");
+    var lib = learning();
+    if (!id || !lib || typeof lib.markRead !== "function") return;
+    var res = null;
+    try { res = lib.markRead(DIR, id); } catch (e) { res = null; }
+    renderMastery();
+    if (readSaveFailed(res)) {
+      el.dataset.readSaveState = "failed";
+      if (text) text.textContent = stationLabel(id) + "「已读」未能写入本机存储（刷新后可能丢失）。";
+      if (retry) retry.textContent = "仍失败，再试一次";
+      el.hidden = false;
+      return;
+    }
+    el.dataset.readSaveState = "saved";
+    if (text) text.textContent = stationLabel(id) + "「已读」已重新写入本机存储。";
+    if (retry) retry.disabled = true;
   }
 
   /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
@@ -2773,6 +2978,77 @@ details.apply-task {
     } catch (e) { return "已保存"; }
   }
 
+  /* 应用练习：保存成功后的复习排期提示动态读取复习卡 due，不写死固定间隔文案。 */
+  var REVIEW_DAY = 24 * 60 * 60 * 1000;
+
+  function dueRelativeText(dueAt) {
+    var diff = Number(dueAt) - Date.now();
+    if (!isFinite(diff)) return "";
+    if (diff <= 0) return "现在到期";
+    if (diff < 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 1000))) + " 分钟后";
+    if (diff < 40 * 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 60 * 1000))) + " 小时后";
+    return Math.ceil(diff / REVIEW_DAY) + " 天后";
+  }
+
+  function formatDueCard(card) {
+    if (!card || card.due == null) return "";
+    var lib = learning();
+    if (lib && typeof lib.formatDue === "function") {
+      var viaLib = lib.formatDue(card);
+      if (viaLib) return viaLib;
+    }
+    try {
+      var d = new Date(card.due);
+      if (isNaN(d.getTime())) return dueRelativeText(card.due);
+      return dueRelativeText(card.due) + "（" + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日）";
+    } catch (e) { return dueRelativeText(card.due); }
+  }
+
+  function applyCardOf(cardId) {
+    var lib = learning();
+    if (!lib || !cardId) return null;
+    try {
+      if (typeof lib.getCard === "function") {
+        var card = lib.getCard(cardId);
+        if (card) return card;
+      }
+    } catch (e) { /* ignore broken learning state */ }
+    try {
+      if (typeof lib.getState === "function") {
+        var st = lib.getState();
+        var fromState = st && st.cards ? st.cards[cardId] : null;
+        if (fromState) return fromState;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof lib.getChapterStatus === "function") {
+        var status = lib.getChapterStatus(DIR, cardId.replace(/^commons-[^-]*-/, ""), cardId);
+        if (status && status.card) return status.card;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function applySavedMessage(saved, id) {
+    var item = answers[id] || {};
+    var lib = learning();
+    var card = applyCardOf(item.cardId);
+    var due = card ? formatDueCard(card) : "";
+    /* 兼容：仅当学习库没有 getCard 等读取接口时才用保存记录里的归属章节兜底。 */
+    if (!due && saved && saved.chapterDue != null && (!lib || typeof lib.getCard !== "function")) {
+      due = formatDueCard({ due: saved.chapterDue });
+    }
+    if (due) return formatSavedAt(saved.at) + "。复习卡已建好，下次复习：" + due + "，到复习中心再试一次。";
+    return formatSavedAt(saved.at) + "。复习卡已建好，到复习中心按排期再试一次。";
+  }
+
+  /* 统一用 hidden 属性控制显隐；样式（flex 布局等）交给模板内联 CSS，避免内联 display 盖掉 [hidden]。 */
+  function setRecoveryVisible(el, visible) {
+    if (!el) return;
+    if (el.classList) el.classList.toggle("is-visible", !!visible);
+    el.hidden = !visible;
+  }
+
   function initApply() {
     Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
       var ta = details.querySelector(".apply-input");
@@ -2784,17 +3060,34 @@ details.apply-task {
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var ruleHint = details.querySelector("[data-apply-rule-hint]");
+      var ruleCount = details.querySelector("[data-apply-rule-count]");
       var recovery = details.querySelector(".apply-recovery");
       if (!recovery && status && status.parentNode) {
         recovery = document.createElement("div");
         recovery.className = "apply-recovery";
         recovery.hidden = true;
-        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
         recovery.innerHTML =
           '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
           '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
           '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
         status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
+      function updateRuleHint() {
+        if (!ruleHint && !ruleCount) return;
+        var len = ta.value.trim().length;
+        var enough = len >= 20;
+        var anyChecked = checks.some(function (c) { return c.checked; });
+        if (ruleHint) ruleHint.classList.toggle("is-ready", enough && anyChecked);
+        if (ruleCount) {
+          ruleCount.textContent = enough ? "已写 " + len + " 字" : "还差 " + (20 - len) + " 字";
+          ruleCount.classList.toggle("is-ready", enough);
+        }
+      }
+      if (ruleHint || ruleCount) {
+        updateRuleHint();
+        ta.addEventListener("input", updateRuleHint);
+        checks.forEach(function (c) { c.addEventListener("change", updateRuleHint); });
       }
       function restore() {
         if (!lib) return;
@@ -2814,11 +3107,12 @@ details.apply-task {
         status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
       }
       restore();
+      updateRuleHint();
       function markDirty() {
         if (lib && typeof lib.setDraft === "function") {
           lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
         }
-        if (recovery) recovery.hidden = true;
+        setRecoveryVisible(recovery, false);
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
@@ -2843,17 +3137,17 @@ details.apply-task {
           var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
           if (!saved || saved.persisted === false) {
             if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
-            if (recovery) recovery.hidden = false;
+            setRecoveryVisible(recovery, true);
             status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
             status.style.color = "var(--bad)";
             return;
           }
-          if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
+          setRecoveryVisible(recovery, false);
+          status.textContent = applySavedMessage(saved, id);
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          if (recovery) recovery.hidden = false;
+          setRecoveryVisible(recovery, true);
           status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }

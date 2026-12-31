@@ -20,9 +20,30 @@
   <script>
     (function () {
       try {
+        var prefs = null;
+        try { prefs = JSON.parse(localStorage.getItem("ib-reading-prefs-v1") || "null"); } catch (_) { prefs = null; }
+        if (!prefs || typeof prefs !== "object") prefs = {};
+        var size = [16, 18, 20, 22].indexOf(Number(prefs.size)) >= 0 ? Number(prefs.size) : 16;
+        var font = prefs.font === "serif" ? "serif" : "sans";
+        var leading = ["compact", "normal", "relaxed"].indexOf(prefs.leading) >= 0 ? prefs.leading : "normal";
+        var bg = ["default", "white", "warm", "green", "night"].indexOf(prefs.bg) >= 0 ? prefs.bg : "default";
+        var focus = prefs.focus === true;
+        var root = document.documentElement;
+        root.setAttribute("data-ib-size", String(size));
+        root.setAttribute("data-ib-font", font);
+        root.setAttribute("data-ib-leading", leading);
+        /* data-ib-bg 严格等于所选 bg；default 保持中性回退（不因上次浅色而改写背景属性）。 */
+        root.setAttribute("data-ib-bg", bg);
+        root.setAttribute("data-ib-focus", focus ? "on" : "off");
+        root.style.setProperty("--ib-read-font-size", size + "px");
+        root.style.setProperty("--ib-read-leading", leading === "compact" ? "1.5" : (leading === "relaxed" ? "2.05" : "1.8"));
+        root.setAttribute("data-ib-home", "1");
         var t = localStorage.getItem("ib-theme");
-        if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", t);
+        if (bg === "night") t = "dark";
+        else if (bg === "white" || bg === "warm" || bg === "green") t = "light";
+        if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        root.setAttribute("data-theme", t);
+        root.setAttribute("data-ib-theme", t);
       } catch (_) {}
     })();
   </script>
@@ -167,6 +188,7 @@
       background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-hover);
     }
     .more-tools .btn { width: 100%; border-radius: 6px; }
+    .top-actions .ib-pref-btn { min-height: 44px; padding: 0 10px; min-width: 44px; border-radius: 999px; }
     .more-tools .btn:hover { background: var(--accent-soft); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     :where(a,button,details,summary,input,select,section) { scroll-margin-top: 90px; }
@@ -292,6 +314,15 @@
     .book-info h2 { margin: 0 0 0 -.5em; font: bold 21px/1.45 var(--serif); }
     .card-author { margin: 0; color: var(--muted); font-size: 14px; }
     .card-foot { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--accent); }
+    .card-resume { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+    .card-start { margin-top: 2px; display: inline-flex; align-items: center; }
+    .book-start-over {
+      display: inline-flex; align-items: center; min-height: 32px; padding: 2px 8px;
+      border: 1px solid var(--line); border-radius: 999px; background: none;
+      color: var(--muted); font-size: 12.5px; text-decoration: none; white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .book-start-over:hover, .book-start-over:focus-visible { border-color: var(--accent); color: var(--accent); }
     .book-guide summary { display: flex; width: fit-content; min-height: 44px; align-items: center; cursor: pointer; color: var(--muted); font-size: 13px; }
     .book-guide summary::-webkit-details-marker { display: none; }
     .card-learn-meta { font-size: 0.9375rem; line-height: 1.8; }
@@ -661,8 +692,10 @@
   </style>
   <link rel="stylesheet" href="./assets/learn-hub.css">
   <link rel="stylesheet" href="./assets/shelf.css">
+  <link rel="stylesheet" href="./assets/ib-experience.css">
   <script src="./assets/three-css.min.js"></script>
   <script src="./assets/shelf.js"></script>
+  <script src="./assets/ib-bridge.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1082,7 +1115,14 @@
 
       const dueCount = countDueCards();
       const lastRead = readLastRead();
-      let lastDir = lastRead ? lastRead.dir : null;
+      const map = readLastReadMap();
+      let lastMapDir = null;
+      let lastMapAt = 0;
+      Object.keys(map).forEach(dir => {
+        const at = Date.parse((map[dir] && map[dir].updatedAt) || "") || 0;
+        if (at >= lastMapAt) { lastMapAt = at; lastMapDir = dir; }
+      });
+      let lastDir = lastMapDir || (lastRead ? lastRead.dir : null);
       if (!lastDir) {
         try { lastDir = localStorage.getItem("ib-last-book"); } catch (_) {}
       }
@@ -1103,11 +1143,10 @@
         }
         if (lastBook) {
           continueBtn.style.display = "inline-flex";
-          const recHref = lastRead && lastRead.dir === lastBook.dir ? safeRelativeHref(lastRead.relativeHref) : "";
-          continueBtn.href = recHref || lastBook.href;
-          const chapter = lastRead && lastRead.dir === lastBook.dir ? String(lastRead.chapterTitle || "").trim() : "";
-          continueBtn.textContent = chapter
-            ? `继续阅读《${lastBook.name}》· ${chapter} →`
+          const rec = bookResumeRecord(lastBook, lastRead);
+          continueBtn.href = rec.href || lastBook.href;
+          continueBtn.textContent = rec.chapter
+            ? `继续阅读《${lastBook.name}》· ${rec.chapter} →`
             : `继续阅读《${lastBook.name}》 →`;
         } else {
           continueBtn.style.display = "none";
@@ -1193,7 +1232,11 @@
         const complete = done >= b.chapters;
         const a = document.createElement("a");
         a.className = "book-link";
-        a.href = b.href;
+        const resume = bookResumeRecord(b, null);
+        a.href = resume.href || b.href;
+        if (resume.href && resume.href !== b.href) {
+          a.title = resume.chapter ? `继续阅读：${resume.chapter}` : "继续上次阅读";
+        }
         a.addEventListener("click", () => {
           try { localStorage.setItem("ib-last-book", b.dir); } catch (_) {}
         });
@@ -1221,9 +1264,24 @@
             ${b.author ? `<p class="card-author">${b.author}</p>` : ""}
             <span class="ch-count">${countLabel}</span>
             ${progBar}
+            ${resume.href && resume.chapter ? `<span class="card-resume">上次读到：${escapeHtml(resume.chapter)}</span>` : ""}
             <span class="card-foot${complete ? " complete" : ""}">${footText} →</span>
           </div>`;
         item.appendChild(a);
+        if (resume.href && resume.href !== b.href) {
+          const startWrap = document.createElement("div");
+          startWrap.className = "card-start";
+          const startA = document.createElement("a");
+          startA.className = "book-start-over";
+          startA.href = withFromStart(b.href);
+          startA.textContent = "从头阅读";
+          startA.setAttribute("aria-label", `从头阅读《${b.name}》`);
+          startA.addEventListener("click", () => {
+            try { localStorage.setItem("ib-last-book", b.dir); } catch (_) {}
+          });
+          startWrap.appendChild(startA);
+          item.appendChild(startWrap);
+        }
         if (learnMeta) {
           const formatGoals = items => escapeHtml(items.map(item => item.trim().replace(/[。；]+$/, "")).join("；") + "。");
           const guide = document.createElement("details");
@@ -1312,10 +1370,19 @@
       try { return localStorage.getItem("ib-theme"); } catch (_) { return null; }
     })();
     applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    /* 阅读偏好里的 bg 优先级高于 ib-theme，与 ib-bridge 的规则一致：night→dark；white/warm/green→light；default 保持中性回退。 */
+    function initialHomeTheme() {
+      const prefs = readHomePrefs();
+      if (prefs.bg === "night") return applyTheme("dark");
+      if (["white", "warm", "green"].includes(prefs.bg)) return applyTheme("light");
+    }
+    initialHomeTheme();
 
     themeBtn.addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme");
-      applyTheme(cur === "dark" ? "light" : "dark");
+      const next = cur === "dark" ? "light" : "dark";
+      applyTheme(next);
+      writeHomeThemePrefs(next);
     });
 
     /* ---------- 继续阅读与学习记录 ---------- */
@@ -1337,6 +1404,71 @@
       if (!s.startsWith("books/")) return "";
       if (s.includes("..") || s.includes("\\") || /^[a-z][a-z0-9+.-]*:/i.test(s)) return "";
       return s;
+    }
+
+    /* 续读地址必须严格属于该书目录（杜绝外部 URL / javascript: / 路径穿越）。 */
+    function safeLastReadHrefForDir(dir, href) {
+      const s = safeRelativeHref(href);
+      if (!s || typeof dir !== "string" || !dir) return "";
+      if (!s.startsWith(`books/${dir}/`)) return "";
+      return s;
+    }
+
+    function readLastReadMap() {
+      try {
+        const raw = localStorage.getItem("ib-last-read-map");
+        if (!raw) return {};
+        const map = JSON.parse(raw);
+        if (!map || typeof map !== "object" || Array.isArray(map)) return {};
+        return map;
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function isHomeTarget(dir, href) {
+      if (!href) return true;
+      const s = String(href);
+      const i = s.indexOf("#");
+      const before = i >= 0 ? s.slice(0, i) : s;
+      const hash = i >= 0 ? s.slice(i) : "";
+      if (before !== `books/${dir}/index.html`) return false;
+      if (!hash) return true;
+      if (dir === "统计学习方法-交互式教程") return /^#\/(?:home)?$/.test(hash);
+      if (dir === "非暴力沟通-交互式教程") return /^#(?:home)?$/.test(hash);
+      if (dir === "学会提问-交互式教程") return /^#(?:hook)?$/.test(hash);
+      if (dir === "大问题-交互式教程") return /^#(?:agora)?$/.test(hash);
+      return /^#(?:ch1|q1)$/i.test(hash);
+    }
+
+    function withFromStart(href) {
+      const base = String(href || "");
+      const q = base.indexOf("?");
+      const h = base.indexOf("#");
+      if (q >= 0 && (h < 0 || q < h)) {
+        const sp = new URLSearchParams(base.slice(q + 1, h < 0 ? undefined : h));
+        sp.set("from", "start");
+        return base.slice(0, q) + "?" + sp.toString() + (h >= 0 ? base.slice(h) : "");
+      }
+      if (h >= 0) return base.slice(0, h) + "?from=start" + base.slice(h);
+      return base + "?from=start";
+    }
+
+    /* 合并 per-book 续读映射与旧 ib-last-read，得到该书当前可用的续读信息。 */
+    function bookResumeRecord(book, lastRead) {
+      const map = readLastReadMap();
+      const entry = map[book.dir];
+      let href = "";
+      let chapter = "";
+      if (entry && typeof entry === "object") {
+        href = safeLastReadHrefForDir(book.dir, entry.relativeHref);
+        chapter = String(entry.chapterTitle || "").trim();
+      }
+      if (!href && lastRead && lastRead.dir === book.dir) {
+        href = safeLastReadHrefForDir(book.dir, lastRead.relativeHref);
+        chapter = String(lastRead.chapterTitle || "").trim();
+      }
+      return { href, chapter };
     }
 
     /* ---------- 白名单备份 / 恢复 ---------- */
@@ -1390,6 +1522,8 @@
     function isJsonStructuredKey(key) {
       return key === "ib-learning-v1" ||
         key === "ib-last-read" ||
+        key === "ib-last-read-map" ||
+        key === "ib-reading-prefs-v1" ||
         key === "sl-progress-v2" ||
         key.endsWith("-progress") ||
         key.endsWith("-notes") ||
@@ -1418,12 +1552,76 @@
         const parsed = parseJsonObjectSafe(rawValue);
         if (!parsed) return { ok: false, error: `${key} 不是有效的 JSON 对象` };
       }
+      if (key === "ib-last-read-map" || key === "ib-reading-prefs-v1") {
+        const parsed = parseJsonObjectSafe(rawValue);
+        if (!parsed) return { ok: false, error: `${key} 不是有效的 JSON 对象` };
+      }
       return { ok: true, error: null };
+    }
+
+    function normalizePrefsObject(raw) {
+      const o = parseJsonObjectSafe(raw) || {};
+      const sizes = [16, 18, 20, 22];
+      const n = Number(o.size);
+      return {
+        size: sizes.indexOf(n) >= 0 ? n : 16,
+        font: o.font === "serif" ? "serif" : "sans",
+        leading: ["compact", "normal", "relaxed"].indexOf(o.leading) >= 0 ? o.leading : "normal",
+        bg: ["default", "white", "warm", "green", "night"].indexOf(o.bg) >= 0 ? o.bg : "default",
+        focus: o.focus === true
+      };
+    }
+
+    function normalizeLastReadMap(raw) {
+      const o = parseJsonObjectSafe(raw) || {};
+      const out = {};
+      Object.keys(o).forEach(dir => {
+        const item = o[dir];
+        if (!item || typeof item !== "object") return;
+        const href = safeLastReadHrefForDir(dir, item.relativeHref);
+        if (!href) return;
+        out[dir] = {
+          bookName: typeof item.bookName === "string" ? item.bookName : dir,
+          chapterTitle: typeof item.chapterTitle === "string" ? item.chapterTitle : "",
+          relativeHref: href,
+          updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : ""
+        };
+      });
+      return out;
     }
 
     function mergeStructuredKey(key, localRaw, incomingRaw) {
       if (localRaw == null || localRaw === incomingRaw) {
         return { value: incomingRaw, conflicts: [], learningStats: null };
+      }
+      if (key === "ib-last-read-map") {
+        const localMap = normalizeLastReadMap(localRaw);
+        const incomingMap = normalizeLastReadMap(incomingRaw);
+        const merged = Object.assign({}, localMap);
+        const conflicts = [];
+        Object.keys(incomingMap).forEach(dir => {
+          const cur = merged[dir];
+          const inc = incomingMap[dir];
+          if (!cur) { merged[dir] = inc; return; }
+          const curAt = Date.parse(cur.updatedAt || "") || 0;
+          const incAt = Date.parse(inc.updatedAt || "") || 0;
+          if (incAt > curAt) merged[dir] = inc;
+          else if (incAt === curAt && JSON.stringify(cur) !== JSON.stringify(inc)) {
+            conflicts.push({ key: `${key}#${dir}`, kind: "last-read" });
+          }
+        });
+        return { value: JSON.stringify(merged), conflicts, learningStats: null };
+      }
+      if (key === "ib-reading-prefs-v1") {
+        const localPrefs = parseJsonObjectSafe(localRaw);
+        const incomingPrefs = parseJsonObjectSafe(incomingRaw);
+        const clean = normalizePrefsObject(incomingPrefs ? incomingRaw : JSON.stringify(localPrefs || {}));
+        if (localPrefs && incomingPrefs) {
+          const localFields = normalizePrefsObject(localRaw);
+          const changed = Object.keys(clean).filter(k => JSON.stringify(localFields[k]) !== JSON.stringify(clean[k]));
+          if (changed.length) conflicts.push({ key: `${key}#${changed.join(",")}`, kind: "prefs" });
+        }
+        return { value: JSON.stringify(clean), conflicts, learningStats: null };
       }
       if (key === "ib-learning-v1") {
         const localObj = parseJsonObjectSafe(localRaw);
@@ -1693,7 +1891,8 @@
       const all = collectAllowedData();
       const out = {};
       Object.keys(all).forEach(k => {
-        if (k === "ib-last-read" || k === "ib-last-book" || k === "sl-progress-v2" || k.endsWith("-progress")) {
+        if (k === "ib-last-read" || k === "ib-last-read-map" || k === "ib-last-book" ||
+            k === "ib-reading-prefs-v1" || k === "sl-progress-v2" || k.endsWith("-progress")) {
           out[k] = all[k];
         }
       });
@@ -2485,16 +2684,69 @@
       renderTodayPanel();
     });
 
-    window.addEventListener("storage", e => {
-      if (e.key === "ib-theme" && (e.newValue === "dark" || e.newValue === "light")) {
-        applyTheme(e.newValue);
+    /* 首页主题：阅读偏好 bg 优先于 ib-theme / 系统偏好（night→dark；white/warm/green/上次浅色→light；default→跟随 ib-theme）。 */
+    function readHomePrefs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("ib-reading-prefs-v1") || "null");
+        return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      } catch (_) { return {}; }
+    }
+    /* 上次浅色记忆使用独立 key（ib-reading-last-light），不写入 ib-reading-prefs-v1 的 5 字段对象。 */
+    const LAST_LIGHT_KEY = "ib-reading-last-light";
+    function readHomeLastLight() {
+      let stored = "";
+      try { stored = localStorage.getItem(LAST_LIGHT_KEY) || ""; } catch (_) {}
+      if (stored === "white" || stored === "warm" || stored === "green" || stored === "default") return stored;
+      const p = readHomePrefs();
+      if (["white", "warm", "green", "default"].includes(p.bg)) return p.bg;
+      return "default";
+    }
+    function writeHomeLastLight(value) {
+      const v = (value === "white" || value === "warm" || value === "green") ? value : "default";
+      try { if (localStorage.getItem(LAST_LIGHT_KEY) !== v) localStorage.setItem(LAST_LIGHT_KEY, v); } catch (_) {}
+    }
+    function syncHomeTheme() {
+      const prefs = readHomePrefs();
+      const bg = prefs.bg === "night" ? "night" : (["white", "warm", "green"].includes(prefs.bg) ? prefs.bg : "default");
+      if (bg === "night") { applyTheme("dark"); return; }
+      if (bg !== "default") { applyTheme("light"); return; }
+      let t = "";
+      try { t = localStorage.getItem("ib-theme") || ""; } catch (_) {}
+      if (t !== "dark" && t !== "light") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
-      if (!e.key || e.key === "ib-last-read" || e.key === "ib-last-book" || isAllowedKey(e.key)) {
+      applyTheme(t);
+    }
+    function writeHomeThemePrefs(theme) {
+      const prefs = readHomePrefs();
+      const prevLight = ["white", "warm", "green"].includes(prefs.bg) ? prefs.bg : readHomeLastLight();
+      if (theme === "dark") {
+        if (prefs.bg !== "night") { writeHomeLastLight(prevLight); prefs.bg = "night"; }
+      } else {
+        const want = readHomeLastLight();
+        if (prefs.bg !== want) prefs.bg = want;
+        if (want !== "default") writeHomeLastLight(want);
+      }
+      try { localStorage.setItem("ib-reading-prefs-v1", JSON.stringify(prefs)); } catch (_) {}
+    }
+    function handleHomeStorage(e) {
+      if (e.key === "ib-theme" || e.key === "ib-reading-prefs-v1" || e.key === LAST_LIGHT_KEY || e.key === null) {
+        syncHomeTheme();
+      }
+      if (e.key === "ib-last-read" || e.key === "ib-last-read-map" || e.key === "ib-last-book" || isAllowedKey(e.key)) {
         renderOverview();
         renderGrid();
-        renderTodayPanel();
-        updateNotesBadge();
+        if (e.key && isAllowedKey(e.key)) {
+          renderTodayPanel();
+          updateNotesBadge();
+        }
       }
+    }
+    window.addEventListener("storage", e => {
+      try { handleHomeStorage(e); } catch (_) {}
+    });
+    document.addEventListener("ib-read-prefs-change", () => {
+      try { syncHomeTheme(); renderOverview(); } catch (_) {}
     });
 
     window.addEventListener("pageshow", () => {
@@ -2529,6 +2781,7 @@
     window.IBExperiment = {
       isAllowedKey, collectAllowedData, previewImport, applyImportData, rollbackLastImport,
       encodeSyncToken, decodeSyncToken, buildProgressData,
+      isJsonStructuredKey, mergeStructuredKey, readLastReadMap, bookResumeRecord, withFromStart,
       collectNotesSync, prepareNotesEntries, buildNotesMarkdown
     };
   </script>

@@ -12,10 +12,29 @@
   <script>
     (function () {
       try {
+        var root = document.documentElement;
+        var prefs = null;
+        try { prefs = JSON.parse(localStorage.getItem("ib-reading-prefs-v1") || "null"); } catch (_) { prefs = null; }
+        if (!prefs || typeof prefs !== "object") prefs = {};
+        var size = [16, 18, 20, 22].indexOf(Number(prefs.size)) >= 0 ? Number(prefs.size) : 16;
+        var font = prefs.font === "serif" ? "serif" : "sans";
+        var leading = ["compact", "normal", "relaxed"].indexOf(prefs.leading) >= 0 ? prefs.leading : "normal";
+        var bg = ["default", "white", "warm", "green", "night"].indexOf(prefs.bg) >= 0 ? prefs.bg : "default";
+        root.setAttribute("data-ib-size", String(size));
+        root.setAttribute("data-ib-font", font);
+        root.setAttribute("data-ib-leading", leading);
+        /* data-ib-bg 严格等于所选 bg；default 保持中性回退（不因上次浅色而改写背景属性）。 */
+        root.setAttribute("data-ib-bg", bg);
+        root.setAttribute("data-ib-focus", prefs.focus === true ? "on" : "off");
+        root.style.setProperty("--ib-read-font-size", size + "px");
+        root.style.setProperty("--ib-read-leading", leading === "compact" ? "1.5" : (leading === "relaxed" ? "2.05" : "1.8"));
+        root.setAttribute("data-ib-home", "1");
         var t = localStorage.getItem("ib-theme");
-        if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", t);
-        document.documentElement.setAttribute("data-ib-theme", t);
+        if (bg === "night") t = "dark";
+        else if (bg === "white" || bg === "warm" || bg === "green") t = "light";
+        if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        root.setAttribute("data-theme", t);
+        root.setAttribute("data-ib-theme", t);
       } catch (_) {}
     })();
   </script>
@@ -57,6 +76,8 @@
     .learn-page [hidden] { display: none !important; }
   </style>
   <link rel="stylesheet" href="./assets/learn-hub.css">
+  <link rel="stylesheet" href="./assets/ib-experience.css">
+  <script src="./assets/ib-bridge.js"></script>
 </head>
 <body class="learn-page">
   <header class="learn-topbar">
@@ -357,7 +378,7 @@
             } else if (ok && session.nextDue && session.nextDue.outcome === "early") {
               outcomeNote = "（还没到复习时间。这次算提前练习，暂不计入“已巩固”。）";
             } else if (ok && session.nextDue && session.nextDue.outcome === "seeded") {
-              outcomeNote = "（已安排明天复习。到时再答对，就算“已巩固”。）";
+              outcomeNote = "（已按间隔排期；" + (api.formatDue(session.nextDue) || "下次复习") + "再答对，就算“已巩固”。）";
             } else if (ok && session.nextDue && session.nextDue.outcome === "recovered") {
               outcomeNote = "（这道题已移出薄弱点。下次按时复习再答对，就算“已巩固”。）";
             }
@@ -380,7 +401,7 @@
               } else if (okr && session.nextDue && session.nextDue.outcome === "recovered") {
                 recallNote = "（这道题已移出薄弱点。下次按时复习再答对，就算“已巩固”。）";
               } else if (okr && session.nextDue && session.nextDue.outcome === "seeded") {
-                recallNote = "（已安排明天复习。到时再答对，就算“已巩固”。）";
+                recallNote = "（已按间隔排期；" + (api.formatDue(session.nextDue) || "下次复习") + "再答对，就算“已巩固”。）";
               }
               body += '<div class="review-feedback ' + (okr ? "is-right" : "is-wrong") + '"><b>' + (okr ? "已记录：这次答对了。" : "已记录：这次没答上来。") + recallNote + "</b>" +
                 '<span class="review-next-due">下次复习：' + esc(api.formatDue(session.nextDue)) + "</span></div>";
@@ -636,6 +657,54 @@
         $("themeBtn").textContent = theme === "dark" ? "☀ 日间" : "☾ 夜读";
         try { localStorage.setItem("ib-theme", theme); } catch (_) {}
       }
+      function readPrefs() {
+        try {
+          var raw = JSON.parse(localStorage.getItem("ib-reading-prefs-v1") || "null");
+          if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { bg: "default" };
+          if (![16, 18, 20, 22].includes(Number(raw.size))) raw.size = 16;
+          if (raw.font !== "serif") raw.font = "sans";
+          if (!["compact", "normal", "relaxed"].includes(raw.leading)) raw.leading = "normal";
+          if (!["default", "white", "warm", "green", "night"].includes(raw.bg)) raw.bg = "default";
+          raw.focus = raw.focus === true;
+          return raw;
+        } catch (_) { return { bg: "default" }; }
+      }
+      function writePrefs(prefs) {
+        var clean = {
+          size: [16, 18, 20, 22].includes(Number(prefs.size)) ? Number(prefs.size) : 16,
+          font: prefs.font === "serif" ? "serif" : "sans",
+          leading: ["compact", "normal", "relaxed"].includes(prefs.leading) ? prefs.leading : "normal",
+          bg: ["default", "white", "warm", "green", "night"].includes(prefs.bg) ? prefs.bg : "default",
+          focus: prefs.focus === true
+        };
+        try { localStorage.setItem("ib-reading-prefs-v1", JSON.stringify(clean)); } catch (_) {}
+      }
+      var LAST_LIGHT_KEY = "ib-reading-last-light";
+      function readLastLight() {
+        try {
+          var stored = localStorage.getItem(LAST_LIGHT_KEY);
+          if (stored === "white" || stored === "warm" || stored === "green" || stored === "default") return stored;
+        } catch (_) {}
+        var p = readPrefs();
+        if (p.bg === "white" || p.bg === "warm" || p.bg === "green" || p.bg === "default") return p.bg;
+        return "default";
+      }
+      function writeLastLight(value) {
+        var v = (value === "white" || value === "warm" || value === "green") ? value : "default";
+        try { if (localStorage.getItem(LAST_LIGHT_KEY) !== v) localStorage.setItem(LAST_LIGHT_KEY, v); } catch (_) {}
+      }
+      function syncThemeFromPrefsBg() {
+        var prefs = readPrefs();
+        if (prefs.bg === "night") { applyTheme("dark"); return; }
+        if (prefs.bg !== "default") { applyTheme("light"); return; }
+        var t = "";
+        try { t = localStorage.getItem("ib-theme") || ""; } catch (_) {}
+        if (t !== "dark" && t !== "light") {
+          t = document.documentElement.getAttribute("data-theme") || "light";
+        }
+        /* 主题已是目标值时不要重写 localStorage，避免覆盖另一依据（如系统偏好）。 */
+        if (document.documentElement.getAttribute("data-theme") !== t) applyTheme(t === "dark" ? "dark" : "light");
+      }
 
       if (!api) {
         buildCardIndex();
@@ -656,8 +725,27 @@
       buildCardIndex();
       var initialTheme = document.documentElement.getAttribute("data-theme") || "light";
       applyTheme(initialTheme);
+      syncThemeFromPrefsBg();
       $("themeBtn").addEventListener("click", function () {
-        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        /* 同步阅读偏好 bg（独立 key 记录上次浅色，默认 default）与 html[data-ib-bg]（严格等于所选 bg）。 */
+        var prefs = readPrefs();
+        if (next === "dark") {
+          if (prefs.bg !== "night") {
+            if (prefs.bg === "white" || prefs.bg === "warm" || prefs.bg === "green") writeLastLight(prefs.bg);
+            else if (prefs.bg === "default") writeLastLight(readLastLight());
+            prefs.bg = "night";
+            writePrefs(prefs);
+          }
+        } else {
+          var lastLight = readLastLight();
+          if (prefs.bg !== lastLight) {
+            prefs.bg = lastLight;
+            writePrefs(prefs);
+          }
+        }
+        document.documentElement.setAttribute("data-ib-bg", prefs.bg);
       });
 
       Array.prototype.slice.call(document.querySelectorAll(".mode-btn")).forEach(function (btn) {
@@ -675,6 +763,22 @@
       });
       window.addEventListener("storage", function (event) {
         if (event.key === "ib-theme" && (event.newValue === "dark" || event.newValue === "light")) applyTheme(event.newValue);
+        if (event.key === "ib-reading-prefs-v1") {
+          var next = readPrefs();
+          if (next.bg === "night") applyTheme("dark");
+          else if (next.bg !== "default") applyTheme("light");
+          else {
+            try {
+              var saved = localStorage.getItem("ib-theme");
+              if (saved === "dark" || saved === "light") applyTheme(saved);
+            } catch (_) {}
+          }
+        }
+      });
+      document.addEventListener("ib-read-prefs-change", function () {
+        var next = readPrefs();
+        if (next.bg === "night") applyTheme("dark");
+        else applyTheme("light");
       });
 
       renderRoutes();

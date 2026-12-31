@@ -370,6 +370,34 @@ textarea:focus-visible {
   min-width: 0;
   --reading-size: clamp(1rem, 0.94rem + 0.2vw, 1.0625rem);
 }
+/* 通识本机保存失败提示：位于 .reading 顶部、全部 .chapter 之外，翻页后依然可见；不遮挡正文/目录。 */
+.ib-commons-save-alert {
+  position: sticky;
+  top: calc(var(--ib-topbar-height, 64px) + 10px);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 42%, var(--line));
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  box-shadow: var(--shadow);
+}
+.ib-commons-save-alert[hidden] { display: none !important; }
+.ib-commons-save-alert-text { margin: 0; }
+.ib-commons-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .chapter :is(.layer, .takeaway, .opening-reveal, .apply-body) {
   font-size: var(--reading-size);
   overflow-wrap: anywhere;
@@ -736,6 +764,34 @@ details.apply-task {
   line-height: 1.8;
   resize: vertical;
 }
+/* 应用练习：提交前即显示的规则提示（至少 20 字 + 至少勾一项自检），附带实时字数。 */
+.apply-rule-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.apply-rule-hint.is-ready { color: var(--ok); }
+.apply-rule-count {
+  margin-left: auto;
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.apply-rule-count.is-ready { color: var(--ok); }
+/* 应用练习保存失败后的恢复按钮组：显隐由 hidden 属性控制，避免内联 display 覆盖 [hidden]。 */
+.apply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.apply-recovery[hidden] { display: none !important; }
 .apply-criteria {
   min-width: 0;
   margin: 12px 0 0;
@@ -1147,6 +1203,7 @@ details.apply-task {
   .toc ol { grid-template-columns: minmax(0, 1fr); }
   .toc a { min-height: 44px; }
   .chapter { padding: 20px clamp(10px, 3.6vw, 18px); border-radius: 16px; }
+  .ib-commons-save-alert { padding: 9px 12px; font-size: 0.875rem; }
   .chapter-head { gap: 10px; }
   .chapter-num { min-width: 38px; font-size: 32px; }
   .hero { margin-bottom: 14px; }
@@ -1328,7 +1385,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">《中国历代政治得失》由钱穆的五次讲演整理而成，按汉、唐、宋、明、清逐代梳理政府组织、选官、赋税和兵役。他开篇就立下一条方法：评价旧制度要先理解它面对的局面，而不是拿现代制度作唯一尺子。他用“历史意见”指当时人从自身处境形成的主张，用“时代意见”指后代人按后来经验提出的评判；两者并非一个可信、一个多余——前者帮助还原当日理路，后者逼出前人来不及追问的问题。</p>
-            <p class="body-text">拿明代“一条鞭法”说事：弘治、嘉靖以后，赋与役名目繁杂，里甲徭役花样百出，农民苦于摊派，朝廷也收不上账。 万历九年，张居正把它推向全国，把田赋、徭役和杂税合并，折银征收，按田亩和人丁折算，分夏秋两次完纳。简化税则、减少中间盘剥是它的用意；可它同时对白银流通、土地清丈和基层执行力提出了新要求，少了银子的人户照样发愁，地主与里长则从中找到新的腾挪空间。只有把赋役制度放回白银流通、土地占有和基层征收能力中，才看得清便利与代价，而不只背下一个名称。</p>
+            <p class="body-text">拿明代“一条鞭法”说事：弘治、嘉靖以后，赋与役名目繁杂，里甲徭役花样百出，农民苦于摊派，朝廷也收不上账。万历九年，张居正把它推向全国，把田赋、徭役和杂税合并，折银征收，按田亩和人丁折算，分夏秋两次完纳。</p>
+            <p class="body-text">简化税则、减少中间盘剥是它的用意；可它同时对白银流通、土地清丈和基层执行力提出了新要求，少了银子的人户照样发愁，地主与里长则从中找到新的腾挪空间。只有把赋役制度放回白银流通、土地占有和基层征收能力中，才看得清便利与代价，而不只背下一个名称。</p>
             <p class="body-text">钱穆本人也有鲜明判断：他常称许汉、唐、宋的某些安排，对明清集权批评较多。这是一部有立场、有洞见也有省略的通史讲稿，不是中立的制度百科。读它不妨把它当作一张问题地图：先抓住每项制度要回应的难题，再用其他史料检验它怎样被执行、由谁承受后果。</p>
           </details>
           <details class="layer layer-third">
@@ -1370,7 +1428,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某公司准备把门店师徒制改成统一在线培训。老板说“旧办法落后，早该取消”；老店长说“以前师徒带人很快”。请你用放回时代的方法，提出分析这次改制的步骤。</p>
               <label class="sr-only" for="apply-ch1">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch1-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch1" data-apply="ch1" rows="4" aria-describedby="apply-ch1-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch1-c0"><input type="checkbox" id="apply-ch1-c0" data-apply-check="0"><span>我先写出了旧制度当年应对的难题</span></label>
@@ -1424,8 +1483,10 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">在钱穆的叙述里，汉代的宰相是真正的政府领袖：丞相总领外朝政务，太尉掌军事，御史大夫掌监察，合称三公；皇帝身边的尚书等近臣本只管文书，后来权势渐重。唐代行三省制：中书省起草诏令，门下省审核、可封驳，尚书省负责执行并统辖六部，三省长官又在政事堂合议重要政务，政事堂后来移到中书省，成了宰相们议事的正式场所。宋代中书门下掌行政，枢密院掌军政，三司掌财政，宰相职权受到分割与牵制。</p>
-            <p class="body-text">到了明代，朱元璋废丞相，六部直属皇帝；后来内阁大学士渐以票拟（在奏章上代拟批答意见）参与决策，宦官又可借批红（代皇帝用朱笔批示）扩张影响。清代军机处由雍正朝处理西北军务而设，后来成了承旨拟旨、处理紧急政务的中枢。钱穆想说明：皇帝虽是最高权威，政务仍须由一套机构处理；但内廷近臣不断侵入外朝，显示最高权力总在寻找更听命的工具。这种“内廷外朝化”的循环比记住每个官职更有解释力：新设机构起初只是皇帝的私人帮手，掌权久了便机构化，皇帝又需要新的亲信来绕开它。</p>
+                        <p class="body-text">在钱穆的叙述里，汉代的宰相是真正的政府领袖：丞相总领外朝政务，太尉掌军事，御史大夫掌监察，合称三公；皇帝身边的尚书等近臣本只管文书，后来权势渐重。</p>
+            <p class="body-text">唐代行三省制：中书省起草诏令，门下省审核、可封驳，尚书省负责执行并统辖六部，三省长官又在政事堂合议重要政务，政事堂后来移到中书省，成了宰相们议事的正式场所。宋代中书门下掌行政，枢密院掌军政，三司掌财政，宰相职权受到分割与牵制。</p>
+            <p class="body-text">到了明代，朱元璋废丞相，六部直属皇帝；后来内阁大学士渐以票拟（在奏章上代拟批答意见）参与决策，宦官又可借批红（代皇帝用朱笔批示）扩张影响。清代军机处由雍正朝处理西北军务而设，后来成了承旨拟旨、处理紧急政务的中枢。</p>
+            <p class="body-text">钱穆想说明：皇帝虽是最高权威，政务仍须由一套机构处理；但内廷近臣不断侵入外朝，显示最高权力总在寻找更听命的工具。这种“内廷外朝化”的循环比记住每个官职更有解释力：新设机构起初只是皇帝的私人帮手，掌权久了便机构化，皇帝又需要新的亲信来绕开它。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1466,7 +1527,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">一家老字号餐饮公司把采购审批从老板一人签字改为采购、财务、店长三方会签，但老板仍可在紧急时口头越权，三方也有权拖延。请判断它更像三省分工还是现代公司治理，并说明理由。</p>
               <label class="sr-only" for="apply-ch2">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch2-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch2" data-apply="ch2" rows="4" aria-describedby="apply-ch2-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch2-c0"><input type="checkbox" id="apply-ch2-c0" data-apply-check="0"><span>我指出了分工起于谁的授权</span></label>
@@ -1563,7 +1625,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某互联网公司宣布招聘只看统一笔试成绩，取消学历筛选。几个月后录用者仍多来自名校，有员工说“寒门凭考试逆袭了”。请用科举的视角分析这一招聘制度。</p>
               <label class="sr-only" for="apply-ch3">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch3-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch3" data-apply="ch3" rows="4" aria-describedby="apply-ch3-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch3-c0"><input type="checkbox" id="apply-ch3-c0" data-apply-check="0"><span>我区分了考试程序与备考条件</span></label>
@@ -1618,7 +1681,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">唐初的租庸调制建立在均田与户籍之上：编户农民按丁负担一定的粮食、布帛和力役，其中租纳粟，调纳绢布等土产，庸则是以纳绢等方式代替力役。这套安排要靠国家对土地、户口和农户家庭较为可靠的掌握。但到唐中期，土地兼并严重，农民失地逃亡，户籍脱漏，战乱又使人口流散，原来按丁征发的负担就再也无法公平落实。</p>
-            <p class="body-text">建中元年（780年），唐德宗采用杨炎的建议推行两税法，改以户等、资产和田亩为主要依据，分夏秋两次征收，把财政基础从人丁与均田转向财产和土地，一时缓解了税制崩溃的压力。新法执行久了也会出现新问题：地方加派、资产评等困难、转嫁负担、折钱纳税受币值影响等。兵制也从兵农合一的府兵，逐渐转向由国家供养的职业募兵。可见，租庸调、两税与兵制这些条文并不各自孤立，它们共同依赖国家对土地、户口和财政的掌握；一旦这个基础松动，改革就会在其他环节继续发生。</p>
+            <p class="body-text">建中元年（780年），唐德宗采用杨炎的建议推行两税法，改以户等、资产和田亩为主要依据，分夏秋两次征收，把财政基础从人丁与均田转向财产和土地，一时缓解了税制崩溃的压力。</p>
+            <p class="body-text">新法执行久了也会出现新问题：地方加派、资产评等困难、转嫁负担、折钱纳税受币值影响等。兵制也从兵农合一的府兵，逐渐转向由国家供养的职业募兵。可见，租庸调、两税与兵制这些条文并不各自孤立，它们共同依赖国家对土地、户口和财政的掌握；一旦这个基础松动，改革就会在其他环节继续发生。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1659,7 +1723,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某市推出“公交一票制”，最初乘客大增、售票压力下降；几年后财政补贴吃紧，部分线路高峰班次减少，郊区居民抱怨被冷落。请用租庸调转两税法的思路分析这次改革。</p>
               <label class="sr-only" for="apply-ch4">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch4-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch4" data-apply="ch4" rows="4" aria-describedby="apply-ch4-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch4-c0"><input type="checkbox" id="apply-ch4-c0" data-apply-check="0"><span>我说明了旧制度依赖的土地与户籍条件</span></label>
@@ -1756,7 +1821,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某外卖平台把招聘骑手的任务交给区域加盟商和站长，总部只负责系统规则与抽成。骑手权益受损时，总部说“我们只管平台”，加盟商说“我们只是执行”。请用地方治理的视角分析。</p>
               <label class="sr-only" for="apply-ch5">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch5-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch5" data-apply="ch5" rows="4" aria-describedby="apply-ch5-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch5-c0"><input type="checkbox" id="apply-ch5-c0" data-apply-check="0"><span>我找出了延伸管理的中间人</span></label>
@@ -1811,7 +1877,8 @@ details.apply-task {
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
                         <p class="body-text">唐初府兵制以均田和户籍为背景，从一定范围的农户中取兵，士兵平时务农、轮番服役或出征，国家不必维持大规模常备职业军，财政成本较低。但战争拉长、戍守遥远、服役频繁，农户的负担就会加重；当均田瓦解、农户逃亡、户籍失真，兵源也随之中断。唐中期以后，募兵越来越重要，国家直接以钱粮养兵，兵力更稳定、更专业，却扩大了军费，也让节度使等军事长官拥有更强的地方力量。</p>
-            <p class="body-text">到了宋代，国家以募兵为主，集中兵权、分权统军，又设枢密院掌军政、三司掌财政，把养兵与调兵分开，却长期承受庞大兵额与养兵费用，形成“冗兵”“冗费”的压力。明代卫所让军户屯田自养，后来军户逃亡、屯田被侵占，募兵比重上升。清代以八旗、绿营为主，后期又依靠勇营等地方武装。兵制与财政紧紧相连：钱穆反复追问的，正是制度能否与它所依赖的赋税、户籍和社会结构配套；只看兵员多少，看不出国防为何由保障变成负担。</p>
+            <p class="body-text">到了宋代，国家以募兵为主，集中兵权、分权统军，又设枢密院掌军政、三司掌财政，把养兵与调兵分开，却长期承受庞大兵额与养兵费用，形成“冗兵”“冗费”的压力。明代卫所让军户屯田自养，后来军户逃亡、屯田被侵占，募兵比重上升。清代以八旗、绿营为主，后期又依靠勇营等地方武装。</p>
+            <p class="body-text">兵制与财政紧紧相连：钱穆反复追问的，正是制度能否与它所依赖的赋税、户籍和社会结构配套；只看兵员多少，看不出国防为何由保障变成负担。</p>
           </details>
           <details class="layer layer-third">
             <summary><span class="layer-badge">第三层</span><b>再想一步</b><span class="layer-hint">对比两个例子，看看结论在什么条件下成立。</span></summary>
@@ -1852,7 +1919,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某制造企业过去让工人淡季待岗、旺季赶工，认为比养长期固定工节省；如今订单波动更大、熟练工频繁流失，公司考虑改招长期工并提高固定工资。请用府兵转募兵的思路分析这一选择。</p>
               <label class="sr-only" for="apply-ch6">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch6-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch6" data-apply="ch6" rows="4" aria-describedby="apply-ch6-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch6-c0"><input type="checkbox" id="apply-ch6-c0" data-apply-check="0"><span>我指出了两种兵制各自的成本与风险</span></label>
@@ -1949,7 +2017,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">学校把原本各学院自行组织的期末考试改为全校统一命题、统一阅卷。第一学期成绩更快出来，第二学期却出现试卷泄题和教师只赶进度的问题。请用集权的利弊分析这次改革。</p>
               <label class="sr-only" for="apply-ch7">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch7-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch7" data-apply="ch7" rows="4" aria-describedby="apply-ch7-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch7-c0"><input type="checkbox" id="apply-ch7-c0" data-apply-check="0"><span>我分别写了集中带来的收益与新风险</span></label>
@@ -2003,7 +2072,8 @@ details.apply-task {
           </div>
           <details class="layer layer-second" open>
             <summary><span class="layer-badge">第二层</span><b>理解背后的原因</b><span class="layer-hint">读完后收起正文，试着用自己的话讲一遍。</span></summary>
-                        <p class="body-text">《中国历代政治得失》的长处，在于不把传统政治笼统骂成“黑暗专制”，而要认真看官职怎样分工、考试如何运行、赋税何以改弦更张；它也点出制度不是孤立条文，要与人事、财政和社会条件一同理解。局限同样明显：书由讲演整理，重大势与典型，难以细查每个地区、每个时期的差异；材料偏重官方制度与士人议论，对农民、商人、佃户、奴婢、女性及少数民族的经验着墨有限；钱穆对汉、唐、宋的某些安排评价较高，对明清集权批评较多，这种褒贬带着他的文化保守主义关怀。</p>
+                        <p class="body-text">《中国历代政治得失》的长处，在于不把传统政治笼统骂成“黑暗专制”，而要认真看官职怎样分工、考试如何运行、赋税何以改弦更张；它也点出制度不是孤立条文，要与人事、财政和社会条件一同理解。</p>
+            <p class="body-text">局限同样明显：书由讲演整理，重大势与典型，难以细查每个地区、每个时期的差异；材料偏重官方制度与士人议论，对农民、商人、佃户、奴婢、女性及少数民族的经验着墨有限；钱穆对汉、唐、宋的某些安排评价较高，对明清集权批评较多，这种褒贬带着他的文化保守主义关怀。</p>
             <p class="body-text">更进一步，钱穆的著作本身也是二十世纪中国面对现代化冲击时的一次历史回应：他试图说明中国传统政治并非只有专制，因而对“传统”既有辩护也有惋惜。读者可以接受“放回时代”的方法，却不必把他的结论当作定论。理解这一层，有助于分辨哪些是他从史料中提出的解释，哪些是他对时代危机的回应。</p>
           </details>
           <details class="layer layer-third">
@@ -2045,7 +2115,8 @@ details.apply-task {
             <div class="apply-body">
               <p class="apply-prompt">某公司创办人出自传，把早年成功归功于“家文化”，把后来衰退归咎于“职业经理人不懂感情”。新员工想拿这本书理解公司，你可以怎样教他读？</p>
               <label class="sr-only" for="apply-ch8">我的独立判断</label>
-              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
+              <p class="apply-rule-hint" id="apply-ch8-rule" data-apply-rule-hint>至少 20 字，保存前请勾选一项自检内容。<span class="apply-rule-count" data-apply-rule-count aria-live="polite">还差 20 字</span></p>
+              <textarea class="apply-input" id="apply-ch8" data-apply="ch8" rows="4" aria-describedby="apply-ch8-rule" placeholder="我认为……理由是……这个判断成立的条件是……"></textarea>
               <fieldset class="apply-criteria">
                 <legend>对照你的回答，至少勾选符合的一项。</legend>
                 <label class="criteria-check" for="apply-ch8-c0"><input type="checkbox" id="apply-ch8-c0" data-apply-check="0"><span>我分开了书中的描述、因果与评价</span></label>
@@ -2661,13 +2732,42 @@ details.apply-task {
     tocLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.toc === id); });
   }
 
-  function scrollToReading() {
-    var target = layout || document.getElementById(currentStation);
+  /* 手机（窄屏）默认收起目录，避免目录把正文顶到首屏之外；桌面端保持展开。 */
+  function isNarrowViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function collapseTocOnNarrow() {
+    if (tocBox && isNarrowViewport() && tocBox.open) tocBox.open = false;
+  }
+
+  /* 滚动到当前站正文：不再滚到包着目录的 .layout，而是当前站自身；偏移取粘性顶栏真实高度。 */
+  function scrollToReading(options) {
+    var target = document.getElementById(currentStation) || document.querySelector(".reading") || layout;
     if (!target) return;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 72;
+    var offset = 72;
+    var bar = document.querySelector(".topbar") || document.querySelector(".studio-bar");
+    if (bar) {
+      var barRect = bar.getBoundingClientRect();
+      if (barRect && barRect.height > 0) offset = barRect.height + 12;
+    }
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    /* 把焦点移到目标章标题（不触发二次滚动），方便键盘与读屏用户接续阅读。 */
+    if (options && options.focus) focusStationHeading(currentStation);
+  }
+
+  function focusStationHeading(id) {
+    var section = id ? document.getElementById(id) : null;
+    if (!section) return;
+    var heading = section.querySelector("h2");
+    if (!heading) return;
+    try {
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } catch (e) { /* very old browser: focus without options */ }
   }
 
   function showStation(id, options) {
@@ -2685,22 +2785,26 @@ details.apply-task {
       /* 通知桥接层：目录跳转也立即更新“继续阅读”，不等滚动防抖。 */
       try { window.dispatchEvent(new Event("hashchange")); } catch (e) { /* very old browser */ }
     }
-    if (options && options.scroll) scrollToReading();
+    if (options && options.scroll) scrollToReading(options);
   }
 
   function initStations() {
+    /* 预先挂载隐藏的 role="alert" 容器（遵循 ARIA live-region 最佳实践），并绑定重试/关闭事件。 */
+    ensureReadSaveAlert();
     var initialHash = stationFromHash();
-    if (tocBox && window.innerWidth <= 900 && !initialHash) {
+    if (tocBox && isNarrowViewport()) {
+      /* 手机端无论是否带锚点都默认收起目录（可手动展开）；带锚点时直接显示该站并对齐视口。 */
       tocBox.open = false;
     }
     showStation(initialHash || stationOrder[0], { hash: false, scroll: false });
+    if (initialHash) scrollToReading({ focus: true });
     tocLinks.forEach(function (a) {
       a.addEventListener("click", function (event) {
         var id = a.dataset.toc;
         if (!validStation(id)) return;
         event.preventDefault();
-        showStation(id, { hash: true, scroll: true });
-        if (tocBox && window.innerWidth <= 900) tocBox.open = false;
+        collapseTocOnNarrow();
+        showStation(id, { hash: true, scroll: true, focus: true });
       });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-go]")).forEach(function (btn) {
@@ -2709,16 +2813,117 @@ details.apply-task {
         var mark = btn.dataset.markRead;
         var lib = learning();
         if (mark && lib && typeof lib.markRead === "function") {
-          lib.markRead(DIR, mark);
+          var markRes = lib.markRead(DIR, mark);
+          showReadSaveAlert(mark, markRes);
           renderMastery();
         }
-        if (validStation(target)) showStation(target, { hash: true, scroll: true });
+        if (validStation(target)) {
+          collapseTocOnNarrow();
+          showStation(target, { hash: true, scroll: true, focus: true });
+        }
       });
     });
     window.addEventListener("hashchange", function () {
       var id = stationFromHash();
-      if (id && id !== currentStation) showStation(id, { hash: false, scroll: true });
+      if (id && id !== currentStation) {
+        collapseTocOnNarrow();
+        showStation(id, { hash: false, scroll: true, focus: true });
+      }
     });
+  }
+
+  /* ---------- 已读保存失败提示：固定在 .reading 顶部、所有 .chapter 之外，翻页后依然可见 ---------- */
+  var readSaveAlert = null;
+
+  function stationLabel(id) {
+    var order = stationOrder.indexOf(id);
+    if (order === -1) return "";
+    var item = answers[id];
+    if (item && item.title) return "第 " + (order + 1) + " 站「" + item.title + "」";
+    if (id === "notes") return "「合上书写三句话」";
+    return "第 " + (order + 1) + " 站";
+  }
+
+  function attachReadSaveAlert(el) {
+    if (!el || el.getAttribute("data-read-save-wired") === "1") return el;
+    el.setAttribute("data-read-save-wired", "1");
+    /* 事件委托到提示条容器：无论提示条是脚本创建还是模板已输出，重试与关闭按钮都能生效。 */
+    el.addEventListener("click", function (event) {
+      var node = event.target && event.target.closest ? event.target.closest("[data-retry-read-save], [data-dismiss-read-save]") : null;
+      if (!node || !el.contains(node)) return;
+      if (node.hasAttribute("data-retry-read-save")) retryReadSave();
+      else el.hidden = true;
+    });
+    return el;
+  }
+
+  function ensureReadSaveAlert() {
+    if (readSaveAlert && readSaveAlert.parentNode) return readSaveAlert;
+    var host = document.querySelector(".reading");
+    if (!host) return null;
+    var el = host.querySelector(".ib-commons-save-alert");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ib-commons-save-alert";
+      el.setAttribute("role", "alert");
+      el.hidden = true;
+      el.innerHTML =
+        '<p class="ib-commons-save-alert-text"></p>' +
+        '<div class="ib-commons-save-alert-actions">' +
+          '<button type="button" class="text-btn" data-retry-read-save>重试保存</button>' +
+          '<button type="button" class="text-btn" data-dismiss-read-save aria-label="关闭保存失败提示">关闭</button>' +
+        '</div>';
+      host.insertBefore(el, host.firstChild);
+    }
+    readSaveAlert = attachReadSaveAlert(el);
+    return readSaveAlert;
+  }
+
+  function readSaveFailed(res) {
+    /* 同步实现返回 { persisted } 记录；异步实现返回 Promise 时无法判定，按未失败处理避免误报。 */
+    if (!res) return true;
+    if (typeof res.then === "function") return false;
+    return res.persisted === false;
+  }
+
+  function showReadSaveAlert(id, res) {
+    if (!readSaveFailed(res)) return;
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    el.dataset.readSaveStation = id || "";
+    el.dataset.readSaveState = "failed";
+    var label = stationLabel(id);
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    if (text) text.textContent = (label ? label : "本页") + "「已读」未能写入本机存储（刷新后可能丢失）。";
+    var retry = el.querySelector("[data-retry-read-save]");
+    if (retry) {
+      retry.disabled = false;
+      retry.textContent = "重试保存";
+    }
+    el.hidden = false;
+  }
+
+  function retryReadSave() {
+    var el = ensureReadSaveAlert();
+    if (!el) return;
+    var id = el.dataset.readSaveStation || "";
+    var text = el.querySelector(".ib-commons-save-alert-text");
+    var retry = el.querySelector("[data-retry-read-save]");
+    var lib = learning();
+    if (!id || !lib || typeof lib.markRead !== "function") return;
+    var res = null;
+    try { res = lib.markRead(DIR, id); } catch (e) { res = null; }
+    renderMastery();
+    if (readSaveFailed(res)) {
+      el.dataset.readSaveState = "failed";
+      if (text) text.textContent = stationLabel(id) + "「已读」未能写入本机存储（刷新后可能丢失）。";
+      if (retry) retry.textContent = "仍失败，再试一次";
+      el.hidden = false;
+      return;
+    }
+    el.dataset.readSaveState = "saved";
+    if (text) text.textContent = stationLabel(id) + "「已读」已重新写入本机存储。";
+    if (retry) retry.disabled = true;
   }
 
   /* ---------- 先猜：不判对错，只让原有经验露出来 ---------- */
@@ -2777,6 +2982,77 @@ details.apply-task {
     } catch (e) { return "已保存"; }
   }
 
+  /* 应用练习：保存成功后的复习排期提示动态读取复习卡 due，不写死固定间隔文案。 */
+  var REVIEW_DAY = 24 * 60 * 60 * 1000;
+
+  function dueRelativeText(dueAt) {
+    var diff = Number(dueAt) - Date.now();
+    if (!isFinite(diff)) return "";
+    if (diff <= 0) return "现在到期";
+    if (diff < 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 1000))) + " 分钟后";
+    if (diff < 40 * 60 * 60 * 1000) return Math.max(1, Math.round(diff / (60 * 60 * 1000))) + " 小时后";
+    return Math.ceil(diff / REVIEW_DAY) + " 天后";
+  }
+
+  function formatDueCard(card) {
+    if (!card || card.due == null) return "";
+    var lib = learning();
+    if (lib && typeof lib.formatDue === "function") {
+      var viaLib = lib.formatDue(card);
+      if (viaLib) return viaLib;
+    }
+    try {
+      var d = new Date(card.due);
+      if (isNaN(d.getTime())) return dueRelativeText(card.due);
+      return dueRelativeText(card.due) + "（" + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日）";
+    } catch (e) { return dueRelativeText(card.due); }
+  }
+
+  function applyCardOf(cardId) {
+    var lib = learning();
+    if (!lib || !cardId) return null;
+    try {
+      if (typeof lib.getCard === "function") {
+        var card = lib.getCard(cardId);
+        if (card) return card;
+      }
+    } catch (e) { /* ignore broken learning state */ }
+    try {
+      if (typeof lib.getState === "function") {
+        var st = lib.getState();
+        var fromState = st && st.cards ? st.cards[cardId] : null;
+        if (fromState) return fromState;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof lib.getChapterStatus === "function") {
+        var status = lib.getChapterStatus(DIR, cardId.replace(/^commons-[^-]*-/, ""), cardId);
+        if (status && status.card) return status.card;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function applySavedMessage(saved, id) {
+    var item = answers[id] || {};
+    var lib = learning();
+    var card = applyCardOf(item.cardId);
+    var due = card ? formatDueCard(card) : "";
+    /* 兼容：仅当学习库没有 getCard 等读取接口时才用保存记录里的归属章节兜底。 */
+    if (!due && saved && saved.chapterDue != null && (!lib || typeof lib.getCard !== "function")) {
+      due = formatDueCard({ due: saved.chapterDue });
+    }
+    if (due) return formatSavedAt(saved.at) + "。复习卡已建好，下次复习：" + due + "，到复习中心再试一次。";
+    return formatSavedAt(saved.at) + "。复习卡已建好，到复习中心按排期再试一次。";
+  }
+
+  /* 统一用 hidden 属性控制显隐；样式（flex 布局等）交给模板内联 CSS，避免内联 display 盖掉 [hidden]。 */
+  function setRecoveryVisible(el, visible) {
+    if (!el) return;
+    if (el.classList) el.classList.toggle("is-visible", !!visible);
+    el.hidden = !visible;
+  }
+
   function initApply() {
     Array.prototype.slice.call(document.querySelectorAll(".apply-task")).forEach(function (details) {
       var ta = details.querySelector(".apply-input");
@@ -2788,17 +3064,34 @@ details.apply-task {
       if (!ta || !saveBtn) return;
       var id = ta.dataset.apply;
       var lib = learning();
+      var ruleHint = details.querySelector("[data-apply-rule-hint]");
+      var ruleCount = details.querySelector("[data-apply-rule-count]");
       var recovery = details.querySelector(".apply-recovery");
       if (!recovery && status && status.parentNode) {
         recovery = document.createElement("div");
         recovery.className = "apply-recovery";
         recovery.hidden = true;
-        recovery.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;";
         recovery.innerHTML =
           '<button type="button" class="text-btn" data-apply-recover="copy">复制内容</button>' +
           '<button type="button" class="text-btn" data-apply-recover="export">导出 .txt</button>' +
           '<button type="button" class="text-btn" data-apply-recover="retry">重试保存</button>';
         status.parentNode.insertBefore(recovery, status.nextSibling);
+      }
+      function updateRuleHint() {
+        if (!ruleHint && !ruleCount) return;
+        var len = ta.value.trim().length;
+        var enough = len >= 20;
+        var anyChecked = checks.some(function (c) { return c.checked; });
+        if (ruleHint) ruleHint.classList.toggle("is-ready", enough && anyChecked);
+        if (ruleCount) {
+          ruleCount.textContent = enough ? "已写 " + len + " 字" : "还差 " + (20 - len) + " 字";
+          ruleCount.classList.toggle("is-ready", enough);
+        }
+      }
+      if (ruleHint || ruleCount) {
+        updateRuleHint();
+        ta.addEventListener("input", updateRuleHint);
+        checks.forEach(function (c) { c.addEventListener("change", updateRuleHint); });
       }
       function restore() {
         if (!lib) return;
@@ -2818,11 +3111,12 @@ details.apply-task {
         status.textContent = formatSavedAt(saved.at) + "。以后仍可修改，再点保存。";
       }
       restore();
+      updateRuleHint();
       function markDirty() {
         if (lib && typeof lib.setDraft === "function") {
           lib.setDraft(DIR, id, ta.value, checks.map(function (c) { return c.checked; }));
         }
-        if (recovery) recovery.hidden = true;
+        setRecoveryVisible(recovery, false);
         status.textContent = "有未保存的修改。";
         status.style.color = "var(--muted)";
       }
@@ -2847,17 +3141,17 @@ details.apply-task {
           var saved = lib.saveApplication(DIR, id, { text: text, criteria: crit });
           if (!saved || saved.persisted === false) {
             if (typeof lib.setDraft === "function") lib.setDraft(DIR, id, ta.value, crit);
-            if (recovery) recovery.hidden = false;
+            setRecoveryVisible(recovery, true);
             status.textContent = "本机存储写入失败（未持久保存）：你的文字仍留在输入框中，请先复制、导出或重试。";
             status.style.color = "var(--bad)";
             return;
           }
-          if (recovery) recovery.hidden = true;
-          status.textContent = formatSavedAt(saved.at) + "。复习卡已建好。到复习时间后，去复习中心再试一次。";
+          setRecoveryVisible(recovery, false);
+          status.textContent = applySavedMessage(saved, id);
           status.style.color = "var(--ok)";
           renderMastery();
         } else {
-          if (recovery) recovery.hidden = false;
+          setRecoveryVisible(recovery, true);
           status.textContent = "当前浏览器未能启用本地保存，请先复制或导出这段判断。";
           status.style.color = "var(--bad)";
         }

@@ -21,6 +21,8 @@ MASTER_LEARNING_JS = TOOLS / "ib-learning.js"
 MASTER_LEARNING_CSS = TOOLS / "ib-learning.css"
 NOTE_INDEX = ROOT / "assets" / "ib-note-index.js"
 ROOT_LEARNING_JS = ROOT / "assets" / "ib-learning.js"
+ROOT_BRIDGE_JS = ROOT / "assets" / "ib-bridge.js"
+ROOT_EXPERIENCE_CSS = ROOT / "assets" / "ib-experience.css"
 
 # 各书原有手记/档案在本机 localStorage 中的键。
 NOTE_STORES = {
@@ -113,6 +115,9 @@ def main() -> int:
     planned: dict[Path, str] = {}
     planned[NOTE_INDEX] = build_note_index()
     planned[ROOT_LEARNING_JS] = MASTER_LEARNING_JS.read_text(encoding="utf-8")
+    # 根共享资产：首页（index.html）与复习中心（learn.html）通过 ./assets/ 复用同一份桥接脚本与体验样式。
+    planned[ROOT_BRIDGE_JS] = MASTER_BRIDGE.read_text(encoding="utf-8")
+    planned[ROOT_EXPERIENCE_CSS] = MASTER_CSS.read_text(encoding="utf-8")
 
     masters = {
         "voice-notes.js": MASTER_JS.read_text(encoding="utf-8"),
