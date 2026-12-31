@@ -1,6 +1,6 @@
 /* 自动生成，请勿手改。来源：tools/build_sw_manifest.py */
 self.IB_SW_MANIFEST = {
-  "version": "2a0779efaacd7477",
+  "version": "fc660da123e0bd79",
   "books": 66,
   "shell": [
     "./assets/shelf-landscape.png",
