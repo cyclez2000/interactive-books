@@ -33,7 +33,7 @@ LABS_DIR = ROOT / "tools" / "commons_labs"
 BOOKS_DIR = ROOT / "books"
 INDEX_FILE = ROOT / "index.html"
 README_FILE = ROOT / "README.md"
-EXPECTED_BOOKS = 32
+EXPECTED_BOOKS = 35
 EXPECTED_CHAPTERS = 8
 EXPECTED_MINUTES = 35
 QUIZ_BANNED_CUE_TERMS = (
@@ -2166,9 +2166,9 @@ def updated_readme(original: str, books: list[dict]) -> str:
     n_chapters = len(books[0]["chapters"]) if books else EXPECTED_CHAPTERS
     rows = [
         "<!-- COMMONS-CATALOG:START -->",
-        "## 通识书单精读：32 本八站深读教程",
+        f"## 通识书单精读：{len(books)} 本八站深读教程",
         "",
-        f"面向 2027 的「人类常识与通识」书单中，核对已有 34 本后，为清单里尚未覆盖的 32 本书各做一本通识精读教程。它们复用总书架、夜读、进度与手记能力，每本 {n_chapters} 个深读章节、{n_chapters} 道情境理解题和 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读完；不替代原著。每站由核心机制、「再深一层」和「边界与误读」组成，理解题按学科设计情境，答错先给针对该误区的反馈与提示，再次答错可查看解析；进度按最近一次提交的答案计分。",
+        f"在原有 32 本通识精读的基础上，新增[工具与制度如何塑造人](./learn.html?route=technology-society#routes)哲学路线，从韩炳哲的《倦怠社会》读到海德格尔的〈技术的追问〉，再读哈耶克的《个人主义与经济秩序》。全套教程支持夜读、进度与手记，每本 {n_chapters} 个深读章节、{n_chapters} 道情境理解题和 1 页三句话手记，约 {EXPECTED_MINUTES} 分钟读完；不替代原著。每站由核心机制、「再深一层」和「边界与误读」组成，理解题按学科设计情境，答错先给针对该误区的反馈与提示，再次答错可查看解析；进度按最近一次提交的答案计分。",
         "",
         "> 清单中的纪录片、公开课与《民法典》《劳动合同法》高频条款属于影像、课程或法律文本自查，不按书籍制作交互教程。",
         "",

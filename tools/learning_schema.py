@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""共享校验：66 本书的学习升级内容（不依赖网络或第三方包）。"""
+"""共享校验：69 本书的学习升级内容（不依赖网络或第三方包）。"""
 from __future__ import annotations
 
 import re

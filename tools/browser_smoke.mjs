@@ -1371,7 +1371,7 @@ async function main() {
           answer: card.answer
         };
       })()`);
-      check("复习中心：到期卡片排入 5 分钟一组，显示原题与四选项", lr.errs.length === 0 && reviewBefore.title.includes('3 个知识点') && Number(reviewBefore.due) >= 1 && reviewBefore.firstQ.length > 12 && reviewBefore.optionCount === 4 && reviewBefore.routes === 6, JSON.stringify(reviewBefore));
+      check("复习中心：到期卡片排入 5 分钟一组，显示原题与四选项", lr.errs.length === 0 && reviewBefore.title.includes('3 个知识点') && Number(reviewBefore.due) >= 1 && reviewBefore.firstQ.length > 12 && reviewBefore.optionCount === 4 && reviewBefore.routes === 7, JSON.stringify(reviewBefore));
       const reviewGraded = await evalJs(`(() => {
         const book = IB_LEARNING_CATALOG.books['统计数字会撒谎-交互式教程'];
         const card = book.cards.find(c => c.chapterId === 'ch1');
@@ -1405,7 +1405,9 @@ async function main() {
           focusClass: open?.classList.contains('is-focus') || false
         };
       })()`);
-      check("按目标路线：六条路线中的「更清晰地思考」按顺序给出三本书", routeNav.errs.length === 0 && routeFocus.route === 'think-clear' && routeFocus.focusClass && routeFocus.steps.length === 3 && routeFocus.steps[0].includes('学会提问'), JSON.stringify(routeFocus));
+      check("按目标路线：七条路线中的「更清晰地思考」按顺序给出三本书", routeNav.errs.length === 0 && routeFocus.route === 'think-clear' && routeFocus.focusClass && routeFocus.steps.length === 3 && routeFocus.steps[0].includes('学会提问'), JSON.stringify(routeFocus));
+      const philosophy = await evalJs(`[...document.querySelectorAll('.route-block[data-route="technology-society"] .route-step h4')].map(x => x.textContent)`);
+      check("哲学路线从倦怠社会读到技术与分散知识", philosophy.length === 3 && ['倦怠社会', '演讲与论文集', '个人主义与经济秩序'].every((title, i) => philosophy[i].includes(title)), JSON.stringify(philosophy));
 
       await navigate(`${base}/index.html`, 900);
       const shelfLearn = await evalJs(`(() => {
@@ -1418,7 +1420,7 @@ async function main() {
           meta: card ? [...card.querySelectorAll('.card-learn-meta p')].map(p => p.textContent || '') : []
         };
       })()`);
-      check("书架首页：今日 3 个复习问题、六条目标路线、每本书三行学习信息", shelfLearn.today === 3 && shelfLearn.routes === 6 && shelfLearn.todayTitle.includes('5 分钟') && shelfLearn.meta.length === 3 && shelfLearn.meta[0].includes('学完能') && shelfLearn.meta[1].includes('开始前') && shelfLearn.meta[2].includes('15 分钟'), JSON.stringify(shelfLearn));
+      check("书架首页：今日 3 个复习问题、七条目标路线、每本书三行学习信息", shelfLearn.today === 3 && shelfLearn.routes === 7 && shelfLearn.todayTitle.includes('5 分钟') && shelfLearn.meta.length === 3 && shelfLearn.meta[0].includes('学完能') && shelfLearn.meta[1].includes('开始前') && shelfLearn.meta[2].includes('15 分钟'), JSON.stringify(shelfLearn));
 
       await setViewport(1366, 920, false);
       const atomic = await navigate(`${base}/books/${encodeURIComponent("原子习惯-交互式教程")}/chapters/ch01-fuli.html`, 900);
@@ -1700,7 +1702,7 @@ async function main() {
           }).length;
         });
       })()`);
-      check("六条路线的 18 个起点链接在日夜主题下均有文字且与底色不同", routeLabels.every(n => n === 18), JSON.stringify(routeLabels));
+      check("七条路线的 21 个起点链接在日夜主题下均有文字且与底色不同", routeLabels.every(n => n === 21), JSON.stringify(routeLabels));
 
       // 回归测试：书架首页移动端 (390x844) 与桌面端 (1440x900) 首屏可见搜索框与首张书卡
       await setViewport(390, 844, true);

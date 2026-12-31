@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""独立校验 66 本书的学习升级内容（与生成脚本使用同一套规则）。"""
+"""独立校验 69 本书的学习升级内容（与生成脚本使用同一套规则）。"""
 from __future__ import annotations
 
 import sys

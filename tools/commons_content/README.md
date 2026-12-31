@@ -1,6 +1,6 @@
 # 通识精读内容源
 
-这里存放 32 本通识精读教程的 JSON 原稿。每个文件对应一本书，由 `tools/build_commons_books.py` 生成单页交互式教程。
+这里存放 35 本通识精读教程的 JSON 原稿。每个文件对应一本书，由 `tools/build_commons_books.py` 生成单页交互式教程。
 
 ## 写作目标
 

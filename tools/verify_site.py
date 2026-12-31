@@ -21,8 +21,8 @@ from lxml import html as LH
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = ROOT / "books"
-EXPECTED_BOOKS = 66
-EXPECTED_BOOK_HTML = 398
+EXPECTED_BOOKS = 69
+EXPECTED_BOOK_HTML = 401
 MASTER_ASSETS = {
     "voice-notes.js": ROOT / "tools" / "voice-notes.js",
     "ib-bridge.js": ROOT / "tools" / "ib-bridge.js",

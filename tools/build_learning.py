@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 32 本通识精读与 34 本深度教程的学习升级内容编译成静态 JS 资源。
+"""把 35 本通识精读与 34 本深度教程的学习升级内容编译成静态 JS 资源。
 
 输入：
   tools/commons_content/*.json     通识精读（带 hook/plain/compare/apply）
@@ -42,7 +42,7 @@ APP_CHAPTER_COUNTS = {
     "统计学习方法-交互式教程": 12,
     "非暴力沟通-交互式教程": 8,
 }
-EXPECTED_COMMONS = 32
+EXPECTED_COMMONS = 35
 EXPECTED_DEEP = 34
 
 CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
